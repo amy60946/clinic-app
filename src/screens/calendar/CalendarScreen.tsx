@@ -233,10 +233,10 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.navy} />}>
           {sessions === null ? <ActivityIndicator color={colors.navy} style={{ marginTop: 40 }} /> : (
             <View style={{ flexDirection: wide ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
-              <Animated.View {...pan.panHandlers} style={{ flex: 1, minWidth: 0, width: '100%', minHeight: wide ? undefined : 380, transform: [{ translateX: drag }],
+              <Animated.View {...pan.panHandlers} style={{ flex: 1, minWidth: 0, width: '100%', minHeight: wide ? undefined : view === 'day' ? 140 : 380, transform: [{ translateX: drag }],
                 opacity: drag.interpolate({ inputRange: [-90, 0, 90], outputRange: [0.35, 1, 0.35], extrapolate: 'clamp' }) }}>
                 {wide || view === 'week' && width >= 700
-                  ? <Grid days={days} today={today} sessions={inRange} external={external} hours={myHours} nameOf={nameOf} onOpen={setDetail} onExt={setExt} onNew={newAt} />
+                  ? <Grid days={days} today={today} sessions={inRange} external={external} hours={CALENDAR_EXTRAS ? myHours : []} nameOf={nameOf} onOpen={setDetail} onExt={setExt} onNew={newAt} />
                   : <Agenda days={days} today={today} sessions={inRange} external={external} nameOf={nameOf} onOpen={setDetail} onExt={setExt} onNew={(d) => newAt(d, '10:00')}
                       week={view === 'week' ? weekDays : undefined} onPick={(d) => { setAnchor(d); setView('day'); }} />}
                 {(inRange.length > 0 || external.length > 0) && <Legend grid={wide || view === 'week' && width >= 700} ext={external.length > 0} />}
@@ -417,7 +417,7 @@ function Agenda({ days, today, sessions, external, nameOf, onOpen, onExt, onNew,
             ) : d >= today ? (
               <Pressable onPress={() => onNew(d)} style={[s.card, { borderStyle: 'dashed', alignItems: 'center' }]}><Text style={s.small}>Seans yok. Eklemek için dokun.</Text></Pressable>
             ) : (
-              <View style={[s.card, { alignItems: 'center' }]}><Text style={s.small}>Bu gün seans yok.</Text></View>
+              <View style={[s.card, { alignItems: 'center' }]}><Text style={s.small}>Seans yok.</Text></View>
             ))}
             {list.map((x) => (
               <Pressable key={x.id} onPress={() => onOpen(x)} style={[s.card, s.row, { borderLeftWidth: 4, borderLeftColor: STATUS_META[x.status].line, paddingVertical: 10 }]}>

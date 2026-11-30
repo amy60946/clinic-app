@@ -20,7 +20,7 @@ import { errorText } from '../../lib/errors';
 // yedek olarak görünür (26 Ekim kararı "kodu kopyala yedeği kalsın"). Davet 3 gün geçerli.
 // Taslak takip planı bu pencerede GİZLİ (kullanıcı kararı 28 Ekim 2026; ortak DURUM HATIRLATMA): uzman planı aile bağlanınca
 // danışan › Takip planı'nda kurar. Geri açmak için PLAN_IN_INVITE = true (sunucu invite_code taslağını hâlâ destekler).
-const PLAN_IN_INVITE = false;
+export const PLAN_IN_INVITE = false;
 export type SheetInvite = NewInvite & {
   parent_name?: string; parent_email?: string | null; label?: string; child_name?: string | null; child_age_group?: string | null;
   email_status?: EmailStatus | null;

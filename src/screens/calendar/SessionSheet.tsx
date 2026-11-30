@@ -9,7 +9,7 @@ import type { Client, ClinicianMe, Member } from '../../lib/clinic';
 import { track } from '../../lib/track';
 import {
   parseFee, feeInput,
-  KIND_LABEL, MODE_LABEL, trDay, trTime, trToIso, freeStarts, seriesDates, shortDay, longDay,
+  KIND_LABEL, MODE_LABEL, trDay, trTime, trToIso, freeStarts, seriesDates, shortDay, longDay, CALENDAR_EXTRAS,
   type Session, type SessionKind, type SessionMode, type Room, type Availability, type SessionSettings, type Busy,
 } from '../../lib/sessionCore';
 import { createSession, updateSession, loadBusy, feeSupported, type Conflict } from '../../lib/sessions';
@@ -184,7 +184,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
             </View>
           </View>
           {past && <Text style={[s.small, { color: colors.danger, marginTop: 6 }]} accessibilityRole="alert">Geçmiş bir tarih ya da saat seçilemez.</Text>}
-          {busy === null ? <ActivityIndicator style={{ marginTop: 8, alignSelf: 'flex-start' }} color={colors.navy} />
+          {!CALENDAR_EXTRAS ? null : busy === null ? <ActivityIndicator style={{ marginTop: 8, alignSelf: 'flex-start' }} color={colors.navy} />
             : free.length > 0 && (
               <View style={{ marginTop: 8 }}>
                 <Text style={[s.small, { marginBottom: 6 }]}>Uygun saatler · {shortDay(day)}</Text>
@@ -197,7 +197,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
 
           <FieldLabel>Yer</FieldLabel>
           <Chips options={(Object.keys(MODE_LABEL) as SessionMode[]).map((m) => ({ id: m, label: MODE_LABEL[m] }))} value={mode} onChange={setMode} />
-          {mode === 'in_person' && activeRooms.length > 0 && (
+          {CALENDAR_EXTRAS && mode === 'in_person' && activeRooms.length > 0 && (
             <View style={{ marginTop: 8 }}>
               <Chips options={[{ id: '', label: 'Oda yok' }, ...activeRooms.map((r) => ({ id: r.id, label: r.location ? `${r.name} · ${r.location}` : r.name }))]}
                 value={room ?? ''} onChange={(v) => setRoom(v || null)} />

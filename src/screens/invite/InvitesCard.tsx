@@ -5,7 +5,7 @@ import { Card, Label, Cta, SmallButton, InfoText } from '../../components/ui';
 import { ClinicianMe, Member } from '../../lib/clinic';
 import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, listInvites, inviteStats, revokeInvite, sweepInvites, leftText, ageGroupLabel } from '../../lib/invites';
 import { useNotifications } from '../../lib/notificationsContext';
-import InviteSheet, { SheetInvite } from './InviteSheet';
+import InviteSheet, { SheetInvite, PLAN_IN_INVITE } from './InviteSheet';
 import { errorText } from '../../lib/errors';
 
 // "Aileyi davet et" (e-postayla) + davetlerim (durum, e-posta durumu, yeniden gönder, iptal) + sahip için ekip istatistiği (ortak akislar.md 10).
@@ -136,9 +136,9 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
                   {open && (
                     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                       {i.status !== 'claimed' && (
-                        <SmallButton label="Yeniden gönder / plan" onPress={() => setSheet({ open: true, existing: sheet })} />
+                        <SmallButton label={PLAN_IN_INVITE ? 'Yeniden gönder / plan' : 'Yeniden gönder'} onPress={() => setSheet({ open: true, existing: sheet })} />
                       )}
-                      {i.status === 'claimed' && (
+                      {PLAN_IN_INVITE && i.status === 'claimed' && (
                         <SmallButton label="Plan" onPress={() => setSheet({ open: true, existing: sheet })} />
                       )}
                       <SmallButton label="İptal" danger onPress={() => revoke(i)} />

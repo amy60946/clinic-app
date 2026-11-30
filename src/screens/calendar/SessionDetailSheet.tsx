@@ -253,6 +253,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                     <View style={[s.row, { gap: 6, backgroundColor: '#F6EFE3', paddingHorizontal: 12, paddingVertical: 8 }]} accessibilityRole="text">
                       <Ionicons name="eye-off-outline" size={14} color="#7A5A1E" />
                       <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', color: '#7A5A1E' }}>{`Seans notları · ${soloNote}`}</Text>
+                      <SaveLine compact state={saveState} onRetry={() => { flush(); }} />
                     </View>
                     <View style={{ padding: 12, gap: 4 }}>
                       <Text style={s.label}>Katılanlar</Text>
@@ -266,7 +267,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                       <View style={{ marginTop: 10 }}><AgendaBox bare agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} /></View>
                     </View>
                   </View>
-                  <SaveLine state={saveState} onRetry={() => { flush(); }} />
+                  {saveState === 'idle' && <Text style={[s.small, { textAlign: 'center' }]}>Yazdıkların kendiliğinden kaydedilir.</Text>}
 
                   {!planOn && (trainingOn || homework.length > 0) && (
                     <View style={s.card}>
@@ -346,15 +347,17 @@ function Note({ label, value, onChange, placeholder }: { label: string; value: s
     <View style={{ marginTop: 6 }}>
       <Text style={[s.small, { fontWeight: '700', marginBottom: 4 }]}>{label}</Text>
       <TextInput value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
-        style={[s.input, { minHeight: 64, textAlignVertical: 'top', backgroundColor: '#fff', borderColor: '#EADFC9' }]} />
+        style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: '#fff', borderColor: '#EADFC9' }]} />
     </View>
   );
 }
 // Kendiliğinden kayıt satırı: ne olduğunu tek satırda söyler; hata olursa yeniden dene
-function SaveLine({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+// compact: bej bandın sağ ucunda (yazarken de görünür); boştayken hiçbir şey yazmaz
+function SaveLine({ state, onRetry, compact }: { state: SaveState; onRetry: () => void; compact?: boolean }) {
+  if (compact && state === 'idle') return null;
   const text = state === 'saving' || state === 'pending' ? 'Kaydediliyor…' : state === 'saved' ? 'Kaydedildi' : state === 'error' ? 'Kaydedilemedi.' : 'Yazdıkların kendiliğinden kaydedilir.';
   return (
-    <View style={[s.row, { justifyContent: 'center', gap: 6, minHeight: 22 }]} accessibilityLiveRegion="polite">
+    <View style={[s.row, { justifyContent: 'center', gap: compact ? 4 : 6, minHeight: compact ? undefined : 22, flexShrink: 0 }]} accessibilityLiveRegion="polite">
       {state === 'saved' && <Ionicons name="checkmark-circle" size={14} color={colors.ok} />}
       {state === 'error' && <Ionicons name="alert-circle" size={14} color={colors.danger} />}
       <Text style={[s.small, state === 'error' && { color: colors.danger }]}>{text}</Text>
@@ -398,10 +401,10 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
               {!!a.source && <Text style={s.small}>{a.source}</Text>}
             </View>
           </Pressable>
-          <Pressable onPress={() => setEdit({ i, text: a.text })} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Düzelt: ${a.text}`} style={{ padding: 3 }}>
+          <Pressable onPress={() => setEdit({ i, text: a.text })} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Düzelt: ${a.text}`} style={{ padding: 7 }}>
             <Ionicons name="create-outline" size={18} color={colors.muted} />
           </Pressable>
-          <Pressable onPress={() => setAgenda(agenda.filter((_, j) => j !== i))} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Sil: ${a.text}`} style={{ padding: 3 }}>
+          <Pressable onPress={() => setAgenda(agenda.filter((_, j) => j !== i))} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Sil: ${a.text}`} style={{ padding: 7 }}>
             <Ionicons name="trash-outline" size={18} color={colors.muted} />
           </Pressable>
         </View>

@@ -154,7 +154,7 @@ export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>
   routine: { title: 'Ev Rutinleri', text: 'Bir adıma dokun: gün gün ayrıntı. Öneri için "+ Aileye öner".' },
   goals: { title: 'Takip Planı', text: 'Eklediğin her şey taslak (bej), aile görmez. Göndermek için "Aileye gönder".' },
   report: { title: 'Rapor', text: 'PDF için "Raporu aç"; not için "Notu kopyala".' },
-  details: { title: 'Danışan Bilgileri', text: 'Etiket, ebeveyn adları, onay tarihi, ekip erişimi.' },
+  details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },
 };
 
 export function SectionHint({ userId, section }: { userId: string; section: Tab }) {
