@@ -89,3 +89,9 @@ python3 -I tools/oyun-tanitim/v3/kurgu_v3.py <senaryo>.json <çıktı>.mp4      
 - Mağaza kareleri 2622 × 1206, yedi an: pano (Ailenden) · Yaptım'dan önce · Ailen bakıyor + Taş geldi! · odun · Kıskaç · Gezegen Koşusu · mağara.
 - Oyunda kalan işler (Oyun penceresi): 4:3 ekranda panodaki Güneş Taşı sayacı "Maceralar" başlığının sonunu örtüyor; koşuda müzik düğmesi
   ilerleme çubuğunun üstünde; deneme düğmesi gizlenemiyor; Kıskaç'ın selam balonu her oturumda çıkmıyor.
+
+**Mağaza kareleri, kullanıcının 24 Kasım seçimi:** mağara karesi çıktı; önizleme videosunun 1., 10., 16. ve 5. saniyelerindeki anlar eklendi
+(kaynak kareler `evim` 73, `sahil` 42, `tapinak` 111, `pano2` 78; sayfada şimdilik 1920 × 886 kaynaktan büyütülmüş hâlleri). Set 10 kare:
+pano (Ailenden) · Yaptım'dan önce · Ailen bakıyor + Taş geldi! · odun · Kıskaç · Gezegen Koşusu · evin önü · sahil · tapınak yolu · panoya yürüyüş;
+cümleler `oyun/kareler.json`. Sahne komutları `v3/cmd/` (çekim `cap.js` ile, oyunun WebGL derlemesinden). **Bekleyen:** aynı on anın iPad
+(2752 × 2064) ve dört yeni anın iPhone (2622 × 1206) tam çözünürlüklü çekimi; 7. karede kesik "Ev Göre…" yön işareti görünmeyen an seçilecek.

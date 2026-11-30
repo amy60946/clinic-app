@@ -3,11 +3,12 @@ const dev = process.argv[2], OUT = process.argv[3], ONLY = process.argv.slice(4)
 const base = require(dev === 'phone' ? './base-phone' : './base-ipad');
 const { SCREENS } = require(dev === 'phone' ? './capture-phone' : './capture-ipad');
 const fs = require('fs');
-const BAD = /eğitim|Eğitim|EĞİTİM|modül|Modül|Kütüphane|kütüphane|Kaynak|kaynak|Nazl|macera|Macera|ClinicApp|undefined|Error|error|hata oluştu|Hata/g;
+const BAD = /Sorumlu|Güne hazır sabah|Sakin akşam|eğitim|Eğitim|EĞİTİM|modül|Modül|Kütüphane|kütüphane|Kaynak|kaynak|Nazl|macera|Macera|ClinicApp|undefined|Error|error|hata oluştu|Hata/g;
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   for (const id of Object.keys(SCREENS)) {
     if (ONLY.length && !ONLY.includes(id)) continue;
+    if (id === '01') process.env.KEEPNOTIF = '1'; else delete process.env.KEEPNOTIF;
     const s = await base.start(); const p = s.page;
     try {
       await SCREENS[id](p);

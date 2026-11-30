@@ -16,7 +16,7 @@ async function start(opt = { more: true }) {
     db.clinic_links.filter((l) => l.child_id === 'c-nazli').forEach((l) => { l.label = null; });
     (db.clinic_link_labels || []).filter((l) => db.clinic_links.some((x) => x.id === l.link_id && x.child_id === 'c-nazli')).forEach((l) => { l.label = null; });
     // v3: bütün uzman bildirimleri okunmuş (zil rozeti her karede aynı: yok)
-    (db.notifications || []).forEach((n) => { if (n.app === 'clinic' && !n.read_at) n.read_at = n.created_at; });
+    if (!process.env.KEEPNOTIF) (db.notifications || []).forEach((n) => { if (n.app === 'clinic' && !n.read_at) n.read_at = n.created_at; });   // pano karesinde okunmamışlar kalır (zil işareti)
     localStorage.setItem(KEY, JSON.stringify(db));
   }, KEY);
   await p.reload();
