@@ -110,7 +110,6 @@ export default function ClientScreen({
   const [bell, setBell] = useState(false);
   const [access, setAccess] = useState(false);
   const [switcher, setSwitcher] = useState(false);
-  const [label, setLabel] = useState(client.label);
   const { desktop } = useLayout();
   const planOn = config.flag(CARE_PLAN_FLAG);
   const sections = useMemo(() => SECTIONS.filter((x) => (x.id !== 'goals' || planOn) && (x.id !== 'training' || trainingOn)), [planOn, trainingOn]);
@@ -204,7 +203,7 @@ export default function ClientScreen({
 
   // Çocuk satırı görünmüyorsa rıza geri alınmıştır (RLS)
   const revoked = data && !data.child;
-  const shown: Client = { ...client, label };
+  const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   const ctx: ClientCtx | null = data && data.child ? {
     client: shown, me, data, today, weeks: Number(weeks), reload: load,
@@ -228,7 +227,7 @@ export default function ClientScreen({
       )}
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Text style={styles.title}>{client.child_name || 'Adsız'}{label ? ` · ${label}` : ''}</Text>
+          <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>
           {sample && <Text style={styles.sampleTag}>Örnek aile</Text>}
         </View>
         <Text style={styles.subtitle}>
@@ -290,7 +289,7 @@ export default function ClientScreen({
             {tab === 'details' && (
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => setAccess(true) : undefined}
-                onRevoke={sample ? undefined : revoke} onLabelChanged={setLabel} />
+                onRevoke={sample ? undefined : revoke} />
             )}
           </View>
         </>
@@ -385,7 +384,7 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
             {clients.map((c) => (
               <Pressable key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, pressed && { backgroundColor: '#F7F8FA' }]}>
                 <Text style={[styles.navText, c.link_id === current && { color: colors.navy, fontWeight: '700' }]} numberOfLines={1}>
-                  {c.child_name || 'Adsız'}{c.label ? ` · ${c.label}` : ''}
+                  {c.child_name || 'Adsız'}
                 </Text>
                 {!!c.parents && <Text style={styles.small} numberOfLines={1}>{c.parents}</Text>}
               </Pressable>

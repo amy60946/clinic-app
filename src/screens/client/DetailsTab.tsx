@@ -1,42 +1,24 @@
-import React, { useState } from 'react';
-import { View, Text, Alert, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../../theme';
-import { Card, Label, Input, SmallButton } from '../../components/ui';
-import { Member, updateLinkLabel } from '../../lib/clinic';
+import { Card, Label, SmallButton } from '../../components/ui';
+import { Member } from '../../lib/clinic';
 import { ageGroupLabel } from '../../lib/invites';
-import { track } from '../../lib/track';
 import type { ClientCtx } from './ClientScreen';
 import { ageText } from './ClientScreen';
-import { errorText } from '../../lib/errors';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Danışan bilgileri: çocuk, ebeveynler, paylaşım, klinisyenler. Ailenin e-posta ve telefonu uzmana açılmaz (yalnız ad);
-// uzman kendi etiketini (dosya no vb.) burada değiştirir. Ekip erişimi ve paylaşımı sonlandırma buradan.
-export default function DetailsTab({ client, me, data, team, onTeamAccess, onRevoke, onLabelChanged }: ClientCtx & {
-  team: Member[]; onTeamAccess?: () => void; onRevoke?: () => void; onLabelChanged?: (label: string) => void;
+// Ekip erişimi ve paylaşımı sonlandırma buradan. "Klinikteki etiketin" alanı ve adın yanındaki etiket kalktı
+// (kullanıcı kararı 30 Kasım 2026, Moyo Mercek: 8; `clinic_links.label` sütunu durur, gösterilmez).
+export default function DetailsTab({ client, me, data, team, onTeamAccess, onRevoke }: ClientCtx & {
+  team: Member[]; onTeamAccess?: () => void; onRevoke?: () => void;
 }) {
-  const [label, setLabel] = useState(client.label);
-  const [busy, setBusy] = useState(false);
   const child = data.child!;
-  const sample = !!data.sample;
   const nameOf = (id: string) => team.find((m) => m.id === id)?.name || 'Ekip üyesi';
   const responsible = client.clinician_id ? (client.clinician_id === me.id ? `${me.name} (sen)` : client.clinician_name || nameOf(client.clinician_id)) : '';
   const others = (client.assigned ?? []).filter((id) => id !== client.clinician_id).map((id) => (id === me.id ? `${me.name} (sen)` : nameOf(id)));
-
-  const saveLabel = async () => {
-    setBusy(true);
-    try {
-      await updateLinkLabel(client.link_id, label);
-      track('client.label');
-      onLabelChanged?.(label.trim());
-      Alert.alert('Kaydedildi');
-    } catch (e) {
-      Alert.alert('Kaydedilemedi', errorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <View>
@@ -46,16 +28,6 @@ export default function DetailsTab({ client, me, data, team, onTeamAccess, onRev
         {!!ageText(child.birthday) && <Row k="Yaşı" v={ageText(child.birthday)} />}
         {!!ageGroupLabel(child.age_band) && <Row k="Yaş grubu" v={ageGroupLabel(child.age_band)} />}
       </Card>
-
-      <Label>Klinikteki etiketin (aile görmez)</Label>
-      {sample ? <Card><Text style={styles.body}>{client.label || '–'}</Text></Card> : (
-        <>
-          <Input value={label} onChangeText={setLabel} placeholder="Ör. dosya no, görüşme günü" maxLength={60} />
-          <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
-            <SmallButton label="Etiketi kaydet" onPress={saveLabel} busy={busy} />
-          </View>
-        </>
-      )}
 
       <Label>Ebeveyn ve bakım verenler</Label>
       <Card style={{ gap: 6 }}>

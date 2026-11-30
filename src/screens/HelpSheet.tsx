@@ -17,7 +17,7 @@ const SEES: { title: string; tone: 'family' | 'private' | 'none'; icon: keyof ty
   },
   {
     title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline',
-    items: ['Notlar', 'Değerlendirmeler (GAS)', 'Taslaklar, "Planlandı" programlar', '"Yalnız sende" davranış hedefleri', 'Klinik etiketi'],
+    items: ['Notlar', 'Değerlendirmeler (GAS)', 'Taslaklar, "Planlandı" programlar', '"Yalnız sende" davranış hedefleri'],
   },
   {
     title: 'Sen de görmezsin', tone: 'none', icon: 'lock-closed-outline',
@@ -27,13 +27,13 @@ const SEES: { title: string; tone: 'family' | 'private' | 'none'; icon: keyof ty
 // Takip Planı kapalıyken (lansman odağı "A") aile tarafı: etkin eğitimler, rutin ve adım önerileri
 const SEES_TRAINING: typeof SEES = [
   { title: 'Aile görür', tone: 'family', icon: 'people-outline', items: ['Etkin eğitimler: modüller, uygulama görevleri, yapılacaklar', 'Hedef davranışlar ve stratejiler', 'Rutin ve adım önerileri'] },
-  { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Taslak eğitimler', 'Ustalık ölçütü verisi', 'Klinik etiketi'] },
+  { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Taslak eğitimler', 'Ustalık ölçütü verisi'] },
   SEES[2],
 ];
 // Takip Planı ve ebeveyn eğitimi kapalıyken (23 Kasım 2026); seans ve rapor ortak akislar.md 27.1–27.2
 const SEES_BASIC: typeof SEES = [
   { title: 'Aile görür', tone: 'family', icon: 'people-outline', items: ['Hedef davranışlar ve stratejiler', 'Rutin ve adım önerileri', 'Aileye açık seanslar ve ücreti', 'Gönderdiğin raporlar'] },
-  { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Seans kaydı ve gündemi', 'Klinik etiketi'] },
+  { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Seans kaydı ve gündemi'] },
   SEES[2],
 ];
 export function FamilySees({ compact, plan = true, training = true }: { compact?: boolean; plan?: boolean; training?: boolean }) {

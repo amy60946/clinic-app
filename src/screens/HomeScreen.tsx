@@ -334,7 +334,7 @@ export default function HomeScreen() {
       return;
     }
     // davet bildirimleri: ana ekrandaki davet listesi yenilenir
-    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setInvitesKey((k) => k + 1); return; }
+    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); setSettings(true); setInvitesKey((k) => k + 1); return; }   // Davetlerim Ayarlar'da (Moyo Mercek: 16)
     // invite_child_updated: ebeveynin düzelttiği çocuk, danışan olarak açılır (aşağıda)
     const ids = notificationChildren(n);
     if (!ids.length) return;
@@ -615,7 +615,7 @@ export default function HomeScreen() {
               )}
               {!!verification?.enabled && <VerificationRow v={verification} onOpen={() => setVerify(true)} />}
               {start && !start.hidden && startDone(progressOf(start), startMode) < startTotal(startMode) && (
-                <StartCard progress={progressOf(start)} mode={startMode} onSample={() => openSample()} onInvite={inviteFirst}
+                <StartCard progress={progressOf(start)} mode={startMode} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
                   onPlan={() => openFirst('plan')} onPublish={() => openFirst('publish')} onReport={() => openFirst('report')}
                   onHide={() => { if (meId) hideStart(meId); setStart((s) => (s ? { ...s, hidden: true } : s)); track('start.hide', { done: startDone(progressOf(start), startMode) }); }} />
               )}
@@ -633,7 +633,7 @@ export default function HomeScreen() {
                   track('sample.hide');
                 }} />
               )}
-              <InvitesCard me={state.me} team={state.team} reloadKey={invitesKey} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
+              <InvitesCard part="invite" onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                 onItems={setNudgeInvites} onInviteSent={afterInvite} />
               {!solo && (
                 <Pressable onPress={() => setSettings(true)} accessibilityRole="button"

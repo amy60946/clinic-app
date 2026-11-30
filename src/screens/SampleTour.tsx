@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors, radius } from '../theme';
 import type { Tab } from './client/ClientScreen';
 import type { CoachStep } from '../lib/coach';
+import { track } from '../lib/track';
 
 // "Başlarken" (ana ekran) ve örnek aile turu. Joon'un "Get started" + "sample patient" işlevinin karşılığı; metinler özgün.
 // Örnek aile gerçek danışan listesine karışmaz (Joon'da karışıyor): kendi satırında, listenin altında durur.
@@ -13,6 +14,7 @@ import type { CoachStep } from '../lib/coach';
 
 const SAMPLE_KEY = (id: string) => `clinic.sample.seen.v1.${id}`;        // ilk açılış günü (eski kayıt '1')
 const HIDE_KEY = (id: string) => `clinic.start.hidden.v1.${id}`;
+const FOLD_KEY = (id: string) => `clinic.start.fold.v1.${id}`;   // "Başlarken" kapalı (yalnız başlık) mı; cihazda
 const SAMPLE_HIDE_KEY = (id: string) => `clinic.sample.hidden.v1.${id}`;
 const HINT_KEY = (id: string, section: string) => `clinic.hint.v1.${id}.${section}`;
 const REPORT_KEY = (id: string) => `clinic.start.report.v1.${id}`;      // gerçek bir danışanın raporu açıldı (Başlarken 5. madde)
@@ -41,7 +43,8 @@ export const hideSample = (userId: string) => AsyncStorage.setItem(SAMPLE_HIDE_K
 // Ana ekrandaki kart (ilk kullanım "B1", 3 Kasım 2026): ilk haftanın beş adımı, ilerlemeyle. Maddeler gerçek duruma göre işaretlenir:
 // örnek aile açıldı · davet ya da danışan var · bir danışanda hedef var · plan aileye gönderildi (clinic_attention_summary
 // plan_published_at) · gerçek bir danışanın raporu açıldı (bu cihazda). Aile bağlanmadan son üçü soluk ve "Aile bağlanınca" der.
-// Beşi bitince ya da × ile kapanınca görünmez.
+// Beşi bitince ya da × ile kapanınca görünmez. Başlığa dokununca açılır / kapanır (Moyo Mercek: 1, 30 Kasım 2026): kapalıyken
+// yalnız başlık, sayaç ve ilerleme çizgisi kalır; seçim cihazda saklanır (`userId` verilirse).
 export type StartProgress = { sampleSeen: boolean; invited: boolean; hasClient: boolean; planned: boolean; published: boolean; report: boolean };
 // plan = Takip Planı açık (uzaktan ayar `care_plan`). Kapalıyken (lansman odağı "A", 11 Kasım 2026) kart ebeveyn eğitimine göre dört adım:
 // örnek aile · davet · ilk eğitim (planned) · eğitim Etkin (published).
@@ -52,9 +55,22 @@ export const startDone = (p: StartProgress, mode: StartMode = 'plan') => (mode =
   ? [p.sampleSeen, p.invited, p.report]
   : [p.sampleSeen, p.invited, p.planned, p.published, ...(mode === 'plan' ? [p.report] : [])]).filter(Boolean).length;
 
-export function StartCard({ progress: p, mode = 'plan', onSample, onInvite, onPlan, onPublish, onReport, onHide }: {
-  progress: StartProgress; mode?: StartMode; onSample: () => void; onInvite: () => void; onPlan: () => void; onPublish: () => void; onReport: () => void; onHide: () => void;
+export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvite, onPlan, onPublish, onReport, onHide }: {
+  progress: StartProgress; mode?: StartMode; userId?: string | null;
+  onSample: () => void; onInvite: () => void; onPlan: () => void; onPublish: () => void; onReport: () => void; onHide: () => void;
 }) {
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    AsyncStorage.getItem(FOLD_KEY(userId)).then((v) => { if (live && v === '1') setOpen(false); }).catch(() => {});
+    return () => { live = false; };
+  }, [userId]);
+  const toggle = () => setOpen((v) => {
+    if (userId) AsyncStorage.setItem(FOLD_KEY(userId), v ? '1' : '0').catch(() => {});
+    track('start.fold', { open: !v });
+    return !v;
+  });
   const items = mode === 'basic' ? [
     { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’in ev rutinlerine ve raporuna bak', icon: 'sparkles-outline' as const, on: onSample, needs: false },
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
@@ -73,18 +89,24 @@ export function StartCard({ progress: p, mode = 'plan', onSample, onInvite, onPl
   ];
   const done = startDone(p, mode);
   return (
-    <View style={styles.card}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={[styles.cardTitle, { flex: 1 }]}>Başlarken</Text>
-        <Text style={styles.count}>{`${done} / ${items.length}`}</Text>
-        <Pressable onPress={onHide} hitSlop={8} accessibilityLabel="Başlarken kartını kapat">
+    <View style={[styles.card, !open && { paddingBottom: 16 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Pressable onPress={toggle} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: open }}
+          accessibilityLabel={open ? 'Başlarken: adımları gizle' : 'Başlarken: adımları göster'}
+          style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 }, pressed && { opacity: 0.7 }]}>
+          <Text style={[styles.cardTitle, { flexShrink: 1 }]}>Başlarken</Text>
+          <Text style={styles.count}>{`${done} / ${items.length}`}</Text>
+          <View style={{ flex: 1 }} />
+          <View style={styles.fold}><Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.navy} /></View>
+        </Pressable>
+        <Pressable onPress={onHide} hitSlop={8} accessibilityRole="button" accessibilityLabel="Başlarken kartını kaldır">
           <Ionicons name="close" size={18} color={colors.muted} />
         </Pressable>
       </View>
-      <View style={styles.progress} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: items.length, now: done }}>
+      <View style={[styles.progress, !open && { marginBottom: 0 }]} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: items.length, now: done }}>
         <View style={[styles.progressFill, { width: `${(done / items.length) * 100}%` }]} />
       </View>
-      {items.map((x, i) => {
+      {open && items.map((x, i) => {
         const locked = x.needs && !p.hasClient && !x.done;
         return (
           <Pressable key={x.title} onPress={x.on} disabled={locked} accessibilityRole="button" accessibilityState={{ disabled: locked, checked: x.done }}
@@ -251,6 +273,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, borderWidth: 1, borderColor: colors.today },
   cardTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
   count: { fontSize: 13, fontWeight: '700', color: colors.muted },
+  fold: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
   progress: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', marginTop: 10, marginBottom: 2 },
   progressFill: { height: '100%', borderRadius: 3, backgroundColor: colors.ok },
   wait: { fontSize: 11, fontWeight: '700', color: '#7A5A1E', backgroundColor: '#F7F1E6', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },

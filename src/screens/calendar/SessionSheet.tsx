@@ -73,7 +73,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
   const valid = /^([01]\d|2[0-3]):[0-5]\d$/.test(time) && (!!linkId || title.trim().length > 0) && feeVal !== undefined;
   const startsAt = valid ? trToIso(day, time.padStart(5, '0')) : null;
   const dates = startsAt ? seriesDates(startsAt, editing ? 'none' : repeat, count) : [];
-  const shown = clients.filter((c) => !q || c.child_name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || c.label.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
+  const shown = clients.filter((c) => !q || c.child_name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || (c.parents ?? '').toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
 
   const warn = (conf: Conflict[]) => {
     if (!conf.length) return;
@@ -131,7 +131,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
               )}
               {shown.slice(0, 30).map((c) => (
                 <Pressable key={c.link_id} onPress={() => { setLinkId(c.link_id); setPicking(false); }} style={{ paddingVertical: 9, paddingHorizontal: 8, borderRadius: 8 }}>
-                  <Text style={s.body}>{c.child_name}{c.label ? <Text style={s.small}>  ·  {c.label}</Text> : null}</Text>
+                  <Text style={s.body}>{c.child_name}{c.parents ? <Text style={s.small}>  ·  {c.parents}</Text> : null}</Text>
                 </Pressable>
               ))}
               <Pressable onPress={() => { setLinkId(null); setPicking(false); setKind('other'); }} style={{ paddingVertical: 9, paddingHorizontal: 8 }}>
@@ -141,7 +141,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
           ) : (
             <Pressable onPress={() => setPicking(true)} style={[s.card, s.row, { paddingVertical: 12 }]} accessibilityRole="button">
               <Ionicons name={client ? 'person-outline' : 'calendar-clear-outline'} size={18} color={colors.navy} />
-              <Text style={[s.body, { flex: 1 }]}>{client ? client.child_name : 'Danışansız blok'}{client?.label ? <Text style={s.small}>  ·  {client.label}</Text> : null}</Text>
+              <Text style={[s.body, { flex: 1 }]}>{client ? client.child_name : 'Danışansız blok'}</Text>
               <Text style={s.link}>Değiştir</Text>
             </Pressable>
           )}
