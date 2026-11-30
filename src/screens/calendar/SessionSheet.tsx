@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
@@ -9,15 +9,19 @@ import type { Client, ClinicianMe, Member } from '../../lib/clinic';
 import { track } from '../../lib/track';
 import {
   parseFee, feeInput,
-  KIND_LABEL, MODE_LABEL, trDay, trTime, trToIso, freeStarts, seriesDates, shortDay,
+  KIND_LABEL, MODE_LABEL, trDay, trTime, trToIso, freeStarts, seriesDates, shortDay, longDay,
   type Session, type SessionKind, type SessionMode, type Room, type Availability, type SessionSettings, type Busy,
 } from '../../lib/sessionCore';
 import { createSession, updateSession, loadBusy, feeSupported, type Conflict } from '../../lib/sessions';
-import { SheetHeader, Chips, FieldLabel, TimeInput, s } from './parts';
+import { SheetHeader, Chips, FieldLabel, s } from './parts';
+import { fromISO } from '../../dates';
 import { errorText } from '../../lib/errors';
 
 // Yeni seans / seansı düzelt (ortak akislar.md 20, 1). Tekrar: her hafta / iki haftada bir; aileye göster: tarih, saat, yer ve tür
 // ParentApp'te görünür, not ve gündem görünmez. Çakışma (oda / uzman) kaydı engellemez, sonradan uyarır.
+// 30 Kasım 2026 (Moyo Mercek: 2, 15): saat klavyeyle yazılmaz, kaydırmalı çarkla seçilir (5 dakikalık adım; web'de tarayıcının
+// saat alanı); tarih ve saat tam genişlikte alt alta (dar kutuda çarkın yıl sütunu kesiliyordu); geçmiş gün seçilemez,
+// geçmiş saat kaydedilemez (var olan seansın öteki alanları düzeltilebilir, yalnız geçmişe taşınamaz).
 export type SessionPreset = { link_id?: string | null; starts_at?: string; kind?: SessionKind; duration_min?: number };
 
 const DURATIONS = [30, 40, 45, 50, 60, 90];
@@ -70,8 +74,15 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
   // bugün için geçmiş saatler önerilmez
   const free = useMemo(() => (busy ? freeStarts(day, availability, busy, clinician ?? me.id, dur, room).filter((t) => Date.parse(trToIso(day, t)) > Date.now()) : []),
     [busy, day, availability, clinician, dur, room, me.id]);
-  const valid = /^([01]\d|2[0-3]):[0-5]\d$/.test(time) && (!!linkId || title.trim().length > 0) && feeVal !== undefined;
-  const startsAt = valid ? trToIso(day, time.padStart(5, '0')) : null;
+  const timeOk = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+  const when = timeOk ? trToIso(day, time.padStart(5, '0')) : null;
+  // geçmişe seans yok: yeni seansta her zaman; düzeltmede yalnız tarih / saat değiştiyse
+  const today = trDay(new Date().toISOString());
+  const moved = !editing || (!!when && Date.parse(when) !== Date.parse(editing.starts_at));
+  const past = !!when && moved && Date.parse(when) <= Date.now();
+  const minDay = !editing || trDay(editing.starts_at) >= today ? fromISO(today) : undefined;
+  const valid = timeOk && !past && (!!linkId || title.trim().length > 0) && feeVal !== undefined;
+  const startsAt = valid ? when : null;
   const dates = startsAt ? seriesDates(startsAt, editing ? 'none' : repeat, count) : [];
   const shown = clients.filter((c) => !q || c.child_name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || (c.parents ?? '').toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
 
@@ -164,10 +175,15 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
             value={kind} onChange={setKind} />
 
           <FieldLabel>Tarih ve saat</FieldLabel>
-          <View style={[s.row, { flexWrap: 'wrap' }]}>
-            <View style={{ flex: 1, minWidth: 180, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' }}><DateField mode="date" value={day} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" /></View>
-            <TimeInput value={time} onChange={setTime} label="Saat" />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <View style={[{ flexGrow: 1, minWidth: 250 }, webField]}>
+              <DateField mode="date" live value={day} minimumDate={minDay} format={longDay} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" />
+            </View>
+            <View style={[{ flexGrow: 1, minWidth: 250 }, webField]}>
+              <DateField mode="time" live minuteInterval={5} value={timeOk ? time : undefined} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" />
+            </View>
           </View>
+          {past && <Text style={[s.small, { color: colors.danger, marginTop: 6 }]} accessibilityRole="alert">Geçmiş bir tarih ya da saat seçilemez.</Text>}
           {busy === null ? <ActivityIndicator style={{ marginTop: 8, alignSelf: 'flex-start' }} color={colors.navy} />
             : free.length > 0 && (
               <View style={{ marginTop: 8 }}>
@@ -230,6 +246,9 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
     </SafeAreaView>
   );
 }
+
+// web'de tarih / saat alanı çerçevesiz geldiği için çerçeveyi sarmalayan verir; telefonda alanın kendi çerçevesi var
+const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const } : null;
 
 // Bir sonraki tam saat (Türkiye), en erken 09:00
 function nextHour(): string {

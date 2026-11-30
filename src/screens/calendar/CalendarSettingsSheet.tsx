@@ -6,7 +6,7 @@ import { colors } from '../../theme';
 import { SmallButton, Toggle } from '../../components/ui';
 import type { ClinicianMe, Member } from '../../lib/clinic';
 import { track } from '../../lib/track';
-import { WEEKDAY_LONG, hhmmToMin, type Availability, type Room, type SessionSettings } from '../../lib/sessionCore';
+import { WEEKDAY_LONG, hhmmToMin, CALENDAR_EXTRAS, type Availability, type Room, type SessionSettings } from '../../lib/sessionCore';
 import {
   addAvailability, deleteAvailability, updateAvailability, saveRoom, saveSettings, calendarFeed, feedUrl, listSources, addSource, removeSource,
   syncSources, type Feed, type CalendarSource,
@@ -16,7 +16,7 @@ import { DAY_SHORT } from '../../dates';
 import { errorText } from '../../lib/errors';
 
 // Takvim ayarları (ortak akislar.md 20, 6): çalışma saatlerim ve aileye açık saatler (D), odalar ve kurallar (sahip, D),
-// takvim aboneliği ve dış takvim (E).
+// takvim aboneliği ve dış takvim (E). 30 Kasım 2026 (Moyo Mercek: 13): hatırlatma dışındakiler CALENDAR_EXTRAS kapalıyken gizli.
 export default function CalendarSettingsSheet(p: {
   open: boolean; me: ClinicianMe; team: Member[]; rooms: Room[]; availability: Availability[]; settings: SessionSettings;
   onClose: () => void; onChanged: () => void;
@@ -51,6 +51,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
   const readFeed = () => import('../../lib/supabase').then(({ supabase }) => supabase.from('clinic_calendar_feeds').select('token, show_initials').maybeSingle())
     .then((r) => ((r.data as Feed) ?? null)).catch(() => null);
   useEffect(() => {
+    if (!CALENDAR_EXTRAS) return;
     listSources().then(setSources).catch(() => setSources([]));
     readFeed().then(setFeed);
   }, []);
@@ -92,7 +93,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
         <SheetHeader title="Takvim ayarları" onClose={onClose} />
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 14 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
 
-          <View style={s.card}>
+          {CALENDAR_EXTRAS && <View style={s.card}>
             <Text style={s.label}>Çalışma saatlerim</Text>
             <Text style={s.small}>Yeni seans penceresindeki uygun saatler bu saatlerden çıkar. "Aileye açık" saatlerden ebeveyn Moyo'da randevu alabilir (klinik açtıysa).</Text>
             {mine.length === 0 && <Text style={s.small}>Henüz saat eklenmedi.</Text>}
@@ -126,9 +127,9 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
               <Toggle value={bookable} onChange={setBookable} /><Text style={[s.body, { flex: 1 }]}>Aileye açık</Text>
               <SmallButton label="Ekle" onPress={addSlot} />
             </View>
-          </View>
+          </View>}
 
-          {owner && (
+          {CALENDAR_EXTRAS && owner && (
             <View style={s.card}>
               <Text style={s.label}>Odalar ve şubeler</Text>
               <Text style={s.small}>Oda seçilen seanslarda çakışma uyarısı verilir; ailede "yer" olarak görünür.</Text>
@@ -147,12 +148,15 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
           )}
 
           <View style={s.card}>
-            <Text style={s.label}>Kurallar{owner ? '' : ' (klinik sahibi değiştirir)'}</Text>
-            <FieldLabel hint="Moyo, aileye görünür her seans için cihazda bildirim kurar">Aileye hatırlatma</FieldLabel>
+            <Text style={s.label}>{CALENDAR_EXTRAS ? 'Kurallar' : 'Aileye hatırlatma'}{owner ? '' : ' (klinik sahibi değiştirir)'}</Text>
+            {CALENDAR_EXTRAS
+              ? <FieldLabel hint="Moyo, aileye görünür her seans için cihazda bildirim kurar">Aileye hatırlatma</FieldLabel>
+              : <Text style={[s.small, { marginBottom: 4 }]}>Aileye gösterdiğin her seans için Moyo, ebeveynin telefonunda seçtiğin zamanlarda hatırlatma kurar.</Text>}
             <Disabled on={!owner}>
               <Chips multi options={REMINDERS} value={st.reminders}
                 onChange={(m) => saveSt({ reminders: st.reminders.includes(m) ? st.reminders.filter((x) => x !== m) : [...st.reminders, m].sort((a, b) => b - a) })} />
             </Disabled>
+            {CALENDAR_EXTRAS && <>
             <FieldLabel hint={'Ebeveyn, sorumlu uzmanın "Aileye açık" saatlerinden en çok 2 randevu alabilir.'}>Aile uygulamadan randevu alabilir</FieldLabel>
             <Disabled on={!owner}>
               <View style={s.row}><Toggle value={st.booking_enabled} onChange={(v) => saveSt({ booking_enabled: v })} /><Text style={s.body}>{st.booking_enabled ? 'Açık' : 'Kapalı'}</Text></View>
@@ -167,9 +171,10 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
                 </View>
               )}
             </Disabled>
+            </>}
           </View>
 
-          <View style={s.card}>
+          {CALENDAR_EXTRAS && <View style={s.card}>
             <Text style={s.label}>Kendi takvimime aktar</Text>
             <Text style={s.small}>Seansların Google, Apple ya da Outlook takviminde görünür (tek yönlü, 30 dakikada bir yenilenir). Çocuk adı gitmez; yalnız tür, saat ve yer.</Text>
             {feed === undefined ? <ActivityIndicator color={colors.navy} /> : feed ? (
@@ -186,9 +191,9 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
             ) : (
               <SmallButton label="Bağlantı oluştur" onPress={() => calendarFeed('get').then((f) => { setFeed(f); track('calendar.feed'); }).catch((e) => Alert.alert('Olmadı', errorText(e)))} />
             )}
-          </View>
+          </View>}
 
-          <View style={s.card}>
+          {CALENDAR_EXTRAS && <View style={s.card}>
             <Text style={s.label}>Dış takvimimi göster</Text>
             <Text style={s.small}>Google Takvim › Ayarlar › takvim › "iCal biçiminde gizli adres"; Apple Takvim › paylaş › Herkese açık takvim; Outlook › Ayarlar › Takvimler › Takvim yayımla. Adres yalnız sende kalır; etkinlikler takvimde gri görünür, istersen seansa çevirirsin.</Text>
             {sources === null ? <ActivityIndicator color={colors.navy} /> : sources.map((x) => (
@@ -219,7 +224,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
                 Alert.alert(r ? 'Eşitlendi' : 'Eşitlenemedi', r ? `${r.events} etkinlik okundu${r.failed ? `, ${r.failed} takvim okunamadı` : ''}.` : 'Dış takvim işlevi henüz yayında değil.');
               }} />
             )}
-          </View>
+          </View>}
         </ScrollView>
       </View>
     </SafeAreaView>

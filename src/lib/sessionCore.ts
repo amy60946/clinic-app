@@ -120,6 +120,10 @@ export function attendance(sessions: Session[], now: Date) {
   return { done: past.filter((s) => s.status === 'done').length, missed: past.filter((s) => isMissed(s.status)).length, next };
 }
 
+// Takvimin ek ayarları (çalışma saatleri, odalar, ailenin uygulamadan randevu alması, takvim aktarımı, dış takvim) ilk sürümde
+// gizli (kullanıcı kararı 30 Kasım 2026, Moyo Mercek: 13): kod ve veri durur, Takvim ayarları'nda yalnız aileye hatırlatma görünür.
+export const CALENDAR_EXTRAS = false;
+
 // Son n hafta (pazartesiden), haftada bir durum: yapıldı > yapılmadı > planlandı > seans yok (ertelenen ve teklif kalıntısı yok sayılır)
 export type CellStatus = 'done' | 'no_show' | 'planned';
 export type WeekCell = { start: string; status: CellStatus | null; count: number };
