@@ -6,17 +6,17 @@
 :root{
   --bg:#F5F6F8; --surface:#FFFFFF; --ink:#0F1B3D; --text:#232A3D; --muted:#646C80; --line:#DFE3EC; --soft:#E6EAF5;
   --ok:#2F7D4A; --ok-bg:#E6F4EA; --warn:#8A5A00; --warn-bg:#FFF3D6; --accent:#0F1B3D; --on-accent:#FFFFFF;
-  --display:"Poppins","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bezel:#1B1E26; --display:"Poppins","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   /* telefon çizimleri uygulamanın kendi (açık) renkleriyle; temadan bağımsız, kendi zemininde */
   --m-navy:#0F1B3D; --m-bg:#F5F6F8; --m-card:#FFFFFF; --m-line:#E8EAEF; --m-text:#1E2433; --m-muted:#8A91A3; --m-today:#E6EAF5;
   --m-ok:#2F7D4A; --m-okbg:#E6F4EA; --m-beige:#FBF7EF; --m-beige-line:#EADFC9; --m-beige-ink:#7A5A1E; --m-graphite:#191B1F; --m-danger:#B3263E;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0E1220; --surface:#171C2E; --ink:#EEF1FA; --text:#D6DAE8; --muted:#9BA3B8; --line:#2A3148; --soft:#1F2740;
-  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; color-scheme:dark } }
+  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; --bezel:#4A5270; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0E1220; --surface:#171C2E; --ink:#EEF1FA; --text:#D6DAE8; --muted:#9BA3B8; --line:#2A3148; --soft:#1F2740;
-  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; color-scheme:dark }
+  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; --bezel:#4A5270; color-scheme:dark }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.55}
 .wrap{max-width:1120px;margin:0 auto;padding-block:28px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -56,8 +56,8 @@ label.pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .qs{display:grid;gap:14px;margin-top:18px;max-width:86ch}
 .q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .q fieldset{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.q label{display:flex;align-items:center;gap:7px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
-.q label:has(input:checked){background:var(--soft);border-color:var(--ink);color:var(--ink);font-weight:600}
+.q fieldset label{display:flex;align-items:center;gap:7px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.q fieldset label:has(input:checked){background:var(--soft);border-color:var(--ink);color:var(--ink);font-weight:600}
 .q input[type=radio]{accent-color:var(--accent);margin:0}
 .q input[type=text]{width:100%;margin-top:8px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
 .q small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
@@ -76,7 +76,7 @@ button.copy{font:inherit;font-weight:700;font-size:14px;color:var(--on-accent);b
 button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #yedek{width:100%;font:13px/1.4 var(--body);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:74px}
 /* ---------- telefon çizimi ---------- */
-.ph{align-self:center;width:100%;max-width:264px;background:var(--m-bg);border:6px solid #1B1E26;border-radius:30px;overflow:hidden;position:relative;
+.ph{align-self:center;width:100%;max-width:264px;background:var(--m-bg);border:6px solid var(--bezel);border-radius:30px;overflow:hidden;position:relative;
   font:500 10.5px/1.35 var(--body);color:var(--m-text);display:flex;flex-direction:column;height:500px}
 .ph *{min-width:0}
 .ph .sb{height:18px;flex:none}
@@ -101,7 +101,7 @@ button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ph .chip.w{background:#FFF3D6;color:#7A5600}
 .ph .btn{background:var(--m-navy);color:#fff;font-weight:700;text-align:center;border-radius:9px;padding:8px;font-size:10.5px}
 .ph .btn.o{background:#fff;color:var(--m-navy);border:1.2px solid var(--m-navy)}
-.ph .btn.s{padding:4px 9px;font-size:9.5px;border-radius:99px}
+.ph .btn.sm{padding:4px 9px;font-size:9.5px;border-radius:99px}
 .ph .big{font-size:17px;font-weight:700;color:var(--m-navy);line-height:1.1}
 .ph .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ph .bar{height:5px;border-radius:3px;background:var(--m-line);overflow:hidden}
@@ -109,7 +109,8 @@ button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ph .wk{display:grid;grid-template-columns:1fr repeat(7,11px);gap:3px;align-items:center;font-size:9px}
 .ph .wk i{width:11px;height:11px;border-radius:3px;background:var(--m-okbg);display:block}
 .ph .wk i.n{background:#FDE7EA}.ph .wk i.e{background:var(--m-line)}
-.ph .hot{outline:2px solid #C99A2E;outline-offset:2px;border-radius:10px}
+.ph .hot{outline:2px solid #C99A2E;outline-offset:-1px;border-radius:10px}
+.ph .cb{width:10px;height:10px;border:1.4px solid var(--m-navy);border-radius:3px;flex:none;display:block}
 .ph .note{font-size:9px;color:var(--m-beige-ink);background:var(--m-beige);border:1px solid var(--m-beige-line);border-radius:8px;padding:5px 7px}
 /* alt çubuklar */
 .ph .dockbar{position:absolute;left:12px;right:12px;bottom:10px;border-radius:22px;display:flex;align-items:center;padding:4px;gap:2px}
@@ -139,7 +140,6 @@ button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 footer.srcs{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);max-width:92ch}
 footer.srcs a{color:inherit}
 footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
-@media (max-width:420px){ .ph{max-width:248px} }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -215,7 +215,7 @@ footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
           <div class="scr" style="padding-top:8px">
             <div class="seg"><span class="on">Haftalık</span><span>Zaman içinde</span><span>Oranlar</span></div>
             <div class="c"><div class="wk"><span>Sabah rutini</span><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e"></i></div><div class="wk"><span>Ödev saati</span><i></i><i class="n"></i><i></i><i></i><i class="n"></i><i></i><i class="e"></i></div><div class="wk"><span>Sakin bir akşam</span><i></i><i></i><i></i><i></i><i></i><i class="n"></i><i class="e"></i></div><div class="wk"><span>Diş fırçalama</span><i></i><i></i><i></i><i class="n"></i><i></i><i></i><i class="e"></i></div></div>
-            <div class="r"><span class="btn s o">Gönderilenler (4)</span><span class="btn s">+ Aileye öner</span></div>
+            <div class="r"><span class="btn sm o">Gönderilenler (4)</span><span class="btn sm">+ Aileye öner</span></div>
             <div class="c"><span class="b">Sabah rutini · 6 adım</span><span class="m">5 / 6 ailede · %82</span><div class="bar"><i style="width:82%"></i></div></div>
           </div>
         </div>
@@ -263,7 +263,7 @@ footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
             <div class="seg"><span class="on">Hazırlık</span><span>Seans notları</span></div>
             <div class="c"><div class="r"><span class="b g">Ev rutinleri</span><span class="chip ok">%78</span></div><span class="m">Son seanstan bu yana · önceki %64</span><div class="r hot"><span class="lnk g">Tümünü gör</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
             <div class="c"><div class="r"><span class="b g">Davranış kayıtları</span><span class="chip w">2</span></div><span class="m">Pzt akşam · ekranı kapatırken ağlama</span><div class="r"><span class="lnk g">Tümünü gör</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
-            <div class="c"><span class="b">Seans gündemi</span><span class="m">☐ Ödev saatinde iki “Yapamam”</span><span class="m">☐ Akşam rutini yeni adım</span></div>
+            <div class="c"><span class="b">Seans gündemi</span><span class="m r"><i class="cb"></i>Ödev saatinde iki “Yapamam”</span><span class="m r"><i class="cb"></i>Akşam rutini yeni adım</span></div>
           </div>
         </div>
         <ul class="pc"><li>En küçük değişiklik; alttaki beş düğme gider.</li><li>“Tümünü gör” danışanın o bölümünü açar; geri gelince seans yeniden açılır.</li><li class="con">Ayrıntı için yine sayfadan çıkılır.</li></ul>
@@ -275,7 +275,7 @@ footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px;vertical-align:0"><use href="#i-fwd"/></svg></div><div class="s">Çar 2 Aralık · 15:00–15:45 · Bireysel</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
           <div class="scr">
-            <div class="c" style="background:#FFF8E6;border-color:#F1DFAE"><div class="r"><svg class="i"><use href="#i-clock"/></svg><span class="b g">Ebeveyn yeni saat önerdi</span><span class="chip w">2.a</span></div><span>Perşembe 3 Aralık · 16:00</span><div class="r"><span class="btn s">Kabul et</span><span class="btn s o">Başka saat</span><span class="btn s o">İptal et</span></div></div>
+            <div class="c" style="background:#FFF8E6;border-color:#F1DFAE"><div class="r"><svg class="i"><use href="#i-clock"/></svg><span class="b g">Ebeveyn yeni saat önerdi</span><span class="chip w">2.a</span></div><span>Perşembe 3 Aralık · 16:00</span><div class="r"><span class="btn sm">Kabul et</span><span class="btn sm o">Başka saat</span><span class="btn sm o">İptal et</span></div></div>
             <div class="seg"><span class="on">Hazırlık</span><span>Seans notları</span></div>
             <div class="c hot"><div class="r"><span class="b g">Ev rutinleri</span><span class="chip ok">%78</span><svg class="i"><use href="#i-down"/></svg></div><div class="wk"><span>Sabah rutini</span><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e"></i></div><div class="wk"><span>Ödev saati</span><i></i><i class="n"></i><i></i><i></i><i class="n"></i><i></i><i class="e"></i></div><span class="lnk">Danışanda aç</span></div>
             <div class="c"><div class="r"><span class="b g">Davranış kayıtları</span><span class="chip w">2</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
@@ -316,7 +316,7 @@ footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
         <div class="opt-h"><span class="tag">A</span><h3>Başlıkta küçük düğme</h3><span class="badge">Önerim</span></div>
         <div class="ph" role="img" aria-label="A çizimi: Danışanlar başlığının sağında Davet et düğmesi; listenin üstünde ince bekleyen davet satırı">
           <div class="sb"></div>
-          <div class="hd"><div class="g"><div class="s">moyo Mercek</div><div class="t" style="font-size:15px">Danışanlar</div></div><span class="btn s hot" style="display:flex;align-items:center;gap:3px"><svg class="i" style="width:11px;height:11px"><use href="#i-uplus"/></svg>Davet et</span><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="hd"><div class="g"><div class="s">moyo Mercek</div><div class="t" style="font-size:15px">Danışanlar</div></div><span class="btn sm hot" style="display:flex;align-items:center;gap:3px"><svg class="i" style="width:11px;height:11px"><use href="#i-uplus"/></svg>Davet et</span><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
           <div class="scr pad">
             <div class="r" style="padding:0 2px"><svg class="i"><use href="#i-clock"/></svg><span class="m g">2 davet yanıt bekliyor</span><svg class="i"><use href="#i-fwd"/></svg></div>
             <div class="c"><div class="r"><span class="av">N</span><div class="g"><div class="b">Nazlı</div><div class="m">Ebeveyn: Elif Örnek</div></div><span class="chip w">3 yeni kayıt</span></div></div>
@@ -453,6 +453,7 @@ footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
         <div class="opt-h"><span class="tag">Bugün</span><h3>Beyaz zemin, lacivert işaret</h3></div>
         <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-bugun"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-bugun"/></svg></div><div><svg width="36" height="36"><use href="#ico-bugun"/></svg></div></div>
         <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-bugun"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-bugun"/></svg></div><div><svg width="36" height="36"><use href="#ico-bugun"/></svg></div></div>
+        <ul class="pc"><li>18 Kasım'da seçtiğiniz simge; karşılaştırma için burada.</li></ul>
         <label class="pick"><input type="radio" name="s25" value="bugünkü kalsın" id="s25-0"> Bugünkü kalsın</label>
       </article>
       <article class="opt rec">
@@ -503,7 +504,7 @@ footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
         <fieldset><legend hidden>Madde 23.a.iii</legend><label><input type="radio" name="q23r" value="onay" id="q23r-a"> Onaylıyorum, uygula</label><label><input type="radio" name="q23r" value="önce konuşalım" id="q23r-b"> Önce konuşalım</label></fieldset></div>
       <div class="q"><h3><label for="q7">Moyo Mercek: 7 · “MoyoMercek” yazısını nerede gördünüz?</label></h3>
         <small>Uygulamanın iç adındaki bitişik yazımı düzelttim. Ana ekrandaki simgenin altında ad zaten boşluklu yazıyordu; başka bir yerde gördüyseniz (TestFlight, bildirim, logo) oraya da bakarım.</small>
-        <input type="text" id="q7" placeholder="Ör. TestFlight listesinde, açılış ekranındaki logoda…" maxlength="160"></div>
+        <input type="text" id="q7" placeholder="Ör. TestFlight'ta, açılış logosunda…" maxlength="160"></div>
     </div>
   </section>
 
