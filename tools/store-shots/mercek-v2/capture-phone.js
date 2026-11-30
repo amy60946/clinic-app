@@ -20,7 +20,10 @@ const hideTabBar = (p) => process.env.KEEPBAR ? Promise.resolve() : p.evaluate((
 const SCREENS = {
   // v4: yüzen menü görünür (koordinatör: mağaza görseli uygulamayı olduğu gibi göstermeli). Sayfa sonu panoyu göstermiyor; menünün
   // kenarlarından hiçbir satır (alt çizgi dahil) taşmayan tek konum (barstrict4.js): Kerem kartı tümüyle menünün arkasında
-  '01': async (p, o = {}) => { if (!o.explore) await fitIn(p, 'Danışanlar (6)', E('D01', 477), E('R01', 0), { bar: BAR }); },
+  // v7 (30 Kasım): pano uygulamanın başlığından başlar. Başlık görünür kalsın diye en çok 17 pt kaydırılır; 14 pt'de menünün üst kenarında
+  // ("Ebeveyn: Esra") ve ekranın alt kenarında ("Sessiz kalanlar") yarım yazı kalmıyor, menünün arkasındaki satırlar tümüyle gizli. Katı denetim
+  // (kart ve simge kenarları dahil) bu aralıkta hiçbir değeri geçirmediği için değer sabit; içerik değişirse satır konumlarına yeniden bakılır.
+  '01': async (p, o = {}) => { if (!o.explore) await scrollBy(p, 'Danışanlar (6)', E('D01', 14)); },
   '02': async (p, o = {}) => { await openDeniz(p); await vis(p, 'Ev Rutinleri').first().click(); await wait(p, 1800);
     if (!o.explore) await fitIn(p, 'Haftalık', E('D02', 256), 3); },
   '03': async (p, o = {}) => {

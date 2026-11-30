@@ -12,6 +12,8 @@ async function start(opt = { more: true }) {
     const db = JSON.parse(localStorage.getItem(KEY));
     const c = db.children.find((x) => x.id === 'c-nazli');
     c.name = 'Deniz';
+    // v7: klinik adı kısa (telefonda pano başlığı tek satır kalsın; uzun ad 24 pt'de üç satıra kırılıyor)
+    (db.clinics || []).forEach((k) => { if (k.name === 'Örnek Danışmanlık Merkezi') k.name = 'Örnek Klinik'; });
     // v3: Deniz'in klinik etiketi boş (telefonda danışan başlığı tek satır kalsın; bütün karelerde aynı)
     db.clinic_links.filter((l) => l.child_id === 'c-nazli').forEach((l) => { l.label = null; });
     (db.clinic_link_labels || []).filter((l) => db.clinic_links.some((x) => x.id === l.link_id && x.child_id === 'c-nazli')).forEach((l) => { l.label = null; });

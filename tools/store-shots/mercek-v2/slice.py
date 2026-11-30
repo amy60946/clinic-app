@@ -1,6 +1,6 @@
 import os, sys
 from PIL import Image
-K = os.path.dirname(os.path.abspath(__file__))
+K = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))   # panorama klasörü (render.js OUT_DIR)
 for dev, (w, h) in {'iphone': (1206, 2622), 'ipad': (2064, 2752)}.items():
     p = os.path.join(K, f'pano-{dev}.png')
     if not os.path.exists(p): continue

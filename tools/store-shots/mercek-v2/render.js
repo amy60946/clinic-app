@@ -2,8 +2,11 @@
 // iPhone 6,3": 6×402×874 @3 → 1206×2622 kare; iPad 13": 6×1032×1376 @2 → 2064×2752 kare. Ekranlar ../yayin/mercek-v2/iphone|ipad/01–06.png.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const FONTS = path.resolve(__dirname, '../pa/store/out/fonts');
-const SHOTS = { iphone: path.resolve(__dirname, '../yayin/mercek-v2/iphone'), ipad: path.resolve(__dirname, '../yayin/mercek-v2/ipad') };
+// FONTS: poppins-{latin,latin-ext}-{700,800}-normal.woff2 klasörü (@fontsource/poppins); SHOTS_DIR: içinde iphone/ ve ipad/ (01–06.png, yeni sırayla); OUT_DIR: panorama çıktısı
+const FONTS = path.resolve(process.env.FONTS || path.join(__dirname, '../pa/store/out/fonts'));
+const SHOTS_DIR = path.resolve(process.env.SHOTS_DIR || path.join(__dirname, '../yayin/mercek-v2'));
+const SHOTS = { iphone: path.join(SHOTS_DIR, 'iphone'), ipad: path.join(SHOTS_DIR, 'ipad') };
+const OUT_DIR = path.resolve(process.env.OUT_DIR || __dirname);
 const { execFileSync } = require('child_process');
 // iPhone ekranının üstüne durum çubuğu (Moyo setiyle aynı çizim): renk ekranın üst renginden
 const topColor = (file) => execFileSync('python3', ['-I', '-c', 'import sys;from PIL import Image;r,g,b=Image.open(sys.argv[1]).convert("RGB").getpixel((10,4));print("#%02X%02X%02X"%(r,g,b))', file]).toString().trim();
@@ -53,7 +56,7 @@ body{width:${PW}px;height:${d.FH}px;overflow:hidden;font-family:Inter,system-ui,
 (async () => {
   const b = await chromium.launch();
   for (const dev of process.argv.slice(2).length ? process.argv.slice(2) : ['iphone', 'ipad']) {
-    const d = DEV[dev], html = path.join(__dirname, `pano-${dev}.html`);
+    const d = DEV[dev], html = path.join(OUT_DIR, `pano-${dev}.html`);
     fs.writeFileSync(html, page(dev));
     const pg = await b.newPage({ viewport: { width: d.FW * T.length, height: d.FH }, deviceScaleFactor: d.dpr });
     await pg.goto('file://' + html); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(600);
@@ -61,7 +64,7 @@ body{width:${PW}px;height:${d.FH}px;overflow:hidden;font-family:Inter,system-ui,
       const b = f.querySelector('.blk'), h = b.scrollHeight, sc = f.querySelector('.scr').getBoundingClientRect();
       return h > b.clientHeight || sc.bottom > FH - 20 ? `${i + 1}: başlık ${h}/${b.clientHeight}, ekran altı ${Math.round(sc.bottom)}` : null; }).filter(Boolean), d.FH);
     if (over.length) console.log('TAŞIYOR', dev, over.join(', '));
-    await pg.screenshot({ path: path.join(__dirname, `pano-${dev}.png`) });
+    await pg.screenshot({ path: path.join(OUT_DIR, `pano-${dev}.png`) });
     console.log('ok', dev);
   }
   await b.close();

@@ -26,7 +26,12 @@ node tools/store-shots/mercek-v2/render.js             # başlıklı panorama �
   07 davet, 08 ekip); `render.js` yeni sıraya göre dizer. Yollar çalışma klasörüne göredir (`FONTS`, `SHOTS`, kit yolu): çalıştırmadan önce düzelt.
 - `run.js` ekrandaki metni denetler (eğitim, modül, Kütüphane, Kaynak, Nazlı, macera, ClinicApp, hata metni yok) ve kenarda / yüzen alt menünün
   kenarında kesilen yazı olup olmadığına bakar (`fits.js`, `framefit.js`). Kaydırma değerleri deneme verisine ve ekran içeriğine bağlıdır.
-- **Yeniden çekim bekliyor (24 Kasım uygulama güncellemeleri):** pano açıklaması kalktı, zil işareti var (pano karesinde bildirimler okunmuş
-  sayılmasın), "Ebeveyn: …" simgesiz, başlıkta "Uzman: sen", rutin adları "Sabah rutini" / "Sakin bir akşam", davet (i) metni yeni. Metin
-  denetimine "Sorumlu", "Güne hazır sabah", "Sakin akşam" eklenir. iPhone pano karesi başlıktan başlamalı.
+- **30 Kasım 2026 yeniden çekimi (24 Kasım uygulama sürümü, clinic-app#98 = TestFlight 157):** altı kare iki cihazda bu sürümün ekranlarıyla.
+  Pano karesi uygulamanın başlığından başlar (iPhone 14 pt, iPad 12 pt kaydırma; başlık görünür, yüzen menünün ve ekranın kenarında yarım yazı
+  yok; katı kart / simge denetimi bu aralıkta değer geçirmediği için sabit değer). Çekimde klinik adı "Örnek Klinik" (deneme verisindeki
+  "Örnek Danışmanlık Merkezi" telefonda 24 pt başlıkta üç satıra kırılıyor). Pano karesinde bildirimler okunmuş sayılmaz (`KEEPNOTIF`, zil
+  işareti görünür). Metin denetiminde "Sorumlu", "Güne hazır sabah", "Sakin akşam" var.
+- `render.js` yolları ortamdan: `FONTS` (poppins-{latin,latin-ext}-{700,800}-normal.woff2; `npm pack @fontsource/poppins` → `files/`),
+  `SHOTS_DIR` (içinde `iphone/` ve `ipad/`, yeni sırayla `01–06.png`: çekim numaraları 07, 01, 02, 03, 04, 06), `OUT_DIR` (panorama);
+  `python3 -I slice.py <OUT_DIR>` kareleri `<OUT_DIR>/iphone|ipad/` altına yazar.
 - Alt menü gizlenmez; açılan pencereler uygulamanın çizdiği gibi çekilir. Görseller alt ajanda gözle kontrol edilir.

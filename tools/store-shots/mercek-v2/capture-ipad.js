@@ -12,7 +12,9 @@ const hscroll = (p, x) => p.evaluate((x) => { const c = [...document.querySelect
 const DEF03b = '';
 let DEF06n = 5, DEF06s = 0, DEF06d = 0;
 const SCREENS = {
-  '01': async (p, o = {}) => { if (!o.explore) await fitIn(p, 'Danışanlar (6)', E('D01', 115), E('R01', 3)); },
+  // v7 (30 Kasım): pano uygulamanın başlığından başlar (en çok 17 pt kaydırma). 12 pt'de alt kenarda yarım yazı kalmıyor (son satırın adı tam,
+  // yalnız baş harf dairesi kenarda); katı denetim bu aralıkta değer geçirmediği için sabit.
+  '01': async (p, o = {}) => { if (!o.explore) await scrollBy(p, 'Danışanlar (6)', E('D01', 12)); },
   '02': async (p, o = {}) => { await openDeniz(p); await vis(p, 'Ev Rutinleri').first().click(); await wait(p, 1800);
     if (!o.explore && process.env.D02) await fitIn(p, 'Haftalık', E('D02', 0), E('R02', 4)); },
   '03': async (p, o = {}) => {
