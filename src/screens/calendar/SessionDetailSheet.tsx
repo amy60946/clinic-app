@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, ActivityIndicator } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, ActivityIndicator, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
-import { Cta, Segmented, SmallButton } from '../../components/ui';
+import { Segmented, SmallButton } from '../../components/ui';
 import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member } from '../../lib/clinic';
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
 import { track } from '../../lib/track';
@@ -21,22 +21,29 @@ import { errorText } from '../../lib/errors';
 // Seans ayrıntısı (ortak akislar.md 20, 2–4): Hazırlık = son yapılan seanstan bu yana evde olanlar + kendiliğinden gündem (C);
 // Kayıt = durum (yalnız Yapıldı / Yapılmadı, kullanıcı kararı 23 Kasım 2026), katılanlar, gözlem / çalışılan / sonraki adım (yalnız klinik),
 // aileye ev ödevi (Takip Planı'nın "Aileye gönder"i). Danışansız blokta yalnız durum ve düzeltme.
+// 30 Kasım 2026 (Moyo Mercek: 2.b.ii–iv, 10): "Kayıt" sekmesinin adı "Seans notları"; sayfanın üstünde tek "yalnız sen görürsün"
+// bandı (alan alan tekrar yok); yazılanlar kendiliğinden kaydedilir ("Kaydet" düğmesi ve kapatırken soru yok; yalnız kayıt
+// başarısız olursa sorulur); gündem maddesi düzenlenir ve silinir, "Ekle"den sonra klavye kapanır.
 export default function SessionDetailSheet(p: {
   session: Session | null; client: Client | null; me: ClinicianMe; team: Member[]; rooms: Room[];
   onClose: () => void; onChanged: () => void; onEdit: (s: Session) => void;
   onOpenClient: (c: Client, tab: Tab) => void;
 }) {
+  // aşağı çekerek / geri tuşuyla kapatma da bekleyen değişikliği kaydeder
+  const closer = useRef<(() => void) | null>(null);
   return (
-    <Modal visible={!!p.session} animationType="slide" presentationStyle="pageSheet" onRequestClose={p.onClose}>
-      {p.session && <Body key={p.session.id} {...p} session={p.session} />}
+    <Modal visible={!!p.session} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => (closer.current ? closer.current() : p.onClose())}>
+      {p.session && <Body key={p.session.id} {...p} session={p.session} closer={closer} />}
     </Modal>
   );
 }
 
+type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
+
 const ATTENDEES = ['Çocuk', 'Anne', 'Baba', 'Bakım veren', 'Kardeş'];
 
-function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, onOpenClient }:
-  Parameters<typeof SessionDetailSheet>[0] & { session: Session }) {
+function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, onOpenClient, closer }:
+  Parameters<typeof SessionDetailSheet>[0] & { session: Session; closer: React.MutableRefObject<(() => void) | null> }) {
   const [view, setView] = useState<'prep' | 'record'>(session.status === 'planned' && Date.parse(session.starts_at) > Date.now() ? 'prep' : 'record');
   const [data, setData] = useState<ClientData | null>(null);
   const [linkSessions, setLinkSessions] = useState<Session[]>([]);
@@ -55,8 +62,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   const planOn = config.flag(CARE_PLAN_FLAG);   // Takip Planı kapalıyken ev çalışması Ebeveyn Eğitimi'nde
   const trainingOn = config.flag(PARENT_TRAINING_FLAG);   // kapalıyken "Ebeveyn Eğitimi'ni aç" yok
   const [own, setOwn] = useState('');
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>('idle');
   const [pub, setPub] = useState(false);
   const now = new Date();
   const today = trDay(now.toISOString());
@@ -110,16 +116,57 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
     } catch (e) { Alert.alert('Değiştirilemedi', errorText(e)); }
   };
 
-  const save = async () => {
-    setSaving(true);
-    try {
-      await saveRecord(session.id, { attendees, observation, worked, next_step: nextStep, agenda, homework });
-      track('session.record', { note: !!(observation || worked || nextStep), agenda: agenda.length, homework: homework.length });
-      setDirty(false);
-      onChanged();
-      Alert.alert('Kaydedildi', 'Seans kaydı yalnız klinikte görünür.');
-    } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } finally { setSaving(false); }
-  };
+  // Kendiliğinden kayıt: her değişiklikten ~1 sn sonra; kapatırken bekleyen değişiklik hemen yazılır. Hazırlık'tan gelen
+  // hazır gündem dokunulmadıkça yazılmaz (yalnız bakmak kayıt oluşturmaz; kaydı olan seans silinemiyor).
+  const latest = useRef({ attendees, observation, worked, nextStep, agenda, homework });
+  latest.current = { attendees, observation, worked, nextStep, agenda, homework };
+  const dirty = useRef(false);
+  const savedAny = useRef(false);
+  const tracked = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flying = useRef<Promise<boolean> | null>(null);
+  const alive = useRef(true);
+  const write = useCallback((): Promise<boolean> => {
+    const v = latest.current;
+    dirty.current = false;
+    const run = saveRecord(session.id, { attendees: v.attendees, observation: v.observation, worked: v.worked, next_step: v.nextStep, agenda: v.agenda, homework: v.homework })
+      .then(() => {
+        savedAny.current = true;
+        if (!tracked.current) { tracked.current = true; track('session.record', { note: !!(v.observation || v.worked || v.nextStep), agenda: v.agenda.length, homework: v.homework.length }); }
+        if (alive.current) { setSaved(true); setSaveState(dirty.current ? 'pending' : 'saved'); }
+        return true;
+      })
+      .catch(() => { dirty.current = true; if (alive.current) setSaveState('error'); return false; })
+      .finally(() => { if (flying.current === run) flying.current = null; });
+    flying.current = run;
+    return run;
+  }, [session.id]);
+  const flush = useCallback(async (): Promise<boolean> => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (flying.current) await flying.current;
+    if (!dirty.current) return true;
+    if (alive.current) setSaveState('saving');
+    return write();
+  }, [write]);
+  const [saved, setSaved] = useState(false);   // bu açılışta kayıt yazıldı (kaydı olan seans silinmez)
+  const onChangedRef = useRef(onChanged); onChangedRef.current = onChanged;
+  useEffect(() => () => {
+    alive.current = false;
+    if (timer.current) clearTimeout(timer.current);
+    // pencere başka yoldan kapandıysa (danışanı aç, düzelt): bekleyen değişiklik yine yazılır
+    if (dirty.current) write().then((ok) => { if (ok) onChangedRef.current(); });
+  }, [write]);
+  const close = useCallback(async () => {
+    Keyboard.dismiss();
+    const ok = await flush();
+    const leave = () => { if (savedAny.current) onChangedRef.current(); onClose(); };
+    if (ok) return leave();
+    Alert.alert('Son değişiklik kaydedilemedi', 'Bağlantını kontrol edip yeniden dene.', [
+      { text: 'Yeniden dene', onPress: () => { close(); } },
+      { text: 'Kaydetmeden kapat', style: 'destructive', onPress: () => { dirty.current = false; leave(); } },
+    ]);
+  }, [flush, onClose]);
+  useEffect(() => { closer.current = close; return () => { closer.current = null; }; }, [close, closer]);
   const remove = () => {
     const run = async (scope: 'one' | 'following') => {
       try { await deleteSession(session.id, scope); track('session.delete', { scope }); onChanged(); onClose(); }
@@ -129,13 +176,20 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
       session.series_id ? [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Yalnız bu', style: 'destructive', onPress: () => run('one') }, { text: 'Bu ve sonrakiler', style: 'destructive', onPress: () => run('following') }]
         : [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Sil', style: 'destructive', onPress: () => run('one') }]);
   };
-  const touch = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); };
+  const touch = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    dirty.current = true;
+    setSaveState('pending');
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => { timer.current = null; flush(); }, 900);
+  };
+  const soloNote = team.length > 1 ? 'Yalnız sen ve yetkili ekibin görür; aile görmez.' : 'Yalnız sen görürsün; aile görmez.';
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <View style={s.column}>
         <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${session.mode === 'in_person' ? (room ? `${room.name}${room.location ? ` · ${room.location}` : ''}` : MODE_LABEL.in_person) : MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
-          onClose={() => { if (dirty) Alert.alert('Kaydedilmedi', 'Kayıttaki değişiklikler kaybolsun mu?', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Kapat', style: 'destructive', onPress: onClose }]); else onClose(); }}
+          onClose={close}
           right={<View style={{ alignSelf: 'center' }}><StatusChip status={status} /></View>} />
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={[s.row, { flexWrap: 'wrap' }]}>
@@ -148,7 +202,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           {!!session.family_note && <View style={[s.card, { backgroundColor: '#FFF3D6', borderColor: '#F1DFAE' }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
           {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>Neden: {session.cancel_reason}</Text>}
 
-          {client && <Segmented options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Kayıt' }]} value={view} onChange={setView} />}
+          {client && <Segmented options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} />}
           {!!loadErr && <Text style={[s.small, { color: colors.danger }]}>{loadErr}</Text>}
 
           {client && view === 'prep' && (
@@ -194,14 +248,25 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               {!outcomeOf(status) && !canMarkDone(session.starts_at, now) && <Text style={s.small}>Seans saatinden sonra işaretlenir.</Text>}
               {client && (
                 <>
-                  <FieldLabel>Katılanlar</FieldLabel>
-                  <Chips multi options={ATTENDEES.map((a) => ({ id: a, label: a === 'Çocuk' ? client.child_name : a }))} value={attendees}
-                    onChange={(a) => touch(setAttendees)(attendees.includes(a) ? attendees.filter((x) => x !== a) : [...attendees, a])} />
-                  <View style={[s.row, { marginTop: 10 }]}><Text style={s.label}>Seans notu</Text><Private /></View>
-                  <Note label="Gözlem" value={observation} onChange={touch(setObservation)} placeholder="Seansta ne gözlendi?" />
-                  <Note label="Çalışılan" value={worked} onChange={touch(setWorked)} placeholder="Neler çalışıldı?" />
-                  <Note label="Sonraki adım" value={nextStep} onChange={touch(setNextStep)} placeholder="Bir sonraki seansta ya da evde" />
-                  <AgendaBox agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} />
+                  {/* tek "yalnız sen" alanı: bant bir kez yazar, içindeki her şey aileye kapalı */}
+                  <View style={{ backgroundColor: '#FBF7EF', borderColor: '#EADFC9', borderWidth: 1, borderRadius: 14, overflow: 'hidden', marginTop: 6 }}>
+                    <View style={[s.row, { gap: 6, backgroundColor: '#F6EFE3', paddingHorizontal: 12, paddingVertical: 8 }]} accessibilityRole="text">
+                      <Ionicons name="eye-off-outline" size={14} color="#7A5A1E" />
+                      <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', color: '#7A5A1E' }}>{`Seans notları · ${soloNote}`}</Text>
+                    </View>
+                    <View style={{ padding: 12, gap: 4 }}>
+                      <Text style={s.label}>Katılanlar</Text>
+                      <View style={{ marginTop: 4 }}>
+                        <Chips multi options={ATTENDEES.map((a) => ({ id: a, label: a === 'Çocuk' ? client.child_name : a }))} value={attendees}
+                          onChange={(a) => touch(setAttendees)(attendees.includes(a) ? attendees.filter((x) => x !== a) : [...attendees, a])} />
+                      </View>
+                      <Note label="Gözlem" value={observation} onChange={touch(setObservation)} placeholder="Seansta ne gözlendi?" />
+                      <Note label="Çalışılan" value={worked} onChange={touch(setWorked)} placeholder="Neler çalışıldı?" />
+                      <Note label="Sonraki adım" value={nextStep} onChange={touch(setNextStep)} placeholder="Bir sonraki seansta ya da evde" />
+                      <View style={{ marginTop: 10 }}><AgendaBox bare agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} /></View>
+                    </View>
+                  </View>
+                  <SaveLine state={saveState} onRetry={() => { flush(); }} />
 
                   {!planOn && (trainingOn || homework.length > 0) && (
                     <View style={s.card}>
@@ -233,8 +298,6 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                       )}
                     <Pressable onPress={() => onOpenClient(client, 'goals')}><Text style={s.link}>Takip Planı'nı aç</Text></Pressable>
                   </View>}
-                  <Cta label="Kaydet" onPress={save} busy={saving} disabled={!dirty} />
-                  {!dirty && <Text style={[s.small, { textAlign: 'center' }]}>{record ? 'Kayıt güncel.' : 'Not ya da gündem yazınca kaydedebilirsin.'}</Text>}
                 </>
               )}
             </>
@@ -243,7 +306,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
             {status === 'planned' && <SmallButton label="Düzelt" onPress={() => onEdit(session)} />}
             {client && <SmallButton label="Danışanı aç" onPress={() => onOpenClient(client, 'summary')} />}
-            {!record && <SmallButton label="Sil" danger onPress={remove} />}
+            {!record && !saved && <SmallButton label="Sil" danger onPress={remove} />}
           </View>
         </ScrollView>
       </View>
@@ -256,10 +319,11 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
             const next = [...homework.filter((h) => !sent.some((x) => x.id === h.id)), ...sent];
             setHomework(next);
             await saveRecord(session.id, { attendees, observation, worked, next_step: nextStep, agenda, homework: next });
+            savedAny.current = true; setSaved(true);
             track('session.homework', { n: sent.length, held: hold.length });
             setPub(false);
             loadHomework(client, data?.tasks ?? [], today).then(setHw).catch(() => {});
-            Alert.alert('Aileye gönderildi', 'Ebeveyn tek bildirim alır; seans kaydına da yazıldı.');
+            Alert.alert('Aileye gönderildi', 'Ebeveyn tek bildirim alır; seans notlarına da yazıldı.');
           }} />
       )}
     </SafeAreaView>
@@ -282,29 +346,70 @@ function Note({ label, value, onChange, placeholder }: { label: string; value: s
     <View style={{ marginTop: 6 }}>
       <Text style={[s.small, { fontWeight: '700', marginBottom: 4 }]}>{label}</Text>
       <TextInput value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
-        style={[s.input, { minHeight: 64, textAlignVertical: 'top', backgroundColor: '#FFFCF6', borderColor: '#EADFC9' }]} />
+        style={[s.input, { minHeight: 64, textAlignVertical: 'top', backgroundColor: '#fff', borderColor: '#EADFC9' }]} />
     </View>
   );
 }
-function AgendaBox({ agenda, setAgenda, own, setOwn }: { agenda: AgendaItem[]; setAgenda: (a: AgendaItem[]) => void; own: string; setOwn: (v: string) => void }) {
+// Kendiliğinden kayıt satırı: ne olduğunu tek satırda söyler; hata olursa yeniden dene
+function SaveLine({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+  const text = state === 'saving' || state === 'pending' ? 'Kaydediliyor…' : state === 'saved' ? 'Kaydedildi' : state === 'error' ? 'Kaydedilemedi.' : 'Yazdıkların kendiliğinden kaydedilir.';
   return (
-    <View style={s.card}>
-      <View style={s.row}><Text style={[s.label, { flex: 1 }]}>Seans gündemi</Text><Private /></View>
+    <View style={[s.row, { justifyContent: 'center', gap: 6, minHeight: 22 }]} accessibilityLiveRegion="polite">
+      {state === 'saved' && <Ionicons name="checkmark-circle" size={14} color={colors.ok} />}
+      {state === 'error' && <Ionicons name="alert-circle" size={14} color={colors.danger} />}
+      <Text style={[s.small, state === 'error' && { color: colors.danger }]}>{text}</Text>
+      {state === 'error' && <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button"><Text style={s.link}>Yeniden dene</Text></Pressable>}
+    </View>
+  );
+}
+
+// Seans gündemi: kutuya dokun = yapıldı; kalem = yazıyı düzelt (boş bırakılırsa madde silinir); çöp = sil. "Ekle"den sonra klavye kapanır.
+// bare: "Seans notları"ndaki tek bej alanın içinde (kendi kartı ve "yalnız sen" etiketi yok).
+function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaItem[]; setAgenda: (a: AgendaItem[]) => void; own: string; setOwn: (v: string) => void; bare?: boolean }) {
+  const [edit, setEdit] = useState<{ i: number; text: string } | null>(null);
+  const add = () => {
+    if (own.trim()) { setAgenda([...agenda, { text: own.trim(), done: false }]); setOwn(''); }
+    Keyboard.dismiss();
+  };
+  const commit = () => {
+    if (!edit) return;
+    const t = edit.text.trim();
+    if (!t) setAgenda(agenda.filter((_, j) => j !== edit.i));
+    else if (t !== agenda[edit.i]?.text) setAgenda(agenda.map((x, j) => (j === edit.i ? { ...x, text: t } : x)));
+    setEdit(null);
+  };
+  return (
+    <View style={bare ? { gap: 8 } : s.card}>
+      <View style={s.row}><Text style={[s.label, { flex: 1 }]}>Seans gündemi</Text>{!bare && <Private />}</View>
       {agenda.length === 0 && <Text style={s.small}>Evden dikkat çeken bir şey yok. Kendi maddeni ekleyebilirsin.</Text>}
-      {agenda.map((a, i) => (
-        <Pressable key={i} onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { alignItems: 'flex-start' }]}
-          accessibilityRole="checkbox" accessibilityState={{ checked: a.done }}>
-          <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.navy} />
-          <View style={{ flex: 1 }}>
-            <Text style={[s.body, a.done && { color: colors.muted, textDecorationLine: 'line-through' }]}>{a.text}</Text>
-            {!!a.source && <Text style={s.small}>{a.source}</Text>}
-          </View>
-        </Pressable>
-      ))}
+      {agenda.map((a, i) => (edit?.i === i ? (
+        <View key={i} style={s.row}>
+          <TextInput value={edit.text} onChangeText={(t) => setEdit({ i, text: t })} autoFocus maxLength={160} style={[s.input, { flex: 1 }]}
+            accessibilityLabel="Gündem maddesini düzelt" onSubmitEditing={commit} onBlur={commit} returnKeyType="done" />
+          <SmallButton label="Tamam" onPress={commit} />
+        </View>
+      ) : (
+        <View key={i} style={[s.row, { alignItems: 'flex-start' }]}>
+          <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start' }]}
+            accessibilityRole="checkbox" accessibilityState={{ checked: a.done }}>
+            <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.navy} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.body, a.done && { color: colors.muted, textDecorationLine: 'line-through' }]}>{a.text}</Text>
+              {!!a.source && <Text style={s.small}>{a.source}</Text>}
+            </View>
+          </Pressable>
+          <Pressable onPress={() => setEdit({ i, text: a.text })} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Düzelt: ${a.text}`} style={{ padding: 3 }}>
+            <Ionicons name="create-outline" size={18} color={colors.muted} />
+          </Pressable>
+          <Pressable onPress={() => setAgenda(agenda.filter((_, j) => j !== i))} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Sil: ${a.text}`} style={{ padding: 3 }}>
+            <Ionicons name="trash-outline" size={18} color={colors.muted} />
+          </Pressable>
+        </View>
+      )))}
       <View style={s.row}>
         <TextInput value={own} onChangeText={setOwn} placeholder="Madde ekle…" placeholderTextColor={colors.muted} style={[s.input, { flex: 1 }]} maxLength={160}
-          onSubmitEditing={() => { if (own.trim()) { setAgenda([...agenda, { text: own.trim(), done: false }]); setOwn(''); } }} />
-        <SmallButton label="Ekle" onPress={() => { if (own.trim()) { setAgenda([...agenda, { text: own.trim(), done: false }]); setOwn(''); } }} />
+          onSubmitEditing={add} returnKeyType="done" />
+        <SmallButton label="Ekle" onPress={add} />
       </View>
     </View>
   );

@@ -33,7 +33,7 @@ const SEES_TRAINING: typeof SEES = [
 // Takip Planı ve ebeveyn eğitimi kapalıyken (23 Kasım 2026); seans ve rapor ortak akislar.md 27.1–27.2
 const SEES_BASIC: typeof SEES = [
   { title: 'Aile görür', tone: 'family', icon: 'people-outline', items: ['Hedef davranışlar ve stratejiler', 'Rutin ve adım önerileri', 'Aileye açık seanslar ve ücreti', 'Gönderdiğin raporlar'] },
-  { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Seans kaydı ve gündemi'] },
+  { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Seans notları ve gündemi'] },
   SEES[2],
 ];
 export function FamilySees({ compact, plan = true, training = true }: { compact?: boolean; plan?: boolean; training?: boolean }) {
