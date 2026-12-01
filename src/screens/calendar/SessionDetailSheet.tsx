@@ -8,9 +8,12 @@ import { loadClientData, type Client, type ClientData, type ClinicianMe, type Me
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
 import { track } from '../../lib/track';
 import {
-  KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf,
+  KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf, canDelete,
+  type SessionRequest,
   type Session, type SessionRecord, type Room, type AgendaItem, type HomeworkItem, type Prep, feeText } from '../../lib/sessionCore';
-import { loadLinkSessions, loadRecords, saveRecord, setSessionStatus, deleteSession } from '../../lib/sessions';
+import { loadLinkSessions, loadRecords, saveRecord, setSessionStatus, deleteSession, loadOpenRequests, sessionChangesSupported, sendFamilyNote,
+  type RequestAction, type Conflict } from '../../lib/sessions';
+import RequestCard from './RequestCard';
 import { loadHomework, sendHomework, type Homework } from '../../lib/homework';
 import PublishSheet from '../plan/PublishSheet';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
@@ -70,12 +73,52 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   const who = team.find((m) => m.id === session.clinician_id);
   const clientName = client?.child_name ?? session.title ?? 'Danışansız blok';
 
+  // Ailenin bekleyen saat önerisi (2.a) ve aileye not (11): sunucu önerisi uygulanmadıysa ikisi de görünmez
+  const [request, setRequest] = useState<SessionRequest | null>(null);
+  const [changesOn, setChangesOn] = useState(false);
+  const [familyNote, setFamilyNote] = useState('');
+  const [familyNoteSent, setFamilyNoteSent] = useState<{ text: string; at: string | null } | null>(null);
+  const [noteBusy, setNoteBusy] = useState(false);
+  const loadRequest = useCallback(() => {
+    sessionChangesSupported().then(setChangesOn).catch(() => {});
+    if (session.status !== 'planned') return;
+    loadOpenRequests([session.id]).then((l) => setRequest(l[0] ?? null)).catch(() => setRequest(null));
+  }, [session.id, session.status]);
+  useEffect(() => { loadRequest(); }, [loadRequest]);
+  const afterAnswer = (action: RequestAction, conflicts: Conflict[]) => {
+    onChangedRef.current();
+    if (action === 'keep') {
+      setRequest(null);
+      Alert.alert('Eski saat kaldı', 'Aileye bildirildi.');
+      return;
+    }
+    const msg = action === 'cancel' ? 'Seans iptal edildi; aileye bildirildi.'
+      : `Seans taşındı; aileye bildirildi.${conflicts.length ? ' Bu saatte başka bir seansla çakışma var, takvimde kontrol et.' : ''}`;
+    Alert.alert(action === 'cancel' ? 'İptal edildi' : 'Saat güncellendi', msg);
+    onClose();
+  };
+  const sendNote = async () => {
+    setNoteBusy(true);
+    try {
+      const r = await sendFamilyNote(session.id, familyNote);
+      track('session.family_note', { notified: r.notified });
+      savedAny.current = true; setSaved(true);
+      setFamilyNoteSent(r.saved ? { text: familyNote.trim(), at: new Date().toISOString() } : null);
+      Alert.alert(r.saved ? 'Aileye gönderildi' : 'Not kaldırıldı', r.saved ? (r.notified ? 'Ebeveyn Moyo\'da bildirim alır.' : 'Not güncellendi. Yeni bildirim gitmedi (aynı seans için 10 dakikada bir bildirim gider).') : 'Aile artık bu notu görmez.');
+    } catch (e) {
+      Alert.alert('Gönderilemedi', errorText(e));
+    } finally {
+      setNoteBusy(false);
+    }
+  };
+
   const load = useCallback(async () => {
     try {
       const [ls, rec] = await Promise.all([client ? loadLinkSessions(client.link_id) : Promise.resolve([] as Session[]), loadRecords([session.id])]);
       setLinkSessions(ls);
       const r = rec[session.id] ?? null;
       setRecord(r);
+      if (r?.note_to_family) { setFamilyNote(r.note_to_family); setFamilyNoteSent({ text: r.note_to_family, at: r.note_to_family_at ?? null }); }
       if (r) {
         setAttendees(r.attendees); setObservation(r.observation ?? ''); setWorked(r.worked ?? ''); setNextStep(r.next_step ?? '');
         setAgenda(r.agenda ?? []); setHomework(r.homework ?? []);
@@ -190,7 +233,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
       <View style={s.column}>
         <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${session.mode === 'in_person' ? (room ? `${room.name}${room.location ? ` · ${room.location}` : ''}` : MODE_LABEL.in_person) : MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
           onClose={close}
-          right={<View style={{ alignSelf: 'center' }}><StatusChip status={status} /></View>} />
+          right={<View style={{ alignSelf: 'center' }}><StatusChip status={status} by={session.cancelled_by} /></View>} />
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={[s.row, { flexWrap: 'wrap' }]}>
             {session.visible_to_family ? <Tag icon="eye-outline" text="Ailede görünür" /> : client ? <Tag icon="eye-off-outline" text="Aileye gösterilmiyor" /> : null}
@@ -200,7 +243,8 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               text={RESPONSE_LABEL[session.family_response]} warn={session.family_response === 'unavailable'} />}
           </View>
           {!!session.family_note && <View style={[s.card, { backgroundColor: '#FFF3D6', borderColor: '#F1DFAE' }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
-          {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>Neden: {session.cancel_reason}</Text>}
+          {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>{session.cancelled_by === 'family' ? 'Ailenin notu' : 'Neden'}: {session.cancel_reason}</Text>}
+          {!!request && status === 'planned' && <RequestCard session={session} request={request} onDone={afterAnswer} />}
 
           {client && <Segmented options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} />}
           {!!loadErr && <Text style={[s.small, { color: colors.danger }]}>{loadErr}</Text>}
@@ -269,6 +313,31 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                   </View>
                   {saveState === 'idle' && <Text style={[s.small, { textAlign: 'center' }]}>Yazdıkların kendiliğinden kaydedilir.</Text>}
 
+                  {/* Aileye not (Moyo Mercek 11): bej alanın dışında, ayrı ve beyaz; yalnız bu alan aileye gider, gönderince */}
+                  {changesOn && (
+                    <View style={s.card}>
+                      <View style={s.row}>
+                        <Ionicons name="paper-plane-outline" size={16} color={colors.navy} />
+                        <Text style={[s.label, { flex: 1 }]}>Aileye not</Text>
+                        {!!familyNoteSent && <Text style={s.small}>{familyNoteSent.at ? `Gönderildi · ${new Date(familyNoteSent.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : 'Gönderildi'}</Text>}
+                      </View>
+                      {session.visible_to_family ? (
+                        <>
+                          <Text style={s.small}>Seanstan sonra aileye kısa bir not bırak; ebeveyn Moyo › Uzmanım › Randevular'da okur.</Text>
+                          <TextInput value={familyNote} onChangeText={setFamilyNote} multiline maxLength={1000} placeholder="Ör. Bu hafta akşam rutininde zamanlayıcıyı deneyelim."
+                            placeholderTextColor={colors.muted} accessibilityLabel="Aileye not"
+                            style={[s.input, { minHeight: 84, textAlignVertical: 'top' }]} />
+                          <View style={[s.row, { justifyContent: 'flex-end' }]}>
+                            {familyNote.length > 800 && <Text style={[s.small, { flex: 1 }]}>{`${familyNote.length} / 1000`}</Text>}
+                            {(familyNoteSent ? familyNote.trim() !== familyNoteSent.text : !!familyNote.trim()) && (
+                              <SmallButton label={familyNoteSent && !familyNote.trim() ? 'Notu kaldır' : 'Aileye gönder'} busy={noteBusy} onPress={sendNote} />
+                            )}
+                          </View>
+                        </>
+                      ) : <Text style={s.small}>Bu seans aileye gösterilmiyor. Not göndermek için seansı düzeltip "Aile uygulamasında göster"i aç.</Text>}
+                    </View>
+                  )}
+
                   {!planOn && (trainingOn || homework.length > 0) && (
                     <View style={s.card}>
                       <Text style={s.label}>Ebeveynin ev çalışması</Text>
@@ -307,7 +376,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
             {status === 'planned' && <SmallButton label="Düzelt" onPress={() => onEdit(session)} />}
             {client && <SmallButton label="Danışanı aç" onPress={() => onOpenClient(client, 'summary')} />}
-            {!record && !saved && <SmallButton label="Sil" danger onPress={remove} />}
+            {canDelete(status, !!record || saved) && <SmallButton label="Sil" danger onPress={remove} />}
           </View>
         </ScrollView>
       </View>

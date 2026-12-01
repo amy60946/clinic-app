@@ -11,11 +11,11 @@ import { track } from '../../lib/track';
 import { useTabBarScroll } from '../../lib/tabBar';
 import {
   STATUS_META, KIND_LABEL, DEFAULT_SETTINGS, layoutDay, noteDue, trDay, trMinutes, trToIso, mondayOfDay, shortDay, longDay, timeRange,
-  minToHhmm, isMissed, isOfferLeftover, CALENDAR_EXTRAS,
+  minToHhmm, isMissed, isOfferLeftover, CALENDAR_EXTRAS, statusMetaOf,
   type Session, type SessionRecord, type Room, type Availability, type SessionSettings, type ExternalEvent,
 } from '../../lib/sessionCore';
 import {
-  SessionsNotInstalled, loadSessions, loadSession, loadRecords, loadSettings, listRooms, listAvailability, loadExternal, loadBusyElsewhere,
+  SessionsNotInstalled, loadSessions, loadSession, loadRecords, loadSettings, listRooms, listAvailability, loadExternal, loadBusyElsewhere, loadOpenRequests,
 } from '../../lib/sessions';
 import type { Tab } from '../client/ClientScreen';
 import SessionSheet, { type SessionPreset } from './SessionSheet';
@@ -54,6 +54,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [ext, setExtRaw] = useState<ExternalEvent | null>(null);
+  const [asks, setAsks] = useState<Set<string>>(new Set());
   const setExt = (e: ExternalEvent | null) => {
     if (e?.source_id === 'workspace') return Alert.alert(e.summary ?? 'Başka hesap', 'Bu saatte başka hesabında seansın var. Ayrıntısı için o hesaba geç.');
     setExtRaw(e);
@@ -82,6 +83,8 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
       const mine: ExternalEvent[] = other.filter((b) => b.clinic).map((b, i) => ({ id: `ws-${i}-${b.starts_at}`, source_id: 'workspace', uid: '',
         starts_at: b.starts_at, ends_at: b.ends_at, summary: b.clinic, session_id: null, ignored: false }));
       setSessions(ss.filter((x) => !isOfferLeftover(x))); setExternal([...ex.filter((e) => !e.session_id && !e.ignored), ...mine]);
+      // ailenin yanıt bekleyen saat önerileri (Moyo Mercek 2.a): seansta işaret, yanda liste
+      loadOpenRequests().then((l) => setAsks(new Set(l.map((r) => r.session_id)))).catch(() => setAsks(new Set()));
       const doneIds = ss.filter((x) => x.status === 'done').map((x) => x.id);
       setRecords(await loadRecords(doneIds).catch(() => ({})));
       setError('');
@@ -174,7 +177,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
               <Text style={s.body} numberOfLines={1}>{nameOf(x)}</Text>
               <Text style={s.small} numberOfLines={1}>{KIND_LABEL[x.kind]}{x.family_response === 'unavailable' ? ' · aile: uygun değil' : ''}</Text>
             </View>
-            <StatusChip status={x.status} small />
+            <StatusChip status={x.status} by={x.cancelled_by} small />
           </Pressable>
         ))}
       </View>}
@@ -184,6 +187,16 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
           <Mini n={weekStats.total} t="seans" /><Mini n={weekStats.done} t="yapıldı" /><Mini n={weekStats.missed} t="yapılmadı" />
         </View>
       </View>
+      {shown.some((x) => asks.has(x.id)) && (
+        <View style={[s.card, { borderColor: '#F1DFAE', backgroundColor: '#FFF8E6' }]}>
+          <Text style={s.label}>Aile yeni saat öneriyor</Text>
+          {shown.filter((x) => asks.has(x.id)).slice(0, 6).map((x) => (
+            <Pressable key={x.id} onPress={() => setDetail(x)} style={{ paddingVertical: 4 }}>
+              <Text style={s.body}>{nameOf(x)} <Text style={s.small}>· {shortDay(trDay(x.starts_at))} {timeRange(x).slice(0, 5)}</Text></Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {due.length > 0 && (
         <View style={[s.card, { borderColor: '#EADFC9', backgroundColor: '#FFFCF6' }]}>
           <Text style={s.label}>Notu bekleyen {due.length} seans</Text>
@@ -236,8 +249,8 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
               <Animated.View {...pan.panHandlers} style={{ flex: 1, minWidth: 0, width: '100%', minHeight: wide ? undefined : view === 'day' ? 140 : 380, transform: [{ translateX: drag }],
                 opacity: drag.interpolate({ inputRange: [-90, 0, 90], outputRange: [0.35, 1, 0.35], extrapolate: 'clamp' }) }}>
                 {wide || view === 'week' && width >= 700
-                  ? <Grid days={days} today={today} sessions={inRange} external={external} hours={CALENDAR_EXTRAS ? myHours : []} nameOf={nameOf} onOpen={setDetail} onExt={setExt} onNew={newAt} />
-                  : <Agenda days={days} today={today} sessions={inRange} external={external} nameOf={nameOf} onOpen={setDetail} onExt={setExt} onNew={(d) => newAt(d, '10:00')}
+                  ? <Grid days={days} today={today} sessions={inRange} external={external} hours={CALENDAR_EXTRAS ? myHours : []} nameOf={nameOf} asks={asks} onOpen={setDetail} onExt={setExt} onNew={newAt} />
+                  : <Agenda days={days} today={today} sessions={inRange} external={external} nameOf={nameOf} asks={asks} onOpen={setDetail} onExt={setExt} onNew={(d) => newAt(d, '10:00')}
                       week={view === 'week' ? weekDays : undefined} onPick={(d) => { setAnchor(d); setView('day'); }} />}
                 {(inRange.length > 0 || external.length > 0) && <Legend grid={wide || view === 'week' && width >= 700} ext={external.length > 0} />}
               </Animated.View>
@@ -280,10 +293,10 @@ function Legend({ grid, ext }: { grid: boolean; ext: boolean }) {
 }
 
 const PX = 1.05;   // dakika başına piksel
-type GridProps = { days: string[]; today: string; sessions: Session[]; external: ExternalEvent[]; hours?: Availability[]; nameOf: (x: Session) => string;
+type GridProps = { days: string[]; today: string; sessions: Session[]; external: ExternalEvent[]; hours?: Availability[]; nameOf: (x: Session) => string; asks?: Set<string>;
   onOpen: (x: Session) => void; onExt: (e: ExternalEvent) => void; onNew: (day: string, hhmm: string) => void };
 
-function Grid({ days, today, sessions, external, hours: work = [], nameOf, onOpen, onExt, onNew }: GridProps) {
+function Grid({ days, today, sessions, external, hours: work = [], nameOf, onOpen, onExt, onNew, asks }: GridProps) {
   const mins = [...sessions.map((x) => trMinutes(x.starts_at)), ...external.map((e) => trMinutes(e.starts_at))];
   const ends = [...sessions.map((x) => trMinutes(x.starts_at) + x.duration_min), ...external.map((e) => trMinutes(e.ends_at))];
   const h0 = Math.min(8, ...mins.map((m) => Math.floor(m / 60))), h1 = Math.max(20, ...ends.map((m) => Math.ceil(m / 60)));
@@ -329,7 +342,7 @@ function Grid({ days, today, sessions, external, hours: work = [], nameOf, onOpe
                     </Pressable>
                   );
                 })}
-                {placed.map(({ item: x, top, height: hh, col, cols }) => <Block key={x.id} x={x} name={nameOf(x)} onPress={() => onOpen(x)}
+                {placed.map(({ item: x, top, height: hh, col, cols }) => <Block key={x.id} x={x} name={nameOf(x)} ask={asks?.has(x.id)} onPress={() => onOpen(x)}
                   style={{ position: 'absolute', top, height: hh, left: `${(col / cols) * 100}%`, width: `${100 / cols}%` }} />)}
                 {d === today && nowMin >= h0 * 60 && nowMin <= h1 * 60 && (
                   <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: (nowMin - h0 * 60) * PX, height: 2, backgroundColor: colors.danger }} />
@@ -343,8 +356,8 @@ function Grid({ days, today, sessions, external, hours: work = [], nameOf, onOpe
   );
 }
 
-function Block({ x, name, onPress, style }: { x: Session; name: string; onPress: () => void; style: object }) {
-  const m = STATUS_META[x.status];
+function Block({ x, name, onPress, style, ask }: { x: Session; name: string; onPress: () => void; style: object; ask?: boolean }) {
+  const m = statusMetaOf(x);
   const planned = x.status === 'planned';
   return (
     <View style={[style, { padding: 2 }]}>
@@ -354,7 +367,7 @@ function Block({ x, name, onPress, style }: { x: Session; name: string; onPress:
           <Text style={{ flex: 1, fontSize: 12.5, fontWeight: '700', color: x.status === 'postponed' ? colors.muted : colors.navy,
             textDecorationLine: x.status === 'postponed' ? 'line-through' : 'none' }} numberOfLines={1}>{name}</Text>
           {x.visible_to_family && <Ionicons name="eye-outline" size={11} color={colors.muted} />}
-          {x.family_response === 'unavailable' && <Ionicons name="alert-circle" size={12} color="#9A6B00" />}
+          {(ask || x.family_response === 'unavailable') && <Ionicons name={ask ? 'time' : 'alert-circle'} size={12} color="#9A6B00" accessibilityLabel={ask ? 'Aile yeni saat öneriyor' : undefined} />}
         </View>
         <Text style={{ fontSize: 11, color: m.fg }} numberOfLines={1}>{timeRange(x)} · {KIND_LABEL[x.kind]}</Text>
       </Pressable>
@@ -388,7 +401,7 @@ function WeekStrip({ week, today, sessions, onPick }: { week: string[]; today: s
   );
 }
 
-function Agenda({ days, today, sessions, external, nameOf, onOpen, onExt, onNew, week, onPick }: Omit<GridProps, 'onNew'> & {
+function Agenda({ days, today, sessions, external, nameOf, onOpen, onExt, onNew, week, onPick, asks }: Omit<GridProps, 'onNew'> & {
   onNew: (day: string) => void; week?: string[]; onPick?: (d: string) => void;
 }) {
   return (
@@ -420,14 +433,14 @@ function Agenda({ days, today, sessions, external, nameOf, onOpen, onExt, onNew,
               <View style={[s.card, { alignItems: 'center' }]}><Text style={s.small}>Seans yok.</Text></View>
             ))}
             {list.map((x) => (
-              <Pressable key={x.id} onPress={() => onOpen(x)} style={[s.card, s.row, { borderLeftWidth: 4, borderLeftColor: STATUS_META[x.status].line, paddingVertical: 10 }]}>
+              <Pressable key={x.id} onPress={() => onOpen(x)} style={[s.card, s.row, { borderLeftWidth: 4, borderLeftColor: statusMetaOf(x).line, paddingVertical: 10 }]}>
                 <Text style={{ width: 54, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] }}>{timeRange(x).slice(0, 5)}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[s.body, { fontWeight: '600' }, x.status === 'postponed' && { textDecorationLine: 'line-through', color: colors.muted }]} numberOfLines={1}>{nameOf(x)}</Text>
-                  <Text style={s.small} numberOfLines={1}>{timeRange(x)} · {KIND_LABEL[x.kind]}{x.family_response === 'unavailable' ? ' · aile: uygun değil' : ''}</Text>
+                  <Text style={s.small} numberOfLines={1}>{timeRange(x)} · {KIND_LABEL[x.kind]}{asks?.has(x.id) ? ' · aile yeni saat öneriyor' : x.family_response === 'unavailable' ? ' · aile: uygun değil' : ''}</Text>
                 </View>
                 {x.visible_to_family && <Ionicons name="eye-outline" size={14} color={colors.muted} />}
-                <StatusChip status={x.status} small />
+                <StatusChip status={x.status} by={x.cancelled_by} small />
               </Pressable>
             ))}
             {ext.map((e) => (

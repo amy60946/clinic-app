@@ -14,13 +14,19 @@ export type Session = {
   package_id: string | null; waitlist_id: string | null; offer_expires_at: string | null; external_uid: string | null;
   created_at: string; updated_at: string;
   fee?: number | string | null;   // TL, uzmanın elle yazdığı ücret (akislar 27.1); eski sunucuda yok
+  cancelled_by?: 'clinic' | 'family' | null;   // iptal eden (ortak akislar 20.1); eski sunucuda yok
 };
 export type AgendaItem = { text: string; done: boolean; source?: string };
 export type HomeworkItem = { kind: 'suggestion' | 'module' | 'goal'; id: string; title: string };
 export type SessionRecord = {
   session_id: string; attendees: string[]; observation: string | null; worked: string | null; next_step: string | null;
   agenda: AgendaItem[]; homework: HomeworkItem[]; author_id: string | null; updated_at: string;
+  note_to_family?: string | null; note_to_family_at?: string | null;   // "Aileye not" (Moyo Mercek 11, akislar 20.1.3); eski sunucuda yok
 };
+// Ailenin yeni gün / saat önerisi (Moyo Mercek 2.a, ortak akislar 20.1; tablo clinic_session_requests). Seçenek: gün + günün bölümü ya da tam saat
+export type DayPart = 'morning' | 'afternoon' | 'evening';
+export type RequestOption = { date: string; part?: DayPart | null; time?: string | null };
+export type SessionRequest = { id: string; session_id: string; options: RequestOption[]; note: string | null; status: string; expires_at: string; created_at: string };
 export type Room = { id: string; name: string; location: string | null; active: boolean };
 export type Availability = { id: string; clinician_id: string; weekday: number; start_time: string; end_time: string; room_id: string | null; bookable: boolean };
 export type SessionSettings = {
@@ -48,6 +54,21 @@ export const STATUS_META: Record<SessionStatus, { label: string; bg: string; fg:
   postponed: { label: 'Ertelendi', bg: '#ECEEF3', fg: '#5D6680', line: '#C5C9D3' },
   offered: { label: 'Teklif edildi', bg: '#E6EAF5', fg: '#2C4A9A', line: '#2C4A9A' },
 };
+// Aile iptal ettiyse çipte "Aile iptal etti" (sayımda yine "Yapılmadı")
+export const FAMILY_CANCELLED_META = { label: 'Aile iptal etti', bg: '#FFF3D6', fg: '#7A5600', line: '#C99A2E' };
+export const statusMetaOf = (s: Pick<Session, 'status' | 'cancelled_by'>) => (s.status === 'cancelled' && s.cancelled_by === 'family' ? FAMILY_CANCELLED_META : STATUS_META[s.status]);
+export const PART_LABEL: Record<DayPart, string> = { morning: 'Sabah', afternoon: 'Öğleden sonra', evening: 'Akşam' };
+// Bölüm seçilmiş öneride kabul ederken önerilen başlangıç saati (uzman değiştirebilir)
+export const PART_START: Record<DayPart, string> = { morning: '10:00', afternoon: '14:00', evening: '18:00' };
+export const optionText = (o: RequestOption) => `${shortDay(o.date)} · ${o.time ? o.time : o.part ? PART_LABEL[o.part] : 'saat fark etmez'}`;
+export const optionStart = (o: RequestOption) => o.time || (o.part ? PART_START[o.part] : '10:00');
+// "18 sa kaldı" / "40 dk kaldı" (öneri en çok 48 saat bekler)
+export const leftText = (expiresAt: string, now: Date) => {
+  const m = Math.max(0, Math.round((Date.parse(expiresAt) - now.getTime()) / 60e3));
+  return m >= 60 ? `${Math.floor(m / 60)} sa kaldı` : `${m} dk kaldı`;
+};
+// Silme (ortak akislar 20.1.5): planlı seans notu olsa da silinir; kapanmış seans yalnız kaydı yoksa
+export const canDelete = (status: SessionStatus, hasRecord: boolean) => status === 'planned' || status === 'offered' || !hasRecord;
 export const isMissed = (st: SessionStatus) => st === 'no_show' || st === 'late_cancel' || st === 'cancelled';
 // Durum seçiminde işaretli görünen sonuç (eski "geç iptal" / "iptal" satırı "Yapılmadı" seçili görünür)
 export const outcomeOf = (st: SessionStatus): 'done' | 'no_show' | null => (st === 'done' ? 'done' : isMissed(st) ? 'no_show' : null);

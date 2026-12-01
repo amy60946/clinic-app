@@ -15,6 +15,8 @@ const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   verification_approved: 'shield-checkmark-outline', verification_rejected: 'alert-circle-outline', verification_suspended: 'shield-outline',
   kvkk_answered: 'document-text-outline',
   nudge: 'bulb-outline',   // hatırlatma ve ipucu (sunucu motoru; ortak akislar.md 25)
+  // seans (ortak akislar.md 20, 20.1): dokununca o seans açılır
+  session_change_requested: 'time-outline', session_family_cancelled: 'close-circle-outline',
 };
 
 // Danışan ekranında birden çok çocuklu bildirim (kardeşler) yalnız bu çocuğun adıyla gösterilir

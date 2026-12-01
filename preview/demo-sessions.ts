@@ -4,7 +4,7 @@ type Row = Record<string, any>;
 type Res = { data: any; error: { message: string } | null };
 
 export const SESSION_TABLES = ['clinic_sessions', 'clinic_session_records', 'clinic_rooms', 'clinic_session_settings', 'clinic_availability',
-  'clinic_session_packages', 'clinic_waitlist', 'clinic_calendar_feeds', 'clinic_calendar_sources', 'clinic_external_events'];
+  'clinic_session_packages', 'clinic_waitlist', 'clinic_calendar_feeds', 'clinic_calendar_sources', 'clinic_external_events', 'clinic_session_requests'];
 
 const uid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 3) | 8).toString(16); });
 const nowIso = () => new Date().toISOString();
@@ -29,6 +29,7 @@ const base = (p: Row): Row => ({
 // ekip toplantısı, bekleme listesi, paket, dış takvim etkinliği
 export function seedSessions(x: Row) {
   SESSION_TABLES.forEach((t) => { x[t] = x[t] ?? []; });
+  seedRequests(x);
   if (x.sessionsSeeded || !x.clinic_links?.some((l: Row) => l.id === 'demo-link')) return;
   const today = trDay(nowIso());
   const links: Record<string, Row | undefined> = Object.fromEntries(x.clinic_links.map((l: Row) => [l.child_id, l]));
@@ -77,6 +78,23 @@ export function seedSessions(x: Row) {
   x.clinic_calendar_sources.push({ id: 'src-1', clinician_id: 'demo-clinician', clinic_id: 'demo-clinic', label: 'Kişisel takvim', url: 'https://calendar.google.com/calendar/ical/ornek/basic.ics', last_synced_at: nowIso(), last_error: null, created_at: nowIso() });
   x.clinic_external_events.push({ id: 'ext-1', source_id: 'src-1', clinician_id: 'demo-clinician', clinic_id: 'demo-clinic', uid: 'e1', starts_at: at(nextDow(addD(today, 1), 4), '17:30'), ends_at: at(nextDow(addD(today, 1), 4), '18:30'), summary: 'Süpervizyon', session_id: null, ignored: false, synced_at: nowIso() });
   x.sessionsSeeded = true;
+  seedRequests(x);
+}
+
+// Ailenin saat önerisi (Moyo Mercek 2.a, ortak proposed/20261201100000_session_changes.sql): Nazlı'nın ikinci gelecek seansı için
+// iki günlük öneri ve not. Daha önce açılmış önizlemeye de bir kez eklenir.
+function seedRequests(x: Row) {
+  if (x.requestsSeeded || !x.sessionsSeeded) return;
+  const now = Date.now();
+  const s = (x.clinic_sessions ?? []).filter((r: Row) => r.link_id === 'demo-link' && r.status === 'planned' && Date.parse(r.starts_at) > now + 864e5)
+    .sort((a: Row, b: Row) => a.starts_at.localeCompare(b.starts_at))[0];
+  if (!s) return;
+  const d = trDay(s.starts_at);
+  x.clinic_session_requests.push({ id: uid(), session_id: s.id, clinic_id: s.clinic_id, family_id: 'demo-family',
+    options: [{ date: addD(d, 1), part: 'afternoon', time: null }, { date: addD(d, 2), part: null, time: '16:30' }],
+    note: 'O gün okulda gezi var, eve geç dönüyoruz.', status: 'pending', expires_at: new Date(now + 40 * 3600e3).toISOString(),
+    created_at: new Date(now - 2 * 3600e3).toISOString(), answered_at: null, answer_note: null, new_starts_at: null, closed_at: null });
+  x.requestsSeeded = true;
 }
 
 type Ctx = { db: Row; me: Row | null; uid: string; linkVisible: (m: Row, l: Row) => boolean; save: () => void; notify: (userId: string, app: string, kind: string, title: string, body: string, data: Row, childId?: string | null) => void };
@@ -87,7 +105,7 @@ export function sessionVisible(table: string, r: Row, m: Row | null, db: Row, li
   const byLink = (id: string | null) => !!id && linkVisible(m, db.clinic_links.find((l: Row) => l.id === id));
   const sessionSeen = (s: Row | undefined) => !!s && s.clinic_id === m.clinic_id && (s.link_id ? byLink(s.link_id) : s.clinician_id === m.id || m.role === 'owner');
   if (table === 'clinic_sessions') return sessionSeen(r);
-  if (table === 'clinic_session_records') return sessionSeen(db.clinic_sessions.find((s: Row) => s.id === r.session_id));
+  if (table === 'clinic_session_records' || table === 'clinic_session_requests') return sessionSeen(db.clinic_sessions.find((s: Row) => s.id === r.session_id));
   if (['clinic_rooms', 'clinic_session_settings', 'clinic_availability'].includes(table)) return r.clinic_id === m.clinic_id;
   if (['clinic_session_packages', 'clinic_waitlist'].includes(table)) return r.clinic_id === m.clinic_id && byLink(r.link_id);
   return r.clinician_id === m.id;
@@ -120,6 +138,7 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
 
   if (!me && name.startsWith('clinic_')) {
     if (['clinic_session_create', 'clinic_session_update', 'clinic_session_set_status', 'clinic_session_delete', 'clinic_session_record_save', 'clinic_busy',
+         'clinic_session_request_answer', 'clinic_session_family_note',
          'clinic_session_settings', 'clinic_session_settings_save', 'clinic_room_save', 'clinic_package_save', 'clinic_waitlist_save', 'clinic_waitlist_offer',
          'clinic_calendar_feed', 'clinic_calendar_source_save', 'clinic_external_event_mark'].includes(name)) return fail('Uzman hesabı gerekli');
     return undefined;
@@ -141,6 +160,7 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
     }
     case 'clinic_session_create': {
       const p = a.p ?? {};
+      if (Date.parse(p.starts_at) < Date.now() - 5 * 60e3) return fail('session_in_past');
       if (p.link_id && !c.linkVisible(me!, db.clinic_links.find((l: Row) => l.id === p.link_id))) return fail('link_not_visible');
       const clin = p.clinician_id ?? me!.id;
       if (clin !== me!.id && me!.role !== 'owner') return fail('only_owner_assigns');
@@ -165,6 +185,8 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
       if (!seen(s)) return fail('session_not_found');
       const p = a.p ?? {};
       const delta = p.starts_at ? Date.parse(p.starts_at) - Date.parse(s.starts_at) : 0;
+      if (delta && Date.parse(p.starts_at) < Date.now() - 5 * 60e3) return fail('session_in_past');
+      if (delta) db.clinic_session_requests.filter((r: Row) => r.session_id === s.id && r.status === 'pending').forEach((r: Row) => Object.assign(r, { status: 'superseded', closed_at: nowIso() }));
       const list = db.clinic_sessions.filter((x: Row) => x.id === s.id || (a.p_scope === 'following' && s.series_id && x.series_id === s.series_id && x.starts_at > s.starts_at && x.status === 'planned'));
       let conf: Row[] = [];
       const wasVisible = s.visible_to_family;
@@ -195,12 +217,59 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
     case 'clinic_session_delete': {
       const s = db.clinic_sessions.find((x: Row) => x.id === a.p_id);
       if (!seen(s)) return fail('session_not_found');
-      if (db.clinic_session_records.some((r: Row) => r.session_id === s.id)) return fail('session_has_record');
+      // 1 Aralık 2026 (akislar 20.1.5): planlı seans notu olsa da silinir; kapanmış seans yalnız kaydı yoksa
+      if (!['planned', 'offered'].includes(s.status) && db.clinic_session_records.some((r: Row) => r.session_id === s.id)) return fail('session_has_record');
       if (s.visible_to_family && Date.parse(s.starts_at) > Date.now()) familyNotify(s, 'session_cancelled', 'Randevu iptal edildi', when(s.starts_at));
       const gone = db.clinic_sessions.filter((x: Row) => (x.id === s.id || (a.p_scope === 'following' && s.series_id && x.series_id === s.series_id && x.starts_at > s.starts_at && x.status === 'planned'))
-        && !db.clinic_session_records.some((r: Row) => r.session_id === x.id)).map((x: Row) => x.id);
+        && (['planned', 'offered'].includes(x.status) || !db.clinic_session_records.some((r: Row) => r.session_id === x.id))).map((x: Row) => x.id);
       db.clinic_sessions = db.clinic_sessions.filter((x: Row) => !gone.includes(x.id));
+      db.clinic_session_records = db.clinic_session_records.filter((r: Row) => !gone.includes(r.session_id));
+      db.clinic_session_requests = db.clinic_session_requests.filter((r: Row) => !gone.includes(r.session_id));
       return ok(gone.length);
+    }
+    case 'clinic_session_request_answer': {
+      const q = db.clinic_session_requests.find((r: Row) => r.id === a.p_request);
+      const s = q && db.clinic_sessions.find((x: Row) => x.id === q.session_id);
+      if (!q || !seen(s)) return fail('request_not_found');
+      if (q.status !== 'pending') return fail('request_not_pending');
+      if (Date.parse(q.expires_at) <= Date.now()) return fail('request_expired');
+      if (s.status !== 'planned') return fail('session_closed');
+      const act = a.p_action;
+      if (!['accept', 'reschedule', 'keep', 'cancel'].includes(act)) return fail('bad_action');
+      if (act === 'accept' || act === 'reschedule') {
+        if (!a.p_starts_at) return fail('starts_at_required');
+        if (Date.parse(a.p_starts_at) < Date.now()) return fail('session_in_past');
+        if (act === 'accept' && !q.options.some((o: Row) => o.date === trDay(a.p_starts_at))) return fail('option_mismatch');
+      }
+      const st = { accept: 'accepted', reschedule: 'rescheduled', keep: 'kept', cancel: 'cancelled' }[act as string];
+      Object.assign(q, { status: st, answered_at: nowIso(), answer_note: (a.p_note ?? '').trim().slice(0, 300) || null, closed_at: nowIso(),
+        new_starts_at: act === 'accept' || act === 'reschedule' ? a.p_starts_at : null });
+      let conf: Row[] = [];
+      if (act === 'accept' || act === 'reschedule') {
+        Object.assign(s, { starts_at: a.p_starts_at, family_response: act === 'accept' ? 'ok' : null, family_note: null, updated_at: nowIso() });
+        conf = conflicts(db, s.clinic_id, s.clinician_id, s.room_id, s.starts_at, s.duration_min, s.id);
+        familyNotify(s, 'session_changed', act === 'accept' ? 'Önerdiğin saat kabul edildi' : 'Randevu saati değişti', when(s.starts_at));
+      } else if (act === 'keep') {
+        familyNotify(s, 'session_change_kept', 'Randevu saati aynı kaldı', when(s.starts_at));
+      } else {
+        Object.assign(s, { status: 'cancelled', cancelled_by: 'clinic', status_at: nowIso(), status_by: me!.id, cancel_reason: q.answer_note, updated_at: nowIso() });
+        familyNotify(s, 'session_cancelled', 'Randevu iptal edildi', when(s.starts_at));
+      }
+      return ok({ status: st, conflicts: conf });
+    }
+    case 'clinic_session_family_note': {
+      const s = db.clinic_sessions.find((x: Row) => x.id === a.p_session);
+      if (!seen(s)) return fail('session_not_found');
+      if (!s.link_id || !s.visible_to_family) return fail('session_not_visible_to_family');
+      const v = (a.p_note ?? '').trim() || null;
+      if (v && v.length > 1000) return fail('note_too_long');
+      let cur = db.clinic_session_records.find((r: Row) => r.session_id === s.id);
+      if (!cur) { cur = { session_id: s.id, clinic_id: s.clinic_id, attendees: [], observation: null, worked: null, next_step: null, agenda: [], homework: [], author_id: me!.id, updated_at: nowIso() }; db.clinic_session_records.push(cur); }
+      const last = cur.note_to_family_notified_at;
+      Object.assign(cur, { note_to_family: v, note_to_family_at: v ? nowIso() : null, updated_at: nowIso() });
+      const notify = !!v && (!last || Date.parse(last) < Date.now() - 10 * 60e3);
+      if (notify) { cur.note_to_family_notified_at = nowIso(); familyNotify(s, 'session_note', 'Seans notu', `Uzmanın ${when(s.starts_at).slice(0, 5)} seansı için not bıraktı.`); }
+      return ok({ saved: !!v, notified: notify });
     }
     case 'clinic_session_record_save': {
       const s = db.clinic_sessions.find((x: Row) => x.id === a.p_session);

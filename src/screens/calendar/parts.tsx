@@ -4,7 +4,7 @@ import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { IconButton } from '../../components/ui';
-import { STATUS_META, type SessionStatus } from '../../lib/sessionCore';
+import { STATUS_META, statusMetaOf, type SessionStatus } from '../../lib/sessionCore';
 
 export function SheetHeader({ title, sub, onClose, right }: { title: string; sub?: string; onClose: () => void; right?: React.ReactNode }) {
   return (
@@ -19,8 +19,9 @@ export function SheetHeader({ title, sub, onClose, right }: { title: string; sub
   );
 }
 
-export function StatusChip({ status, small }: { status: SessionStatus; small?: boolean }) {
-  const m = STATUS_META[status];
+// by: iptal eden (aile iptal ettiyse "Aile iptal etti"; ortak akislar 20.1)
+export function StatusChip({ status, small, by }: { status: SessionStatus; small?: boolean; by?: 'clinic' | 'family' | null }) {
+  const m = by ? statusMetaOf({ status, cancelled_by: by }) : STATUS_META[status];
   return (
     <View style={[s.chip, { backgroundColor: m.bg, borderColor: m.line }, small && { paddingHorizontal: 6, paddingVertical: 1 }]}>
       <Text style={{ fontSize: small ? 10.5 : 11.5, fontWeight: '700', color: m.fg }}>{m.label}</Text>

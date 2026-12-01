@@ -1,7 +1,7 @@
 // Seans planlama: sunucu çağrıları. Sözleşme ortak sozlesme/veritabani.md 29 (öneri proposed/20261105100000_sessions.sql).
 // Tablolar/işlevler sunucuda yoksa SessionsNotInstalled: ekranlar "veritabanı güncellemesi bekleniyor" der, panelin geri kalanı çalışır.
 import { supabase } from './supabase';
-import type { Session, SessionRecord, Room, Availability, SessionSettings, ExternalEvent, Busy, SessionKind, SessionMode, SessionStatus } from './sessionCore';
+import type { Session, SessionRecord, SessionRequest, Room, Availability, SessionSettings, ExternalEvent, Busy, SessionKind, SessionMode, SessionStatus } from './sessionCore';
 import { DEFAULT_SETTINGS } from './sessionCore';
 
 export class SessionsNotInstalled extends Error {}
@@ -29,6 +29,16 @@ const ERRORS: Record<string, string> = {
   too_many_sources: 'En çok 3 dış takvim eklenebilir.',
   event_not_found: 'Etkinlik bulunamadı.',
   fee_invalid: 'Ücret geçersiz. Yalnız rakam yaz (ör. 450 ya da 450,50); en çok 1.000.000 TL.',
+  // 1 Aralık 2026 (ortak akislar 20.1)
+  session_in_past: 'Geçmiş bir tarih ya da saat seçilemez.',
+  request_not_found: 'Öneri bulunamadı.',
+  request_not_pending: 'Bu öneri artık yanıt beklemiyor.',
+  request_expired: 'Önerinin süresi doldu; seans eski saatinde.',
+  option_mismatch: 'Kabul için ailenin önerdiği günlerden birini seç. Başka bir gün için "Başka saat".',
+  starts_at_required: 'Saati seç.',
+  session_closed: 'Seans artık planlı değil.',
+  session_not_visible_to_family: 'Bu seans aileye gösterilmiyor; not gönderilemez.',
+  note_too_long: 'Not çok uzun.',
 };
 export const errorText = (m: string) => {
   const k = Object.keys(ERRORS).find((x) => m.includes(x));
@@ -36,12 +46,17 @@ export const errorText = (m: string) => {
 };
 
 const BASE_COLS = 'id, clinic_id, clinician_id, link_id, title, series_id, starts_at, duration_min, kind, mode, room_id, status, cancel_reason, visible_to_family, booked_by, family_response, family_note, family_responded_at, package_id, waitlist_id, offer_expires_at, external_uid, created_at, updated_at';
-// Seans ücreti (ortak migrations/20261123100000_mercek_updates.sql, akislar 27.1): sütun yoksa (eski sunucu, 42703) onsuz okunur
-let feeCol = true;
-const cols = () => (feeCol ? `${BASE_COLS}, fee` : BASE_COLS);
+// Seans ücreti (ortak migrations/20261123100000_mercek_updates.sql, akislar 27.1) ve iptal eden (proposed/20261201100000_session_changes.sql):
+// sütun yoksa (eski sunucu, 42703) onsuz okunur
+const OPTIONAL = { fee: true, cancelled_by: true };
+const cols = () => [BASE_COLS, ...Object.entries(OPTIONAL).filter(([, on]) => on).map(([c]) => c)].join(', ');
 async function sel<T>(run: (c: string) => PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }>): Promise<T> {
   let r = await run(cols());
-  if (r.error?.code === '42703' && feeCol) { feeCol = false; r = await run(cols()); }
+  for (let i = 0; i < 2 && r.error?.code === '42703'; i++) {
+    const miss = (Object.keys(OPTIONAL) as (keyof typeof OPTIONAL)[]).filter((c) => OPTIONAL[c] && r.error!.message.includes(c));
+    (miss.length ? miss : (Object.keys(OPTIONAL) as (keyof typeof OPTIONAL)[])).forEach((c) => { OPTIONAL[c] = false; });
+    r = await run(cols());
+  }
   return check(r.data as T, r.error);
 }
 
@@ -55,7 +70,38 @@ export async function loadSession(id: string): Promise<Session | null> {
 export async function loadLinkSessions(linkId: string): Promise<Session[]> {
   return (await sel<Session[] | null>((c) => supabase.from('clinic_sessions').select(c).eq('link_id', linkId).order('starts_at', { ascending: false }).limit(400))) ?? [];
 }
-export const feeSupported = () => feeCol;
+export const feeSupported = () => OPTIONAL.fee;
+
+/* ---------- Ailenin saat önerisi ve aileye not (Moyo Mercek 2.a, 11; ortak akislar 20.1) ---------- */
+// Sunucu önerisi uygulanmadıysa (tablo yok) özellikler görünmez: tek yoklama, sonucu saklanır
+let changesOn: Promise<boolean> | null = null;
+export function sessionChangesSupported(): Promise<boolean> {
+  if (!changesOn) {
+    changesOn = Promise.resolve(supabase.from('clinic_session_requests').select('id').limit(1))
+      .then((r) => !r.error).catch(() => false);
+  }
+  return changesOn;
+}
+// Bekleyen öneriler (yanıt bekleyen + süresi dolmamış); sessionIds verilmezse görünen bütün seanslar
+export async function loadOpenRequests(sessionIds?: string[]): Promise<SessionRequest[]> {
+  if (!(await sessionChangesSupported())) return [];
+  if (sessionIds && !sessionIds.length) return [];
+  let q = supabase.from('clinic_session_requests').select('id, session_id, options, note, status, expires_at, created_at')
+    .eq('status', 'pending').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(200);
+  if (sessionIds) q = q.in('session_id', sessionIds.slice(0, 200));
+  const { data, error } = await q;
+  if (error) return [];
+  return (data ?? []) as SessionRequest[];
+}
+export type RequestAction = 'accept' | 'reschedule' | 'keep' | 'cancel';
+export async function answerRequest(id: string, action: RequestAction, startsAt: string | null, note: string): Promise<{ status: string; conflicts: Conflict[] }> {
+  const { data, error } = await supabase.rpc('clinic_session_request_answer', { p_request: id, p_action: action, p_starts_at: startsAt, p_note: note.trim() || null });
+  return check(data as { status: string; conflicts: Conflict[] }, error);
+}
+export async function sendFamilyNote(sessionId: string, note: string): Promise<{ saved: boolean; notified: boolean }> {
+  const { data, error } = await supabase.rpc('clinic_session_family_note', { p_session: sessionId, p_note: note.trim() });
+  return check(data as { saved: boolean; notified: boolean }, error);
+}
 export async function loadRecords(ids: string[]): Promise<Record<string, SessionRecord>> {
   if (!ids.length) return {};
   const out: Record<string, SessionRecord> = {};

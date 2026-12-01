@@ -93,7 +93,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
                   rate !== null && `arada evde: rutin\u00a0%${rate}`, abc !== null && `${abc}\u00a0davranış kaydı`].filter(Boolean).join(', ')}
               </Text>
             </View>
-            <StatusChip status={x.status} />
+            <StatusChip status={x.status} by={x.cancelled_by} />
           </Pressable>
         ))}
           </View>
