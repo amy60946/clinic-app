@@ -432,7 +432,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     // aynı yönde artan rutinler tek cümle ("Sabah rutini ve Akşam rutini 12 haftada daha sık tamamlandı.")
     for (const much of [true, false]) {
       const xs = famUp.filter((f) => f.much === much).map((f) => f.label);
-      if (xs.length) family.unshift(`${cap(andList(xs))} ${N} haftada ${much ? 'çok daha sık' : 'daha sık'} tamamlandı.`);
+      if (xs.length) family.unshift(`${cap(andList(xs))} son ${N} haftada ${much ? 'çok daha sık' : 'daha sık'} tamamlandı.`);
     }
     // R8 adım sınıfı ve R9 geri alma (son 4 hafta)
     const lastStart = w.cols[Math.max(0, N - 4)].start;
@@ -528,11 +528,14 @@ export function buildTrend(r: TrendInput): TrendReport {
       'Olaysız günler kaydedilmiyor; boş hücre olay olmadığını kesin göstermez.',
       `Haritaya girmeyen kayıtlar: hedef davranışa bağlı olmayan ${other} olay, eski davranış kaydı ${abcN}.`,
       `${total} olay · kaynak: ebeveyn bildirimi.`,
-      'Yöntem: R10 (en az 30 gün ve 15 olay; öne çıkan hücre ortalamanın en az iki katı ve en az 5 olay; yoğunlaşma olayların en az %40\'ı). Dayanak: Touchette 1985, Kahng 1998, Kennedy ve Itkonen 1993.',
+      'Yöntem: R10 (ilk ve son olay arası en az 28 gün ve en az 15 olay; öne çıkan hücre ortalamanın en az iki katı ve en az 5 olay; yoğunlaşma olayların en az %40\'ı). Dayanak: Touchette 1985, Kahng 1998, Kennedy ve Itkonen 1993.',
     ] }];
     keep(total, other, abcN);
-    if (N * 7 < 30 || total < 15) {
-      return { enough: false, line: `Zaman dağılımı için kayıt az (hedef davranışlara bağlı ${total} olay; en az 15 olay ve 30 gün gerekir).`, grid, hot, level, total, evaluation: [], advice: [], family: null, details, focus: null };
+    // R10 (rapor.md §11, 1 Aralık 2026): pencere içinde ilk ve son olay arası en az 28 gün ve en az 15 olay
+    const ds = linked.map((i) => trDay(i.occurred_at)).sort();
+    const span = ds.length ? days(ds[0], ds[ds.length - 1]) : 0;
+    if (span < 28 || total < 15) {
+      return { enough: false, line: `Zaman dağılımı için kayıt az (hedef davranışlara bağlı ${total} olay; en az 15 olay ve ilk ile son kayıt arasında 28 gün gerekir).`, grid, hot, level, total, evaluation: [], advice: [], family: null, details, focus: null };
     }
     const avg = total / 28;
     for (let d = 0; d < 7; d++) for (let p = 0; p < 4; p++) {
@@ -698,7 +701,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   const big = [...rc].sort((a, b) => Math.abs(b.diff as number) - Math.abs(a.diff as number))[0];
   if (big) {
     const nm = big.title === 'Rutin dışı adımlar' ? 'Rutin dışı adımların' : routineGen(big.title);
-    summary.push(`${cap(nm)} onay oranı ilk 4 haftadan son 4 haftaya ${roundHalfUp(Math.abs(big.diff as number))} puan ${(big.diff as number) > 0 ? 'arttı' : 'azaldı'} (bölüm 2).`);
+    summary.push(`${cap(nm)} onay oranı ilk 4 haftadan son 4 haftaya ${roundHalfUp(Math.abs(big.diff as number))} yüzde puan ${(big.diff as number) > 0 ? 'arttı' : 'azaldı'} (bölüm 2).`);
   }
   // Ö3 dikkat gereken alan (en çok 2) ve Ö5 eylemleri
   const attention: { text: string; act: string }[] = [];
@@ -745,7 +748,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   const bestR = rc.filter((c) => c.tag.dir === 'up').sort((a, b) => (b.diff as number) - (a.diff as number))[0];
   if (bestR) {
     const sup = routines?.steps.find((x) => x.cls === 'Desteğe ihtiyaç duyan');
-    family.push(`${cap(bestR.title === 'Rutin dışı adımlar' ? bestR.title : routineNom(bestR.title))} ${N} haftada ${(bestR.diff as number) >= 20 ? 'çok daha sık' : 'daha sık'} tamamlandı.${sup ? ` ${q(sup.title)} adımı hâlâ en zorlayıcı adım.` : ''}`);
+    family.push(`${cap(bestR.title === 'Rutin dışı adımlar' ? bestR.title : routineNom(bestR.title))} son ${N} haftada ${(bestR.diff as number) >= 20 ? 'çok daha sık' : 'daha sık'} tamamlandı.${sup ? ` ${q(sup.title)} adımı hâlâ en zorlayıcı adım.` : ''}`);
   }
   for (const c of bads) family.push(`${c.title} son haftalarda daha sık kaydedildi; uzmanınız bunu seansta sizinle konuşacak.`);
   if (time?.focus) family.push(`Zorlanmalar en çok ${time.focus.cluster} ${PART_PL[time.focus.part]} kaydedildi.`);

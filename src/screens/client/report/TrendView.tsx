@@ -204,7 +204,7 @@ function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: stri
     <View style={{ gap: 8 }}>
       {evaluation.length > 0 && (
         <View style={{ gap: 3 }}>
-          <Text style={st.kicker}>Değerlendirme</Text>
+          <Text style={st.kicker}>{evaluation.length > 1 ? 'Bulgular' : 'Bulgu'}</Text>
           {evaluation.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
         </View>
       )}

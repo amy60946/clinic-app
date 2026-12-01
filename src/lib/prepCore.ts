@@ -184,7 +184,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   }
   const s3: string[] = [];
   if (x.pendingSuggestions.length) s3.push(`${Cnt(x.pendingSuggestions.length)} rutin önerisi ailenin kararını bekliyor.`);
-  if (x.pendingRequest) s3.push('Ailenin bir seans değişikliği isteği var.');
+  // ailenin seans isteği yalnız Hatırlatıcılar'da (rapor.md §11)
   if (x.lastReport && !x.lastReport.seen_at) s3.push('Gönderilen rapor açılmadı.');
   if (s3.length) summary.push(s3.join(' '));
 

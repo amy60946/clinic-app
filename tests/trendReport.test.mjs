@@ -133,7 +133,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.ok(t.summary.at(-1).startsWith('Seansta '));
   assert.equal(t.summary.at(-1), 'Seansta "Kardeşine vurma" için artışın başladığı dönemde evde neyin değiştiğini sorun; "Çanta hazırlama" adımını küçültmeyi ya da saatini değiştirmeyi konuşun.');
   // Ö2 (Aşama 1: R2 yok → en büyük rutin puan farkı), Ö3 (R4 olumsuz), Ö4 (R10 + R11)
-  assert.ok(t.summary.includes('Sabah rutininin onay oranı ilk 4 haftadan son 4 haftaya 19 puan arttı (bölüm 2).'), t.summary.join(' | '));
+  assert.ok(t.summary.includes('Sabah rutininin onay oranı ilk 4 haftadan son 4 haftaya 19 yüzde puan arttı (bölüm 2).'), t.summary.join(' | '));
   assert.ok(t.summary.some((x) => x.includes('Kardeşine vurma 8. haftadan beri artıyor ve son haftalarda başlangıç aralığının üstünde (bölüm 1).')));
   assert.ok(t.summary.includes('Olaylar en çok hafta içi akşamlarında kaydedildi (bölüm 3); "Önceden 5 dakika uyarısı" olumlu tepkiyle genelden daha sık birlikte görüldü (bölüm 4).'));
   // madde başına en çok bir anahtar sayı (tırnak içi ad, "bölüm n", "n. hafta" ve "ilk/son 4 hafta" sayılmaz)
@@ -145,7 +145,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.ok(t.family.length <= 4);
   assert.deepEqual(t.family, [
     'Ekranı kapatırken ağlama azaldı; Yatma saati direnci artık daha kısa sürüyor.',
-    'Sabah rutini 12 haftada daha sık tamamlandı. "Çanta hazırlama" adımı hâlâ en zorlayıcı adım.',
+    'Sabah rutini son 12 haftada daha sık tamamlandı. "Çanta hazırlama" adımı hâlâ en zorlayıcı adım.',
     'Kardeşine vurma son haftalarda daha sık kaydedildi; uzmanınız bunu seansta sizinle konuşacak.',
     'Zorlanmalar en çok hafta içi akşamları kaydedildi.',
   ]);
@@ -240,7 +240,7 @@ test('§8.3 hedef davranış yok: bölüm 1, 3, 4 yok; özet yalnız rutinle', (
   assert.ok(t.summary.at(-1).startsWith('Seansta '));
   for (const s of t.summary) assert.ok(!/bölüm [134]/.test(s), s);
   assert.equal(t.adequacy.badges[0], 'Olay yok, hedef davranış yok');
-  assert.deepEqual(t.family, ['Sabah rutini 12 haftada çok daha sık tamamlandı.']);
+  assert.deepEqual(t.family, ['Sabah rutini son 12 haftada çok daha sık tamamlandı.']);
 });
 
 test('§8.4 bütün değişimler eşik altında: "belirgin değişim yok" ve eşik altı önerisi', () => {
@@ -396,8 +396,8 @@ test('§8.9 ustalık karşılandı: son 4 haftanın her biri ≥ %90', () => {
   assert.deepEqual(t.routines.advice, ['Sabah rutininde ustalık ölçütü karşılandı; hatırlatmayı azaltmayı konuşun.']);
   assert.equal(t.routines.evaluation[0], 'Sabah rutininin onay oranı ilk 4 haftada %57, son 4 haftada %100: arttı (olumlu).');
   assert.equal(t.routines.steps[0].cls, 'Yerleşen');
-  assert.ok(t.summary.includes('Sabah rutininin onay oranı ilk 4 haftadan son 4 haftaya 43 puan arttı (bölüm 2).'));   // Ö2 yedek kuralı
-  assert.deepEqual(t.family, ['Sabah rutini 12 haftada çok daha sık tamamlandı.']);   // puan farkı ≥ 20
+  assert.ok(t.summary.includes('Sabah rutininin onay oranı ilk 4 haftadan son 4 haftaya 43 yüzde puan arttı (bölüm 2).'));   // Ö2 yedek kuralı
+  assert.deepEqual(t.family, ['Sabah rutini son 12 haftada çok daha sık tamamlandı.']);   // puan farkı ≥ 20
   // son 4 hafta ≥ %80 ama ustalık yok
   const notYet = '… ustalık ölçütü (4 hafta üst üste %90) henüz karşılanmadı; karşılanınca hatırlatmayı azaltmayı konuşun.'.slice(1);
   const t2 = run([4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6]);
@@ -408,7 +408,7 @@ test('§8.9 ustalık karşılandı: son 4 haftanın her biri ≥ %90', () => {
   assert.equal(t3.routines.compare[0].mastered, false);
   assert.deepEqual(t3.routines.advice, [`Sabah rutininde${notYet}`]);
   // puan farkı 5–19: "daha sık"
-  assert.deepEqual(run([4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5]).family, ['Sabah rutini 12 haftada daha sık tamamlandı.']);
+  assert.deepEqual(run([4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5]).family, ['Sabah rutini son 12 haftada daha sık tamamlandı.']);
 });
 
 test('§8.10 tek sayıda hafta: R2a h = 3, ortadaki hafta iki yarıya da girmez', () => {
@@ -541,7 +541,7 @@ test('R10 zaman dağılımı: yoğunlaşma, öne çıkan hücre, az kayıt', () 
   // 15 olaydan az ya da 30 günden kısa: ısı haritası yok
   const few = buildTrend(input({ behaviors: [B('x')], incidents: incidents.slice(0, 14) }));
   assert.equal(few.time.enough, false);
-  assert.equal(few.time.line, 'Zaman dağılımı için kayıt az (hedef davranışlara bağlı 14 olay; en az 15 olay ve 30 gün gerekir).');
+  assert.equal(few.time.line, 'Zaman dağılımı için kayıt az (hedef davranışlara bağlı 14 olay; en az 15 olay ve ilk ile son kayıt arasında 28 gün gerekir).');
   const short = buildTrend(input({ weeks: 4, behaviors: [B('x')], incidents: days.flatMap((d) => [0, 1, 2, 3, 4].map((k) => I('x', addDays(mon(k % 4, '2026-11-02'), d)))) }));
   assert.equal(short.time.enough, false);
 });
@@ -662,7 +662,8 @@ test('R2: dönemde hiç kayıt yok → "Son seanstan bu yana kayıt yok.", kart 
   assert.equal(p.summary[0], 'Son seanstan bu yana kayıt yok.');
   assert.deepEqual(p.cards, []);
   assert.deepEqual(p.rows, []);
-  assert.ok(p.summary.includes('Ailenin bir seans değişikliği isteği var. Gönderilen rapor açılmadı.'));
+  assert.ok(p.summary.includes('Gönderilen rapor açılmadı.'))   // seans isteği yalnız hatırlatıcılarda (rapor.md §11)
+  assert.ok(!p.summary.some((x) => x.includes('seans değişikliği')));
   const texts = p.reminders.map((r) => r.text);
   assert.ok(texts.includes('Ailenin seans değişikliği isteği var.'));
   assert.deepEqual(p.reminders.find((r) => r.text.startsWith('Son seans notu')), { text: 'Son seans notu: Yatma kartını dene', private: true });
