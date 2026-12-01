@@ -25,6 +25,9 @@ export const PARENT_TRAINING_FLAG = 'parent_training';
 // Kayıt türü çoklu seçim bayrağı (kullanıcı kararı 23 Kasım 2026; ortak akislar.md 27.3): açık değilse hedef davranış formunda
 // tek kayıt türü seçilir (yine log_types: [tür] yazılır). Eski Moyo çok türlü davranışa olay gönderemediği için Moyo güncellenince açılır.
 export const BEHAVIOR_LOG_TYPES_FLAG = 'behavior_log_types';
+// Davranış trendi raporunda "Aile için yorum · taslak" kutusu (ortak rapor.md §3.7, §6.4; admin.md). Tanımsızsa kapalı.
+// Aşama 1: sağlayıcı yok, taslak kural tabanlı aile cümlelerinden; sayı ve dil denetimi cihazda.
+export const REPORT_AI_FLAG = 'report_ai_family_note';
 
 const EMPTY: ClientConfig = { minVersion: null, maintenance: false, banner: null, flags: {} };
 
