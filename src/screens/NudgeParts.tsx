@@ -9,7 +9,7 @@ import { nudgeDeviceOn, nudgesEnabled, setNudgesEnabled, devicePermission, enabl
 // izin açıklaması (ilk davetten sonra, iOS izin penceresinden önce) ve Ayarlar › Bildirimler.
 
 export const PRIMER_TEXT = 'Aile daveti kabul ettiğinde ve ebeveyn bir kaydı tamamladığında haber verelim mi? Gece ve hafta sonu hatırlatma göndermeyiz.';
-export const QUIET_TEXT = 'Hafta içi 08:30–19:00 dışında hatırlatma göndermeyiz. Deneme bitmeden 3 gün önce bir kez haber veririz.';
+export const QUIET_TEXT = 'Hafta içi 08:30–19:00 dışında hatırlatma göndermeyiz.';
 const DENIED = () => Alert.alert('İzin gerekli', 'Cihazın Ayarlar › Moyo Mercek › Bildirimler bölümünden izin ver, sonra tekrar dene.');
 
 // İzin, yerinde: ne gönderileceğini söyler; "Bildirimleri aç" iOS izin penceresini açar, "Şimdi değil" kapatır

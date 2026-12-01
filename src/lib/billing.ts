@@ -34,7 +34,7 @@ export const PACKAGES: Record<PackageId, { title: string; who: string; features:
     title: 'Bireysel',
     who: 'Tek başına çalışan uzman için',
     features: [
-      'Sınırsız danışan; aileler Moyo ile ücretsiz bağlanır',
+      'Sınırsız aile (ücretsiz planda 5 aile)',
       'Evdeki rutin verisi: adımlar, tamamlama, "Yapamam" nedenleri',
       'Hedef davranışlar ve ebeveynin bildirdiği olaylar',
       TRAINING_FEATURE,
@@ -72,9 +72,10 @@ export const packageOfProduct = (productId: string | null | undefined): PackageI
 export const periodOfProduct = (productId: string | null | undefined): Period | null =>
   !productId ? null : productId.endsWith('.monthly') ? 'monthly' : productId.endsWith('.yearly') ? 'yearly' : null;
 
+// Ücretsiz plan (Moyo Mercek 17, 20; ortak akislar 5.8a): deneme yok; 5 aileye kadar her şey açık, Premium sınırsız aile
 export const commonTerms = (gift: number) => [
-  'İlk 14 gün ücretsiz, kart gerekmez',
-  gift ? `Aylık ya da yıllık; yıllıkta ${gift} ay hediye` : 'Aylık ya da yıllık',
+  'Ücretsiz planda 5 aileye kadar her özellik açık; Premium sınırsız aile',
+  gift ? `Aylık ya da yıllık; yıllıkta ${gift} ay ücretsiz` : 'Aylık ya da yıllık',
   'Dilediğin an iptal; dönem sonuna kadar açık kalır',
   'Veriler yalnız ebeveyn izniyle görünür; izin geri alınınca erişim biter',
 ];
@@ -89,10 +90,11 @@ export async function listPlans(): Promise<BillingPlan[]> {
   return (data as BillingPlan[]).map((p) => ({ ...p, price_try: p.price_try == null ? null : Number(p.price_try) }));
 }
 
-export type Status = 'trial' | 'active' | 'expired';
+export type Status = 'free' | 'trial' | 'active' | 'expired';
 export function billingStatus(me: ClinicianMe): Status {
   if (me.status) return me.status;
   // eski sunucu (üyelik SQL'i uygulanmadan önce)
+  if (me.plan === 'free') return 'free';
   if (me.plan === 'trial') return me.active ? 'trial' : 'expired';
   return me.active ? 'active' : 'expired';
 }
@@ -104,7 +106,21 @@ export function daysLeft(iso: string | null | undefined): number {
 }
 
 export const packageName = (me: ClinicianMe) =>
-  me.plan === 'solo' ? 'Bireysel' : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Deneme' : 'Kurumsal';
+  me.plan === 'solo' ? 'Bireysel' : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Deneme' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
+// Ücretsiz plan özeti: "3 / 5 aile" (sunucu alanları yoksa boş)
+export const familyUsage = (me: ClinicianMe) => (me.family_limit ? `${me.family_count ?? 0} / ${me.family_limit} aile` : '');
+
+// Ücretsiz planın durumu ve kilitli aileler (clinic_plan_status; işlev yoksa null: eski sunucu, sınır yok)
+export type PlanStatus = { tier: 'free' | 'premium'; family_limit: number | null; family_count: number; can_invite: boolean;
+  locked: { link_id: string; child_id: string; child: string; since: string }[] };
+export async function loadPlanStatus(): Promise<PlanStatus | null> {
+  const { data, error } = await supabase.rpc('clinic_plan_status');
+  if (error || !data) return null;
+  const d = data as PlanStatus;
+  return { ...d, locked: d.locked ?? [] };
+}
+// 6. aile davetinde sunucu `family_limit` (hint premium_required) döner
+export const FAMILY_LIMIT_TEXT = 'Ücretsiz planda 5 aileye kadar çalışabilirsin. 6. aile için Premium\'a geç.';
 
 // Edge Function çağrısı (clinic-billing; bugün kullanılmıyor: iyzico yolu ileride kendi sisteme geçiş için duruyor)
 async function call<T>(route: string, body: unknown): Promise<T> {

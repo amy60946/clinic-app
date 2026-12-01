@@ -7,7 +7,7 @@ import { colors, radius } from '../theme';
 import { Card, Label, Input, SmallButton } from '../components/ui';
 import { ClinicianMe, Client, Member, updateProfile, updateClinicName, listWorkspaces, createClinicWorkspace } from '../lib/clinic';
 import { useWorkspace } from '../lib/workspace';
-import { billingStatus, daysLeft, packageName } from '../lib/billing';
+import { billingStatus, daysLeft, packageName, familyUsage } from '../lib/billing';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
 import TeamCard, { PersonalCodeCard } from './TeamCard';
@@ -169,7 +169,8 @@ export default function SettingsScreen({
             <Ionicons name={st === 'trial' ? 'time-outline' : 'ribbon-outline'} size={20} color={colors.navy} />
             <View style={{ flex: 1 }}>
               <Text style={styles.rowTitle}>
-                {st === 'trial' ? `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`
+                {st === 'free' ? `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`
+                  : st === 'trial' ? `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`
                   : st === 'expired' ? (me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi') : `${packageName(me)} paket`}
               </Text>
               <Text style={styles.small}>{owner ? 'Paketleri gör, üyeliği yönet' : 'Üyeliği klinik sahibi yönetir'}</Text>

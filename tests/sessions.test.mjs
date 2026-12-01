@@ -129,3 +129,22 @@ test('ücret: Türkçe yazımı sunucu biçimine çevirir, geçersizi reddeder',
   assert.equal(feeText(null), null);
   assert.equal(feeInput(1200.5), '1200,50');
 });
+
+// Ailenin saat önerisi, aile iptali, silme kuralı (ortak akislar 20.1; Moyo Mercek 2.a, 1 Aralık 2026)
+test('öneri seçenekleri, kalan süre, aile iptali, silme', async () => {
+  const { optionText, optionStart, leftText, statusMetaOf, canDelete } = await import('../src/lib/sessionCore.ts');
+  assert.equal(optionText({ date: '2026-12-05', part: 'afternoon' }), '5 Ara Cmt · Öğleden sonra');
+  assert.equal(optionText({ date: '2026-12-06', time: '16:30' }), '6 Ara Paz · 16:30');
+  assert.equal(optionStart({ date: '2026-12-05', part: 'morning' }), '10:00');
+  assert.equal(optionStart({ date: '2026-12-05', time: '16:30' }), '16:30');
+  const now = new Date('2026-12-01T10:00:00Z');
+  assert.equal(leftText('2026-12-02T12:30:00Z', now), '26 sa kaldı');
+  assert.equal(leftText('2026-12-01T10:40:00Z', now), '40 dk kaldı');
+  assert.equal(statusMetaOf({ status: 'cancelled', cancelled_by: 'family' }).label, 'Aile iptal etti');
+  assert.equal(statusMetaOf({ status: 'cancelled', cancelled_by: 'clinic' }).label, 'Yapılmadı');
+  assert.equal(statusMetaOf({ status: 'planned' }).label, 'Planlandı');
+  assert.equal(canDelete('planned', true), true);    // planlı seans notu olsa da silinir
+  assert.equal(canDelete('done', true), false);      // yapılmış seansın kaydı varsa silinmez
+  assert.equal(canDelete('done', false), true);
+  assert.equal(canDelete('cancelled', true), false);
+});

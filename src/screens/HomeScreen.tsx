@@ -39,7 +39,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct } from '../lib/billing';
+import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, familyUsage, loadPlanStatus, FAMILY_LIMIT_TEXT, type PlanStatus } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -70,6 +70,7 @@ const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { da
 
 function planText(me: ClinicianMe) {
   const st = billingStatus(me);
+  if (st === 'free') return `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`;
   if (st === 'trial') return `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`;
   if (st === 'expired') return me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi';
   return `${packageName(me)} paket${me.period_end ? ` · ${dateText(me.period_end)}` : ''}`;
@@ -104,7 +105,11 @@ export default function HomeScreen() {
   const [selected, setSelected] = useState<{ client: Client; tab: Tab; key: number; focus?: BehaviorFocus | null } | null>(null);
   const [attention, setAttention] = useState<Record<string, Attention> | null>(null);
   const [bell, setBell] = useState(false);
-  const [plans, setPlans] = useState(false);
+  const [plans, setPlansRaw] = useState(false);
+  // ücretsiz plan (Moyo Mercek 17): kilitli aileler ve davet sınırı; işlev yoksa null (eski sunucu, sınır yok)
+  const [planStatus, setPlanStatus] = useState<PlanStatus | null>(null);
+  const [plansReason, setPlansReason] = useState<string | null>(null);
+  const setPlans = (v: boolean, reason: string | null = null) => { setPlansReason(v ? reason : null); setPlansRaw(v); };
   const [help, setHelp] = useState(false);          // "Nasıl kullanılır?": adım adım görsel tur (Onboarding.tsx; 24 Kasım 2026)
   const [invitesKey, setInvitesKey] = useState(0);
   const [verify, setVerify] = useState(false);
@@ -183,6 +188,7 @@ export default function HomeScreen() {
       else {
         const [clients, team] = await Promise.all([listClients(), listTeam()]);
         next = { kind: 'ready', me, clients, team };
+        loadPlanStatus().then(setPlanStatus).catch(() => setPlanStatus(null));
       }
     } catch (e) {
       next = e instanceof ClinicNotInstalled ? { kind: 'not_installed' } : { kind: 'error', message: errorText(e) };
@@ -453,7 +459,7 @@ export default function HomeScreen() {
   if (plans && state.kind === 'ready') {
     return (
       <>
-        <MembershipScreen me={state.me} onClose={() => { setPlans(false); load(); }} onChanged={load} footer={accountLinks}
+        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load} footer={accountLinks}
           onHelp={() => { setPlans(false); load(); setHelp(true); }} />
         {legalSheets}
       </>
@@ -623,6 +629,7 @@ export default function HomeScreen() {
               {/* dar düzende kütüphane alt menüde; satır yalnız geniş (sol menülü) düzende */}
               {desktop && trainingOn && <LibraryRow onOpen={() => setLibrary(true)} />}
               <ClientBoard clients={state.clients} unread={unreadByChild} me={state.me} team={state.team} onAttention={setAttention}
+                locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, 'Kilitli aileler Premium\'la açılır. Verileri silinmedi.')}
                 plan={planOn} training={trainingOn} onTraining={setTrainStat} onTrainings={setNudgeTrainings}
                 onOpen={(c) => setSelected({ client: c, tab: homeTab, key: Date.now() })} />
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
@@ -633,7 +640,8 @@ export default function HomeScreen() {
                   track('sample.hide');
                 }} />
               )}
-              <InvitesCard part="invite" onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
+              <InvitesCard part="invite" onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+                canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                 onItems={setNudgeInvites} onInviteSent={afterInvite} />
               {!solo && (
                 <Pressable onPress={() => setSettings(true)} accessibilityRole="button"
@@ -698,10 +706,10 @@ function MembershipRow({ me, onOpen }: { me: ClinicianMe; onOpen: () => void }) 
     <>
       <Ionicons name={st === 'trial' ? 'time-outline' : 'ribbon-outline'} size={20} color={colors.navy} />
       <View style={{ flex: 1 }}>
-        <Text style={styles.memberTitle}>{st === 'trial' ? `Ücretsiz deneme: ${left} gün kaldı` : `Üyelik: ${packageName(me)}`}</Text>
+        <Text style={styles.memberTitle}>{st === 'free' ? planText(me) : st === 'trial' ? `Ücretsiz deneme: ${left} gün kaldı` : `Üyelik: ${packageName(me)}`}</Text>
         <Text style={styles.small}>{owner
-          ? (st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
-          : `${st === 'trial' ? '' : `${planText(me)} · `}Üyeliği klinik sahibi${me.owner_name ? ` (${me.owner_name})` : ''} yönetir`}</Text>
+          ? (st === 'free' ? `Premium · sınırsız aile${me.locked_count ? ` · ${me.locked_count} aile kilitli` : ''}` : st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
+          : `${st === 'trial' || st === 'free' ? '' : `${planText(me)} · `}Üyeliği klinik sahibi${me.owner_name ? ` (${me.owner_name})` : ''} yönetir`}</Text>
       </View>
       {owner && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
     </>

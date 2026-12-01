@@ -13,13 +13,18 @@ export type ClinicianMe = {
   role: 'owner' | 'member';
   clinic_id: string;
   clinic: string;
-  plan: 'trial' | 'solo' | 'clinic' | 'small' | 'business' | 'custom' | 'inactive';
+  plan: 'free' | 'trial' | 'solo' | 'clinic' | 'small' | 'business' | 'custom' | 'inactive';
   seat_limit: number;
   trial_ends_at: string;
   active: boolean;
   // ortak 20261022000000 (üyelik): yoksa eski sunucu
   access?: boolean;                  // bu uzman paneli kullanabilir mi (Bireysel pakette yalnız sahip)
-  status?: 'trial' | 'active' | 'expired';
+  status?: 'free' | 'trial' | 'active' | 'expired';
+  // ücretsiz plan (ortak akislar 5.8a, öneri proposed/20261201120000_free_plans.sql; yoksa eski sunucu, alanlar gelmez)
+  tier?: 'free' | 'premium';
+  family_limit?: number | null;      // ücretsiz planda 5; Premium'da boş
+  family_count?: number;             // paylaşımı süren farklı aile (ekip hesabında kliniğin toplamı)
+  locked_count?: number;             // sınırı aşan, Premium'la açılacak aile
   billing_period?: 'monthly' | 'yearly' | null;
   period_end?: string | null;
   billing_source?: 'revenuecat' | 'app_store' | 'iyzico' | 'manual' | null;   // ortak durumlar.md (iyzico ileride kendi sistem için; bugün kullanılmaz)

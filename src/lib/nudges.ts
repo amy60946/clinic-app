@@ -97,7 +97,8 @@ export function buildNudgeInput(ctx: NudgeBase, invites: FamilyInvite[] | null, 
         drafts: ts.filter((t) => t.status === 'draft').map((t) => ({ id: t.id, since: t.updated_at && t.updated_at > t.created_at ? t.updated_at : t.created_at })),
       };
     }),
-    trialEndsAt: status === 'trial' ? ctx.me.trial_ends_at : null,
+    // deneme kalktı (Moyo Mercek 17, 20; ortak akislar 5.8a): "deneme bitiyor" hatırlatması planlanmaz (kural nudgeCore'da durur)
+    trialEndsAt: null,
     purchased: status === 'active',
   };
 }

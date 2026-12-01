@@ -12,6 +12,7 @@ import {
   leftText, sendInviteEmail, emailReasonText, INVITE_HELP,
 } from '../../lib/invites';
 import { errorText } from '../../lib/errors';
+import { FAMILY_LIMIT_TEXT } from '../../lib/billing';
 
 // Aileyi davet et (ortak akislar.md 10): 1) ebeveynin adı soyadı + e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu
 // (30 Kasım 2026, Moyo Mercek: 3 ve 8: ad Davetlerim'de e-postanın yerine görünür, aileye gitmez; "kendi notun" / etiket kalktı)
@@ -28,22 +29,24 @@ export type SheetInvite = NewInvite & {
 // sent: bu davete en az bir e-posta gitti · text: son denemenin uyarısı (ör. 60 sn dolmadı)
 type Mail = { sent: boolean; text: string };
 
-export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent }: {
+export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
   visible: boolean; onClose: () => void; clinicId: string; clinicianName: string; existing?: SheetInvite | null;
   workspaceName?: string; blocked?: boolean;   // çalışma alanı (ortak akislar.md 21): davet o alana gider; sahip kapattıysa üye gönderemez
   onSent?: () => void;                         // yeni davet oluşturuldu (pencere kapanınca bildirim izni açıklaması için)
+  onPremium?: () => void;                      // ücretsiz planda 6. aile (sunucu family_limit): pencere kapanır, üyelik ekranı açılır
 }) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onSent={onSent} />}
+      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onSent={onSent} onPremium={onPremium} />}
     </Modal>
   );
 }
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
-function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent }: {
+function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
   onClose: () => void; clinicId: string; clinicianName: string; existing: SheetInvite | null; workspaceName?: string; blocked?: boolean; onSent?: () => void;
+  onPremium?: () => void;
 }) {
   const [inv, setInv] = useState<SheetInvite | null>(existing);
   const [parent, setParent] = useState('');
@@ -85,6 +88,13 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
       await send(r.code);
     } catch (e) {
       const msg = (e as Error)?.message ?? '';   // kod karşılaştırması ham metinle, ekrana errorText (güvenlik denetimi 22 Kasım 2026)
+      if (msg.includes('family_limit')) {
+        track('plan.family_limit', { from: 'invite' });
+        Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, onPremium
+          ? [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Premium\'u gör', onPress: () => { onClose(); setTimeout(onPremium, 250); } }]
+          : undefined);
+        return;
+      }
       Alert.alert('Davet oluşturulamadı', msg.includes('invite_owner_only') ? 'Bu klinikte aile davetini klinik sahibi gönderir.' : errorText(e));
     } finally {
       setBusy(false);

@@ -6,7 +6,7 @@ import { colors, radius } from '../theme';
 import { Card, Label, Cta, Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, packageFeatures, commonTerms, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, periodOfProduct,
+  BillingPlan, PackageId, Period, PACKAGES, packageFeatures, commonTerms, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, familyUsage, packageName, packageOfProduct, periodOfProduct,
 } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
@@ -39,8 +39,9 @@ async function waitForServer(planOk: (me: ClinicianMe) => boolean): Promise<bool
 
 // Üyelik ekranı (CANLIYA_ALMA 2.4). blocking: deneme/üyelik bitti, panel yerine bu ekran gösterilir (kapatılamaz).
 // Satın alma yalnız klinik sahibinde ve iOS'ta (App Store, RevenueCat); web'de satış yok. Ekip üyesine fiyat gösterilmez.
-export default function MembershipScreen({ me, blocking, onClose, onChanged, onHelp, footer }: {
+export default function MembershipScreen({ me, blocking, onClose, onChanged, onHelp, footer, reason }: {
   me: ClinicianMe;
+  reason?: string | null;         // açılış nedeni (ör. 6. aile daveti; Moyo Mercek 17)
   blocking?: boolean;
   onClose?: () => void;
   onChanged: () => void;
@@ -192,6 +193,12 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           {cancelFlow && owner && !!sub && !sub.billingIssueAt && !sub.willRenew && !!sub.expiresAt && (
             <CancelledCard until={sub.expiresAt} onResume={() => { track('membership.resume'); openApple(); }} />
           )}
+          {!!reason && (
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FFF3D6', borderRadius: 12, padding: 12, marginBottom: 10 }}>
+              <Ionicons name="people-outline" size={18} color="#7A5600" />
+              <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: '#5A4300' }}>{reason}</Text>
+            </View>
+          )}
           <StatusCard me={me} status={status} owner={owner}
             store={cancelFlow && owner && sub ? { billing: !!sub.billingIssueAt, willRenew: sub.willRenew, until: sub.expiresAt } : null} />
 
@@ -291,13 +298,19 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
 // store: App Store'daki güncel durum (bayrak `cancel_flow`, yalnız sahip). Sunucu kaydı gecikebilir; kart üstteki
 // iptal / ödeme bildirimiyle çelişmesin diye yenileme satırı mağazadaki duruma göre yazılır.
 function StatusCard({ me, status, owner, store: st }: {
-  me: ClinicianMe; status: 'trial' | 'active' | 'expired'; owner: boolean;
+  me: ClinicianMe; status: 'free' | 'trial' | 'active' | 'expired'; owner: boolean;
   store?: { billing: boolean; willRenew: boolean; until: string | null } | null;
 }) {
   let icon: keyof typeof Ionicons.glyphMap = 'time-outline';
   let title = '';
   let text = '';
-  if (status === 'trial') {
+  if (status === 'free') {
+    // Ücretsiz plan (Moyo Mercek 17; ortak akislar 5.8a, metin önerisi 7)
+    icon = 'ribbon-outline';
+    title = 'Ücretsiz plan · 5 aileye kadar';
+    const locked = me.locked_count ?? 0;
+    text = `${familyUsage(me) || '5 aileye kadar'} bağlı; bütün özellikler açık. Premium · sınırsız aile.${locked ? ` ${locked} aile kilitli; Premium'la açılır.` : ''}`;
+  } else if (status === 'trial') {
     const n = daysLeft(me.trial_ends_at);
     title = `Ücretsiz deneme · ${n} gün kaldı`;
     text = `${dateText(me.trial_ends_at)} tarihine kadar her şey açık. ${owner ? 'Sonra devam etmek için bir paket seç.' : 'Sonrası için paketi klinik sahibi seçer.'}`;

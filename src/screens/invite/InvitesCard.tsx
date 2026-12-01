@@ -7,6 +7,8 @@ import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, listInvites, invit
 import { useNotifications } from '../../lib/notificationsContext';
 import InviteSheet, { SheetInvite, PLAN_IN_INVITE } from './InviteSheet';
 import { errorText } from '../../lib/errors';
+import { FAMILY_LIMIT_TEXT } from '../../lib/billing';
+import { track } from '../../lib/track';
 
 // "Aileyi davet et" (e-postayla) + davetlerim (durum, e-posta durumu, yeniden gönder, iptal) + sahip için ekip istatistiği (ortak akislar.md 10).
 // 30 Kasım 2026 (Moyo Mercek: 16): ana ekranda yalnız davet kartı (part="invite"); Davetlerim listesi ve ekip istatistiği Ayarlar'da (part="list").
@@ -23,10 +25,12 @@ const TONE: Record<string, { bg: string; fg: string }> = {
 
 let lastOpenKey = 0;
 
-export default function InvitesCard({ me, team, part, reloadKey, openKey, openCode, onChanged, onCount, onItems, onInviteSent, onOpenList }: {
+export default function InvitesCard({ me, team, part, reloadKey, openKey, openCode, onChanged, onCount, onItems, onInviteSent, onOpenList, canInvite = true, onPremium }: {
   me: ClinicianMe; team: Member[]; reloadKey?: number; openKey?: number; onChanged: () => void;
   part: 'invite' | 'list';         // invite: ana ekrandaki davet kartı · list: Ayarlar'daki Davetlerim
   onOpenList?: () => void;         // davet kartındaki "Davetlerim" bağlantısı (Ayarlar'ı açar)
+  canInvite?: boolean;             // ücretsiz planda 5 aile dolduysa false (clinic_plan_status; Moyo Mercek 17)
+  onPremium?: () => void;          // 6. aile: üyelik ekranı
   onCount?: (n: number) => void;   // ana ekrandaki "Başlarken": ilk davet gönderildi mi
   openCode?: string | null;        // openKey ile birlikte: yeni davet yerine bu (açık) davetin penceresi ("süresi doluyor" hatırlatması)
   onItems?: (list: FamilyInvite[] | null) => void;   // yüklenen liste (hatırlatma planı aynı listeyi kullanır, yeniden okumaz)
@@ -91,7 +95,12 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
           <Label>Aileyi davet et</Label>
           <Card style={{ gap: 12 }}>
             <InfoText text="Aileye e-postayla davet gönder; ebeveyn onaylayınca çocuk danışan listene eklenir." detail={INVITE_HELP} />
-            <Cta label="Aileyi davet et" onPress={() => setSheet({ open: true, existing: null })} />
+            <Cta label="Aileyi davet et" onPress={() => {
+              if (canInvite || !onPremium) return setSheet({ open: true, existing: null });
+              track('plan.family_limit', { from: 'card' });
+              Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Premium\'u gör', onPress: onPremium }]);
+            }} />
+            {!canInvite && <Text style={styles.small}>Ücretsiz planda 5 aile doldu. 6. aile için Premium.</Text>}
             {!!items && items.length > 0 && !!onOpenList && (
               <Pressable onPress={onOpenList} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
                 <Text style={styles.link}>{waiting > 0 ? `Davetlerim · ${waiting} yanıt bekliyor` : 'Davetlerim'}</Text>
@@ -171,7 +180,7 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
         </>
       )}
 
-      <InviteSheet visible={sheet.open} existing={sheet.existing} clinicId={me.clinic_id} clinicianName={[me.name, me.title].filter(Boolean).join(', ')}
+      <InviteSheet visible={sheet.open} existing={sheet.existing} onPremium={onPremium} clinicId={me.clinic_id} clinicianName={[me.name, me.title].filter(Boolean).join(', ')}
         workspaceName={(me.workspaces ?? 1) > 1 ? (me.personal ? 'bireysel hesabın' : me.clinic) : undefined}
         blocked={me.role === 'member' && me.members_can_invite === false}
         onSent={() => { sent.current = true; }}

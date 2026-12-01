@@ -5,6 +5,7 @@ import { colors, radius } from '../theme';
 import { Label, Notice } from '../components/ui';
 import Bell from '../components/Bell';
 import { Client, ClinicianMe, Member, loadAttention } from '../lib/clinic';
+import type { PlanStatus } from '../lib/billing';
 import { Attention, BoardRow, Section, TrainingStat, buildBoard } from '../lib/attention';
 import { loadSeen, markSeen as storeSeen, peekSeen } from '../lib/boardSeen';
 import { useNotifications } from '../lib/notificationsContext';
@@ -31,8 +32,10 @@ const SECTIONS: { id: Section; title: string; info: string }[] = [
   { id: 'rest', title: 'Diğer danışanlar', info: 'Şu an bir şey beklemeyen danışanlar.' },
 ];
 
-export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, training: trainingOn = true, onTraining, onTrainings }: {
+export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, training: trainingOn = true, onTraining, onTrainings, locked = [], onLocked }: {
   clients: Client[]; unread: Record<string, number>; me: ClinicianMe; team: Member[]; onOpen: (c: Client) => void;
+  locked?: PlanStatus['locked'];                                    // ücretsiz planda 5'i aşan aileler (Moyo Mercek 17; clinic_plan_status)
+  onLocked?: () => void;                                            // kilitli satıra dokununca üyelik ekranı
   onAttention?: (a: Record<string, Attention> | null) => void;      // ana ekrandaki Başlarken kartı aynı özeti kullanır
   plan?: boolean;                                                   // Takip Planı açık mı (uzaktan ayar care_plan); kapalıyken nedenler eğitimden
   training?: boolean;                                               // ebeveyn eğitimi açık mı (parent_training); kapalıyken eğitim okunmaz, nedeni yok
@@ -178,6 +181,26 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
           )}
         </>
       )}
+      {/* Kilitli aileler (Moyo Mercek 17; ortak akislar 5.8a): ücretsiz planda 5'i aşanlar listenin en altında; verileri görünmez */}
+      {locked.length > 0 && !query && (
+        <View style={{ gap: 6, marginTop: 12 }}>
+          <SectionHead title="Kilitli" count={locked.length} info="Ücretsiz planda 5 aileye kadar çalışabilirsin. Sonra bağlanan aileler Premium'la açılır; verileri silinmez, o zamana kadar görünmez." />
+          <View style={styles.list}>
+            {locked.map((l, i) => (
+              <Pressable key={l.link_id} onPress={() => { track('plan.locked_open'); onLocked?.(); }} accessibilityRole="button"
+                accessibilityLabel={`${l.child}: kilitli. Premium'la açılır`}
+                style={({ pressed }) => [styles.lockRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }, pressed && { backgroundColor: '#F7F8FA' }]}>
+                <View style={[styles.lockIcon]}><Ionicons name="lock-closed" size={15} color={colors.muted} /></View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ fontSize: 15, color: colors.muted, fontWeight: '600' }} numberOfLines={1}>{l.child || 'Adsız'}</Text>
+                  <Text style={styles.small}>Premium'la açılır</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
     </>
   );
 }
@@ -198,6 +221,8 @@ function SectionHead({ title, count, info }: { title: string; count: number; inf
 
 const styles = StyleSheet.create({
   list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  lockIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F2F6', alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   initial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
