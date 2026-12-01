@@ -459,7 +459,8 @@ export default function HomeScreen() {
   if (plans && state.kind === 'ready') {
     return (
       <>
-        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load} footer={accountLinks}
+        {/* Ayarlar'dan açılan üyelik ekranında hesap bağlantıları yok (Moyo Mercek 9.4: "ekran sade olsun"); ödeme duvarında kalır */}
+        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load}
           onHelp={() => { setPlans(false); load(); setHelp(true); }} />
         {legalSheets}
       </>

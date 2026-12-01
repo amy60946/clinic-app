@@ -103,6 +103,7 @@
       <button type="button" data-uye="cancelled" aria-pressed="false">İptal edilmiş</button>
       <button type="button" data-uye="billing" aria-pressed="false">Ödeme sorunu</button>
     </span>
+    <button type="button" id="ios" aria-pressed="false" title="Üyelik ekranı iPhone'daki gibi: fiyatlar ve Pro'ya geç düğmesi (önizlemede satın alma yok)">iPhone'daki üyelik ekranı</button>
     <button type="button" id="hat" aria-pressed="false">Planlı hatırlatmaları göster</button>
     <button type="button" id="sinir" aria-pressed="false" title="Ücretsiz plan sınırı 1 aile olur: davet Premium ister, panoda örnek bir kilitli aile görünür">5 aile sınırını dene</button>
     <button type="button" id="sunucu" aria-pressed="false" title="Hatırlatmaları sunucu gönderir: cihazda planlanmaz, zil listesine bir hatırlatma düşer">Sunucu hatırlatmalarını dene</button>
@@ -141,6 +142,16 @@
       else localStorage.removeItem(UYE);
     } catch (e) { /* depolama kapalı */ }
     uyeMark();
+
+  // iPhone'daki üyelik ekranı (preview/demo-store.ts `demo.store_ios`): fiyatlar ve satın alma düğmeleri görünür, satın alma yok
+  const ios = document.getElementById('ios');
+  const iosOn = () => { try { return !!localStorage.getItem('demo.store_ios'); } catch (e) { return false; } };
+  ios.setAttribute('aria-pressed', String(iosOn()));
+  ios.addEventListener('click', () => {
+    try { if (iosOn()) localStorage.removeItem('demo.store_ios'); else localStorage.setItem('demo.store_ios', '1'); } catch (e) { /* depolama kapalı */ }
+    ios.setAttribute('aria-pressed', String(iosOn()));
+    document.getElementById('clinic').src = 'clinic.html?' + Date.now();
+  });
     document.getElementById('clinic').src = 'clinic.html?' + Date.now();
   }));
   uyeMark();
@@ -203,7 +214,7 @@
     // Deneme verisinin tarayıcı deposu anahtarı (iki önizlemede aynı)
     try {
       localStorage.removeItem('pofi-onizleme-v4');
-      ['demo.membership', 'demo.nudges', 'demo.nudge_permission', 'demo.nudges_server', 'demo.family_limit'].forEach((k) => localStorage.removeItem(k));
+      ['demo.membership', 'demo.store_ios', 'demo.nudges', 'demo.nudge_permission', 'demo.nudges_server', 'demo.family_limit'].forEach((k) => localStorage.removeItem(k));
       Object.keys(localStorage).filter((k) => k.startsWith('clinic.nudge.')).forEach((k) => localStorage.removeItem(k));
     } catch (e) { /* depolama kapalı */ }
     uyeMark(); sunucuMark(); sinirMark(); hatListe.hidden = true; hat.setAttribute('aria-pressed', 'false');

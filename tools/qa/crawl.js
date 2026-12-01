@@ -132,7 +132,7 @@ async function login(b, who) {
   await step(p, 'help', async () => { await tap(p, 'Nasıl kullanılır?'); });
   await closeTop(p);
   // Örnek klinik 1 Aralık 2026'dan beri ücretsiz planda (Moyo Mercek 17): üyelik satırı "Premium · sınırsız aile"
-  await step(p, 'membership', async () => { await tap(p, p.getByText(/· sınırsız aile/).filter({ visible: true })); }, 'Ücretsiz plan · 5 aileye kadar');
+  await step(p, 'membership', async () => { await tap(p, p.getByText(/· sınırsız aile/).filter({ visible: true })); }, 'Neler var');
   await closeTop(p);
   // İptal öncesi akış (uzaktan ayar `cancel_flow`: önizlemede açık, PLAN=1 geçişinde kapalı): Üyeliğin → soru → seçenek → çıkış.
   // Önizlemede mağaza taklit (preview/demo-store.ts, demo.membership); ücretsiz planda abonelik olmadığı için taklit Premium'la açılır.

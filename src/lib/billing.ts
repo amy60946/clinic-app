@@ -26,42 +26,27 @@ const DEFAULT_PLANS: BillingPlan[] = [
   { id: 'clinic_yearly', package: 'clinic', period: 'yearly', seat_limit: 10, price_try: null, apple_product_id: 'com.clinicapp.uzman.clinic.yearly', iyzico_plan_ref: null },
 ];
 
-// Ebeveyn eğitimi bayrağı kapalıyken (`parent_training`, 23 Kasım 2026) eğitim satırı listede yok (packageFeatures)
-export const TRAINING_FEATURE = 'Ebeveyn eğitimi: öğrenme modülleri, uygulama görevleri, hızlı yapılacaklar';
-// Paket içerikleri (üyelik ekranında sade liste); yalnız ClinicApp'te gerçekten olanlar yazılır.
+// Paketler: ad ve kime göre. İçerik listesi 1 Aralık 2026'da kalktı; üyelik ekranında yerine karşılaştırma tablosu (compareRows).
 export { PRO } from './planName.ts';
 import { PRO } from './planName.ts';
 
-export const PACKAGES: Record<PackageId, { title: string; who: string; features: string[] }> = {
-  solo: {
-    title: PRO.name,
-    who: 'Tek başına çalışan uzman için',
-    features: [
-      'Sınırsız aile (ücretsiz planda 5 aile)',
-      'Evdeki rutin verisi: adımlar, tamamlama, "Yapamam" nedenleri',
-      'Hedef davranışlar ve ebeveynin bildirdiği olaylar',
-      TRAINING_FEATURE,
-      'Aileye rutin önerisi; karar ebeveynde',
-      'Yazdırılabilir gözlem raporu (PDF)',
-      'Yalnız sana görünen klinik notları (aile görmez)',
-      'Yeni kayıt ve davranış kaydında anlık bildirim',
-    ],
-  },
-  clinic: {
-    title: 'Klinik',
-    who: 'Ekiple çalışan klinikler için · 10 uzmana kadar',
-    features: [
-      `${PRO.name} paketteki her şey`,
-      '10 uzmana kadar ekip; uzmanı kişisel koduyla ekle',
-      'Kliniğin bütün danışanları ortak listede',
-      'Danışan başına sorumlu uzman ve ona giden bildirimler',
-      'Ekip notları: herkes okur, yalnız yazarı değiştirir',
-      'Tek üyelik, klinik sahibi yönetir',
-    ],
-  },
+export const PACKAGES: Record<PackageId, { title: string; who: string }> = {
+  solo: { title: PRO.name, who: 'Tek başına çalışan uzman için' },
+  clinic: { title: 'Klinik', who: 'Ekiple çalışan klinikler için · 10 uzmana kadar' },
 };
 
-export const packageFeatures = (id: PackageId, training: boolean) => PACKAGES[id].features.filter((f) => training || f !== TRAINING_FEATURE);
+// Üyelik ekranının karşılaştırma tablosu (30112026, Moyo Mercek: 9.4; kullanıcı kararı 1 Aralık 2026): fark tek satır (Aile),
+// öteki satırlar iki planda da açık. "Klinik notları" → "Notlar" (aynı karar). Ebeveyn eğitimi satırı yalnız bayrak açıkken.
+export type CompareRow = { label: string; free?: string; pro?: string };
+export const compareRows = (training: boolean): CompareRow[] => [
+  { label: 'Aile', free: '5', pro: 'Sınırsız' },
+  { label: 'Ev rutinleri' },
+  { label: 'Davranış kaydı' },
+  { label: 'Seans ve takvim' },
+  { label: 'Rapor (PDF)' },
+  { label: 'Notlar' },
+  ...(training ? [{ label: 'Ebeveyn eğitimi' }] : []),
+];
 
 // Yıllıkta kaç ay hediye: fiyatlardan hesaplanır (fiyat değişince metin de değişir; bilinmiyorsa 0)
 export function yearlyGift(monthly: number | null | undefined, yearly: number | null | undefined): number {
@@ -74,14 +59,6 @@ export const packageOfProduct = (productId: string | null | undefined): PackageI
   !productId ? null : productId.includes('.solo.') ? 'solo' : productId.includes('.clinic.') ? 'clinic' : null;
 export const periodOfProduct = (productId: string | null | undefined): Period | null =>
   !productId ? null : productId.endsWith('.monthly') ? 'monthly' : productId.endsWith('.yearly') ? 'yearly' : null;
-
-// Ücretsiz plan (Moyo Mercek 17, 20; ortak akislar 5.8a): deneme yok; 5 aileye kadar her şey açık, ücretli plan sınırsız aile
-export const commonTerms = (gift: number) => [
-  `Ücretsiz planda 5 aileye kadar her özellik açık; ${PRO.name} sınırsız aile`,
-  gift ? `Aylık ya da yıllık; yıllıkta ${gift} ay ücretsiz` : 'Aylık ya da yıllık',
-  'Dilediğin an iptal; dönem sonuna kadar açık kalır',
-  'Veriler yalnız ebeveyn izniyle görünür; izin geri alınınca erişim biter',
-];
 
 export const tl = (n: number) =>
   `₺${n.toLocaleString('tr-TR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
