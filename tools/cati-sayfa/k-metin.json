@@ -9,7 +9,6 @@
     "etiket": "Hakkımızda",
     "h1": "Rutin güne düzen versin, kayıt neyin işe yaradığını göstersin",
     "alt": "Moyo; çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulamadan oluşan bir yazılım aracıdır.",
-    "ince": "Bir sağlık hizmeti değildir: tanı koymaz, tedavi yerine geçmez.",
     "kolaj_etiket": "Moyo'nun üç uygulamasından örnek ekranlar",
     "acilis_ekranlar": [
       {
@@ -249,11 +248,6 @@
         "Kimin neyi görebileceği sunucuda denetlenir; uygulama izin verilmeyen kaydı alamaz.",
         "Çalıştığımız hizmet sağlayıcıların listesi: <a href=\"{SITE}yasal/alt-isleyenler\">Hizmet sağlayıcılar</a>."
       ]
-    },
-    "degil": {
-      "id": "degil",
-      "baslik": "Moyo ne değildir",
-      "metin": "Moyo bir yazılım aracıdır: rutinleri ve kayıtları bir arada tutar. Tanı koymaz, tedavi yerine geçmez."
     },
     "yasal": {
       "id": "yasal",

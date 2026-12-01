@@ -271,7 +271,7 @@ govde_h = (f'''<main id="icerik">
       {ust(H["etiket"])}
       <h1 id="h1">{e(H["h1"])}</h1>
       <p class="kh-alt">{e(H["alt"])}</p>
-      <p class="kh-ince">{e(H["ince"])}</p>
+      {f'<p class="kh-ince">{e(H["ince"])}</p>' if H.get("ince") else ""}
     </div>
     {kolaj(H["acilis_ekranlar"])}
   </div>
@@ -344,7 +344,7 @@ yasal = ''.join(f'<li><a href="{yer(h)}"{dis(yer(h)) if not yer(h).startswith(SI
                 for ad, h, n in G['yasal']['baglantilar'])
 nav = ''.join(f'<a href="#{b["id"]}">{e(b.get("kisa", b["baslik"]))}</a>'
               for b in (G['cocuk'], G['aile'], {'id': 'uzman', 'baslik': 'Uzmanınız neyi görür'}, {'id': 'veri', 'baslik': 'Verileriniz'},
-                        G['degil'], {'id': 'yasal', 'baslik': 'Yasal metinler'}))
+                        *([G['degil']] if G.get('degil') else []), {'id': 'yasal', 'baslik': 'Yasal metinler'}))   # 'Moyo ne değildir' kullanıcı kararıyla kalktı (1 Aralık 2026)
 
 govde_g = f'''<main id="icerik">
 <section class="k-acilis k-sol" aria-labelledby="h1">
@@ -367,7 +367,7 @@ govde_g = f'''<main id="icerik">
     <p class="k-not">{e(U["not"])}</p>
   </section>
   <section class="k-g" id="{G["veri"]["id"]}" aria-labelledby="h-{G["veri"]["id"]}">{bolum_bas(G["veri"])}<ul class="k-liste">{veri}</ul></section>
-  <section class="k-g" id="{G["degil"]["id"]}" aria-labelledby="h-{G["degil"]["id"]}">{bolum_bas(G["degil"])}<p class="k-degil">{e(G["degil"]["metin"])}</p></section>
+{f'''  <section class="k-g" id="{G["degil"]["id"]}" aria-labelledby="h-{G["degil"]["id"]}">{bolum_bas(G["degil"])}<p class="k-degil">{e(G["degil"]["metin"])}</p></section>''' if G.get("degil") else ""}
   <section class="k-g" id="{G["yasal"]["id"]}" aria-labelledby="h-{G["yasal"]["id"]}">{bolum_bas(G["yasal"])}<ul class="k-yasal">{yasal}</ul>
     <p class="k-son">{yer(G["son"])}</p>
   </section>
