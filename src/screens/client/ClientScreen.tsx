@@ -292,7 +292,8 @@ export default function ClientScreen({
               <Ionicons name="chevron-down" size={16} color={colors.navy} />
             </Pressable>
           )}
-          {['summary', 'routine', 'report'].includes(tab) && !(tab === 'routine' && routineView === 'suggest') && (
+          {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok */}
+          {['summary', 'routine'].includes(tab) && !(tab === 'routine' && routineView === 'suggest') && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
               <Text style={styles.small}>Dönem</Text>
               <View style={{ flex: 1, maxWidth: 220 }}>

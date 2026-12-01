@@ -147,7 +147,7 @@ function heatTable(T: TimeSection): string {
   const body = T.grid.map((row, d) => `<tr><th>${DAY_SHORT[d]}</th>${row.map((v, p) => {
     const hot = T.hot[d]?.[p];
     const bg = hot ? INK : HEAT[T.level[d]?.[p] ?? 0];
-    return `<td style="background:${bg};color:${hot ? '#FFFFFF' : v ? INK : '#9A98AE'}${hot ? ';font-weight:700' : ''}">${v}</td>`;
+    return `<td style="background:${bg};color:${hot ? '#FFFFFF' : INK}${hot ? ';font-weight:700' : ''}">${v || ''}</td>`;   // boş hücre boş (Ek'teki "boş hücre" ile aynı)
   }).join('')}</tr>`).join('');
   const sw = (bg: string, label: string, fg = INK) => `<span><i class="sw" style="background:${bg};color:${fg}"></i>${label}</span>`;
   const legend = `<div class="lejant">${sw(HEAT[0], '&lt; 0,5×')}${sw(HEAT[1], '&lt; 1×')}${sw(HEAT[2], '&lt; 1,5×')}${sw(HEAT[3], '≥ 1,5× ortalama')}${sw(INK, 'öne çıkan: ortalamanın en az iki katı ve en az 5 olay')}</div>`;
@@ -303,6 +303,7 @@ table{border-collapse:collapse;width:100%}
 th,td{padding:3px 5px;border-bottom:1px solid #EEF0F4;text-align:left;vertical-align:top}
 th{font-size:8.5pt;color:#5A6274;font-weight:600}
 td.n,th.n{text-align:right;white-space:nowrap}
+table.sik{table-layout:fixed}
 table.sik th,table.sik td{font-size:8pt;padding:2px 3px}
 table.isi{width:auto;margin:2px 0 6px}
 table.isi th{text-align:center;border:0;padding:2px 6px}

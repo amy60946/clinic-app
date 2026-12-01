@@ -88,13 +88,13 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
           <View style={st.table}>
             <View style={[st.tr, st.trHead]}>
               <Text style={[st.th, { flex: 1, textAlign: 'left' }]}>Ölçüm</Text>
-              <Text style={[st.th, st.col]}>{`Son ${p.days} gün`}</Text>
-              <Text style={[st.th, st.col]}>{`Önceki ${p.days} gün`}</Text>
-              {!narrow && <Text style={[st.th, st.colTag]}>Yön</Text>}
+              <Text style={[st.th, st.col]} numberOfLines={2}>{`Son ${p.days} gün`}</Text>
+              <Text style={[st.th, st.col]} numberOfLines={2}>{`Önceki ${p.days}\u00a0gün`}</Text>
+              {!narrow && <Text style={[st.th, st.colTag, { textAlign: 'left' }]}>Yön</Text>}
             </View>
             {p.rows.length > 0 && <Text style={st.group}>Bakılacak konular</Text>}
             {p.rows.map((r) => <Row key={`r${r.n}`} r={r} narrow={narrow} />)}
-            {p.others.length > 0 && <Text style={st.group}>Öteki hedef davranışlar ve rutinler</Text>}
+            {p.others.length > 0 && <Text style={st.group}>{p.rows.length ? 'Öteki hedef davranışlar ve rutinler' : 'Hedef davranışlar ve rutinler'}</Text>}
             {p.others.map((r) => <Row key={`o${r.label}`} r={r} narrow={narrow} />)}
           </View>
           <Text style={st.small}>{p.note}</Text>
@@ -155,9 +155,9 @@ const st = StyleSheet.create({
   rowWrap: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   th: { fontSize: 11.5, fontWeight: '700', color: colors.muted, textAlign: 'right' },
   td: { fontSize: 13.5, color: colors.text },
-  col: { width: 68, textAlign: 'right' },
+  col: { width: 74, textAlign: 'right' },
   numCell: { fontVariant: ['tabular-nums'] } as object,
-  colTag: { width: 150, alignItems: 'flex-start' },
+  colTag: { width: 170, alignItems: 'flex-start', paddingLeft: 10 },
   rowNum: { fontWeight: '800', color: colors.navy },
   group: { fontSize: 12, fontWeight: '700', color: colors.navy, paddingTop: 10, paddingBottom: 2 },
   reminder: { flexDirection: 'row', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },

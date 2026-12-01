@@ -74,7 +74,7 @@ export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvi
   const items = mode === 'basic' ? [
     { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’in ev rutinlerine ve raporuna bak', icon: 'sparkles-outline' as const, on: onSample, needs: false },
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
-    { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Raporu aç"', icon: 'document-text-outline' as const, on: onReport, needs: true },
+    { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Yazdır / PDF"', icon: 'document-text-outline' as const, on: onReport, needs: true },
   ] : mode === 'training' ? [
     { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’in eğitimini aç: modüller, uygulama görevleri, yapılacaklar', icon: 'sparkles-outline' as const, on: onSample, needs: false },
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
@@ -85,7 +85,7 @@ export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvi
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
     { done: p.planned, title: 'İlk davranış hedefini ekle', sub: 'Takip Planı › "+ Davranış hedefi"', icon: 'flag-outline' as const, on: onPlan, needs: true },
     { done: p.published, title: 'Aileye gönder', sub: 'Takip Planı › "Aileye gönder"', icon: 'paper-plane-outline' as const, on: onPublish, needs: true },
-    { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Raporu aç"', icon: 'document-text-outline' as const, on: onReport, needs: true },
+    { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Yazdır / PDF"', icon: 'document-text-outline' as const, on: onReport, needs: true },
   ];
   const done = startDone(p, mode);
   return (
@@ -153,7 +153,7 @@ export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>
   summary: { title: 'Özet', text: 'Dönemin ev rutini: tamamlama, tam gün, kendiliğinden başlama.' },
   routine: { title: 'Ev Rutinleri', text: 'Bir adıma dokun: gün gün ayrıntı. Öneri için "+ Aileye öner".' },
   goals: { title: 'Takip Planı', text: 'Eklediğin her şey taslak (bej), aile görmez. Göndermek için "Aileye gönder".' },
-  report: { title: 'Rapor', text: 'PDF için "Raporu aç"; not için "Notu kopyala".' },
+  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır / PDF"; aileye "Aile görünümü" gider; kısa not için en altta "Not oluştur".' },
   details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },
 };
 
@@ -217,7 +217,7 @@ export const BASIC_TOUR: (CoachStep & { tab: Tab })[] = [
       ],
     },
   },
-  { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: '**Raporu aç**' },
+  { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: '**Yazdır / PDF**' },
   { key: 'done', tab: 'report', title: 'Hazırsın', text: 'Gerçek ailede aynı ekran. Önce aileni davet et.', final: true },
 ];
 export const TOUR: (CoachStep & { tab: Tab })[] = [
@@ -265,7 +265,7 @@ export const TOUR: (CoachStep & { tab: Tab })[] = [
       ],
     },
   },
-  { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: '**Raporu aç**' },
+  { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: '**Yazdır / PDF**' },
   { key: 'done', tab: 'report', title: 'Hazırsın', text: 'Sıra gerçek ailede.', final: true },
 ];
 

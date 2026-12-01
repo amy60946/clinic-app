@@ -27,7 +27,7 @@ export const HEAT = ['#F1F1F6', '#E1E0EB', '#C9C7DA', '#A9A6C2'];
 export const TAG_BG = { good: '#E6F4EA', bad: '#F6EBD9', same: '#EEEDF3' };
 export const TAG_FG = { good: '#2F7D4A', bad: '#7A5600', same: '#4A4670' };
 
-const PAD_L = 34, PAD_R = 46, PAD_T = 14;
+const PAD_L = 34, PAD_R = 46, PAD_T = 18;
 export const PRINT_W = 640;   // baskıdaki genişlik; ekranda ölçülen genişlikle çizilir
 const niceMax = (m: number) => { if (m <= 4) return 4; const p = 10 ** Math.floor(Math.log10(m)); const n = m / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
 const yTicks = (max: number) => [0, max / 2, max];
@@ -54,6 +54,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: half(t), size: 11, fill: NEUTRAL, anchor: 'end' });
   }
+  s.push({ t: 'text', x: PAD_L - 6, y: PAD_T - 3 < 8 ? 9 : PAD_T - 3, s: c.main === 'duration' ? 'dk' : 'olay', size: 10, fill: NEUTRAL, anchor: 'end' });
   if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: W - PAD_L - PAD_R, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
   if (c.medians && c.split !== null) {
     s.push({ t: 'line', x1: x(0), y1: y(c.medians[0]), x2: x(c.split), y2: y(c.medians[0]), stroke: MED, w: 2, dash: '6 4' });
@@ -87,17 +88,26 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
     s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: `%${t}`, size: 11, fill: NEUTRAL, anchor: 'end' });
   }
-  for (const l of lines) for (const a of l.adds) {
-    s.push({ t: 'line', x1: x(a.week), y1: PAD_T, x2: x(a.week), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
-    s.push({ t: 'text', x: x(a.week) + 4, y: PAD_T + 10, s: `${a.step} eklendi`, size: 10.5, fill: NEUTRAL, anchor: 'start' });
-  }
+  // aynı haftada eklenen adımlar tek işaret ("2 adım eklendi"); grafiğin sağ yarısında yazı çizginin soluna
+  const adds = new Map<number, string[]>();
+  for (const l of lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
+  [...adds.entries()].forEach(([wk, steps], i) => {
+    const label = steps.length > 1 ? `${steps.length} adım eklendi` : `${steps[0].length > 22 ? `${steps[0].slice(0, 21)}…` : steps[0]} eklendi`;
+    const right = x(wk) > W * 0.6;
+    s.push({ t: 'line', x1: x(wk), y1: PAD_T, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
+    s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: PAD_T + 10 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
+  });
+  const ends: { x: number; y: number; s: string }[] = [];
   for (const l of lines) {
     let d = '';
     l.rates.forEach((v, k) => { if (v === null) return; d += `${d && l.rates[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
     if (d) s.push({ t: 'path', d: d.trim(), stroke: NEUTRAL, w: 2.2, dash: DASH[l.style] });
     const last = l.rates.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
-    if (last !== undefined) s.push({ t: 'text', x: x(last) + 8, y: y(l.rates[last] as number) + 4, s: `%${roundHalfUp(l.rates[last] as number)}`, size: 11.5, fill: INK, anchor: 'start', weight: '700' });
+    if (last !== undefined) ends.push({ x: x(last) + 8, y: y(l.rates[last] as number) + 4, s: `%${roundHalfUp(l.rates[last] as number)}` });
   }
+  // son değer etiketleri üst üste binmesin: aralarında en az 13 px
+  ends.sort((a, b) => a.y - b.y).forEach((e, i, xs) => { if (i && e.y - xs[i - 1].y < 13) e.y = xs[i - 1].y + 13; });
+  for (const e of ends) s.push({ t: 'text', x: e.x, y: e.y, s: e.s, size: 11.5, fill: INK, anchor: 'start', weight: '700' });
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
   s.push({ t: 'text', x: x(0), y: H - 4, s: '1. hafta', size: 11, fill: NEUTRAL, anchor: 'start' });
   s.push({ t: 'text', x: x(n - 1), y: H - 4, s: `${n}. hafta`, size: 11, fill: NEUTRAL, anchor: 'end' });

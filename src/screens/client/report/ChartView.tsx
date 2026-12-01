@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { View, Platform } from 'react-native';
 import Svg, { Line, Path, Rect, Circle, Polygon, Text as SvgText } from 'react-native-svg';
 import type { Chart } from '../../../lib/trendCharts';
+
+// web'de SVG yazısı tarayıcının varsayılanına (serif) düşmesin
+const FONT = Platform.OS === 'web' ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : undefined;
 
 // Davranış trendi grafikleri: trendCharts.ts'in şekil listesi ölçülen genişlikte kurulur ve çizilir (sabit viewBox'ta yazı
 // dar ekranda küçülür; CLAUDE.md "Yoga kuralları"). Grafiğin metin karşılığı accessibilityLabel'da (rapor.md §2.5).
@@ -19,7 +22,7 @@ export default function ChartView({ make }: { make: (width: number) => Chart }) 
             if (s.t === 'rect') return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill={s.fill} />;
             if (s.t === 'circle') return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={s.fill} stroke={s.stroke} strokeWidth={s.sw} />;
             if (s.t === 'poly') return <Polygon key={i} points={s.points} fill={s.fill} stroke={s.stroke} strokeWidth={s.sw} />;
-            return <SvgText key={i} x={s.x} y={s.y} fontSize={s.size} fill={s.fill} textAnchor={s.anchor ?? 'start'} fontWeight={s.weight ?? '400'}>{s.s}</SvgText>;
+            return <SvgText key={i} x={s.x} y={s.y} fontSize={s.size} fontFamily={FONT} fill={s.fill} textAnchor={s.anchor ?? 'start'} fontWeight={s.weight ?? '400'}>{s.s}</SvgText>;
           })}
         </Svg>
       )}

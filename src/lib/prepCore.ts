@@ -222,6 +222,6 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     title: `Hazırlık${when ? ` · ${when}` : ''}`, start, end, days: N, prevStart, prevEnd,
     summary, cards: empty ? [] : cards, rows: empty ? [] : rows, others,
     note: `Dönem: ${per}. Yön: oranda en az 5 puan, sayıda ve sürede en az %20 fark. Az veri: oranda ${numCase('5', 'abl')} az planlı gün, sayıda iki dönemin toplamı ${numCase('10', 'abl')} az, sürede dönem başına ${numCase('3', 'abl')} az olay.`,
-    reminders, details, footer: 'Aileye gitmez. Grafikler ve 12 haftalık seyir: Raporlar › Davranış trendi.', empty,
+    reminders, details, footer: 'Aileye gitmez. Grafikler ve 12 haftalık seyir: danışan › Rapor › Davranış trendi.', empty,
   };
 }

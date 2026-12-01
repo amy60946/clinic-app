@@ -105,7 +105,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
             )}
             {t.strategy.line ? <Text style={st.body}>{t.strategy.line}</Text> : (
               <>
-                <Text style={st.cardSub}>{t.strategy.behaviorTitle}</Text>
+                {!(u && t.strategy.choices.length > 1 && strategyPick) && <Text style={st.cardSub}>{t.strategy.behaviorTitle}</Text>}
                 <Bars rows={t.strategy.rows} general={t.strategy.general} view={view} />
                 {u ? <EvalAdvice evaluation={t.strategy.evaluation} advice={t.strategy.advice} /> : !!t.strategy.family && <Family lines={[t.strategy.family]} />}
                 {u && <Details details={t.strategy.details} />}
@@ -177,8 +177,9 @@ function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: V
         </View>
         {u && <TagChip tag={c.tag} />}
       </View>
-      <ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} />
-      <ChartKey c={c} u={u} />
+      {c.values.filter((v) => v !== null).length < 2
+        ? <Text style={st.muted}>{`Kayıt ${c.values.filter((v) => v !== null).length} hafta; grafik için en az 2 hafta gerekir.`}</Text>
+        : <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
       {u ? <EvalAdvice evaluation={c.evaluation} advice={c.advice} /> : <Family lines={[c.family]} />}
       {u && <Details details={c.details} />}
     </View>
@@ -187,7 +188,7 @@ function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: V
 
 function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
   const items = [
-    c.medians ? 'kesikli gri: ilk ve son yarının ortancası' : null,
+    c.medians ? (u ? 'kesikli gri: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
     c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
     c.hollow.some((h, k) => h && c.values[k] !== null) ? 'içi boş: eksik kayıt haftası' : null,
     u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
@@ -289,7 +290,7 @@ function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']
         <View key={s.id} style={st.dbRow}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={st.dbName} numberOfLines={2}>{s.title}</Text>
-            <Text style={st.small} numberOfLines={1}>{s.cls === null ? 'az veri' : view === 'u' ? s.cls : `İlk 4 hafta %${Math.round(s.first!)} · son 4 hafta %${Math.round(s.last!)}`}</Text>
+            <Text style={st.small} numberOfLines={2}>{s.cls === null ? 'az veri' : `${view === 'u' ? `${s.cls} · ` : ''}%${Math.round(s.first!)} → %${Math.round(s.last!)}`}</Text>
           </View>
           <View style={{ width: '46%', height: 18, justifyContent: 'center' }}>
             <View style={st.track} />
@@ -310,6 +311,7 @@ function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']
 
 // Isı haritası: 7 gün × 4 gün bölümü; ton hücrenin ortalamaya oranından, öne çıkan hücre koyu ve kalın
 function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: boolean[][] }) {
+  const legend = [['ortalamanın yarısından az', HEAT[0]], ['ortalamaya yakın', HEAT[2]], ['ortalamanın iki katı ve 5+ olay', INK]] as const;
   return (
     <View style={{ gap: 4 }} accessible accessibilityLabel={`Olayların gün ve gün bölümüne dağılımı: ${grid.map((r, d) => `${DAY_SHORT[d]} ${r.map((v, p) => `${PARTS[p]} ${v}`).join(', ')}`).join('; ')}`}>
       <View style={st.heatRow}>
@@ -326,6 +328,14 @@ function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: 
           ))}
         </View>
       ))}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+        {legend.map(([l, c]) => (
+          <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: c }} />
+            <Text style={st.key}>{l}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -337,13 +347,16 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
     <View style={{ gap: 6 }}>
       <View style={st.barHead}>
         <Text style={[st.th, { flex: 1, textAlign: 'left' }]}>Strateji</Text>
-        <Text style={[st.th, st.colPct]}>Olumlu tepki payı</Text>
+        <Text style={[st.th, st.colPct]} numberOfLines={2}>Olumlu tepki payı</Text>
         <Text style={[st.th, st.colN]}>Olay</Text>
       </View>
       {rows.map((r) => (
         <View key={r.label} style={[st.barRow, r.dim && { opacity: 0.55 }]}>
           <View style={st.barTop}>
-            <Text style={[st.body, { flex: 1, minWidth: 0 }]} numberOfLines={2}>{r.label}{view === 'u' && r.tag ? <Text style={st.barTag}>{r.tag === 'above' ? '  · genelin üzerinde' : '  · genelin altında'}</Text> : null}</Text>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+              <Text style={st.body} numberOfLines={2}>{r.label}</Text>
+              {view === 'u' && r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? TAG_BG.good : TAG_BG.bad }]}><Text style={[st.tagText, { color: r.tag === 'above' ? TAG_FG.good : TAG_FG.bad }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
+            </View>
             <Text style={[st.td, st.colPct, st.num]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}</Text>
             <Text style={[st.td, st.colN, st.num]}>{r.events}</Text>
           </View>
@@ -353,9 +366,13 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
           </View>
         </View>
       ))}
-      <Text style={st.small}>
-        Olumlu tepki payı: çocuğun tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırdaki tepkisi işaretli olaylara oranı. Olay: stratejinin uygulandığı olay sayısı.{general !== null ? ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${Math.round(general)}).` : ''} —: 5 olaydan az, oran yazılmaz.
-      </Text>
+      {view === 'u' ? (
+        <Text style={st.small}>
+          Olumlu tepki payı: çocuğun tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırdaki tepkisi işaretli olaylara oranı. Olay: stratejinin uygulandığı olay sayısı.{general !== null ? ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${Math.round(general)}).` : ''} —: 5 olaydan az, oran yazılmaz.
+        </Text>
+      ) : (
+        <Text style={st.small}>Çubuk: tepkisini "iyi" ya da "çok iyi" diye işaretlediğiniz olayların payı. Kesikli çizgi: bütün olaylarda bu pay. 5 olaydan azsa pay yazılmaz.</Text>
+      )}
     </View>
   );
 }
@@ -422,7 +439,7 @@ const st = StyleSheet.create({
   barRow: { gap: 4, paddingVertical: 4 },
   barTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   barTag: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  colPct: { width: 74 },
+  colPct: { width: 88 },
   colN: { width: 44 },
   barTrack: { height: 8, borderRadius: 4, backgroundColor: '#F1F1F6', overflow: 'visible' },
   barFill: { height: 8, borderRadius: 4, backgroundColor: NEUTRAL },

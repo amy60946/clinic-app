@@ -104,7 +104,7 @@ test('R1 penceresi (§2.1): bitiş dünden geriye ilk pazar, başlangıç N haft
   assert.equal(trendWindow(TODAY, 4).start, '2026-11-02');
   assert.equal(trendWindow(TODAY, 26).cols.length, 26);
   // §3.0 örneği: "4 Ocak – 28 Mart 2027, 12 hafta"
-  assert.equal(buildTrend(input({ today: '2027-03-29', completions: [] })).period, '4 Ocak – 28 Mart 2027, 12 hafta');
+  assert.equal(buildTrend(input({ today: '2027-03-29', completions: [] })).period, '4 Ocak – 28 Mart 2027, 12\u00a0hafta');
 });
 
 /* ---------- §8 test listesi ---------- */
@@ -117,7 +117,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.equal(t.weeks.length, 12);
   assert.equal(t.start, W0);
   assert.equal(t.end, WEND);
-  assert.equal(t.period, '7 Eylül – 29 Kasım 2026, 12 hafta');
+  assert.equal(t.period, '7 Eylül – 29 Kasım 2026, 12\u00a0hafta');
   // örnek veri: 3 hedef davranış, 2 rutin, 5 adım
   assert.equal(inp.behaviors.length, 3);
   assert.equal(inp.tasks.length, 5);
@@ -174,7 +174,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.deepEqual(t.time.focus, { cluster: 'hafta içi', part: 'akşam', k: t.time.focus.k });
   assert.equal(t.strategy.behaviorId, SAMPLE_BEHAVIORS.screen);
   assert.equal(t.strategy.rows.find((x) => x.label === 'Önceden 5 dakika uyarısı').tag, 'above');
-  assert.equal(t.strategy.family, '"Önceden 5 dakika uyarısı" uyguladığınız 22 olayın 14\'ünde Deniz\'in tepkisini "iyi" ya da "çok iyi" diye işaretlediniz.');
+  assert.equal(t.strategy.family, '"Önceden 5 dakika uyarısı" uyguladığınız ve tepkisini işaretlediğiniz 18 olayın 14\'ünde Deniz\'in tepkisini "iyi" ya da "çok iyi" diye işaretlediniz.');
   // alt bilgi (§3.8)
   assert.ok(t.footer.u.startsWith('Ailenin uygulamada bıraktığı kayıtların özetidir; tanı ya da değerlendirme değildir.'));
   assert.equal(t.footer.a, "Sizin Moyo'da bıraktığınız kayıtların özetidir; tanı ya da değerlendirme değildir.");
@@ -325,7 +325,7 @@ test('§8.6 tepkisi boş olaylar strateji paydasına girmez', () => {
   assert.equal(s.rows[2].dim, true);
   assert.equal(s.evaluation[0], '"Ayırma" olumlu tepkiyle genelden daha sık birlikte görüldü. "Sakin ses" genelin altında.');
   assert.ok(s.advice.includes('Genelin altındaki stratejilerin hangi durumda seçildiğine bakın; zor anlarda seçilmiş olabilirler.'));
-  assert.equal(s.family, '"Ayırma" uyguladığınız 6 olayın üçünde Ada\'nın tepkisini "iyi" ya da "çok iyi" diye işaretlediniz.');
+  assert.equal(s.family, '"Ayırma" uyguladığınız ve tepkisini işaretlediğiniz 3 olayın üçünde Ada\'nın tepkisini "iyi" ya da "çok iyi" diye işaretlediniz.');
   const dist = s.details[0].table.rows.find((r) => r[0] === 'Ayırma');
   assert.deepEqual(dist, ['Ayırma', '3', '0', '0', '3']);   // İyi · Orta · Kötü · Tepki işaretlenmedi
   assert.ok(s.details[0].lines.includes('15 olay, tepkisi işaretli 12 · kaynak: ebeveyn bildirimi.'));
@@ -533,7 +533,7 @@ test('R10 zaman dağılımı: yoğunlaşma, öne çıkan hücre, az kayıt', () 
   assert.deepEqual(t.time.focus, { cluster: 'hafta içi', part: 'akşam', k: 20 });
   assert.deepEqual(t.time.evaluation, ["Olaylar hafta içi akşamlarında yoğunlaştı: 20 olayın 20'si. Pazartesi, salı, çarşamba ve perşembe akşamları ortalamanın iki katını aştı (koyu hücreler)."]);
   assert.equal(t.time.advice[0], 'Bu dört akşamın ortak yanını sorun: kurs, ekran süresi, kim evde.');
-  assert.equal(t.time.advice[1], 'Hafta içi akşam olaylarının çoğu "x". Olası ortam olayı (hipotez): hafta içi akşam programın değişmesi (ör. ekran ve yemek saati). Aileye sorarak sınayın.');
+  assert.equal(t.time.advice[1], 'Hafta içi akşam olaylarının çoğu "x". Olası ortam olayı (hipotez): hafta içi akşam programının değişmesi (ör. ekran ve yemek saati). Aileye sorarak sınayın.');
   assert.equal(t.time.family, "Zorlanmaların çoğu hafta içi akşamları kaydedildi (20 kaydın 20'si), en çok pazartesi ve salı akşamları.");
   // hedef davranışa bağlı olmayan olay ve eski kayıt haritaya girmez
   assert.equal(t.time.total, 20);
@@ -667,7 +667,7 @@ test('R2: dönemde hiç kayıt yok → "Son seanstan bu yana kayıt yok.", kart 
   assert.ok(texts.includes('Ailenin seans değişikliği isteği var.'));
   assert.deepEqual(p.reminders.find((r) => r.text.startsWith('Son seans notu')), { text: 'Son seans notu: Yatma kartını dene', private: true });
   assert.ok(texts.includes('21 Kasım tarihinde gönderilen rapor henüz açılmadı.'));
-  assert.equal(p.footer, 'Aileye gitmez. Grafikler ve 12 haftalık seyir: Raporlar › Davranış trendi.');
+  assert.equal(p.footer, 'Aileye gitmez. Grafikler ve 12 haftalık seyir: danışan › Rapor › Davranış trendi.');
 });
 
 test('R2 hatırlatıcılar: bekleyen öneri, gözlemin ilk 200 karakteri, kayıtsız yeni davranış', () => {
