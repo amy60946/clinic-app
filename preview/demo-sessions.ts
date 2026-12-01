@@ -14,7 +14,7 @@ const at = (day: string, hhmm: string) => { const [h, m] = hhmm.split(':').map(N
 const addD = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const isoDow = (day: string) => ((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
 const nextDow = (from: string, dow: number) => addD(from, (dow - isoDow(from) + 7) % 7);
-const DEFAULT_SETTINGS = { cancel_hours: 24, count_late_cancel: true, count_no_show: true, reminders: [1440, 120], booking_enabled: false,
+const DEFAULT_SETTINGS = { cancel_hours: 24, count_late_cancel: true, count_no_show: true, reminders: [120], booking_enabled: false,
   booking_notice_hours: 24, booking_horizon_days: 21, slot_minutes: 45 };
 const when = (iso: string) => { const d = new Date(Date.parse(iso) + TR); return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${d.getUTCFullYear()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 

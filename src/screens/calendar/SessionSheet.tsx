@@ -131,7 +131,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <View style={s.column}>
         <SheetHeader title={editing ? 'Seansı düzelt' : 'Yeni seans'} onClose={onClose} />
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <FieldLabel>Danışan</FieldLabel>
           {editing ? (
             <Text style={s.body}>{client ? client.child_name : editing.title || 'Danışansız blok'}</Text>

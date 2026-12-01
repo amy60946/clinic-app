@@ -107,7 +107,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
           <FlatList
             data={list}
             keyExtractor={(n) => String(n.id)}
-            contentContainerStyle={{ padding: 16, gap: 8, flexGrow: 1 }}
+            contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }}
             ListEmptyComponent={
               <Text style={styles.empty}>
                 {childId ? `${childName || 'Bu danışan'} için henüz bildirim yok.` : 'Henüz bildirim yok. Aile yeni bir çocuk paylaştığında, davranış kaydı girdiğinde ya da önerine karar verdiğinde burada görünür.'}

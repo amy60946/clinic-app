@@ -56,7 +56,7 @@ function Body({ items, groups, onClose, onSend }: {
             <Text style={styles.small}>Ebeveyn tek bildirim alır. İşaretini kaldırdığın bekler, sonra gönderirsin.</Text>
           </View>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 8 }}>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 12 }}>
           <CoachTarget id="sheet.publish.list" style={{ gap: 8 }}>
           {sections.map(({ g, list }) => (
             <View key={g.id ?? 'loose'} style={{ gap: 6 }}>

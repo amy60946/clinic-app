@@ -7,7 +7,8 @@ import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT, useTabBarShrunk, type TabId } from '../
 // Alt ana menü: ortada yüzen hap. Ekran aşağı kaydırılırken bütün olarak biraz küçülür (0,84), yukarı kaydırınca, en üstte
 // ya da kaydırma durunca geri büyür; dokununca hafifçe şişer, seçili sekmenin arkasındaki tek kapsül yeni sekmeye kayar.
 // Hareket azaltma açıksa ölçek ve kayma yok, durumlar anında değişir. Ek paket yok: yalnız RN `Animated` (dönüşümler).
-const TABS: { id: TabId; label: string; icon: keyof typeof Ionicons.glyphMap; iconOn: keyof typeof Ionicons.glyphMap }[] = [
+export type BarItem<T extends string = string> = { id: T; label: string; icon: keyof typeof Ionicons.glyphMap; iconOn: keyof typeof Ionicons.glyphMap; dot?: boolean };
+const TABS: BarItem<TabId>[] = [
   { id: 'clients', label: 'Danışanlar', icon: 'people-outline', iconOn: 'people' },
   { id: 'calendar', label: 'Takvim', icon: 'calendar-outline', iconOn: 'calendar' },
   { id: 'library', label: 'Kütüphane', icon: 'library-outline', iconOn: 'library' },
@@ -18,11 +19,13 @@ const PRESSED = 1.045;
 const RIM = 1;
 const INSET = 4;                         // kapsül hapın dış kenarından 5 puan içeride (1 puan çerçeve + 4)
 const NATIVE = Platform.OS !== 'web';    // web'de yerel sürücü yok; aynı animasyon JS ile oynar
-const DIM = 'rgba(255,255,255,0.7)';
-// Renk: koyu grafit cam, Moyo Ebeveyn'in alt menüsüyle aynı değerler (kullanıcı kararı 20 Kasım 2026; Moyo'da 19 Kasım, parent-app#30;
-// önceki lacivert rgba(15,27,61,…)). Web: arkası hafif bulanık; yerelde (ek paket olmadan) yalnız yarı saydam grafit + siyah %10 gölge.
+// Renk (30112026 listesi, Moyo Mercek: 4): açık cam. Beyaz %86 dolgu, lacivert %8 ince kenar ve gölge; seçili sekmede lacivert simge
+// ve yazı, arkasında lacivert %8 kapsül. Önceki koyu grafit (20 Kasım 2026, Moyo Ebeveyn'le aynı) ve lacivert sürümler tarihçe.
+// Web: arkası bulanık (16 px); yerelde (ek paket olmadan) yalnız yarı saydam beyaz + gölge.
+const ON = '#0F1B3D';
+const DIM = '#5D6680';
 const WEB_GLASS = Platform.OS === 'web'
-  ? ({ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', boxShadow: '0 4px 20px rgba(0,0,0,0.10)' } as object)
+  ? ({ backdropFilter: 'blur(16px) saturate(180%)', WebkitBackdropFilter: 'blur(16px) saturate(180%)', boxShadow: '0 6px 24px rgba(15,27,61,0.14)' } as object)
   : null;
 
 function useReduceMotion() {
@@ -56,15 +59,19 @@ function useKeyboardOpen() {
   return open;
 }
 
-// hide: gösterilmeyen sekmeler (ör. ebeveyn eğitimi bayrağı kapalıyken Kütüphane, 23 Kasım 2026)
-export default function LiquidTabBar({ active, onSelect, hide = [] }: { active: TabId; onSelect: (to: TabId) => void; hide?: TabId[] }) {
-  const tabs = TABS.filter((t) => !hide.includes(t.id));
+// hide: gösterilmeyen sekmeler (ör. ebeveyn eğitimi bayrağı kapalıyken Kütüphane, 23 Kasım 2026).
+// items: başka bir sekme takımı (danışan sayfasının bölümleri, Moyo Mercek: 4); active null ise kapsül görünmez.
+export default function LiquidTabBar<T extends string = TabId>({ active, onSelect, hide = [], items }: {
+  active: T | null; onSelect: (to: T) => void; hide?: T[]; items?: BarItem<T>[];
+}) {
+  const tabs = ((items ?? TABS) as BarItem<T>[]).filter((t) => !hide.includes(t.id));
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const keyboard = useKeyboardOpen();
   const { shrunk, expand } = useTabBarShrunk();
-  const index = Math.max(0, tabs.findIndex((t) => t.id === active));
+  const found = tabs.findIndex((t) => t.id === active);
+  const index = Math.max(0, found);
   const barW = Math.round(Math.min(width * 0.88, 420));
   const slotW = (barW - 2 * RIM) / tabs.length;
 
@@ -94,16 +101,20 @@ export default function LiquidTabBar({ active, onSelect, hide = [] }: { active: 
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + TAB_BAR_BOTTOM }]}>
       <Animated.View testID="liquid-tab-bar" accessibilityRole="tablist" style={[styles.pill, WEB_GLASS, { width: barW, transform: [{ scale }] }]}>
         <Animated.View pointerEvents="none" style={[styles.capsule, {
+          opacity: found < 0 ? 0 : 1,
           width: slotW - 2 * INSET,
-          transform: [{ translateX: slide.interpolate({ inputRange: [0, tabs.length - 1], outputRange: [0, slotW * (tabs.length - 1)] }) }],
+          transform: [{ translateX: slide.interpolate({ inputRange: [0, Math.max(1, tabs.length - 1)], outputRange: [0, slotW * Math.max(1, tabs.length - 1)] }) }],
         }]} />
         {tabs.map((t) => {
           const on = t.id === active;
           return (
-            <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={t.label}
+            <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={t.dot ? `${t.label}, yeni` : t.label}
               onPressIn={() => { expand(); pressTo(PRESSED); }} onPressOut={() => pressTo(1)} onPress={() => onSelect(t.id)}
               style={[styles.slot, { width: slotW }]}>
-              <Ionicons name={on ? t.iconOn : t.icon} size={22} color={on ? '#fff' : DIM} />
+              <View>
+                <Ionicons name={on ? t.iconOn : t.icon} size={22} color={on ? ON : DIM} />
+                {t.dot && <View style={styles.dot} />}
+              </View>
               <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{t.label}</Text>
             </Pressable>
           );
@@ -118,14 +129,15 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   pill: {
     height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(22,24,27,0.85)', borderWidth: RIM, borderColor: 'rgba(255,255,255,0.12)',
-    shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 4,
+    backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: RIM, borderColor: 'rgba(15,27,61,0.08)',
+    shadowColor: '#0F1B3D', shadowOpacity: 0.14, shadowRadius: 24, shadowOffset: { width: 0, height: 6 }, elevation: 6,
   },
   capsule: {
     position: 'absolute', left: INSET, top: INSET, bottom: INSET, borderRadius: (TAB_BAR_HEIGHT - 2 * RIM - 2 * INSET) / 2,
-    backgroundColor: 'rgba(255,255,255,0.17)',
+    backgroundColor: 'rgba(15,27,61,0.11)',
   },
+  dot: { position: 'absolute', top: -1, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: '#D9A21B', borderWidth: 1.5, borderColor: '#fff' },
   slot: { height: TAB_BAR_HEIGHT - 2 * RIM, minWidth: 44, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { fontSize: 10.5, fontWeight: '600', color: DIM },
-  labelOn: { color: '#fff' },
+  labelOn: { color: ON, fontWeight: '700' },
 });

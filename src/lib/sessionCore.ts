@@ -1,6 +1,6 @@
 // Seans planlama: saf yardımcılar (sunucusuz; testleri tests/sessions.test.mjs). Sözleşme: ortak sozlesme/veritabani.md 29,
 // durumlar.md P18, akislar.md 20. Saatler Türkiye saatiyle gösterilir (Europe/Istanbul, UTC+3, yaz saati yok).
-import { observations, addDays as addDay, type Task, type Completion, type AbcEvent } from './metrics.ts';
+import { observations, instances, addDays as addDay, type Task, type Completion, type AbcEvent } from './metrics.ts';
 
 export type SessionStatus = 'planned' | 'done' | 'no_show' | 'late_cancel' | 'cancelled' | 'postponed' | 'offered';
 export type SessionKind = 'individual' | 'family' | 'parent' | 'group' | 'intake' | 'other';
@@ -37,7 +37,7 @@ export type ExternalEvent = { id: string; source_id: string; uid: string; starts
 export type Busy = { clinician_id: string | null; room_id: string | null; starts_at: string; ends_at: string };
 
 export const DEFAULT_SETTINGS: SessionSettings = {
-  cancel_hours: 24, count_late_cancel: true, count_no_show: true, reminders: [1440, 120],
+  cancel_hours: 24, count_late_cancel: true, count_no_show: true, reminders: [120],
   booking_enabled: false, booking_notice_hours: 24, booking_horizon_days: 21, slot_minutes: 45,
 };
 
@@ -163,6 +163,7 @@ export function weeklyCells(sessions: Session[], today: string, n = 10): WeekCel
 /* ---------- Seans öncesi özet (C): son yapılan seanstan bu yana evde olanlar ---------- */
 export type Prep = {
   since: string;           // önceki seansın günü (yoksa 14 gün önce)
+  to: string;              // hesaba giren son gün (seans gününden ya da bugünden bir önceki gün)
   sinceSession: boolean;
   days: number;
   rate: number | null; prevRate: number | null; planned: number; approved: number; declined: number;
@@ -190,8 +191,24 @@ export function prepSummary(target: Pick<Session, 'starts_at' | 'link_id' | 'id'
   if (abc.length) agenda.push({ text: `${abc.length} davranış kaydı · en son: ${abc[0].antecedent}`, done: false, source: 'Davranışlar ve Olaylar' });
   for (const g of extra.reviewDue.slice(0, 2)) agenda.push({ text: `Değerlendirme zamanı: ${g.title}`, done: false, source: 'Takip Planı' });
   for (const p of extra.pending.slice(0, 2)) agenda.push({ text: `Bekleyen öneri: ${p.title}`, done: false, source: 'Ebeveyn kararı bekliyor' });
-  return { since, sinceSession: !!prev, days, rate: cur.rate, prevRate: before.rate, planned: cur.planned, approved: cur.approved,
+  return { since, to: lastDay, sinceSession: !!prev, days, rate: cur.rate, prevRate: before.rate, planned: cur.planned, approved: cur.approved,
            declined: cur.declined, abc, pending: extra.pending.length, agenda };
+}
+
+// Hazırlık › Ev rutinleri kartı (Moyo Mercek: 6, 30112026): dönemdeki her adımın planlanan / onaylanan sayısı; en düşük oran üstte
+export type PrepTask = { id: string; title: string; planned: number; approved: number; declined: number; rate: number | null };
+export function prepTasks(data: { tasks: Task[]; completions: Completion[] }, from: string, to: string): PrepTask[] {
+  if (to < from) return [];
+  const m = new Map<string, PrepTask>();
+  for (const i of instances(data.tasks, data.completions, from, to)) {
+    const r = m.get(i.task.id) ?? { id: i.task.id, title: i.task.title, planned: 0, approved: 0, declined: 0, rate: null };
+    r.planned++;
+    if (i.c?.status === 'approved') r.approved++;
+    if (i.c?.status === 'declined') r.declined++;
+    m.set(i.task.id, r);
+  }
+  return [...m.values()].map((r) => ({ ...r, rate: r.planned ? Math.round((r.approved / r.planned) * 100) : null }))
+    .sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101) || a.title.localeCompare(b.title, 'tr'));
 }
 
 /* ---------- Uygun saatler (yeni seans penceresi) ---------- */

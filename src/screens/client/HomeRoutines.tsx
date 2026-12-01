@@ -84,7 +84,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
               <Segmented options={[{ id: 'suggest' as const, label: 'Öner' }, { id: 'sent' as const, label: `Gönderilenler${sent ? ` (${sent})` : ''}` }]}
                 value={sheet ?? 'suggest'} onChange={setSheet} />
             </View>
-            <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
               {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} />}
             </ScrollView>
           </View>
@@ -235,7 +235,7 @@ function TaskDetailBody({ task, ctx, onClose }: { task: Task; ctx: ClientCtx; on
           <Text style={styles.sheetTitle} numberOfLines={2}>{task.emoji} {task.title}</Text>
         </View>
         <CoachTarget id="sheet.task.body" style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 4 }}>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 4 }}>
           <Card style={{ gap: 6 }}>
             <Info k="Başlangıç" v={parseDate(task.start_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} />
             <Info k="Tekrar" v={repeat} />

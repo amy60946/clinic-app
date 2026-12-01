@@ -3,12 +3,13 @@ import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, ActivityInd
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
-import { Segmented, SmallButton } from '../../components/ui';
+import { Segmented, SmallButton, IconButton } from '../../components/ui';
+import { useActionMenu } from '../../components/ActionMenu';
 import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member } from '../../lib/clinic';
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
 import { track } from '../../lib/track';
 import {
-  KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf, canDelete,
+  KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, prepTasks, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf, canDelete,
   type SessionRequest,
   type Session, type SessionRecord, type Room, type AgendaItem, type HomeworkItem, type Prep, feeText } from '../../lib/sessionCore';
 import { loadLinkSessions, loadRecords, saveRecord, setSessionStatus, deleteSession, loadOpenRequests, sessionChangesSupported, sendFamilyNote,
@@ -48,6 +49,9 @@ const ATTENDEES = ['Çocuk', 'Anne', 'Baba', 'Bakım veren', 'Kardeş'];
 function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, onOpenClient, closer }:
   Parameters<typeof SessionDetailSheet>[0] & { session: Session; closer: React.MutableRefObject<(() => void) | null> }) {
   const [view, setView] = useState<'prep' | 'record'>(session.status === 'planned' && Date.parse(session.starts_at) > Date.now() ? 'prep' : 'record');
+  // Hazırlık kartları yerinde açılır, aynı anda biri (Moyo Mercek: 6, 30112026, seçenek B)
+  const [fold, setFold] = useState<'routine' | 'abc' | 'agenda' | null>('routine');
+  const [menu, openMenu] = useActionMenu();
   const [data, setData] = useState<ClientData | null>(null);
   const [linkSessions, setLinkSessions] = useState<Session[]>([]);
   const [record, setRecord] = useState<SessionRecord | null>(null);
@@ -145,6 +149,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   }, [client, data, linkSessions, hw, session, planOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // kayıtta gündem yoksa özetin gündemiyle başlar
   useEffect(() => { if (prep && !record && !agenda.length) setAgenda(prep.agenda); }, [prep]); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = useMemo(() => (prep && data ? prepTasks(data, prep.since, prep.to) : []), [prep, data]);
 
   const change = async (next: 'done' | 'no_show') => {
     if (!canMarkDone(session.starts_at, new Date())) {
@@ -233,9 +238,19 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
       <View style={s.column}>
         <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${session.mode === 'in_person' ? (room ? `${room.name}${room.location ? ` · ${room.location}` : ''}` : MODE_LABEL.in_person) : MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
           onClose={close}
-          right={<View style={{ alignSelf: 'center' }}><StatusChip status={status} by={session.cancelled_by} /></View>} />
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          right={<View style={[s.row, { alignSelf: 'center', gap: 4 }]}>
+            {(status === 'planned' || !!client || canDelete(status, !!record || saved)) && (
+              <IconButton name="ellipsis-horizontal" label="Seans işlemleri" onPress={(e) => openMenu({ title: 'Seans', items: [
+                ...(status === 'planned' ? [{ label: 'Düzelt', icon: 'create-outline' as const, onPress: () => onEdit(session) }] : []),
+                ...(client ? [{ label: 'Danışanı aç', icon: 'person-outline' as const, onPress: () => onOpenClient(client, 'summary') }] : []),
+                ...(canDelete(status, !!record || saved) ? [{ label: 'Sil', icon: 'trash-outline' as const, destructive: true, onPress: remove }] : []),
+              ] }, e)} />
+            )}
+          </View>} />
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={[s.row, { flexWrap: 'wrap' }]}>
+            {/* durum çipi başlıktan buraya (denetim 30112026: başlıkta alt satırı sıkıştırıyordu) */}
+            <StatusChip status={status} by={session.cancelled_by} />
             {session.visible_to_family ? <Tag icon="eye-outline" text="Ailede görünür" /> : client ? <Tag icon="eye-off-outline" text="Aileye gösterilmiyor" /> : null}
             {session.series_id && <Tag icon="repeat-outline" text="Tekrarlayan" />}
             {session.booked_by === 'family' && <Tag icon="phone-portrait-outline" text="Aile aldı" />}
@@ -252,22 +267,45 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           {client && view === 'prep' && (
             !prep ? <ActivityIndicator color={colors.navy} style={{ marginTop: 20 }} /> : (
               <>
-                <Text style={s.small}>{prep.sinceSession ? `Son seanstan bu yana (${prep.days} gün)` : `Son ${prep.days} gün (önceki seans kaydı yok)`} · aile verisi</Text>
-                <View style={[s.row, { flexWrap: 'wrap', gap: 8 }]}>
-                  <Tile num={prep.rate === null ? '–' : `%${prep.rate}`} text={`rutin tamamlandı${prep.prevRate !== null ? ` (önceki %${prep.prevRate})` : ''}`} />
-                  <Tile num={String(prep.abc.length)} text="davranış kaydı" />
-                  <Tile num={String(prep.declined)} text={'"Yapamam"'} />
-                  <Tile num={String(prep.pending)} text="öneri ebeveyn kararı bekliyor" />
-                </View>
-                {prep.abc.slice(0, 3).map((e) => (
-                  <View key={e.id} style={[s.card, { gap: 3 }]}>
-                    <Text style={s.small}>{new Date(e.occurred_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' })} · şiddet {e.intensity}/5</Text>
-                    <Text style={s.body}><Text style={{ fontWeight: '700' }}>Öncesi </Text>{e.antecedent}</Text>
-                    <Text style={s.body}><Text style={{ fontWeight: '700' }}>Davranış </Text>{e.behavior}</Text>
-                    <Text style={s.body}><Text style={{ fontWeight: '700' }}>Sonucu </Text>{e.consequence}</Text>
-                  </View>
-                ))}
-                <AgendaBox agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} />
+                <Text style={s.small}>{prep.sinceSession ? `Son seanstan bu yana (${prep.days} gün)` : `Son ${prep.days} gün (önceki seans kaydı yok)`} · ailenin kayıtları</Text>
+                <Fold open={fold === 'routine'} onToggle={() => setFold(fold === 'routine' ? null : 'routine')} title="Ev rutinleri"
+                  value={prep.rate === null ? '–' : `%${prep.rate}`} sub={prep.prevRate !== null ? `önceki %${prep.prevRate}` : `${prep.approved} / ${prep.planned} adım`}>
+                  {steps.length === 0 ? <Text style={s.small}>Bu dönemde planlı adım yok.</Text> : steps.slice(0, 6).map((t) => (
+                    <View key={t.id} style={{ gap: 4 }}>
+                      <View style={[s.row, { gap: 8 }]}>
+                        <Text style={[s.body, { flexShrink: 1, flexGrow: 1 }]} numberOfLines={1}>{t.title}</Text>
+                        <Text style={s.small}>{`${t.approved} / ${t.planned}${t.declined ? ` · "Yapamam" ${t.declined}` : ''}`}</Text>
+                      </View>
+                      <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' }}>
+                        <View style={{ width: `${t.rate ?? 0}%`, height: 6, backgroundColor: colors.navy }} />
+                      </View>
+                    </View>
+                  ))}
+                  {steps.length > 6 && <Text style={s.small}>{`+${steps.length - 6} adım daha`}</Text>}
+                  {prep.pending > 0 && <Text style={s.small}>{`${prep.pending} öneri ebeveyn kararı bekliyor`}</Text>}
+                  <Pressable onPress={() => onOpenClient(client, 'routine')} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
+                    <Text style={s.link}>Danışanda aç</Text>
+                  </Pressable>
+                </Fold>
+                <Fold open={fold === 'abc'} onToggle={() => setFold(fold === 'abc' ? null : 'abc')} title="Davranış kayıtları"
+                  value={String(prep.abc.length)} sub={prep.abc.length ? 'ebeveynin kaydı' : 'kayıt yok'}>
+                  {prep.abc.length === 0 ? <Text style={s.small}>Bu dönemde davranış kaydı yok.</Text> : prep.abc.slice(0, 3).map((e, n) => (
+                    <View key={e.id} style={[{ gap: 3 }, n > 0 && { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10 }]}>
+                      <Text style={s.small}>{new Date(e.occurred_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' })} · şiddet {e.intensity}/5</Text>
+                      <Text style={s.body}><Text style={{ fontWeight: '700' }}>Öncesi </Text>{e.antecedent}</Text>
+                      <Text style={s.body}><Text style={{ fontWeight: '700' }}>Davranış </Text>{e.behavior}</Text>
+                      <Text style={s.body}><Text style={{ fontWeight: '700' }}>Sonucu </Text>{e.consequence}</Text>
+                    </View>
+                  ))}
+                  {prep.abc.length > 3 && <Text style={s.small}>{`+${prep.abc.length - 3} kayıt daha`}</Text>}
+                  <Pressable onPress={() => onOpenClient(client, 'behaviors')} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
+                    <Text style={s.link}>Danışanda aç</Text>
+                  </Pressable>
+                </Fold>
+                <Fold open={fold === 'agenda'} onToggle={() => setFold(fold === 'agenda' ? null : 'agenda')} title="Seans gündemi"
+                  value={String(agenda.length)} sub={agenda.length ? `${agenda.filter((a) => a.done).length} konuşuldu` : 'madde yok'}>
+                  <AgendaBox bare agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} />
+                </Fold>
                 {hasNote(prevRecord ?? undefined) && (
                   <View style={[s.card, { backgroundColor: '#F6EFE3', borderColor: '#EADFC9' }]}>
                     <Private text="Son seans notu · yalnız sen" />
@@ -275,11 +313,6 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                     {!!prevRecord?.next_step && <Text style={s.body}><Text style={{ fontWeight: '700' }}>Sonraki adım: </Text>{prevRecord.next_step}</Text>}
                   </View>
                 )}
-                <View style={[s.row, { flexWrap: 'wrap' }]}>
-                  <SmallButton label="Seansa başla" onPress={() => setView('record')} />
-                  <SmallButton label="Ev rutinlerini aç" onPress={() => onOpenClient(client, 'routine')} />
-                  <SmallButton label="Davranışlar ve olaylar" onPress={() => onOpenClient(client, 'behaviors')} />
-                </View>
               </>
             )
           )}
@@ -373,12 +406,8 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
             </>
           )}
 
-          <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
-            {status === 'planned' && <SmallButton label="Düzelt" onPress={() => onEdit(session)} />}
-            {client && <SmallButton label="Danışanı aç" onPress={() => onOpenClient(client, 'summary')} />}
-            {canDelete(status, !!record || saved) && <SmallButton label="Sil" danger onPress={remove} />}
-          </View>
         </ScrollView>
+        {menu}
       </View>
       {client && hw?.items && (
         <PublishSheet items={pub ? hw.items : null} groups={hw.groups} onClose={() => setPub(false)}
@@ -408,6 +437,24 @@ function Tag({ icon, text, warn }: { icon: keyof typeof Ionicons.glyphMap; text:
     </View>
   );
 }
+// Yerinde açılan kart: başlıkta ad + büyük değer + kısa alt satır; dokununca içerik kartın içinde açılır
+function Fold({ open, onToggle, title, value, sub, children }: { open: boolean; onToggle: () => void; title: string; value: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <View style={[s.card, { padding: 0, overflow: 'hidden' }]}>
+      <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}: ${value}${sub ? `, ${sub}` : ''}`}
+        style={({ pressed }) => [s.row, { paddingHorizontal: 16, paddingVertical: 14, gap: 10 }, pressed && { opacity: 0.8 }]}>
+        <Text style={[s.label, { flex: 1 }]}>{title}</Text>
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.navy }}>{value}</Text>
+          {!!sub && <Text style={s.small}>{sub}</Text>}
+        </View>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
+      </Pressable>
+      {open && <View style={{ paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4, gap: 12, borderTopWidth: 1, borderTopColor: colors.line }}>{children}</View>}
+    </View>
+  );
+}
+
 function Tile({ num, text }: { num: string; text: string }) {
   return <View style={s.tile}><Text style={s.tileNum}>{num}</Text><Text style={s.small}>{text}</Text></View>;
 }

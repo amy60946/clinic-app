@@ -28,6 +28,8 @@ import { focusFromNotification, type BehaviorFocus } from '../../lib/behaviorRow
 import { fromISO } from '../../dates';
 import { SectionHint } from '../SampleTour';
 import { useLayout, LayoutToggle } from '../../lib/layout';
+import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
+import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
 
 // 'suggestions' eski bağlantılar ve bildirimler için: Ev rutinleri'nde öneri penceresi (Gönderilenler) açılır.
@@ -119,6 +121,7 @@ export default function ClientScreen({
   useEffect(() => { AsyncStorage.getItem(MENU_KEY).then((v) => { if (v === '0') setMenuOpen(false); }).catch(() => {}); }, []);
   const toggleMenu = () => setMenuOpen((o) => { AsyncStorage.setItem(MENU_KEY, o ? '0' : '1').catch(() => {}); track('client.menu', { open: !o }); return !o; });
   const sidebar = desktop && menuOpen;
+  const bar = !desktop;   // alt çubuk: ☰ ve 4 + 3 seçici yok
   const owner = me.role === 'owner';
   const nameOf = (id: string) => team.find((m) => m.id === id)?.name || 'Adsız';
   const others = (client.assigned ?? []).filter((id) => id !== client.clinician_id).map(nameOf);
@@ -216,10 +219,12 @@ export default function ClientScreen({
 
   const header = (
     <View style={styles.header}>
-      <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
-        accessibilityState={{ expanded: menuOpen }} hitSlop={8} style={styles.iconBtn}>
-        <Ionicons name="menu" size={20} color={colors.navy} />
-      </Pressable>
+      {!bar && (
+        <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+          accessibilityState={{ expanded: menuOpen }} hitSlop={8} style={styles.iconBtn}>
+          <Ionicons name="menu" size={20} color={colors.navy} />
+        </Pressable>
+      )}
       {!sidebar && (
         <Pressable onPress={onBack} accessibilityLabel="Danışanlar" hitSlop={8} style={styles.iconBtn}>
           <Ionicons name="chevron-back" size={20} color={colors.navy} />
@@ -227,7 +232,13 @@ export default function ClientScreen({
       )}
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>
+          {bar ? (
+            <Pressable onPress={() => go('details')} accessibilityRole="button" accessibilityLabel={`${client.child_name || 'Adsız'}: Danışan Bilgileri`} hitSlop={6}
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4 }, pressed && { opacity: 0.7 }]}>
+              <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>
+              <Ionicons name={tab === 'details' ? 'information-circle' : 'information-circle-outline'} size={18} color={colors.muted} />
+            </Pressable>
+          ) : <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>}
           {sample && <Text style={styles.sampleTag}>Örnek aile</Text>}
         </View>
         <Text style={styles.subtitle}>
@@ -239,9 +250,11 @@ export default function ClientScreen({
       <LayoutToggle />
       {!sample && (
         <>
-          <Pressable onPress={refresh} accessibilityLabel="Yenile" hitSlop={8} style={styles.iconBtn}>
-            <Ionicons name="refresh" size={18} color={colors.navy} />
-          </Pressable>
+          {!bar && (
+            <Pressable onPress={refresh} accessibilityLabel="Yenile" hitSlop={8} style={styles.iconBtn}>
+              <Ionicons name="refresh" size={18} color={colors.navy} />
+            </Pressable>
+          )}
           <Bell count={unreadByChild[client.child_id] ?? 0} onPress={() => setBell(true)} />
         </>
       )}
@@ -258,8 +271,11 @@ export default function ClientScreen({
 
       {ctx && (
         <>
-          {!desktop && menuOpen && <TabGrid sections={sections} value={tab} onChange={go} dots={dots} />}
-          {!menuOpen && (
+          {bar && (tab === 'summary' || tab === 'report') && (
+            <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Özet' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
+          )}
+          {bar && tab === 'details' && <Text style={[styles.closedMenuText, { marginTop: 4, marginBottom: 8 }]}>Danışan Bilgileri</Text>}
+          {!bar && !menuOpen && (
             <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={`Bölüm: ${sections.find((x) => x.id === tab)?.label ?? ''}. Menüyü aç`} style={styles.closedMenu}>
               <Text style={styles.closedMenuText} numberOfLines={1}>{sections.find((x) => x.id === tab)?.label ?? ''}</Text>
               {Object.keys(dots).some((k) => k !== tab) && <View style={styles.tabDot} />}
@@ -267,14 +283,14 @@ export default function ClientScreen({
             </Pressable>
           )}
           {['summary', 'routine', 'report'].includes(tab) && !(tab === 'routine' && routineView === 'suggest') && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
               <Text style={styles.small}>Dönem</Text>
               <View style={{ flex: 1, maxWidth: 220 }}>
                 <Segmented options={[{ id: '4', label: '4 hafta' }, { id: '8', label: '8 hafta' }]} value={weeks} onChange={setWeeks} />
               </View>
             </View>
           )}
-          <View style={{ marginTop: 8 }}>
+          <View style={{ marginTop: 18 }}>
             {!sample && !(tab === 'training' && trainingOpen) && <SectionHint userId={me.id} section={tab} />}
             {tab === 'summary' && <SummaryTab {...ctx} />}
             {tab === 'routine' && <HomeRoutines {...ctx} view={routineView} onView={setRoutineView} />}
@@ -298,6 +314,7 @@ export default function ClientScreen({
   );
 
   return (
+    <TabBarProvider visible={bar && !!ctx}>
     <SafeAreaView style={styles.safe}>
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {sidebar && (
@@ -329,7 +346,7 @@ export default function ClientScreen({
             ))}
           </View>
         )}
-        <ScrollView
+        <TabBarScrollView
           ref={scrollRef}
           style={{ flex: 1 }}
           contentContainerStyle={styles.scroll}
@@ -338,10 +355,15 @@ export default function ClientScreen({
           refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.navy} />}
         >
           <View ref={contentRef} collapsable={false} style={[styles.column, sidebar && tab === 'goals' && { maxWidth: 1320 }, !!footer && { paddingBottom: 170 }]}>{body}</View>
-        </ScrollView>
+        </TabBarScrollView>
       </View>
       {/* tanıtım turu içeriğin üstünde, altta durur; içerik altına boşluk bırakılır */}
-      {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }]}>{footer}</View>}
+      {bar && ctx && (
+        <LiquidTabBar<Section> items={BAR.map((b) => ({ ...b, dot: !!dots[b.id] || (b.id === 'summary' && !!dots.report) }))}
+          hide={BAR.map((b) => b.id).filter((id) => !sections.some((x) => x.id === id))}
+          active={tab === 'report' ? 'summary' : tab === 'details' ? null : tab} onSelect={(to) => { if (to !== tab) { go(to); track('client.bar', { to }); } }} />
+      )}
+      {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
       {owner && !sample && (
         <TeamAccessSheet visible={access} onClose={() => setAccess(false)} client={client} me={me} team={team}
@@ -365,10 +387,24 @@ export default function ClientScreen({
         />
       )}
     </SafeAreaView>
+    </TabBarProvider>
   );
 }
 
 // Danışanlar arasında hızlı geçiş (sol menüdeki ad)
+// Telefon ve iPad görünümünde bölümler altta yüzen çubukta (30112026 listesi, Moyo Mercek: 4, seçenek A): Rutinler · Davranış ·
+// Özet · Seanslar · Notlar (+ bayrak açıkken Eğitim, Plan). Rapor Özet'in içinde (Özet | Rapor), Danışan Bilgileri çocuğun adına
+// dokununca. Ana menüyle aynı bileşen ve aynı açık renk.
+const BAR: BarItem<Section>[] = [
+  { id: 'training', label: 'Eğitim', icon: 'school-outline', iconOn: 'school' },
+  { id: 'goals', label: 'Plan', icon: 'flag-outline', iconOn: 'flag' },
+  { id: 'routine', label: 'Rutinler', icon: 'repeat-outline', iconOn: 'repeat' },
+  { id: 'behaviors', label: 'Davranış', icon: 'locate-outline', iconOn: 'locate' },
+  { id: 'summary', label: 'Özet', icon: 'grid-outline', iconOn: 'grid' },
+  { id: 'sessions', label: 'Seanslar', icon: 'calendar-outline', iconOn: 'calendar' },
+  { id: 'notes', label: 'Notlar', icon: 'create-outline', iconOn: 'create' },
+];
+
 function Switcher({ visible, clients, current, onClose, onPick }: {
   visible: boolean; clients: Client[]; current: string; onClose: () => void; onPick: (c: Client) => void;
 }) {
@@ -396,33 +432,6 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
   );
 }
 
-// Dönem seçicisiyle aynı görünüm; dar ekranda 4 + 3, geniş ekranda tek satır. Adlar sol menüdekiyle aynı (gerekirse iki satır).
-// Okunmamış bildirim olan bölümde nokta.
-function TabGrid({ sections: SECS, value, onChange, dots }: { sections: typeof SECTIONS; value: Section; onChange: (t: Section) => void; dots: Partial<Record<Section, boolean>> }) {
-  const { width } = useWindowDimensions();
-  const wide = width >= 1000;
-  // dar ekranda 9 bölüm 3 × 3 (eşit sütun); 8 ve altı iki satır
-  const per = SECS.length > 8 ? 3 : Math.ceil(SECS.length / 2);
-  const rows = wide ? [SECS] : Array.from({ length: Math.ceil(SECS.length / per) }, (_, i) => SECS.slice(i * per, i * per + per));
-  return (
-    <View style={styles.grid} accessibilityRole="tablist">
-      {rows.map((row, i) => (
-        <View key={i} style={styles.gridRow}>
-          {row.map((t) => {
-            const on = t.id === value;
-            return (
-              <Pressable key={t.id} onPress={() => onChange(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                style={[styles.gridItem, on && styles.gridActive]}>
-                <Text numberOfLines={2} style={{ flexShrink: 1, fontSize: width < 420 ? 12 : 13, textAlign: 'center', fontWeight: on ? '700' : '500', color: on ? colors.navy : colors.muted }}>{t.label}</Text>
-                {dots[t.id] && <View style={styles.tabDot} />}
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },

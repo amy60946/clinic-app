@@ -91,7 +91,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <View style={s.column}>
         <SheetHeader title="Takvim ayarları" onClose={onClose} />
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 14 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
 
           {CALENDAR_EXTRAS && <View style={s.card}>
             <Text style={s.label}>Çalışma saatlerim</Text>
@@ -151,11 +151,12 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
             <Text style={s.label}>{CALENDAR_EXTRAS ? 'Kurallar' : 'Aileye hatırlatma'}{owner ? '' : ' (klinik sahibi değiştirir)'}</Text>
             {CALENDAR_EXTRAS
               ? <FieldLabel hint="Moyo, aileye görünür her seans için cihazda bildirim kurar">Aileye hatırlatma</FieldLabel>
-              : <Text style={[s.small, { marginBottom: 4 }]}>Aileye gösterdiğin her seans için Moyo, ebeveynin telefonunda seçtiğin zamanlarda hatırlatma kurar.</Text>}
+              : <Text style={[s.small, { marginBottom: 4 }]}>Aileye gösterdiğin her seans için Moyo, ebeveynin telefonunda seçtiğin zamanda tek bir hatırlatma kurar.</Text>}
             <Disabled on={!owner}>
-              <Chips multi options={REMINDERS} value={st.reminders}
-                onChange={(m) => saveSt({ reminders: st.reminders.includes(m) ? st.reminders.filter((x) => x !== m) : [...st.reminders, m].sort((a, b) => b - a) })} />
+              {/* Tek seçim (30112026 listesi, Moyo Ebeveyn 2): çoklu seçimde "1 saat" seçilince "1 gün" de seçili kalıyor, aileye iki bildirim gidiyordu */}
+              <Chips options={REMINDERS} value={st.reminders.length === 1 ? st.reminders[0] : -1} onChange={(m) => saveSt({ reminders: [m] })} />
             </Disabled>
+            {st.reminders.length > 1 && <Text style={[s.small, { marginTop: 6 }]}>{`Şu an ${st.reminders.length} hatırlatma kurulu. Birini seçince aileye yalnız o gider.`}</Text>}
             {CALENDAR_EXTRAS && <>
             <FieldLabel hint={'Ebeveyn, sorumlu uzmanın "Aileye açık" saatlerinden en çok 2 randevu alabilir.'}>Aile uygulamadan randevu alabilir</FieldLabel>
             <Disabled on={!owner}>

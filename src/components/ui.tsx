@@ -44,6 +44,16 @@ export function Cta({ label, onPress, busy, disabled, style }: {
   );
 }
 
+// İkincil düğme: ana düğmeyle aynı yükseklik, beyaz zemin, lacivert çerçeve (yan yana iki düğme eşit genişlikte)
+export function Second({ label, onPress, busy, disabled }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }}
+      style={({ pressed }) => [styles.second, (disabled && !busy) && { opacity: 0.45 }, pressed && { opacity: 0.8 }]}>
+      {busy ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.secondText} numberOfLines={1}>{label}</Text>}
+    </Pressable>
+  );
+}
+
 export function LinkText({ children, onPress }: { children: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 6 }}>
@@ -191,32 +201,36 @@ export function Empty({ text }: { text: string }) {
   return <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19, paddingVertical: 8 }}>{text}</Text>;
 }
 
+// Ölçüler 30112026 listesinde (Moyo Mercek: 7, "daha ferah") büyüdü: kart içi 20, bölüm başlığı üstte 28, küçük düğme 18 × 10,
+// çip 44, simge düğmesi 40, ana düğme 54.
 const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
   coin: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.pearl, borderWidth: 1, borderColor: colors.pearlEdge },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 16,
+    flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 18,
     borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line,
   },
   seg: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#ECEEF3', borderRadius: radius.sm, padding: 3 },
-  segItem: { flexGrow: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 8 },
+  segItem: { flexGrow: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8 },
   segActive: { backgroundColor: '#fff' },
-  small: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 20, marginBottom: 8 },
+  small: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 20 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 28, marginBottom: 12 },
   inputWrap: {
     flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.sm,
     paddingHorizontal: 14,
   },
   input: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.navy },
-  cta: { height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  cta: { height: 54, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  second: { height: 48, borderRadius: radius.md, backgroundColor: '#fff', borderWidth: 1, borderColor: '#D5D9E2', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  secondText: { color: colors.navy, fontSize: 15, fontWeight: '700' },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  notice: { flexDirection: 'row', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 16, alignItems: 'center' },
+  notice: { flexDirection: 'row', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 20, alignItems: 'center' },
   infoText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
   infoSmall: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  infoBox: { backgroundColor: colors.bg, borderRadius: radius.sm, padding: 12, gap: 6 },
+  infoBox: { backgroundColor: colors.bg, borderRadius: radius.sm, padding: 14, gap: 8 },
   infoDetail: { fontSize: 13, color: colors.text, lineHeight: 19 },
   checkText: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 20 },
   checkSmall: { fontSize: 12, lineHeight: 17, color: colors.muted },

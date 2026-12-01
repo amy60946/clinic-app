@@ -1,7 +1,7 @@
 // Seans planlama yardımcıları (src/lib/sessionCore.ts). Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
+import { prepTasks, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
          freeStarts, seriesDates, matchClient, weekdayOf, mondayOfDay, sessionWhen } from '../src/lib/sessionCore.ts';
 
 const S = (p = {}) => ({ id: 's', clinic_id: 'k', clinician_id: 'd1', link_id: 'L', title: null, series_id: null, starts_at: '2026-11-11T12:00:00.000Z',
@@ -147,4 +147,21 @@ test('öneri seçenekleri, kalan süre, aile iptali, silme', async () => {
   assert.equal(canDelete('done', true), false);      // yapılmış seansın kaydı varsa silinmez
   assert.equal(canDelete('done', false), true);
   assert.equal(canDelete('cancelled', true), false);
+});
+
+test('prepTasks: dönemdeki adımlar, en düşük oran üstte', () => {
+  const tasks = [
+    { id: 'a', title: 'Diş fırçala', recurring: true, repeat_kind: 'daily', repeat_days: [], start_date: '2026-11-01', end_date: null },
+    { id: 'b', title: 'Çanta hazırla', recurring: true, repeat_kind: 'daily', repeat_days: [], start_date: '2026-11-01', end_date: null },
+  ];
+  const completions = [
+    { task_id: 'a', date: '2026-11-20', status: 'approved' }, { task_id: 'a', date: '2026-11-21', status: 'approved' },
+    { task_id: 'b', date: '2026-11-20', status: 'declined' },
+  ];
+  const r = prepTasks({ tasks, completions }, '2026-11-20', '2026-11-21');
+  assert.equal(r.length, 2);
+  assert.equal(r[0].id, 'b');
+  assert.deepEqual([r[0].planned, r[0].approved, r[0].declined, r[0].rate], [2, 0, 1, 0]);
+  assert.equal(r[1].rate, 100);
+  assert.deepEqual(prepTasks({ tasks, completions }, '2026-11-22', '2026-11-21'), []);
 });

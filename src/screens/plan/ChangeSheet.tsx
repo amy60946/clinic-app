@@ -92,7 +92,7 @@ function Body({ target, onClose, onSubmit, onWithdraw }: {
             <Text style={styles.small}>{t.sub} · {target.items.length} adım</Text>
           </View>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.note}>
             <Ionicons name="information-circle-outline" size={18} color={colors.navy} />
             <Text style={[styles.body, { flex: 1 }]}>{t.note}</Text>

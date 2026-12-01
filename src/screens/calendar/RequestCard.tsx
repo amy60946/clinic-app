@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, TextInput, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
-import { Cta, SmallButton } from '../../components/ui';
+import { Cta, Second } from '../../components/ui';
 import DateField from '../../components/DateField';
 import { track } from '../../lib/track';
 import {
@@ -54,7 +54,7 @@ export default function RequestCard({ session, request, onDone }: {
   ]);
 
   return (
-    <View style={[s.card, { backgroundColor: '#FFF8E6', borderColor: '#F1DFAE', gap: 10 }]} accessibilityLabel="Ailenin saat önerisi">
+    <View style={[s.card, { backgroundColor: '#FFF8E6', borderColor: '#F1DFAE', gap: 14 }]} accessibilityLabel="Ailenin saat önerisi">
       <View style={[s.row, { gap: 6 }]}>
         <Ionicons name="time-outline" size={18} color="#7A5600" />
         <Text style={[s.label, { flex: 1, color: '#7A5600' }]}>Aile yeni saat öneriyor</Text>
@@ -68,8 +68,7 @@ export default function RequestCard({ session, request, onDone }: {
             const on = pick === i;
             return (
               <Pressable key={`${o.date}-${i}`} onPress={() => { setPick(i); setTime(optionStart(o)); }} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                style={({ pressed }) => [s.row, { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: on ? 1.5 : 1, borderColor: on ? colors.navy : colors.line,
-                  paddingHorizontal: 12, paddingVertical: 10 }, pressed && { opacity: 0.85 }]}>
+                style={({ pressed }) => [s.row, { paddingVertical: 10, borderTopWidth: i > 0 ? 1 : 0, borderTopColor: '#F1DFAE' }, pressed && { opacity: 0.7 }]}>
                 <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.navy} />
                 <Text style={[s.body, { flex: 1, fontWeight: on ? '700' : '500' }]}>{optionText(o)}</Text>
               </Pressable>
@@ -106,11 +105,14 @@ export default function RequestCard({ session, request, onDone }: {
       {!other ? (
         <>
           <Cta label="Kabul et" onPress={() => run('accept', acceptAt)} busy={busy === 'accept'} disabled={!chosen || past(acceptAt) || !!busy} />
-          <View style={[s.row, { flexWrap: 'wrap' }]}>
-            <SmallButton label="Başka saat" onPress={() => setOther(true)} />
-            <SmallButton label="Eski saat kalsın" onPress={() => run('keep', null)} busy={busy === 'keep'} />
-            <SmallButton label="Seansı iptal et" danger onPress={cancel} busy={busy === 'cancel'} />
+          {/* ikincil iki düğme eşit genişlikte; iptal yalnız yazı (kutu içinde kutu yok) */}
+          <View style={[s.row, { gap: 10 }]}>
+            <View style={{ flex: 1 }}><Second label="Başka saat" onPress={() => setOther(true)} /></View>
+            <View style={{ flex: 1 }}><Second label="Eski saat kalsın" onPress={() => run('keep', null)} busy={busy === 'keep'} /></View>
           </View>
+          <Pressable onPress={cancel} disabled={!!busy} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: 4 }}>
+            <Text style={[s.link, { color: colors.danger }]}>{busy === 'cancel' ? 'İptal ediliyor…' : 'Seansı iptal et'}</Text>
+          </Pressable>
         </>
       ) : (
         <>

@@ -27,7 +27,7 @@ export function ExternalSheet({ event, clients, onClose, onDone }: { event: Exte
         <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
           <View style={s.column}>
             <SheetHeader title={event.summary || 'Dış takvim etkinliği'} sub={`${shortDay(trDay(event.starts_at))} · ${trTime(event.starts_at)}–${trTime(event.ends_at)} · dış takvim`} onClose={onClose} />
-            <ScrollView contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 40 }}>
+            <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
               <Text style={s.body}>Bu etkinlik bir seanssa danışanı seç; seans olarak takvimine eklenir (aileye gösterilmez, sonra açabilirsin).</Text>
               {guess && <Text style={s.small}>Başlıkta "{guess.child_name}" geçiyor.</Text>}
               <Chips options={clients.map((c) => ({ id: c.link_id, label: c.child_name }))} value={chosen ?? ''} onChange={setLink} />

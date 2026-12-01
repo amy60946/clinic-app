@@ -65,7 +65,7 @@ export function FamilySeesPage({ plan, training, onBack }: { plan: boolean; trai
           <IconButton name="chevron-back" onPress={onBack} label="Tura dön" />
           <Text style={[styles.title, { flex: 1 }]} accessibilityRole="header">Aile neyi görür?</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }}>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
           <FamilySees plan={plan} training={training} />
           <Text style={styles.aText}>Rutin ve adımları sen önerirsin. Eklemek ebeveynin kararıdır.</Text>
         </ScrollView>

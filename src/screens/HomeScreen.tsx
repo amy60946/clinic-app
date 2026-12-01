@@ -630,6 +630,24 @@ export default function HomeScreen() {
               {/* dar düzende kütüphane alt menüde; satır yalnız geniş (sol menülü) düzende */}
               {desktop && trainingOn && <LibraryRow onOpen={() => setLibrary(true)} />}
               <ClientBoard clients={state.clients} unread={unreadByChild} me={state.me} team={state.team} onAttention={setAttention}
+                headerAction={state.clients.length > 0 ? (
+                  <Pressable onPress={() => {
+                    // Moyo Mercek: 8 (30112026, seçenek A, yazısız): yuvarlak düğme; 5 aile doluysa üyelik
+                    if (planStatus?.can_invite === false) {
+                      track('plan.family_limit', { from: 'header' });
+                      return Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Premium\'u gör', onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
+                    }
+                    setInviteOpenCode(null); setInviteOpenKey(Date.now()); track('invite.header');
+                  }} accessibilityRole="button" accessibilityLabel="Aileyi davet et" hitSlop={6}
+                    style={({ pressed }) => [styles.inviteBtn, pressed && { opacity: 0.8 }]}>
+                    <Ionicons name="person-add" size={18} color="#fff" />
+                  </Pressable>
+                ) : undefined}
+                belowHeader={state.clients.length > 0 ? (
+                  <InvitesCard part="invite" compact onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+                    canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
+                    onItems={setNudgeInvites} onInviteSent={afterInvite} />
+                ) : undefined}
                 locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, 'Kilitli aileler Premium\'la açılır. Verileri silinmedi.')}
                 plan={planOn} training={trainingOn} onTraining={setTrainStat} onTrainings={setNudgeTrainings}
                 onOpen={(c) => setSelected({ client: c, tab: homeTab, key: Date.now() })} />
@@ -641,9 +659,12 @@ export default function HomeScreen() {
                   track('sample.hide');
                 }} />
               )}
+              {/* danışanı olmayan hesapta büyük davet kartı kalır; danışan varsa davet başlıktaki yuvarlak düğmeden */}
+              {state.clients.length === 0 && (
               <InvitesCard part="invite" onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
                 canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                 onItems={setNudgeInvites} onInviteSent={afterInvite} />
+              )}
               {!solo && (
                 <Pressable onPress={() => setSettings(true)} accessibilityRole="button"
                   style={({ pressed }) => [styles.member, { marginTop: 16 }, pressed && { opacity: 0.8 }]}>
@@ -783,6 +804,7 @@ function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => vo
 }
 
 const styles = StyleSheet.create({
+  inviteBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1 },
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: 24, paddingTop: 16, flexGrow: 1 },

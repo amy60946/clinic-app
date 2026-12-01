@@ -307,7 +307,7 @@ function Sheet({ title, onClose, children, coach }: { title: string; onClose: ()
             <IconButton name="close" label="Kapat" onPress={onClose} />
             <Text style={styles.sheetTitle}>{title}</Text>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>{children}</ScrollView>
+          <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>{children}</ScrollView>
         </View>
         {!!coach && <CoachSheetOverlay sheet={coach} />}
       </SafeAreaView>

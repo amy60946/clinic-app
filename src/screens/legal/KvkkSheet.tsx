@@ -49,7 +49,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
           <IconButton name="chevron-back" onPress={onBack} label="Geri" />
           <Text style={styles.title}>KVKK başvurusu</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled"
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
           {list === undefined ? <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />
             : list === null ? <Notice icon="time-outline" text="Başvuru formu henüz açık değil." />

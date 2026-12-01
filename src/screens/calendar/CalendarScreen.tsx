@@ -224,7 +224,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
           <Pressable onPress={() => (view === 'day' && anchor > today ? newAt(anchor, '10:00') : setForm({ preset: null }))} style={{ backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 }}
             accessibilityRole="button"><Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>+ Seans</Text></Pressable>
         </View>
-        <View style={[s.row, { paddingHorizontal: 16, flexWrap: 'wrap', gap: 10, marginBottom: 8 }]}>
+        <View style={[s.row, { paddingHorizontal: 16, paddingTop: 10, flexWrap: 'wrap', gap: 10, marginBottom: 8 }]}>
           <View style={{ width: 170 }}><Segmented options={[{ id: 'day', label: 'Gün' }, { id: 'week', label: 'Hafta' }]} value={view} onChange={setView} /></View>
           <View style={s.row}>
             <IconButton name="chevron-back-outline" onPress={() => step(-1)} label="Önceki" />
@@ -381,7 +381,7 @@ function Block({ x, name, onPress, style, ask }: { x: Session; name: string; onP
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 function WeekStrip({ week, today, sessions, onPick }: { week: string[]; today: string; sessions: Session[]; onPick: (d: string) => void }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }} accessibilityRole="tablist">
+    <View style={{ flexDirection: 'row', gap: 7, marginBottom: 6 }} accessibilityRole="tablist">
       {week.map((d, i) => {
         const n = sessions.filter((x) => trDay(x.starts_at) === d && x.status !== 'postponed').length;
         const on = d === today;

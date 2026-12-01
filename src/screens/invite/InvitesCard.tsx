@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Alert, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { Card, Label, Cta, SmallButton, InfoText } from '../../components/ui';
 import { ClinicianMe, Member } from '../../lib/clinic';
@@ -25,8 +26,9 @@ const TONE: Record<string, { bg: string; fg: string }> = {
 
 let lastOpenKey = 0;
 
-export default function InvitesCard({ me, team, part, reloadKey, openKey, openCode, onChanged, onCount, onItems, onInviteSent, onOpenList, canInvite = true, onPremium }: {
+export default function InvitesCard({ me, team, part, reloadKey, openKey, openCode, onChanged, onCount, onItems, onInviteSent, onOpenList, canInvite = true, onPremium, compact }: {
   me: ClinicianMe; team: Member[]; reloadKey?: number; openKey?: number; onChanged: () => void;
+  compact?: boolean;   // Moyo Mercek: 8 (30112026): kart yok; davet başlıktaki yuvarlak düğmeden (openKey), burada yalnız bekleyen davet satırı
   part: 'invite' | 'list';         // invite: ana ekrandaki davet kartı · list: Ayarlar'daki Davetlerim
   onOpenList?: () => void;         // davet kartındaki "Davetlerim" bağlantısı (Ayarlar'ı açar)
   canInvite?: boolean;             // ücretsiz planda 5 aile dolduysa false (clinic_plan_status; Moyo Mercek 17)
@@ -90,7 +92,15 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
   const waiting = items ? items.filter((i) => ['sent', 'opened', 'claimed'].includes(i.status)).length : 0;
   return (
     <>
-      {part === 'invite' && (
+      {part === 'invite' && compact && waiting > 0 && !!onOpenList && (
+        <Pressable onPress={onOpenList} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Davetlerim: ${waiting} yanıt bekliyor`}
+          style={({ pressed }) => [styles.waitRow, pressed && { opacity: 0.7 }]}>
+          <Ionicons name="mail-outline" size={15} color={colors.muted} />
+          <Text style={[styles.small, { flex: 1 }]}>{`${waiting} davet yanıt bekliyor`}</Text>
+          <Ionicons name="chevron-forward" size={15} color={colors.faint} />
+        </Pressable>
+      )}
+      {part === 'invite' && !compact && (
         <>
           <Label>Aileyi davet et</Label>
           <Card style={{ gap: 12 }}>
@@ -202,6 +212,7 @@ const sentDay = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString
 const CH: Record<string, string> = { whatsapp: 'WhatsApp', email: 'e-posta', sms: 'SMS', copy: 'kopyalandı', other: 'paylaşıldı' };
 
 const styles = StyleSheet.create({
+  waitRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, minHeight: 40, marginBottom: 10 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   section: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 28, marginBottom: 8 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },

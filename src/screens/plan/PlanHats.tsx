@@ -1002,7 +1002,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
             <IconButton name="close" label="Kapat" onPress={() => setLibOpen(false)} />
             <Text style={styles.sheetTitle}>Kitaplık</Text>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>{library}</ScrollView>
+          <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }}>{library}</ScrollView>
         </SafeAreaView>
       </Modal>
 
@@ -1241,7 +1241,7 @@ function LinkPicker({ visible, band, ownRoutines, goalTitle, loose, onClose, onR
               <Text style={styles.small} numberOfLines={1}>Davranış hedefi: {goalTitle}</Text>
             </View>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 60 }}>
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }}>
             <Segmented options={[
               { id: 'catalog' as const, label: 'Hazır rutinler' }, { id: 'own' as const, label: `Rutinlerim (${ownRoutines.length})` },
               ...(loose.length ? [{ id: 'loose' as const, label: `Bağlı olmayan (${loose.length})` }] : []),
@@ -1306,7 +1306,7 @@ function TemplateSaveSheet({ goal, modules, routines, onClose, onSave }: {
             <IconButton name="close" label="Kapat" onPress={onClose} />
             <Text style={styles.sheetTitle}>Şablon olarak kaydet</Text>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <Text style={styles.small}>
               Davranış hedefi, bağlı {modules} program ve {routines} rutin kaydedilir. Çocuğa ait kayıtlar (değerlendirme, onay, not) şablona girmez.
               Başka bir danışana Kitaplık › Şablonlarım'dan tek hamlede uygularsın; rutinler o çocuğun yaşına uyan sürümle gelir.

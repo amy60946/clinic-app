@@ -124,7 +124,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Aileyi davet et</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
           {!inv ? (
             <>
               {blocked && <Notice icon="lock-closed-outline" text="Bu klinikte aile davetini klinik sahibi gönderir. Bireysel hesabından davet edebilirsin." />}

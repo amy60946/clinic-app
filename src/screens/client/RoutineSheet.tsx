@@ -79,7 +79,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Günlük rutin önerisi</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }} keyboardShouldPersistTaps="handled"
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
           <View style={[styles.hero, { backgroundColor: routine.tint }]}>
             <View style={styles.heroIcon}><Ionicons name={routine.icon as keyof typeof Ionicons.glyphMap} size={26} color={colors.navy} /></View>
