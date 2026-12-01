@@ -598,7 +598,8 @@ export default function HomeScreen() {
           {state.kind === 'ready' && (
             <Text style={styles.subtitle}>
               {[[!state.me.personal && state.me.name !== state.me.clinic && state.me.name, state.me.title,
-                  !state.me.personal && state.me.workspaces !== undefined && (state.me.role === 'owner' ? 'Sahip' : 'Ekip üyesi')].filter(Boolean).join(' · '), planText(state.me)]
+                  !state.me.personal && state.me.workspaces !== undefined && (state.me.role === 'owner' ? 'Sahip' : 'Ekip üyesi')].filter(Boolean).join(' · '),
+                  billingStatus(state.me) !== 'free' && planText(state.me)]
                 .filter(Boolean).join('\n')}
             </Text>
           )}

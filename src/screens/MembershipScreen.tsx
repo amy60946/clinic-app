@@ -255,7 +255,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                       <Text style={styles.link}>{syncing ? 'Üyelik açılıyor…' : busy === 'restore' ? 'Geri yükleniyor…' : 'Satın alımları geri yükle'}</Text>
                     </Pressable>
                   )}
-                  <Pressable onPress={manage} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Aboneliği yönet</Text></Pressable>
+                  {status !== 'free' && <Pressable onPress={manage} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Aboneliği yönet</Text></Pressable>}
                 </View>
               )}
 

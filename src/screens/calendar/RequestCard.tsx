@@ -114,7 +114,8 @@ export default function RequestCard({ session, request, onDone }: {
         </>
       ) : (
         <>
-          <Cta label="Saati güncelle" onPress={() => run('reschedule', otherAt)} busy={busy === 'reschedule'} disabled={past(otherAt) || !!busy} />
+          <Cta label="Saati güncelle" onPress={() => run('reschedule', otherAt)} busy={busy === 'reschedule'}
+            disabled={past(otherAt) || !!busy || Date.parse(otherAt) === Date.parse(session.starts_at)} />
           <Pressable onPress={() => setOther(false)} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
             <Text style={s.link}>Ailenin önerdiği günlere dön</Text>
           </Pressable>

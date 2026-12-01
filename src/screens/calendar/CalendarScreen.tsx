@@ -437,7 +437,13 @@ function Agenda({ days, today, sessions, external, nameOf, onOpen, onExt, onNew,
                 <Text style={{ width: 54, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] }}>{timeRange(x).slice(0, 5)}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[s.body, { fontWeight: '600' }, x.status === 'postponed' && { textDecorationLine: 'line-through', color: colors.muted }]} numberOfLines={1}>{nameOf(x)}</Text>
-                  <Text style={s.small} numberOfLines={1}>{timeRange(x)} · {KIND_LABEL[x.kind]}{asks?.has(x.id) ? ' · aile yeni saat öneriyor' : x.family_response === 'unavailable' ? ' · aile: uygun değil' : ''}</Text>
+                  <Text style={s.small} numberOfLines={1}>{timeRange(x)} · {KIND_LABEL[x.kind]}{!asks?.has(x.id) && x.family_response === 'unavailable' ? ' · aile: uygun değil' : ''}</Text>
+                  {asks?.has(x.id) && (
+                    <View style={[s.row, { gap: 4, marginTop: 2 }]}>
+                      <Ionicons name="time" size={12} color="#9A6B00" />
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#7A5600', flexShrink: 1 }}>Aile yeni saat öneriyor</Text>
+                    </View>
+                  )}
                 </View>
                 {x.visible_to_family && <Ionicons name="eye-outline" size={14} color={colors.muted} />}
                 <StatusChip status={x.status} by={x.cancelled_by} small />

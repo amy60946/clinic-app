@@ -239,7 +239,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
             {session.visible_to_family ? <Tag icon="eye-outline" text="Ailede görünür" /> : client ? <Tag icon="eye-off-outline" text="Aileye gösterilmiyor" /> : null}
             {session.series_id && <Tag icon="repeat-outline" text="Tekrarlayan" />}
             {session.booked_by === 'family' && <Tag icon="phone-portrait-outline" text="Aile aldı" />}
-            {session.family_response && <Tag icon={session.family_response === 'ok' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
+            {session.family_response && !request && status === 'planned' && <Tag icon={session.family_response === 'ok' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
               text={RESPONSE_LABEL[session.family_response]} warn={session.family_response === 'unavailable'} />}
           </View>
           {!!session.family_note && <View style={[s.card, { backgroundColor: '#FFF3D6', borderColor: '#F1DFAE' }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}

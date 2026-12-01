@@ -117,15 +117,21 @@ async function login(b, who) {
   await closeTop(p);
   await step(p, 'help', async () => { await tap(p, 'Nasıl kullanılır?'); });
   await closeTop(p);
-  await step(p, 'membership', async () => { await tap(p, 'Paketleri ve fiyatları gör'); });
+  // Örnek klinik 1 Aralık 2026'dan beri ücretsiz planda (Moyo Mercek 17): üyelik satırı "Premium · sınırsız aile"
+  await step(p, 'membership', async () => { await tap(p, 'Premium · sınırsız aile'); }, 'Ücretsiz plan · 5 aileye kadar');
+  await closeTop(p);
   // İptal öncesi akış (uzaktan ayar `cancel_flow`: önizlemede açık, PLAN=1 geçişinde kapalı): Üyeliğin → soru → seçenek → çıkış.
-  // Önizlemede mağaza taklit (preview/demo-store.ts); iptal çıkışı her ekranda görünür olmalı.
+  // Önizlemede mağaza taklit (preview/demo-store.ts, demo.membership); ücretsiz planda abonelik olmadığı için taklit Premium'la açılır.
   if (!PLAN) {
+  await p.evaluate(() => localStorage.setItem('demo.membership', JSON.stringify({ plan: 'clinic', period: 'monthly', state: 'active' })));
+  await p.reload(); await p.waitForTimeout(2500);
+  await step(p, 'membership-premium', async () => { await tap(p, p.getByText(/^Üyelik: /).filter({ visible: true })); }, 'Aboneliği yönet');
   await step(p, 'manage-summary', async () => { await tap(p, 'Aboneliği yönet'); }, 'Planı değiştir');
   await step(p, 'manage-reason', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, 'Yanıtlamadan iptale git');
   await step(p, 'manage-alt', async () => { await tap(p, 'Aileler uygulamayı kullanmıyor'); await tap(p, 'Devam', { last: true }); if (!(await visible(p, 'Aboneliği iptal et').count())) throw new Error('seçenek ekranında "Aboneliği iptal et" yok'); }, 'Bize yaz');
   await step(p, 'manage-exit', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, 'App Store aboneliklerini aç');
   await closeTop(p);
+  await p.evaluate(() => localStorage.removeItem('demo.membership'));
   }
   await closeTop(p);
   await step(p, 'calendar', async () => { await tap(p, 'Takvim'); });
