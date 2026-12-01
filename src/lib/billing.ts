@@ -29,9 +29,12 @@ const DEFAULT_PLANS: BillingPlan[] = [
 // Ebeveyn eğitimi bayrağı kapalıyken (`parent_training`, 23 Kasım 2026) eğitim satırı listede yok (packageFeatures)
 export const TRAINING_FEATURE = 'Ebeveyn eğitimi: öğrenme modülleri, uygulama görevleri, hızlı yapılacaklar';
 // Paket içerikleri (üyelik ekranında sade liste); yalnız ClinicApp'te gerçekten olanlar yazılır.
+export { PRO } from './planName.ts';
+import { PRO } from './planName.ts';
+
 export const PACKAGES: Record<PackageId, { title: string; who: string; features: string[] }> = {
   solo: {
-    title: 'Bireysel',
+    title: PRO.name,
     who: 'Tek başına çalışan uzman için',
     features: [
       'Sınırsız aile (ücretsiz planda 5 aile)',
@@ -48,7 +51,7 @@ export const PACKAGES: Record<PackageId, { title: string; who: string; features:
     title: 'Klinik',
     who: 'Ekiple çalışan klinikler için · 10 uzmana kadar',
     features: [
-      'Bireysel paketteki her şey',
+      `${PRO.name} paketteki her şey`,
       '10 uzmana kadar ekip; uzmanı kişisel koduyla ekle',
       'Kliniğin bütün danışanları ortak listede',
       'Danışan başına sorumlu uzman ve ona giden bildirimler',
@@ -71,11 +74,6 @@ export const packageOfProduct = (productId: string | null | undefined): PackageI
   !productId ? null : productId.includes('.solo.') ? 'solo' : productId.includes('.clinic.') ? 'clinic' : null;
 export const periodOfProduct = (productId: string | null | undefined): Period | null =>
   !productId ? null : productId.endsWith('.monthly') ? 'monthly' : productId.endsWith('.yearly') ? 'yearly' : null;
-
-// Ücretli planın görünen adı tek yerden (30112026, Moyo Mercek: 9; Koordinatör önerisi "Pro", kullanıcı onayı bekleniyor).
-// Ad değişirse yalnız bu nesne: ekler Türkçe ünlü uyumuyla elle (Premium için: 'Premium', "Premium'u", "Premium'la", "Premium'a").
-// Mağaza ürün kimlikleri değişmez; App Store görünen adı, ekonomi.md 9 ve yasal metin Koordinatör'de.
-export const PRO = { name: 'Pro', acc: "Pro'yu", ins: "Pro'yla", dat: "Pro'ya" } as const;
 
 // Ücretsiz plan (Moyo Mercek 17, 20; ortak akislar 5.8a): deneme yok; 5 aileye kadar her şey açık, ücretli plan sınırsız aile
 export const commonTerms = (gift: number) => [
@@ -111,7 +109,7 @@ export function daysLeft(iso: string | null | undefined): number {
 }
 
 export const packageName = (me: ClinicianMe) =>
-  me.plan === 'solo' ? 'Bireysel' : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Deneme' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
+  me.plan === 'solo' ? PRO.name : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Deneme' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
 // Ücretsiz plan özeti: "3 / 5 aile" (sunucu alanları yoksa boş)
 export const familyUsage = (me: ClinicianMe) => (me.family_limit ? `${me.family_count ?? 0} / ${me.family_limit} aile` : '');
 

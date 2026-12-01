@@ -12,12 +12,12 @@ test('nedenler: ekip sorusu yalnız Klinik planında; sıra sabit', () => {
   assert.equal(reasonsFor('clinic')[2].label, 'Ekibim kullanmıyor ya da ekip küçüldü');
 });
 
-test('az danışan / ekip küçüldü: Klinik → Bireysel; Bireysel yıllık → aylık; yoksa doğrudan çıkış', () => {
+test('az danışan / ekip küçüldü: Klinik → Pro; Pro yıllık → aylık; yoksa doğrudan çıkış', () => {
   for (const r of ['few_clients', 'team_small']) {
     const a = alternativeFor(r, plan());
     assert.deepEqual(actions(a), ['solo']);
-    assert.deepEqual(a.lines, ['Bireysel plan tek uzman içindir.']);
-    assert.equal(a.actions[0].label, 'Bireysel plana geç');
+    assert.deepEqual(a.lines, ['Pro planı tek uzman içindir.']);
+    assert.equal(a.actions[0].label, "Pro'ya geç");
   }
   const m = alternativeFor('few_clients', plan({ pkg: 'solo', period: 'yearly' }));
   assert.deepEqual(actions(m), ['monthly']);

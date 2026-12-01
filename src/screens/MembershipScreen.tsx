@@ -116,7 +116,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     if (!shop || !p.apple_product_id) return;
     if (p.package === 'solo' && (me.member_count ?? 1) > 1) {
       const ok = await new Promise<boolean>((res) => Alert.alert('Ekibin var',
-        `Klinikte ${me.member_count} uzman var. Bireysel pakette yalnız sen panele erişirsin; ekip üyelerinin erişimi kapanır.`,
+        `Klinikte ${me.member_count} uzman var. ${PRO.name} pakette yalnız sen panele erişirsin; ekip üyelerinin erişimi kapanır.`,
         [{ text: 'Vazgeç', style: 'cancel', onPress: () => res(false) }, { text: 'Yine de seç', onPress: () => res(true) }]));
       if (!ok) return;
     }
@@ -317,7 +317,7 @@ function StatusCard({ me, status, owner, store: st }: {
   } else if (status === 'active' && !hasAccess(me)) {
     icon = 'lock-closed-outline';
     title = 'Ekip erişimi kapalı';
-    text = 'Klinik Bireysel pakete geçti; bu pakette yalnız klinik sahibi panele erişir. Klinik sahibi Klinik paketini seçince erişimin geri gelir.';
+    text = `Klinik ${PRO.name} pakete geçti; bu pakette yalnız klinik sahibi panele erişir. Klinik sahibi Klinik paketini seçince erişimin geri gelir.`;
   } else if (status === 'active') {
     icon = 'checkmark-circle-outline';
     title = `${packageName(me)}${me.billing_period ? ` · ${me.billing_period === 'yearly' ? 'Yıllık' : 'Aylık'}` : ''}`;
