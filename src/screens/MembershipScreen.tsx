@@ -427,8 +427,8 @@ function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
       <View style={styles.boxBody}>
         <Text style={styles.boxName}>Ücretsiz</Text>
         <View style={[styles.lead, styles.leadFree]}>
-          <Ionicons name="people" size={17} color={colors.ok} />
-          <Text style={[styles.leadText, { color: colors.ok }]}>5 aileye kadar</Text>
+          <Ionicons name="people" size={16} color={colors.ok} />
+          <Text style={[styles.leadText, { color: colors.ok }]} numberOfLines={1}>5 aile</Text>
         </View>
         <Text style={styles.freeBig}>Her özellik açık</Text>
         {current && !!me.family_limit && (
@@ -454,14 +454,14 @@ function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, 
       <View style={styles.boxBody}>
         <Text style={styles.boxName}>{title}</Text>
         <View style={[styles.lead, styles.leadPro]}>
-          <Ionicons name={icon} size={17} color="#fff" />
-          <Text style={[styles.leadText, { color: '#fff' }]}>{lead}</Text>
+          <Ionicons name={icon} size={16} color="#fff" />
+          <Text style={[styles.leadText, { color: '#fff' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{lead}</Text>
         </View>
         {price ? (
           <>
             <Text style={styles.price} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{price}</Text>
             <Text style={styles.per}>{plan.period === 'yearly' ? '/ yıl' : '/ ay'}</Text>
-            {!!perMonth && <Text style={styles.per}>ayda yaklaşık {perMonth}</Text>}
+            {!!perMonth && <Text style={styles.per}>(aylık {perMonth})</Text>}
           </>
         ) : (
           <Text style={[styles.small, { marginTop: 10 }]}>{loading ? 'Fiyat yükleniyor…' : plan.period === 'yearly' ? 'Yıllık' : 'Aylık'}</Text>
@@ -476,7 +476,7 @@ function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, 
         </Pressable>
       ) : web ? (
         // web'de satış yok: düğmenin yerinde dokunulmayan soluk bant (alttaki boşluk yarım görünmesin)
-        <View style={styles.footWeb}><Ionicons name="phone-portrait-outline" size={15} color={colors.navy} /><Text style={styles.footWebText}>Uygulamadan alınır</Text></View>
+        <View style={styles.footWeb}><Ionicons name="phone-portrait-outline" size={15} color={colors.navy} /><Text style={styles.footWebText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Uygulamada</Text></View>
       ) : null}
     </View>
   );
@@ -515,10 +515,10 @@ const styles = StyleSheet.create({
   boxPro: { borderColor: colors.navy, borderWidth: 2 },
   boxBody: { flex: 1, padding: 14, gap: 4 },
   boxName: { fontSize: 22, fontWeight: '800', color: colors.navy },
-  lead: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7, marginTop: 6, maxWidth: '100%' },
+  lead: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6, marginTop: 6, maxWidth: '100%' },
   leadFree: { backgroundColor: colors.easy.bg },
   leadPro: { backgroundColor: colors.navy },
-  leadText: { fontSize: 15, fontWeight: '800', flexShrink: 1 },
+  leadText: { fontSize: 14, fontWeight: '800', flexShrink: 1 },
   freeBig: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 10 },
   price: { fontSize: 21, fontWeight: '800', color: colors.navy, marginTop: 10 },
   per: { fontSize: 13, color: '#5B6275', lineHeight: 18 },
