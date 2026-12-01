@@ -47,8 +47,8 @@ export function sampleTrendInput(today: string, child = 'Deniz'): TrendInput {
       push(SAMPLE_BEHAVIORS.screen, addDays(monday, dow), dow >= 5 ? 11 : 18, { strategy: s, response: r() < 0.1 ? null : good ? (r() < 0.5 ? 4 : 5) : (r() < 0.5 ? 2 : 3) });
     }
   });
-  // Vurma: önce haftada 2–3, 9. haftadan sonra artar (37 olay) → R4 olumsuz
-  const hitPerWeek = [2, 2, 3, 2, 2, 3, 2, 3, 4, 5, 4, 5];
+  // Vurma: önce haftada 2, 8. haftadan sonra artar (35 olay) → R4 olumsuz
+  const hitPerWeek = [2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 4, 5];
   hitPerWeek.forEach((n, k) => {
     const monday = addDays(start12, k * 7);
     for (let i = 0; i < n; i++) push(SAMPLE_BEHAVIORS.hit, addDays(monday, (i * 2 + k) % 7), 17, { strategy: r() < 0.5 ? 'Ayırma' : 'Sakin ses', response: 3 });

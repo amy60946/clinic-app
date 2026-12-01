@@ -1,0 +1,389 @@
+// Rapor 1 · Davranış trendi ve Rapor 2 · Seans öncesi hazırlık: basılan ve web'de gösterilen statik HTML (ortak
+// sozlesme/rapor.md §3–5). Betik yok, her metin kaçışlı: web'de betiksiz iframe sandbox içinde, iPad'de expo-print ile
+// basılır (report.ts buildReportHtml düzeni). Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
+// Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
+// yok (Y8). Saf işlevler; React Native'e bağlı değil.
+import type { TrendReport, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection } from './trendCore.ts';
+import type { PrepReport, PrepCard, PrepRow } from './prepCore.ts';
+import { behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
+import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
+
+export type TrendHtmlOptions = {
+  view: 'u' | 'a';               // uzman ya da aile görünümü
+  child: string;                 // çocuğun Moyo'daki adı
+  age: string;                   // "9 yaş" (boş olabilir)
+  clinician: string;             // uzman adı ve unvanı (yalnız başlıkta)
+  prepared: string;              // hazırlanma günü, YYYY-MM-DD
+  familyNote?: string;           // uzmanın aileye notu (aile görünümü, "Uzmanınızın notu")
+  aiComment?: string | null;     // aile için yorum, yalnız eklendiyse ("Uzmanınızın yorumu")
+  prep?: PrepReport | null;      // verilirse (yalnız uzman) R2 yeni sayfada eklenir
+};
+
+const esc = (s: string | number) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const pctT = (x: number | null) => (x === null ? '—' : `%${roundHalfUp(x)}`);
+const clamp = (x: number) => Math.max(0, Math.min(100, x));
+const tone = (t: Tag): 'good' | 'bad' | 'same' => (t.good === true ? 'good' : t.good === false ? 'bad' : 'same');
+const chip = (t: Tag) => `<span class="etiket" style="background:${TAG_BG[tone(t)]};color:${TAG_FG[tone(t)]}">${esc(t.text)}</span>`;
+const paras = (xs: string[]) => xs.map((x) => `<p>${esc(x)}</p>`).join('');
+const block = (label: string, xs: string[]) => {
+  const items = xs.filter(Boolean);
+  if (!items.length) return '';
+  return `<div class="blok"><div class="lbl">${esc(label)}</div>${items.length === 1 ? paras(items) : `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`}</div>`;
+};
+const kindMarks = (kinds: LogKind[]) =>
+  kinds.map((k) => `<span class="tur"><span style="color:${KIND[k].color}">${KIND[k].mark}</span>&nbsp;${esc(KIND[k].name)}</span>`).join('');
+// Bölüm başlığı ilk içerikle birlikte (Y5: başlık içeriğinden ayrılmaz)
+const section = (no: string, title: string, first: string, rest = '', extra = '') =>
+  `<section class="bol"><div class="keep"><h2>${no ? `<span class="no">${esc(no)}</span> ` : ''}${esc(title)}</h2>${first}</div>${rest}${extra}</section>`;
+
+/* ---------- Lejant simgeleri ---------- */
+
+const SYM = {
+  hollow: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#FFFFFF" stroke="${NEUTRAL}" stroke-width="1.6"/></svg>`,
+  session: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,2 11,10 1,10" fill="${INK}"/></svg>`,
+  median: `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="#9A98AE" stroke-width="2" stroke-dasharray="6 4"/></svg>`,
+  band: `<svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><rect x="0" y="1" width="18" height="8" fill="#ECEBF2"/></svg>`,
+  added: `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><line x1="5" y1="0" x2="5" y2="12" stroke="#9A98AE" stroke-width="1.2" stroke-dasharray="3 3"/></svg>`,
+  line: (dash: string | undefined) => `<svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="${NEUTRAL}" stroke-width="2.2"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>`,
+};
+
+/* ---------- Ayrıntı ve ekler (Y3) ---------- */
+
+type Ek = { n: number; title: string; details: Detail[] };
+const NUMERIC = /^[\s%*+—–\-−0-9.,/()]*$/;
+
+function detailTable(tb: NonNullable<Detail['table']>): string {
+  const num = tb.columns.map((_, j) => j > 0 && tb.rows.every((r) => NUMERIC.test(r[j] ?? '')));
+  const wide = tb.columns.length > 8;
+  const head = `<tr>${tb.columns.map((c, j) => `<th${num[j] ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr>`;
+  const body = tb.rows.map((r) => `<tr>${tb.columns.map((_, j) => `<td${num[j] ? ' class="n"' : ''}>${esc(r[j] ?? '')}</td>`).join('')}</tr>`).join('');
+  return `<table class="ekt${wide ? ' sik' : ''}">${head}${body}</table>${tb.note ? `<p class="dip">${esc(tb.note)}</p>` : ''}`;
+}
+function detailHtml(d: Detail): string {
+  return `<div class="ayr">${d.title ? `<h4>${esc(d.title)}</h4>` : ''}${d.lines.map((l) => `<p>${esc(l)}</p>`).join('')}${d.table ? detailTable(d.table) : ''}</div>`;
+}
+
+/* ---------- Bölüm 1 · Hedef davranışlar ---------- */
+
+function behaviorLegend(view: 'u' | 'a'): string {
+  const items = view === 'u'
+    ? [
+      `${SYM.hollow} içi boş: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı)`,
+      `${SYM.session} yapılan seans`,
+      `${SYM.median} dönem ortancası (ilk yarı / son yarı)`,
+      `${SYM.band} başlangıç aralığı (ilk 4 hafta)`,
+    ]
+    : [
+      `${SYM.hollow} içi boş: o hafta az kayıt girildi`,
+      `${SYM.session} uzmanınızla seans yapılan hafta`,
+      `${SYM.median} dönemin ilk ve son yarısında haftaların ortanca değeri`,
+    ];
+  // Öğeler kendi SVG'lerini taşır; metin kısımları sabit ve kaçış gerektirmez
+  return `<div class="lejant">${items.map((x) => `<span>${x}</span>`).join('')}</div>`;
+}
+
+function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
+  const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>`;
+  const fig = `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
+  const body = view === 'u'
+    ? `${block('Değerlendirme', c.evaluation)}${block('Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
+    : block('Bu dönemde', [c.family]);
+  return `<div class="kart">${head}${fig}${body}</div>`;
+}
+
+function behaviorsSection(t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
+  if (t.noBehaviors) {
+    const line = view === 'u' ? 'Hedef davranış yok; Davranışlar ve Olaylar\'dan ekleyebilirsiniz.' : 'Bu dönemde takip edilen hedef davranış yok.';
+    return section('1', 'Hedef davranışlar', `<p class="satir">${esc(line)}</p>`);
+  }
+  const cards = t.behaviors.map((c) => behaviorCardHtml(c, t, view, ekRef));
+  const empties = t.emptyBehaviors.length ? `<div class="blok bos">${t.emptyBehaviors.map((x) => `<p class="satir">${esc(x)}</p>`).join('')}</div>` : '';
+  const legend = cards.length ? behaviorLegend(view) : '';
+  if (!cards.length) return section('1', 'Hedef davranışlar', empties);
+  return section('1', 'Hedef davranışlar', `${legend}${cards[0]}`, cards.slice(1).join(''), empties);
+}
+
+/* ---------- Bölüm 2 · Rutin adımları ---------- */
+
+function dumbbell(steps: StepRow[], view: 'u' | 'a'): string {
+  const cols = view === 'u' ? 'minmax(0,1.25fr) minmax(0,1fr) 72px 72px 112px' : 'minmax(0,1.25fr) minmax(0,1fr) 72px 72px';
+  const colsM = view === 'u' ? 'minmax(0,1fr) 58px 58px 96px' : 'minmax(0,1fr) 64px 64px';
+  const head = `<div class="row hd"><div>Adım</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">İlk 4 hafta ○</div><div class="n">Son 4 hafta ●</div>${view === 'u' ? '<div>Sınıf</div>' : ''}</div>`;
+  const rows = steps.map((s) => {
+    const ok = s.first !== null && s.last !== null;
+    const a = ok ? clamp(s.first as number) : 0, b = ok ? clamp(s.last as number) : 0;
+    const track = ok
+      ? `<div class="iz"><span class="hat"></span><span class="ara" style="left:${Math.min(a, b).toFixed(1)}%;width:${Math.abs(b - a).toFixed(1)}%"></span><span class="o" style="left:${a.toFixed(1)}%"></span><span class="d" style="left:${b.toFixed(1)}%"></span></div>`
+      : '<div class="iz"><span class="hat"></span><span class="az">az veri</span></div>';
+    const cls = view === 'u' ? `<div>${esc(s.cls ?? 'az veri')}</div>` : '';
+    return `<div class="row${ok ? '' : ' dim'}"><div class="ad">${esc(s.title)}<small>${esc(s.routine)}</small></div><div class="bar">${track}</div><div class="n">${ok ? pctT(s.first) : '—'}</div><div class="n">${ok ? pctT(s.last) : '—'}</div>${cls}</div>`;
+  }).join('');
+  return `<div class="lst" style="--c:${cols};--m:${colsM}">${head}${rows}</div>`;
+}
+
+function routinesSection(R: RoutineSection | null, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
+  if (!R) return section('2', 'Rutin adımları', '<p class="satir">Rutin yok.</p>');
+  const anyAdd = R.lines.some((l) => l.adds.length);
+  const legend = `<div class="lejant">${R.lines.map((l) => `<span>${SYM.line(routineDash(l.style))} ${esc(l.title)}</span>`).join('')}${anyAdd ? `<span>${SYM.added} adım eklendi</span>` : ''}</div>`;
+  const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks))}</figure>` : '';
+  const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Rutin başına haftalık onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün</div></div></div>${chart}${
+    view === 'u' ? `${block('Değerlendirme', R.evaluation)}${block('Öneri', R.advice)}` : block('Bu dönemde', R.family)}</div>`;
+  const foot = view === 'u'
+    ? '<p class="dip"><b>İlk 4 hafta ○:</b> adımın dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftasında onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta ●:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan). <b>az veri:</b> uçlardan birinde 10\'dan az planlı gün; oran ve sınıf yazılmaz.</p>'
+    : '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında onaylandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
+  const k2 = R.steps.length
+    ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">İlk 4 hafta ○ → son 4 hafta ●, ölçek %0–100</div></div></div>${dumbbell(R.steps, view)}${foot}${
+      view === 'u' ? `${block('Değerlendirme', R.stepEvaluation)}${block('Öneri', R.stepAdvice)}` : ''}</div>`
+    : '';
+  return section('2', 'Rutin adımları', k1, k2, view === 'u' ? ekRef('Rutin adımları', R.details) : '');
+}
+
+/* ---------- Bölüm 3 · Zaman dağılımı ---------- */
+
+const PART_HEAD = ['Sabah', 'Öğle', 'Akşam', 'Gece'];
+function heatTable(T: TimeSection): string {
+  const head = `<tr><th></th>${PART_HEAD.map((p) => `<th>${p}</th>`).join('')}</tr>`;
+  const body = T.grid.map((row, d) => `<tr><th>${DAY_SHORT[d]}</th>${row.map((v, p) => {
+    const hot = T.hot[d]?.[p];
+    const bg = hot ? INK : HEAT[T.level[d]?.[p] ?? 0];
+    return `<td style="background:${bg};color:${hot ? '#FFFFFF' : v ? INK : '#9A98AE'}${hot ? ';font-weight:700' : ''}">${v}</td>`;
+  }).join('')}</tr>`).join('');
+  const sw = (bg: string, label: string, fg = INK) => `<span><i class="sw" style="background:${bg};color:${fg}"></i>${label}</span>`;
+  const legend = `<div class="lejant">${sw(HEAT[0], '&lt; 0,5×')}${sw(HEAT[1], '&lt; 1×')}${sw(HEAT[2], '&lt; 1,5×')}${sw(HEAT[3], '≥ 1,5× ortalama')}${sw(INK, 'öne çıkan: ortalamanın en az iki katı ve en az 5 olay')}</div>`;
+  const avg = `<p class="dip"><b>Hücre:</b> o gün ve gün bölümünde kaydedilen olay sayısı. <b>Ortalama:</b> ${esc(T.total)} olay ÷ 28 hücre = ${esc(one(T.total / 28))}. Gün bölümleri: sabah 05–11, öğle 11–16, akşam 16–21, gece 21–05.</p>`;
+  return `<table class="isi" aria-label="Gün ve gün bölümüne göre olay sayısı">${head}${body}</table>${legend}${avg}`;
+}
+
+function timeSection(T: TimeSection | null, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
+  if (!T || t.noBehaviors) return '';
+  if (view === 'a') {
+    const line = T.enough ? (T.family ?? T.evaluation[0] ?? '') : (T.line ?? '');
+    return line ? section('3', 'Zaman dağılımı', `<div class="kart">${block('Bu dönemde', [line])}</div>`) : '';
+  }
+  const body = T.enough
+    ? `${heatTable(T)}${block('Değerlendirme', T.evaluation)}${block('Öneri', T.advice)}`
+    : `<p class="satir">${esc(T.line ?? '')}</p>`;
+  return section('3', 'Zaman dağılımı', `<div class="kart">${body}${ekRef('Zaman dağılımı', T.details)}</div>`);
+}
+
+/* ---------- Bölüm 4 · Strateji ve tepki ---------- */
+
+function strategySection(G: StrategySection | null, t: TrendReport, view: 'u' | 'a', child: string, ekRef: (title: string, details: Detail[]) => string): string {
+  if (!G || t.noBehaviors) return '';
+  if (G.line) return section('4', 'Strateji ve tepki', `<div class="kart"><p class="satir">${esc(G.line)}</p></div>`);
+  const cols = view === 'u' ? 'minmax(0,1.25fr) minmax(0,1fr) 78px 44px 112px' : 'minmax(0,1.25fr) minmax(0,1fr) 78px 44px';
+  const colsM = view === 'u' ? 'minmax(0,1fr) 70px 40px 96px' : 'minmax(0,1fr) 78px 44px';
+  const ref = G.general === null ? null : clamp(G.general);
+  const head = `<div class="row hd"><div>Strateji</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">Olumlu tepki payı</div><div class="n">Olay</div>${view === 'u' ? '<div></div>' : ''}</div>`;
+  const rows = G.rows.map((r) => {
+    const fill = r.pct === null ? '' : `<span class="dol" style="width:${clamp(r.pct).toFixed(1)}%"></span>`;
+    const track = `<div class="iz"><span class="hat"></span>${fill}${ref === null ? '' : `<span class="ref" style="left:${ref.toFixed(1)}%"></span>`}</div>`;
+    const tag = view === 'u' ? `<div class="not-etk">${r.tag === 'above' ? 'genelin üzerinde' : r.tag === 'below' ? 'genelin altında' : ''}</div>` : '';
+    return `<div class="row${r.dim || r.pct === null ? ' dim' : ''}"><div class="ad">${esc(r.label)}</div><div class="bar">${track}</div><div class="n">${pctT(r.pct)}</div><div class="n">${r.events}</div>${tag}</div>`;
+  }).join('');
+  const who = view === 'u' ? 'çocuğun' : `${nameCase(child, 'gen')}`;
+  const foot = `<p class="dip"><b>Olumlu tepki payı:</b> ${esc(who)} tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırda tepkisi işaretlenen olaylara oranı. <b>Olay:</b> stratejinin uygulandığı olay sayısı. <b>Kesikli çizgi:</b> bütün olaylarda olumlu tepki payı${ref === null ? '' : ` (${pctT(G.general)})`}. <b>—:</b> 5 olaydan az, oran yazılmaz.</p>`;
+  const list = `<div class="lst" style="--c:${cols};--m:${colsM}">${head}${rows}</div>`;
+  const body = view === 'u'
+    ? `${block('Değerlendirme', G.evaluation)}${block('Öneri', G.advice)}${ekRef(`Strateji ve tepki · ${G.behaviorTitle}`, G.details)}`
+    : block('Bu dönemde', G.family ? [G.family] : []);
+  return section('4', 'Strateji ve tepki', `<div class="kart"><div class="kbas"><div class="kad"><h3>${esc(G.behaviorTitle)}</h3><div class="alt">Ebeveynin uyguladığı strateji ve çocuğun tepkisi</div></div></div>${list}${foot}${body}</div>`);
+}
+
+/* ---------- R2 · Seans öncesi hazırlık ---------- */
+
+const rowsText = (ns: number[]) => {
+  if (!ns.length) return '';
+  const contiguous = ns.every((n, i) => i === 0 || n === ns[i - 1] + 1);
+  return ns.length === 1 ? `satır ${ns[0]}` : contiguous ? `satır ${ns[0]}–${ns[ns.length - 1]}` : `satır ${ns.join(', ')}`;
+};
+
+function prepCardHtml(c: PrepCard): string {
+  const refs = [c.rows.length ? `Sayılar: durum tablosu, ${rowsText(c.rows)}` : '', c.link ?? ''].filter(Boolean).join(' · ');
+  return `<div class="kart pk"><div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">${esc(c.sub)}</div></div>${chip(c.tag)}</div>${
+    refs ? `<p class="ref">${esc(refs)}</p>` : ''}<p><b>Soru ·</b> ${esc(c.question)}</p><p><b>Seanstan sonra ·</b> ${esc(c.after)}</p></div>`;
+}
+
+function prepTable(p: PrepReport, foot: string): string {
+  const cols = '26px minmax(0,1fr) 84px 84px 168px', colsM = '26px minmax(0,1fr) 70px 70px';
+  const row = (r: PrepRow) => `<div class="row"><div class="n">${r.n ?? ''}</div><div class="ad">${esc(r.label)}</div><div class="n">${esc(r.now)}</div><div class="n">${esc(r.prev)}</div><div class="yon">${chip(r.tag)}</div></div>`;
+  const grp = (title: string) => `<div class="row grp"><div>${esc(title)}</div></div>`;
+  const head = `<div class="row hd"><div class="n">#</div><div>Ölçüm</div><div class="n">Son ${p.days} gün</div><div class="n">Önceki ${p.days} gün</div><div class="yon">Yön</div></div>`;
+  const body = `${p.rows.length ? `${grp('Bakılacak konular')}${p.rows.map(row).join('')}` : ''}${p.others.length ? `${grp('Öteki hedef davranışlar ve rutinler')}${p.others.map(row).join('')}` : ''}`;
+  return `<div class="lst durum" style="--c:${cols};--m:${colsM}">${head}${body}</div>${foot ? `<p class="dip">${esc(foot)}</p>` : ''}`;
+}
+
+function prepBody(p: PrepReport, kicker: string): string {
+  // Başlık (§4.1): "Seans › Hazırlık · {tarih, saat} · dönem: …"; dönem cümlesi notun başında, dipnotta tekrarlanmaz
+  const m = p.note.match(/^Dönem: ([\s\S]+?)\.\s+([\s\S]*)$/);
+  const per = m ? m[1] : `son ${p.days} gün, önceki ${p.days} günle`;
+  const foot = m ? m[2] : p.note;
+  const head = `<header class="bas"><div class="kicker">${esc(kicker)}</div><h1>Seans öncesi hazırlık</h1><p class="meta">Seans › ${esc(p.title)} · dönem: ${esc(per)}</p><p class="meta">${esc(rangeText(p.start, p.end))} · karşılaştırma ${esc(rangeText(p.prevStart, p.prevEnd))}</p></header>`;
+  const summary = p.summary.length ? `<div class="ozet"><div class="lbl">Özet</div>${paras(p.summary)}</div>` : '';
+  const cards = p.cards.map(prepCardHtml);
+  const topics = cards.length ? section('', 'Bakılacak konular', cards[0], cards.slice(1).join('')) : '';
+  const table = p.rows.length || p.others.length ? section('', 'Durum tablosu', prepTable(p, foot)) : '';
+  const rem = p.reminders.length
+    ? section('', 'Hatırlatıcılar', `<ul class="hat-l">${p.reminders.map((r) => `<li>${esc(r.text)}${r.private ? ' <span class="ozel">yalnız sen</span>' : ''}</li>`).join('')}</ul>`)
+    : '';
+  const det = p.details.length ? section('', 'Ayrıntı', `<div class="ayr kutu">${paras(p.details)}</div>`) : '';
+  return `<div class="r2">${head}${summary}${topics}${table}${rem}${det}<footer class="altb">${esc(p.footer)}</footer></div>`;
+}
+
+export function buildPrepHtml(p: PrepReport, child?: string): string {
+  return prepBody(p, `Rapor 2${child ? ` · ${child}` : ''} · yalnız uzman`);
+}
+
+export function buildPrepDocument(p: PrepReport, title: string, child?: string): string {
+  return doc(title, buildPrepHtml(p, child));
+}
+
+/* ---------- Belge ---------- */
+
+const CSS = `
+@page{size:A4;margin:14mm 13mm 16mm}
+:root{color-scheme:light}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:#FFFFFF}
+body{margin:0;color:#0F1B3D;font:10pt/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+@media screen{body{max-width:820px;margin:0 auto;padding:24px 20px 40px}}
+h1{font-size:18pt;line-height:1.2;margin:0 0 4px;letter-spacing:-.2px}
+h2{font-size:13pt;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #E8EAEF}
+h2 .no{display:inline-block;min-width:18px;color:#5A6274;font-weight:600}
+h3{font-size:11pt;margin:0;line-height:1.3}
+h4{font-size:10pt;margin:8px 0 3px}
+p{margin:0 0 4px}
+ul{margin:0 0 4px;padding-left:18px}
+li{margin:0 0 3px}
+.kicker{font-size:8.5pt;color:#5A6274;letter-spacing:.3px;margin-bottom:3px}
+.meta{color:#5A6274;margin:0 0 2px}
+.meta b{color:#0F1B3D}
+.bas{margin-bottom:10px}
+.lbl{font-weight:700;font-size:9pt;margin:7px 0 2px;color:#0F1B3D}
+.kart{border:1px solid #E8EAEF;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#FFFFFF}
+.kbas{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.kad{min-width:0}
+.alt{color:#5A6274;font-size:9pt;margin-top:2px}
+.tur{white-space:nowrap;margin-left:10px}
+.etiket{display:inline-block;padding:2px 9px;border-radius:999px;font-size:9pt;font-weight:600;white-space:nowrap}
+.rozet{display:inline-block;padding:2px 8px;border-radius:6px;background:#EEEDF3;color:#4A4670;font-size:9pt;margin:0 4px 4px 0}
+.rozet.uyari{background:#F6EBD9;color:#7A5600}
+.ozet{border:1px solid #E8EAEF;border-left:3px solid #0F1B3D;border-radius:8px;padding:8px 12px 6px;margin:0 0 8px}
+.ozet .lbl{margin-top:0}
+figure{margin:4px 0 6px}
+figure svg{display:block;width:100%;height:auto}
+.lejant{display:flex;flex-wrap:wrap;gap:3px 14px;color:#5A6274;font-size:8.5pt;margin:2px 0 6px}
+.lejant span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid #E1E0EB}
+.dip{color:#5A6274;font-size:8.5pt;margin:6px 0 2px}
+.dip b{color:#4A4670}
+.satir{color:#5A6274;margin:0 0 4px}
+.ekref{margin-top:7px;padding-top:5px;border-top:1px dashed #E1E0EB;font-size:9pt;color:#5A6274}
+.lst{margin:4px 0 2px}
+.lst .row{display:grid;grid-template-columns:var(--c);column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #EEF0F4}
+.lst .hd{font-size:8.5pt;color:#5A6274;font-weight:600;align-items:end;border-bottom:1px solid #D9DCE3}
+.lst .grp{display:block;font-weight:700;font-size:9pt;padding-top:8px;border-bottom:1px solid #D9DCE3}
+.lst .n{text-align:right;white-space:nowrap}
+.lst .hd .n{white-space:normal}
+.lst .dim{color:#9AA0AE}
+.lst .ad small{display:block;color:#8A91A3;font-size:8.5pt}
+.not-etk{font-size:8.5pt;color:#4A4670}
+.olcek{display:flex;justify-content:space-between}
+.iz{position:relative;height:14px}
+.iz .hat{position:absolute;left:0;right:0;top:6px;height:2px;background:#E8EAEF}
+.iz .dol{position:absolute;left:0;top:3px;height:8px;border-radius:2px;background:#4A4670}
+.iz .ref{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed #16113A}
+.iz .ara{position:absolute;top:6px;height:2px;background:#4A4670}
+.iz .o,.iz .d{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.6px solid #4A4670}
+.iz .o{background:#FFFFFF}
+.iz .d{background:#16113A;border-color:#16113A}
+.iz .az{position:absolute;left:0;top:0;font-size:8.5pt;color:#8A91A3;background:#FFFFFF;padding-right:6px;line-height:14px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:3px 5px;border-bottom:1px solid #EEF0F4;text-align:left;vertical-align:top}
+th{font-size:8.5pt;color:#5A6274;font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+table.sik th,table.sik td{font-size:8pt;padding:2px 3px}
+table.isi{width:auto;margin:2px 0 6px}
+table.isi th{text-align:center;border:0;padding:2px 6px}
+table.isi tr th:first-child{text-align:left;padding-left:0}
+table.isi td{width:64px;text-align:center;padding:4px;border:2px solid #FFFFFF}
+.ozel{display:inline-block;padding:0 6px;border-radius:999px;background:#F6EBD9;color:#7A5600;font-size:8.5pt;font-weight:600}
+.ref{color:#5A6274;font-size:9pt}
+.ayr{margin:0 0 8px}
+.ayr p{color:#2F3850}
+.kutu{background:#F5F6F8;border-radius:8px;padding:8px 12px}
+.yorum .cizgi{height:24px;border-bottom:1px solid #C9CCD6}
+.yorum .onay{margin-top:12px}
+.not{white-space:pre-wrap}
+footer.altb{margin-top:16px;padding:9px 12px;background:#F5F6F8;border-radius:8px;color:#5A6274;font-size:9pt}
+.ekler h2{margin-top:0}
+.ek{margin:0 0 14px}
+.ek h3{margin:0 0 4px;padding-bottom:3px;border-bottom:1px solid #E8EAEF}
+.yeni{break-before:page;page-break-before:always}
+.keep,.kart,.ozet,.lst,figure,table,.ek,.ayr,.yorum,.blok,footer.altb{break-inside:avoid;page-break-inside:avoid}
+h1,h2,h3,h4,.lbl{break-after:avoid;page-break-after:avoid}
+@media screen and (max-width:560px){
+  body{padding:16px 16px 32px}
+  .lst .row{grid-template-columns:var(--m)}
+  .lst .bar{order:9;grid-column:1/-1;margin-top:3px}
+  .lst.durum .yon{order:9;grid-column:2/-1;margin-top:2px}
+  .kbas{flex-wrap:wrap}
+  table.sik{display:block;overflow-x:auto}
+}
+`;
+
+function doc(title: string, body: string): string {
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>${CSS}</style></head><body>${body}</body></html>`;
+}
+
+/* ---------- R1 ---------- */
+
+export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
+  const view = o.view;
+  const eks: Ek[] = [];
+  // Ayrıntı kutusu basılmaz; yerinde ek numarası, içerik sonda (Y3). Numara rapordaki sırayla verilir.
+  const ekRef = (title: string, details: Detail[]) => {
+    if (view !== 'u' || !details.length) return '';
+    const n = eks.length + 1;
+    eks.push({ n, title, details });
+    return `<div class="ekref">Ayrıntı ekte · Ek ${n}</div>`;
+  };
+
+  const who = `<b>${esc(o.child)}</b>${o.age ? ` · ${esc(o.age)}` : ''}`;
+  const head = `<header class="bas">${view === 'u' ? '<div class="kicker">Rapor 1 · uzman görünümü</div>' : ''}<h1>${esc(t.title)}</h1>`
+    + `<p class="meta">${who} · ${esc(t.period)}</p>`
+    + `<p class="meta">Hazırlandı: ${esc(longDate(o.prepared))}${o.clinician ? ` · ${esc(o.clinician)}` : ''}</p></header>`;
+
+  const adequacy = view === 'u'
+    ? `<div class="blok yeterlilik"><div class="lbl">Kayıt yeterliliği</div><div>${t.adequacy.badges.map((b) => `<span class="rozet">${esc(b)}</span>`).join('')}${
+      t.adequacy.warnings.map((w) => `<span class="rozet uyari">${esc(w)}</span>`).join('')}</div></div>`
+    : '';
+  const summary = view === 'u'
+    ? (t.summary.length ? `<div class="ozet"><div class="lbl">Yönetici özeti</div><ul>${t.summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
+    : (t.family.length ? `<div class="ozet"><div class="lbl">Kısaca</div><ul>${t.family.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
+
+  const s1 = behaviorsSection(t, view, ekRef);
+  const s2 = routinesSection(t.routines, t, view, ekRef);
+  const s3 = timeSection(t.time, t, view, ekRef);
+  const s4 = strategySection(t.strategy, t, view, o.child, ekRef);
+
+  let closing = '';
+  if (view === 'u') {
+    closing = `<section class="bol yorum"><h2>Uzman yorumu</h2>${'<div class="cizgi"></div>'.repeat(5)}<p class="onay">Seans gözlemim kayıtlarla ☐ örtüşüyor ☐ örtüşmüyor</p></section>`;
+  } else {
+    const ai = (o.aiComment ?? '').trim();
+    const note = (o.familyNote ?? '').trim();
+    if (ai) closing += section('', 'Uzmanınızın yorumu', `<div class="kart"><p class="not">${esc(ai)}</p></div>`);
+    if (note) closing += section('', 'Uzmanınızın notu', `<div class="kart"><p class="not">${esc(Array.from(note).slice(0, 2000).join(''))}</p></div>`);
+  }
+  const footer = `<footer class="altb">${esc(view === 'u' ? t.footer.u : t.footer.a)}</footer>`;
+
+  const annex = view === 'u' && eks.length
+    ? `<section class="ekler yeni"><h2>Ekler · Ayrıntılar</h2><p class="dip">Hafta numaraları: ${esc(t.weeks.map((w, k) => `${k + 1}: ${w.label}`).join(', '))}.</p>${
+      eks.map((e) => `<div class="ek"><h3>Ek ${e.n} · ${esc(e.title)}</h3>${e.details.map(detailHtml).join('')}</div>`).join('')}</section>`
+    : '';
+  const r2 = view === 'u' && o.prep ? `<div class="yeni">${buildPrepHtml(o.prep, o.child)}</div>` : '';
+
+  return doc(`${t.title} – ${o.child}`, `${head}${adequacy}${summary}${s1}${s2}${s3}${s4}${closing}${footer}${annex}${r2}`);
+}

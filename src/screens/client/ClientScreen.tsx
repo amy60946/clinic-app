@@ -79,6 +79,7 @@ export type ClientCtx = {
   today: string;
   weeks: number;
   reload?: () => Promise<void>;     // çocuğun görev/kayıt verisini yeniden okur (aile az önce bir öneriyi kabul ettiyse)
+  openReport?: () => void;          // Özet'teki kısa özetten Rapor'a (Davranış trendi; Moyo Mercek 2)
   // Davranış Kayıtları bölümü kalktı (10 Kasım 2026); Takip Planı'ndaki "Davranış kaydı · son 4 hafta" satırı yalnız bilgi (openAbc verilmez)
   openAbc?: (goalId: string) => void;
 };
@@ -213,7 +214,7 @@ export default function ClientScreen({
   const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   const ctx: ClientCtx | null = data && data.child ? {
-    client: shown, me, data, today, weeks: Number(weeks), reload: load,
+    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'),
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
   // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar

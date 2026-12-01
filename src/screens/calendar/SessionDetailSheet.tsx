@@ -9,12 +9,13 @@ import { loadClientData, type Client, type ClientData, type ClinicianMe, type Me
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
 import { track } from '../../lib/track';
 import {
-  KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, prepTasks, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf, canDelete,
+  KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf, canDelete,
   type SessionRequest,
   type Session, type SessionRecord, type Room, type AgendaItem, type HomeworkItem, type Prep, feeText } from '../../lib/sessionCore';
 import { loadLinkSessions, loadRecords, saveRecord, setSessionStatus, deleteSession, loadOpenRequests, sessionChangesSupported, sendFamilyNote,
   type RequestAction, type Conflict } from '../../lib/sessions';
 import RequestCard from './RequestCard';
+import PrepView from './PrepView';
 import { loadHomework, sendHomework, type Homework } from '../../lib/homework';
 import PublishSheet from '../plan/PublishSheet';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
@@ -49,13 +50,12 @@ const ATTENDEES = ['Çocuk', 'Anne', 'Baba', 'Bakım veren', 'Kardeş'];
 function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, onOpenClient, closer }:
   Parameters<typeof SessionDetailSheet>[0] & { session: Session; closer: React.MutableRefObject<(() => void) | null> }) {
   const [view, setView] = useState<'prep' | 'record'>(session.status === 'planned' && Date.parse(session.starts_at) > Date.now() ? 'prep' : 'record');
-  // Hazırlık kartları yerinde açılır, aynı anda biri (Moyo Mercek: 6, 30112026, seçenek B)
-  const [fold, setFold] = useState<'routine' | 'abc' | 'agenda' | null>('routine');
+  // Hazırlık: Rapor 2 (PrepView); altında seans gündemi yerinde açılır (Moyo Mercek: 6, seçenek B)
+  const [fold, setFold] = useState<'agenda' | null>(null);
   const [menu, openMenu] = useActionMenu();
   const [data, setData] = useState<ClientData | null>(null);
   const [linkSessions, setLinkSessions] = useState<Session[]>([]);
   const [record, setRecord] = useState<SessionRecord | null>(null);
-  const [prevRecord, setPrevRecord] = useState<SessionRecord | null>(null);
   const [hw, setHw] = useState<Homework | null>(null);
   const [loadErr, setLoadErr] = useState('');
   const [status, setStatus] = useState(session.status);
@@ -128,8 +128,6 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
         setAgenda(r.agenda ?? []); setHomework(r.homework ?? []);
       }
       if (client) {
-        const prev = ls.filter((x) => x.id !== session.id && x.status === 'done' && x.starts_at < session.starts_at).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
-        if (prev) loadRecords([prev.id]).then((m) => setPrevRecord(m[prev.id] ?? null)).catch(() => {});
         const from = addDays(trDay(session.starts_at), -70);
         const d = await loadClientData(client.child_id, from);
         setData(d);
@@ -149,7 +147,6 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   }, [client, data, linkSessions, hw, session, planOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // kayıtta gündem yoksa özetin gündemiyle başlar
   useEffect(() => { if (prep && !record && !agenda.length) setAgenda(prep.agenda); }, [prep]); // eslint-disable-line react-hooks/exhaustive-deps
-  const steps = useMemo(() => (prep && data ? prepTasks(data, prep.since, prep.to) : []), [prep, data]);
 
   const change = async (next: 'done' | 'no_show') => {
     if (!canMarkDone(session.starts_at, new Date())) {
@@ -267,52 +264,13 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           {client && view === 'prep' && (
             !prep ? <ActivityIndicator color={colors.navy} style={{ marginTop: 20 }} /> : (
               <>
-                <Text style={s.small}>{prep.sinceSession ? `Son seanstan bu yana (${prep.days} gün)` : `Son ${prep.days} gün (önceki seans kaydı yok)`} · ailenin kayıtları</Text>
-                <Fold open={fold === 'routine'} onToggle={() => setFold(fold === 'routine' ? null : 'routine')} title="Ev rutinleri"
-                  value={prep.rate === null ? '–' : `%${prep.rate}`} sub={prep.prevRate !== null ? `önceki %${prep.prevRate}` : `${prep.approved} / ${prep.planned} adım`}>
-                  {steps.length === 0 ? <Text style={s.small}>Bu dönemde planlı adım yok.</Text> : steps.slice(0, 6).map((t) => (
-                    <View key={t.id} style={{ gap: 4 }}>
-                      <View style={[s.row, { gap: 8 }]}>
-                        <Text style={[s.body, { flexShrink: 1, flexGrow: 1 }]} numberOfLines={1}>{t.title}</Text>
-                        <Text style={s.small}>{`${t.approved} / ${t.planned}${t.declined ? ` · "Yapamam" ${t.declined}` : ''}`}</Text>
-                      </View>
-                      <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' }}>
-                        <View style={{ width: `${t.rate ?? 0}%`, height: 6, backgroundColor: colors.navy }} />
-                      </View>
-                    </View>
-                  ))}
-                  {steps.length > 6 && <Text style={s.small}>{`+${steps.length - 6} adım daha`}</Text>}
-                  {prep.pending > 0 && <Text style={s.small}>{`${prep.pending} öneri ebeveyn kararı bekliyor`}</Text>}
-                  <Pressable onPress={() => onOpenClient(client, 'routine')} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
-                    <Text style={s.link}>Danışanda aç</Text>
-                  </Pressable>
-                </Fold>
-                <Fold open={fold === 'abc'} onToggle={() => setFold(fold === 'abc' ? null : 'abc')} title="Davranış kayıtları"
-                  value={String(prep.abc.length)} sub={prep.abc.length ? 'ebeveynin kaydı' : 'kayıt yok'}>
-                  {prep.abc.length === 0 ? <Text style={s.small}>Bu dönemde davranış kaydı yok.</Text> : prep.abc.slice(0, 3).map((e, n) => (
-                    <View key={e.id} style={[{ gap: 3 }, n > 0 && { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10 }]}>
-                      <Text style={s.small}>{new Date(e.occurred_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' })} · şiddet {e.intensity}/5</Text>
-                      <Text style={s.body}><Text style={{ fontWeight: '700' }}>Öncesi </Text>{e.antecedent}</Text>
-                      <Text style={s.body}><Text style={{ fontWeight: '700' }}>Davranış </Text>{e.behavior}</Text>
-                      <Text style={s.body}><Text style={{ fontWeight: '700' }}>Sonucu </Text>{e.consequence}</Text>
-                    </View>
-                  ))}
-                  {prep.abc.length > 3 && <Text style={s.small}>{`+${prep.abc.length - 3} kayıt daha`}</Text>}
-                  <Pressable onPress={() => onOpenClient(client, 'behaviors')} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
-                    <Text style={s.link}>Danışanda aç</Text>
-                  </Pressable>
-                </Fold>
+                {/* Rapor 2 · Seans öncesi hazırlık (ortak rapor.md §4; karar 6: Hazırlık'ın yerine) */}
+                <PrepView linkId={client.link_id} childId={client.child_id} child={data?.child?.name ?? client.child_name} session={session}
+                  sessions={linkSessions} abc={data?.abc ?? []} today={today} onOpenReport={() => onOpenClient(client, 'report')} />
                 <Fold open={fold === 'agenda'} onToggle={() => setFold(fold === 'agenda' ? null : 'agenda')} title="Seans gündemi"
                   value={String(agenda.length)} sub={agenda.length ? `${agenda.filter((a) => a.done).length} konuşuldu` : 'madde yok'}>
                   <AgendaBox bare agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} />
                 </Fold>
-                {hasNote(prevRecord ?? undefined) && (
-                  <View style={[s.card, { backgroundColor: '#F6EFE3', borderColor: '#EADFC9' }]}>
-                    <Private text="Son seans notu · yalnız sen" />
-                    {!!prevRecord?.observation && <Text style={s.body}>{prevRecord.observation}</Text>}
-                    {!!prevRecord?.next_step && <Text style={s.body}><Text style={{ fontWeight: '700' }}>Sonraki adım: </Text>{prevRecord.next_step}</Text>}
-                  </View>
-                )}
               </>
             )
           )}

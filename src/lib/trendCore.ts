@@ -268,7 +268,8 @@ export function buildTrend(r: TrendInput): TrendReport {
     const bad = (r4?.side === 'above') || dir === 'up';
     const good = !bad && dir === 'down';
     const result: BehaviorCard['result'] = n < 6 ? 'few' : bad ? 'bad' : good ? 'good' : 'same';
-    const tag = result === 'bad' && dir !== 'up' ? { dir: 'up' as Dir, good: false, text: '↑ Arttı · olumsuz' } : tagOf(dir, true);
+    // R4 tek başına (ortanca farkı eşik altı): etiket "arttı" demez, aralığın üstünde olduğunu söyler
+    const tag = result === 'bad' && dir !== 'up' ? { dir: 'up' as Dir, good: false, text: '↑ Başlangıç aralığının üstünde · olumsuz' } : tagOf(dir, true);
     if (result === 'good' && !flat && slope < 0) advice.push('Bugünkü yaklaşımı sürdürün.');
     else if (result === 'good') advice.push('Bugünkü yaklaşımı sürdürün; seyri sonraki haftalarda izleyin.');
     if (result === 'bad') {
@@ -282,6 +283,13 @@ export function buildTrend(r: TrendInput): TrendReport {
     const details: Detail[] = [];
     const rows: string[][] = [[isDur ? 'Süre ortancası (dk)' : main === 'frequency' ? 'Olay (sayı toplamı)' : 'Olay', ...values.map((v, k) => (v === null ? '' : `${half(v)}${hollow[k] ? '*' : ''}`))]];
     if (counts) rows.push(['Olay sayısı', ...counts.map((v) => (v === null ? '' : String(v)))]);
+    // Birden çok türde öteki türün değeri Ayrıntı'da (§2.3): sıklıkla birlikte süre ortancası
+    if (main !== 'duration' && kinds.includes('duration')) {
+      rows.push(['Süre ortancası (dk)', ...byWeek.map((xs, k) => {
+        const ds = xs.map((i) => i.duration_min).filter((x): x is number => x !== null && x !== undefined);
+        return k < first || !ds.length ? '' : half(median(ds));
+      })]);
+    }
     details.push({ title: 'Haftalık değer', lines: ['*: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı). Boş: kayıt yok (hedef davranış henüz eklenmemişti).'],
       table: { columns: ['', ...w.cols.map((_, k) => String(k + 1))], rows } });
     const lines: string[] = [];
@@ -302,7 +310,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     let family = 'Karşılaştırma için kayıt henüz az.';
     if (n >= 6 && medians) {
       const a = vv.slice(0, h), z = vv.slice(n - h);
-      if (result === 'good' && !isDur) family = `İlk ${h} haftada haftada ${range(a)} kez, son ${h} haftada ${range(z)} kez kaydettiniz; azaldı.`;
+      if (result === 'good' && !isDur) family = `İlk ${h} haftada her hafta ${range(a)} kez, son ${h} haftada ${range(z)} kez kaydettiniz; azaldı.`;
       else if (result === 'good') family = `${b.title} ilk haftalara göre daha kısa sürdü: önce ${range(a)} dakika, son 4 haftada ${range(vv.slice(n - 4))} dakika.`;
       else if (result === 'bad') family = 'Son haftalarda daha sık kaydedildi. Uzmanınız bunu seansta sizinle konuşacak.';
       else family = 'Haftadan haftaya benzer sayıda kaydedildi.';
@@ -643,7 +651,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   }
 
   /* --- Başlık, kayıt yeterliliği, özet --- */
-  const badges = [`${winInc.length} olay, ${active.length} hedef davranış`, `Ebeveyn ${N * 7} günün ${possLoc(actionDays.length)} işlem yaptı`];
+  const badges = [`${winInc.length ? `${cnt(winInc.length)} olay` : 'Olay yok'}, ${active.length ? `${cnt(active.length)} hedef davranış` : 'hedef davranış yok'}`, `Ebeveyn ${N * 7} günün ${possLoc(actionDays.length)} işlem yaptı`];
   keep(winInc.length, active.length, N * 7, actionDays.length, N);
   const warnings = ['Tetikleyici serbest metin'];
   if (!r.completions.some((c) => c.status === 'declined' && c.decline_reason && inWin(c.date))) warnings.push('"Yapamam" nedeni boş');

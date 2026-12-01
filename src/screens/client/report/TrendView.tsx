@@ -1,0 +1,430 @@
+import React, { useState } from 'react';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, radius } from '../../../theme';
+import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow } from '../../../lib/trendCore';
+import { behaviorChart, routineChart, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from '../../../lib/trendCharts';
+import { PARTS, DAY_SHORT } from '../../../lib/trendText';
+import ChartView from './ChartView';
+
+// Rapor 1 · Davranış trendi, ekran (ortak sozlesme/rapor.md §3). Uzman (u) ve aile (a) görünümü aynı modelden;
+// aile görünümünde sayı yorumu, öneri, Ayrıntı, ısı haritası ve "genelin üzerinde/altında" etiketleri yok (§6.1).
+export type View_ = 'u' | 'a';
+
+export const SECTION_TITLES = ['Hedef davranışlar', 'Rutin adımları', 'Zaman dağılımı', 'Strateji ve tepki'];
+
+export default function TrendView({ t, view, onJump, onSection, strategyPick }: {
+  t: TrendReport; view: View_;
+  onJump?: (section: number) => void;                       // yönetici özetindeki "bölüm n" bağlantısı
+  onSection?: (section: number, y: number) => void;         // bölüm başlığının yeri (kaydırma için)
+  strategyPick?: (behaviorId: string) => void;              // bölüm 4: uzman başka hedef davranışı seçer
+}) {
+  const u = view === 'u';
+  return (
+    <View style={{ gap: 18 }}>
+      {u && (
+        <View style={st.badges}>
+          {t.adequacy.badges.map((b) => <View key={b} style={st.badge}><Text style={st.badgeText}>{b}</Text></View>)}
+          {t.adequacy.warnings.map((b) => (
+            <View key={b} style={[st.badge, st.warn]}><Ionicons name="alert-circle-outline" size={13} color="#7A5600" /><Text style={[st.badgeText, { color: '#7A5600' }]}>{b}</Text></View>
+          ))}
+        </View>
+      )}
+
+      <View style={st.summary}>
+        <Text style={st.summaryTitle}>{u ? 'Yönetici özeti' : 'Kısaca'}</Text>
+        {(u ? t.summary : t.family).map((s, i) => (
+          <View key={i} style={st.bulletRow}>
+            <Text style={st.bullet}>•</Text>
+            {u && onJump ? <Linked text={s} onJump={onJump} /> : <Text style={st.summaryText}>{s}</Text>}
+          </View>
+        ))}
+        {!u && !t.family.length && <Text style={st.summaryText}>Bu dönemde öne çıkan değişim yok.</Text>}
+      </View>
+
+      {/* 1 Hedef davranışlar */}
+      <Section n={1} onSection={onSection}>
+        {t.noBehaviors ? <Text style={st.body}>Hedef davranış yok; Davranışlar ve Olaylar'dan ekleyebilirsiniz.</Text> : (
+          <>
+            {t.behaviors.map((c) => <BehaviorView key={c.id} c={c} t={t} view={view} />)}
+            {t.emptyBehaviors.map((l) => <Text key={l} style={st.muted}>{l}</Text>)}
+          </>
+        )}
+      </Section>
+
+      {/* 2 Rutin adımları */}
+      <Section n={2} onSection={onSection}>
+        {!t.routines ? <Text style={st.body}>Rutin yok.</Text> : (
+          <View style={st.card}>
+            <View style={st.legend}>
+              {t.routines.lines.map((l) => (
+                <View key={l.id} style={st.legendItem}>
+                  <DashSample dash={routineDash(l.style)} />
+                  <Text style={st.legendText} numberOfLines={1}>{l.title}</Text>
+                </View>
+              ))}
+            </View>
+            <ChartView make={(w) => routineChart(t.routines!.lines, t.weeks, w)} />
+            {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
+              : t.routines.family.length > 0 && <Family lines={t.routines.family} />}
+            <Dumbbells steps={t.routines.steps} view={view} />
+            {u && <EvalAdvice evaluation={t.routines.stepEvaluation} advice={t.routines.stepAdvice} />}
+            {u && <Details details={t.routines.details} />}
+          </View>
+        )}
+      </Section>
+
+      {/* 3 Zaman dağılımı (aileye tek cümle) */}
+      {!t.noBehaviors && t.time && (
+        <Section n={3} onSection={onSection}>
+          <View style={st.card}>
+            {!t.time.enough ? <Text style={st.body}>{t.time.line}</Text> : u ? (
+              <>
+                <Heat grid={t.time.grid} level={t.time.level} hot={t.time.hot} />
+                <EvalAdvice evaluation={t.time.evaluation} advice={t.time.advice} />
+                <Details details={t.time.details} />
+              </>
+            ) : <Text style={st.body}>{t.time.family ?? 'Kayıtlar gün ve saatlere dağılmış.'}</Text>}
+          </View>
+        </Section>
+      )}
+
+      {/* 4 Strateji ve tepki */}
+      {!t.noBehaviors && t.strategy && (
+        <Section n={4} onSection={onSection}>
+          <View style={st.card}>
+            {u && t.strategy.choices.length > 1 && strategyPick && (
+              <View style={st.chips}>
+                {t.strategy.choices.map((c) => (
+                  <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" accessibilityState={{ selected: c.id === t.strategy!.behaviorId }}
+                    style={[st.chip, c.id === t.strategy!.behaviorId && st.chipOn]}>
+                    <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: '#fff' }]} numberOfLines={1}>{c.title}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+            {t.strategy.line ? <Text style={st.body}>{t.strategy.line}</Text> : (
+              <>
+                <Text style={st.cardSub}>{t.strategy.behaviorTitle}</Text>
+                <Bars rows={t.strategy.rows} general={t.strategy.general} view={view} />
+                {u ? <EvalAdvice evaluation={t.strategy.evaluation} advice={t.strategy.advice} /> : !!t.strategy.family && <Family lines={[t.strategy.family]} />}
+                {u && <Details details={t.strategy.details} />}
+              </>
+            )}
+          </View>
+        </Section>
+      )}
+
+      <Text style={st.footer}>{u ? t.footer.u : t.footer.a}</Text>
+    </View>
+  );
+}
+
+// "… (bölüm 2)." → metin parantezsiz; altında dokunulabilir "Bölüm 2 ›" (satır içi bağlantı kayan satırda üst üste ölçülüyordu)
+function Linked({ text, onJump }: { text: string; onJump: (n: number) => void }) {
+  const refs = [...new Set([...text.matchAll(/bölüm (\d)/g)].map((m) => Number(m[1])))];
+  const clean = text.replace(/ \(bölüm \d\)/g, '');
+  return (
+    <View style={{ flex: 1, gap: 4 }}>
+      <Text style={st.summaryText}>{clean}</Text>
+      {refs.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {refs.map((n) => (
+            <Pressable key={n} onPress={() => onJump(n)} accessibilityRole="link" hitSlop={8} accessibilityLabel={`Bölüm ${n}: ${SECTION_TITLES[n - 1]}`}>
+              <Text style={st.link}>{`Bölüm ${n} ›`}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Section({ n, children, onSection }: { n: number; children: React.ReactNode; onSection?: (n: number, y: number) => void }) {
+  return (
+    <View nativeID={`trend-sec-${n}`} onLayout={(e) => onSection?.(n, e.nativeEvent.layout.y)} style={{ gap: 10 }}>
+      <View style={st.secHead}>
+        <View style={st.secNum}><Text style={st.secNumText}>{n}</Text></View>
+        <Text style={st.secTitle} accessibilityRole="header">{SECTION_TITLES[n - 1]}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+export function TagChip({ tag }: { tag: Tag }) {
+  const k = tag.good === true ? 'good' : tag.good === false ? 'bad' : 'same';
+  return <View style={[st.tag, { backgroundColor: TAG_BG[k] }]}><Text style={[st.tagText, { color: TAG_FG[k] }]}>{tag.text}</Text></View>;
+}
+
+function Kinds({ kinds }: { kinds: BehaviorCard['kinds'] }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+      {kinds.map((k) => <Text key={k} style={[st.kind, { color: KIND[k].color }]}>{KIND[k].mark} <Text style={{ color: NEUTRAL }}>{KIND[k].name}</Text></Text>)}
+    </View>
+  );
+}
+
+function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: View_ }) {
+  const u = view === 'u';
+  return (
+    <View style={st.card}>
+      <View style={st.cardHead}>
+        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+          <Text style={st.cardTitle}>{c.title}</Text>
+          {u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
+          <Kinds kinds={c.kinds} />
+        </View>
+        {u && <TagChip tag={c.tag} />}
+      </View>
+      <ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} />
+      <ChartKey c={c} u={u} />
+      {u ? <EvalAdvice evaluation={c.evaluation} advice={c.advice} /> : <Family lines={[c.family]} />}
+      {u && <Details details={c.details} />}
+    </View>
+  );
+}
+
+function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
+  const items = [
+    c.medians ? 'kesikli gri: ilk ve son yarının ortancası' : null,
+    c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
+    c.hollow.some((h, k) => h && c.values[k] !== null) ? 'içi boş: eksik kayıt haftası' : null,
+    u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
+  ].filter(Boolean);
+  return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;
+}
+
+function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: string[] }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {evaluation.length > 0 && (
+        <View style={{ gap: 3 }}>
+          <Text style={st.kicker}>Değerlendirme</Text>
+          {evaluation.map((x) => <Text key={x} style={st.body}>{x}</Text>)}
+        </View>
+      )}
+      {advice.length > 0 && (
+        <View style={{ gap: 3 }}>
+          <Text style={st.kicker}>Öneri</Text>
+          {advice.map((x) => <Text key={x} style={st.body}>{x}</Text>)}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Family({ lines }: { lines: string[] }) {
+  return (
+    <View style={{ gap: 3 }}>
+      <Text style={st.kicker}>Bu dönemde</Text>
+      {lines.map((x) => <Text key={x} style={st.body}>{x}</Text>)}
+    </View>
+  );
+}
+
+export function Details({ details, label = 'Ayrıntı' }: { details: Detail[]; label?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!details.length) return null;
+  return (
+    <View style={st.fold}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={st.foldHead}>
+        <Text style={st.foldTitle}>{label}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
+      </Pressable>
+      {open && (
+        <View style={{ gap: 10, paddingTop: 4 }}>
+          {details.map((d, i) => (
+            <View key={i} style={{ gap: 6 }}>
+              {!!d.title && <Text style={st.detailTitle}>{d.title}</Text>}
+              {d.table && <Table columns={d.table.columns} rows={d.table.rows} />}
+              {d.lines.map((l) => <Text key={l} style={st.small}>{l}</Text>)}
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+// Sütunlu tablo: ilk sütun sola, sayılar sağa hizalı ve eşit genişlikli rakam; dar ekranda yatay kayar
+export function Table({ columns, rows }: { columns: string[]; rows: string[][] }) {
+  const first = Math.min(170, Math.max(90, ...rows.map((r) => (r[0] ?? '').length * 6.5)));
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }}>
+      <View style={{ flexGrow: 1 }}>
+        <View style={[st.tr, st.trHead]}>
+          {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : st.num]} numberOfLines={2}>{c}</Text>)}
+        </View>
+        {rows.map((r, j) => (
+          <View key={j} style={st.tr}>
+            {r.map((v, i) => <Text key={i} style={[st.td, i === 0 ? { width: first } : st.num]} numberOfLines={i === 0 ? 2 : 1}>{v}</Text>)}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+function DashSample({ dash }: { dash?: string }) {
+  const segs = dash ? dash.split(' ').map(Number) : [24];
+  const out: React.ReactNode[] = [];
+  let x = 0, on = true, i = 0;
+  while (x < 24 && out.length < 12) { const len = Math.min(segs[i % segs.length], 24 - x); if (on) out.push(<View key={x} style={{ position: 'absolute', left: x, width: Math.max(1.5, len), height: 2.5, top: 0, backgroundColor: NEUTRAL, borderRadius: 1 }} />); x += len; on = !on; i++; }
+  return <View style={{ width: 24, height: 2.5 }}>{out}</View>;
+}
+
+// Adım dambılı: ○ ilk 4 hafta → ● son 4 hafta, %0–100
+function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']>['steps']; view: View_ }) {
+  const [w, setW] = useState(0);
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={st.dbHead}>
+        <Text style={[st.th, { flex: 1, textAlign: 'left' }]}>Adım</Text>
+        <View style={{ width: '46%' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+          <View style={st.scale}><Text style={st.scaleText}>%0</Text><Text style={st.scaleText}>%50</Text><Text style={st.scaleText}>%100</Text></View>
+        </View>
+      </View>
+      {steps.map((s) => (
+        <View key={s.id} style={st.dbRow}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={st.dbName} numberOfLines={2}>{s.title}</Text>
+            <Text style={st.small} numberOfLines={1}>{s.cls === null ? 'az veri' : view === 'u' ? s.cls : `İlk 4 hafta %${Math.round(s.first!)} · son 4 hafta %${Math.round(s.last!)}`}</Text>
+          </View>
+          <View style={{ width: '46%', height: 18, justifyContent: 'center' }}>
+            <View style={st.track} />
+            {s.first !== null && s.last !== null && w > 0 && (
+              <>
+                <View style={[st.dbLine, { left: (Math.min(s.first, s.last) / 100) * w, width: Math.abs(s.last - s.first) / 100 * w }]} />
+                <View style={[st.dot, st.dotHollow, { left: (s.first / 100) * w - 6 }]} />
+                <View style={[st.dot, { left: (s.last / 100) * w - 6 }]} />
+              </>
+            )}
+          </View>
+        </View>
+      ))}
+      <Text style={st.key}>○ ilk 4 hafta · ● son 4 hafta (onay oranı)</Text>
+    </View>
+  );
+}
+
+// Isı haritası: 7 gün × 4 gün bölümü; ton hücrenin ortalamaya oranından, öne çıkan hücre koyu ve kalın
+function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: boolean[][] }) {
+  return (
+    <View style={{ gap: 4 }} accessible accessibilityLabel={`Olayların gün ve gün bölümüne dağılımı: ${grid.map((r, d) => `${DAY_SHORT[d]} ${r.map((v, p) => `${PARTS[p]} ${v}`).join(', ')}`).join('; ')}`}>
+      <View style={st.heatRow}>
+        <View style={st.heatDay} />
+        {PARTS.map((p) => <Text key={p} style={[st.th, st.heatCellHead]}>{p}</Text>)}
+      </View>
+      {grid.map((row, d) => (
+        <View key={d} style={st.heatRow}>
+          <Text style={[st.small, st.heatDay]}>{DAY_SHORT[d]}</Text>
+          {row.map((v, p) => (
+            <View key={p} style={[st.heatCell, { backgroundColor: hot[d][p] ? INK : HEAT[level[d][p]] }]}>
+              <Text style={[st.heatText, hot[d][p] && { color: '#fff', fontWeight: '800' }]}>{v || ''}</Text>
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Pay çubuğu: etiket | çubuk (kesikli çizgi = bütün olaylardaki pay) | Olumlu tepki payı | Olay
+function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | null; view: View_ }) {
+  const [w, setW] = useState(0);
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={st.barHead}>
+        <Text style={[st.th, { flex: 1, textAlign: 'left' }]}>Strateji</Text>
+        <Text style={[st.th, st.colPct]}>Olumlu tepki payı</Text>
+        <Text style={[st.th, st.colN]}>Olay</Text>
+      </View>
+      {rows.map((r) => (
+        <View key={r.label} style={[st.barRow, r.dim && { opacity: 0.55 }]}>
+          <View style={st.barTop}>
+            <Text style={[st.body, { flex: 1, minWidth: 0 }]} numberOfLines={2}>{r.label}{view === 'u' && r.tag ? <Text style={st.barTag}>{r.tag === 'above' ? '  · genelin üzerinde' : '  · genelin altında'}</Text> : null}</Text>
+            <Text style={[st.td, st.colPct, st.num]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}</Text>
+            <Text style={[st.td, st.colN, st.num]}>{r.events}</Text>
+          </View>
+          <View style={st.barTrack} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+            {r.pct !== null && <View style={[st.barFill, { width: `${r.pct}%` }]} />}
+            {general !== null && w > 0 && <View style={[st.ref, { left: (general / 100) * w }]} />}
+          </View>
+        </View>
+      ))}
+      <Text style={st.small}>
+        Olumlu tepki payı: çocuğun tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırdaki tepkisi işaretli olaylara oranı. Olay: stratejinin uygulandığı olay sayısı.{general !== null ? ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${Math.round(general)}).` : ''} —: 5 olaydan az, oran yazılmaz.
+      </Text>
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEF1FA', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  warn: { backgroundColor: '#FFF3D6' },
+  badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy },
+  summary: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.line },
+  summaryTitle: { fontSize: 15, fontWeight: '800', color: colors.navy },
+  bulletRow: { flexDirection: 'row', gap: 8 },
+  bullet: { fontSize: 14, color: colors.navy, lineHeight: 21 },
+  summaryText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 21 },
+  link: { color: colors.navy, fontSize: 13, fontWeight: '700' },
+  secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  secNumText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+  secTitle: { fontSize: 17, fontWeight: '800', color: colors.navy, flexShrink: 1 },
+  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.line },
+  cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
+  cardSub: { fontSize: 12.5, color: colors.muted },
+  kind: { fontSize: 12.5, fontWeight: '700' },
+  tag: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
+  tagText: { fontSize: 12, fontWeight: '700' },
+  key: { fontSize: 11.5, color: colors.muted, lineHeight: 16 },
+  kicker: { fontSize: 12, fontWeight: '800', color: colors.navy, letterSpacing: 0.3 },
+  body: { fontSize: 14, color: colors.text, lineHeight: 20 },
+  muted: { fontSize: 13.5, color: colors.muted, lineHeight: 19 },
+  small: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
+  footer: { fontSize: 12, color: colors.muted, lineHeight: 17 },
+  fold: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
+  foldHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
+  foldTitle: { fontSize: 13.5, fontWeight: '700', color: colors.navy },
+  detailTitle: { fontSize: 13, fontWeight: '700', color: colors.text },
+  tr: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, minHeight: 30 },
+  trHead: { minHeight: 28 },
+  th: { fontSize: 11.5, fontWeight: '700', color: colors.muted, textAlign: 'right' },
+  td: { fontSize: 13, color: colors.text, paddingRight: 6 },
+  num: { width: 52, textAlign: 'right', fontVariant: ['tabular-nums'], paddingRight: 6 } as object,
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
+  legendText: { fontSize: 12.5, color: colors.text, flexShrink: 1 },
+  dbHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  scale: { flexDirection: 'row', justifyContent: 'space-between' },
+  scaleText: { fontSize: 11, color: colors.muted, fontVariant: ['tabular-nums'] } as object,
+  dbRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 38 },
+  dbName: { fontSize: 13.5, color: colors.text, fontWeight: '600' },
+  track: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: colors.line, borderRadius: 1 },
+  dbLine: { position: 'absolute', height: 3, backgroundColor: '#C9C7DA', borderRadius: 2 },
+  dot: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: NEUTRAL },
+  dotHollow: { backgroundColor: '#fff', borderWidth: 2, borderColor: NEUTRAL },
+  heatRow: { flexDirection: 'row', gap: 4, alignItems: 'center' },
+  heatDay: { width: 34 },
+  heatCellHead: { flex: 1, textAlign: 'center' },
+  heatCell: { flex: 1, height: 30, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  heatText: { fontSize: 12.5, color: INK, fontVariant: ['tabular-nums'] } as object,
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' },
+  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  barHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  barRow: { gap: 4, paddingVertical: 4 },
+  barTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  barTag: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+  colPct: { width: 74 },
+  colN: { width: 44 },
+  barTrack: { height: 8, borderRadius: 4, backgroundColor: '#F1F1F6', overflow: 'visible' },
+  barFill: { height: 8, borderRadius: 4, backgroundColor: NEUTRAL },
+  ref: { position: 'absolute', top: -3, width: 0, height: 14, borderLeftWidth: 1.5, borderLeftColor: INK, borderStyle: 'dashed' },
+});

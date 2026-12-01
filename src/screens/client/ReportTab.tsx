@@ -1,71 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { markReportSeen } from '../SampleTour';
 import { CoachTarget, useCoachEmit } from '../../lib/coach';
-import { View, Text, TextInput, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Alert, Platform, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Print from 'expo-print';
 import * as Clipboard from 'expo-clipboard';
 import { colors, radius } from '../../theme';
-import { Card, Label, Cta, SmallButton, Empty } from '../../components/ui';
+import { Card, Label, Cta, SmallButton, Empty, Segmented, Toggle } from '../../components/ui';
 import { ConfirmDialog } from '../training/parts';
 import { progressNote } from '../../lib/progressNote';
 import { Goal, listGoals } from '../../lib/clinic';
-import { buildReportHtml, reportContent, contentBytes, REPORT_TITLE, type ReportInput } from '../../lib/report';
+import { contentBytes } from '../../lib/report';
 import { loadSentReports, shareReport, type SentReport } from '../../lib/reportShare';
-import { windowStarts, lastFullDay, parseDate } from '../../lib/metrics';
+import { buildTrend, WEEK_OPTIONS, DEFAULT_WEEKS } from '../../lib/trendCore';
+import { getTrendSource, sampleSource, type TrendSource } from '../../lib/trendData';
+import { buildTrendHtml } from '../../lib/trendHtml';
+import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare';
+import { parseDate } from '../../lib/metrics';
 import { ageText, type ClientCtx } from './ClientScreen';
+import TrendView from './report/TrendView';
 import { track } from '../../lib/track';
-import { useClientConfig, CARE_PLAN_FLAG } from '../../lib/clientConfig';
+import { useClientConfig, REPORT_AI_FLAG } from '../../lib/clientConfig';
 import { errorText } from '../../lib/errors';
+import { printReport } from '../../lib/printHtml';
 
-// Web'de rapor sayfanın üstünde bir pencerede açılır; "Yazdır / PDF" tarayıcının yazdırma penceresini getirir
-// ("PDF olarak kaydet" oradan). iPad'de sistem yazdırma/paylaşma (expo-print).
-// Kapat'a basılınca biter (yaptırarak öğreten tur son kartı rapor kapanınca gösterir). share: "Aileye gönder" düğmesi de çıkar,
-// basılınca pencere kapanır ve 'share' döner (onay penceresi uygulamada açılır).
-type Closed = 'close' | 'share';
-function showWebReport(html: string, share: boolean): Promise<Closed> {
-  const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,27,61,.45);display:flex;flex-direction:column;padding:16px;gap:10px';
-  const bar = document.createElement('div');
-  bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
-  const btn = (label: string, primary: boolean) => {
-    const b = document.createElement('button');
-    b.textContent = label;
-    b.style.cssText = `border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;${primary ? 'background:#0F1B3D;color:#fff' : 'background:#fff;color:#0F1B3D'}`;
-    bar.appendChild(b);
-    return b;
-  };
-  const send = share ? btn('Aileye gönder', true) : null;
-  const print = btn('Yazdır / PDF', !share);
-  const close = btn('Kapat', false);
-  const frame = document.createElement('iframe');
-  frame.style.cssText = 'flex:1;border:0;border-radius:12px;background:#fff;width:100%';
-  // Rapor içinde betik çalışmaz (kaçış hatası olsa bile oturum anahtarına erişemez); yazdırma çalışır
-  frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
-  frame.srcdoc = html;
-  overlay.append(bar, frame);
-  document.body.appendChild(overlay);
-  const closed = new Promise<Closed>((done) => {
-    close.onclick = () => { overlay.remove(); done('close'); };
-    if (send) send.onclick = () => { overlay.remove(); done('share'); };
-  });
-  print.onclick = () => {
-    try {
-      frame.contentWindow?.focus();
-      frame.contentWindow?.print();
-    } catch {
-      Alert.alert('Yazdırılamadı', 'Bu sayfada yazdırma kapalı. Raporu tarayıcıda Moyo Mercek\'in kendi adresinden aç.');
-    }
-  };
-  return closed;
-}
-
-async function printHtml(html: string, share: boolean): Promise<Closed> {
-  track('report.print');
-  if (Platform.OS === 'web') return showWebReport(html, share);
-  await Print.printAsync({ html });
-  return 'close';
-}
+// Danışan › Rapor: Rapor 1 · Davranış trendi (ortak sozlesme/rapor.md §3, Aşama 1). Bugünkü "Ev rutini gözlem raporu"nun
+// yerine geçer (rapor.md §10.1 önerisi); ilerleme notu altta "Not oluştur" olarak kalır. Hesap cihazda (trendCore.ts),
+// yazdırma statik HTML (trendHtml.ts; web'de betiksiz iframe, iPad'de expo-print), aileye içerik biçimi v1, grafiksiz (§6.2).
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const dayText = (iso: string, year = true) => {
@@ -80,59 +40,66 @@ const sentAt = (iso: string) => {
 
 // Gönderilen raporlar: sunucuda işlev yoksa 'missing' (eski sunucu: gönderme ve liste görünmez)
 type Sent = { state: 'loading' } | { state: 'missing' } | { state: 'ok'; rows: SentReport[] } | { state: 'error'; text: string };
+type Src = { state: 'loading' } | { state: 'ok'; src: TrendSource } | { state: 'error'; text: string };
 
-export default function ReportTab({ client, me, data, today, weeks }: ClientCtx) {
-  const planOn = useClientConfig().flag(CARE_PLAN_FLAG);   // Takip Planı kapalıyken rapor tarifinde GAS geçmez
-  const [goals, setGoals] = useState<Goal[]>([]);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    // örnek ailede hedefler hazır veriden (sunucuya gidilmez)
-    if (!data.sample) markReportSeen(me.id);
-    if (data.sample) { setGoals((data.samplePlan?.goals ?? []).map(({ id, title, description, archived, created_at, ratings }) => ({ id, title, description, archived, created_at, ratings }))); return; }
-    listGoals(client.link_id).then(setGoals).catch(() => setGoals([]));
-  }, [client.link_id, data]);
-
-  // Raporda çocuğun ebeveynin Moyo'da girdiği adı (kullanıcı kararı 23 Kasım 2026; baş harf / etiket seçimi kalktı)
+export default function ReportTab({ client, me, data, today, weeks: legacyWeeks }: ClientCtx) {
+  const ai = useClientConfig().flag(REPORT_AI_FLAG);
   const childLabel = data.child?.name ?? client.child_name;
-  const note = useMemo(() => progressNote({
-    childLabel, tasks: data.tasks, completions: data.completions, abc: data.abc, goals, today, weeks,
-  }), [childLabel, data, goals, today, weeks]);
-  const [copied, setCopied] = useState(false);
-  const copyNote = async () => {
-    await Clipboard.setStringAsync(note);
-    track('report.note_copy');
-    emit('report_action');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const [src, setSrc] = useState<Src>({ state: 'loading' });
+  const [weeks, setWeeks] = useState(DEFAULT_WEEKS);
+  const [view, setView] = useState<'u' | 'a'>('u');
+  const [pick, setPick] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const emit = useCoachEmit();
+
+  const load = useCallback(async (fresh = false) => {
+    if (data.sample) { setSrc({ state: 'ok', src: sampleSource(today) }); return; }
+    setSrc({ state: 'loading' });
+    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) { setSrc({ state: 'error', text: errorText(e) }); }
+  }, [client.link_id, client.child_id, today, data]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (!data.sample) markReportSeen(me.id); track('report.trend_open', { weeks: DEFAULT_WEEKS }); }, []);
+
+  const t = useMemo(() => (src.state === 'ok'
+    ? buildTrend({ ...src.src, today, weeks, child: childLabel, strategyBehavior: pick })
+    : null), [src, today, weeks, childLabel, pick]);
+
+  // Uzmanın aileye notu ve aile için yorum taslağı (bayrak `report_ai_family_note`, tanımsızsa kapalı; §3.7)
+  const [familyNote, setFamilyNote] = useState('');
+  const draft = useMemo(() => (t ? aiDraft(t) : ''), [t]);
+  const [comment, setComment] = useState<string | null>(null);
+  const [addComment, setAddComment] = useState(false);
+  const commentText = comment ?? draft;
+  const check = useMemo(() => (t && ai ? checkFamilyComment(commentText, t) : null), [t, ai, commentText]);
+  useEffect(() => { if (check && !check.ok) setAddComment(false); }, [check?.ok]);
+
+  const print = async () => {
+    if (!t) return;
+    setBusy(true);
+    try {
+      track('report.print', { report: 'trend', view });
+      await printReport(buildTrendHtml(t, {
+        view, child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
+        prepared: today, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null,
+      }));
+      setSeenKey(viewKey);
+      emit('report_action');
+    } catch (e) {
+      Alert.alert('Rapor açılamadı', errorText(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  // Yazdırılan rapor ve aileye giden içerik aynı girdiden (report.ts reportData)
-  const input = useMemo<ReportInput>(() => ({
-    clinic: me.clinic,
-    clinician: [me.name, me.title].filter(Boolean).join(', '),
-    childLabel,
-    age: ageText(data.child?.birthday ?? null),
-    tasks: data.tasks,
-    completions: data.completions,
-    abc: data.abc,
-    goals,
-    today,
-    weeks,
-  }), [me.clinic, me.name, me.title, childLabel, data, goals, today, weeks]);
-  const period = { start: windowStarts(today, weeks)[0], end: lastFullDay(today) };
-
-  // Raporu aileye gönder (ortak akislar.md 27.2): önce rapor açılır (uzman göndermeden önce görür), sonra "Aileye gönder"
+  // Raporu aileye gönder (ortak akislar.md 27.2): önce rapor açılır (uzman göndermeden önce görür), sonra gönderilir
   const [sent, setSent] = useState<Sent>(data.sample ? { state: 'missing' } : { state: 'loading' });
-  const [title, setTitle] = useState(REPORT_TITLE);
-  const [seenKey, setSeenKey] = useState<string | null>(null);   // hangi dönemin raporu açıldı
+  const [seenKey, setSeenKey] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const viewKey = `${client.link_id}|${weeks}|${today}`;
-  const previewed = seenKey === viewKey;
+  const previewed = seenKey === viewKey || view === 'a';
   const canShare = !data.sample && (sent.state === 'ok' || sent.state === 'error');
-  const hasGas = goals.some((g) => !g.archived);
 
   const loadSent = useCallback(async (log = false) => {
     if (data.sample) return;
@@ -148,29 +115,16 @@ export default function ReportTab({ client, me, data, today, weeks }: ClientCtx)
   useEffect(() => { loadSent(true); }, [loadSent]);
   useEffect(() => { setResult(null); }, [viewKey]);
 
-  const emit = useCoachEmit();
-  const open = async () => {
-    setBusy(true);
-    try {
-      const closed = await printHtml(buildReportHtml(input), canShare);
-      setSeenKey(viewKey);
-      emit('report_action');
-      if (closed === 'share') { setResult(null); setConfirm(true); }
-    } catch (e) {
-      Alert.alert('Rapor açılamadı', errorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const send = async () => {
+    if (!t) return;
     setConfirm(false);
     setSending(true);
     setResult(null);
     try {
-      const content = reportContent(input);
-      await shareReport(client.link_id, title.trim() || REPORT_TITLE, period, content);
-      track('report.share', { sections: content.sections.length, bytes: contentBytes(content) });
+      const content = trendContent(t, { child: childLabel, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null });
+      await shareReport(client.link_id, `Davranış trendi · ${periodText(t.start, t.end)}`, { start: t.start, end: t.end }, content);
+      track('report.share', { v: 1, sections: content.sections.length, bytes: contentBytes(content) });
+      if (ai) track('report.ai_note', { on: addComment, edited: comment !== null && comment !== draft });
       setResult({ ok: true, text: 'Rapor gönderildi' });
       await loadSent();
     } catch (e) {
@@ -180,87 +134,168 @@ export default function ReportTab({ client, me, data, today, weeks }: ClientCtx)
     }
   };
 
+  // İlerleme notu (eski "Ev rutini gözlem raporu"nun notu): R1'in altında "Not oluştur"
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [noteOpen, setNoteOpen] = useState(false);
+  useEffect(() => {
+    if (!noteOpen) return;
+    if (data.sample) { setGoals((data.samplePlan?.goals ?? []).map(({ id, title, description, archived, created_at, ratings }) => ({ id, title, description, archived, created_at, ratings }))); return; }
+    listGoals(client.link_id).then(setGoals).catch(() => setGoals([]));
+  }, [noteOpen, client.link_id, data]);
+  const note = useMemo(() => (noteOpen ? progressNote({ childLabel, tasks: data.tasks, completions: data.completions, abc: data.abc, goals, today, weeks: legacyWeeks }) : ''),
+    [noteOpen, childLabel, data, goals, today, legacyWeeks]);
+  const [copied, setCopied] = useState(false);
+  const copyNote = async () => {
+    await Clipboard.setStringAsync(note);
+    track('report.note_copy');
+    emit('report_action');
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const jump = (n: number) => {
+    if (Platform.OS === 'web') (document.getElementById(`trend-sec-${n}`) as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <View>
-      <Label>{`Ev rutini gözlem raporu (${weeks} hafta)`}</Label>
-      <Card style={{ gap: 12 }}>
-        <Text style={styles.body}>
-          Rapor şunları içerir: haftalık rutin kartı, yürütücü işlev gözlem özeti (başlatma, tutarlılık, "Yapamam"), adım ve beceri alanı tabloları{planOn || hasGas ? ', GAS davranış hedefi puanları' : ''} ve davranış kaydı özeti. Uzman notları rapora girmez.
-        </Text>
-        <CoachTarget id="report.open"><Cta label={Platform.OS === 'web' ? 'Raporu aç' : 'Raporu yazdır / paylaş'} onPress={open} busy={busy} /></CoachTarget>
-      </Card>
+    <View style={{ gap: 4 }}>
+      <View style={styles.head}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.title} accessibilityRole="header">Davranış trendi</Text>
+          {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
+        </View>
+        <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy} /></CoachTarget>
+      </View>
 
-      {(data.sample || canShare) && (
-        <>
-          <Label>Raporu aileye gönder</Label>
-          <Card style={{ gap: 12 }}>
-            <Text style={styles.body}>
-              Rapor ailenin Moyo uygulamasına gider, ebeveynlere bildirim düşer.{hasGas ? ' GAS davranış hedefi puanları aileye gitmez.' : ''}
-            </Text>
-            <View style={{ gap: 6 }}>
-              <Text style={styles.field}>Başlık</Text>
-              <TextInput value={title} onChangeText={setTitle} placeholder={REPORT_TITLE} placeholderTextColor={colors.muted} maxLength={120}
-                editable={!data.sample && !sending} accessibilityLabel="Rapor başlığı" style={[styles.input, data.sample && { color: colors.muted }]} />
-            </View>
-            <Text style={styles.body}><Text style={styles.field}>Dönem: </Text>{`${periodText(period.start, period.end)} (${weeks} hafta)`}</Text>
-            <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed} />
-            {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
-              : !previewed ? <Text style={styles.small}>Göndermeden önce raporu aç ve gözden geçir.</Text> : null}
-            {result && (
-              <View style={styles.result} accessibilityLiveRegion="polite">
-                <Ionicons name={result.ok ? 'checkmark-circle' : 'alert-circle'} size={18} color={result.ok ? colors.ok : colors.danger} />
-                <Text style={[styles.resultText, { color: result.ok ? colors.ok : colors.danger }]}>{result.text}</Text>
-              </View>
-            )}
-          </Card>
-        </>
-      )}
+      <View style={styles.controls}>
+        <View style={styles.weekRow} accessibilityRole="radiogroup" accessibilityLabel="Dönem">
+          {WEEK_OPTIONS.map((w) => (
+            <Pressable key={w} onPress={() => { setWeeks(w); track('report.trend_weeks', { weeks: w }); }} accessibilityRole="radio" accessibilityState={{ selected: w === weeks }}
+              style={[styles.week, w === weeks && styles.weekOn]}>
+              <Text style={[styles.weekText, w === weeks && { color: '#fff' }]}>{w} hf</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />
+      </View>
 
-      {canShare && (
+      {src.state === 'loading' ? <Card><Text style={styles.body}>Rapor hazırlanıyor…</Text></Card>
+        : src.state === 'error' ? <Card style={{ gap: 10 }}><Text style={styles.body}>{src.text}</Text><SmallButton label="Yeniden dene" onPress={() => load(true)} /></Card>
+        : t && <TrendView t={t} view={view} onJump={jump} strategyPick={setPick} />}
+
+      {t && (
         <>
-          <Label>Gönderilen raporlar</Label>
-          <Card style={{ gap: 0 }}>
-            {sent.state === 'error' ? <Empty text={sent.text} />
-              : sent.state === 'ok' && !sent.rows.length ? <Empty text="Henüz rapor göndermedin." />
-              : sent.state === 'ok' && sent.rows.map((r, i) => (
-                <View key={r.id} style={[styles.sentRow, i > 0 && styles.sentLine]}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.sentTitle}>{r.title}</Text>
-                    <Text style={styles.small}>
-                      {[r.period_start && r.period_end ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
-                        r.mine ? null : r.clinician_name || null].filter(Boolean).join(' · ')}
-                    </Text>
+          {ai && view === 'a' && (
+            <>
+              <Label>Aile için yorum · taslak</Label>
+              <Card style={{ gap: 10 }}>
+                <Text style={styles.small}>Taslak, aile görünümündeki cümlelerden kurulur; düzeltebilirsin. Sayılar rapordaki değerlerle, sözcükler yasak listeyle denetlenir.</Text>
+                <TextInput value={commentText} onChangeText={setComment} multiline maxLength={2000} accessibilityLabel="Aile için yorum taslağı"
+                  style={[styles.input, { minHeight: 120, textAlignVertical: 'top' }]} />
+                {check && (check.numbers.some((n) => !n.ok) || check.words.length > 0) && (
+                  <View style={styles.checkBox} accessibilityLiveRegion="polite">
+                    {check.numbers.filter((n) => !n.ok).map((n) => (
+                      <Text key={n.value} style={styles.checkText}>{`"${n.value}" raporda yok${n.suggestion ? `; rapordaki değer: ${n.suggestion}` : ''}.`}</Text>
+                    ))}
+                    {check.words.map((w) => <Text key={w} style={styles.checkText}>{`"${w}" raporda kullanılmaz (sonuç iddiası ya da tanı dili).`}</Text>)}
                   </View>
-                  {!!r.seen_at && <View style={styles.seen}><Text style={styles.seenText}>Açıldı</Text></View>}
+                )}
+                <View style={styles.toggleRow}>
+                  <Text style={[styles.body, { flex: 1 }]}>Aileye gönderirken ekle</Text>
+                  <Toggle value={addComment} onChange={(v) => { if (!check || check.ok) setAddComment(v); }} />
                 </View>
-              ))}
+                {check && !check.ok && <Text style={styles.small}>Uyumsuzluk varken eklenemez.</Text>}
+              </Card>
+            </>
+          )}
+
+          <Label>Uzmanın aileye notu</Label>
+          <Card style={{ gap: 8 }}>
+            <TextInput value={familyNote} onChangeText={setFamilyNote} multiline maxLength={2000} placeholder="Aileye gönderilirse “Uzmanınızın notu” başlığıyla gider."
+              placeholderTextColor={colors.muted} accessibilityLabel="Uzmanın aileye notu" style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} />
+            <Text style={styles.small}>{`${familyNote.length} / 2000`}</Text>
           </Card>
+
+          {(data.sample || canShare) && (
+            <>
+              <Label>Raporu aileye gönder</Label>
+              <Card style={{ gap: 12 }}>
+                <Text style={styles.body}>Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.</Text>
+                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed} />
+                {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
+                  : !previewed ? <Text style={styles.small}>Göndermeden önce aile görünümüne bak ya da raporu aç.</Text> : null}
+                {result && (
+                  <View style={styles.result} accessibilityLiveRegion="polite">
+                    <Ionicons name={result.ok ? 'checkmark-circle' : 'alert-circle'} size={18} color={result.ok ? colors.ok : colors.danger} />
+                    <Text style={[styles.resultText, { color: result.ok ? colors.ok : colors.danger }]}>{result.text}</Text>
+                  </View>
+                )}
+              </Card>
+            </>
+          )}
+
+          {canShare && (
+            <>
+              <Label>Gönderilen raporlar</Label>
+              <Card style={{ gap: 0 }}>
+                {sent.state === 'error' ? <Empty text={sent.text} />
+                  : sent.state === 'ok' && !sent.rows.length ? <Empty text="Henüz rapor göndermedin." />
+                  : sent.state === 'ok' && sent.rows.map((r, i) => (
+                    <View key={r.id} style={[styles.sentRow, i > 0 && styles.sentLine]}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={styles.sentTitle}>{r.title}</Text>
+                        <Text style={styles.small}>
+                          {[r.period_start && r.period_end ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
+                            r.mine ? null : r.clinician_name || null].filter(Boolean).join(' · ')}
+                        </Text>
+                      </View>
+                      {!!r.seen_at && <View style={styles.seen}><Text style={styles.seenText}>Açıldı</Text></View>}
+                    </View>
+                  ))}
+              </Card>
+            </>
+          )}
         </>
       )}
 
-      <Label>{`İlerleme notu (${weeks} hafta)`}</Label>
+      <Label>İlerleme notu</Label>
       <Card style={{ gap: 10 }}>
-        <View style={styles.note}>
-          <Text selectable style={styles.noteText}>{note}</Text>
-        </View>
-        <View style={{ alignItems: 'flex-start' }}>
-          <SmallButton label={copied ? 'Kopyalandı' : 'Notu kopyala'} onPress={copyNote} />
-        </View>
+        {!noteOpen ? (
+          <View style={{ alignItems: 'flex-start', gap: 8 }}>
+            <Text style={styles.small}>{`Son ${legacyWeeks} haftanın kayıtlarından kopyalanabilir kısa not.`}</Text>
+            <SmallButton label="Not oluştur" onPress={() => setNoteOpen(true)} />
+          </View>
+        ) : (
+          <>
+            <View style={styles.note}><Text selectable style={styles.noteText}>{note}</Text></View>
+            <View style={{ alignItems: 'flex-start' }}><SmallButton label={copied ? 'Kopyalandı' : 'Notu kopyala'} onPress={copyNote} /></View>
+          </>
+        )}
       </Card>
 
       {confirm && (
         <ConfirmDialog title="Rapor aileye gönderilsin mi?" confirm="Gönder" onCancel={() => setConfirm(false)} onConfirm={send}
-          body="Rapor ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
+          body="Aile görünümü ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 10 },
+  title: { fontSize: 20, fontWeight: '800', color: colors.navy },
+  sub: { fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 },
+  controls: { gap: 10, marginBottom: 16 },
+  weekRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  week: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', paddingHorizontal: 12, minHeight: 36, justifyContent: 'center' },
+  weekOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  weekText: { fontSize: 13, fontWeight: '700', color: colors.navy },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18, flexShrink: 1 },
-  field: { fontSize: 13, fontWeight: '600', color: colors.navy },
   input: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, backgroundColor: '#FAFBFC', paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: colors.navy },
+  checkBox: { backgroundColor: '#FFF3D6', borderRadius: radius.sm, padding: 10, gap: 4 },
+  checkText: { fontSize: 13, color: '#5A4300', lineHeight: 18 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   result: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   resultText: { fontSize: 13.5, fontWeight: '600', flexShrink: 1 },
   sentRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },

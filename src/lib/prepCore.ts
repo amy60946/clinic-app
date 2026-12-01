@@ -3,7 +3,7 @@
 // 12 haftalık kurallar (R4, R8, R11) Rapor 1'in modelinden gelir. Saf hesap; testleri tests/trendReport.test.mjs.
 import { occursOn, addDays } from './metrics.ts';
 import { trDay } from './sessionCore.ts';
-import { buildTrend, median, countDir, rateDir, tagOf, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
+import { buildTrend, median, countDir, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
 import { andList, cap, cnt, Cnt, poss, possLoc, half, roundHalfUp, q, routineNom, longDate, dayMonth, numCase } from './trendText.ts';
 
 export type PrepExtra = {
@@ -78,7 +78,8 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
       if (c?.status === 'approved') a++;
       if (c?.status === 'declined') dec++;
     }
-    const undo = r.events ? r.events.filter((e) => e.task_id === id && e.event === 'undo' && e.old_status === 'pending' && e.day >= from && e.day <= to).length : null;
+    // durum izi 1 Aralık 2026'dan beri: dönem ondan önce başlıyorsa "—" (Rapor 1'le aynı kural)
+    const undo = r.events && from >= TRACE_START ? r.events.filter((e) => e.task_id === id && e.event === 'undo' && e.old_status === 'pending' && e.day >= from && e.day <= to).length : null;
     return { p, a, dec, undo, rate: pct(a, p) };
   };
   const rateM = (key: string, label: string, ids: string[]): M & { a: number; p: number } => {

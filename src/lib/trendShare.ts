@@ -1,0 +1,272 @@
+// Rapor 1 · Davranış trendinin aileye giden yanı (ortak sozlesme/rapor.md §3.7, §6): içerik biçimi v1 (grafiksiz, §6.2),
+// "Aile için yorum · taslak" kutusunun Aşama 1 taslağı (kural tabanlı, sağlayıcı yok) ve aile yorumunun sayı ve dil
+// denetimi. Saf işlevler; sınırlar ve kırpma report.ts'ten (fitContent, sunucunun report_content_check'i).
+import type { TrendReport } from './trendCore.ts';
+import { fitContent, clip, type ReportContent, type ReportSection } from './report.ts';
+import { KIND } from './trendCharts.ts';
+import { half, roundHalfUp, nameCase } from './trendText.ts';
+
+const FAMILY_NOTE_MAX = 2000;
+const pctT = (x: number | null) => (x === null ? '—' : `%${roundHalfUp(x)}`);
+
+// clinic_report_share p_title (§6.2): "Davranış trendi · {dönem}"
+export const trendShareTitle = (t: TrendReport) => `${t.title} · ${t.period}`;
+
+/* ---------- İçerik biçimi v1 (§6.2) ---------- */
+
+export function trendContent(t: TrendReport, o: { child: string; familyNote?: string; aiComment?: string | null }): ReportContent {
+  const S: ReportSection[] = [];
+  if (t.family.length) S.push({ type: 'list', title: 'Kısaca', items: t.family.slice(0, 4) });
+
+  // Hedef davranışlar: "Bu dönemde" cümlesi + haftalık değer tablosu (Aşama 1'de grafiğin yerine)
+  for (const c of t.behaviors) {
+    S.push({ type: 'text', title: c.title, body: c.family });
+    const rows = c.values
+      .map((v, k) => (v === null ? null : [t.weeks[k].label, half(v)]))
+      .filter((r): r is string[] => r !== null);
+    if (rows.length) {
+      S.push({
+        type: 'table', title: `Haftalık kayıt · ${c.kinds.map((k) => KIND[k].name).join(', ')}`,
+        columns: ['Hafta', c.main === 'duration' ? 'Süre (dk)' : 'Olay'], rows,
+      });
+    }
+  }
+  if (t.emptyBehaviors.length) S.push({ type: 'text', title: 'Kaydı olmayan hedef davranışlar', body: t.emptyBehaviors.join('\n') });
+
+  // Rutin adımları: cümleler, rutin başına haftalık oran, adım başına ilk / son 4 hafta (sınıf adları gitmez)
+  const R = t.routines;
+  if (!R) S.push({ type: 'text', title: 'Rutin adımları', body: 'Rutin yok.' });
+  else {
+    if (R.family.length) S.push({ type: 'text', title: 'Rutin adımları', body: R.family.join(' ') });
+    if (R.lines.length) {
+      const rows = t.weeks
+        .map((w, k) => (R.lines.some((l) => l.rates[k] !== null)
+          ? [w.label, ...R.lines.map((l) => (l.rates[k] === null ? '' : String(roundHalfUp(l.rates[k] as number))))]
+          : null))
+        .filter((r): r is string[] => r !== null);
+      if (rows.length) S.push({ type: 'table', title: 'Haftalık onay oranı', columns: ['Hafta', ...R.lines.map((l) => `${l.title} %`)], rows });
+    }
+    if (R.steps.length) {
+      S.push({
+        type: 'table', title: 'Adımlar', columns: ['Adım', 'İlk 4 hafta', 'Son 4 hafta'],
+        rows: R.steps.map((s) => [s.title, s.first === null ? 'az veri' : pctT(s.first), s.last === null ? 'az veri' : pctT(s.last)]),
+      });
+      S.push({ type: 'text', body: 'İlk 4 hafta ve son 4 hafta: adımın planlandığı günlerin yüzde kaçında onaylandığı. Az veri: karşılaştırma için planlı gün az.' });
+    }
+  }
+
+  // Zaman: tek cümle
+  if (t.time?.family) S.push({ type: 'text', title: 'Zaman dağılımı', body: t.time.family });
+
+  // Strateji: pay ve olay, etiketsiz ("genelin üzerinde / altında" gitmez)
+  const G = t.strategy;
+  if (G && !G.line && G.rows.length) {
+    if (G.family) S.push({ type: 'text', title: 'Strateji ve tepki', body: G.family });
+    S.push({
+      type: 'table', title: `${G.behaviorTitle} · uyguladığınız stratejiler`, columns: ['Strateji', 'Olumlu tepki payı', 'Olay'],
+      rows: G.rows.map((r) => [r.label, pctT(r.pct), String(r.events)]),
+    });
+    S.push({
+      type: 'text',
+      body: `Olumlu tepki payı: ${nameCase(o.child, 'gen')} tepkisini 4 (iyi) ya da 5 (çok iyi) işaretlediğiniz olayların oranı${G.general === null ? '' : `; bütün olaylarda ${pctT(G.general)}`}. —: 5 olaydan az, oran yazılmaz.`,
+    });
+  }
+
+  const ai = (o.aiComment ?? '').trim();
+  if (ai) S.push({ type: 'text', title: 'Uzmanınızın yorumu', body: ai });
+  const note = (o.familyNote ?? '').trim();
+  if (note) S.push({ type: 'text', title: 'Uzmanınızın notu', body: clip(note, FAMILY_NOTE_MAX) });
+
+  return fitContent({ v: 1, child: { name: o.child }, period: { start: t.start, end: t.end }, footer: t.footer.a, sections: S });
+}
+
+/* ---------- Aile için yorum · taslak (Aşama 1, §3.7) ---------- */
+
+// Cümle sınırı: nokta, ünlem ya da soru işaretinden sonra boşluk ve büyük harf / tırnak ("9. haftadan" bölünmez)
+const sentences = (s: string) => s.replace(/([.!?])\s+(?=["“A-ZÇĞİÖŞÜ])/g, '$1\u0000').split('\u0000').map((x) => x.trim()).filter(Boolean);
+const lowerFirst = (s: string) => (s ? s.charAt(0).toLocaleLowerCase('tr') + s.slice(1) : s);
+
+// Aile özeti ("Kısaca") + hedef davranışların ve rutinlerin "Bu dönemde" cümleleri; "siz" dili, öneri yok, yeni sayı yok.
+// Aynı cümle bir kez yazılır; olumsuz değişim "Kısaca"da zaten yazılıysa tekrarlanmaz.
+export function aiDraft(t: TrendReport): string {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const key = (s: string) => s.toLocaleLowerCase('tr').replace(/[\s.;,:]+/g, ' ').trim();
+  const add = (text: string) => {
+    for (const s of sentences(text)) {
+      const k = key(s);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push(s);
+    }
+  };
+  t.family.forEach(add);
+  for (const c of t.behaviors) {
+    if (c.result === 'bad' && t.family.some((f) => f.startsWith(c.title))) continue;
+    add(c.family.startsWith(c.title) ? c.family : `${c.title}: ${lowerFirst(c.family)}`);
+  }
+  t.routines?.family.forEach(add);
+  return out.join(' ');
+}
+
+/* ---------- Sayı ve dil denetimi (§3.7) ---------- */
+
+export type FamilyCommentCheck = {
+  numbers: { value: string; ok: boolean; suggestion: string | null }[];
+  words: string[];
+  ok: boolean;
+};
+
+// Yasak sözcükler (§2.7): neden-sonuç ve sonuç iddiası, tanı ve kişilik, değer yüklü dil, puan. Metin Türkçe küçük harfe
+// çevrilerek aranır; sözcük sınırı harf ya da rakam olmayan karakterdir ("tanım", "tanıyor" yakalanmaz). Hermes'te de
+// çalışsın diye \p{L} ve geriye bakış kullanılmaz.
+const LET = 'a-z0-9çğıöşüâîûéèäë';
+const W = `[${LET}]*`;
+const FORBIDDEN: RegExp[] = [
+  `işe\\s+yar${W}`, `etkili${W}`, `düzel(?!t)${W}`, `iyileş${W}`, `başar${W}`, `tedavi${W}`, 'sayesinde', 'çünkü',
+  `tanı(?:s[ıi]${W}|y[ıa]|d[ae]${W}|n[ıi]n|l[ıa]${W})?`, `dikkat\\s+eksikli${W}`, `dürtüsel${W}`, `endişe\\s+verici${W}`, `puan${W}`,
+  // tanı adları, kişilik ve zekâ sözcükleri
+  'dehb', 'adhd', 'osb', `otizm${W}`, 'otistik', `hiperaktiv${W}`, `hiperaktif${W}`, `zek[âa]${W}`, 'zeki', `kişilik${W}`,
+].map((p) => new RegExp(`(^|[^${LET}])(${p})(?![${LET}])`, 'g'));
+
+const norm = (s: string) => s.replace(/\s+/g, '').replace(/%/g, '').replace(/[-−]/g, '–').replace(/^(\d+)\.(\d+)$/, '$1,$2');
+const toNum = (s: string) => Number(s.replace(',', '.'));
+const NUM_RE = /(%\s?)?(\d+(?:[.,]\d+)?)(\.?)(?:\s*[–−-]\s*(%\s?)?(\d+(?:[.,]\d+)?)(\.?))?(%?)/g;
+const MONTHS = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+const MON3 = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
+// Ay adı (ekli olabilir: "eylülde") ya da tam üç harfli kısaltması ("Eyl"); yoksa 0
+const monthOf = (word: string) => {
+  const w = word.toLocaleLowerCase('tr');
+  const i = MONTHS.findIndex((m) => w.startsWith(m));
+  return i >= 0 ? i + 1 : MON3.indexOf(w) + 1;
+};
+
+// İzinli değerler: modelin sayı listesi + modeldeki her haftalık değer, sayım, oran (ve aile / değerlendirme cümleleri ile
+// Ayrıntı tablolarındaki sayılar). Normalleştirilmiş metin: "6–8", "22,5", "43".
+function allowed(t: TrendReport): Set<string> {
+  const s = new Set<string>();
+  const add = (x: string | number | null | undefined) => { if (x !== null && x !== undefined && String(x) !== '') s.add(norm(String(x))); };
+  const scan = (text: string | null | undefined) => {
+    if (!text) return;
+    for (const m of text.matchAll(NUM_RE)) {
+      add(m[5] ? `${m[2]}–${m[5]}` : m[2]);
+      add(m[2]); if (m[5]) add(m[5]);
+    }
+  };
+  t.numbers.forEach(add);
+  add(t.n);
+  t.family.forEach(scan);
+  for (const c of t.behaviors) {
+    c.values.forEach((v) => add(v === null ? null : half(v)));
+    c.counts?.forEach(add);
+    c.medians?.forEach((v) => add(half(v)));
+    c.band?.forEach((v) => add(half(v)));
+    add(c.incidents);
+    if (c.r4) { add(c.r4.k); add(c.r4.since); }
+    scan(c.family); c.evaluation.forEach(scan);
+    for (const d of c.details) d.table?.rows.forEach((r) => r.slice(1).forEach(scan));
+  }
+  const R = t.routines;
+  if (R) {
+    for (const l of [...R.lines, ...R.hidden]) l.rates.forEach((x) => add(x === null ? null : roundHalfUp(x)));
+    for (const c of R.compare) {
+      add(c.a === null ? null : roundHalfUp(c.a)); add(c.b === null ? null : roundHalfUp(c.b));
+      add(c.diff === null ? null : roundHalfUp(Math.abs(c.diff)));
+      if (c.negRun) { add(c.negRun.h1); add(c.negRun.h2); }
+    }
+    for (const x of R.steps) {
+      add(x.first === null ? null : roundHalfUp(x.first)); add(x.last === null ? null : roundHalfUp(x.last));
+      [x.approved, x.planned, x.declined, x.rejected, x.pending, x.unmarked, x.undo].forEach(add);
+    }
+    R.family.forEach(scan); R.evaluation.forEach(scan); R.stepEvaluation.forEach(scan);
+    for (const d of R.details) d.table?.rows.forEach((r) => r.slice(1).forEach(scan));
+  }
+  const T = t.time;
+  if (T) {
+    T.grid.forEach((row) => row.forEach(add));
+    add(T.total);
+    if (T.focus) { add(T.focus.k); if (T.total) add(Math.round((T.focus.k / T.total) * 100)); }
+    scan(T.family); T.evaluation.forEach(scan);
+  }
+  const G = t.strategy;
+  if (G) {
+    for (const r of G.rows) { add(r.events); add(r.responded); add(r.positive); add(r.pct === null ? null : roundHalfUp(r.pct)); }
+    add(G.general === null ? null : roundHalfUp(G.general));
+    scan(G.family); G.evaluation.forEach(scan);
+    for (const d of G.details) d.table?.rows.forEach((r) => r.slice(1).forEach(scan));
+  }
+  return s;
+}
+
+// Pencerenin günleri: "7 Eylül", "7–13 Eyl" gibi tarihler yalnız dönem içindeyse geçerli
+function windowDays(t: TrendReport): Set<string> {
+  const out = new Set<string>();
+  for (const w of t.weeks) {
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(Date.parse(`${w.start}T00:00:00Z`) + i * 864e5);
+      out.add(`${d.getUTCDate()}.${d.getUTCMonth() + 1}`);
+      out.add(`y${d.getUTCFullYear()}`);
+    }
+  }
+  return out;
+}
+
+export function checkFamilyComment(text: string, t: TrendReport): FamilyCommentCheck {
+  const ok = allowed(t);
+  const days = windowDays(t);
+  const singles = [...ok].filter((x) => !x.includes('–')).map((x) => ({ s: x, v: toNum(x) })).filter((x) => Number.isFinite(x.v));
+  const ranges = [...ok].filter((x) => x.includes('–')).map((x) => { const [a, b] = x.split('–'); return { s: x, a: toNum(a), b: toNum(b) }; })
+    .filter((x) => Number.isFinite(x.a) && Number.isFinite(x.b));
+  const numbers: FamilyCommentCheck['numbers'] = [];
+
+  // 1) Tarihler: gün (ya da gün aralığı) + ay adı (+ yıl)
+  const masked = text.replace(/(\d{1,2})(?:\s*[–−-]\s*(\d{1,2}))?\s+([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+)(?:\s+(\d{4}))?/g, (all, d1: string, d2: string | undefined, word: string, year: string | undefined) => {
+    const m = monthOf(word);
+    if (!m) return all;
+    const good = [d1, d2].filter(Boolean).every((d) => days.has(`${Number(d)}.${m}`)) && (!year || days.has(`y${year}`));
+    numbers.push({ value: all.trim(), ok: good, suggestion: null });
+    return ' '.repeat(all.length);
+  });
+
+  // 2) Sayılar ve aralıklar; "{n}. hafta" ve "{n} hafta" pencere içindeyse geçerli
+  for (const m of masked.matchAll(NUM_RE)) {
+    const end = (m.index ?? 0) + m[0].length;
+    const after = masked.slice(end, end + 12).toLocaleLowerCase('tr');
+    const pct = !!(m[1] || m[4] || m[7]);
+    const value = m[0].replace(/\.$/, '').trim();
+    const lo = m[2], hi = m[5];
+    if (/^\s*hafta/.test(after) && !pct) {
+      const ns = [lo, hi].filter((x): x is string => !!x).map(toNum);
+      const good = ns.every((n) => Number.isInteger(n) && n >= 1 && n <= t.n);
+      const fix = ns.map((n) => String(Math.min(t.n, Math.max(1, Math.round(n)))));
+      numbers.push({ value, ok: good, suggestion: good ? null : fix.join('–') });
+      continue;
+    }
+    const key = norm(hi ? `${lo}–${hi}` : lo);
+    if (ok.has(key)) { numbers.push({ value, ok: true, suggestion: null }); continue; }
+    let suggestion: string | null = null;
+    if (hi) {
+      const a = toNum(lo), b = toNum(hi);
+      const same = ranges.filter((r) => r.b === b).sort((x, y) => Math.abs(x.a - a) - Math.abs(y.a - a))[0];
+      const near = same ?? ranges.slice().sort((x, y) => (Math.abs(x.a - a) + Math.abs(x.b - b)) - (Math.abs(y.a - a) + Math.abs(y.b - b)))[0];
+      suggestion = near ? near.s : null;
+    } else {
+      const v = toNum(lo);
+      const near = singles.slice().sort((x, y) => Math.abs(x.v - v) - Math.abs(y.v - v) || x.v - y.v)[0];
+      suggestion = near ? near.s : null;
+    }
+    numbers.push({ value, ok: false, suggestion: suggestion === null ? null : `${pct ? '%' : ''}${suggestion.replace('.', ',')}` });
+  }
+
+  // 3) Dil denetimi
+  const low = text.toLocaleLowerCase('tr');
+  const words: string[] = [];
+  for (const re of FORBIDDEN) {
+    for (const m of low.matchAll(re)) {
+      const w = m[2].replace(/\s+/g, ' ');
+      if (!words.includes(w)) words.push(w);
+    }
+  }
+
+  return { numbers, words, ok: numbers.every((n) => n.ok) && !words.length };
+}

@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { colors } from '../../theme';
 import { Card, Label, Empty } from '../../components/ui';
 import { WeeklyRateBars, RateBar, Stat } from '../../components/charts';
@@ -10,21 +10,63 @@ import {
 } from '../../lib/metrics';
 import type { ClientCtx } from './ClientScreen';
 import { skillName } from '../../skills';
+import { buildTrend, shortSummary, DEFAULT_WEEKS } from '../../lib/trendCore';
+import { getTrendSource, sampleSource } from '../../lib/trendData';
+import { track } from '../../lib/track';
 
 const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 
 /* ---------- Özet ---------- */
 
-export function SummaryTab({ data, today, weeks }: ClientCtx) {
+// Davranış trendinin kısa özeti (Moyo Mercek 2; ortak rapor.md §10): yönetici özetinin ilk maddeleri ve önerilen adım
+function TrendBrief({ client, data, today, openReport }: ClientCtx) {
+  const [lines, setLines] = useState<string[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    const child = data.child?.name ?? client.child_name;
+    (data.sample ? Promise.resolve(sampleSource(today)) : getTrendSource(client.link_id, client.child_id, today, data.abc))
+      .then((src) => { if (live) setLines(shortSummary(buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child }))); })
+      .catch(() => { if (live) setLines(null); });
+    return () => { live = false; };
+  }, [client.link_id, client.child_id, today, data]);
+  if (!lines?.length) return null;
+  return (
+    <>
+      <Label>{`Davranış trendi · son ${DEFAULT_WEEKS} hafta`}</Label>
+      <Card style={{ gap: 8 }}>
+        {lines.map((l, i) => (
+          <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
+            <Text style={{ fontSize: 14, color: colors.navy, lineHeight: 20 }}>•</Text>
+            <Text style={{ flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 }}>{l.replace(/ \(bölüm \d\)/g, '')}</Text>
+          </View>
+        ))}
+        {openReport && (
+          <Pressable onPress={() => { track('summary.trend_open'); openReport(); }} accessibilityRole="button" hitSlop={6} style={{ alignSelf: 'flex-start', paddingTop: 2 }}>
+            <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.navy }}>Raporun tamamı ›</Text>
+          </Pressable>
+        )}
+      </Card>
+    </>
+  );
+}
+
+export function SummaryTab(ctx: ClientCtx) {
+  const { data, today, weeks } = ctx;
   const from = windowStarts(today, weeks)[0];
   const o = useMemo(() => observations(data.tasks, data.completions, from, lastFullDay(today)), [data, from, today]);
   const w = useMemo(() => weekly(data.tasks, data.completions, today, weeks), [data, today, weeks]);
 
   if (!o.planned) {
-    return <Empty text="Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo'da rutin ekledikçe göstergeler burada oluşur." />;
+    return (
+      <View>
+        <TrendBrief {...ctx} />
+        <Empty text="Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo'da rutin ekledikçe göstergeler burada oluşur." />
+      </View>
+    );
   }
   return (
     <View>
+      <TrendBrief {...ctx} />
       <Label>{`Son ${weeks} hafta (dünkü güne kadar)`}</Label>
       <View style={styles.stats}>
         <Stat value={p(o.rate)} label="Tamamlama" hint={`${o.approved} / ${o.planned} planlanan adım onaylandı`} />
