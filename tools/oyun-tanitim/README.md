@@ -95,3 +95,22 @@ python3 -I tools/oyun-tanitim/v3/kurgu_v3.py <senaryo>.json <çıktı>.mp4      
 pano (Ailenden) · Yaptım'dan önce · Ailen bakıyor + Taş geldi! · odun · Kıskaç · Gezegen Koşusu · evin önü · sahil · tapınak yolu · panoya yürüyüş;
 cümleler `oyun/kareler.json`. Sahne komutları `v3/cmd/` (çekim `cap.js` ile, oyunun WebGL derlemesinden). **Bekleyen:** aynı on anın iPad
 (2752 × 2064) ve dört yeni anın iPhone (2622 × 1206) tam çözünürlüklü çekimi; 7. karede kesik "Ev Göre…" yön işareti görünmeyen an seçilecek.
+
+## Çekim aracı geri kuruldu (1 Aralık 2026)
+
+`v3/cmd/` komutlarının kullandığı genişletilmiş araç 24 Kasım'da depoya girmemişti; önceki pencerenin dökümünden geri kuruldu: `v3/arac/`
+(`cap2.js`: `vt`, `vshot`, `at`, `hold on|off`, `resize`, `clean`, `hintsoff`, `idb dump|patch`, `idbfix`, `freeze`, `reload`, `find` /
+`press` / `release` / `clickv`, `lane1`, `gridscan`, `CONT=1`; `setup3.sh` kurulum dizisi, `MODE=routine`; `findgreen.py`; `mk.sh` iş
+komutları; `queue.sh` iş kuyruğu; `run.sh` / `lane.sh` eski düzen). Kullanım:
+
+```bash
+mkdir -p <iş>/oyun-cap/v3/j && cp tools/oyun-tanitim/v3/arac/{cap2.js,setup3.sh,findgreen.py,queue.sh} <iş>/oyun-cap/ \
+  && cp tools/oyun-tanitim/v3/arac/mk.sh <iş>/oyun-cap/v3/j/
+# oyun sitesi <iş>/oyun-site (yukarıdaki "Kaynak"), sunucu: cd <iş>/oyun-site && python3 -m http.server 8765
+OYUN_CAP=<iş>/oyun-cap bash <iş>/oyun-cap/queue.sh kn      # iş adları mk.sh'de; biten iş atlanır
+```
+
+Kurulum her işte 640 × 360'ta (DSF 1), sonra `resize` ile hedef boyut: iPhone kare 2622 × 1206, iPad kare 2752 × 2064, iPhone video
+1920 × 886, iPad video 1600 × 1200. Mağaza karelerinin 7–10.ları (evin önü, sahil, tapınak yolu, panoya yürüyüş) için iş `kn` (iPhone) ve
+`ipk-f` (iPad): her an için 5 aday kare (`v3/kare-yeni/ham/kare-NN-FFF`); 7. karede "Ev Göre…" yön işaretinin görünmediği ya da tam
+göründüğü aday seçilir. iPad kareleri oyunun 4:3 yerleşimi düzelince yeni WebGL derlemesiyle çekilir.
