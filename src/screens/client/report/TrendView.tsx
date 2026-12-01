@@ -11,6 +11,9 @@ import ChartView from './ChartView';
 // aile görünümünde sayı yorumu, öneri, Ayrıntı, ısı haritası ve "genelin üzerinde/altında" etiketleri yok (§6.1).
 export type View_ = 'u' | 'a';
 
+// "3–5" gibi aralıklar satır sonunda bölünmesin (yalnız ekranda; modeldeki metin aynı kalır)
+const nb = (x: string) => x.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+
 export const SECTION_TITLES = ['Hedef davranışlar', 'Rutin adımları', 'Zaman dağılımı', 'Strateji ve tepki'];
 
 export default function TrendView({ t, view, onJump, onSection, strategyPick }: {
@@ -36,7 +39,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
         {(u ? t.summary : t.family).map((s, i) => (
           <View key={i} style={st.bulletRow}>
             <Text style={st.bullet}>•</Text>
-            {u && onJump ? <Linked text={s} onJump={onJump} /> : <Text style={st.summaryText}>{s}</Text>}
+            {u && onJump ? <Linked text={nb(s)} onJump={onJump} /> : <Text style={st.summaryText}>{nb(s)}</Text>}
           </View>
         ))}
         {!u && !t.family.length && <Text style={st.summaryText}>Bu dönemde öne çıkan değişim yok.</Text>}
@@ -167,20 +170,20 @@ function Kinds({ kinds }: { kinds: BehaviorCard['kinds'] }) {
 
 function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: View_ }) {
   const u = view === 'u';
+  const chart = c.values.filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
   return (
     <View style={st.card}>
       <View style={st.cardHead}>
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
           <Text style={st.cardTitle}>{c.title}</Text>
           {u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
-          <Kinds kinds={c.kinds} />
+          {chart && <Kinds kinds={c.kinds} />}
         </View>
         {u && <TagChip tag={c.tag} />}
       </View>
-      {c.values.filter((v) => v !== null).length < 2
-        ? <Text style={st.muted}>{`Kayıt ${c.values.filter((v) => v !== null).length} hafta; grafik için en az 2 hafta gerekir.`}</Text>
-        : <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
-      {u ? <EvalAdvice evaluation={c.evaluation} advice={c.advice} /> : <Family lines={[c.family]} />}
+      {chart && <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
+      {u ? <EvalAdvice evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
+        : <Family lines={[c.family]} />}
       {u && <Details details={c.details} />}
     </View>
   );
@@ -202,13 +205,13 @@ function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: stri
       {evaluation.length > 0 && (
         <View style={{ gap: 3 }}>
           <Text style={st.kicker}>Değerlendirme</Text>
-          {evaluation.map((x) => <Text key={x} style={st.body}>{x}</Text>)}
+          {evaluation.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
         </View>
       )}
       {advice.length > 0 && (
         <View style={{ gap: 3 }}>
           <Text style={st.kicker}>Öneri</Text>
-          {advice.map((x) => <Text key={x} style={st.body}>{x}</Text>)}
+          {advice.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
         </View>
       )}
     </View>
@@ -219,7 +222,7 @@ function Family({ lines }: { lines: string[] }) {
   return (
     <View style={{ gap: 3 }}>
       <Text style={st.kicker}>Bu dönemde</Text>
-      {lines.map((x) => <Text key={x} style={st.body}>{x}</Text>)}
+      {lines.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
     </View>
   );
 }
@@ -311,7 +314,7 @@ function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']
 
 // Isı haritası: 7 gün × 4 gün bölümü; ton hücrenin ortalamaya oranından, öne çıkan hücre koyu ve kalın
 function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: boolean[][] }) {
-  const legend = [['ortalamanın yarısından az', HEAT[0]], ['ortalamaya yakın', HEAT[2]], ['ortalamanın iki katı ve 5+ olay', INK]] as const;
+  const legend = [['< 0,5×', HEAT[0]], ['< 1×', HEAT[1]], ['< 1,5×', HEAT[2]], ['≥ 1,5× ortalama', HEAT[3]], ['öne çıkan: 2× ve en az 5 olay', INK]] as const;
   return (
     <View style={{ gap: 4 }} accessible accessibilityLabel={`Olayların gün ve gün bölümüne dağılımı: ${grid.map((r, d) => `${DAY_SHORT[d]} ${r.map((v, p) => `${PARTS[p]} ${v}`).join(', ')}`).join('; ')}`}>
       <View style={st.heatRow}>

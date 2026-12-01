@@ -42,7 +42,7 @@ const sentAt = (iso: string) => {
 type Sent = { state: 'loading' } | { state: 'missing' } | { state: 'ok'; rows: SentReport[] } | { state: 'error'; text: string };
 type Src = { state: 'loading' } | { state: 'ok'; src: TrendSource } | { state: 'error'; text: string };
 
-export default function ReportTab({ client, me, data, today, weeks: legacyWeeks }: ClientCtx) {
+export default function ReportTab({ client, me, data, today }: ClientCtx) {
   const ai = useClientConfig().flag(REPORT_AI_FLAG);
   const childLabel = data.child?.name ?? client.child_name;
   const [src, setSrc] = useState<Src>({ state: 'loading' });
@@ -142,8 +142,10 @@ export default function ReportTab({ client, me, data, today, weeks: legacyWeeks 
     if (data.sample) { setGoals((data.samplePlan?.goals ?? []).map(({ id, title, description, archived, created_at, ratings }) => ({ id, title, description, archived, created_at, ratings }))); return; }
     listGoals(client.link_id).then(setGoals).catch(() => setGoals([]));
   }, [noteOpen, client.link_id, data]);
-  const note = useMemo(() => (noteOpen ? progressNote({ childLabel, tasks: data.tasks, completions: data.completions, abc: data.abc, goals, today, weeks: legacyWeeks }) : ''),
-    [noteOpen, childLabel, data, goals, today, legacyWeeks]);
+  // not, danışan verisinin penceresinden (en çok 8 hafta): seçili pencereye yakın olan
+  const noteWeeks = weeks <= 4 ? 4 : 8;
+  const note = useMemo(() => (noteOpen ? progressNote({ childLabel, tasks: data.tasks, completions: data.completions, abc: data.abc, goals, today, weeks: noteWeeks }) : ''),
+    [noteOpen, childLabel, data, goals, today, noteWeeks]);
   const [copied, setCopied] = useState(false);
   const copyNote = async () => {
     await Clipboard.setStringAsync(note);
@@ -264,7 +266,7 @@ export default function ReportTab({ client, me, data, today, weeks: legacyWeeks 
       <Card style={{ gap: 10 }}>
         {!noteOpen ? (
           <View style={{ alignItems: 'flex-start', gap: 8 }}>
-            <Text style={styles.small}>{`Son ${legacyWeeks} haftanın kayıtlarından kopyalanabilir kısa not.`}</Text>
+            <Text style={styles.small}>{`Son ${noteWeeks} haftanın kayıtlarından kopyalanabilir kısa not${weeks > 8 ? ' (not en çok 8 haftayı kapsar)' : ''}.`}</Text>
             <SmallButton label="Not oluştur" onPress={() => setNoteOpen(true)} />
           </View>
         ) : (

@@ -60,13 +60,13 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
       const ok = da.length >= 3 && dz.length >= 3;
       const ma = da.length ? median(da) : null, mz = dz.length ? median(dz) : null;
       const dir: Dir = ok && ma !== null && mz !== null ? (Math.abs(ma - mz) < 1 || Math.abs(ma - mz) / mz < 0.2 ? 'same' : ma < mz ? 'down' : 'up') : 'few';
-      return { key: b.id, label: `${b.title} · süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, true) };
+      return { key: b.id, label: `${b.title}\u00a0· süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, true) };
     }
     const sum = (xs: typeof a) => (mainKind(b) === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length);
     const na = sum(a), nz = sum(z);
     let dir: Dir = na + nz < 10 ? 'few' : countDir(nz, na);
     if (dir !== 'few' && nz > 0 && Math.abs(na - nz) / nz < 0.2) dir = 'same';
-    return { key: b.id, label: `${b.title} · olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, true) };
+    return { key: b.id, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, true) };
   };
   const stepCounts = (id: string, from: string, to: string) => {
     let p = 0, a = 0, dec = 0;
@@ -121,11 +121,11 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     const support = t.routines?.steps.find((x) => x.id === s.id)?.cls === 'Desteğe ihtiyaç duyan' && (A.dec > 0 || (A.undo ?? 0) > 0);
     if (!drop && !support) continue;
     used.add(s.id);
-    const rate = rateM(s.id, `${s.title} · onay oranı`, [s.id]);
+    const rate = rateM(s.id, `${s.title}\u00a0· onay oranı`, [s.id]);
     const rowNs = addRows([
       rate,
-      { label: `${s.title} · "Yaptım" geri alındı`, now: A.undo === null ? '—' : String(A.undo), prev: Z.undo === null ? '—' : String(Z.undo), tag: tagOf('few', true) },
-      { label: `${s.title} · "Yapamam"`, now: String(A.dec), prev: String(Z.dec), tag: tagOf(A.dec + Z.dec < 10 ? 'few' : countDir(Z.dec, A.dec), true) },
+      { label: `${s.title}\u00a0· "Yaptım" geri alındı`, now: A.undo === null ? '—' : String(A.undo), prev: Z.undo === null ? '—' : String(Z.undo), tag: tagOf('few', true) },
+      { label: `${s.title}\u00a0· "Yapamam"`, now: String(A.dec), prev: String(Z.dec), tag: tagOf(A.dec + Z.dec < 10 ? 'few' : countDir(Z.dec, A.dec), true) },
     ]);
     cards.push({ kind: 'step', title: s.title, sub: s.routine_title ? routineNom(s.routine_title) : 'Rutin dışı adım', tag: drop ? rate.tag : { dir: 'same', good: null, text: 'Desteğe ihtiyaç duyan adım' },
       rows: rowNs, link: '12 haftalık seyir: Rapor 1, bölüm 2',
@@ -140,7 +140,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     const pos = incP.filter((i) => i.behavior_id === t.strategy?.behaviorId && (i.strategy ?? '').trim() === s.label && (i.response ?? 0) >= 4).length;
     const nQ = incQ.filter((i) => i.behavior_id === t.strategy?.behaviorId && (i.strategy ?? '').trim() === s.label).length;
     cards.push({ kind: 'strategy', title: s.label, sub: `Strateji · ${t.strategy?.behaviorTitle}`, tag: { dir: 'same', good: false, text: 'Genelin altında' },
-      rows: addRows([{ label: `${s.label} · olay (olumlu tepki)`, now: `${nP} (${pos})`, prev: String(nQ), tag: tagOf('few', true) }]),
+      rows: addRows([{ label: `${s.label}\u00a0· olay (olumlu tepki)`, now: `${nP} (${pos})`, prev: String(nQ), tag: tagOf('few', true) }]),
       link: '12 haftalık seyir: Rapor 1, bölüm 4',
       question: `${q(s.label)} hangi durumlarda seçiliyor?`, after: 'uygun durumu aileyle netleştirin.' });
     topics.push({ name: `${q(s.label)} stratejisi`, how: 'genelin altında' });
@@ -163,7 +163,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     if (!groups.has(id)) groups.set(id, { title: s.routine_id ? routineNom(s.routine_title || 'Rutin') : 'Rutin dışı adımlar', ids: [] });
     groups.get(id)!.ids.push(s.id);
   }
-  for (const [id, g] of groups) otherMs.push(rateM(id, `${g.title} · onay oranı`, g.ids));
+  for (const [id, g] of groups) otherMs.push(rateM(id, `${g.title}\u00a0· onay oranı`, g.ids));
   for (const m of otherMs) others.push({ n: null, label: m.label, now: m.now, prev: m.prev, tag: m.tag });
 
   const empty = !incP.length && !r.completions.some((c) => inP(c.date) && c.status !== 'pending');
@@ -173,7 +173,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   else if (!topics.length) summary.push('Bu dönemde öne çıkan konu yok.');
   else summary.push(`Bu seansta öncelik ${topics[0].name} (${topics[0].how})${topics[1] ? ` ve ${topics[1].name} (${topics[1].how})` : ''}${topics[2] ? `; üçüncü konu ${topics[2].name}` : ''}.`);
   if (!empty) {
-    const nm = (m: M) => (m.label.endsWith(' · onay oranı') ? m.label.replace(' · onay oranı', '') : q(m.label.replace(/ · (olay|süre ortancası)$/, '')));
+    const nm = (m: M) => (m.label.endsWith('\u00a0· onay oranı') ? m.label.replace('\u00a0· onay oranı', '') : q(m.label.replace(/\u00a0· (olay|süre ortancası)$/, '')));
     const same = otherMs.filter((m) => m.dir === 'same').map(nm);
     const goodUp = otherMs.filter((m) => m.dir === 'up' && m.tag.good).map(nm), goodDown = otherMs.filter((m) => m.dir === 'down' && m.tag.good).map(nm);
     const parts: string[] = [];

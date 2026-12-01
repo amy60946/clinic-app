@@ -88,8 +88,8 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
           <View style={st.table}>
             <View style={[st.tr, st.trHead]}>
               <Text style={[st.th, { flex: 1, textAlign: 'left' }]}>Ölçüm</Text>
-              <Text style={[st.th, st.col]} numberOfLines={2}>{`Son ${p.days} gün`}</Text>
-              <Text style={[st.th, st.col]} numberOfLines={2}>{`Önceki ${p.days}\u00a0gün`}</Text>
+              <Text style={[st.th, st.col]} numberOfLines={1}>{`Son ${p.days} gün`}</Text>
+              <Text style={[st.th, st.col]} numberOfLines={1}>{`Önceki ${p.days}\u00a0gün`}</Text>
               {!narrow && <Text style={[st.th, st.colTag, { textAlign: 'left' }]}>Yön</Text>}
             </View>
             {p.rows.length > 0 && <Text style={st.group}>Bakılacak konular</Text>}
@@ -155,7 +155,7 @@ const st = StyleSheet.create({
   rowWrap: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   th: { fontSize: 11.5, fontWeight: '700', color: colors.muted, textAlign: 'right' },
   td: { fontSize: 13.5, color: colors.text },
-  col: { width: 74, textAlign: 'right' },
+  col: { width: 88, textAlign: 'right' },
   numCell: { fontVariant: ['tabular-nums'] } as object,
   colTag: { width: 170, alignItems: 'flex-start', paddingLeft: 10 },
   rowNum: { fontWeight: '800', color: colors.navy },

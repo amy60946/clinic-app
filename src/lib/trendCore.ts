@@ -532,7 +532,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     ] }];
     keep(total, other, abcN);
     if (N * 7 < 30 || total < 15) {
-      return { enough: false, line: `Zaman dağılımı için kayıt az (${total} olay).`, grid, hot, level, total, evaluation: [], advice: [], family: null, details, focus: null };
+      return { enough: false, line: `Zaman dağılımı için kayıt az (hedef davranışlara bağlı ${total} olay; en az 15 olay ve 30 gün gerekir).`, grid, hot, level, total, evaluation: [], advice: [], family: null, details, focus: null };
     }
     const avg = total / 28;
     for (let d = 0; d < 7; d++) for (let p = 0; p < 4; p++) {
@@ -628,7 +628,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     if (below.length) advice.push('Genelin altındaki stratejilerin hangi durumda seçildiğine bakın; zor anlarda seçilmiş olabilirler.');
     const fam = rows.filter((x) => x.pct !== null && x.events >= 5 && !['Strateji yazılmadı', 'Diğer (listede yok)'].includes(x.label)).sort((a, b) => (b.pct as number) - (a.pct as number))[0];
     // payda tepkisi işaretli olaylar (yüzdeyle aynı taban; "22 olayın 14'ü" %64 sanılmasın)
-    const family = fam ? `${q(fam.label)} uyguladığınız ve tepkisini işaretlediğiniz ${fam.responded} olayın ${possLoc(fam.positive)} ${nameCase(r.child, 'gen')} tepkisini "iyi" ya da "çok iyi" diye işaretlediniz.` : null;
+    const family = fam ? `${q(fam.label)} uyguladığınız ve tepki işaretlediğiniz ${fam.responded} olayın ${possLoc(fam.positive)} ${nameCase(r.child, 'gen')} tepkisi "iyi" ya da "çok iyi" oldu.` : null;
     const dist = rows.map((x) => {
       const xs = inc.filter((i) => { const s = (i.strategy ?? '').trim(); return x.label === 'Strateji yazılmadı' ? !s : x.label === 'Diğer (listede yok)' ? !!s && !b.strategies.includes(s) : s === x.label; });
       const by = (lo: number, hi: number) => xs.filter((i) => i.response !== null && (i.response as number) >= lo && (i.response as number) <= hi).length;
@@ -662,7 +662,8 @@ export function buildTrend(r: TrendInput): TrendReport {
   keep(winInc.length, active.length, N * 7, actionDays.length, N);
   const warnings = ['Tetikleyici serbest metin'];
   if (!r.completions.some((c) => c.status === 'declined' && c.decline_reason && inWin(c.date))) warnings.push('"Yapamam" nedeni boş');
-  if (w.start < TRACE_START) warnings.push(`Durum izi ${numCase(longDate(TRACE_START), 'abl')} beri`);
+  if (w.end < TRACE_START) warnings.push(`Geri alma kaydı bu dönemde yok (${numCase(longDate(TRACE_START), 'abl')} beri tutuluyor)`);
+  else if (w.start < TRACE_START) warnings.push(`Durum izi ${numCase(longDate(TRACE_START), 'abl')} beri`);
   if (hollowCount >= N / 2) warnings.push('Haftaların yarısından çoğunda kayıt az');
 
   const summary: string[] = [];

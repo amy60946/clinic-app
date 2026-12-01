@@ -126,7 +126,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.ok(t.adequacy.badges[0].endsWith('olay, üç hedef davranış'));
   assert.equal(t.adequacy.badges[1], "Ebeveyn 84 günün 84'ünde işlem yaptı");
   assert.ok(t.adequacy.warnings.includes('Tetikleyici serbest metin'));
-  assert.ok(t.adequacy.warnings.includes("Durum izi 1 Aralık 2026'dan beri"));
+  assert.ok(t.adequacy.warnings.includes("Geri alma kaydı bu dönemde yok (1 Aralık 2026'dan beri tutuluyor)"));
   // yönetici özeti: 4–6 madde, Ö1 önce, Ö5 son
   assert.ok(t.summary.length >= 4 && t.summary.length <= 6, `madde sayısı ${t.summary.length}`);
   assert.equal(t.summary[0], 'Üç hedef davranışın ikisi olumlu yönde değişti (Ekranı kapatırken ağlama ve Yatma saati direnci), biri olumsuz yönde (Kardeşine vurma). Sabah rutininde ve Akşam rutininde onay arttı.');
@@ -174,7 +174,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.deepEqual(t.time.focus, { cluster: 'hafta içi', part: 'akşam', k: t.time.focus.k });
   assert.equal(t.strategy.behaviorId, SAMPLE_BEHAVIORS.screen);
   assert.equal(t.strategy.rows.find((x) => x.label === 'Önceden 5 dakika uyarısı').tag, 'above');
-  assert.equal(t.strategy.family, '"Önceden 5 dakika uyarısı" uyguladığınız ve tepkisini işaretlediğiniz 18 olayın 14\'ünde Deniz\'in tepkisini "iyi" ya da "çok iyi" diye işaretlediniz.');
+  assert.equal(t.strategy.family, '"Önceden 5 dakika uyarısı" uyguladığınız ve tepki işaretlediğiniz 18 olayın 14\'ünde Deniz\'in tepkisi "iyi" ya da "çok iyi" oldu.');
   // alt bilgi (§3.8)
   assert.ok(t.footer.u.startsWith('Ailenin uygulamada bıraktığı kayıtların özetidir; tanı ya da değerlendirme değildir.'));
   assert.equal(t.footer.a, "Sizin Moyo'da bıraktığınız kayıtların özetidir; tanı ya da değerlendirme değildir.");
@@ -281,7 +281,7 @@ test('§8.5 pencere 1 Aralık 2026\'dan önce: "Durum izi …" uyarısı, "Geri 
     events: [{ task_id: 'Diş fırçalama', day: '2026-11-20', event: 'undo', actor: 'child', old_status: 'pending', at: at('2026-11-20') }],
   }));
   assert.ok(t.start < TRACE_START);
-  assert.ok(t.adequacy.warnings.includes("Durum izi 1 Aralık 2026'dan beri"));
+  assert.ok(t.adequacy.warnings.includes("Geri alma kaydı bu dönemde yok (1 Aralık 2026'dan beri tutuluyor)"));
   assert.equal(t.routines.steps[0].undo, null);
   const table = t.routines.details.find((d) => d.title === 'Son 4 hafta, adım başına');
   assert.equal(table.table.rows[0].at(-1), '—');
@@ -325,7 +325,7 @@ test('§8.6 tepkisi boş olaylar strateji paydasına girmez', () => {
   assert.equal(s.rows[2].dim, true);
   assert.equal(s.evaluation[0], '"Ayırma" olumlu tepkiyle genelden daha sık birlikte görüldü. "Sakin ses" genelin altında.');
   assert.ok(s.advice.includes('Genelin altındaki stratejilerin hangi durumda seçildiğine bakın; zor anlarda seçilmiş olabilirler.'));
-  assert.equal(s.family, '"Ayırma" uyguladığınız ve tepkisini işaretlediğiniz 3 olayın üçünde Ada\'nın tepkisini "iyi" ya da "çok iyi" diye işaretlediniz.');
+  assert.equal(s.family, '"Ayırma" uyguladığınız ve tepki işaretlediğiniz 3 olayın üçünde Ada\'nın tepkisi "iyi" ya da "çok iyi" oldu.');
   const dist = s.details[0].table.rows.find((r) => r[0] === 'Ayırma');
   assert.deepEqual(dist, ['Ayırma', '3', '0', '0', '3']);   // İyi · Orta · Kötü · Tepki işaretlenmedi
   assert.ok(s.details[0].lines.includes('15 olay, tepkisi işaretli 12 · kaynak: ebeveyn bildirimi.'));
@@ -541,7 +541,7 @@ test('R10 zaman dağılımı: yoğunlaşma, öne çıkan hücre, az kayıt', () 
   // 15 olaydan az ya da 30 günden kısa: ısı haritası yok
   const few = buildTrend(input({ behaviors: [B('x')], incidents: incidents.slice(0, 14) }));
   assert.equal(few.time.enough, false);
-  assert.equal(few.time.line, 'Zaman dağılımı için kayıt az (14 olay).');
+  assert.equal(few.time.line, 'Zaman dağılımı için kayıt az (hedef davranışlara bağlı 14 olay; en az 15 olay ve 30 gün gerekir).');
   const short = buildTrend(input({ weeks: 4, behaviors: [B('x')], incidents: days.flatMap((d) => [0, 1, 2, 3, 4].map((k) => I('x', addDays(mon(k % 4, '2026-11-02'), d)))) }));
   assert.equal(short.time.enough, false);
 });
@@ -594,12 +594,12 @@ test('R2: en çok 3 kart, öncelik sırasıyla; öteki davranışlar durum tablo
   assert.deepEqual(p.cards.map((c) => [c.kind, c.title]), [['behavior', 'b1'], ['behavior', 'b2'], ['behavior', 'b3']]);
   assert.equal(p.summary[0], 'Bu seansta öncelik "b1" (son 14 günde arttı, olumsuz) ve "b2" (son 14 günde arttı, olumsuz); üçüncü konu "b3".');
   assert.deepEqual(p.cards[0].rows, [1]);
-  assert.deepEqual(p.rows[0], { n: 1, label: 'b1 · olay', now: '10', prev: '2', tag: { dir: 'up', good: false, text: '↑ Arttı · olumsuz' } });
+  assert.deepEqual(p.rows[0], { n: 1, label: 'b1\u00a0· olay', now: '10', prev: '2', tag: { dir: 'up', good: false, text: '↑ Arttı · olumsuz' } });
   assert.equal(p.cards[0].question, 'Son haftalarda "b1" öncesinde evde ne değişti?');
   assert.equal(p.cards[0].after, 'bu davranış için ABC kaydını açın.');
   const unquoted = (x) => x.replace(/"[^"]*"/g, '');   // kartta sayı yok (adın içindeki rakam sayılmaz)
   for (const c of p.cards) { assert.ok(!/\d/.test(unquoted(c.question)), c.question); assert.ok(!/\d/.test(c.after), c.after); }
-  assert.deepEqual(p.others.map((r) => r.label), ['b4 · olay']);
+  assert.deepEqual(p.others.map((r) => r.label), ['b4\u00a0· olay']);
   for (const r of p.rows) assert.equal(p.rows[r.n - 1], r);
 });
 
@@ -616,13 +616,13 @@ test('R2: adım kartı (onay ≥ 5 puan düştü) üç satır; yüksek ve deği�
   assert.equal(step.title, 'Diş');
   assert.equal(step.sub, 'Sabah rutini');
   assert.equal(step.rows.length, 3);
-  assert.deepEqual(step.rows.map((n) => p.rows[n - 1].label), ['Diş · onay oranı', 'Diş · "Yaptım" geri alındı', 'Diş · "Yapamam"']);
+  assert.deepEqual(step.rows.map((n) => p.rows[n - 1].label), ['Diş\u00a0· onay oranı', 'Diş\u00a0· "Yaptım" geri alındı', 'Diş\u00a0· "Yapamam"']);
   assert.equal(p.rows[step.rows[0] - 1].prev, '%100');
   assert.equal(p.rows[step.rows[0] - 1].tag.text, '↓ Azaldı · olumsuz');
   assert.equal(step.question, '"Diş" adımına başlarken mi, bitirirken mi zorlanıyor?');
   assert.equal(step.after, 'adımı küçültün ya da saatini değiştirin.');
   assert.ok(p.summary[0].includes('"Diş" adımı (onay azaldı, olumsuz)'));
-  const evening = p.others.find((r) => r.label === 'Akşam rutini · onay oranı');
+  const evening = p.others.find((r) => r.label === 'Akşam rutini\u00a0· onay oranı');
   assert.equal(evening.tag.text, '= Değişmedi, yüksek');
   assert.ok(p.details.includes('"Diş": 14 planlı günün yedisi onaylı.'));
 });
@@ -632,7 +632,7 @@ test('R2: "Yaptım" geri alındı izden önceki dönemde "—"', () => {
   const completions = [];
   for (let d = '2026-11-04'; d <= '2026-12-01'; d = addDays(d, 1)) if (d <= '2026-11-17' || d.endsWith('0') || d.endsWith('2') || d.endsWith('4') || d.endsWith('6') || d.endsWith('8')) completions.push(C('Diş', d));
   const p = buildPrep(input({ tasks, completions, events: [] }), X());
-  const undo = p.rows.find((r) => r.label === 'Diş · "Yaptım" geri alındı');
+  const undo = p.rows.find((r) => r.label === 'Diş\u00a0· "Yaptım" geri alındı');
   assert.equal(undo.prev, '—');   // önceki dönem 4–17 Kasım: durum izi yok
 });
 

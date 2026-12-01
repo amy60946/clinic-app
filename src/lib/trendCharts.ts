@@ -27,7 +27,7 @@ export const HEAT = ['#F1F1F6', '#E1E0EB', '#C9C7DA', '#A9A6C2'];
 export const TAG_BG = { good: '#E6F4EA', bad: '#F6EBD9', same: '#EEEDF3' };
 export const TAG_FG = { good: '#2F7D4A', bad: '#7A5600', same: '#4A4670' };
 
-const PAD_L = 34, PAD_R = 46, PAD_T = 18;
+const PAD_L = 34, PAD_R = 46, PAD_T = 26;
 export const PRINT_W = 640;   // baskıdaki genişlik; ekranda ölçülen genişlikle çizilir
 const niceMax = (m: number) => { if (m <= 4) return 4; const p = 10 ** Math.floor(Math.log10(m)); const n = m / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
 const yTicks = (max: number) => [0, max / 2, max];
@@ -43,7 +43,7 @@ function marker(kind: LogKind, x: number, y: number, hollow: boolean): Shape {
 // Hedef davranışın haftalık çizgisi: ızgara (3), başlangıç aralığı bandı (yalnız uzman), dönem ortancaları, seans ▲,
 // eksik kayıt haftası içi boş, son değer etiketli
 export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a', W = PRINT_W): Chart {
-  const H = 170, base = H - 34;
+  const H = 178, base = H - 34;
   const n = weeks.length;
   const vals = c.values.map((v) => (v === null ? null : v));
   const top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null), ...(c.band && view === 'u' ? [c.band[1]] : [])) * 1.1);
@@ -54,7 +54,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: half(t), size: 11, fill: NEUTRAL, anchor: 'end' });
   }
-  s.push({ t: 'text', x: PAD_L - 6, y: PAD_T - 3 < 8 ? 9 : PAD_T - 3, s: c.main === 'duration' ? 'dk' : 'olay', size: 10, fill: NEUTRAL, anchor: 'end' });
+  s.push({ t: 'text', x: PAD_L - 6, y: 10, s: c.main === 'duration' ? 'dk' : 'olay', size: 10, fill: NEUTRAL, anchor: 'end' });
   if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: W - PAD_L - PAD_R, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
   if (c.medians && c.split !== null) {
     s.push({ t: 'line', x1: x(0), y1: y(c.medians[0]), x2: x(c.split), y2: y(c.medians[0]), stroke: MED, w: 2, dash: '6 4' });
@@ -79,10 +79,11 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
 const DASH: Record<RoutineLine['style'], string | undefined> = { solid: undefined, dash: '7 5', dot: '2 4', dashdot: '9 4 2 4' };
 // Rutin başına haftalık onay oranı (%0–100): rutinler çizgi deseniyle ayrılır, renkle değil; "{adım} eklendi" kesikli dikey çizgi
 export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W): Chart {
-  const H = 180, base = H - 30;
+  const H = 196, base = H - 30;
+  const TOP = PAD_T + 14;   // "adım eklendi" yazıları %100 çizgisinin üstündeki bantta
   const n = weeks.length;
   const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
-  const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / 100);
+  const y = (v: number) => TOP + (base - TOP) * (1 - v / 100);
   const s: Shape[] = [];
   for (const t of [0, 50, 100]) {
     s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
@@ -92,10 +93,11 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   const adds = new Map<number, string[]>();
   for (const l of lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
   [...adds.entries()].forEach(([wk, steps], i) => {
-    const label = steps.length > 1 ? `${steps.length} adım eklendi` : `${steps[0].length > 22 ? `${steps[0].slice(0, 21)}…` : steps[0]} eklendi`;
+    // dar grafikte ad yazılmaz ("1 adım eklendi"); adlar Ayrıntı'daki tabloda
+    const label = steps.length > 1 || W < 480 ? `${steps.length} adım eklendi` : `${steps[0].length > 22 ? `${steps[0].slice(0, 21)}…` : steps[0]} eklendi`;
     const right = x(wk) > W * 0.6;
-    s.push({ t: 'line', x1: x(wk), y1: PAD_T, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
-    s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: PAD_T + 10 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
+    s.push({ t: 'line', x1: x(wk), y1: 4 + (i % 2) * 13, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
+    s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
   });
   const ends: { x: number; y: number; s: string }[] = [];
   for (const l of lines) {
