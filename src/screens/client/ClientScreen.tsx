@@ -22,6 +22,8 @@ import NotesTab from './NotesTab';
 import ReportTab from './ReportTab';
 import DetailsTab from './DetailsTab';
 import SessionsTab from './SessionsTab';
+import SessionStrip from './SessionStrip';
+import { SheetHeader } from '../calendar/parts';
 import TrainingTab from '../training/TrainingTab';
 import BehaviorsTab from '../behaviors/BehaviorsTab';
 import { focusFromNotification, type BehaviorFocus } from '../../lib/behaviorRows';
@@ -112,6 +114,8 @@ export default function ClientScreen({
   const [bell, setBell] = useState(false);
   const [access, setAccess] = useState(false);
   const [switcher, setSwitcher] = useState(false);
+  const [sessionsOpen, setSessionsOpen] = useState(false);   // dar düzende Seanslar alttan açılan pencerede (5.b A)
+  const [stripKey, setStripKey] = useState(0);
   const { desktop } = useLayout();
   const planOn = config.flag(CARE_PLAN_FLAG);
   const sections = useMemo(() => SECTIONS.filter((x) => (x.id !== 'goals' || planOn) && (x.id !== 'training' || trainingOn)), [planOn, trainingOn]);
@@ -212,6 +216,10 @@ export default function ClientScreen({
     client: shown, me, data, today, weeks: Number(weeks), reload: load,
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
+  // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar
+  useEffect(() => {
+    if (bar && tab === 'sessions' && !sample) { setSessionsOpen(true); setTab('routine'); }
+  }, [bar, tab, sample]);
   useEffect(() => {
     if (!planOn && tab === 'goals') setTab(trainingOn ? 'training' : 'routine');
     else if (!trainingOn && tab === 'training') go('routine');
@@ -268,6 +276,7 @@ export default function ClientScreen({
       {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
       {revoked && <Notice icon="lock-closed-outline" text="Ebeveyn paylaşımı durdurmuş. Bu çocuğun verisine artık erişilemez." />}
       {sample && <Notice icon="sparkles-outline" text="Örnek aile: gerçek bir aile bağlandığında göreceğin verinin örneği. Hiçbir şey kaydedilmez." />}
+      {bar && ctx && !sample && <SessionStrip linkId={client.link_id} reloadKey={stripKey} onOpen={() => { setSessionsOpen(true); track('client.sessions_strip'); }} />}
 
       {ctx && (
         <>
@@ -371,6 +380,18 @@ export default function ClientScreen({
       )}
       <Switcher visible={switcher} clients={clients} current={client.link_id} onClose={() => setSwitcher(false)}
         onPick={(c) => { setSwitcher(false); if (c.link_id !== client.link_id) onSwitch?.(c, current); }} />
+      {bar && ctx && !sample && (
+        <Modal visible={sessionsOpen} animationType="slide" presentationStyle="pageSheet"
+          onRequestClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+            <SheetHeader title="Seanslar" sub={client.child_name || undefined} onClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }} />
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+              <SessionsTab {...ctx} team={team} clients={clients}
+                onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+      )}
       {!sample && (
         <NotificationsSheet
           visible={bell} onClose={() => setBell(false)} childId={client.child_id} childName={client.child_name}
@@ -392,16 +413,16 @@ export default function ClientScreen({
 }
 
 // Danışanlar arasında hızlı geçiş (sol menüdeki ad)
-// Telefon ve iPad görünümünde bölümler altta yüzen çubukta (30112026 listesi, Moyo Mercek: 4, seçenek A): Rutinler · Davranış ·
-// Özet · Seanslar · Notlar (+ bayrak açıkken Eğitim, Plan). Rapor Özet'in içinde (Özet | Rapor), Danışan Bilgileri çocuğun adına
-// dokununca. Ana menüyle aynı bileşen ve aynı açık renk.
+// Telefon ve iPad görünümünde bölümler altta yüzen çubukta (30112026 listesi, Moyo Mercek: 4, seçenek A; 5.a tekil adlar, 5.b A
+// dört öğe): Rutin · Davranış · Özet · Notlar (+ bayrak açıkken Eğitim, Plan). Seanslar çubukta değil, her bölümün üstündeki
+// "Sıradaki seans" şeridinde (SessionStrip; dokununca liste alttan açılır). Rapor Özet'in içinde (Özet | Rapor), Danışan Bilgileri
+// çocuğun adına dokununca. Ana menüyle aynı bileşen ve aynı açık renk.
 const BAR: BarItem<Section>[] = [
   { id: 'training', label: 'Eğitim', icon: 'school-outline', iconOn: 'school' },
   { id: 'goals', label: 'Plan', icon: 'flag-outline', iconOn: 'flag' },
-  { id: 'routine', label: 'Rutinler', icon: 'repeat-outline', iconOn: 'repeat' },
+  { id: 'routine', label: 'Rutin', icon: 'repeat-outline', iconOn: 'repeat' },
   { id: 'behaviors', label: 'Davranış', icon: 'locate-outline', iconOn: 'locate' },
   { id: 'summary', label: 'Özet', icon: 'grid-outline', iconOn: 'grid' },
-  { id: 'sessions', label: 'Seanslar', icon: 'calendar-outline', iconOn: 'calendar' },
   { id: 'notes', label: 'Notlar', icon: 'create-outline', iconOn: 'create' },
 ];
 

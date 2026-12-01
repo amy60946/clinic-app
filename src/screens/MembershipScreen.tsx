@@ -6,7 +6,7 @@ import { colors, radius } from '../theme';
 import { Card, Label, Cta, Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, packageFeatures, commonTerms, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, familyUsage, packageName, packageOfProduct, periodOfProduct,
+  BillingPlan, PackageId, Period, PACKAGES, packageFeatures, commonTerms, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, familyUsage, PRO, packageName, packageOfProduct, periodOfProduct,
 } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
@@ -260,9 +260,9 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
               )}
 
               {ios && (
-                <Text style={styles.legal}>
-                  Ödeme, onayladığında Apple hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce kapatılmazsa aynı süre ve ücretle otomatik yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde alınır. Ayarlar › Apple Hesabı › Abonelikler'den yönetebilir ya da kapatabilirsin.
-                </Text>
+                // Apple'ın istediği en kısa hâl (30112026, Moyo Mercek: 9.1; App Store İnceleme Kuralları 3.1.2): ad, dönem ve fiyat paket
+                // kartında; burada tek satır, altında Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik bağlantıları.
+                <Text style={styles.legal}>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</Text>
               )}
             </>
           )}
@@ -309,7 +309,7 @@ function StatusCard({ me, status, owner, store: st }: {
     icon = 'ribbon-outline';
     title = 'Ücretsiz plan · 5 aileye kadar';
     const locked = me.locked_count ?? 0;
-    text = `${familyUsage(me) || '5 aileye kadar'} bağlı; bütün özellikler açık. Premium · sınırsız aile.${locked ? ` ${locked} aile kilitli; Premium'la açılır.` : ''}`;
+    text = `${familyUsage(me) || '5 aileye kadar'} bağlı; bütün özellikler açık. ${PRO.name} · sınırsız aile.${locked ? ` ${locked} aile kilitli; ${PRO.ins} açılır.` : ''}`;
   } else if (status === 'trial') {
     const n = daysLeft(me.trial_ends_at);
     title = `Ücretsiz deneme · ${n} gün kaldı`;

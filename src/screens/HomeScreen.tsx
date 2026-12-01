@@ -39,7 +39,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, familyUsage, loadPlanStatus, FAMILY_LIMIT_TEXT, type PlanStatus } from '../lib/billing';
+import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, familyUsage, loadPlanStatus, FAMILY_LIMIT_TEXT, PRO, type PlanStatus } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -635,7 +635,7 @@ export default function HomeScreen() {
                     // Moyo Mercek: 8 (30112026, seçenek A, yazısız): yuvarlak düğme; 5 aile doluysa üyelik
                     if (planStatus?.can_invite === false) {
                       track('plan.family_limit', { from: 'header' });
-                      return Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Premium\'u gör', onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
+                      return Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
                     }
                     setInviteOpenCode(null); setInviteOpenKey(Date.now()); track('invite.header');
                   }} accessibilityRole="button" accessibilityLabel="Aileyi davet et" hitSlop={6}
@@ -648,7 +648,7 @@ export default function HomeScreen() {
                     canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                     onItems={setNudgeInvites} onInviteSent={afterInvite} />
                 ) : undefined}
-                locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, 'Kilitli aileler Premium\'la açılır. Verileri silinmedi.')}
+                locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
                 plan={planOn} training={trainingOn} onTraining={setTrainStat} onTrainings={setNudgeTrainings}
                 onOpen={(c) => setSelected({ client: c, tab: homeTab, key: Date.now() })} />
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
@@ -730,7 +730,7 @@ function MembershipRow({ me, onOpen }: { me: ClinicianMe; onOpen: () => void }) 
       <View style={{ flex: 1 }}>
         <Text style={styles.memberTitle}>{st === 'free' ? planText(me) : st === 'trial' ? `Ücretsiz deneme: ${left} gün kaldı` : `Üyelik: ${packageName(me)}`}</Text>
         <Text style={styles.small}>{owner
-          ? (st === 'free' ? `Premium · sınırsız aile${me.locked_count ? ` · ${me.locked_count} aile kilitli` : ''}` : st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
+          ? (st === 'free' ? `${PRO.name} · sınırsız aile${me.locked_count ? ` · ${me.locked_count} aile kilitli` : ''}` : st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
           : `${st === 'trial' || st === 'free' ? '' : `${planText(me)} · `}Üyeliği klinik sahibi${me.owner_name ? ` (${me.owner_name})` : ''} yönetir`}</Text>
       </View>
       {owner && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}

@@ -12,7 +12,7 @@ import {
   leftText, sendInviteEmail, emailReasonText, INVITE_HELP,
 } from '../../lib/invites';
 import { errorText } from '../../lib/errors';
-import { FAMILY_LIMIT_TEXT } from '../../lib/billing';
+import { FAMILY_LIMIT_TEXT, PRO } from '../../lib/billing';
 
 // Aileyi davet et (ortak akislar.md 10): 1) ebeveynin adı soyadı + e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu
 // (30 Kasım 2026, Moyo Mercek: 3 ve 8: ad Davetlerim'de e-postanın yerine görünür, aileye gitmez; "kendi notun" / etiket kalktı)
@@ -91,7 +91,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
       if (msg.includes('family_limit')) {
         track('plan.family_limit', { from: 'invite' });
         Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, onPremium
-          ? [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Premium\'u gör', onPress: () => { onClose(); setTimeout(onPremium, 250); } }]
+          ? [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => { onClose(); setTimeout(onPremium, 250); } }]
           : undefined);
         return;
       }

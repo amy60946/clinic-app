@@ -1,7 +1,7 @@
 // Seans planlama yardımcıları (src/lib/sessionCore.ts). Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepTasks, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
+import { prepTasks, stripSummary, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
          freeStarts, seriesDates, matchClient, weekdayOf, mondayOfDay, sessionWhen } from '../src/lib/sessionCore.ts';
 
 const S = (p = {}) => ({ id: 's', clinic_id: 'k', clinician_id: 'd1', link_id: 'L', title: null, series_id: null, starts_at: '2026-11-11T12:00:00.000Z',
@@ -164,4 +164,18 @@ test('prepTasks: dönemdeki adımlar, en düşük oran üstte', () => {
   assert.deepEqual([r[0].planned, r[0].approved, r[0].declined, r[0].rate], [2, 0, 1, 0]);
   assert.equal(r[1].rate, 100);
   assert.deepEqual(prepTasks({ tasks, completions }, '2026-11-22', '2026-11-21'), []);
+});
+
+test('stripSummary: sıradaki planlı seans, yapılan sayısı, notu bekleyen', () => {
+  const now = new Date('2026-12-01T10:00:00Z');
+  const mk = (id, iso, status) => ({ id, link_id: 'l', starts_at: iso, duration_min: 45, status });
+  const ss = [
+    mk('a', '2026-11-25T12:00:00Z', 'done'), mk('b', '2026-11-18T12:00:00Z', 'done'),
+    mk('c', '2026-12-02T12:00:00Z', 'planned'), mk('d', '2026-12-09T12:00:00Z', 'planned'), mk('e', '2026-11-28T12:00:00Z', 'postponed'),
+  ];
+  const r = stripSummary(ss, { a: { observation: 'not' } }, now);
+  assert.equal(r.next.id, 'c');
+  assert.equal(r.past, 2);
+  assert.equal(r.due, 1);
+  assert.equal(stripSummary([], {}, now).next, null);
 });

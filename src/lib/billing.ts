@@ -72,9 +72,14 @@ export const packageOfProduct = (productId: string | null | undefined): PackageI
 export const periodOfProduct = (productId: string | null | undefined): Period | null =>
   !productId ? null : productId.endsWith('.monthly') ? 'monthly' : productId.endsWith('.yearly') ? 'yearly' : null;
 
-// Ücretsiz plan (Moyo Mercek 17, 20; ortak akislar 5.8a): deneme yok; 5 aileye kadar her şey açık, Premium sınırsız aile
+// Ücretli planın görünen adı tek yerden (30112026, Moyo Mercek: 9; Koordinatör önerisi "Pro", kullanıcı onayı bekleniyor).
+// Ad değişirse yalnız bu nesne: ekler Türkçe ünlü uyumuyla elle (Premium için: 'Premium', "Premium'u", "Premium'la", "Premium'a").
+// Mağaza ürün kimlikleri değişmez; App Store görünen adı, ekonomi.md 9 ve yasal metin Koordinatör'de.
+export const PRO = { name: 'Pro', acc: "Pro'yu", ins: "Pro'yla", dat: "Pro'ya" } as const;
+
+// Ücretsiz plan (Moyo Mercek 17, 20; ortak akislar 5.8a): deneme yok; 5 aileye kadar her şey açık, ücretli plan sınırsız aile
 export const commonTerms = (gift: number) => [
-  'Ücretsiz planda 5 aileye kadar her özellik açık; Premium sınırsız aile',
+  `Ücretsiz planda 5 aileye kadar her özellik açık; ${PRO.name} sınırsız aile`,
   gift ? `Aylık ya da yıllık; yıllıkta ${gift} ay ücretsiz` : 'Aylık ya da yıllık',
   'Dilediğin an iptal; dönem sonuna kadar açık kalır',
   'Veriler yalnız ebeveyn izniyle görünür; izin geri alınınca erişim biter',
@@ -120,7 +125,7 @@ export async function loadPlanStatus(): Promise<PlanStatus | null> {
   return { ...d, locked: d.locked ?? [] };
 }
 // 6. aile davetinde sunucu `family_limit` (hint premium_required) döner
-export const FAMILY_LIMIT_TEXT = 'Ücretsiz planda 5 aileye kadar çalışabilirsin. 6. aile için Premium\'a geç.';
+export const FAMILY_LIMIT_TEXT = `Ücretsiz planda 5 aileye kadar çalışabilirsin. 6. aile için ${PRO.dat} geç.`;
 
 // Edge Function çağrısı (clinic-billing; bugün kullanılmıyor: iyzico yolu ileride kendi sisteme geçiş için duruyor)
 async function call<T>(route: string, body: unknown): Promise<T> {

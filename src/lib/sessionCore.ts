@@ -211,6 +211,17 @@ export function prepTasks(data: { tasks: Task[]; completions: Completion[] }, fr
     .sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101) || a.title.localeCompare(b.title, 'tr'));
 }
 
+// Danışan sayfasındaki "Sıradaki seans" şeridi (30112026, Moyo Mercek: 5.b A): planlı sıradaki seans, yapılmış seans sayısı,
+// son 14 günde notu bekleyen yapılmış seans. Ertelenen ve teklif kalıntısı sayılmaz.
+export type StripSummary = { next: Session | null; past: number; due: number };
+export function stripSummary(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date): StripSummary {
+  const t = now.getTime();
+  const next = sessions.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) + s.duration_min * 60000 > t)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] ?? null;
+  const past = sessions.filter((s) => s.status === 'done').length;
+  return { next, past, due: noteDue(sessions, records, now).length };
+}
+
 /* ---------- Uygun saatler (yeni seans penceresi) ---------- */
 // Bir gün için uzmanın çalışma saatlerinden, dolu saatler çıkarılarak "slot" dakikalık başlangıçlar
 export function freeStarts(day: string, avail: Availability[], busy: Busy[], clinicianId: string, slot: number, roomId?: string | null): string[] {

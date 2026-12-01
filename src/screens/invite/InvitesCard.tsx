@@ -8,7 +8,7 @@ import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, listInvites, invit
 import { useNotifications } from '../../lib/notificationsContext';
 import InviteSheet, { SheetInvite, PLAN_IN_INVITE } from './InviteSheet';
 import { errorText } from '../../lib/errors';
-import { FAMILY_LIMIT_TEXT } from '../../lib/billing';
+import { FAMILY_LIMIT_TEXT, PRO } from '../../lib/billing';
 import { track } from '../../lib/track';
 
 // "Aileyi davet et" (e-postayla) + davetlerim (durum, e-posta durumu, yeniden gönder, iptal) + sahip için ekip istatistiği (ortak akislar.md 10).
@@ -108,9 +108,9 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
             <Cta label="Aileyi davet et" onPress={() => {
               if (canInvite || !onPremium) return setSheet({ open: true, existing: null });
               track('plan.family_limit', { from: 'card' });
-              Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Premium\'u gör', onPress: onPremium }]);
+              Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: onPremium }]);
             }} />
-            {!canInvite && <Text style={styles.small}>Ücretsiz planda 5 aile doldu. 6. aile için Premium.</Text>}
+            {!canInvite && <Text style={styles.small}>{`Ücretsiz planda 5 aile doldu. 6. aile için ${PRO.name}.`}</Text>}
             {!!items && items.length > 0 && !!onOpenList && (
               <Pressable onPress={onOpenList} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
                 <Text style={styles.link}>{waiting > 0 ? `Davetlerim · ${waiting} yanıt bekliyor` : 'Davetlerim'}</Text>

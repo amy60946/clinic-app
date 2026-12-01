@@ -24,6 +24,9 @@ import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
 export type RoutineView = 'week' | 'trend' | 'stats' | 'suggest';
 
 const DAY_LETTER = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+const DAY_FULL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+// ekran okuyucu ve web'de tam gün adı ("Salı, 1 Aralık · bugün")
+const dayName = (d: string, today: string) => `${DAY_FULL[isoDow(d) - 1]}, ${Number(d.slice(8))} ${['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][Number(d.slice(5, 7)) - 1]}${d === today ? ' · bugün' : ''}`;
 
 const CELL: Record<CellState, { icon: keyof typeof Ionicons.glyphMap | null; color: string; label: string }> = {
   approved: { icon: 'checkmark-circle', color: colors.ok, label: 'Yaptı, ebeveyn onayladı' },
@@ -124,7 +127,7 @@ function WeekGrid(ctx: ClientCtx) {
             <View style={styles.days}>
               {dates.map((d) => (
                 <View key={d} style={[styles.cellBox, d === today && styles.todayHead]}>
-                  <Text style={[styles.th, { textAlign: 'center', color: d === today ? '#fff' : colors.muted }]}>{DAY_LETTER[isoDow(d) - 1]}</Text>
+                  <Text style={[styles.th, { textAlign: 'center', color: d === today ? '#fff' : colors.muted }]} accessibilityLabel={dayName(d, today)}>{DAY_LETTER[isoDow(d) - 1]}</Text>
                 </View>
               ))}
             </View>
@@ -136,7 +139,7 @@ function WeekGrid(ctx: ClientCtx) {
           <Text style={[styles.th, { width: wide ? 72 : 44, textAlign: 'center' }]}>{wide ? 'Yapılan / plan' : 'Son 7'}</Text>
           {dates.map((d) => (
             <View key={d} style={[styles.cellBox, d === today && styles.todayHead]}>
-              <Text style={[styles.th, { textAlign: 'center', color: d === today ? '#fff' : colors.muted }]}>{DAY_LETTER[isoDow(d) - 1]}</Text>
+              <Text style={[styles.th, { textAlign: 'center', color: d === today ? '#fff' : colors.muted }]} accessibilityLabel={dayName(d, today)}>{DAY_LETTER[isoDow(d) - 1]}</Text>
             </View>
           ))}
         </View>

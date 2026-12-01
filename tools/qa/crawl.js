@@ -60,12 +60,14 @@ async function tap(p, text, opt = {}) {
 // Danışan bölümleri: telefonda ve iPad görünümünde (< 900) alt çubukta (30112026, Moyo Mercek: 4); Rapor Özet'in içinde,
 // Danışan Bilgileri çocuğun adına dokununca. Genişte sol menüde yazıyla.
 const BAR = W < 900;
-const BAR_LABEL = { 'Ev Rutinleri': 'Rutinler', 'Davranışlar ve Olaylar': 'Davranış', 'Ebeveyn Eğitimi': 'Eğitim', 'Takip Planı': 'Plan', Seanslar: 'Seanslar', Notlar: 'Notlar', 'Özet': 'Özet' };
+const BAR_LABEL = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', 'Ebeveyn Eğitimi': 'Eğitim', 'Takip Planı': 'Plan', Notlar: 'Notlar', 'Özet': 'Özet' };
 const barTab = (p, label) => p.locator(`[role="tab"][aria-label^="${label}"]`).filter({ visible: true });
 async function sec(p, label, opt = {}) {
   if (!BAR) return tap(p, label, opt);
   if (label === 'Danışan Bilgileri') return tap(p, p.locator('[aria-label$="Danışan Bilgileri"]').filter({ visible: true }), opt);
   if (label === 'Rapor') { await tap(p, barTab(p, 'Özet'), opt); return tap(p, 'Rapor', opt); }
+  // Seanslar dar düzende çubukta değil: "Sıradaki seans" şeridi alttan pencere açar (5.b A)
+  if (label === 'Seanslar') return tap(p, p.locator('[aria-label$=". Seanslar"]').filter({ visible: true }), opt);
   return tap(p, barTab(p, BAR_LABEL[label] || label), opt);
 }
 const hasSec = async (p, label) => (BAR ? barTab(p, BAR_LABEL[label] || label).count() : visible(p, label).count());
@@ -130,7 +132,7 @@ async function login(b, who) {
   await step(p, 'help', async () => { await tap(p, 'Nasıl kullanılır?'); });
   await closeTop(p);
   // Örnek klinik 1 Aralık 2026'dan beri ücretsiz planda (Moyo Mercek 17): üyelik satırı "Premium · sınırsız aile"
-  await step(p, 'membership', async () => { await tap(p, 'Premium · sınırsız aile'); }, 'Ücretsiz plan · 5 aileye kadar');
+  await step(p, 'membership', async () => { await tap(p, p.getByText(/· sınırsız aile/).filter({ visible: true })); }, 'Ücretsiz plan · 5 aileye kadar');
   await closeTop(p);
   // İptal öncesi akış (uzaktan ayar `cancel_flow`: önizlemede açık, PLAN=1 geçişinde kapalı): Üyeliğin → soru → seçenek → çıkış.
   // Önizlemede mağaza taklit (preview/demo-store.ts, demo.membership); ücretsiz planda abonelik olmadığı için taklit Premium'la açılır.
