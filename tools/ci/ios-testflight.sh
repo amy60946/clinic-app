@@ -72,6 +72,14 @@ archive="$RUNNER_TEMP/ClinicApp.xcarchive"
 xcodebuild -workspace "$ws" -scheme "$scheme" -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$archive" -quiet archive
 [ -d "$archive" ] || { echo "::error::Arşiv oluşmadı"; exit 1; }
+# Ana ekrandaki ad (Moyo Mercek 7): arşivdeki uygulamanın Info.plist'i ve varsa yerelleştirilmiş InfoPlist.strings
+app=$(find "$archive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)
+dn=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$app/Info.plist" 2>/dev/null || true)
+bn=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$app/Info.plist" 2>/dev/null || true)
+want=$(jq -r '.expo.name' app.json)
+echo "Ana ekran adı: CFBundleDisplayName=\"${dn:-yok}\", CFBundleName=\"${bn:-yok}\" ($(basename "$app"))"
+find "$app" -name 'InfoPlist.strings' -print 2>/dev/null | sed 's/^/Yerelleştirilmiş ad dosyası: /'
+[ "$dn" = "$want" ] || echo "::warning::Ana ekran adı \"$want\" değil: \"${dn:-yok}\""
 # Ödeme anahtarı verildiyse JS paketinde olmalı; gizli RevenueCat anahtarı (sk_) asla pakette olmamalı (ParentApp'teki denetim)
 jsb=$(find "$archive/Products/Applications" -name 'main.jsbundle' | head -1)
 if [ -n "${EXPO_PUBLIC_REVENUECAT_IOS_KEY:-}" ]; then
