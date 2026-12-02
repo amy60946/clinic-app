@@ -370,7 +370,11 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
   const total = cols.reduce((n, c) => n + c.w, 0);
   const width = Math.max(total, avail);
   const cell = (c: Col<R>) => [styles.cell, { width: Math.floor((c.w * width) / total) }];
+  // dar ekranda son sütunlar görünmeyebilir: tablonun yana kaydığını söyle (ör. ABC'de "Sonuç" tam kenarda bitiyordu)
+  const scrolls = avail > 0 && total > avail;
   return (
+    <View style={{ gap: 4 }}>
+    {scrolls && <Text style={[styles.small, { textAlign: 'right' }]}>{`Öteki sütunlar için sağa kaydır ›`}</Text>}
     <View style={styles.table} onLayout={(e) => setAvail(Math.floor(e.nativeEvent.layout.width) - 2)}>
       <ScrollView horizontal showsHorizontalScrollIndicator>
         <View style={{ width }}>
@@ -387,6 +391,7 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
           })}
         </View>
       </ScrollView>
+    </View>
     </View>
   );
 }
@@ -477,7 +482,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
         </Pressable>
       )}
       {askPeriod && (
-        <View style={[styles.toggleRow, { alignItems: 'flex-start' }]}>
+        <View style={[styles.toggleRow, period && { alignItems: 'flex-start' }]}>
           <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
             <Text style={styles.optTitle}>Yeni bir dönem mi başlıyor?</Text>
             <Text style={styles.small}>Strateji listesi değişti. Açarsan bugün raporda yeni dönem olarak işaretlenir; önce / sonra bu günden karşılaştırılır. Aile görmez.</Text>

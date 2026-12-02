@@ -33,7 +33,7 @@ const PREP_EXTRA = { now: '2027-03-31T09:00:00Z', session: null, lastNote: null,
 
 const FORBIDDEN = ['işe yaradı', 'etkili', 'düzeldi', 'iyileşti', 'başarı', 'tedavi', 'sayesinde', 'çünkü', 'dikkat eksikliği', 'dürtüsel', 'endişe verici'];
 const forbiddenIn = (s) => FORBIDDEN.filter((w) => s.toLocaleLowerCase('tr').includes(w)).concat(/(^|[\s"'(])tanı([\s.,;:)]|$)/u.test(s) ? ['tanı'] : []);
-// Rapordaki bütün cümleler (Ayrıntı satırları dahil; alt bilgi ve "Yöntem:" notu hariç: o not yasak ifadeyi "denmez" diye anar)
+// Rapordaki bütün cümleler (Ayrıntı satırları dahil; alt bilgi hariç)
 function allText(t) {
   const out = [...t.summary, ...t.family];
   const part = (x) => { if (!x) return; out.push(...(x.evaluation ?? []), ...(x.advice ?? []));
@@ -41,8 +41,8 @@ function allText(t) {
     for (const d of x.details ?? []) out.push(...(d.lines ?? []), d.table?.note ?? ''); };
   t.behaviors.forEach(part); part(t.routine); part(t.steps); part(t.time); part(t.strategy);
   const k = t.strategy?.kit; if (k) { part(k.triggers); part(k.consequence); part(k.states); }
-  // "… denmez" notları yasak ifadeyi adıyla anar (yöntem ve strateji notu)
-  return out.filter((x) => x && !x.startsWith('Yöntem:') && !/"[^"]+" denmez/.test(x));
+  // "… denmez" notu yasak ifadeyi adıyla anar (strateji notu)
+  return out.filter((x) => x && !/"[^"]+" denmez/.test(x));
 }
 
 /* ---------- Yön ---------- */
@@ -116,6 +116,20 @@ test('Aşama 2 metinlerinde yasak sözcük yok; aile metninde kit ve rutin eşle
   for (const s of allText(t)) assert.deepEqual(forbiddenIn(s), [], s);
   const fam = [...t.family, ...t.behaviors.flatMap((b) => [b.family].flat())].join(' ');
   assert.doesNotMatch(fam, /Rutinle aynı gün|tetikleyici|hipotez/i);
+});
+
+// Kullanıcı kararı 2 Aralık 2026 (Moyo Mercek geri bildirimi 1): Ayrıntı'da veri kalır; "Yöntem", "Dayanak" ve "kaynak:" notları yazılmaz
+test('Ayrıntı satırlarında yöntem, dayanak ve kaynak notu yok (Aşama 1 ve Aşama 2, hazırlık dahil)', () => {
+  for (const phase2 of [false, true]) {
+    const inp = sampleTrendInput('2027-03-31', 'Deniz', { phase2 });
+    const t = buildTrend(inp);
+    const parts = [...t.behaviors, t.routine, t.steps, t.time, t.strategy, t.strategy?.kit?.triggers, t.strategy?.kit?.consequence, t.strategy?.kit?.states];
+    const lines = parts.flatMap((x) => (x?.details ?? []).flatMap((d) => d.lines ?? []));
+    assert.ok(lines.length > 3);
+    for (const l of lines) assert.doesNotMatch(l, /Yöntem:|Dayanak:|kaynak:/i, l);
+    const p = buildPrep(inp, PREP_EXTRA);
+    for (const l of p.details) assert.doesNotMatch(l, /Yöntem:|Dayanak:|kaynak:/i, l);
+  }
 });
 
 /* ---------- Hazırlık (R2): durum kartı ---------- */

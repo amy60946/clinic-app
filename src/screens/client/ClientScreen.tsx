@@ -80,6 +80,7 @@ export type ClientCtx = {
   weeks: number;
   reload?: () => Promise<void>;     // çocuğun görev/kayıt verisini yeniden okur (aile az önce bir öneriyi kabul ettiyse)
   openReport?: () => void;          // Özet'teki kısa özetten Rapor'a (Davranış trendi; Moyo Mercek 2)
+  scrollTo?: (node: View) => void;  // iPhone / iPad'de sayfayı bir görünüme kaydırır (rapor özetindeki "bölüm n" bağlantısı)
   // Davranış Kayıtları bölümü kalktı (10 Kasım 2026); Takip Planı'ndaki "Davranış kaydı · son 4 hafta" satırı yalnız bilgi (openAbc verilmez)
   openAbc?: (goalId: string) => void;
 };
@@ -116,6 +117,9 @@ export default function ClientScreen({
   const [access, setAccess] = useState(false);
   const [switcher, setSwitcher] = useState(false);
   const [sessionsOpen, setSessionsOpen] = useState(false);   // dar düzende Seanslar alttan açılan pencerede (5.b A)
+  // dar düzende Danışan Bilgileri de alttan pencerede (kullanıcı geri bildirimi 2 Aralık 2026, Moyo Mercek geri bildirim 12): ada dokununca
+  // bölüm değişiyor, Özet | Rapor seçicisi kayboluyor ve geri dönüş yolu görünmüyordu; pencere kapanınca kalınan yere dönülür
+  const [infoOpen, setInfoOpen] = useState(false);
   const [stripKey, setStripKey] = useState(0);
   const { desktop } = useLayout();
   const planOn = config.flag(CARE_PLAN_FLAG);
@@ -214,12 +218,13 @@ export default function ClientScreen({
   const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   const ctx: ClientCtx | null = data && data.child ? {
-    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'),
+    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'), scrollTo: scrollToNode,
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
   // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar
   useEffect(() => {
     if (bar && tab === 'sessions' && !sample) { setSessionsOpen(true); setTab('routine'); }
+    if (bar && tab === 'details') { setInfoOpen(true); setTab('routine'); }
   }, [bar, tab, sample]);
   useEffect(() => {
     if (!planOn && tab === 'goals') setTab(trainingOn ? 'training' : 'routine');
@@ -242,10 +247,10 @@ export default function ClientScreen({
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {bar ? (
-            <Pressable onPress={() => go('details')} accessibilityRole="button" accessibilityLabel={`${client.child_name || 'Adsız'}: Danışan Bilgileri`} hitSlop={6}
+            <Pressable onPress={() => { setInfoOpen(true); track('client.info'); }} accessibilityRole="button" accessibilityLabel={`${client.child_name || 'Adsız'}: Danışan Bilgileri`} hitSlop={6}
               style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4 }, pressed && { opacity: 0.7 }]}>
               <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>
-              <Ionicons name={tab === 'details' ? 'information-circle' : 'information-circle-outline'} size={18} color={colors.muted} />
+              <Ionicons name="chevron-down" size={16} color={colors.muted} />
             </Pressable>
           ) : <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>}
           {sample && <Text style={styles.sampleTag}>Örnek aile</Text>}
@@ -284,7 +289,6 @@ export default function ClientScreen({
           {bar && (tab === 'summary' || tab === 'report') && (
             <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Özet' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
           )}
-          {bar && tab === 'details' && <Text style={[styles.closedMenuText, { marginTop: 4, marginBottom: 8 }]}>Danışan Bilgileri</Text>}
           {!bar && !menuOpen && (
             <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={`Bölüm: ${sections.find((x) => x.id === tab)?.label ?? ''}. Menüyü aç`} style={styles.closedMenu}>
               <Text style={styles.closedMenuText} numberOfLines={1}>{sections.find((x) => x.id === tab)?.label ?? ''}</Text>
@@ -313,7 +317,7 @@ export default function ClientScreen({
               : <SessionsTab {...ctx} team={team} clients={clients} onOpenTab={(t) => go(t === 'suggestions' ? 'routine' : t)} />)}
             {tab === 'notes' && <NotesTab {...ctx} />}
             {tab === 'report' && <ReportTab {...ctx} />}
-            {tab === 'details' && (
+            {tab === 'details' && !bar && (
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => setAccess(true) : undefined}
                 onRevoke={sample ? undefined : revoke} />
@@ -372,7 +376,7 @@ export default function ClientScreen({
       {bar && ctx && (
         <LiquidTabBar<Section> items={BAR.map((b) => ({ ...b, dot: !!dots[b.id] || (b.id === 'summary' && !!dots.report) }))}
           hide={BAR.map((b) => b.id).filter((id) => !sections.some((x) => x.id === id))}
-          active={tab === 'report' ? 'summary' : tab === 'details' ? null : tab} onSelect={(to) => { if (to !== tab) { go(to); track('client.bar', { to }); } }} />
+          active={tab === 'report' ? 'summary' : tab} onSelect={(to) => { if (to !== tab) { go(to); track('client.bar', { to }); } }} />
       )}
       {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
@@ -390,6 +394,19 @@ export default function ClientScreen({
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               <SessionsTab {...ctx} team={team} clients={clients}
                 onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+      )}
+      {bar && ctx && (
+        <Modal visible={infoOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInfoOpen(false)}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+            <SheetHeader title="Danışan Bilgileri" sub={client.child_name || undefined} onClose={() => setInfoOpen(false)} />
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+              {/* iOS'ta bir pencere açıkken ikincisi açılmaz: önce bu kapanır, sonra ekip erişimi açılır */}
+              <DetailsTab {...ctx} team={team}
+                onTeamAccess={!sample && owner && team.length > 1 ? () => { setInfoOpen(false); setTimeout(() => setAccess(true), 350); } : undefined}
+                onRevoke={sample ? undefined : () => { setInfoOpen(false); setTimeout(revoke, 350); }} />
             </ScrollView>
           </SafeAreaView>
         </Modal>

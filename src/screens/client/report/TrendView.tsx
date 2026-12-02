@@ -19,7 +19,7 @@ export const SECTION_TITLES = ['Hedef davranışlar', 'Rutin adımları', 'Zaman
 export default function TrendView({ t, view, onJump, onSection, strategyPick }: {
   t: TrendReport; view: View_;
   onJump?: (section: number) => void;                       // yönetici özetindeki "bölüm n" bağlantısı
-  onSection?: (section: number, y: number) => void;         // bölüm başlığının yeri (kaydırma için)
+  onSection?: (section: number, node: View | null) => void; // bölümün görünümü (iOS'ta kaydırma için; web'de nativeID yeter)
   strategyPick?: (behaviorId: string) => void;              // bölüm 4: uzman başka hedef davranışı seçer
 }) {
   const u = view === 'u';
@@ -126,29 +126,28 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
   );
 }
 
-// "… (bölüm 2)." → metin parantezsiz; altında dokunulabilir "Bölüm 2 ›" (satır içi bağlantı kayan satırda üst üste ölçülüyordu)
+// "… (bölüm 2)." → bağlantı cümlenin içinde, sözünü ettiği yerde: "… (bölüm 2 ›)". Hangi maddeye ait olduğu sorulmaz
+// (kullanıcı geri bildirimi 2 Aralık 2026: maddenin altındaki ayrı bağlantı satırı hangi maddeyle ilgili, anlaşılmıyordu).
+// İç içe Text tek metin düğümüdür; kayan satırda ayrı kutu ölçülmez.
 function Linked({ text, onJump }: { text: string; onJump: (n: number) => void }) {
-  const refs = [...new Set([...text.matchAll(/bölüm (\d)/g)].map((m) => Number(m[1])))];
-  const clean = text.replace(/ \(bölüm \d\)/g, '');
+  const parts = text.split(/\(bölüm (\d)\)/g);   // tek sıradakiler bölüm numarası
   return (
-    <View style={{ flex: 1, gap: 4 }}>
-      <Text style={st.summaryText}>{clean}</Text>
-      {refs.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {refs.map((n) => (
-            <Pressable key={n} onPress={() => onJump(n)} accessibilityRole="link" hitSlop={8} accessibilityLabel={`Bölüm ${n}: ${SECTION_TITLES[n - 1]}`}>
-              <Text style={st.link}>{`Bölüm ${n} ›`}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-    </View>
+    <Text style={st.summaryText}>
+      {parts.map((p, i) => (i % 2 === 0 ? p : (
+        <Text key={i}>
+          {'('}
+          <Text style={st.link} onPress={() => onJump(Number(p))} accessibilityRole="link" suppressHighlighting
+            accessibilityLabel={`Bölüm ${p}: ${SECTION_TITLES[Number(p) - 1]}`}>{`bölüm\u00a0${p}\u00a0›`}</Text>
+          {')'}
+        </Text>
+      )))}
+    </Text>
   );
 }
 
-function Section({ n, children, onSection }: { n: number; children: React.ReactNode; onSection?: (n: number, y: number) => void }) {
+function Section({ n, children, onSection }: { n: number; children: React.ReactNode; onSection?: (n: number, node: View | null) => void }) {
   return (
-    <View nativeID={`trend-sec-${n}`} onLayout={(e) => onSection?.(n, e.nativeEvent.layout.y)} style={{ gap: 10 }}>
+    <View nativeID={`trend-sec-${n}`} ref={(r) => onSection?.(n, r)} collapsable={false} style={{ gap: 10 }}>
       <View style={st.secHead}>
         <View style={st.secNum}><Text style={st.secNumText}>{n}</Text></View>
         <Text style={st.secTitle} accessibilityRole="header">{SECTION_TITLES[n - 1]}</Text>
@@ -204,19 +203,34 @@ function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
   return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;
 }
 
+// Birden çok cümle varsa küçük yuvarlak madde imiyle (yönetici özetindeki gibi); tek cümle düz yazı. Baskıda da aynı (trendHtml block).
+function Items({ items }: { items: string[] }) {
+  if (items.length === 1) return <Text style={st.body}>{nb(items[0])}</Text>;
+  return (
+    <View style={{ gap: 4 }}>
+      {items.map((x) => (
+        <View key={x} style={st.bulletRow}>
+          <Text style={st.itemDot}>•</Text>
+          <Text style={[st.body, { flex: 1 }]}>{nb(x)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: string[] }) {
   return (
     <View style={{ gap: 8 }}>
       {evaluation.length > 0 && (
         <View style={{ gap: 3 }}>
           <Text style={st.kicker}>{evaluation.length > 1 ? 'Bulgular' : 'Bulgu'}</Text>
-          {evaluation.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
+          <Items items={evaluation} />
         </View>
       )}
       {advice.length > 0 && (
         <View style={{ gap: 3 }}>
-          <Text style={st.kicker}>Öneri</Text>
-          {advice.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
+          <Text style={st.kicker}>{advice.length > 1 ? 'Öneriler' : 'Öneri'}</Text>
+          <Items items={advice} />
         </View>
       )}
     </View>
@@ -227,7 +241,7 @@ function Family({ lines }: { lines: string[] }) {
   return (
     <View style={{ gap: 3 }}>
       <Text style={st.kicker}>Bu dönemde</Text>
-      {lines.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
+      <Items items={lines} />
     </View>
   );
 }
@@ -404,7 +418,7 @@ function KitBars({ head, rows, refPct }: { head: [string, string, string]; rows:
         <View key={r.key} style={[st.barRow, r.dim && { opacity: 0.55 }, r.bold && st.kitGroup]}>
           <View style={st.barTop}>
             <View style={{ flex: 1, minWidth: 0, gap: 3, paddingLeft: r.indent ? 12 : 0 }}>
-              <Text style={[st.body, r.bold && { fontWeight: '700' }]} numberOfLines={3}>{r.label}</Text>
+              <Text style={[st.body, r.bold && { fontWeight: '700' }]}>{r.label}</Text>
               {r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? TAG_BG.good : TAG_BG.bad }]}><Text style={[st.tagText, { color: r.tag === 'above' ? TAG_FG.good : TAG_FG.bad }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
             </View>
             <Text style={[st.td, st.colPct, st.num]}>{r.cells[0]}</Text>
@@ -490,15 +504,16 @@ function KitView({ k }: { k: KitSection }) {
 
 const st = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEF1FA', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEF1FA', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, maxWidth: '100%' },
   warn: { backgroundColor: '#FFF3D6' },
-  badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy },
+  badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
   summary: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.line },
   summaryTitle: { fontSize: 15, fontWeight: '800', color: colors.navy },
   bulletRow: { flexDirection: 'row', gap: 8 },
   bullet: { fontSize: 14, color: colors.navy, lineHeight: 21 },
   summaryText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 21 },
-  link: { color: colors.navy, fontSize: 13, fontWeight: '700' },
+  link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline' },
+  itemDot: { fontSize: 14, color: colors.muted, lineHeight: 20 },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   secNumText: { color: '#fff', fontSize: 13, fontWeight: '800' },

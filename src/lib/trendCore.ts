@@ -476,14 +476,11 @@ export function buildTrend(r: TrendInput): TrendReport {
         ? `"Bugün olmadı": ${none.size} gün. Olaylı ${withInc.size} gün; kayıtlı ${recorded} günün her birinde ortalama ${one(inc.length / recorded)} olay.`
         : '"Bugün olmadı" işaretlenmedi: olay kaydı olmayan günlerin olaysız mı, kaydedilmemiş mi olduğu bilinmiyor.');
     }
-    lines.push(`${inc.length} olay · kaynak: ebeveyn bildirimi.`);
+    lines.push(`${inc.length} olay.`);
     keep(inc.length);
     for (const p of allPh) {
-      lines.push(`${p.kind === 'change' ? 'Değişiklik' : 'Müdahale'}: ${q(p.label)}, ${longDate(p.starts_on)}${inWin(p.starts_on) ? ` (${weekOf(p.starts_on) + 1}. hafta)` : p.starts_on < w.start ? ' (dönemden önce)' : ' (dönemden sonra)'} · kaynak: uzmanın işareti.`);
+      lines.push(`${p.kind === 'change' ? 'Değişiklik' : 'Müdahale'}: ${q(p.label)}, ${longDate(p.starts_on)}${inWin(p.starts_on) ? ` (${weekOf(p.starts_on) + 1}. hafta)` : p.starts_on < w.start ? ' (dönemden önce)' : ' (dönemden sonra)'}.`);
     }
-    lines.push(r2
-      ? `Yöntem: R2 dönem karşılaştırması (önce en az 3, sonra en az 5 hafta; ortanca farkı en az 1 ${isDur ? 'dakika' : 'olay'} ve en az %20) · R3 seyir${band ? ' · R4 başlangıç aralığı' : ''} · R1 eksik kayıt haftası${r15 ? ' · R15 aynı gün eşleştirme (olayın günü, adımın o günkü durumu)' : ''}. "Müdahale işe yaradı" denmez: tekrarlanan bir karşılaştırma yok.`
-      : `Yöntem: R2a dönem karşılaştırması (ilk yarı / son yarı, en az 6 hafta; ortanca farkı en az 1 ${isDur ? 'dakika' : 'olay'} ve en az %20)${n >= 6 ? ' · R3 seyir' : ''}${band ? ' · R4 başlangıç aralığı' : ''} · R1 eksik kayıt haftası${r15 ? ' · R15 aynı gün eşleştirme (olayın günü, adımın o günkü durumu)' : ''}.`);
     details.push({ lines });
     if (r15) details.push(r15);
 
@@ -690,7 +687,6 @@ export function buildTrend(r: TrendInput): TrendReport {
     details.push({ lines: [
       anyReason ? `"Yapamam" nedeni: Zor ${reasons.hard} · Vakit yok ${reasons.no_time} · İstemedim ${reasons.did_not_want} · Başka ${reasons.other} · Boş ${blank}.` : '"Yapamam" nedeni boş: oyun nedeni sormuyor.',
       ...(hidden.length ? [`Grafikte gösterilmeyen rutinler: ${hidden.map((l) => l.title).join(', ')}.`] : []),
-      'Yöntem: dönem karşılaştırması (ilk 4 / son 4 hafta, fark en az 5 puan) · R7 seyir (en az 3 hafta aynı yönde, toplam en az 10 puan) · R8 adım sınıfı (her uçta en az 10 planlı gün) · R9 geri alma.',
     ] });
     return { lines, hidden, evaluation, advice, steps: rows, stepEvaluation, stepAdvice, details, family, compare };
   }
@@ -716,8 +712,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       'Ortam olayı: davranıştan önce gelen ve olasılığını değiştiren koşul (uyku, açlık, program değişikliği).',
       r.noneDays ? '"Bugün olmadı" işaretlenen günler olaysız sayılır; işaretlenmemiş boş hücre olay olmadığını kesin göstermez.' : 'Olaysız günler kaydedilmiyor; boş hücre olay olmadığını kesin göstermez.',
       `Haritaya girmeyen kayıtlar: hedef davranışa bağlı olmayan ${other} olay, eski davranış kaydı ${abcN}.`,
-      `${total} olay · kaynak: ebeveyn bildirimi.`,
-      'Yöntem: R10 (ilk ve son olay arası en az 28 gün ve en az 15 olay; öne çıkan hücre ortalamanın en az iki katı ve en az 5 olay; yoğunlaşma olayların en az %40\'ı). Dayanak: Touchette 1985, Kahng 1998, Kennedy ve Itkonen 1993.',
+      `${total} olay.`,
     ] }];
     keep(total, other, abcN);
     // R10 (rapor.md §11, 1 Aralık 2026): pencere içinde ilk ve son olay arası en az 28 gün ve en az 15 olay
@@ -829,8 +824,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     });
     const details: Detail[] = [{ title: 'Tepki dağılımı', lines: [
       'Tepki ebeveynin değerlendirmesidir. Strateji rastgele seçilmediği için "işe yaradı" denmez, "birlikte görüldü" denir.',
-      `${inc.length} olay, tepkisi işaretli ${inc.filter((i) => i.response !== null && i.response !== undefined).length} · kaynak: ebeveyn bildirimi.`,
-      'Yöntem: R11 (satırda en az 5 olay; genelin en az 20 puan üstü ve en az 3 olumlu tepki = "genelin üzerinde"; en az 20 puan altı = "genelin altında").',
+      `${inc.length} olay, tepkisi işaretli ${inc.filter((i) => i.response !== null && i.response !== undefined).length}.`,
     ], table: { columns: ['Strateji', 'İyi (4–5)', 'Orta (3)', 'Kötü (1–2)', 'Tepki işaretlenmedi'], rows: dist } }];
     return { line: null, behaviorId: b.id, behaviorTitle: b.title, choices, rows, general, evaluation, advice, family, details, kit };
   }
@@ -875,8 +869,7 @@ export function buildTrend(r: TrendInput): TrendReport {
         } else evaluation.push('Öne çıkan tetikleyici yok: hiçbiri olayların en az %30\'unda ve en az 5 olayda seçilmedi.');
         triggers = { line: null, evaluation, advice, foot: trigFoot, rows, total, details: [{ lines: [
           'Sayılar olay sayısıdır; bir olayda tek tetikleyici seçilir.',
-          `n = ${total} · kaynak: ebeveyn bildirimi (listeden seçilirse).`,
-          'Yöntem: R12 en sık tetikleyici (olayların en az %30\'u ve en az 5 olay).',
+          `${total} olay.`,
         ] }] };
       }
     }
@@ -915,7 +908,6 @@ export function buildTrend(r: TrendInput): TrendReport {
             details: [{ lines: [
               'Göreli değişim ("%69 azaldı") küçük tabanda abartır; bu yüzden olayların payı ve sayısı birlikte verilir.',
               'Aileye giden sürümde yer almaz: ebeveyni suçlar gibi okunabilir.',
-              'Yöntem: R14 sonuç payı (en az 10 olay). Dayanak: NICE NG11 1.5.9 (özet cümle, hipotez); Thompson ve Iwata 2007; Pence 2009.',
             ], table: { columns: ['Sonuç (olay)', 'Öncesi', 'Sonrası'], rows: [
               ...rows.map((x) => [x.label, String(x.ca), String(x.cz)]),
               ['Bütün olaylar', String(A.length), String(Z.length)],
@@ -981,7 +973,6 @@ export function buildTrend(r: TrendInput): TrendReport {
         foot: `**Olumlu tepki payı:** çocuğun tepkisinin 4 ya da 5 işaretlendiği olayların, o satırdaki olaylara oranı. **Olay:** o satırdaki olay sayısı.${general === null ? '' : ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${roundHalfUp(general)}).`} —: 5 olaydan az, oran yazılmaz; hücreler Ayrıntı tablosunda.`,
         details: [{ title: 'Tetikleyici × strateji tablosunun tamamı', lines: [
           'Hücre: olumlu tepki / o durumda o stratejinin kullanıldığı olay. Gri hücreler 5 olaydan az, yorumlanmaz.',
-          'Yöntem: R11 hücre düzeyinde (en az 5 olay). Oran koşullu paydır; karşılaştırma ölçütü bütün olaylardaki olumlu tepki payı. Bugün olay başına tek strateji seçiliyor; iki strateji birlikte kullanıldıysa görünmez. Dayanak: Martens 2008.',
         ], table: { columns: ['Durum', ...usedS, 'Toplam'], rows: matrix } }],
       };
     }

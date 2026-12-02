@@ -90,7 +90,7 @@ function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRe
   const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>`;
   const fig = `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
   const body = view === 'u'
-    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block('Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
+    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(c.advice.length > 1 ? 'Öneriler' : 'Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
     : block('Bu dönemde', [c.family]);
   return `<div class="kart">${head}${fig}${body}</div>`;
 }
@@ -131,13 +131,13 @@ function routinesSection(R: RoutineSection | null, t: TrendReport, view: 'u' | '
   const legend = `<div class="lejant">${R.lines.map((l) => `<span>${SYM.line(routineDash(l.style))} ${esc(l.title)}</span>`).join('')}${anyAdd ? `<span>${SYM.added} adım eklendi</span>` : ''}</div>`;
   const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks))}</figure>` : '';
   const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Rutin başına haftalık onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün</div></div></div>${chart}${
-    view === 'u' ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block('Öneri', R.advice)}` : block('Bu dönemde', R.family)}</div>`;
+    view === 'u' ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}` : block('Bu dönemde', R.family)}</div>`;
   const foot = view === 'u'
     ? '<p class="dip"><b>İlk 4 hafta ○:</b> adımın dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftasında onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta ●:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan). <b>az veri:</b> uçlardan birinde 10\'dan az planlı gün; oran ve sınıf yazılmaz.</p>'
     : '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında onaylandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
   const k2 = R.steps.length
     ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">İlk 4 hafta ○ → son 4 hafta ●, ölçek %0–100</div></div></div>${dumbbell(R.steps, view)}${foot}${
-      view === 'u' ? `${block(R.stepEvaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.stepEvaluation)}${block('Öneri', R.stepAdvice)}` : ''}</div>`
+      view === 'u' ? `${block(R.stepEvaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Öneriler' : 'Öneri', R.stepAdvice)}` : ''}</div>`
     : '';
   return section('2', 'Rutin adımları', k1, k2, view === 'u' ? ekRef('Rutin adımları', R.details) : '');
 }
@@ -165,7 +165,7 @@ function timeSection(T: TimeSection | null, t: TrendReport, view: 'u' | 'a', ekR
     return line ? section('3', 'Zaman dağılımı', `<div class="kart">${block('Bu dönemde', [line])}</div>`) : '';
   }
   const body = T.enough
-    ? `${heatTable(T)}${block(T.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', T.evaluation)}${block('Öneri', T.advice)}`
+    ? `${heatTable(T)}${block(T.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', T.evaluation)}${block(T.advice.length > 1 ? 'Öneriler' : 'Öneri', T.advice)}`
     : `<p class="satir">${esc(T.line ?? '')}</p>`;
   return section('3', 'Zaman dağılımı', `<div class="kart">${body}${ekRef('Zaman dağılımı', T.details)}</div>`);
 }
@@ -189,7 +189,7 @@ function strategySection(G: StrategySection | null, t: TrendReport, view: 'u' | 
   const foot = `<p class="dip"><b>Olumlu tepki payı:</b> ${esc(who)} tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırda tepkisi işaretlenen olaylara oranı. <b>Olay:</b> stratejinin uygulandığı olay sayısı. <b>Kesikli çizgi:</b> bütün olaylarda olumlu tepki payı${ref === null ? '' : ` (${pctT(G.general)})`}. <b>—:</b> 5 olaydan az, oran yazılmaz.</p>`;
   const list = `<div class="lst" style="--c:${cols};--m:${colsM}">${head}${rows}</div>`;
   const body = view === 'u'
-    ? `${block(G.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', G.evaluation)}${block('Öneri', G.advice)}${ekRef(`Strateji ve tepki · ${G.behaviorTitle}`, G.details)}`
+    ? `${block(G.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', G.evaluation)}${block(G.advice.length > 1 ? 'Öneriler' : 'Öneri', G.advice)}${ekRef(`Strateji ve tepki · ${G.behaviorTitle}`, G.details)}`
     : block('Bu dönemde', G.family ? [G.family] : []);
   return section('4', 'Strateji ve tepki', `<div class="kart"><div class="kbas"><div class="kad"><h3>${esc(G.behaviorTitle)}</h3><div class="alt">Ebeveynin uyguladığı strateji ve çocuğun tepkisi</div></div></div>${list}${foot}${body}</div>`);
 }
@@ -206,7 +206,7 @@ function kitSection(K: KitSection, ekRef: (title: string, details: Detail[]) => 
   const cols = 'minmax(0,1.25fr) minmax(0,1fr) 78px 44px', colsM = 'minmax(0,1fr) 78px 44px';
   const card = (title: string, sub: string, inner: string) => `<div class="kart"><div class="kbas"><div class="kad"><h3>${esc(title)}</h3><div class="alt">${esc(sub)}</div></div></div>${inner}</div>`;
   const bodyOf = (p: { evaluation: string[]; advice: string[]; details: Detail[] }, ek: string) =>
-    `${block(p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', p.evaluation)}${block('Öneri', p.advice)}${ekRef(ek, p.details)}`;
+    `${block(p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', p.evaluation)}${block(p.advice.length > 1 ? 'Öneriler' : 'Öneri', p.advice)}${ekRef(ek, p.details)}`;
   const T = K.triggers;
   if (T) {
     const inner = T.line ? `<p class="satir">${esc(T.line)}</p>` : `<div class="lst" style="--c:${cols};--m:${colsM}"><div class="row hd"><div>Tetikleyici</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">Olayların payı</div><div class="n">Olay</div></div>${

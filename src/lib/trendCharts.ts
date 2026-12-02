@@ -4,6 +4,9 @@
 import type { BehaviorCard, LogKind, RoutineLine, WeekCol } from './trendCore.ts';
 import { half, roundHalfUp } from './trendText.ts';
 
+// Çizginin yanındaki 10,5 pt yazıya sığan harf sayısı (ortalama harf ~5,9 px, 8 px pay)
+const fitChars = (px: number) => Math.max(8, Math.floor((px - 8) / 5.9));
+
 export type Shape =
   | { t: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; w: number; dash?: string }
   | { t: 'path'; d: string; stroke: string; w: number; fill?: string; dash?: string }
@@ -67,13 +70,16 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   const shown = c.phases.slice(-3);
   shown.forEach((p, i) => {
     const px = p.index > 0 ? (x(p.index - 1) + x(p.index)) / 2 : x(0);
-    const max = W < 480 ? 14 : 26;
-    const label = p.label.length > max ? `${p.label.slice(0, max - 1)}…` : p.label;
+    // ad, çizginin yazıldığı yanında kalan yere göre kısalır (10,5 pt yazıda harf başına ~5,9 px); sabit harf sayısıyla değil
     const right = px > W * 0.6;
+    const max = fitChars(right ? px - PAD_L : W - PAD_R - px);
+    const label = p.label.length > max ? `${p.label.slice(0, max - 1)}…` : p.label;
     s.push({ t: 'line', x1: px, y1: 4 + (i % 2) * 13, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
     s.push({ t: 'text', x: px + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
     // x ekseninde müdahale haftası (uçlardaki "1. hafta" ve son haftayla çakışmıyorsa)
-    if (px - x(0) > 56 && x(n - 1) - px > 56) s.push({ t: 'text', x: px, y: H - 4, s: `${p.index + 1}. hafta`, size: 11, fill: NEUTRAL, anchor: 'middle' });
+    // yazı o haftanın noktasının altında (çizgi iki haftanın arasında durur)
+    const wx = x(p.index);
+    if (wx - x(0) > 56 && x(n - 1) - wx > 56) s.push({ t: 'text', x: wx, y: H - 4, s: `${p.index + 1}. hafta`, size: 11, fill: NEUTRAL, anchor: 'middle' });
   });
   const color = KIND[c.main].color;
   let d = '';
@@ -109,9 +115,10 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   const adds = new Map<number, string[]>();
   for (const l of lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
   [...adds.entries()].forEach(([wk, steps], i) => {
-    // dar grafikte ad yazılmaz ("1 adım eklendi"); adlar Ayrıntı'daki tabloda
-    const label = steps.length > 1 || W < 480 ? `${steps.length} adım eklendi` : `${steps[0].length > 22 ? `${steps[0].slice(0, 21)}…` : steps[0]} eklendi`;
+    // tek adımda adı yazılır, yanında kalan yere sığdığı kadar; sığmıyorsa ya da birden çok adımda sayı ("2 adım eklendi"); adlar Ayrıntı'daki tabloda
     const right = x(wk) > W * 0.6;
+    const max = fitChars(right ? x(wk) - PAD_L : W - PAD_R - x(wk)) - ' eklendi'.length;
+    const label = steps.length > 1 || max < 8 ? `${steps.length} adım eklendi` : `${steps[0].length > max ? `${steps[0].slice(0, max - 1)}…` : steps[0]} eklendi`;
     s.push({ t: 'line', x1: x(wk), y1: 4 + (i % 2) * 13, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
     s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
   });

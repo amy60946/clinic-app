@@ -137,7 +137,7 @@ export function OptionList({ label, hint, add, item, values, onChange }: {
 }
 
 const st = StyleSheet.create({
-  box: { gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: '#FAFBFC', marginLeft: 26 },
+  box: { gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: '#FAFBFC' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   label: { fontSize: 13, fontWeight: '700', color: colors.navy },
   formLabel: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 6 },

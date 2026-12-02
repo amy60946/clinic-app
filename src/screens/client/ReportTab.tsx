@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { markReportSeen } from '../SampleTour';
 import { CoachTarget, useCoachEmit } from '../../lib/coach';
 import { View, Text, TextInput, Alert, Platform, Pressable, StyleSheet } from 'react-native';
@@ -42,7 +42,7 @@ const sentAt = (iso: string) => {
 type Sent = { state: 'loading' } | { state: 'missing' } | { state: 'ok'; rows: SentReport[] } | { state: 'error'; text: string };
 type Src = { state: 'loading' } | { state: 'ok'; src: TrendSource } | { state: 'error'; text: string };
 
-export default function ReportTab({ client, me, data, today }: ClientCtx) {
+export default function ReportTab({ client, me, data, today, scrollTo }: ClientCtx) {
   const cfg = useClientConfig();
   const ai = cfg.flag(REPORT_AI_FLAG);
   const v2 = cfg.flag(REPORT_V2_FLAG);
@@ -157,8 +157,11 @@ export default function ReportTab({ client, me, data, today }: ClientCtx) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // Özetteki "bölüm n" bağlantısı: web'de tarayıcı kaydırır, iPhone / iPad'de danışan sayfasının kaydırması (ClientCtx.scrollTo)
+  const secs = useRef<Record<number, View | null>>({});
   const jump = (n: number) => {
     if (Platform.OS === 'web') (document.getElementById(`trend-sec-${n}`) as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else { const node = secs.current[n]; if (node) scrollTo?.(node); }
   };
 
   return (
@@ -187,7 +190,7 @@ export default function ReportTab({ client, me, data, today }: ClientCtx) {
 
       {src.state === 'loading' ? <Card><Text style={styles.body}>Rapor hazırlanıyor…</Text></Card>
         : src.state === 'error' ? <Card style={{ gap: 10 }}><Text style={styles.body}>{src.text}</Text><SmallButton label="Yeniden dene" onPress={() => load(true)} /></Card>
-        : t && <TrendView t={t} view={view} onJump={jump} strategyPick={setPick} />}
+        : t && <TrendView t={t} view={view} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />}
 
       {t && (
         <>

@@ -328,7 +328,7 @@ test('§8.6 tepkisi boş olaylar strateji paydasına girmez', () => {
   assert.equal(s.family, '"Ayırma" uyguladığınız ve tepki işaretlediğiniz 3 olayın üçünde Ada\'nın tepkisi "iyi" ya da "çok iyi" oldu.');
   const dist = s.details[0].table.rows.find((r) => r[0] === 'Ayırma');
   assert.deepEqual(dist, ['Ayırma', '3', '0', '0', '3']);   // İyi · Orta · Kötü · Tepki işaretlenmedi
-  assert.ok(s.details[0].lines.includes('15 olay, tepkisi işaretli 12 · kaynak: ebeveyn bildirimi.'));
+  assert.ok(s.details[0].lines.includes('15 olay, tepkisi işaretli 12.'));
 });
 
 test('bölüm 4: strateji yazılan olay 10\'dan azsa tek satır; uzman başka davranış seçebilir', () => {

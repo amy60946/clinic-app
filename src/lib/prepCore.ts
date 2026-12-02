@@ -230,7 +230,6 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const topS = [...strat.entries()].sort((a, b) => b[1].n - a[1].n)[0];
   if (topS) details.push(`Dönemde en sık strateji ${q(topS[0])}: ${topS[1].n} olay, ${topS[1].pos} olumlu tepki.`);
   if (x.lastReport) details.push(x.lastReport.seen_at ? 'Son gönderilen rapor açıldı.' : 'Son gönderilen rapor açılmadı.');
-  details.push('Yöntem: Rapor 1\'le aynı kurallar (R4, R8, R9, R11) ve H1 yön eşiği.');
 
   const when = x.session ? `${longDate(trDay(x.session.starts_at))}, ${new Date(Date.parse(x.session.starts_at) + 3 * 3600e3).toISOString().slice(11, 16)}` : null;
   const per = done ? `son seanstan (${dayMonth(trDay(done.starts_at))}) bu yana ${N} gün, önceki ${N} günle` : `son ${N} gün, önceki ${N} günle`;
