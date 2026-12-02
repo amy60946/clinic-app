@@ -108,7 +108,7 @@ function TemplatePicker({ onClose, onNext, onCustom }: {
 
       <Text style={styles.hint}>Birden fazla adım seçip tek seferde önerebilirsiniz.</Text>
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 220, gap: 10 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 220, gap: 16 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {list.length === 0 && <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 40 }}>Sonuç bulunamadı.</Text>}
         {list.map((t) => {
           const on = picked.includes(t.id);

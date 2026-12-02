@@ -4,7 +4,7 @@ import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { IconButton } from '../../components/ui';
-import { STATUS_META, type SessionStatus } from '../../lib/sessionCore';
+import { STATUS_META, statusMetaOf, type SessionStatus } from '../../lib/sessionCore';
 
 export function SheetHeader({ title, sub, onClose, right }: { title: string; sub?: string; onClose: () => void; right?: React.ReactNode }) {
   return (
@@ -19,8 +19,9 @@ export function SheetHeader({ title, sub, onClose, right }: { title: string; sub
   );
 }
 
-export function StatusChip({ status, small }: { status: SessionStatus; small?: boolean }) {
-  const m = STATUS_META[status];
+// by: iptal eden (aile iptal ettiyse "Aile iptal etti"; ortak akislar 20.1)
+export function StatusChip({ status, small, by }: { status: SessionStatus; small?: boolean; by?: 'clinic' | 'family' | null }) {
+  const m = by ? statusMetaOf({ status, cancelled_by: by }) : STATUS_META[status];
   return (
     <View style={[s.chip, { backgroundColor: m.bg, borderColor: m.line }, small && { paddingHorizontal: 6, paddingVertical: 1 }]}>
       <Text style={{ fontSize: small ? 10.5 : 11.5, fontWeight: '700', color: m.fg }}>{m.label}</Text>
@@ -75,7 +76,7 @@ export const Private = ({ text = 'Yalnız sen görürsün' }: { text?: string })
 export const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
   title: { fontSize: 17, fontWeight: '700', color: colors.navy },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
@@ -85,10 +86,10 @@ export const s = StyleSheet.create({
   opt: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   optOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   optText: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  card: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  private: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F6EFE3', borderColor: '#EADFC9', borderWidth: 1,
-    borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
+  card: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  // kutu içinde kutu olmasın (30112026, Moyo Mercek: 7): bej alanın üstünde yalnız simge + yazı
+  private: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   input: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10,
     fontSize: 14, color: colors.text },
   tile: { flex: 1, minWidth: 120, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 12 },

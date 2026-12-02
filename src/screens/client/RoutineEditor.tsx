@@ -110,7 +110,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>{editing ? 'Rutini düzenle' : 'Yeni rutin'}</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 10 }} keyboardShouldPersistTaps="handled"
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
           {!mine && <Text style={[styles.small, { color: colors.medium.fg }]}>Bu rutini ekibinden biri kurdu; yalnız o ya da klinik sahibi değiştirebilir.</Text>}
           <Text style={styles.label}>Rutinin adı</Text>

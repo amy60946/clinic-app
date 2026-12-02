@@ -3,8 +3,8 @@
 // (okuma sayfalı + "Bu metni okudum"; test giriş kartı, "Cevabı kontrol et", Doğru/Yanlış, sonuç kartı; açık uçlu) → uygulama kaydı → tek
 // seferlik görev ("Tamamlandı olarak işaretle" → "Nasıl geçti?" + düşünce → "Tamamlandı!"). Yerel; kaydedilmez. Gerçek ekranlar ParentApp penceresinin işi.
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet, TextInput, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import ParentPhone from '../../components/ParentPhone';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { LibItem, itemByKey, Training, Detail, TTask, TTodo, measureLabel } from '../../lib/training';
@@ -17,8 +17,6 @@ const trToday = () => new Date().toLocaleDateString('tr-TR');
 export default function ParentPreview({ items: given, training, detail, onClose }: {
   items?: LibItem[]; training?: Training; detail?: Detail; onClose: () => void;
 }) {
-  const { width, height } = useWindowDimensions();
-  const framed = width >= 700 && height >= 560;
   const mods = useMemo(() => (training && detail ? detail.modules.filter((m) => m.training_id === training.id && !m.archived) : []), [training, detail]);
   const items = useMemo(() => given ?? mods.map((m) => itemByKey(m.item_key)).filter((x): x is LibItem => !!x), [given, mods]);
   const tasks = training && detail ? detail.tasks.filter((t) => t.training_id === training.id && !t.archived) : [];
@@ -193,24 +191,8 @@ export default function ParentPreview({ items: given, training, detail, onClose 
       onMenu={training ? () => setScreen({ k: 'training' }) : undefined} next={next} />;
   })();
 
-  const phone = (
-    <View style={framed ? [s.phoneBase, s.framed, { height: Math.min(820, height - 110) }] : [s.phoneBase, { flex: 1, width: '100%' }]}>
-      <View style={s.note}><Ionicons name="eye-outline" size={14} color="#7A5A22" /><Text style={s.noteText}>Önizleme: ebeveynin göreceği ekran. Yaptıkların kaydedilmez.</Text></View>
-      <View style={{ flex: 1 }}>{body}</View>
-      {!!toast && <View style={s.toast}><Text style={s.toastText}>{toast}</Text></View>}
-    </View>
-  );
-  return (
-    <Modal visible animationType="slide" presentationStyle={framed ? 'overFullScreen' : 'fullScreen'} transparent={framed} onRequestClose={onClose}>
-      <SafeAreaView style={[{ flex: 1 }, framed ? s.scrim : { backgroundColor: '#fff' }]}>
-        <View style={[s.topbar, framed && { backgroundColor: colors.navy }]}>
-          <Text style={[s.topTitle, framed && { color: '#fff' }]}>Ebeveyn deneyimi</Text>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Önizlemeyi kapat"><Ionicons name="close" size={24} color={framed ? '#fff' : colors.navy} /></Pressable>
-        </View>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: framed ? 20 : 0 }}>{phone}</View>
-      </SafeAreaView>
-    </Modal>
-  );
+  // Moyo Mercek: 1 (30112026): her boyutta çerçeveli küçük telefon; açıklama ve kapat düğmesi telefonun dışında
+  return <ParentPhone onClose={onClose}>{body}</ParentPhone>;
 }
 
 function Intro({ title, line }: { title: string; line: string }) {

@@ -39,7 +39,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct } from '../lib/billing';
+import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, familyUsage, loadPlanStatus, FAMILY_LIMIT_TEXT, PRO, type PlanStatus } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -70,6 +70,7 @@ const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { da
 
 function planText(me: ClinicianMe) {
   const st = billingStatus(me);
+  if (st === 'free') return `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`;
   if (st === 'trial') return `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`;
   if (st === 'expired') return me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi';
   return `${packageName(me)} paket${me.period_end ? ` · ${dateText(me.period_end)}` : ''}`;
@@ -104,7 +105,11 @@ export default function HomeScreen() {
   const [selected, setSelected] = useState<{ client: Client; tab: Tab; key: number; focus?: BehaviorFocus | null } | null>(null);
   const [attention, setAttention] = useState<Record<string, Attention> | null>(null);
   const [bell, setBell] = useState(false);
-  const [plans, setPlans] = useState(false);
+  const [plans, setPlansRaw] = useState(false);
+  // ücretsiz plan (Moyo Mercek 17): kilitli aileler ve davet sınırı; işlev yoksa null (eski sunucu, sınır yok)
+  const [planStatus, setPlanStatus] = useState<PlanStatus | null>(null);
+  const [plansReason, setPlansReason] = useState<string | null>(null);
+  const setPlans = (v: boolean, reason: string | null = null) => { setPlansReason(v ? reason : null); setPlansRaw(v); };
   const [help, setHelp] = useState(false);          // "Nasıl kullanılır?": adım adım görsel tur (Onboarding.tsx; 24 Kasım 2026)
   const [invitesKey, setInvitesKey] = useState(0);
   const [verify, setVerify] = useState(false);
@@ -183,6 +188,7 @@ export default function HomeScreen() {
       else {
         const [clients, team] = await Promise.all([listClients(), listTeam()]);
         next = { kind: 'ready', me, clients, team };
+        loadPlanStatus().then(setPlanStatus).catch(() => setPlanStatus(null));
       }
     } catch (e) {
       next = e instanceof ClinicNotInstalled ? { kind: 'not_installed' } : { kind: 'error', message: errorText(e) };
@@ -334,7 +340,7 @@ export default function HomeScreen() {
       return;
     }
     // davet bildirimleri: ana ekrandaki davet listesi yenilenir
-    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setInvitesKey((k) => k + 1); return; }
+    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); setSettings(true); setInvitesKey((k) => k + 1); return; }   // Davetlerim Ayarlar'da (Moyo Mercek: 16)
     // invite_child_updated: ebeveynin düzelttiği çocuk, danışan olarak açılır (aşağıda)
     const ids = notificationChildren(n);
     if (!ids.length) return;
@@ -453,7 +459,8 @@ export default function HomeScreen() {
   if (plans && state.kind === 'ready') {
     return (
       <>
-        <MembershipScreen me={state.me} onClose={() => { setPlans(false); load(); }} onChanged={load} footer={accountLinks}
+        {/* Ayarlar'dan açılan üyelik ekranında hesap bağlantıları yok (Moyo Mercek 9.4: "ekran sade olsun"); ödeme duvarında kalır */}
+        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load}
           onHelp={() => { setPlans(false); load(); setHelp(true); }} />
         {legalSheets}
       </>
@@ -592,7 +599,8 @@ export default function HomeScreen() {
           {state.kind === 'ready' && (
             <Text style={styles.subtitle}>
               {[[!state.me.personal && state.me.name !== state.me.clinic && state.me.name, state.me.title,
-                  !state.me.personal && state.me.workspaces !== undefined && (state.me.role === 'owner' ? 'Sahip' : 'Ekip üyesi')].filter(Boolean).join(' · '), planText(state.me)]
+                  !state.me.personal && state.me.workspaces !== undefined && (state.me.role === 'owner' ? 'Sahip' : 'Ekip üyesi')].filter(Boolean).join(' · '),
+                  billingStatus(state.me) !== 'free' && planText(state.me)]
                 .filter(Boolean).join('\n')}
             </Text>
           )}
@@ -615,7 +623,7 @@ export default function HomeScreen() {
               )}
               {!!verification?.enabled && <VerificationRow v={verification} onOpen={() => setVerify(true)} />}
               {start && !start.hidden && startDone(progressOf(start), startMode) < startTotal(startMode) && (
-                <StartCard progress={progressOf(start)} mode={startMode} onSample={() => openSample()} onInvite={inviteFirst}
+                <StartCard progress={progressOf(start)} mode={startMode} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
                   onPlan={() => openFirst('plan')} onPublish={() => openFirst('publish')} onReport={() => openFirst('report')}
                   onHide={() => { if (meId) hideStart(meId); setStart((s) => (s ? { ...s, hidden: true } : s)); track('start.hide', { done: startDone(progressOf(start), startMode) }); }} />
               )}
@@ -623,6 +631,25 @@ export default function HomeScreen() {
               {/* dar düzende kütüphane alt menüde; satır yalnız geniş (sol menülü) düzende */}
               {desktop && trainingOn && <LibraryRow onOpen={() => setLibrary(true)} />}
               <ClientBoard clients={state.clients} unread={unreadByChild} me={state.me} team={state.team} onAttention={setAttention}
+                headerAction={state.clients.length > 0 ? (
+                  <Pressable onPress={() => {
+                    // Moyo Mercek: 8 (30112026, seçenek A, yazısız): yuvarlak düğme; 5 aile doluysa üyelik
+                    if (planStatus?.can_invite === false) {
+                      track('plan.family_limit', { from: 'header' });
+                      return Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
+                    }
+                    setInviteOpenCode(null); setInviteOpenKey(Date.now()); track('invite.header');
+                  }} accessibilityRole="button" accessibilityLabel="Aileyi davet et" hitSlop={6}
+                    style={({ pressed }) => [styles.inviteBtn, pressed && { opacity: 0.8 }]}>
+                    <Ionicons name="person-add" size={18} color="#fff" />
+                  </Pressable>
+                ) : undefined}
+                belowHeader={state.clients.length > 0 ? (
+                  <InvitesCard part="invite" compact onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+                    canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
+                    onItems={setNudgeInvites} onInviteSent={afterInvite} />
+                ) : undefined}
+                locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
                 plan={planOn} training={trainingOn} onTraining={setTrainStat} onTrainings={setNudgeTrainings}
                 onOpen={(c) => setSelected({ client: c, tab: homeTab, key: Date.now() })} />
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
@@ -633,8 +660,12 @@ export default function HomeScreen() {
                   track('sample.hide');
                 }} />
               )}
-              <InvitesCard me={state.me} team={state.team} reloadKey={invitesKey} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
+              {/* danışanı olmayan hesapta büyük davet kartı kalır; danışan varsa davet başlıktaki yuvarlak düğmeden */}
+              {state.clients.length === 0 && (
+              <InvitesCard part="invite" onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+                canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                 onItems={setNudgeInvites} onInviteSent={afterInvite} />
+              )}
               {!solo && (
                 <Pressable onPress={() => setSettings(true)} accessibilityRole="button"
                   style={({ pressed }) => [styles.member, { marginTop: 16 }, pressed && { opacity: 0.8 }]}>
@@ -698,10 +729,10 @@ function MembershipRow({ me, onOpen }: { me: ClinicianMe; onOpen: () => void }) 
     <>
       <Ionicons name={st === 'trial' ? 'time-outline' : 'ribbon-outline'} size={20} color={colors.navy} />
       <View style={{ flex: 1 }}>
-        <Text style={styles.memberTitle}>{st === 'trial' ? `Ücretsiz deneme: ${left} gün kaldı` : `Üyelik: ${packageName(me)}`}</Text>
+        <Text style={styles.memberTitle}>{st === 'free' ? planText(me) : st === 'trial' ? `Ücretsiz deneme: ${left} gün kaldı` : `Üyelik: ${packageName(me)}`}</Text>
         <Text style={styles.small}>{owner
-          ? (st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
-          : `${st === 'trial' ? '' : `${planText(me)} · `}Üyeliği klinik sahibi${me.owner_name ? ` (${me.owner_name})` : ''} yönetir`}</Text>
+          ? (st === 'free' ? `${PRO.name} · sınırsız aile${me.locked_count ? ` · ${me.locked_count} aile kilitli` : ''}` : st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
+          : `${st === 'trial' || st === 'free' ? '' : `${planText(me)} · `}Üyeliği klinik sahibi${me.owner_name ? ` (${me.owner_name})` : ''} yönetir`}</Text>
       </View>
       {owner && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
     </>
@@ -774,6 +805,7 @@ function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => vo
 }
 
 const styles = StyleSheet.create({
+  inviteBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1 },
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: 24, paddingTop: 16, flexGrow: 1 },

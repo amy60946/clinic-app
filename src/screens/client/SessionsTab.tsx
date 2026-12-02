@@ -5,7 +5,7 @@ import { Notice, SmallButton } from '../../components/ui';
 import type { Client, Member } from '../../lib/clinic';
 import { observations, addDays } from '../../lib/metrics';
 import {
-  DEFAULT_SETTINGS, KIND_LABEL, STATUS_META, RESPONSE_LABEL, attendance, weeklyCells, hasNote, isOfferLeftover, shortDay, trDay, timeRange,
+  DEFAULT_SETTINGS, KIND_LABEL, STATUS_META, RESPONSE_LABEL, attendance, hasNote, isOfferLeftover, shortDay, trDay, timeRange,
   type Session, type SessionRecord, type Room, type Availability, type SessionSettings, feeText } from '../../lib/sessionCore';
 import { SessionsNotInstalled, loadLinkSessions, loadRecords, loadSettings, listRooms, listAvailability } from '../../lib/sessions';
 import SessionSheet, { type SessionPreset } from '../calendar/SessionSheet';
@@ -41,7 +41,6 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   useEffect(() => { load(); }, [load]);
 
   const att = useMemo(() => (sessions ? attendance(sessions, now) : null), [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cells = useMemo(() => (sessions ? weeklyCells(sessions, today, 10) : []), [sessions, today]);
   // her yapılan seansın ara dönemi: önceki yapılandan bu seansa kadar rutin oranı ve davranış kaydı sayısı
   const rows = useMemo(() => {
     if (!sessions) return [];
@@ -72,25 +71,6 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
       </View>
 
       <View style={s.card}>
-        <Text style={s.label}>Son 10 hafta</Text>
-        <View style={[s.row, { gap: 4, alignItems: 'flex-end' }]}>
-          {cells.map((c) => {
-            const m = c.status ? STATUS_META[c.status] : null;
-            return <View key={c.start} accessibilityLabel={`${shortDay(c.start)} haftası: ${m?.label ?? 'seans yok'}`}
-              style={{ flex: 1, height: 26, borderRadius: 5, backgroundColor: m ? m.bg : '#F5F6F8', borderWidth: 1, borderColor: m ? m.line : colors.faint,
-                borderStyle: m ? 'solid' : 'dashed' }} />;
-          })}
-        </View>
-        <View style={[s.row, { flexWrap: 'wrap', gap: 10 }]}>
-          {(['done', 'no_show', 'planned'] as const).map((k) => (
-            <View key={k} style={[s.row, { gap: 4 }]}><View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: STATUS_META[k].bg, borderWidth: 1, borderColor: STATUS_META[k].line }} />
-              <Text style={s.small}>{STATUS_META[k].label}</Text></View>
-          ))}
-          <View style={[s.row, { gap: 4 }]}><View style={{ width: 12, height: 12, borderRadius: 3, borderWidth: 1, borderColor: colors.faint, borderStyle: 'dashed' }} /><Text style={s.small}>Seans yok</Text></View>
-        </View>
-      </View>
-
-      <View style={s.card}>
         {rows.length === 0 && <Text style={s.small}>Henüz seans yok. "+ Seans" ile ilk seansı planla.</Text>}
         {[{ key: 'up', title: 'Yaklaşan', list: rows.filter((r) => Date.parse(r.x.starts_at) > now.getTime()).reverse() },
           { key: 'past', title: 'Geçmiş', list: rows.filter((r) => Date.parse(r.x.starts_at) <= now.getTime()).slice(0, 30) }].filter((g) => g.list.length).map((g) => (
@@ -113,7 +93,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
                   rate !== null && `arada evde: rutin\u00a0%${rate}`, abc !== null && `${abc}\u00a0davranış kaydı`].filter(Boolean).join(', ')}
               </Text>
             </View>
-            <StatusChip status={x.status} />
+            <StatusChip status={x.status} by={x.cancelled_by} />
           </Pressable>
         ))}
           </View>

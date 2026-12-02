@@ -3,8 +3,8 @@
 // ve davranışın seçili bütün kayıt türleri aynı ekranda (sıklık "Kaç kez oldu?", ABC "önce / sonra ne oldu?", süre "Ne kadar sürdü?";
 // ortak akislar.md 27.3) → 3 strateji ve çocuğun tepkisi → teşekkür. Yerel; kaydedilmez. Gerçek ekranlar ParentApp penceresinin işi.
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet, TextInput, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import ParentPhone from '../../components/ParentPhone';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { LogType, RESPONSES, missingFields } from '../../lib/behaviors';
@@ -15,8 +15,6 @@ type Step = 'home' | 'pick' | 'details' | 'strategy' | 'thanks';
 const NONE = '__none__';
 
 export default function IncidentPreview({ behaviors, childName, onClose }: { behaviors: PreviewBehavior[]; childName?: string; onClose: () => void }) {
-  const { width, height } = useWindowDimensions();
-  const framed = width >= 700 && height >= 560;
   const list = useMemo(() => behaviors.filter((b) => b.parent_logging && b.title.trim()), [behaviors]);
   const [step, setStep] = useState<Step>('home');
   const [pick, setPick] = useState<string | null>(null);
@@ -144,23 +142,8 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
     );
   })();
 
-  const phone = (
-    <View style={framed ? [s.phoneBase, s.framed, { height: Math.min(820, height - 110) }] : [s.phoneBase, { flex: 1, width: '100%' }]}>
-      <View style={s.note}><Ionicons name="eye-outline" size={14} color="#7A5A22" /><Text style={s.noteText}>Önizleme: ebeveynin göreceği ekran. Yaptıkların kaydedilmez.</Text></View>
-      <View style={{ flex: 1 }}>{body}</View>
-    </View>
-  );
-  return (
-    <Modal visible animationType="slide" presentationStyle={framed ? 'overFullScreen' : 'fullScreen'} transparent={framed} onRequestClose={onClose}>
-      <SafeAreaView style={[{ flex: 1 }, framed ? s.scrim : { backgroundColor: '#fff' }]}>
-        <View style={[s.topbar, framed && { backgroundColor: colors.navy }]}>
-          <Text style={[s.topTitle, framed && { color: '#fff' }]}>Ebeveyn deneyimi</Text>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Önizlemeyi kapat"><Ionicons name="close" size={24} color={framed ? '#fff' : colors.navy} /></Pressable>
-        </View>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: framed ? 20 : 0 }}>{phone}</View>
-      </SafeAreaView>
-    </Modal>
-  );
+  // Moyo Mercek: 1 (30112026): her boyutta çerçeveli küçük telefon; açıklama ve kapat düğmesi telefonun dışında
+  return <ParentPhone onClose={onClose}>{body}</ParentPhone>;
 }
 
 function Radio({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {

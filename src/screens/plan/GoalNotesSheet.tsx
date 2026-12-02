@@ -54,7 +54,7 @@ function Body({ goal, notes, canWrite, onClose, onAdd }: { goal: PlanGoal; notes
             <Text style={styles.badgeText}>Aile görmez</Text>
           </View>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 10 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           {canWrite && (
             <View style={{ gap: 8 }}>
               <Input value={body} onChangeText={setBody} placeholder="Bu davranış hedefine not…" multiline maxLength={4000} />

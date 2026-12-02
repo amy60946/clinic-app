@@ -48,7 +48,7 @@ export function SheetFrame({ title, onClose, children, footer, wide }: { title: 
             <IconButton name="close" label="Kapat" onPress={onClose} />
             <Text style={styles.sheetTitle} numberOfLines={2}>{title}</Text>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {children}
           </ScrollView>
           {footer && <View style={styles.sheetFooter}>{footer}</View>}

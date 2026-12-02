@@ -1,6 +1,6 @@
 // Seans planlama: saf yardımcılar (sunucusuz; testleri tests/sessions.test.mjs). Sözleşme: ortak sozlesme/veritabani.md 29,
 // durumlar.md P18, akislar.md 20. Saatler Türkiye saatiyle gösterilir (Europe/Istanbul, UTC+3, yaz saati yok).
-import { observations, addDays as addDay, type Task, type Completion, type AbcEvent } from './metrics.ts';
+import { observations, instances, addDays as addDay, type Task, type Completion, type AbcEvent } from './metrics.ts';
 
 export type SessionStatus = 'planned' | 'done' | 'no_show' | 'late_cancel' | 'cancelled' | 'postponed' | 'offered';
 export type SessionKind = 'individual' | 'family' | 'parent' | 'group' | 'intake' | 'other';
@@ -14,13 +14,19 @@ export type Session = {
   package_id: string | null; waitlist_id: string | null; offer_expires_at: string | null; external_uid: string | null;
   created_at: string; updated_at: string;
   fee?: number | string | null;   // TL, uzmanın elle yazdığı ücret (akislar 27.1); eski sunucuda yok
+  cancelled_by?: 'clinic' | 'family' | null;   // iptal eden (ortak akislar 20.1); eski sunucuda yok
 };
 export type AgendaItem = { text: string; done: boolean; source?: string };
 export type HomeworkItem = { kind: 'suggestion' | 'module' | 'goal'; id: string; title: string };
 export type SessionRecord = {
   session_id: string; attendees: string[]; observation: string | null; worked: string | null; next_step: string | null;
   agenda: AgendaItem[]; homework: HomeworkItem[]; author_id: string | null; updated_at: string;
+  note_to_family?: string | null; note_to_family_at?: string | null;   // "Aileye not" (Moyo Mercek 11, akislar 20.1.3); eski sunucuda yok
 };
+// Ailenin yeni gün / saat önerisi (Moyo Mercek 2.a, ortak akislar 20.1; tablo clinic_session_requests). Seçenek: gün + günün bölümü ya da tam saat
+export type DayPart = 'morning' | 'afternoon' | 'evening';
+export type RequestOption = { date: string; part?: DayPart | null; time?: string | null };
+export type SessionRequest = { id: string; session_id: string; options: RequestOption[]; note: string | null; status: string; expires_at: string; created_at: string };
 export type Room = { id: string; name: string; location: string | null; active: boolean };
 export type Availability = { id: string; clinician_id: string; weekday: number; start_time: string; end_time: string; room_id: string | null; bookable: boolean };
 export type SessionSettings = {
@@ -31,7 +37,7 @@ export type ExternalEvent = { id: string; source_id: string; uid: string; starts
 export type Busy = { clinician_id: string | null; room_id: string | null; starts_at: string; ends_at: string };
 
 export const DEFAULT_SETTINGS: SessionSettings = {
-  cancel_hours: 24, count_late_cancel: true, count_no_show: true, reminders: [1440, 120],
+  cancel_hours: 24, count_late_cancel: true, count_no_show: true, reminders: [120],
   booking_enabled: false, booking_notice_hours: 24, booking_horizon_days: 21, slot_minutes: 45,
 };
 
@@ -48,6 +54,21 @@ export const STATUS_META: Record<SessionStatus, { label: string; bg: string; fg:
   postponed: { label: 'Ertelendi', bg: '#ECEEF3', fg: '#5D6680', line: '#C5C9D3' },
   offered: { label: 'Teklif edildi', bg: '#E6EAF5', fg: '#2C4A9A', line: '#2C4A9A' },
 };
+// Aile iptal ettiyse çipte "Aile iptal etti" (sayımda yine "Yapılmadı")
+export const FAMILY_CANCELLED_META = { label: 'Aile iptal etti', bg: '#FFF3D6', fg: '#7A5600', line: '#C99A2E' };
+export const statusMetaOf = (s: Pick<Session, 'status' | 'cancelled_by'>) => (s.status === 'cancelled' && s.cancelled_by === 'family' ? FAMILY_CANCELLED_META : STATUS_META[s.status]);
+export const PART_LABEL: Record<DayPart, string> = { morning: 'Sabah', afternoon: 'Öğleden sonra', evening: 'Akşam' };
+// Bölüm seçilmiş öneride kabul ederken önerilen başlangıç saati (uzman değiştirebilir)
+export const PART_START: Record<DayPart, string> = { morning: '10:00', afternoon: '14:00', evening: '18:00' };
+export const optionText = (o: RequestOption) => `${shortDay(o.date)} · ${o.time ? o.time : o.part ? PART_LABEL[o.part] : 'saat fark etmez'}`;
+export const optionStart = (o: RequestOption) => o.time || (o.part ? PART_START[o.part] : '10:00');
+// "18 sa kaldı" / "40 dk kaldı" (öneri en çok 48 saat bekler)
+export const leftText = (expiresAt: string, now: Date) => {
+  const m = Math.max(0, Math.round((Date.parse(expiresAt) - now.getTime()) / 60e3));
+  return m >= 60 ? `${Math.floor(m / 60)} sa kaldı` : `${m} dk kaldı`;
+};
+// Silme (ortak akislar 20.1.5): planlı seans notu olsa da silinir; kapanmış seans yalnız kaydı yoksa
+export const canDelete = (status: SessionStatus, hasRecord: boolean) => status === 'planned' || status === 'offered' || !hasRecord;
 export const isMissed = (st: SessionStatus) => st === 'no_show' || st === 'late_cancel' || st === 'cancelled';
 // Durum seçiminde işaretli görünen sonuç (eski "geç iptal" / "iptal" satırı "Yapılmadı" seçili görünür)
 export const outcomeOf = (st: SessionStatus): 'done' | 'no_show' | null => (st === 'done' ? 'done' : isMissed(st) ? 'no_show' : null);
@@ -120,6 +141,10 @@ export function attendance(sessions: Session[], now: Date) {
   return { done: past.filter((s) => s.status === 'done').length, missed: past.filter((s) => isMissed(s.status)).length, next };
 }
 
+// Takvimin ek ayarları (çalışma saatleri, odalar, ailenin uygulamadan randevu alması, takvim aktarımı, dış takvim) ilk sürümde
+// gizli (kullanıcı kararı 30 Kasım 2026, Moyo Mercek: 13): kod ve veri durur, Takvim ayarları'nda yalnız aileye hatırlatma görünür.
+export const CALENDAR_EXTRAS = false;
+
 // Son n hafta (pazartesiden), haftada bir durum: yapıldı > yapılmadı > planlandı > seans yok (ertelenen ve teklif kalıntısı yok sayılır)
 export type CellStatus = 'done' | 'no_show' | 'planned';
 export type WeekCell = { start: string; status: CellStatus | null; count: number };
@@ -138,6 +163,7 @@ export function weeklyCells(sessions: Session[], today: string, n = 10): WeekCel
 /* ---------- Seans öncesi özet (C): son yapılan seanstan bu yana evde olanlar ---------- */
 export type Prep = {
   since: string;           // önceki seansın günü (yoksa 14 gün önce)
+  to: string;              // hesaba giren son gün (seans gününden ya da bugünden bir önceki gün)
   sinceSession: boolean;
   days: number;
   rate: number | null; prevRate: number | null; planned: number; approved: number; declined: number;
@@ -165,8 +191,35 @@ export function prepSummary(target: Pick<Session, 'starts_at' | 'link_id' | 'id'
   if (abc.length) agenda.push({ text: `${abc.length} davranış kaydı · en son: ${abc[0].antecedent}`, done: false, source: 'Davranışlar ve Olaylar' });
   for (const g of extra.reviewDue.slice(0, 2)) agenda.push({ text: `Değerlendirme zamanı: ${g.title}`, done: false, source: 'Takip Planı' });
   for (const p of extra.pending.slice(0, 2)) agenda.push({ text: `Bekleyen öneri: ${p.title}`, done: false, source: 'Ebeveyn kararı bekliyor' });
-  return { since, sinceSession: !!prev, days, rate: cur.rate, prevRate: before.rate, planned: cur.planned, approved: cur.approved,
+  return { since, to: lastDay, sinceSession: !!prev, days, rate: cur.rate, prevRate: before.rate, planned: cur.planned, approved: cur.approved,
            declined: cur.declined, abc, pending: extra.pending.length, agenda };
+}
+
+// Hazırlık › Ev rutinleri kartı (Moyo Mercek: 6, 30112026): dönemdeki her adımın planlanan / onaylanan sayısı; en düşük oran üstte
+export type PrepTask = { id: string; title: string; planned: number; approved: number; declined: number; rate: number | null };
+export function prepTasks(data: { tasks: Task[]; completions: Completion[] }, from: string, to: string): PrepTask[] {
+  if (to < from) return [];
+  const m = new Map<string, PrepTask>();
+  for (const i of instances(data.tasks, data.completions, from, to)) {
+    const r = m.get(i.task.id) ?? { id: i.task.id, title: i.task.title, planned: 0, approved: 0, declined: 0, rate: null };
+    r.planned++;
+    if (i.c?.status === 'approved') r.approved++;
+    if (i.c?.status === 'declined') r.declined++;
+    m.set(i.task.id, r);
+  }
+  return [...m.values()].map((r) => ({ ...r, rate: r.planned ? Math.round((r.approved / r.planned) * 100) : null }))
+    .sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101) || a.title.localeCompare(b.title, 'tr'));
+}
+
+// Danışan sayfasındaki "Sıradaki seans" şeridi (30112026, Moyo Mercek: 5.b A): planlı sıradaki seans, yapılmış seans sayısı,
+// son 14 günde notu bekleyen yapılmış seans. Ertelenen ve teklif kalıntısı sayılmaz.
+export type StripSummary = { next: Session | null; past: number; due: number };
+export function stripSummary(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date): StripSummary {
+  const t = now.getTime();
+  const next = sessions.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) + s.duration_min * 60000 > t)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] ?? null;
+  const past = sessions.filter((s) => s.status === 'done').length;
+  return { next, past, due: noteDue(sessions, records, now).length };
 }
 
 /* ---------- Uygun saatler (yeni seans penceresi) ---------- */

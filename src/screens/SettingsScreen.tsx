@@ -7,16 +7,18 @@ import { colors, radius } from '../theme';
 import { Card, Label, Input, SmallButton } from '../components/ui';
 import { ClinicianMe, Client, Member, updateProfile, updateClinicName, listWorkspaces, createClinicWorkspace } from '../lib/clinic';
 import { useWorkspace } from '../lib/workspace';
-import { billingStatus, daysLeft, packageName } from '../lib/billing';
+import { billingStatus, daysLeft, packageName, familyUsage } from '../lib/billing';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
 import TeamCard, { PersonalCodeCard } from './TeamCard';
 import { NudgeSettings } from './NudgeParts';
+import InvitesCard from './invite/InvitesCard';
 import { errorText } from '../lib/errors';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-// Ayarlar (ana ekranda sağ üstteki ad): kişisel bilgiler, klinik adı, ekip, üyelik, danışanlar, yasal ve hesap.
+// Ayarlar (ana ekranda sağ üstteki ad): kişisel bilgiler, klinik adı, ekip, üyelik, danışanlar, davetlerim, yasal ve hesap.
+// Davetlerim 30 Kasım 2026'da ana ekrandan buraya taşındı (Moyo Mercek: 16).
 export default function SettingsScreen({
   me, team, clients, email, solo, verified, onBack, onChanged, onPlans, onOpenClient, onSample, onLegal, onGuide, onLogout, onDelete, legalOn, onLeft, nudges,
 }: {
@@ -167,7 +169,8 @@ export default function SettingsScreen({
             <Ionicons name={st === 'trial' ? 'time-outline' : 'ribbon-outline'} size={20} color={colors.navy} />
             <View style={{ flex: 1 }}>
               <Text style={styles.rowTitle}>
-                {st === 'trial' ? `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`
+                {st === 'free' ? `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`
+                  : st === 'trial' ? `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`
                   : st === 'expired' ? (me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi') : `${packageName(me)} paket`}
               </Text>
               <Text style={styles.small}>{owner ? 'Paketleri gör, üyeliği yönet' : 'Üyeliği klinik sahibi yönetir'}</Text>
@@ -183,7 +186,7 @@ export default function SettingsScreen({
               <Pressable key={c.link_id} onPress={() => onOpenClient(c)} accessibilityRole="button"
                 style={({ pressed }) => [styles.tr, i > 0 && styles.line, pressed && { backgroundColor: '#F7F8FA' }]}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.rowTitle}>{c.child_name || 'Adsız'}{c.label ? ` · ${c.label}` : ''}</Text>
+                  <Text style={styles.rowTitle}>{c.child_name || 'Adsız'}</Text>
                   <Text style={styles.small}>
                     {[c.parents && `Ebeveyn: ${c.parents}`, `Eklendi ${dateText(c.consent_at)}`, team.length > 1 && responsible(c) && `Uzman: ${responsible(c)}`]
                       .filter(Boolean).join(' · ')}
@@ -193,6 +196,8 @@ export default function SettingsScreen({
               </Pressable>
             ))}
           </Card>
+
+          <InvitesCard part="list" me={me} team={team} onChanged={onChanged} />
 
           <Text style={styles.section}>Hesap</Text>
           <Card style={{ padding: 0, overflow: 'hidden' }}>

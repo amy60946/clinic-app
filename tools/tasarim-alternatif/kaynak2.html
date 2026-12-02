@@ -1,0 +1,356 @@
+<title>Moyo Mercek Seçenekler 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+<!--STIL-->
+<style>
+/* 2. tura özel: danışan alt çubuğu uygulamadaki gibi açık cam (seçili sekme hafif lacivert kapsül) */
+.ph .dockbar.ctx{background:rgba(255,255,255,.92)}
+.ph .dockbar.ctx span.on{background:rgba(15,27,61,.08);color:var(--m-navy);font-weight:700}
+.ph .strip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:7px 9px;flex:none}
+.ph .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ph .plan{background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.ph .plan.pro{border:1.5px solid var(--m-navy)}
+.ph .ok{color:var(--m-ok);font-weight:700}
+.ph .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.ph .feat span{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:8.5px;color:var(--m-text);background:#fff;border:1px solid var(--m-line);border-radius:8px;padding:5px 2px}
+.ph .cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;font-size:9px;background:#fff;border:1px solid var(--m-line);border-radius:10px;overflow:hidden}
+.ph .cmp>*{padding:5px 6px;border-bottom:1px solid var(--m-line)}
+.ph .cmp>*:nth-last-child(-n+3){border-bottom:0}
+.ph .cmp .h{font-weight:700;color:var(--m-navy);background:#F7F8FB}
+.ph .legal{font-size:8px;color:var(--m-muted);text-align:center;line-height:1.35}
+.ph .hero{background:var(--m-navy);color:#fff;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.ph .hero .m{color:rgba(255,255,255,.75)}
+.ph .hero .chip{background:rgba(255,255,255,.14);color:#fff}
+table.names{border-collapse:collapse;margin-top:14px;font-size:14px;width:100%;max-width:720px}
+table.names td,table.names th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+table.names th{color:var(--muted);font-weight:600;font-size:12.5px}
+table.names td.v{font-weight:700;color:var(--ink);white-space:nowrap}
+.legalbox{margin-top:14px;max-width:86ch;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;display:grid;gap:10px}
+.legalbox .was{color:var(--muted);font-size:13px}
+.legalbox q{quotes:"“" "”"}
+.icons2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:20px}
+.icons2 .icoshow{gap:10px;padding:16px 12px}
+.icons2 .opt-h{min-height:46px;align-items:flex-start;flex-wrap:nowrap}
+.icons2 .opt-h h3{flex:1;min-width:0}
+.icons2 .badge{margin-left:0;flex:none}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!--TANIMLAR-->
+    <!-- 10: kullanıcının örneğine göre (30112026, iki simge: koyu ve mavi zemin): düz koyu zemin, açık gri ince kenar (sol üstte açık),
+         işaret beyazdan açık gümüşe çapraz yumuşak geçiş, altında hafif gölge. Bugünkü A: #F5F5F5 → #D9DADA → #848687 (alt bacaklar koyu) -->
+    <filter id="golge" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.8" flood-color="#000" flood-opacity=".6"/></filter>
+    <linearGradient id="v-zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B1D22"/><stop offset="1" stop-color="#0E1014"/></linearGradient>
+    <linearGradient id="v-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E9198"/><stop offset=".5" stop-color="#60636A"/><stop offset="1" stop-color="#3A3D43"/></linearGradient>
+    <linearGradient id="v1-isaret" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E7E7EB"/><stop offset="1" stop-color="#C3C4C9"/></linearGradient>
+    <linearGradient id="v2-isaret" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F0F0F3"/><stop offset="1" stop-color="#D5D6DB"/></linearGradient>
+    <radialGradient id="v3-isik" cx=".3" cy="0" r=".9"><stop offset="0" stop-color="rgba(255,255,255,.10)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>
+    <symbol id="ico-v1" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#v-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#v-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#v1-isaret)" filter="url(#golge)"/></symbol>
+    <symbol id="ico-v2" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#v-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#v-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#v2-isaret)"/></symbol>
+    <symbol id="ico-v3" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#v-zemin)"/><rect width="100" height="100" fill="url(#v3-isik)"/><rect x="1.5" y="1.5" width="97" height="97" rx="21" fill="none" stroke="url(#v-kenar)" stroke-width="3"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#v1-isaret)" filter="url(#golge)"/></symbol>
+    <!-- Moyo: aynı işlem, renkli zemin (örnekteki mavi simge gibi) -->
+    <linearGradient id="m1-zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6670EE"/><stop offset="1" stop-color="#4C57D9"/></linearGradient>
+    <linearGradient id="m1-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8BDFF"/><stop offset="1" stop-color="#6A74E4"/></linearGradient>
+    <linearGradient id="m1-isaret" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#ECEBFC"/><stop offset="1" stop-color="#CFCCF5"/></linearGradient>
+    <linearGradient id="m2-zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BDD6E"/><stop offset="1" stop-color="#0FA94B"/></linearGradient>
+    <linearGradient id="m2-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6F5C4"/><stop offset="1" stop-color="#14B653"/></linearGradient>
+    <linearGradient id="m2-isaret" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EEFBF3"/><stop offset="1" stop-color="#CDEFD9"/></linearGradient>
+    <linearGradient id="m3-zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E1850"/><stop offset="1" stop-color="#16113A"/></linearGradient>
+    <linearGradient id="m3-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E88C9"/><stop offset="1" stop-color="#2E2864"/></linearGradient>
+    <linearGradient id="m3-isaret" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#6CF7A2"/><stop offset=".55" stop-color="#1BDB60"/><stop offset="1" stop-color="#0DB04A"/></linearGradient>
+    <filter id="golge-r" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#0B0830" flood-opacity=".35"/></filter>
+    <symbol id="moyo-bugun" viewBox="0 0 100 100"><rect width="100" height="100" fill="#16113A"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="#0FD354"/></symbol>
+    <symbol id="moyo-m1" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#m1-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#m1-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#m1-isaret)" filter="url(#golge-r)"/></symbol>
+    <symbol id="moyo-m2" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#m2-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#m2-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#m2-isaret)" filter="url(#golge-r)"/></symbol>
+    <symbol id="moyo-m3" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#m3-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#m3-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#m3-isaret)" filter="url(#golge)"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <span class="ref">30112026 listesi · 2. tur</span>
+    <h1>Moyo Mercek seçenekleri, 2. tur</h1>
+    <p class="lead">Önceki turdaki seçimleriniz önizlemede: <b>4</b> danışan sayfasında alt çubuk ve açık renk ana menü, <b>6</b> seansta yerinde açılan kartlar, <b>8</b> başlıkta yazısız yuvarlak davet düğmesi. Bu sayfada açık kalan üç konu var: <b>5</b>, <b>9</b> ve <b>10</b>.</p>
+    <div class="how"><span><b>1</b> Her konuda bir seçeneği işaretleyin.</span><span><b>2</b> Alttaki <b>Seçimlerimi kopyala</b> düğmesine basın.</span><span><b>3</b> Kopyalanan satırı sohbete yapıştırın.</span></div>
+    <nav class="toc" aria-label="Konular">
+      <a href="#m5">5 · Alt çubuk: 4 öğe, adlar, Seanslar</a><a href="#m9">9 · Üyelik: Ücretsiz ve Pro</a><a href="#m10">10 · Simge tonları</a>
+    </nav>
+  </header>
+
+  <!-- ================= 5 ================= -->
+  <section class="topic" id="m5">
+    <span class="ref">Moyo Mercek: 5</span>
+    <h2>Danışan sayfasının alt çubuğu: dört öğe ve Seanslar</h2>
+    <p class="ask">İsteğiniz: <q>A'nın alt menüsünü 4 öğeye indirmenin yolunu ara. Seanslar ötekilerden farklı bir içerik; başka bir biçimde göstermeyi öner. Çoğul ekler kalkarsa anlam açık kalıp sunum kısalır mı?</q> Bugün önizlemede beş öğe var: Rutinler · Davranış · Özet · Seanslar · Notlar.</p>
+
+    <h3 style="margin-top:22px">5.a · Tekil adlar</h3>
+    <div class="tblwrap"><table class="names">
+      <thead><tr><th>Bugün</th><th>Tekil</th><th>Değerlendirmem</th></tr></thead>
+      <tbody>
+        <tr><td>Rutinler</td><td class="v">Rutin</td><td>Açık kalır; sekmenin bütün rutinleri gösterdiği anlaşılır. Çubukta en uzun ad buydu, kısalır.</td></tr>
+        <tr><td>Davranış</td><td class="v">Davranış</td><td>Zaten tekil.</td></tr>
+        <tr><td>Özet</td><td class="v">Özet</td><td>Değişmez.</td></tr>
+        <tr><td>Seanslar</td><td class="v">Seans</td><td>Tek bir seansın sayfası gibi okunabilir. Seçenek A'da Seanslar çubuktan çıktığı için bu soru kalkar.</td></tr>
+        <tr><td>Notlar</td><td class="v">Notlar (kalsın)</td><td>Tek başına <q>Not</q> okul notu ya da puan gibi de okunur; uzman ekranında puan çağrışımı istemiyoruz.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Apple'ın ve Google'ın arayüz kılavuzları alt çubukta kısa, tek kelimelik adlar ve 3–5 hedef öneriyor; Türkçe uygulamalarda da “Ana Sayfa, Keşfet, Profil” gibi tekil adlar yaygın.</p>
+
+    <h3 style="margin-top:22px">5.b · Dört öğe ve Seanslar'ın yeri</h3>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">A</span><h3>Seanslar başlığın altında şerit</h3><span class="badge">Önerim</span></div>
+        <div class="ph" aria-label="Çizim: üstte sıradaki seans şeridi, altta dört öğeli çubuk">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Nazlı ⓘ</div><div class="s">Ebeveyn: Elif Örnek</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr pad">
+            <div class="strip hot"><svg class="i"><use href="#i-cal"/></svg><div class="g"><div class="b">Sıradaki seans · Çar 15:00</div><div class="m">6 geçmiş seans · 1 notu bekliyor</div></div><svg class="i"><use href="#i-fwd"/></svg></div>
+            <div class="seg"><span class="on">Haftalık</span><span>Zaman içinde</span><span>Oranlar</span></div>
+            <div class="c"><div class="wk"><span>Sabah rutini</span><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e"></i></div><div class="wk"><span>Ödev saati</span><i></i><i class="n"></i><i></i><i></i><i class="n"></i><i></i><i class="e"></i></div><div class="wk"><span>Sakin bir akşam</span><i></i><i></i><i></i><i class="n"></i><i></i><i></i><i class="e"></i></div></div>
+          </div>
+          <div class="dockbar ctx"><span class="on"><svg class="i"><use href="#i-list"/></svg>Rutin</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranış</span><span><svg class="i"><use href="#i-chart"/></svg>Özet</span><span><svg class="i"><use href="#i-note"/></svg>Notlar</span></div>
+        </div>
+        <ul class="pc"><li>Çubukta yalnız danışanın verisi: Rutin · Davranış · Özet · Notlar.</li><li>Seans bir zaman bilgisi: her bölümün üstünde sıradaki seans ve notu bekleyen seans görünür; dokununca seans listesi alttan açılır.</li><li class="con">Şerit her bölümde bir satır yer kaplar.</li></ul>
+        <label class="pick"><input type="radio" name="t5" value="A"> A'yı seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">B</span><h3>Notlar, Seanslar'ın içinde</h3></div>
+        <div class="ph" aria-label="Çizim: Seanslar sayfasında Seanslar ve Notlar sekmesi">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Nazlı ⓘ</div><div class="s">Ebeveyn: Elif Örnek</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr pad">
+            <div class="seg hot"><span class="on">Seanslar</span><span>Notlar</span></div>
+            <div class="c"><div class="r"><span class="b g">Çar 2 Aralık · 15:00</span><span class="chip">Planlandı</span></div><span class="m">Bireysel · Oda 1</span></div>
+            <div class="c"><div class="r"><span class="b g">Çar 25 Kasım · 15:00</span><span class="chip ok">Yapıldı</span></div><span class="m">Not var · rutin %74</span></div>
+            <div class="c"><div class="r"><span class="b g">Çar 18 Kasım · 15:00</span><span class="chip ok">Yapıldı</span></div><span class="m">Not bekliyor</span></div>
+          </div>
+          <div class="dockbar ctx"><span><svg class="i"><use href="#i-list"/></svg>Rutin</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranış</span><span><svg class="i"><use href="#i-chart"/></svg>Özet</span><span class="on"><svg class="i"><use href="#i-cal"/></svg>Seanslar</span></div>
+        </div>
+        <ul class="pc"><li>Uzmanın yazdığı her şey tek yerde: seans notları ve genel notlar.</li><li class="con">Seanstan bağımsız notlar (ör. okulla görüşme) “Seanslar” altında aranmaz.</li></ul>
+        <label class="pick"><input type="radio" name="t5" value="B"> B'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">C</span><h3>Özet, çocuğun adının altında</h3></div>
+        <div class="ph" aria-label="Çizim: ada dokununca Özet, Rapor ve Bilgiler">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px;vertical-align:0"><use href="#i-down"/></svg></div><div class="s">Ebeveyn: Elif Örnek</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr pad">
+            <div class="seg hot"><span class="on">Özet</span><span>Rapor</span><span>Bilgiler</span></div>
+            <div class="tiles"><div class="c"><span class="big">%78</span><span class="m">rutin · önceki %64</span></div><div class="c"><span class="big">3</span><span class="m">davranış kaydı</span></div></div>
+            <div class="c"><span class="b">Sıradaki seans</span><span class="m">Çarşamba 15:00 · Bireysel</span></div>
+          </div>
+          <div class="dockbar ctx"><span><svg class="i"><use href="#i-list"/></svg>Rutin</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranış</span><span><svg class="i"><use href="#i-cal"/></svg>Seanslar</span><span><svg class="i"><use href="#i-note"/></svg>Notlar</span></div>
+        </div>
+        <ul class="pc"><li>Çubukta dört iş alanı; özet, rapor ve bilgiler çocuğun “kartında”.</li><li class="con">Özet her girişte ilk görülen ekran olmaktan çıkar; yeri öğrenilmesi gerekir.</li></ul>
+        <label class="pick"><input type="radio" name="t5" value="C"> C'yi seç</label>
+      </article>
+    </div>
+    <div class="why"><p><b>Neden A:</b> Rutin, Davranış, Özet ve Notlar danışanın kendi verisi; Seans ise “ne zaman görüşüyoruz” bilgisi. Uygulamaların çoğu böyle bir zaman bilgisini sekme yerine başlığın altında şerit ya da kart olarak gösteriyor (örneğin bir sonraki randevu kartı). Şerit, notu bekleyen seansı da her bölümde hatırlatır; ayrı sekmede bu görünmüyordu.</p></div>
+    <div class="qs">
+      <div class="q"><h3>Moyo Mercek: 5.a · Tekil adlar uygulansın mı?</h3>
+        <fieldset><label><input type="radio" name="q5a" value="evet (Rutin, Davranış, Özet, Notlar)"> Evet: Rutin · Davranış · Özet · Notlar</label><label><input type="radio" name="q5a" value="hayır, bugünkü gibi"> Hayır, bugünkü gibi</label></fieldset></div>
+    </div>
+  </section>
+
+  <!-- ================= 9 ================= -->
+  <section class="topic" id="m9">
+    <span class="ref">Moyo Mercek: 9 · 9.1 · 9.2 · 9.3</span>
+    <h2>Üyelik ekranı: Ücretsiz ve Pro</h2>
+    <p class="ask">İsteğiniz: <q>Premium yerine Pro nasıl olur? Ücretsiz ve Pro yan yana daha güzel konabilir. Bugünkü hâli ücretsiz plan değer yaratmıyormuş gibi gösteriyor; ücretsiz plan bile çok iyi bir teklif, öne çıkar.</q> Üç çizimde de bugünkü sıra korunuyor: durum → planlar → özellikler → geri yükle → yasal satırlar.</p>
+    <div class="why" style="margin-top:14px"><p><b>Ad:</b> uzmana yönelik araçlarda “Pro” kısa ve yaygın (Canva Pro, Zoom Pro gibi); Moyo Ebeveyn'deki aile üyeliği “Premium” kaldığı için iki ürünün planları da karışmaz. Önerim <b>Pro</b>. Karar çıkınca Koordinatör <code>ekonomi.md</code> 9'u, yasal metinleri ve App Store ürün adlarını günceller; uygulamadaki metinler bende.</p></div>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">1</span><h3>Yan yana iki kart</h3><span class="badge">Önerim</span></div>
+        <div class="ph" aria-label="Çizim: Ücretsiz ve Pro kartları yan yana, altında sıkı özellik ızgarası">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="seg"><span class="on">Aylık</span><span>Yıllık · 2 ay ücretsiz</span></div>
+            <div class="grid2 hot">
+              <div class="plan"><span class="chip ok" style="align-self:flex-start">Şu an</span><span class="b">Ücretsiz</span><span class="big">0 TL</span><span class="m">5 aileye kadar</span><span><span class="ok">✓</span> Her özellik açık</span><span class="m">3 / 5 aile</span><div class="bar"><i style="width:60%"></i></div></div>
+              <div class="plan pro"><span class="chip" style="align-self:flex-start">Pro</span><span class="b">Pro</span><span class="big">1.199,99 TL</span><span class="m">/ ay</span><span><span class="ok">✓</span> Sınırsız aile</span><span class="btn sm">Pro'ya geç</span></div>
+            </div>
+            <span class="m">İki planda da</span>
+            <div class="feat"><span><svg class="i"><use href="#i-list"/></svg>Ev rutinleri</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranış kaydı</span><span><svg class="i"><use href="#i-cal"/></svg>Seans takvimi</span><span><svg class="i"><use href="#i-chart"/></svg>Rapor (PDF)</span><span><svg class="i"><use href="#i-note"/></svg>Klinik notları</span><span><svg class="i"><use href="#i-bell"/></svg>Bildirimler</span></div>
+            <div class="strip"><svg class="i"><use href="#i-users"/></svg><div class="g"><div class="b">Ekibin mi var?</div><div class="m">Klinik: 10 uzmana kadar</div></div><svg class="i"><use href="#i-fwd"/></svg></div>
+            <div class="legal">Kendiliğinden yenilenir; Apple hesabından iptal edilir.<br>Koşullar · Gizlilik · Geri yükle</div>
+          </div>
+        </div>
+        <ul class="pc"><li>Ücretsiz plan kendi kartında, “her özellik açık” ve aile sayacıyla; değer ilk bakışta görünür.</li><li>9.2: özellikler 6 kutucukta (simge + iki kelime), iki plana ortak olduğu açık.</li><li>9.3: ekip / klinik paketi en altta tek satır; açınca Klinik fiyatları.</li></ul>
+        <label class="pick"><input type="radio" name="t9" value="1"> 1'i seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">2</span><h3>Üstte Bireysel | Klinik, altta tablo</h3></div>
+        <div class="ph" aria-label="Çizim: üstte Bireysel ve Klinik anahtarı, karşılaştırma tablosu">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="seg hot"><span class="on">Bireysel</span><span>Klinik (ekip)</span></div>
+            <div class="seg"><span class="on">Aylık</span><span>Yıllık · 2 ay ücretsiz</span></div>
+            <div class="cmp">
+              <span class="h"></span><span class="h">Ücretsiz</span><span class="h">Pro</span>
+              <span>Aile</span><span>5</span><span class="b">Sınırsız</span>
+              <span>Ev rutinleri</span><span class="ok">✓</span><span class="ok">✓</span>
+              <span>Davranış kaydı</span><span class="ok">✓</span><span class="ok">✓</span>
+              <span>Seans ve rapor</span><span class="ok">✓</span><span class="ok">✓</span>
+              <span>Klinik notları</span><span class="ok">✓</span><span class="ok">✓</span>
+              <span>Fiyat</span><span>0 TL</span><span>1.199,99 TL/ay</span>
+            </div>
+            <div class="btn">Pro'ya geç</div>
+            <div class="legal">Kendiliğinden yenilenir; Apple hesabından iptal edilir.<br>Koşullar · Gizlilik · Geri yükle</div>
+          </div>
+        </div>
+        <ul class="pc"><li>Fark tek satırda: aile sayısı. Öteki satırlarda iki tik, ücretsiz planın değeri görünür.</li><li>9.3: ekip seçimi en üstte; klinik sahibi baştan doğru paketi görür.</li><li class="con">Tek başına çalışan uzman için üstteki anahtar gereksiz bir seçim.</li></ul>
+        <label class="pick"><input type="radio" name="t9" value="2"> 2'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">3</span><h3>Ücretsiz plan vitrinde, Pro tek kart</h3></div>
+        <div class="ph" aria-label="Çizim: lacivert ücretsiz plan kartı, altında Pro kartı">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="hero hot"><span class="m">Ücretsiz planın</span><span class="big" style="color:#fff">Her özellik açık</span><span class="m">5 aileye kadar · şu an 3 aile</span><div class="r" style="flex-wrap:wrap;gap:4px"><span class="chip">Rutinler</span><span class="chip">Davranış</span><span class="chip">Seanslar</span><span class="chip">Rapor</span><span class="chip">Notlar</span></div></div>
+            <div class="plan pro"><div class="r"><span class="b g">Pro · sınırsız aile</span><span class="b">1.199,99 TL/ay</span></div><span class="m">Yıllık ödemede 2 ay ücretsiz</span><span class="btn sm" style="align-self:flex-start">Pro'ya geç</span></div>
+            <div class="strip"><svg class="i"><use href="#i-users"/></svg><div class="g"><div class="b">Klinik paketi</div><div class="m">Ekip için, 10 uzmana kadar</div></div><svg class="i"><use href="#i-fwd"/></svg></div>
+            <div class="legal">Kendiliğinden yenilenir; Apple hesabından iptal edilir.<br>Koşullar · Gizlilik · Geri yükle</div>
+          </div>
+        </div>
+        <ul class="pc"><li>Ücretsiz plan ekranın kahramanı: uzman “bugün neyim var” sorusunun cevabını görür.</li><li class="con">Pro'nun farkı (sınırsız aile) daha az göz önünde; satış etkisi 1'den zayıf olabilir.</li></ul>
+        <label class="pick"><input type="radio" name="t9" value="3"> 3'ü seç</label>
+      </article>
+    </div>
+    <p class="src">Çizimlerdeki fiyatlar örnek; ekranda fiyat her zaman App Store'dan gelir. Yıllık tutarın aylık karşılığı yalnız mağaza fiyatından hesaplanır.</p>
+
+    <h3 style="margin-top:22px">9.1 · Apple'ın istediği satırlar, en kısa hâli</h3>
+    <div class="legalbox">
+      <p class="was">Bugün satın alma düğmesinin altında dört cümlelik paragraf var (“Ödeme, onayladığında Apple hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce kapatılmazsa…”).</p>
+      <p><b>Önerim:</b> plan kartında ad, dönem ve fiyat (“Pro · Aylık · 1.199,99 TL / ay”); düğmenin altında tek satır <q>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</q> ve bağlantılar <q>Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik · Satın alımları geri yükle</q>.</p>
+      <p>App Store İnceleme Kuralları 3.1.2 kendiliğinden yenilenen abonelikte uygulamanın içinde aboneliğin adını, süresini, fiyatını ve Kullanım Koşulları ile Gizlilik Politikası bağlantılarını istiyor; satın almayı geri yükleme yolu da gerekli. Bunların hepsi öneride var. Türk tüketici mevzuatı açısından kısaltmanın uygunluğu hukuk arşivinde (Koordinatör) ayrıca doğrulanır.</p>
+    </div>
+    <div class="qs">
+      <div class="q"><h3>Moyo Mercek: 9 · Plan adı</h3>
+        <fieldset><label><input type="radio" name="q9ad" value="Pro"> Pro</label><label><input type="radio" name="q9ad" value="Premium kalsın"> Premium kalsın</label></fieldset></div>
+      <div class="q"><h3>Moyo Mercek: 9.1 · Yasal satırlar</h3>
+        <fieldset><label><input type="radio" name="q91" value="tek satır + bağlantılar"> Tek satır + bağlantılar</label><label><input type="radio" name="q91" value="bugünkü paragraf kalsın"> Bugünkü paragraf kalsın</label></fieldset></div>
+    </div>
+  </section>
+
+  <!-- ================= 10 ================= -->
+  <section class="topic" id="m10">
+    <span class="ref">Moyo Mercek: 10</span>
+    <h2>Simge: alt bacaklar, buluşma tonu, geçiş</h2>
+    <p class="ask">İsteğiniz: <q>M'nin alt bacakları fazla koyu mu; siyah ile gri yerlerin buluştuğu yerlerdeki ton; M içindeki geçiş. Referans örneklerle iyileştir. Bu renk kullanımı yalnız Moyo Mercek için; arka zemini değiştirerek Moyo için de alternatif öner.</q> Paylaştığınız örnekten alınanlar: düz koyu zemin, çevrede açık gri ince kenar (sol üstte daha açık), işaret beyazdan açık gümüşe yumuşak geçiş (alt uçlar koyulaşmıyor), işaretin altında hafif gölge. İşaret ve oran (karenin %60'ı) aynı.</p>
+    <div class="icons2">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">Bugün</span><h3>Önceki turdaki A</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-plane"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-plane"/></svg></div><div><svg width="36" height="36"><use href="#ico-plane"/></svg></div></div>
+        <ul class="pc"><li class="con">İşaret aşağıda koyu griye (#848687) iniyor; bacak uçları siyah zeminde boğuluyor.</li></ul>
+        <label class="pick"><input type="radio" name="t10" value="bugünkü A"> Bugünkü kalsın</label>
+      </article>
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">10.1</span><h3>Örnekteki gibi</h3><span class="badge">Önerim</span></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-v1"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-v1"/></svg></div><div><svg width="36" height="36"><use href="#ico-v1"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-v1"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-v1"/></svg></div><div><svg width="36" height="36"><use href="#ico-v1"/></svg></div></div>
+        <ul class="pc"><li>Bacak uçları açık gümüş (#C3C4C9); siyahla buluşma yeri net, boğulma yok.</li><li>Hafif gölge işareti zeminden kaldırır; kenar örnekteki gibi görünür.</li></ul>
+        <label class="pick"><input type="radio" name="t10" value="10.1"> 10.1'i seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">10.2</span><h3>Daha parlak, gölgesiz</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-v2"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-v2"/></svg></div><div><svg width="36" height="36"><use href="#ico-v2"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-v2"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-v2"/></svg></div><div><svg width="36" height="36"><use href="#ico-v2"/></svg></div></div>
+        <ul class="pc"><li>İşaret neredeyse beyaz; küçük boyda en net okunan.</li><li class="con">Örnekteki derinlik hissi azalır.</li></ul>
+        <label class="pick"><input type="radio" name="t10" value="10.2"> 10.2'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">10.3</span><h3>Belirgin kenar ve üst ışık</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-v3"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-v3"/></svg></div><div><svg width="36" height="36"><use href="#ico-v3"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-v3"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-v3"/></svg></div><div><svg width="36" height="36"><use href="#ico-v3"/></svg></div></div>
+        <ul class="pc"><li>Kenar kalın, zeminin üstüne hafif ışık: koyu duvar kâğıdında simge sınırı her boyda belli.</li><li class="con">En küçük boyda kenar baskın görünebilir.</li></ul>
+        <label class="pick"><input type="radio" name="t10" value="10.3"> 10.3'ü seç</label>
+      </article>
+    </div>
+
+    <h3 style="margin-top:26px">Moyo için zemin alternatifleri</h3>
+    <div class="icons2">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">Bugün</span><h3>Lacivert zemin, yeşil işaret</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#moyo-bugun"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-bugun"/></svg></div><div><svg width="36" height="36"><use href="#moyo-bugun"/></svg></div></div>
+        <label class="pick"><input type="radio" name="t10m" value="bugünkü"> Bugünkü kalsın</label>
+      </article>
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">M1</span><h3>Mavi zemin, beyaz işaret</h3><span class="badge">Önerim</span></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#moyo-m1"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m1"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m1"/></svg></div></div>
+        <ul class="pc"><li>Örnekteki mavi simgenin karşılığı.</li><li>Mercek koyu, Moyo renkli: ana ekranda iki uygulama karışmaz.</li><li class="con">Yeşil marka rengi simgede yer almaz.</li></ul>
+        <label class="pick"><input type="radio" name="t10m" value="M1"> M1'i seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">M2</span><h3>Yeşil zemin, beyaz işaret</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#moyo-m2"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m2"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m2"/></svg></div></div>
+        <ul class="pc"><li>Moyo'nun yeşili zemine geçer; en canlı ve en kolay ayırt edilen.</li><li class="con">Yeşil zemin bugünkü simgeden en uzak olanı.</li></ul>
+        <label class="pick"><input type="radio" name="t10m" value="M2"> M2'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">M3</span><h3>Lacivert zemin, yeşil işaret, derinlikli</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#moyo-m3"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m3"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m3"/></svg></div></div>
+        <ul class="pc"><li>Bugünkü renkler korunur; zemine kenar, işarete geçiş ve gölge gelir.</li><li class="con">Mercek'in koyu simgesine en yakın olanı.</li></ul>
+        <label class="pick"><input type="radio" name="t10m" value="M3"> M3'ü seç</label>
+      </article>
+    </div>
+    <p class="src">Moyo simgesi Moyo penceresinin ve Marketing'in işi; seçim çıkınca oraya iletilir. Mercek simgesi seçilince uygulama simgesi, sekme simgesi ve tanıtım sayfalarındaki küçük simge birlikte yenilenir.</p>
+  </section>
+
+  <footer class="srcs">
+    <b>Kaynaklar</b>
+    <ul>
+      <li>Apple Human Interface Guidelines, Tab bars: <a href="https://developer.apple.com/design/human-interface-guidelines/tab-bars">developer.apple.com/design/human-interface-guidelines/tab-bars</a></li>
+      <li>Material Design 3, Navigation bar (3–5 hedef): <a href="https://m3.material.io/components/navigation-bar/guidelines">m3.material.io/components/navigation-bar/guidelines</a></li>
+      <li>App Store Review Guidelines 3.1.2 (abonelikler): <a href="https://developer.apple.com/app-store/review/guidelines/#subscriptions">developer.apple.com/app-store/review/guidelines</a></li>
+    </ul>
+  </footer>
+</div>
+
+<div class="dock" role="region" aria-label="Seçimlerim">
+  <div class="dock-in">
+    <div id="ozet" aria-live="polite"></div>
+    <button class="copy" id="kopya" type="button">Seçimlerimi kopyala</button>
+    <textarea id="yedek" hidden readonly aria-label="Kopyalanacak metin"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOPICS = [['t5', '5'], ['t9', '9'], ['t10', '10'], ['t10m', '10 (Moyo)']];
+  var QS = [['q5a', '5.a'], ['q9ad', '9 (ad)'], ['q91', '9.1']];
+  var KEY = 'mercek.secenek.v2';
+  var ozet = document.getElementById('ozet'), yedek = document.getElementById('yedek'), btn = document.getElementById('kopya');
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function state() { var s = {}; TOPICS.concat(QS).forEach(function (t) { s[t[0]] = val(t[0]); }); return s; }
+  function text() {
+    var s = state(), parts = [];
+    TOPICS.forEach(function (t) { parts.push('Moyo Mercek: ' + t[1] + ' → ' + (s[t[0]] || 'seçmedim')); });
+    QS.forEach(function (t) { if (s[t[0]]) parts.push('Moyo Mercek: ' + t[1] + ' → ' + s[t[0]]); });
+    return '30112026 · ' + parts.join('; ');
+  }
+  function render() {
+    var s = state();
+    ozet.innerHTML = 'Seçimlerim: ' + TOPICS.map(function (t) { return t[1] + ' <b>' + (s[t[0]] || '–') + '</b>'; }).join(' · ');
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    Object.keys(saved).forEach(function (k) {
+      var els = document.querySelectorAll('input[name="' + k + '"]');
+      for (var i = 0; i < els.length; i++) if (els[i].value === saved[k]) els[i].checked = true;
+    });
+  } catch (e) {}
+  document.addEventListener('change', render);
+  btn.addEventListener('click', function () {
+    var t = text();
+    function shown(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Metni seçip kopyalayın'; setTimeout(function () { btn.textContent = 'Seçimlerimi kopyala'; }, 2400); }
+    function manual() { yedek.hidden = false; yedek.value = t; yedek.focus(); yedek.select(); shown(false); }
+    try { navigator.clipboard.writeText(t).then(function () { shown(true); }, manual); } catch (e) { manual(); }
+  });
+  render();
+})();
+</script>

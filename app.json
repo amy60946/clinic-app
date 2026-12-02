@@ -13,7 +13,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDevelopmentRegion": "tr"
+        "CFBundleDevelopmentRegion": "tr",
+        "CFBundleName": "Moyo Mercek"
       }
     },
     "web": {

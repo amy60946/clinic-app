@@ -1,0 +1,569 @@
+<title>Moyo Mercek Tasarım Seçenekleri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+/* Düzen: karar sayfası. Her konu bir bölüm: sorun (kullanıcının sözüyle) → yan yana üç telefon çizimi → öneri. Altta sabit seçim çubuğu. */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --ink:#0F1B3D; --text:#232A3D; --muted:#646C80; --line:#DFE3EC; --soft:#E6EAF5;
+  --ok:#2F7D4A; --ok-bg:#E6F4EA; --warn:#8A5A00; --warn-bg:#FFF3D6; --accent:#0F1B3D; --on-accent:#FFFFFF;
+  --bezel:#1B1E26; --display:"Poppins","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* telefon çizimleri uygulamanın kendi (açık) renkleriyle; temadan bağımsız, kendi zemininde */
+  --m-navy:#0F1B3D; --m-bg:#F5F6F8; --m-card:#FFFFFF; --m-line:#E8EAEF; --m-text:#1E2433; --m-muted:#8A91A3; --m-today:#E6EAF5;
+  --m-ok:#2F7D4A; --m-okbg:#E6F4EA; --m-beige:#FBF7EF; --m-beige-line:#EADFC9; --m-beige-ink:#7A5A1E; --m-graphite:#191B1F; --m-danger:#B3263E;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1220; --surface:#171C2E; --ink:#EEF1FA; --text:#D6DAE8; --muted:#9BA3B8; --line:#2A3148; --soft:#1F2740;
+  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; --bezel:#4A5270; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E1220; --surface:#171C2E; --ink:#EEF1FA; --text:#D6DAE8; --muted:#9BA3B8; --line:#2A3148; --soft:#1F2740;
+  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; --bezel:#4A5270; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:clamp(24px,4vw,34px);line-height:1.15;color:var(--ink);margin:0 0 10px;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(19px,2.6vw,24px);line-height:1.2;color:var(--ink);margin:0;text-wrap:balance}
+h3{font-size:15px;font-weight:700;color:var(--ink);margin:0}
+p{margin:0}
+.lead{max-width:68ch;color:var(--text)}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+.how b{color:var(--ink)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav.toc a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+nav.toc a:hover{border-color:var(--ink)}
+section.topic{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}
+.ref{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ink);background:var(--soft);border-radius:6px;padding:3px 8px;margin-bottom:10px}
+.ask{max-width:74ch;margin-top:10px;color:var(--muted);font-size:14px}
+.ask q{color:var(--text);quotes:"“" "”"}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:18px;margin-top:20px}
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.opt.rec{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.opt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tag{font-family:var(--display);font-size:13px;font-weight:700;color:var(--on-accent);background:var(--accent);border-radius:6px;padding:1px 8px}
+.badge{font-size:11.5px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:2px 9px;margin-left:auto}
+ul.pc{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13.5px}
+ul.pc li{display:grid;grid-template-columns:16px 1fr;gap:6px}
+ul.pc li::before{content:"+";font-weight:700;color:var(--ok)}
+ul.pc li.con::before{content:"–";color:var(--warn)}
+label.pick{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+label.pick:has(input:checked){background:var(--soft);border-color:var(--ink)}
+label.pick input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+label.pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.why{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:86ch;font-size:14px}
+.why b{color:var(--ink)}
+.why p+p{margin-top:8px}
+.src{margin-top:10px;font-size:12.5px;color:var(--muted);max-width:86ch}
+.src a{color:inherit}
+.qs{display:grid;gap:14px;margin-top:18px;max-width:86ch}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.q fieldset{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.q fieldset label{display:flex;align-items:center;gap:7px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.q fieldset label:has(input:checked){background:var(--soft);border-color:var(--ink);color:var(--ink);font-weight:600}
+.q input[type=radio]{accent-color:var(--accent);margin:0}
+.q input[type=text]{width:100%;margin-top:8px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.q small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+ol.rules{margin:14px 0 0;padding-left:20px;max-width:80ch;display:grid;gap:6px;font-size:14px}
+table.feat{border-collapse:collapse;margin-top:14px;font-size:13.5px;width:100%;max-width:640px}
+table.feat td,table.feat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.feat th{color:var(--muted);font-weight:600;font-size:12.5px}
+.tblwrap{overflow-x:auto}
+/* seçim çubuğu */
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dock-in{max-width:1120px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#ozet{flex:1 1 260px;min-width:0;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+#ozet b{color:var(--ink)}
+button.copy{font:inherit;font-weight:700;font-size:14px;color:var(--on-accent);background:var(--accent);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#yedek{width:100%;font:13px/1.4 var(--body);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:74px}
+/* ---------- telefon çizimi ---------- */
+.ph{align-self:center;width:100%;max-width:264px;background:var(--m-bg);border:6px solid var(--bezel);border-radius:30px;overflow:hidden;position:relative;
+  font:500 10.5px/1.35 var(--body);color:var(--m-text);display:flex;flex-direction:column;height:500px}
+.ph *{min-width:0}
+.ph .sb{height:18px;flex:none}
+.ph .scr{flex:1;overflow:hidden;padding:0 10px 10px;display:flex;flex-direction:column;gap:7px}
+.ph .hd{display:flex;align-items:center;gap:7px;padding:2px 10px 6px;flex:none}
+.ph .hd .t{font-size:13px;font-weight:700;color:var(--m-navy);line-height:1.15}
+.ph .hd .s{font-size:9px;color:var(--m-muted)}
+.ph .rnd{width:24px;height:24px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none;color:var(--m-navy)}
+.ph .av{width:24px;height:24px;border-radius:12px;background:var(--m-today);display:grid;place-items:center;flex:none;font-weight:700;color:var(--m-navy);font-size:11px}
+.ph svg.i{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ph .c{background:var(--m-card);border:1px solid var(--m-line);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:4px}
+.ph .r{display:flex;align-items:center;gap:6px}
+.ph .g{flex:1}
+.ph .b{font-weight:700;color:var(--m-navy)}
+.ph .m{color:var(--m-muted);font-size:9.5px}
+.ph .lnk{color:var(--m-navy);font-weight:700;font-size:9.5px}
+.ph .seg{display:flex;background:#E9ECF2;border-radius:8px;padding:2px;gap:2px;flex:none}
+.ph .seg span{flex:1;text-align:center;padding:4px 2px;border-radius:6px;font-weight:600;color:var(--m-muted);font-size:9.5px}
+.ph .seg span.on{background:#fff;color:var(--m-navy)}
+.ph .chip{font-size:9px;font-weight:700;border-radius:99px;padding:1px 7px;background:var(--m-today);color:var(--m-navy);white-space:nowrap}
+.ph .chip.ok{background:var(--m-okbg);color:var(--m-ok)}
+.ph .chip.w{background:#FFF3D6;color:#7A5600}
+.ph .btn{background:var(--m-navy);color:#fff;font-weight:700;text-align:center;border-radius:9px;padding:8px;font-size:10.5px}
+.ph .btn.o{background:#fff;color:var(--m-navy);border:1.2px solid var(--m-navy)}
+.ph .btn.sm{padding:4px 9px;font-size:9.5px;border-radius:99px}
+.ph .big{font-size:17px;font-weight:700;color:var(--m-navy);line-height:1.1}
+.ph .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ph .bar{height:5px;border-radius:3px;background:var(--m-line);overflow:hidden}
+.ph .bar i{display:block;height:100%;background:var(--m-navy);border-radius:3px}
+.ph .wk{display:grid;grid-template-columns:1fr repeat(7,11px);gap:3px;align-items:center;font-size:9px}
+.ph .wk i{width:11px;height:11px;border-radius:3px;background:var(--m-okbg);display:block}
+.ph .wk i.n{background:#FDE7EA}.ph .wk i.e{background:var(--m-line)}
+.ph .hot{outline:2px solid #C99A2E;outline-offset:-1px;border-radius:10px}
+.ph .cb{width:10px;height:10px;border:1.4px solid var(--m-navy);border-radius:3px;flex:none;display:block}
+.ph .note{font-size:9px;color:var(--m-beige-ink);background:var(--m-beige);border:1px solid var(--m-beige-line);border-radius:8px;padding:5px 7px}
+/* alt çubuklar */
+.ph .dockbar{position:absolute;left:12px;right:12px;bottom:10px;border-radius:22px;display:flex;align-items:center;padding:4px;gap:2px}
+.ph .dockbar.global{background:var(--m-graphite);color:#B9BEC9}
+.ph .dockbar.ctx{background:#fff;border:1px solid var(--m-line);box-shadow:0 6px 18px rgba(15,27,61,.14);color:var(--m-muted)}
+.ph .dockbar span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8px;font-weight:600;padding:5px 0;border-radius:18px}
+.ph .dockbar.global span.on{background:rgba(255,255,255,.16);color:#fff}
+.ph .dockbar.ctx span.on{background:var(--m-navy);color:#fff}
+.ph .tabs{display:flex;gap:12px;overflow:hidden;padding:0 10px;flex:none;border-bottom:1px solid var(--m-line);white-space:nowrap}
+.ph .tabs span{display:flex;align-items:center;gap:4px;padding:6px 0 7px;font-weight:600;color:var(--m-muted);font-size:10px;flex:none}
+.ph .tabs span.on{color:var(--m-navy);box-shadow:inset 0 -2px 0 var(--m-navy)}
+.ph .pad{padding-bottom:54px}
+.ph .tbl{display:grid;grid-template-columns:1.4fr 1fr 1fr;font-size:9.5px}
+.ph .tbl>*{padding:5px 4px;border-bottom:1px solid var(--m-line)}
+.ph .tbl .h{font-weight:700;color:var(--m-navy)}
+.ph .rad{display:flex;align-items:center;gap:6px;border:1.2px solid var(--m-line);border-radius:9px;padding:7px 8px;background:#fff}
+.ph .rad.on{border-color:var(--m-navy)}
+.ph .dot{width:11px;height:11px;border-radius:6px;border:1.5px solid var(--m-muted);flex:none}
+.ph .rad.on .dot{border:3.5px solid var(--m-navy)}
+/* simgeler */
+.icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:18px;margin-top:20px}
+.icoshow{display:flex;gap:14px;align-items:flex-end;padding:18px 14px;border-radius:12px}
+.icoshow.l{background:#E9EDF5}.icoshow.d{background:#12151C}
+.icoshow svg{border-radius:22.4%;display:block}
+.icoshow .lbl{font-size:10.5px;text-align:center;margin-top:5px;font-family:var(--body)}
+.icoshow.l .lbl{color:#232A3D}.icoshow.d .lbl{color:#E7EAF2}
+footer.srcs{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);max-width:92ch}
+footer.srcs a{color:inherit}
+footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4l2-2zM10 21h4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-uplus" viewBox="0 0 24 24"><path d="M10 12a4 4 0 100-8 4 4 0 000 8zM3 21a7 7 0 0114 0M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 12a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 5a4 4 0 010 7M18 14a7 7 0 014 7"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zM12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></symbol>
+    <!--ISARET-->
+    <linearGradient id="pl-zemin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#202326"/><stop offset=".5" stop-color="#101417"/><stop offset="1" stop-color="#05090C"/></linearGradient>
+    <linearGradient id="pl-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B6D6F"/><stop offset="1" stop-color="#2C2F32"/></linearGradient>
+    <linearGradient id="pl-isaret" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset=".55" stop-color="#D9DADA"/><stop offset="1" stop-color="#848687"/></linearGradient>
+    <symbol id="ico-bugun" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="#16113A"/></symbol>
+    <symbol id="ico-plane" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#pl-zemin)"/><rect x=".6" y=".6" width="98.8" height="98.8" rx="21.8" fill="none" stroke="url(#pl-kenar)" stroke-width="1.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#pl-isaret)"/></symbol>
+    <symbol id="ico-duz" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#pl-zemin)"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="#FFFFFF"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <span class="ref">30 Kasım 2026 · “bug fixings” listesi</span>
+    <h1>Moyo Mercek tasarım seçenekleri</h1>
+    <p class="lead">Listenizde “alternatif göster” dediğiniz beş konu burada. Her konuda üç seçenek, önerim ve nedeni var. Çizimler karar içindir; ekranların kendisi seçiminizden sonra yazılır.</p>
+    <div class="how"><span><b>1</b> Her konuda bir seçeneği işaretleyin.</span><span><b>2</b> Alttaki <b>Seçimlerimi kopyala</b> düğmesine basın.</span><span><b>3</b> Kopyalanan satırı sohbete yapıştırın.</span></div>
+    <nav class="toc" aria-label="Konular">
+      <a href="#menu">23 · Danışan sayfası menüsü</a><a href="#seans">2.b · Seans ekranı</a><a href="#davet">5 · Davet kartının yeri</a>
+      <a href="#uyelik">22 · Üyelik ekranı</a><a href="#simge">25 · Simge renkleri</a><a href="#kurallar">23.a.iii · Ortak kurallar</a><a href="#sorular">Sorularım</a>
+    </nav>
+  </header>
+
+  <!-- ================= 23 ================= -->
+  <section class="topic" id="menu">
+    <span class="ref">Moyo Mercek: 23 · 23.a · 23.a.i · 23.a.ii</span>
+    <h2>Danışan sayfasında bölümler (iPhone)</h2>
+    <p class="ask">İsteğiniz: <q>Seanslar, Notlar, Rapor… başlıkları altta menü formatında gösterilsin; 7 başlık sığmayacağı için ilişkili olanlar gruplanabilir; Rapor, Özet'in altında olabilir.</q> Bugün yedi bölüm ekranın üstünde 4 + 3 düğme olarak duruyor ve ☰ ile gizleniyor.</p>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">A</span><h3>Alt çubuk, beş bölüm</h3><span class="badge">Önerim</span></div>
+        <div class="ph" role="img" aria-label="A çizimi: danışan sayfasında altta beş bölümlü beyaz çubuk; Özet seçili, üstünde Özet ve Rapor geçişi">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><span class="av">N</span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px;vertical-align:0"><use href="#i-fwd"/></svg></div><div class="s">Ebeveyn: Elif Örnek</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr pad">
+            <div class="seg hot"><span class="on">Özet</span><span>Rapor</span></div>
+            <div class="tiles"><div class="c"><span class="m">Rutin tamamlama</span><span class="big">%78</span><span class="m">önceki %64</span></div><div class="c"><span class="m">Davranış kaydı</span><span class="big">3</span><span class="m">son 7 gün</span></div></div>
+            <div class="c"><span class="b">Haftalık</span><div class="wk"><span>Sabah rutini</span><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e"></i></div><div class="wk"><span>Ödev saati</span><i></i><i class="n"></i><i></i><i></i><i class="n"></i><i></i><i class="e"></i></div><div class="wk"><span>Sakin bir akşam</span><i></i><i></i><i></i><i></i><i></i><i class="n"></i><i class="e"></i></div></div>
+            <div class="c"><span class="b">Sıradaki seans</span><span class="m">Çarşamba 15:00 · Bireysel</span></div>
+          </div>
+          <div class="dockbar ctx"><span><svg class="i"><use href="#i-list"/></svg>Rutinler</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranış</span><span class="on"><svg class="i"><use href="#i-chart"/></svg>Özet</span><span><svg class="i"><use href="#i-cal"/></svg>Seanslar</span><span><svg class="i"><use href="#i-note"/></svg>Notlar</span></div>
+        </div>
+        <ul class="pc"><li>Sizin fikriniz: bölümler başparmağın altında, tek dokunuşla.</li><li>Rapor, Özet'in yanında görünür bir geçiş; Danışan Bilgileri çocuğun adına dokununca açılır.</li><li>☰ düğmesi kalkar; başlıkta yalnız geri, ad ve zil kalır.</li><li class="con">Ana menüyle karışmaması için çubuk beyaz ve etiketli olur (ana menü koyu).</li></ul>
+        <label class="pick"><input type="radio" name="s23" value="A" id="s23-a"> A'yı seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">B</span><h3>Üstte kayan sekmeler</h3></div>
+        <div class="ph" role="img" aria-label="B çizimi: başlığın altında yana kayan simgeli sekmeler; son sekme yarım görünür">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><span class="av">N</span><div class="g"><div class="t">Nazlı</div><div class="s">Ebeveyn: Elif Örnek</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="tabs hot"><span class="on"><svg class="i"><use href="#i-list"/></svg>Ev Rutinleri</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranışlar</span><span><svg class="i"><use href="#i-chart"/></svg>Özet</span><span><svg class="i"><use href="#i-cal"/></svg>Sean</span></div>
+          <div class="scr" style="padding-top:8px">
+            <div class="seg"><span class="on">Haftalık</span><span>Zaman içinde</span><span>Oranlar</span></div>
+            <div class="c"><div class="wk"><span>Sabah rutini</span><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e"></i></div><div class="wk"><span>Ödev saati</span><i></i><i class="n"></i><i></i><i></i><i class="n"></i><i></i><i class="e"></i></div><div class="wk"><span>Sakin bir akşam</span><i></i><i></i><i></i><i></i><i></i><i class="n"></i><i class="e"></i></div><div class="wk"><span>Diş fırçalama</span><i></i><i></i><i></i><i class="n"></i><i></i><i></i><i class="e"></i></div></div>
+            <div class="r"><span class="btn sm o">Gönderilenler (4)</span><span class="btn sm">+ Aileye öner</span></div>
+            <div class="c"><span class="b">Sabah rutini · 6 adım</span><span class="m">5 / 6 ailede · %82</span><div class="bar"><i style="width:82%"></i></div></div>
+          </div>
+        </div>
+        <ul class="pc"><li>Yedi bölümün hepsi tek sırada, gruplama gerekmez.</li><li>En tanıdık kalıp; ClickUp örneğinizdeki gibi.</li><li class="con">Sekmeler ekranın üstünde kalır; sondakiler kaydırmadan görünmez.</li></ul>
+        <label class="pick"><input type="radio" name="s23" value="B" id="s23-b"> B'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">C</span><h3>Özet merkez, bölümler kart</h3></div>
+        <div class="ph" role="img" aria-label="C çizimi: danışan açılınca her bölüm için bir satır; satırda tek bilgi ve ok">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><span class="av">N</span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px;vertical-align:0"><use href="#i-down"/></svg></div><div class="s">Ebeveyn: Elif Örnek</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr">
+            <div class="c hot"><div class="r"><svg class="i"><use href="#i-list"/></svg><span class="b g">Ev Rutinleri</span><span class="chip ok">%78</span><svg class="i"><use href="#i-fwd"/></svg></div><span class="m">Son 7 gün · önceki hafta %64</span></div>
+            <div class="c"><div class="r"><svg class="i"><use href="#i-pulse"/></svg><span class="b g">Davranışlar ve Olaylar</span><span class="chip w">3 yeni</span><svg class="i"><use href="#i-fwd"/></svg></div><span class="m">Son kayıt dün akşam</span></div>
+            <div class="c"><div class="r"><svg class="i"><use href="#i-cal"/></svg><span class="b g">Seanslar</span><svg class="i"><use href="#i-fwd"/></svg></div><span class="m">Sıradaki: Çarşamba 15:00</span></div>
+            <div class="c"><div class="r"><svg class="i"><use href="#i-note"/></svg><span class="b g">Notlar</span><span class="chip">4</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+            <div class="c"><div class="r"><svg class="i"><use href="#i-chart"/></svg><span class="b g">Rapor</span><svg class="i"><use href="#i-fwd"/></svg></div><span class="m">Son gönderilen 12 Kasım</span></div>
+            <div class="c"><div class="r"><svg class="i"><use href="#i-users"/></svg><span class="b g">Danışan Bilgileri</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+          </div>
+        </div>
+        <ul class="pc"><li>Açılışta her bölümden tek bilgi: nereye bakacağınız belli.</li><li>Addaki ok ile bölümden bölüme hızlı geçiş.</li><li class="con">Bölüm değiştirmek her seferinde iki dokunuş.</li></ul>
+        <label class="pick"><input type="radio" name="s23" value="C" id="s23-c"> C'yi seç</label>
+      </article>
+    </div>
+    <div class="why">
+      <p><b>Neden A:</b> isteğinizin doğrudan karşılığı ve tek elle kullanıma en uygun olanı. İki koşulla öneriyorum: çubuk ana menüden farklı görünsün (beyaz, etiketli) ve hiçbir bölüm gizli kalmasın (Rapor görünür geçiş, Danışan Bilgileri adın arkasında).</p>
+      <p><b>Örneğinizden farkı:</b> dört başlık yerine beş. Seanslar'a ayrı yer verdim; yoksa yalnız Takvim'den ulaşılırdı. Dört isterseniz Seanslar ile Notlar tek başlıkta birleşir.</p>
+      <p><b>iPad ve web:</b> soldaki menü aynen kalır; bu değişiklik yalnız telefon görünümü için. Ana ekrandaki koyu yüzen menü de kalır.</p>
+    </div>
+    <p class="src">Benchmark: Jira'da proje sekmeleri ekranın üstünde bir sıra; Teams'te Posts · Files · More; Asana ve Notion'da ad yanındaki açılır liste; SimplePractice'te danışan “Overview” kartları. Apple'ın kılavuzu alt çubuğu uygulamanın ana bölümleri için öneriyor ve gizli “More” sekmesinden kaçınmayı söylüyor; A'daki iki koşul bu yüzden. Kaynaklar sayfanın sonunda.</p>
+  </section>
+
+  <!-- ================= 2.b ================= -->
+  <section class="topic" id="seans">
+    <span class="ref">Moyo Mercek: 2.b · 2.b.i · 2.a</span>
+    <h2>Seans ekranı: düğmeler ve gidip gelme</h2>
+    <p class="ask">İsteğiniz: <q>Seansa başla, Ev rutinlerini aç, Davranış ve olaylar, Düzelt, Danışanı aç… daha kolay, az karışık, kolay geri gelinebilir olmalı.</q> Üç seçenekte de “Seansa başla” kalkıyor (zaten yalnız “Seans notları”na geçiriyordu) ve “Düzelt” ile “Sil” sağ üstteki ⋯ menüsüne giriyor.</p>
+    <div class="opts">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">A</span><h3>Düğme yerine satır</h3></div>
+        <div class="ph" role="img" aria-label="A çizimi: seans penceresinde her kartın altında Tümünü gör satırı">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px;vertical-align:0"><use href="#i-fwd"/></svg></div><div class="s">Çar 2 Aralık · 15:00–15:45 · Bireysel</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="scr">
+            <div class="seg"><span class="on">Hazırlık</span><span>Seans notları</span></div>
+            <div class="c"><div class="r"><span class="b g">Ev rutinleri</span><span class="chip ok">%78</span></div><span class="m">Son seanstan bu yana · önceki %64</span><div class="r hot"><span class="lnk g">Tümünü gör</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+            <div class="c"><div class="r"><span class="b g">Davranış kayıtları</span><span class="chip w">2</span></div><span class="m">Pzt akşam · ekranı kapatırken ağlama</span><div class="r"><span class="lnk g">Tümünü gör</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+            <div class="c"><span class="b">Seans gündemi</span><span class="m r"><i class="cb"></i>Ödev saatinde iki “Yapamam”</span><span class="m r"><i class="cb"></i>Akşam rutini yeni adım</span></div>
+          </div>
+        </div>
+        <ul class="pc"><li>En küçük değişiklik; alttaki beş düğme gider.</li><li>“Tümünü gör” danışanın o bölümünü açar; geri gelince seans yeniden açılır.</li><li class="con">Ayrıntı için yine sayfadan çıkılır.</li></ul>
+        <label class="pick"><input type="radio" name="s2b" value="A" id="s2b-a"> A'yı seç</label>
+      </article>
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">B</span><h3>Yerinde açılır kartlar</h3><span class="badge">Önerim</span></div>
+        <div class="ph" role="img" aria-label="B çizimi: ebeveynin saat önerisi kartı, altında açılmış Ev rutinleri kartı">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px;vertical-align:0"><use href="#i-fwd"/></svg></div><div class="s">Çar 2 Aralık · 15:00–15:45 · Bireysel</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="scr">
+            <div class="c" style="background:#FFF8E6;border-color:#F1DFAE"><div class="r"><svg class="i"><use href="#i-clock"/></svg><span class="b g">Ebeveyn yeni saat önerdi</span><span class="chip w">2.a</span></div><span>Perşembe 3 Aralık · 16:00</span><div class="r"><span class="btn sm">Kabul et</span><span class="btn sm o">Başka saat</span><span class="btn sm o">İptal et</span></div></div>
+            <div class="seg"><span class="on">Hazırlık</span><span>Seans notları</span></div>
+            <div class="c hot"><div class="r"><span class="b g">Ev rutinleri</span><span class="chip ok">%78</span><svg class="i"><use href="#i-down"/></svg></div><div class="wk"><span>Sabah rutini</span><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e"></i></div><div class="wk"><span>Ödev saati</span><i></i><i class="n"></i><i></i><i></i><i class="n"></i><i></i><i class="e"></i></div><span class="lnk">Danışanda aç</span></div>
+            <div class="c"><div class="r"><span class="b g">Davranış kayıtları</span><span class="chip w">2</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+            <div class="c"><div class="r"><span class="b g">Seans gündemi</span><span class="chip">3</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+          </div>
+        </div>
+        <ul class="pc"><li>Rutin tablosu ve son kayıtlar kartın içinde açılır; çoğu zaman sayfadan çıkmak gerekmez.</li><li>Ebeveynin önerdiği gün ve saat en üstte: Kabul et · Başka saat · İptal et (2.a; sunucu tarafı gelince).</li><li class="con">Açık kartlar ekranı uzatır; aynı anda yalnız biri açık kalır.</li></ul>
+        <label class="pick"><input type="radio" name="s2b" value="B" id="s2b-b"> B'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">C</span><h3>Pencere değil, tam sayfa</h3></div>
+        <div class="ph" role="img" aria-label="C çizimi: seans tam sayfa; üstte Takvim'e dönüş, hazırlık ve notlar aynı sayfada alt alta">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Nazlı · 15:00</div><div class="s">Çar 2 Aralık · Bireysel · Takvim'e dön</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="scr">
+            <div class="tiles"><div class="c"><span class="m">Rutin</span><span class="big">%78</span></div><div class="c"><span class="m">Davranış kaydı</span><span class="big">2</span></div></div>
+            <div class="c"><div class="r"><svg class="i"><use href="#i-list"/></svg><span class="b g">Ev Rutinleri</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+            <div class="c"><div class="r"><svg class="i"><use href="#i-pulse"/></svg><span class="b g">Davranışlar ve Olaylar</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+            <div class="note"><b>Seans notları · yalnız sen görürsün</b><br>Gözlem, çalışılan, sonraki adım ve gündem bu sayfanın devamında.</div>
+            <div class="c hot"><span class="m">Açılan bölümün geri düğmesi:</span><div class="r"><svg class="i"><use href="#i-back"/></svg><span class="b">Seans 15:00</span></div></div>
+          </div>
+        </div>
+        <ul class="pc"><li>Sekme yok: hazırlık ve notlar tek sayfada alt alta.</li><li>Açılan bölümün geri düğmesi “Seans 15:00” yazar; kaldığınız yere dönersiniz.</li><li class="con">En büyük değişiklik; takvimden hızlı göz atma hissi azalır.</li></ul>
+        <label class="pick"><input type="radio" name="s2b" value="C" id="s2b-c"> C'yi seç</label>
+      </article>
+    </div>
+    <div class="why"><p><b>Neden B:</b> “git-gel”i kolaylaştırmanın en kısa yolu gitmeyi gereksiz kılmak. Seansa hazırlanırken bakılan iki şey (rutin tablosu, son davranış kayıtları) yerinde açılır; derine inmek isteyen için “Danışanda aç” durur.</p></div>
+    <p class="src">Benchmark: Apple Takvim'de ayrıntı salt okunur, “Düzenle” sağ üstte, “Sil” tek başına altta; SimplePractice'te danışan adı danışanı açar ve not ekleme satır içinde; Salesforce'ta ilişkili kayıtlar dokununca açılan tek satırlık kartlar. Apple ve NN/g pencere üstüne pencere açmamayı öneriyor.</p>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section class="topic" id="davet">
+    <span class="ref">Moyo Mercek: 5</span>
+    <h2>“Aileyi davet et” nerede dursun?</h2>
+    <p class="ask">İsteğiniz: <q>her gün kullanılmayan bir özellik ekranın ortasında çok stratejik bir yerde; kolay bulunabilir ama daha az yer kaplayan bir konum.</q> Hiç danışanı olmayan hesapta büyük davet kartı üç seçenekte de kalır.</p>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">A</span><h3>Başlıkta küçük düğme</h3><span class="badge">Önerim</span></div>
+        <div class="ph" role="img" aria-label="A çizimi: Danışanlar başlığının sağında Davet et düğmesi; listenin üstünde ince bekleyen davet satırı">
+          <div class="sb"></div>
+          <div class="hd"><div class="g"><div class="s">moyo Mercek</div><div class="t" style="font-size:15px">Danışanlar</div></div><span class="btn sm hot" style="display:flex;align-items:center;gap:3px"><svg class="i" style="width:11px;height:11px"><use href="#i-uplus"/></svg>Davet et</span><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr pad">
+            <div class="r" style="padding:0 2px"><svg class="i"><use href="#i-clock"/></svg><span class="m g">2 davet yanıt bekliyor</span><svg class="i"><use href="#i-fwd"/></svg></div>
+            <div class="c"><div class="r"><span class="av">N</span><div class="g"><div class="b">Nazlı</div><div class="m">Ebeveyn: Elif Örnek</div></div><span class="chip w">3 yeni kayıt</span></div></div>
+            <div class="c"><div class="r"><span class="av">E</span><div class="g"><div class="b">Ege</div><div class="m">Ebeveyn: Selin Örnek</div></div></div></div>
+            <div class="c"><div class="r"><span class="av">D</span><div class="g"><div class="b">Defne</div><div class="m">Ebeveyn: Can Örnek</div></div><span class="chip">7 gündür sessiz</span></div></div>
+            <div class="c"><div class="r"><span class="av">K</span><div class="g"><div class="b">Kerem</div><div class="m">Ebeveyn: Aylin Örnek</div></div></div></div>
+          </div>
+          <div class="dockbar global"><span class="on"><svg class="i"><use href="#i-users"/></svg>Danışanlar</span><span><svg class="i"><use href="#i-cal"/></svg>Takvim</span><span><svg class="i"><use href="#i-gear"/></svg>Ayarlar</span></div>
+        </div>
+        <ul class="pc"><li>Her zaman aynı yerde, tek dokunuş; liste hemen başlar.</li><li>Bekleyen davet varsa ince bir satır; yoksa o da görünmez.</li><li class="con">Başlığa bir düğme daha eklenir.</li></ul>
+        <label class="pick"><input type="radio" name="s5" value="A" id="s5-a"> A'yı seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">B</span><h3>Listenin sonunda satır</h3></div>
+        <div class="ph" role="img" aria-label="B çizimi: danışan listesinin altında kesikli çizgili Aileyi davet et satırı">
+          <div class="sb"></div>
+          <div class="hd"><div class="g"><div class="s">moyo Mercek</div><div class="t" style="font-size:15px">Danışanlar</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr pad">
+            <div class="c"><div class="r"><span class="av">N</span><div class="g"><div class="b">Nazlı</div><div class="m">Ebeveyn: Elif Örnek</div></div><span class="chip w">3 yeni kayıt</span></div></div>
+            <div class="c"><div class="r"><span class="av">E</span><div class="g"><div class="b">Ege</div><div class="m">Ebeveyn: Selin Örnek</div></div></div></div>
+            <div class="c"><div class="r"><span class="av">D</span><div class="g"><div class="b">Defne</div><div class="m">Ebeveyn: Can Örnek</div></div></div></div>
+            <div class="c"><div class="r"><span class="av">K</span><div class="g"><div class="b">Kerem</div><div class="m">Ebeveyn: Aylin Örnek</div></div></div></div>
+            <div class="c hot" style="border-style:dashed"><div class="r"><svg class="i"><use href="#i-plus"/></svg><span class="b g">Aileyi davet et</span><span class="m">2 bekliyor</span></div></div>
+          </div>
+          <div class="dockbar global"><span class="on"><svg class="i"><use href="#i-users"/></svg>Danışanlar</span><span><svg class="i"><use href="#i-cal"/></svg>Takvim</span><span><svg class="i"><use href="#i-gear"/></svg>Ayarlar</span></div>
+        </div>
+        <ul class="pc"><li>Liste öne geçer; “yeni danışan” listenin doğal sonunda.</li><li class="con">Danışan çoğaldıkça aşağıda kalır, kaydırmak gerekir.</li></ul>
+        <label class="pick"><input type="radio" name="s5" value="B" id="s5-b"> B'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">C</span><h3>Aynı yerde, tek satır</h3></div>
+        <div class="ph" role="img" aria-label="C çizimi: bugünkü büyük kart yerine listenin altında tek satırlık davet satırı">
+          <div class="sb"></div>
+          <div class="hd"><div class="g"><div class="s">moyo Mercek</div><div class="t" style="font-size:15px">Danışanlar</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="scr pad">
+            <div class="c"><div class="r"><svg class="i"><use href="#i-cal"/></svg><span class="b g">Takvim</span><span class="m">Bugün 3 seans</span></div></div>
+            <div class="c"><div class="r"><span class="av">N</span><div class="g"><div class="b">Nazlı</div><div class="m">Ebeveyn: Elif Örnek</div></div><span class="chip w">3 yeni kayıt</span></div></div>
+            <div class="c"><div class="r"><span class="av">E</span><div class="g"><div class="b">Ege</div><div class="m">Ebeveyn: Selin Örnek</div></div></div></div>
+            <div class="c hot"><div class="r"><svg class="i"><use href="#i-uplus"/></svg><span class="b g">Aileyi davet et</span><svg class="i"><use href="#i-fwd"/></svg></div></div>
+            <div class="m" style="text-align:center">Bugün burada açıklama, büyük düğme ve bağlantı içeren bir kart var.</div>
+          </div>
+          <div class="dockbar global"><span class="on"><svg class="i"><use href="#i-users"/></svg>Danışanlar</span><span><svg class="i"><use href="#i-cal"/></svg>Takvim</span><span><svg class="i"><use href="#i-gear"/></svg>Ayarlar</span></div>
+        </div>
+        <ul class="pc"><li>Yeri değişmez, alışkanlık bozulmaz; kapladığı alan üçte bire iner.</li><li class="con">Hâlâ ekranın ortasında durur.</li></ul>
+        <label class="pick"><input type="radio" name="s5" value="C" id="s5-c"> C'yi seç</label>
+      </article>
+    </div>
+    <div class="why"><p><b>Neden A:</b> seyrek ama önemli “ekle” işi için en yaygın yer başlıktaki küçük düğme. Davetlerim listesi zaten Ayarlar'a taşındı (madde 16); ana ekranda yalnız yanıt bekleyen davet olduğunda ince bir satır kalır.</p></div>
+    <p class="src">Benchmark: Slack'te davet “+” düğmesinin arkasında; Linear'da “Create Issue” her ekranın üstünde; iPhone Kişiler'de “+” sağ üstte. Apple üst çubuğa yalnız en önemli işleri koymayı, NN/g boş listede doğrudan yol göstermeyi öneriyor.</p>
+  </section>
+
+  <!-- ================= 22 ================= -->
+  <section class="topic" id="uyelik">
+    <span class="ref">Moyo Mercek: 22 · 17 · 18 · 19 · 21</span>
+    <h2>Üyelik ekranı: Ücretsiz ve Premium</h2>
+    <p class="ask">Kararlarınız: iki plan; <q>Freemium ücretsiz, 5 ebeveyne kadar bütün özellikler</q>, 6. aile için Premium (aylık ya da yıllık); deneme yok, bu yüzden “deneme nasıl işler” çizgisi (madde 20) gösterilmiyor. Bireysel uzmana Klinik paketi gösterilmez, altta tek bağlantı kalır. Çizimlerdeki fiyatlar 20 Kasım'da kararlaştırdığınız Bireysel fiyatlarıdır; uygulamada fiyat mağazadan gelir.</p>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">1</span><h3>Tek fark, tek gösterge</h3><span class="badge">Önerim</span></div>
+        <div class="ph" role="img" aria-label="1. çizim: 3 bölü 5 aile göstergesi, yıllık ve aylık iki seçenek, tek satın alma düğmesi">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="c hot"><div class="r"><span class="b g">Ücretsiz plandasın</span><span class="chip">3 / 5 aile</span></div><div class="bar"><i style="width:60%"></i></div><span class="m">Bütün özellikler açık. 6. aile için Premium gerekir.</span></div>
+            <div class="b" style="margin-top:2px">Premium · sınırsız aile</div>
+            <div class="rad on"><span class="dot"></span><div class="g"><div class="b">Yıllık · 11.999,99 TL</div><div class="m">Ayda 999,99 TL'ye gelir</div></div><span class="chip ok">2 ay ücretsiz</span></div>
+            <div class="rad"><span class="dot"></span><div class="g"><div class="b">Aylık · 1.199,99 TL</div></div></div>
+            <div class="btn">Premium'a geç</div>
+            <div class="m" style="text-align:center">11.999,99 TL / yıl; iptal edilene kadar her yıl yenilenir.<br><u>Koşullar</u> · <u>Gizlilik</u> · <u>Satın alımları geri yükle</u></div>
+            <div class="r" style="justify-content:center"><span class="lnk">Premium'da neler var?</span><svg class="i"><use href="#i-down"/></svg></div>
+            <div class="m" style="text-align:center">Ekibin mi var? <u>Klinik paketini gör</u></div>
+          </div>
+        </div>
+        <ul class="pc"><li>İki plan arasındaki tek fark aile sayısı; ekran da yalnız onu gösterir.</li><li>Özellik listesi kapalı gelir, isteyen açar (madde 19).</li><li>Uzun paragraf yok; düğmenin altında tek küçük satır (madde 21).</li></ul>
+        <label class="pick"><input type="radio" name="s22" value="1" id="s22-1"> 1'i seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">2</span><h3>İki plan kartı</h3></div>
+        <div class="ph" role="img" aria-label="2. çizim: üstte Ücretsiz plan kartı, altında Premium kartı ve dönem geçişi">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="c"><div class="r"><span class="b g">Ücretsiz</span><span class="chip">Şu anki planın</span></div><span class="m">5 aileye kadar · bütün özellikler</span><span class="m">Şu an 3 aile bağlı</span></div>
+            <div class="c hot" style="border-color:var(--m-navy)"><div class="r"><span class="b g">Premium</span><span class="chip ok">2 ay ücretsiz</span></div><span class="m">Sınırsız aile · bütün özellikler</span>
+              <div class="seg"><span class="on">Yıllık</span><span>Aylık</span></div>
+              <div class="big">11.999,99 TL <span class="m">/ yıl</span></div><span class="m">Ayda 999,99 TL'ye gelir</span>
+              <div class="btn">Premium'a geç</div></div>
+            <div class="m" style="text-align:center">İptal edilene kadar her yıl yenilenir.<br><u>Koşullar</u> · <u>Gizlilik</u> · <u>Geri yükle</u></div>
+            <div class="m" style="text-align:center">Ekibin mi var? <u>Klinik paketini gör</u></div>
+          </div>
+        </div>
+        <ul class="pc"><li>“Hangi plandayım, ötekinde ne var” tek bakışta.</li><li class="con">İki kartın içeriği neredeyse aynı; ekran dolu görünür.</li></ul>
+        <label class="pick"><input type="radio" name="s22" value="2" id="s22-2"> 2'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">3</span><h3>Karşılaştırma tablosu</h3></div>
+        <div class="ph" role="img" aria-label="3. çizim: Ücretsiz ve Premium iki sütunlu tablo, altında dönem seçimi ve düğme">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="c hot"><div class="tbl"><span></span><span class="h">Ücretsiz</span><span class="h">Premium</span><span>Aile sayısı</span><span>5</span><span class="b">Sınırsız</span><span>Rutin, davranış, seans, rapor</span><span>✓</span><span>✓</span><span>Web, iPhone, iPad</span><span>✓</span><span>✓</span></div></div>
+            <div class="seg"><span class="on">Yıllık · 2 ay ücretsiz</span><span>Aylık</span></div>
+            <div class="btn">Premium'a geç · 11.999,99 TL / yıl</div>
+            <div class="btn o">Ücretsiz devam et</div>
+            <div class="m" style="text-align:center">İptal edilene kadar her yıl yenilenir.<br><u>Koşullar</u> · <u>Gizlilik</u> · <u>Geri yükle</u></div>
+            <div class="m" style="text-align:center">Ekibin mi var? <u>Klinik paketini gör</u></div>
+          </div>
+        </div>
+        <ul class="pc"><li>Gönderdiğiniz örneklerdeki en yaygın kalıp (iki sütun).</li><li>“Ücretsiz devam et” açıkça görünür.</li><li class="con">Tabloda tek satır farklı; öbür satırlar yalnız yer kaplar.</li></ul>
+        <label class="pick"><input type="radio" name="s22" value="3" id="s22-3"> 3'ü seç</label>
+      </article>
+    </div>
+    <div class="why">
+      <p><b>Neden 1:</b> Ücretsiz planda her özellik açık olduğu için karşılaştıracak tek şey aile sayısı. Bir gösterge (3 / 5) bunu tablodan daha hızlı anlatır ve “karışık olmayan” isteğinize en yakın olanı bu.</p>
+      <p><b>Açılır özellik listesi (madde 19), güncel özelliklerle:</b></p>
+      <div class="tblwrap"><table class="feat"><tr><th>Her iki planda</th><th>Klinik paketinde ek olarak</th></tr>
+        <tr><td>Aileye rutin ve adım önerisi (hazır rutinler, kendi rutinlerin)</td><td>10 uzmana kadar ekip</td></tr>
+        <tr><td>Evden gelen kayıtlar: tamamlanan adımlar, “Yapamam” nedenleri</td><td>Ortak danışan listesi, danışan başına sorumlu uzman</td></tr>
+        <tr><td>Hedef davranışlar ve ebeveynin davranış kayıtları</td><td>Tek üyelik; klinik sahibi yönetir</td></tr>
+        <tr><td>Seans takvimi, seans notları, seans ücreti</td><td></td></tr>
+        <tr><td>Rapor: yazdır ya da aileye gönder</td><td></td></tr>
+        <tr><td>Web, iPhone ve iPad</td><td></td></tr></table></div>
+    </div>
+    <p class="src">Örnekleriniz (Mobbin, 59 ekran) üzerinden: iki sütunlu tablo, açık “ücretsiz devam et” yolu, tek ana düğme, aylık / yıllık iki parçalı seçim, tek satırlık alt bilgi. İptali engelleyen indirim teklifli örnekler iptal kurallarımıza aykırı olduğu için alınmadı; örneklerdeki rakam ve iddialar kullanılmadı.</p>
+  </section>
+
+  <!-- ================= 25 ================= -->
+  <section class="topic" id="simge">
+    <span class="ref">Moyo Mercek: 25</span>
+    <h2>Simge: Plane'in tonlarıyla</h2>
+    <p class="ask">İsteğiniz: <q>tasarım aynı kalacak, sadece renkleri / tonlamayı al.</q> İşaret ve oran (karenin %60'ı) aynı. Renkler Plane simgesinden ölçüldü: kömür siyahı çapraz geçiş, ince açık kenar, gümüş geçişli işaret; renkli vurgu yok.</p>
+    <div class="icons">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">Bugün</span><h3>Beyaz zemin, lacivert işaret</h3></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-bugun"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-bugun"/></svg></div><div><svg width="36" height="36"><use href="#ico-bugun"/></svg></div></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-bugun"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-bugun"/></svg></div><div><svg width="36" height="36"><use href="#ico-bugun"/></svg></div></div>
+        <ul class="pc"><li>18 Kasım'da seçtiğiniz simge; karşılaştırma için burada.</li></ul>
+        <label class="pick"><input type="radio" name="s25" value="bugünkü kalsın" id="s25-0"> Bugünkü kalsın</label>
+      </article>
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">A</span><h3>Plane tonları, gümüş işaret</h3><span class="badge">İstediğiniz</span></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-plane"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-plane"/></svg></div><div><svg width="36" height="36"><use href="#ico-plane"/></svg></div></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-plane"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-plane"/></svg></div><div><svg width="36" height="36"><use href="#ico-plane"/></svg></div></div>
+        <ul class="pc"><li>Ölçülen tonların birebir karşılığı.</li><li class="con">Koyu duvar kâğıdında kenarı ince çizgiyle ayrılır; en küçük boyda işaretin alt ucu soluklaşır.</li></ul>
+        <label class="pick"><input type="radio" name="s25" value="A" id="s25-a"> A'yı seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">B</span><h3>Aynı zemin, düz beyaz işaret</h3></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-duz"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-duz"/></svg></div><div><svg width="36" height="36"><use href="#ico-duz"/></svg></div></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-duz"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-duz"/></svg></div><div><svg width="36" height="36"><use href="#ico-duz"/></svg></div></div>
+        <ul class="pc"><li>Küçük boyda (bildirim, ayarlar listesi) daha net okunur.</li><li class="con">Plane'deki metalik his azalır.</li></ul>
+        <label class="pick"><input type="radio" name="s25" value="B" id="s25-b"> B'yi seç</label>
+      </article>
+    </div>
+    <p class="src">Karar çıkınca uygulama simgesi, sekme simgesi ve tanıtım sayfalarındaki küçük simge birlikte yenilenir; ana marka seti Marketing'de olduğu için karar oraya da iletilir.</p>
+  </section>
+
+  <!-- ================= 23.a.iii ================= -->
+  <section class="topic" id="kurallar">
+    <span class="ref">Moyo Mercek: 23.a.iii</span>
+    <h2>Her ekranda aynı kural</h2>
+    <p class="ask">İsteğiniz: <q>bir yerdeki buton genişliği ile başka bir yerdeki paralel değil; belli bir kuralı takip ettiğinden emin ol.</q> Önerdiğim kurallar aşağıda; onaylarsanız bütün ekranlar bu kurallara göre taranır ve uymayan yerler düzeltilir.</p>
+    <ol class="rules">
+      <li><b>Ana düğme:</b> ekranda en çok bir tane, tam genişlik, 50 nokta yükseklik, lacivert dolu.</li>
+      <li><b>İkincil düğme:</b> ana düğmeyle aynı genişlik ve yükseklik, beyaz zemin ve lacivert çerçeve. Yan yana iki düğme eşit genişlikte.</li>
+      <li><b>Küçük düğme:</b> yalnız satır ve kart içinde; hap biçiminde, 32 nokta yükseklik.</li>
+      <li><b>Başlık:</b> solda geri ya da kapat, ortada ad, sağda en çok iki simge. Silme ve düzeltme gibi işler ⋯ menüsünde.</li>
+      <li><b>Kart ve boşluk:</b> kenardan 16, kartlar arası 12, kart içi 14 nokta; köşe yarıçapı her kartta aynı.</li>
+      <li><b>Yalnız uzmanın gördüğü alan:</b> her yerde aynı bej zemin ve tek satır “yalnız sen görürsün”.</li>
+    </ol>
+  </section>
+
+  <!-- ================= Sorular ================= -->
+  <section class="topic" id="sorular">
+    <span class="ref">Sorularım</span>
+    <h2>Dört kısa soru</h2>
+    <div class="qs">
+      <div class="q"><h3>Moyo Mercek: 21 · Satın alma düğmesinin altında tek küçük satır kalsın mı?</h3>
+        <small>Uzun paragraf her durumda kalkıyor. Apple, abonelik satılan ekranda fiyatın, dönemin ve Koşullar ile Gizlilik bağlantılarının bulunmasını istiyor; tamamen kaldırmak incelemede geri çevrilme riski taşır.</small>
+        <fieldset><legend hidden>Madde 21</legend><label><input type="radio" name="q21" value="tek satır kalsın" id="q21-a"> Tek satır kalsın (önerim)</label><label><input type="radio" name="q21" value="tamamen kalksın" id="q21-b"> Tamamen kalksın</label></fieldset></div>
+      <div class="q"><h3>Moyo Mercek: 25 · Yeni renkler hangi simgelere uygulansın?</h3>
+        <small>Listenizde “icon'larını” yazıyor; Moyo Ebeveyn ve Moyo Oyun simgelerini de kapsıyor mu?</small>
+        <fieldset><legend hidden>Madde 25</legend><label><input type="radio" name="q25" value="yalnız Moyo Mercek" id="q25-a"> Yalnız Moyo Mercek</label><label><input type="radio" name="q25" value="bütün Moyo simgeleri" id="q25-b"> Bütün Moyo simgeleri</label></fieldset></div>
+      <div class="q"><h3>Moyo Mercek: 23.a.iii · Ortak kurallar</h3>
+        <fieldset><legend hidden>Madde 23.a.iii</legend><label><input type="radio" name="q23r" value="onay" id="q23r-a"> Onaylıyorum, uygula</label><label><input type="radio" name="q23r" value="önce konuşalım" id="q23r-b"> Önce konuşalım</label></fieldset></div>
+      <div class="q"><h3><label for="q7">Moyo Mercek: 7 · “MoyoMercek” yazısını nerede gördünüz?</label></h3>
+        <small>Uygulamanın iç adındaki bitişik yazımı düzelttim. Ana ekrandaki simgenin altında ad zaten boşluklu yazıyordu; başka bir yerde gördüyseniz (TestFlight, bildirim, logo) oraya da bakarım.</small>
+        <input type="text" id="q7" placeholder="Ör. TestFlight'ta, açılış logosunda…" maxlength="160"></div>
+    </div>
+  </section>
+
+  <footer class="srcs">
+    <b>Kaynaklar ve sınırlar.</b> Bu ortamdan bazı resmî sayfalar açılamadı (Atlassian, Microsoft, ClickUp, Plane, SimplePractice yardım sayfaları); o ürünlere ilişkin satırlar sayfanın arama özetine dayanır. Plane ve ClickUp'ın telefon düzeni sizin gönderdiğiniz ekran görüntülerinden alındı. Ürünlerin rakamları, yorumları ve sonuç iddiaları kullanılmadı.
+    <ul>
+      <li>Apple Human Interface Guidelines: <a href="https://developer.apple.com/design/human-interface-guidelines/tab-bars">Tab bars</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/segmented-controls">Segmented controls</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/toolbars">Toolbars</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/sheets">Sheets</a></li>
+      <li>Nielsen Norman Group: <a href="https://www.nngroup.com/articles/mobile-navigation-patterns/">Mobile navigation patterns</a>, <a href="https://www.nngroup.com/articles/tabs-used-right/">Tabs, used right</a>, <a href="https://www.nngroup.com/articles/mobile-subnavigation/">Mobile subnavigation</a>, <a href="https://www.nngroup.com/articles/bottom-sheet/">Bottom sheets</a>, <a href="https://www.nngroup.com/articles/empty-state-interface-design/">Empty states</a></li>
+      <li>Android: <a href="https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns">Layout and navigation patterns</a></li>
+      <li>Ürünler: <a href="https://support.atlassian.com/jira-cloud-ios/docs/switch-between-board-backlog-roadmap-reports-settings/">Jira Cloud iOS</a>, <a href="https://linear.app/changelog/2025-10-16-mobile-app-redesign">Linear mobil</a>, <a href="https://www.notion.com/help/views-filters-and-sorts">Notion görünümler</a>, <a href="https://docs.plane.so/devices/mobile">Plane mobil</a>, <a href="https://support.simplepractice.com/hc/en-us/articles/42086392268429">SimplePractice mobil</a>, <a href="https://slack.com/help/articles/201330256-Invite-new-members-to-your-workspace">Slack davet</a></li>
+      <li>Üyelik ekranı örnekleri: <a href="https://mobbin.com/explore/mobile/screens/subscription-paywall">Mobbin, abonelik ekranları</a> (sizin gönderdiğiniz bağlantı)</li>
+    </ul>
+  </footer>
+</div>
+
+<div class="dock" role="region" aria-label="Seçimlerim">
+  <div class="dock-in">
+    <div id="ozet" aria-live="polite"></div>
+    <button class="copy" id="kopya" type="button">Seçimlerimi kopyala</button>
+    <textarea id="yedek" hidden readonly aria-label="Kopyalanacak metin"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOPICS = [['s23', '23'], ['s2b', '2.b'], ['s5', '5'], ['s22', '22'], ['s25', '25']];
+  var QS = [['q21', '21'], ['q25', '25 (kapsam)'], ['q23r', '23.a.iii']];
+  var KEY = 'mercek.secenek.v1';
+  var q7 = document.getElementById('q7'), ozet = document.getElementById('ozet'), yedek = document.getElementById('yedek'), btn = document.getElementById('kopya');
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function state() { var s = {}; TOPICS.concat(QS).forEach(function (t) { s[t[0]] = val(t[0]); }); s.q7 = q7.value.trim(); return s; }
+  function text() {
+    var s = state(), parts = [];
+    TOPICS.forEach(function (t) { parts.push('Moyo Mercek: ' + t[1] + ' → ' + (s[t[0]] || 'seçmedim')); });
+    QS.forEach(function (t) { if (s[t[0]]) parts.push('Moyo Mercek: ' + t[1] + ' → ' + s[t[0]]); });
+    if (s.q7) parts.push('Moyo Mercek: 7 → ' + s.q7);
+    return parts.join('; ');
+  }
+  function render() {
+    var s = state();
+    ozet.innerHTML = 'Seçimlerim: ' + TOPICS.map(function (t) { return t[1] + ' <b>' + (s[t[0]] || '–') + '</b>'; }).join(' · ');
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    Object.keys(saved).forEach(function (k) {
+      if (k === 'q7') { q7.value = saved[k] || ''; return; }
+      var els = document.querySelectorAll('input[name="' + k + '"]');
+      for (var i = 0; i < els.length; i++) if (els[i].value === saved[k]) els[i].checked = true;
+    });
+  } catch (e) {}
+  document.addEventListener('change', render);
+  q7.addEventListener('input', render);
+  btn.addEventListener('click', function () {
+    var t = text();
+    function shown(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Metni seçip kopyalayın'; setTimeout(function () { btn.textContent = 'Seçimlerimi kopyala'; }, 2400); }
+    function manual() { yedek.hidden = false; yedek.value = t; yedek.focus(); yedek.select(); shown(false); }
+    try { navigator.clipboard.writeText(t).then(function () { shown(true); }, manual); } catch (e) { manual(); }
+  });
+  render();
+})();
+</script>

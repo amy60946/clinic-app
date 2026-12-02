@@ -104,12 +104,13 @@ export function useTabBarScroll(own?: Own) {
 
 // Aynı işin hazır hali: çubuğu sağlayan ekranın kendi listesi için (HomeScreen sağlayıcıyı kendisi çizdiği için kancayı
 // doğrudan kullanamaz). Dinleyicileri bağlar, içeriğin sonuna çubuk kadar boşluk koyar.
-export function TabBarScrollView({ children, onScroll, onScrollEndDrag, onMomentumScrollEnd, ...rest }: ScrollViewProps) {
+export const TabBarScrollView = React.forwardRef<ScrollView, ScrollViewProps>(function TabBarScrollView(
+  { children, onScroll, onScrollEndDrag, onMomentumScrollEnd, ...rest }, ref) {
   const { scrollProps, bottomPad } = useTabBarScroll({ onScroll, onScrollEndDrag, onMomentumScrollEnd });
   return (
-    <ScrollView {...rest} {...scrollProps}>
+    <ScrollView ref={ref} {...rest} {...scrollProps}>
       {children}
       {bottomPad > 0 && <View style={{ height: bottomPad }} />}
     </ScrollView>
   );
-}
+});

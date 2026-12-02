@@ -190,7 +190,7 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
   const text = intent === 'trial' ? 'Başlamak için ilk aileni davet et. Davet e-postası senin adınla gider. Ebeveyn onaylayınca çocuk panelinde görünür.'
     : intent === 'family' ? 'Çalıştığın aileyi davet et. Ebeveyn e-postadaki kodla bağlanır ve onay verir. Sonra çocuk panelinde görünür.'
     : intent === 'team' ? 'Aşağıdaki kişisel kodunu klinik sahibine ver. Klinik sahibi seni ekibe ekler, onay isteği sana gelir. Kliniğin danışanları ayrı bir ekip hesabında açılır.'
-    : intent === 'org' ? 'Klinik paketiyle 10 uzmana kadar ekip kurarsın. Aile takibini tek yerden yürütürsün. 14 günlük ücretsiz denemen sürüyor.'
+    : intent === 'org' ? 'Klinik paketiyle 10 uzmana kadar ekip kurarsın. Aile takibini tek yerden yürütürsün. Ücretsiz planda 5 aileye kadar her şey açık.'
     : 'Panelin hazır. Ailelerin seninle paylaştığı çocukları burada görürsün.';
   const primary: { label: string; onPress: () => void } | null =
     intent === 'trial' || intent === 'family' ? { label: 'İlk aileni davet et', onPress: () => onFinish('invite') }

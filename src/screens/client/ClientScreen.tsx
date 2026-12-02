@@ -22,12 +22,16 @@ import NotesTab from './NotesTab';
 import ReportTab from './ReportTab';
 import DetailsTab from './DetailsTab';
 import SessionsTab from './SessionsTab';
+import SessionStrip from './SessionStrip';
+import { SheetHeader } from '../calendar/parts';
 import TrainingTab from '../training/TrainingTab';
 import BehaviorsTab from '../behaviors/BehaviorsTab';
 import { focusFromNotification, type BehaviorFocus } from '../../lib/behaviorRows';
 import { fromISO } from '../../dates';
 import { SectionHint } from '../SampleTour';
 import { useLayout, LayoutToggle } from '../../lib/layout';
+import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
+import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
 
 // 'suggestions' eski bağlantılar ve bildirimler için: Ev rutinleri'nde öneri penceresi (Gönderilenler) açılır.
@@ -75,6 +79,7 @@ export type ClientCtx = {
   today: string;
   weeks: number;
   reload?: () => Promise<void>;     // çocuğun görev/kayıt verisini yeniden okur (aile az önce bir öneriyi kabul ettiyse)
+  openReport?: () => void;          // Özet'teki kısa özetten Rapor'a (Davranış trendi; Moyo Mercek 2)
   // Davranış Kayıtları bölümü kalktı (10 Kasım 2026); Takip Planı'ndaki "Davranış kaydı · son 4 hafta" satırı yalnız bilgi (openAbc verilmez)
   openAbc?: (goalId: string) => void;
 };
@@ -110,7 +115,8 @@ export default function ClientScreen({
   const [bell, setBell] = useState(false);
   const [access, setAccess] = useState(false);
   const [switcher, setSwitcher] = useState(false);
-  const [label, setLabel] = useState(client.label);
+  const [sessionsOpen, setSessionsOpen] = useState(false);   // dar düzende Seanslar alttan açılan pencerede (5.b A)
+  const [stripKey, setStripKey] = useState(0);
   const { desktop } = useLayout();
   const planOn = config.flag(CARE_PLAN_FLAG);
   const sections = useMemo(() => SECTIONS.filter((x) => (x.id !== 'goals' || planOn) && (x.id !== 'training' || trainingOn)), [planOn, trainingOn]);
@@ -120,6 +126,7 @@ export default function ClientScreen({
   useEffect(() => { AsyncStorage.getItem(MENU_KEY).then((v) => { if (v === '0') setMenuOpen(false); }).catch(() => {}); }, []);
   const toggleMenu = () => setMenuOpen((o) => { AsyncStorage.setItem(MENU_KEY, o ? '0' : '1').catch(() => {}); track('client.menu', { open: !o }); return !o; });
   const sidebar = desktop && menuOpen;
+  const bar = !desktop;   // alt çubuk: ☰ ve 4 + 3 seçici yok
   const owner = me.role === 'owner';
   const nameOf = (id: string) => team.find((m) => m.id === id)?.name || 'Adsız';
   const others = (client.assigned ?? []).filter((id) => id !== client.clinician_id).map(nameOf);
@@ -204,12 +211,16 @@ export default function ClientScreen({
 
   // Çocuk satırı görünmüyorsa rıza geri alınmıştır (RLS)
   const revoked = data && !data.child;
-  const shown: Client = { ...client, label };
+  const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   const ctx: ClientCtx | null = data && data.child ? {
-    client: shown, me, data, today, weeks: Number(weeks), reload: load,
+    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'),
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
+  // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar
+  useEffect(() => {
+    if (bar && tab === 'sessions' && !sample) { setSessionsOpen(true); setTab('routine'); }
+  }, [bar, tab, sample]);
   useEffect(() => {
     if (!planOn && tab === 'goals') setTab(trainingOn ? 'training' : 'routine');
     else if (!trainingOn && tab === 'training') go('routine');
@@ -217,10 +228,12 @@ export default function ClientScreen({
 
   const header = (
     <View style={styles.header}>
-      <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
-        accessibilityState={{ expanded: menuOpen }} hitSlop={8} style={styles.iconBtn}>
-        <Ionicons name="menu" size={20} color={colors.navy} />
-      </Pressable>
+      {!bar && (
+        <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+          accessibilityState={{ expanded: menuOpen }} hitSlop={8} style={styles.iconBtn}>
+          <Ionicons name="menu" size={20} color={colors.navy} />
+        </Pressable>
+      )}
       {!sidebar && (
         <Pressable onPress={onBack} accessibilityLabel="Danışanlar" hitSlop={8} style={styles.iconBtn}>
           <Ionicons name="chevron-back" size={20} color={colors.navy} />
@@ -228,7 +241,13 @@ export default function ClientScreen({
       )}
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Text style={styles.title}>{client.child_name || 'Adsız'}{label ? ` · ${label}` : ''}</Text>
+          {bar ? (
+            <Pressable onPress={() => go('details')} accessibilityRole="button" accessibilityLabel={`${client.child_name || 'Adsız'}: Danışan Bilgileri`} hitSlop={6}
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4 }, pressed && { opacity: 0.7 }]}>
+              <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>
+              <Ionicons name={tab === 'details' ? 'information-circle' : 'information-circle-outline'} size={18} color={colors.muted} />
+            </Pressable>
+          ) : <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>}
           {sample && <Text style={styles.sampleTag}>Örnek aile</Text>}
         </View>
         <Text style={styles.subtitle}>
@@ -240,9 +259,11 @@ export default function ClientScreen({
       <LayoutToggle />
       {!sample && (
         <>
-          <Pressable onPress={refresh} accessibilityLabel="Yenile" hitSlop={8} style={styles.iconBtn}>
-            <Ionicons name="refresh" size={18} color={colors.navy} />
-          </Pressable>
+          {!bar && (
+            <Pressable onPress={refresh} accessibilityLabel="Yenile" hitSlop={8} style={styles.iconBtn}>
+              <Ionicons name="refresh" size={18} color={colors.navy} />
+            </Pressable>
+          )}
           <Bell count={unreadByChild[client.child_id] ?? 0} onPress={() => setBell(true)} />
         </>
       )}
@@ -256,26 +277,31 @@ export default function ClientScreen({
       {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
       {revoked && <Notice icon="lock-closed-outline" text="Ebeveyn paylaşımı durdurmuş. Bu çocuğun verisine artık erişilemez." />}
       {sample && <Notice icon="sparkles-outline" text="Örnek aile: gerçek bir aile bağlandığında göreceğin verinin örneği. Hiçbir şey kaydedilmez." />}
+      {bar && ctx && !sample && <SessionStrip linkId={client.link_id} reloadKey={stripKey} onOpen={() => { setSessionsOpen(true); track('client.sessions_strip'); }} />}
 
       {ctx && (
         <>
-          {!desktop && menuOpen && <TabGrid sections={sections} value={tab} onChange={go} dots={dots} />}
-          {!menuOpen && (
+          {bar && (tab === 'summary' || tab === 'report') && (
+            <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Özet' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
+          )}
+          {bar && tab === 'details' && <Text style={[styles.closedMenuText, { marginTop: 4, marginBottom: 8 }]}>Danışan Bilgileri</Text>}
+          {!bar && !menuOpen && (
             <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={`Bölüm: ${sections.find((x) => x.id === tab)?.label ?? ''}. Menüyü aç`} style={styles.closedMenu}>
               <Text style={styles.closedMenuText} numberOfLines={1}>{sections.find((x) => x.id === tab)?.label ?? ''}</Text>
               {Object.keys(dots).some((k) => k !== tab) && <View style={styles.tabDot} />}
               <Ionicons name="chevron-down" size={16} color={colors.navy} />
             </Pressable>
           )}
-          {['summary', 'routine', 'report'].includes(tab) && !(tab === 'routine' && routineView === 'suggest') && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
+          {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok */}
+          {['summary', 'routine'].includes(tab) && !(tab === 'routine' && routineView === 'suggest') && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
               <Text style={styles.small}>Dönem</Text>
               <View style={{ flex: 1, maxWidth: 220 }}>
                 <Segmented options={[{ id: '4', label: '4 hafta' }, { id: '8', label: '8 hafta' }]} value={weeks} onChange={setWeeks} />
               </View>
             </View>
           )}
-          <View style={{ marginTop: 8 }}>
+          <View style={{ marginTop: 18 }}>
             {!sample && !(tab === 'training' && trainingOpen) && <SectionHint userId={me.id} section={tab} />}
             {tab === 'summary' && <SummaryTab {...ctx} />}
             {tab === 'routine' && <HomeRoutines {...ctx} view={routineView} onView={setRoutineView} />}
@@ -290,7 +316,7 @@ export default function ClientScreen({
             {tab === 'details' && (
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => setAccess(true) : undefined}
-                onRevoke={sample ? undefined : revoke} onLabelChanged={setLabel} />
+                onRevoke={sample ? undefined : revoke} />
             )}
           </View>
         </>
@@ -299,6 +325,7 @@ export default function ClientScreen({
   );
 
   return (
+    <TabBarProvider visible={bar && !!ctx}>
     <SafeAreaView style={styles.safe}>
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {sidebar && (
@@ -330,7 +357,7 @@ export default function ClientScreen({
             ))}
           </View>
         )}
-        <ScrollView
+        <TabBarScrollView
           ref={scrollRef}
           style={{ flex: 1 }}
           contentContainerStyle={styles.scroll}
@@ -339,10 +366,15 @@ export default function ClientScreen({
           refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.navy} />}
         >
           <View ref={contentRef} collapsable={false} style={[styles.column, sidebar && tab === 'goals' && { maxWidth: 1320 }, !!footer && { paddingBottom: 170 }]}>{body}</View>
-        </ScrollView>
+        </TabBarScrollView>
       </View>
       {/* tanıtım turu içeriğin üstünde, altta durur; içerik altına boşluk bırakılır */}
-      {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }]}>{footer}</View>}
+      {bar && ctx && (
+        <LiquidTabBar<Section> items={BAR.map((b) => ({ ...b, dot: !!dots[b.id] || (b.id === 'summary' && !!dots.report) }))}
+          hide={BAR.map((b) => b.id).filter((id) => !sections.some((x) => x.id === id))}
+          active={tab === 'report' ? 'summary' : tab === 'details' ? null : tab} onSelect={(to) => { if (to !== tab) { go(to); track('client.bar', { to }); } }} />
+      )}
+      {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
       {owner && !sample && (
         <TeamAccessSheet visible={access} onClose={() => setAccess(false)} client={client} me={me} team={team}
@@ -350,6 +382,18 @@ export default function ClientScreen({
       )}
       <Switcher visible={switcher} clients={clients} current={client.link_id} onClose={() => setSwitcher(false)}
         onPick={(c) => { setSwitcher(false); if (c.link_id !== client.link_id) onSwitch?.(c, current); }} />
+      {bar && ctx && !sample && (
+        <Modal visible={sessionsOpen} animationType="slide" presentationStyle="pageSheet"
+          onRequestClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+            <SheetHeader title="Seanslar" sub={client.child_name || undefined} onClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }} />
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+              <SessionsTab {...ctx} team={team} clients={clients}
+                onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+      )}
       {!sample && (
         <NotificationsSheet
           visible={bell} onClose={() => setBell(false)} childId={client.child_id} childName={client.child_name}
@@ -366,10 +410,24 @@ export default function ClientScreen({
         />
       )}
     </SafeAreaView>
+    </TabBarProvider>
   );
 }
 
 // Danışanlar arasında hızlı geçiş (sol menüdeki ad)
+// Telefon ve iPad görünümünde bölümler altta yüzen çubukta (30112026 listesi, Moyo Mercek: 4, seçenek A; 5.a tekil adlar, 5.b A
+// dört öğe): Rutin · Davranış · Özet · Notlar (+ bayrak açıkken Eğitim, Plan). Seanslar çubukta değil, her bölümün üstündeki
+// "Sıradaki seans" şeridinde (SessionStrip; dokununca liste alttan açılır). Rapor Özet'in içinde (Özet | Rapor), Danışan Bilgileri
+// çocuğun adına dokununca. Ana menüyle aynı bileşen ve aynı açık renk.
+const BAR: BarItem<Section>[] = [
+  { id: 'training', label: 'Eğitim', icon: 'school-outline', iconOn: 'school' },
+  { id: 'goals', label: 'Plan', icon: 'flag-outline', iconOn: 'flag' },
+  { id: 'routine', label: 'Rutin', icon: 'repeat-outline', iconOn: 'repeat' },
+  { id: 'behaviors', label: 'Davranış', icon: 'locate-outline', iconOn: 'locate' },
+  { id: 'summary', label: 'Özet', icon: 'grid-outline', iconOn: 'grid' },
+  { id: 'notes', label: 'Notlar', icon: 'create-outline', iconOn: 'create' },
+];
+
 function Switcher({ visible, clients, current, onClose, onPick }: {
   visible: boolean; clients: Client[]; current: string; onClose: () => void; onPick: (c: Client) => void;
 }) {
@@ -385,7 +443,7 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
             {clients.map((c) => (
               <Pressable key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, pressed && { backgroundColor: '#F7F8FA' }]}>
                 <Text style={[styles.navText, c.link_id === current && { color: colors.navy, fontWeight: '700' }]} numberOfLines={1}>
-                  {c.child_name || 'Adsız'}{c.label ? ` · ${c.label}` : ''}
+                  {c.child_name || 'Adsız'}
                 </Text>
                 {!!c.parents && <Text style={styles.small} numberOfLines={1}>{c.parents}</Text>}
               </Pressable>
@@ -397,33 +455,6 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
   );
 }
 
-// Dönem seçicisiyle aynı görünüm; dar ekranda 4 + 3, geniş ekranda tek satır. Adlar sol menüdekiyle aynı (gerekirse iki satır).
-// Okunmamış bildirim olan bölümde nokta.
-function TabGrid({ sections: SECS, value, onChange, dots }: { sections: typeof SECTIONS; value: Section; onChange: (t: Section) => void; dots: Partial<Record<Section, boolean>> }) {
-  const { width } = useWindowDimensions();
-  const wide = width >= 1000;
-  // dar ekranda 9 bölüm 3 × 3 (eşit sütun); 8 ve altı iki satır
-  const per = SECS.length > 8 ? 3 : Math.ceil(SECS.length / 2);
-  const rows = wide ? [SECS] : Array.from({ length: Math.ceil(SECS.length / per) }, (_, i) => SECS.slice(i * per, i * per + per));
-  return (
-    <View style={styles.grid} accessibilityRole="tablist">
-      {rows.map((row, i) => (
-        <View key={i} style={styles.gridRow}>
-          {row.map((t) => {
-            const on = t.id === value;
-            return (
-              <Pressable key={t.id} onPress={() => onChange(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                style={[styles.gridItem, on && styles.gridActive]}>
-                <Text numberOfLines={2} style={{ flexShrink: 1, fontSize: width < 420 ? 12 : 13, textAlign: 'center', fontWeight: on ? '700' : '500', color: on ? colors.navy : colors.muted }}>{t.label}</Text>
-                {dots[t.id] && <View style={styles.tabDot} />}
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },

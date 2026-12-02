@@ -5,6 +5,7 @@ import { colors, radius } from '../theme';
 import { Label, Notice } from '../components/ui';
 import Bell from '../components/Bell';
 import { Client, ClinicianMe, Member, loadAttention } from '../lib/clinic';
+import { PRO, type PlanStatus } from '../lib/billing';
 import { Attention, BoardRow, Section, TrainingStat, buildBoard } from '../lib/attention';
 import { loadSeen, markSeen as storeSeen, peekSeen } from '../lib/boardSeen';
 import { useNotifications } from '../lib/notificationsContext';
@@ -31,8 +32,12 @@ const SECTIONS: { id: Section; title: string; info: string }[] = [
   { id: 'rest', title: 'Diğer danışanlar', info: 'Şu an bir şey beklemeyen danışanlar.' },
 ];
 
-export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, training: trainingOn = true, onTraining, onTrainings }: {
+export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, training: trainingOn = true, onTraining, onTrainings, locked = [], onLocked, headerAction, belowHeader }: {
   clients: Client[]; unread: Record<string, number>; me: ClinicianMe; team: Member[]; onOpen: (c: Client) => void;
+  locked?: PlanStatus['locked'];                                    // ücretsiz planda 5'i aşan aileler (Moyo Mercek 17; clinic_plan_status)
+  onLocked?: () => void;                                            // kilitli satıra dokununca üyelik ekranı
+  headerAction?: React.ReactNode;   // Moyo Mercek: 8 (30112026): başlığın sağında yuvarlak davet düğmesi
+  belowHeader?: React.ReactNode;    // başlığın altında ince satır (bekleyen davetler)
   onAttention?: (a: Record<string, Attention> | null) => void;      // ana ekrandaki Başlarken kartı aynı özeti kullanır
   plan?: boolean;                                                   // Takip Planı açık mı (uzaktan ayar care_plan); kapalıyken nedenler eğitimden
   training?: boolean;                                               // ebeveyn eğitimi açık mı (parent_training); kapalıyken eğitim okunmaz, nedeni yok
@@ -86,7 +91,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
   const mineOf = (c: Client, id: string) => c.clinician_id === id || (c.assigned ?? []).includes(id);
   const scoped = ownerFilter && who !== 'all' ? clients.filter((c) => mineOf(c, who)) : clients;
   const query = q.trim().toLocaleLowerCase('tr');
-  const searched = query ? scoped.filter((c) => `${c.child_name} ${c.parents} ${c.label}`.toLocaleLowerCase('tr').includes(query)) : scoped;
+  const searched = query ? scoped.filter((c) => `${c.child_name} ${c.parents}`.toLocaleLowerCase('tr').includes(query)) : scoped;
   const built = useMemo(() => (att ? buildBoard(searched, att, seen, new Date(), { plan, training }) : null), [att, searched, seen, plan, training]);
   const board = query ? null : built;
   // arama listesinde de (bölümsüz düz liste) ebeveynden yenisi olan satırın zili işaretli
@@ -105,7 +110,6 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
         <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <Text style={styles.clientName}>{c.child_name || 'Adsız'}</Text>
-            {!!c.label && <Text style={styles.tag} numberOfLines={1}>{c.label}</Text>}
           </View>
           {!!c.parents && <Text style={styles.parents} numberOfLines={1}>Ebeveyn: {c.parents}</Text>}
           {r.reasons.length > 0 && (
@@ -138,7 +142,13 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
 
   return (
     <>
-      <Label>{`Danışanlar (${clients.length})`}</Label>
+      {headerAction ? (
+        <View style={styles.head}>
+          <Text style={styles.headText}>{`Danışanlar (${clients.length})`}</Text>
+          {headerAction}
+        </View>
+      ) : <Label>{`Danışanlar (${clients.length})`}</Label>}
+      {belowHeader}
       {clients.length === 0 ? (
         <Notice icon="people-outline" text={me.role === 'member'
           ? 'Henüz danışanın yok. Aileyi davet et ya da klinik sahibinin atamasını bekle.'
@@ -179,6 +189,26 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
           )}
         </>
       )}
+      {/* Kilitli aileler (Moyo Mercek 17; ortak akislar 5.8a): ücretsiz planda 5'i aşanlar listenin en altında; verileri görünmez */}
+      {locked.length > 0 && !query && (
+        <View style={{ gap: 6, marginTop: 12 }}>
+          <SectionHead title="Kilitli" count={locked.length} info={`Ücretsiz planda 5 aileye kadar çalışabilirsin. Sonra bağlanan aileler ${PRO.ins} açılır; verileri silinmez, o zamana kadar görünmez.`} />
+          <View style={styles.list}>
+            {locked.map((l, i) => (
+              <Pressable key={l.link_id} onPress={() => { track('plan.locked_open'); onLocked?.(); }} accessibilityRole="button"
+                accessibilityLabel={`${l.child}: kilitli. ${PRO.ins} açılır`}
+                style={({ pressed }) => [styles.lockRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }, pressed && { backgroundColor: '#F7F8FA' }]}>
+                <View style={[styles.lockIcon]}><Ionicons name="lock-closed" size={15} color={colors.muted} /></View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ fontSize: 15, color: colors.muted, fontWeight: '600' }} numberOfLines={1}>{l.child || 'Adsız'}</Text>
+                  <Text style={styles.small}>{`${PRO.ins} açılır`}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
     </>
   );
 }
@@ -198,17 +228,20 @@ function SectionHead({ title, count, info }: { title: string; count: number; inf
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 24, marginBottom: 12 },
+  headText: { flex: 1, fontSize: 13, fontWeight: '600', color: colors.muted },
   list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  lockIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F2F6', alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   initial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
   clientName: { fontSize: 15, fontWeight: '600', color: colors.text },
-  tag: { fontSize: 11, fontWeight: '600', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', maxWidth: 180 },
   parents: { fontSize: 13, color: colors.text },
   small: { fontSize: 12, color: colors.muted },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, height: 44, marginBottom: 8 },
   reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 2 },
-  reason: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1F3F7', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, flexShrink: 1, maxWidth: '100%' },
+  reason: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1F3F7', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
   reasonText: { fontSize: 11.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
   seen: { fontSize: 12, fontWeight: '700', color: colors.navy, textDecorationLine: 'underline' },
   secTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: '#6B7387' },

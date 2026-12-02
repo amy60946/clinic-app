@@ -15,6 +15,8 @@ const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   verification_approved: 'shield-checkmark-outline', verification_rejected: 'alert-circle-outline', verification_suspended: 'shield-outline',
   kvkk_answered: 'document-text-outline',
   nudge: 'bulb-outline',   // hatırlatma ve ipucu (sunucu motoru; ortak akislar.md 25)
+  // seans (ortak akislar.md 20, 20.1): dokununca o seans açılır
+  session_change_requested: 'time-outline', session_family_cancelled: 'close-circle-outline',
 };
 
 // Danışan ekranında birden çok çocuklu bildirim (kardeşler) yalnız bu çocuğun adıyla gösterilir
@@ -105,7 +107,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
           <FlatList
             data={list}
             keyExtractor={(n) => String(n.id)}
-            contentContainerStyle={{ padding: 16, gap: 8, flexGrow: 1 }}
+            contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }}
             ListEmptyComponent={
               <Text style={styles.empty}>
                 {childId ? `${childName || 'Bu danışan'} için henüz bildirim yok.` : 'Henüz bildirim yok. Aile yeni bir çocuk paylaştığında, davranış kaydı girdiğinde ya da önerine karar verdiğinde burada görünür.'}

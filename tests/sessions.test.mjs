@@ -1,7 +1,7 @@
 // Seans planlama yardımcıları (src/lib/sessionCore.ts). Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
+import { prepTasks, stripSummary, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
          freeStarts, seriesDates, matchClient, weekdayOf, mondayOfDay, sessionWhen } from '../src/lib/sessionCore.ts';
 
 const S = (p = {}) => ({ id: 's', clinic_id: 'k', clinician_id: 'd1', link_id: 'L', title: null, series_id: null, starts_at: '2026-11-11T12:00:00.000Z',
@@ -128,4 +128,54 @@ test('ücret: Türkçe yazımı sunucu biçimine çevirir, geçersizi reddeder',
   assert.equal(feeText(1200), '1.200 TL');
   assert.equal(feeText(null), null);
   assert.equal(feeInput(1200.5), '1200,50');
+});
+
+// Ailenin saat önerisi, aile iptali, silme kuralı (ortak akislar 20.1; Moyo Mercek 2.a, 1 Aralık 2026)
+test('öneri seçenekleri, kalan süre, aile iptali, silme', async () => {
+  const { optionText, optionStart, leftText, statusMetaOf, canDelete } = await import('../src/lib/sessionCore.ts');
+  assert.equal(optionText({ date: '2026-12-05', part: 'afternoon' }), '5 Ara Cmt · Öğleden sonra');
+  assert.equal(optionText({ date: '2026-12-06', time: '16:30' }), '6 Ara Paz · 16:30');
+  assert.equal(optionStart({ date: '2026-12-05', part: 'morning' }), '10:00');
+  assert.equal(optionStart({ date: '2026-12-05', time: '16:30' }), '16:30');
+  const now = new Date('2026-12-01T10:00:00Z');
+  assert.equal(leftText('2026-12-02T12:30:00Z', now), '26 sa kaldı');
+  assert.equal(leftText('2026-12-01T10:40:00Z', now), '40 dk kaldı');
+  assert.equal(statusMetaOf({ status: 'cancelled', cancelled_by: 'family' }).label, 'Aile iptal etti');
+  assert.equal(statusMetaOf({ status: 'cancelled', cancelled_by: 'clinic' }).label, 'Yapılmadı');
+  assert.equal(statusMetaOf({ status: 'planned' }).label, 'Planlandı');
+  assert.equal(canDelete('planned', true), true);    // planlı seans notu olsa da silinir
+  assert.equal(canDelete('done', true), false);      // yapılmış seansın kaydı varsa silinmez
+  assert.equal(canDelete('done', false), true);
+  assert.equal(canDelete('cancelled', true), false);
+});
+
+test('prepTasks: dönemdeki adımlar, en düşük oran üstte', () => {
+  const tasks = [
+    { id: 'a', title: 'Diş fırçala', recurring: true, repeat_kind: 'daily', repeat_days: [], start_date: '2026-11-01', end_date: null },
+    { id: 'b', title: 'Çanta hazırla', recurring: true, repeat_kind: 'daily', repeat_days: [], start_date: '2026-11-01', end_date: null },
+  ];
+  const completions = [
+    { task_id: 'a', date: '2026-11-20', status: 'approved' }, { task_id: 'a', date: '2026-11-21', status: 'approved' },
+    { task_id: 'b', date: '2026-11-20', status: 'declined' },
+  ];
+  const r = prepTasks({ tasks, completions }, '2026-11-20', '2026-11-21');
+  assert.equal(r.length, 2);
+  assert.equal(r[0].id, 'b');
+  assert.deepEqual([r[0].planned, r[0].approved, r[0].declined, r[0].rate], [2, 0, 1, 0]);
+  assert.equal(r[1].rate, 100);
+  assert.deepEqual(prepTasks({ tasks, completions }, '2026-11-22', '2026-11-21'), []);
+});
+
+test('stripSummary: sıradaki planlı seans, yapılan sayısı, notu bekleyen', () => {
+  const now = new Date('2026-12-01T10:00:00Z');
+  const mk = (id, iso, status) => ({ id, link_id: 'l', starts_at: iso, duration_min: 45, status });
+  const ss = [
+    mk('a', '2026-11-25T12:00:00Z', 'done'), mk('b', '2026-11-18T12:00:00Z', 'done'),
+    mk('c', '2026-12-02T12:00:00Z', 'planned'), mk('d', '2026-12-09T12:00:00Z', 'planned'), mk('e', '2026-11-28T12:00:00Z', 'postponed'),
+  ];
+  const r = stripSummary(ss, { a: { observation: 'not' } }, now);
+  assert.equal(r.next.id, 'c');
+  assert.equal(r.past, 2);
+  assert.equal(r.due, 1);
+  assert.equal(stripSummary([], {}, now).next, null);
 });

@@ -100,7 +100,7 @@ function seed(): Db {
   // Örnek klinik: uzman hesabı + Nazlı için ebeveyn rızası
   const K = 'demo-clinic', D = 'demo-clinician', L = 'demo-link';
   db.users.push({ id: D, email: 'uzman@clinicapp.app', password: '12345678' });
-  db.clinics.push({ id: K, name: 'Mavi Çocuk ve Aile Merkezi', plan: 'trial', seat_limit: 3, trial_ends_at: new Date(Date.now() + 11 * 864e5).toISOString(), created_by: D, created_at: ago(5 * 1440) });
+  db.clinics.push({ id: K, name: 'Mavi Çocuk ve Aile Merkezi', plan: 'free', seat_limit: 3, trial_ends_at: new Date(Date.now() + 11 * 864e5).toISOString(), created_by: D, created_at: ago(5 * 1440) });
   db.clinicians.push({ id: D, clinic_id: K, name: 'Dr. Elif Kaya', title: 'Klinik Psikolog', role: 'owner', created_at: ago(5 * 1440) });
   db.clinicians.push({ id: 'demo-clinician-2', clinic_id: K, name: 'Mert Aydın', title: 'Ergoterapist', role: 'member', created_at: ago(4 * 1440) });
   db.clinic_links.push({ id: L, clinic_id: K, clinician_id: D, family_id: F, child_id: 'c-nazli', label: 'Sabah rutini', status: 'active', consent_by: U, consent_at: ago(40 * 1440), revoked_at: null, created_at: ago(40 * 1440) });
@@ -249,6 +249,8 @@ function upgrade(x: Db): Db {
   }
   // Seans planlama (ortak 20261105100000): örnek seanslar, odalar, çalışma saatleri, bekleme listesi, paket, dış takvim
   seedSessions(x);
+  // Ücretsiz plan (1 Aralık 2026, Moyo Mercek 17): örnek klinik bir kez ücretsiz plana geçer (deneme yok)
+  if (!x.freePlanSeeded) { const k = x.clinics?.find((c: Row) => c.id === 'demo-clinic'); if (k && k.plan === 'trial') k.plan = 'free'; x.freePlanSeeded = true; }
   // Ebeveyn eğitimi (önizleme, 9 Kasım 2026): örnek ailede etkin / taslak / ustalaşılan eğitim
   seedTraining(x);
   // Davranışlar ve olaylar (ortak proposed/20261110110000): örnek ailede üç hedef davranış ve olayları
@@ -470,9 +472,31 @@ function demoMembership(): Row | null {
     billing_source: 'revenuecat', auto_renew: d.state !== 'cancelled' };
 }
 
+// Ücretsiz plan (ortak proposed/20261201120000_free_plans.sql; Moyo Mercek 17): 5 aile, deneme yok. Önizlemede sınırı denemek için
+// tarayıcı deposunda demo.family_limit (kabuktaki "5 aile sınırını dene" 1 yapar ve örnek bir kilitli aile gösterir)
+const demoFamilyLimit = () => { try { return Number(localStorage.getItem('demo.family_limit')) || 5; } catch { return 5; } };
+function familyIds(clinicId: string): string[] {
+  const seen: string[] = [];
+  db.clinic_links.filter((l: Row) => l.clinic_id === clinicId && l.status === 'active')
+    .sort((a: Row, b: Row) => String(a.consent_at).localeCompare(String(b.consent_at)))
+    .forEach((l: Row) => { if (!seen.includes(l.family_id)) seen.push(l.family_id); });
+  return seen;
+}
+function planStatus(clinicId: string) {
+  const c = db.clinics.find((x: Row) => x.id === clinicId);
+  const free = c?.plan === 'free';
+  const fams = familyIds(clinicId);
+  const limit = free ? demoFamilyLimit() : null;
+  const open = limit ? fams.slice(0, limit) : fams;
+  const locked = db.clinic_links.filter((l: Row) => l.clinic_id === clinicId && l.status === 'active' && !open.includes(l.family_id))
+    .map((l: Row) => ({ link_id: l.id, child_id: l.child_id, child: db.children.find((ch: Row) => ch.id === l.child_id)?.name ?? '', since: l.consent_at }));
+  // önizleme: sınır denemesinde bağlı ikinci aile yoksa örnek bir kilitli satır
+  if (free && limit !== 5 && !locked.length) locked.push({ link_id: 'demo-locked', child_id: 'demo-locked-child', child: 'Ege', since: now() });
+  return { tier: free ? 'free' : 'premium', family_limit: limit, family_count: fams.length, can_invite: !limit || fams.length < limit, locked, open };
+}
 function clinicActive(id: string) {
   const c = db.clinics.find((x: Row) => x.id === id);
-  return !!c && (['small', 'business', 'custom'].includes(c.plan) || (c.plan === 'trial' && c.trial_ends_at > now())
+  return !!c && (['small', 'business', 'custom', 'free'].includes(c.plan) || (c.plan === 'trial' && c.trial_ends_at > now())
     || (['solo', 'clinic'].includes(c.plan) && (c.period_end ?? '') > now()));
 }
 function clinicianAccess(m: Row) {
@@ -482,6 +506,7 @@ function clinicianAccess(m: Row) {
 
 // Klinik içi atama (ortak 20261022100000): sahip hepsini; üye sorumlusu olduğu ve kendisine atanan paylaşımları görür
 function linkVisible(m: Row, l: Row) {
+  if (l && db.clinics.find((x: Row) => x.id === l.clinic_id)?.plan === 'free' && !planStatus(l.clinic_id).open.includes(l.family_id)) return false;   // kilitli aile
   return !!l && l.clinic_id === m.clinic_id && (m.role === 'owner' || l.clinician_id === m.id
     || db.clinic_link_access.some((a: Row) => a.link_id === l.id && a.clinician_id === m.id));
 }
@@ -712,7 +737,7 @@ const auth = {
       } else {
         cid = uuid();
         const solo = meta.practice !== 'clinic';
-        db.clinics.push({ id: cid, name: String(meta.clinic_name || meta.name || 'Kliniğim'), plan: 'trial', seat_limit: 10, trial_ends_at: new Date(Date.now() + 14 * 864e5).toISOString(),
+        db.clinics.push({ id: cid, name: String(meta.clinic_name || meta.name || 'Kliniğim'), plan: 'free', seat_limit: 10, trial_ends_at: new Date(Date.now() + 14 * 864e5).toISOString(),
           created_by: id, created_at: now(), personal_of: solo ? id : null, members_can_invite: true });
       }
       db.clinicians.push({ id, clinic_id: cid, name: meta.name ?? '', title: meta.title ?? '', role, created_at: now() });
@@ -1051,7 +1076,8 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: { id: m.id, name: m.name, title: m.title, role: m.role, clinic_id: c.id, clinic: c.name, plan: c.plan, seat_limit: c.seat_limit,
       trial_ends_at: c.trial_ends_at, active: clinicActive(c.id), joined_at: memRow?.joined_at ?? m.created_at, owner_name: owner?.name ?? null, invited_by_name: inviter?.name ?? null,
       access: clinicianAccess(m),
-      status: sim ? 'active' : c.plan === 'trial' && c.trial_ends_at > now() ? 'trial' : clinicActive(c.id) ? 'active' : 'expired',
+      status: sim ? 'active' : c.plan === 'free' ? 'free' : c.plan === 'trial' && c.trial_ends_at > now() ? 'trial' : clinicActive(c.id) ? 'active' : 'expired',
+      ...(() => { const ps = planStatus(c.id); return { tier: sim ? 'premium' : ps.tier, family_limit: sim ? null : ps.family_limit, family_count: ps.family_count, locked_count: sim ? 0 : ps.locked.length }; })(),
       billing_period: c.billing_period ?? null, period_end: c.period_end ?? null, billing_source: c.billing_source ?? null,
       auto_renew: !!c.auto_renew, member_count: db.clinic_members.filter((x: Row) => x.clinic_id === c.id && x.status === 'active').length,
       personal: c.personal_of === m.id, members_can_invite: c.members_can_invite !== false, default_clinic_id: baseClinician()?.clinic_id,
@@ -1126,10 +1152,17 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     save();
     return { data: (args.p_events ?? []).length, error: null };
   }
+  if (name === 'clinic_plan_status') {
+    const m = myClinician();
+    if (!m) return err('Uzman hesabı gerekli');
+    const { open: _o, ...ps } = planStatus(m.clinic_id);
+    return { data: ps, error: null };
+  }
   if (name === 'clinic_create_invite') {
     const m = myClinician();
     if (!m) return err('Yalnızca uzman hesabı');
     if (!clinicianAccess(m)) return err('Üyelik etkin değil');
+    if (args.p_kind !== 'clinician' && !planStatus(m.clinic_id).can_invite) return err('family_limit');
     if (args.p_kind === 'clinician' && m.role !== 'owner') return err('Ekibe yalnızca klinik sahibi davet eder');
     if (args.p_kind !== 'clinician' && m.role !== 'owner' && db.clinics.find((x: Row) => x.id === m.clinic_id)?.members_can_invite === false) return err('invite_owner_only');
     const team = args.p_kind === 'clinician';

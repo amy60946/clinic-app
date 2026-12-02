@@ -11,10 +11,17 @@ type Props = {
   placeholder: string;
   clearable?: boolean;
   maximumDate?: Date;
+  minimumDate?: Date;
+  minuteInterval?: 1 | 5 | 10 | 15 | 30;
+  live?: boolean;                      // telefonda çark döndükçe yazar; web'de alan zaten böyle
+  format?: (v: string) => string;      // telefonda kapalı alandaki yazı; web'de tarayıcının kendi alanı
 };
 
-export default function DateField({ mode, value, onChange, clearable, maximumDate }: Props) {
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export default function DateField({ mode, value, onChange, clearable, maximumDate, minimumDate, minuteInterval }: Props) {
   const max = maximumDate ? maximumDate.toISOString().slice(0, 10) : undefined;
+  const min = minimumDate ? ymd(minimumDate) : undefined;
   return (
     <View style={{
       backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
@@ -24,6 +31,8 @@ export default function DateField({ mode, value, onChange, clearable, maximumDat
         type: mode,
         lang: 'tr',
         max: mode === 'date' ? max : undefined,
+        min: mode === 'date' ? min : undefined,
+        step: mode === 'time' && minuteInterval ? minuteInterval * 60 : undefined,
         value: value ?? '',
         onChange: (e: { target: { value: string } }) => onChange(e.target.value || undefined),
         style: {

@@ -1,0 +1,97 @@
+// Davranış trendi örnek verisi (ortak sozlesme/rapor.md §8 "Deneme verisi önerisi"): Deniz, 12 hafta, 3 hedef davranış,
+// 2 rutin, 5 adım; uydurma, tohumlu (her açılışta aynı). Örnek ailenin raporu, önizleme ve testler (tests/trendReport.test.mjs)
+// bunu kullanır. Gerçek kişi ya da kayıt değildir.
+import { addDays, isoDow } from './metrics.ts';
+import type { Completion } from './metrics.ts';
+import { trendWindow, type TrendInput, type TBehavior, type TIncident, type TTask, type TEvent, type TSession } from './trendCore.ts';
+
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// Türkiye saatiyle gün + "HH:MM" → ISO (UTC+3)
+const at = (day: string, hh: number, mm = 0) => new Date(Date.parse(`${day}T00:00:00Z`) + ((hh * 60 + mm) - 180) * 60e3).toISOString();
+
+export const SAMPLE_BEHAVIORS = {
+  screen: 'sample-b-screen', hit: 'sample-b-hit', bed: 'sample-b-bed',
+};
+
+export function sampleTrendInput(today: string, child = 'Deniz'): TrendInput {
+  const r = rng(20261201);
+  const w = trendWindow(today, 26);         // 26 haftalık veri: uzman pencereyi büyütünce de görünsün
+  const w12 = trendWindow(today, 12);
+  const start12 = w12.start;
+  const startedAt = at(addDays(start12, -3), 10);
+  const behaviors: TBehavior[] = [
+    { id: SAMPLE_BEHAVIORS.screen, title: 'Ekranı kapatırken ağlama', strategies: ['Önceden 5 dakika uyarısı', 'Zamanlayıcı', 'Sakin ses', 'Seçenek sunma'],
+      parent_logging: true, log_types: ['frequency', 'abc'], started_at: startedAt, archived: false, created_at: at(addDays(start12, -3), 10, 0) },
+    { id: SAMPLE_BEHAVIORS.hit, title: 'Kardeşine vurma', strategies: ['Ayırma', 'Sakin ses'],
+      parent_logging: true, log_types: ['frequency'], started_at: startedAt, archived: false, created_at: at(addDays(start12, -3), 10, 1) },
+    { id: SAMPLE_BEHAVIORS.bed, title: 'Yatma saati direnci', strategies: ['Yatma kartı', 'Kum saati'],
+      parent_logging: true, log_types: ['duration'], started_at: startedAt, archived: false, created_at: at(addDays(start12, -3), 10, 2) },
+  ];
+  const incidents: TIncident[] = [];
+  const push = (b: string, day: string, hh: number, extra: Partial<TIncident> = {}) => incidents.push({
+    behavior_id: b, occurred_at: at(day, hh, Math.floor(r() * 50)), count: 1, duration_min: null, strategy: '', response: null,
+    created_at: at(day, Math.min(23, hh + 1), 10), ...extra,
+  });
+  // Ekran: 12 haftada haftada ~8'den ~3'e iner (66 olay); hafta içi akşam (salı, perşembe) yoğun; strateji ve tepki
+  const screenPerWeek = [8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3];
+  const strategies = ['Önceden 5 dakika uyarısı', 'Önceden 5 dakika uyarısı', 'Zamanlayıcı', 'Sakin ses', 'Seçenek sunma', ''];
+  screenPerWeek.forEach((n, k) => {
+    const monday = addDays(start12, k * 7);
+    for (let i = 0; i < n; i++) {
+      const dow = [1, 3, 1, 3, 0, 2, 4, 5][i % 8];
+      const s = strategies[Math.floor(r() * strategies.length)];
+      const good = s === 'Önceden 5 dakika uyarısı' ? r() < 0.8 : s === 'Seçenek sunma' ? r() < 0.15 : r() < 0.45;
+      push(SAMPLE_BEHAVIORS.screen, addDays(monday, dow), dow >= 5 ? 11 : 18, { strategy: s, response: r() < 0.1 ? null : good ? (r() < 0.5 ? 4 : 5) : (r() < 0.5 ? 2 : 3) });
+    }
+  });
+  // Vurma: önce haftada 2, 8. haftadan sonra artar (35 olay) → R4 olumsuz
+  const hitPerWeek = [2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 4, 5];
+  hitPerWeek.forEach((n, k) => {
+    const monday = addDays(start12, k * 7);
+    for (let i = 0; i < n; i++) push(SAMPLE_BEHAVIORS.hit, addDays(monday, (i * 2 + k) % 7), 17, { strategy: r() < 0.5 ? 'Ayırma' : 'Sakin ses', response: 3 });
+  });
+  // Yatma: süre 25 dk'dan 10 dk'ya kısalır (44 olay), gece
+  const bedPerWeek = [5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3];
+  bedPerWeek.forEach((n, k) => {
+    const monday = addDays(start12, k * 7);
+    for (let i = 0; i < n; i++) push(SAMPLE_BEHAVIORS.bed, addDays(monday, (i * 3) % 7), 21, { duration_min: Math.round(26 - k * 1.4 + (r() - 0.5) * 6), strategy: r() < 0.6 ? 'Yatma kartı' : 'Kum saati', response: r() < 0.6 ? 4 : 3 });
+  });
+  // Diğer bildirilen olay ve eski davranış kaydı (yalnız sayıları yazılır)
+  incidents.push({ behavior_id: null, occurred_at: at(addDays(start12, 20), 15), count: 1, duration_min: null, strategy: '', response: null, created_at: at(addDays(start12, 20), 16) });
+  const abc = [{ occurred_at: at(addDays(start12, 5), 19), created_at: at(addDays(start12, 5), 20) }];
+
+  // Rutinler: Sabah (3 adım) her gün; Akşam (Pijama + 6. haftada eklenen Yatma kartı)
+  const base = { emoji: '⭐', skill: 'self_care', end_date: null, recurring: true, repeat_kind: 'daily' as const, repeat_days: [], requires_review: true };
+  const tasks: TTask[] = [
+    { ...base, id: 'sample-t-teeth', title: 'Diş fırçalama', start_date: w.start, reminder: '07:30', routine_id: 'sample-r-morning', routine_title: 'Sabah rutini' },
+    { ...base, id: 'sample-t-dress', title: 'Giyinme', start_date: w.start, reminder: '07:40', routine_id: 'sample-r-morning', routine_title: 'Sabah rutini' },
+    { ...base, id: 'sample-t-bag', title: 'Çanta hazırlama', start_date: w.start, reminder: '07:50', routine_id: 'sample-r-morning', routine_title: 'Sabah rutini' },
+    { ...base, id: 'sample-t-pj', title: 'Pijama giyme', start_date: w.start, reminder: '20:30', routine_id: 'sample-r-evening', routine_title: 'Akşam rutini' },
+    { ...base, id: 'sample-t-card', title: 'Yatma kartı', start_date: addDays(start12, 35), reminder: '20:45', routine_id: 'sample-r-evening', routine_title: 'Akşam rutini' },
+  ];
+  const completions: Completion[] = [];
+  const end = addDays(today, -1);
+  for (let d = w.start; d <= end; d = addDays(d, 1)) {
+    const k = Math.floor((Date.parse(d) - Date.parse(start12)) / (7 * 864e5));   // 12 haftalık penceredeki hafta (önce negatif)
+    for (const t of tasks) {
+      if (d < t.start_date) continue;
+      let p = 0.55;
+      if (t.id === 'sample-t-teeth') p = 0.7 + Math.max(0, k) * 0.022;
+      if (t.id === 'sample-t-dress') p = 0.45 + Math.max(0, k) * 0.035;
+      if (t.id === 'sample-t-bag') p = 0.45 + (r() - 0.5) * 0.1;
+      if (t.id === 'sample-t-pj') p = k >= 5 && k <= 7 ? 0.45 : 0.7 + Math.max(0, k - 7) * 0.04;
+      if (t.id === 'sample-t-card') p = 0.4 + Math.max(0, k - 5) * 0.06;
+      const x = r();
+      const status = x < p ? 'approved' : x < p + 0.08 ? 'declined' : x < p + 0.12 ? 'rejected' : x < p + 0.15 ? 'pending' : null;
+      if (!status) continue;
+      const rev = status === 'pending' ? null : at(d, isoDow(d) >= 6 ? 10 : 21, 5);
+      completions.push({ task_id: t.id, date: d, status, child_done_at: at(d, 19), reviewed_at: rev, decline_reason: null, parent_note: null });
+    }
+  }
+  const events: TEvent[] = [];
+  const sessions: TSession[] = [0, 2, 4, 6, 8, 10].map((k) => ({ id: `sample-s-${k}`, starts_at: at(addDays(start12, k * 7 + 2), 15), status: 'done' }));
+  return { today, weeks: 12, child, behaviors, incidents, abc, tasks, completions, events, sessions };
+}

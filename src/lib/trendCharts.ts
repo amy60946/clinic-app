@@ -1,0 +1,133 @@
+// Davranış trendi grafiklerinin geometrisi (ortak sozlesme/rapor.md §2.5): tek şekil listesi; ekranda react-native-svg
+// (screens/client/report/ChartView.tsx), baskıda SVG metni (trendHtml.ts) çizer. Renk yalnız kayıt türünde; her zaman
+// şekil ve adla birlikte. Saf işlevler.
+import type { BehaviorCard, LogKind, RoutineLine, WeekCol } from './trendCore.ts';
+import { half, roundHalfUp } from './trendText.ts';
+
+export type Shape =
+  | { t: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; w: number; dash?: string }
+  | { t: 'path'; d: string; stroke: string; w: number; fill?: string; dash?: string }
+  | { t: 'rect'; x: number; y: number; w: number; h: number; fill: string }
+  | { t: 'circle'; cx: number; cy: number; r: number; fill: string; stroke?: string; sw?: number }
+  | { t: 'poly'; points: string; fill: string; stroke?: string; sw?: number }
+  | { t: 'text'; x: number; y: number; s: string; size: number; fill: string; anchor?: 'start' | 'middle' | 'end'; weight?: '400' | '700' };
+export type Chart = { w: number; h: number; shapes: Shape[]; alt: string };
+
+export const KIND: Record<LogKind, { color: string; soft: string; mark: string; name: string }> = {
+  frequency: { color: '#0072B2', soft: '#D6E8F4', mark: '●', name: 'Sıklık' },
+  abc: { color: '#B86E00', soft: '#F3D9AE', mark: '◆', name: 'ABC' },
+  duration: { color: '#A8508A', soft: '#F1DCE9', mark: '■', name: 'Süre' },
+};
+export const INK = '#16113A';
+export const NEUTRAL = '#4A4670';
+const GRID = '#E1E0EB';
+const BAND = '#ECEBF2';
+const MED = '#9A98AE';
+export const HEAT = ['#F1F1F6', '#E1E0EB', '#C9C7DA', '#A9A6C2'];
+export const TAG_BG = { good: '#E6F4EA', bad: '#F6EBD9', same: '#EEEDF3' };
+export const TAG_FG = { good: '#2F7D4A', bad: '#7A5600', same: '#4A4670' };
+
+const PAD_L = 34, PAD_R = 46, PAD_T = 26;
+export const PRINT_W = 640;   // baskıdaki genişlik; ekranda ölçülen genişlikle çizilir
+const niceMax = (m: number) => { if (m <= 4) return 4; const p = 10 ** Math.floor(Math.log10(m)); const n = m / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+const yTicks = (max: number) => [0, max / 2, max];
+
+function marker(kind: LogKind, x: number, y: number, hollow: boolean): Shape {
+  const c = KIND[kind].color;
+  const fill = hollow ? '#FFFFFF' : c;
+  if (kind === 'abc') return { t: 'poly', points: `${x},${y - 5} ${x + 5},${y} ${x},${y + 5} ${x - 5},${y}`, fill, stroke: c, sw: 1.6 };
+  if (kind === 'duration') return { t: 'rect', x: x - 4, y: y - 4, w: 8, h: 8, fill: hollow ? '#FFFFFF' : c };
+  return { t: 'circle', cx: x, cy: y, r: 4.2, fill, stroke: c, sw: 1.6 };
+}
+
+// Hedef davranışın haftalık çizgisi: ızgara (3), başlangıç aralığı bandı (yalnız uzman), dönem ortancaları, seans ▲,
+// eksik kayıt haftası içi boş, son değer etiketli
+export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a', W = PRINT_W): Chart {
+  const H = 178, base = H - 34;
+  const n = weeks.length;
+  const vals = c.values.map((v) => (v === null ? null : v));
+  const top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null), ...(c.band && view === 'u' ? [c.band[1]] : [])) * 1.1);
+  const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
+  const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / top);
+  const s: Shape[] = [];
+  for (const t of yTicks(top)) {
+    s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
+    s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: half(t), size: 11, fill: NEUTRAL, anchor: 'end' });
+  }
+  s.push({ t: 'text', x: PAD_L - 6, y: 10, s: c.main === 'duration' ? 'dk' : 'olay', size: 10, fill: NEUTRAL, anchor: 'end' });
+  if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: W - PAD_L - PAD_R, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
+  if (c.medians && c.split !== null) {
+    s.push({ t: 'line', x1: x(0), y1: y(c.medians[0]), x2: x(c.split), y2: y(c.medians[0]), stroke: MED, w: 2, dash: '6 4' });
+    s.push({ t: 'line', x1: x(c.split + 1), y1: y(c.medians[1]), x2: x(n - 1), y2: y(c.medians[1]), stroke: MED, w: 2, dash: '6 4' });
+  }
+  const color = KIND[c.main].color;
+  let d = '';
+  vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
+  if (d) s.push({ t: 'path', d: d.trim(), stroke: color, w: 2.2 });
+  vals.forEach((v, k) => { if (v !== null) s.push(marker(c.main, x(k), y(v), c.hollow[k])); });
+  c.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
+  s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
+  s.push({ t: 'text', x: x(0), y: H - 4, s: '1. hafta', size: 11, fill: NEUTRAL, anchor: 'start' });
+  s.push({ t: 'text', x: x(n - 1), y: H - 4, s: `${n}. hafta`, size: 11, fill: NEUTRAL, anchor: 'end' });
+  const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
+  if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
+  const unit = c.main === 'duration' ? 'dakika (olay başına ortanca)' : 'olay';
+  const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.`;
+  return { w: W, h: H, shapes: s, alt };
+}
+
+const DASH: Record<RoutineLine['style'], string | undefined> = { solid: undefined, dash: '7 5', dot: '2 4', dashdot: '9 4 2 4' };
+// Rutin başına haftalık onay oranı (%0–100): rutinler çizgi deseniyle ayrılır, renkle değil; "{adım} eklendi" kesikli dikey çizgi
+export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W): Chart {
+  const H = 196, base = H - 30;
+  const TOP = PAD_T + 14;   // "adım eklendi" yazıları %100 çizgisinin üstündeki bantta
+  const n = weeks.length;
+  const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
+  const y = (v: number) => TOP + (base - TOP) * (1 - v / 100);
+  const s: Shape[] = [];
+  for (const t of [0, 50, 100]) {
+    s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
+    s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: `%${t}`, size: 11, fill: NEUTRAL, anchor: 'end' });
+  }
+  // aynı haftada eklenen adımlar tek işaret ("2 adım eklendi"); grafiğin sağ yarısında yazı çizginin soluna
+  const adds = new Map<number, string[]>();
+  for (const l of lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
+  [...adds.entries()].forEach(([wk, steps], i) => {
+    // dar grafikte ad yazılmaz ("1 adım eklendi"); adlar Ayrıntı'daki tabloda
+    const label = steps.length > 1 || W < 480 ? `${steps.length} adım eklendi` : `${steps[0].length > 22 ? `${steps[0].slice(0, 21)}…` : steps[0]} eklendi`;
+    const right = x(wk) > W * 0.6;
+    s.push({ t: 'line', x1: x(wk), y1: 4 + (i % 2) * 13, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
+    s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
+  });
+  const ends: { x: number; y: number; s: string }[] = [];
+  for (const l of lines) {
+    let d = '';
+    l.rates.forEach((v, k) => { if (v === null) return; d += `${d && l.rates[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
+    if (d) s.push({ t: 'path', d: d.trim(), stroke: NEUTRAL, w: 2.2, dash: DASH[l.style] });
+    const last = l.rates.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
+    if (last !== undefined) ends.push({ x: x(last) + 8, y: y(l.rates[last] as number) + 4, s: `%${roundHalfUp(l.rates[last] as number)}` });
+  }
+  // son değer etiketleri üst üste binmesin: aralarında en az 13 px
+  ends.sort((a, b) => a.y - b.y).forEach((e, i, xs) => { if (i && e.y - xs[i - 1].y < 13) e.y = xs[i - 1].y + 13; });
+  for (const e of ends) s.push({ t: 'text', x: e.x, y: e.y, s: e.s, size: 11.5, fill: INK, anchor: 'start', weight: '700' });
+  s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
+  s.push({ t: 'text', x: x(0), y: H - 4, s: '1. hafta', size: 11, fill: NEUTRAL, anchor: 'start' });
+  s.push({ t: 'text', x: x(n - 1), y: H - 4, s: `${n}. hafta`, size: 11, fill: NEUTRAL, anchor: 'end' });
+  const alt = `Rutin başına haftalık onay oranı: ${lines.map((l) => `${l.title}: ${l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${roundHalfUp(v)}`}`).join(', ')}`).join('. ')}.`;
+  return { w: W, h: H, shapes: s, alt };
+}
+export const routineDash = (style: RoutineLine['style']) => DASH[style];
+
+// SVG metni (baskı ve web raporu)
+const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export function chartSvg(c: Chart): string {
+  const body = c.shapes.map((x) => {
+    if (x.t === 'line') return `<line x1="${x.x1}" y1="${x.y1}" x2="${x.x2}" y2="${x.y2}" stroke="${x.stroke}" stroke-width="${x.w}"${x.dash ? ` stroke-dasharray="${x.dash}"` : ''}/>`;
+    if (x.t === 'path') return `<path d="${x.d}" stroke="${x.stroke}" stroke-width="${x.w}" fill="${x.fill ?? 'none'}" stroke-linejoin="round" stroke-linecap="round"${x.dash ? ` stroke-dasharray="${x.dash}"` : ''}/>`;
+    if (x.t === 'rect') return `<rect x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" fill="${x.fill}"/>`;
+    if (x.t === 'circle') return `<circle cx="${x.cx}" cy="${x.cy}" r="${x.r}" fill="${x.fill}"${x.stroke ? ` stroke="${x.stroke}" stroke-width="${x.sw ?? 1}"` : ''}/>`;
+    if (x.t === 'poly') return `<polygon points="${x.points}" fill="${x.fill}"${x.stroke ? ` stroke="${x.stroke}" stroke-width="${x.sw ?? 1}"` : ''}/>`;
+    return `<text x="${x.x}" y="${x.y}" font-size="${x.size}" fill="${x.fill}" text-anchor="${x.anchor ?? 'start'}"${x.weight === '700' ? ' font-weight="700"' : ''}>${escAttr(x.s)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${c.w} ${c.h}" width="100%" role="img" aria-label="${escAttr(c.alt)}" xmlns="http://www.w3.org/2000/svg" style="font-family:inherit;font-variant-numeric:tabular-nums">${body}</svg>`;
+}

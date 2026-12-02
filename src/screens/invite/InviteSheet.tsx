@@ -12,14 +12,16 @@ import {
   leftText, sendInviteEmail, emailReasonText, INVITE_HELP,
 } from '../../lib/invites';
 import { errorText } from '../../lib/errors';
+import { FAMILY_LIMIT_TEXT, PRO } from '../../lib/billing';
 
-// Aileyi davet et (ortak akislar.md 10): 1) ebeveynin e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu, kendi notun
+// Aileyi davet et (ortak akislar.md 10): 1) ebeveynin adı soyadı + e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu
+// (30 Kasım 2026, Moyo Mercek: 3 ve 8: ad Davetlerim'de e-postanın yerine görünür, aileye gitmez; "kendi notun" / etiket kalktı)
 // → 2) "E-posta gönder": sistem senin adınla e-posta gönderir (Edge Function invite-email). Kullanıcı kararı 28 Ekim 2026:
 // süreç sistem üzerinden; davet metnini kopyalama ve e-posta uygulamasında açma kalktı. Kod yalnız e-posta gönderilemezse
 // yedek olarak görünür (26 Ekim kararı "kodu kopyala yedeği kalsın"). Davet 3 gün geçerli.
 // Taslak takip planı bu pencerede GİZLİ (kullanıcı kararı 28 Ekim 2026; ortak DURUM HATIRLATMA): uzman planı aile bağlanınca
 // danışan › Takip planı'nda kurar. Geri açmak için PLAN_IN_INVITE = true (sunucu invite_code taslağını hâlâ destekler).
-const PLAN_IN_INVITE = false;
+export const PLAN_IN_INVITE = false;
 export type SheetInvite = NewInvite & {
   parent_name?: string; parent_email?: string | null; label?: string; child_name?: string | null; child_age_group?: string | null;
   email_status?: EmailStatus | null;
@@ -27,26 +29,28 @@ export type SheetInvite = NewInvite & {
 // sent: bu davete en az bir e-posta gitti · text: son denemenin uyarısı (ör. 60 sn dolmadı)
 type Mail = { sent: boolean; text: string };
 
-export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent }: {
+export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
   visible: boolean; onClose: () => void; clinicId: string; clinicianName: string; existing?: SheetInvite | null;
   workspaceName?: string; blocked?: boolean;   // çalışma alanı (ortak akislar.md 21): davet o alana gider; sahip kapattıysa üye gönderemez
   onSent?: () => void;                         // yeni davet oluşturuldu (pencere kapanınca bildirim izni açıklaması için)
+  onPremium?: () => void;                      // ücretsiz planda 6. aile (sunucu family_limit): pencere kapanır, üyelik ekranı açılır
 }) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onSent={onSent} />}
+      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onSent={onSent} onPremium={onPremium} />}
     </Modal>
   );
 }
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
-function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent }: {
+function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
   onClose: () => void; clinicId: string; clinicianName: string; existing: SheetInvite | null; workspaceName?: string; blocked?: boolean; onSent?: () => void;
+  onPremium?: () => void;
 }) {
   const [inv, setInv] = useState<SheetInvite | null>(existing);
+  const [parent, setParent] = useState('');
   const [email, setEmail] = useState('');
-  const [label, setLabel] = useState('');
   const [childName, setChildName] = useState('');
   const [childAge, setChildAge] = useState<ChildAgeGroup | 'none'>('none');
   const [busy, setBusy] = useState(false);
@@ -66,13 +70,15 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
 
   const create = async () => {
     const to = email.trim();
+    const who = parent.trim().replace(/\s+/g, ' ');
+    if (!who) return Alert.alert('Ebeveynin adını ve soyadını yaz.');
     if (!to) return Alert.alert('Ebeveynin e-postasını yaz.');
     if (!isEmail(to)) return Alert.alert('E-posta adresi geçersiz.');
     setBusy(true);
     try {
       const age = childAge === 'none' ? null : childAge;
-      const r = await createInvite({ label, parentName: '', parentEmail: to, childName, childAgeGroup: age });
-      setInv({ ...r, parent_email: to.toLowerCase(), label: label.trim(),
+      const r = await createInvite({ label: '', parentName: who, parentEmail: to, childName, childAgeGroup: age });
+      setInv({ ...r, parent_name: who, parent_email: to.toLowerCase(),
         child_name: r.childSaved ? childName.trim() || null : null, child_age_group: r.childSaved ? age : null });
       track('invite.family', { email: true, link: !!r.token, child: !!childName.trim() || !!age });
       onSent?.();
@@ -82,6 +88,13 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
       await send(r.code);
     } catch (e) {
       const msg = (e as Error)?.message ?? '';   // kod karşılaştırması ham metinle, ekrana errorText (güvenlik denetimi 22 Kasım 2026)
+      if (msg.includes('family_limit')) {
+        track('plan.family_limit', { from: 'invite' });
+        Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, onPremium
+          ? [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => { onClose(); setTimeout(onPremium, 250); } }]
+          : undefined);
+        return;
+      }
       Alert.alert('Davet oluşturulamadı', msg.includes('invite_owner_only') ? 'Bu klinikte aile davetini klinik sahibi gönderir.' : errorText(e));
     } finally {
       setBusy(false);
@@ -111,24 +124,25 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Aileyi davet et</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
           {!inv ? (
             <>
               {blocked && <Notice icon="lock-closed-outline" text="Bu klinikte aile davetini klinik sahibi gönderir. Bireysel hesabından davet edebilirsin." />}
               {!!workspaceName && !blocked && <Text style={styles.scope}><Ionicons name="business-outline" size={13} color={colors.navy} />{`  Bu davet ${workspaceName} adına gider.`}</Text>}
               <InfoText text="Ebeveynin e-postasını yaz; davet senin adınla e-postayla gider. Davet 3 gün geçerli." detail={INVITE_HELP} />
+              <Label>Ebeveynin adı soyadı</Label>
+              <Input value={parent} onChangeText={setParent} placeholder="Ör. Ayşe Yılmaz" maxLength={60} autoCapitalize="words" autoCorrect={false} />
+              <Text style={styles.small}>Davetlerim listesinde bu adla görünür; aileye gitmez.</Text>
               <Label>Ebeveynin e-postası</Label>
               <Input value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" keyboardType="email-address" autoCapitalize="none"
                 autoCorrect={false} maxLength={160} />
-              <Text style={styles.small}>Bu adrese senin adına davet e-postası gider; çocuğun adı ve notun e-postada yer almaz. Aile yanıtlarsa yanıt senin e-posta adresine gelir. Daveti yalnız tanıdığın ve hizmet verdiğin aileye gönder.</Text>
+              <Text style={styles.small}>Bu adrese senin adına davet e-postası gider; çocuğun adı e-postada yer almaz. Aile yanıtlarsa yanıt senin e-posta adresine gelir. Daveti yalnız tanıdığın ve hizmet verdiğin aileye gönder.</Text>
               <Label>Çocuğun adı (isteğe bağlı)</Label>
               <Input value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} />
               <Label>Yaş grubu (isteğe bağlı)</Label>
               <Segmented options={[{ id: 'none' as const, label: 'Belirtme' }, ...CHILD_AGE_GROUPS]} value={childAge} onChange={setChildAge} />
               <InfoText small text="Yalnız daveti kabul eden ebeveyn görür. Sağlık bilgisi yazma."
                 detail={['Çocuğun adını ve yaş grubunu yazarsan yalnız daveti kabul eden ebeveyn görür; kontrol edip onaylar, düzeltirse sana bildirim gelir. Mesajda görünmez, davet bitince silinir.']} />
-              <Label>Kendi notun (isteğe bağlı, aile görmez)</Label>
-              <Input value={label} onChangeText={setLabel} placeholder="Ör. dosya no, görüşme günü" maxLength={60} />
               <View style={{ marginTop: 16 }}><Cta label="E-posta gönder" onPress={create} busy={busy} disabled={blocked} /></View>
             </>
           ) : (
@@ -149,8 +163,9 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                 </View>
               )}
               <Card style={{ gap: 6 }}>
-                {!!inv.parent_email && <Text style={styles.to}>{inv.parent_email}</Text>}
-                <Text style={[styles.small, { fontWeight: '600' }]}>{leftText(inv.expires_at)}{inv.label ? ` · ${inv.label}` : ''}</Text>
+                {!!inv.parent_name && <Text style={styles.to}>{inv.parent_name}</Text>}
+                {!!inv.parent_email && <Text style={inv.parent_name ? styles.small : styles.to}>{inv.parent_email}</Text>}
+                <Text style={[styles.small, { fontWeight: '600' }]}>{leftText(inv.expires_at)}</Text>
                 {(!!inv.child_name || !!inv.child_age_group) && (
                   <Text style={styles.small}>Çocuk: {[inv.child_name, ageGroupLabel(inv.child_age_group) && `${ageGroupLabel(inv.child_age_group)} yaş`].filter(Boolean).join(' · ')} (yalnız daveti kabul eden ebeveyn görür)</Text>
                 )}

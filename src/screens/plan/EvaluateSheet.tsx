@@ -75,7 +75,7 @@ function Body({ goal, week, today, initialStatus, onClose, onSave }: {
             <Text style={styles.badgeText}>Aile görmez</Text>
           </View>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }}>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
           <Text style={styles.small}>
             {formatTR(today)} · {goal.weeks ? `${Math.min(n, goal.weeks)}. hafta / ${goal.weeks}` : `${n}. hafta`}
             {last ? ` · son değerlendirme ${dayMonth(last.week)}` : ' · ilk değerlendirme'}

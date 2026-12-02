@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
-import { Card, Label, Cta, Segmented } from '../components/ui';
+import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, packageFeatures, commonTerms, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, periodOfProduct,
+  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, familyUsage, PRO, packageName, packageOfProduct, periodOfProduct,
 } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
@@ -39,8 +39,9 @@ async function waitForServer(planOk: (me: ClinicianMe) => boolean): Promise<bool
 
 // Üyelik ekranı (CANLIYA_ALMA 2.4). blocking: deneme/üyelik bitti, panel yerine bu ekran gösterilir (kapatılamaz).
 // Satın alma yalnız klinik sahibinde ve iOS'ta (App Store, RevenueCat); web'de satış yok. Ekip üyesine fiyat gösterilmez.
-export default function MembershipScreen({ me, blocking, onClose, onChanged, onHelp, footer }: {
+export default function MembershipScreen({ me, blocking, onClose, onChanged, onHelp, footer, reason }: {
   me: ClinicianMe;
+  reason?: string | null;         // açılış nedeni (ör. 6. aile daveti; Moyo Mercek 17)
   blocking?: boolean;
   onClose?: () => void;
   onChanged: () => void;
@@ -65,6 +66,12 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   const [manageOpen, setManageOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const packagesY = useRef(0);
+  const trainingOn = useClientConfig().flag(PARENT_TRAINING_FLAG);
+  // Klinik paketi (9.3 / 9.4): tablonun altındaki "Ekibin mi var?" satırına dokununca fiyat kutularının altında açılır;
+  // kliniği zaten Klinik paketindeyse ya da ekibi varsa baştan açık
+  const [clinicOpen, setClinicOpen] = useState(me.plan === 'clinic' || (me.member_count ?? 1) > 1);
+  const clinicY = useRef(0);
+  const goClinic = useRef(false);
 
   useEffect(() => { track('screen.membership', { status }); }, [status]);
   useEffect(() => {
@@ -85,8 +92,14 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   const storePrice = (p: BillingPlan) => (p.apple_product_id ? prices?.[p.apple_product_id] : undefined);
   const priceOf = (p: BillingPlan) => (ios ? storePrice(p)?.priceString ?? null : p.price_try != null ? tl(p.price_try) : null);
   const amount = (p: BillingPlan | undefined) => (!p ? null : ios ? storePrice(p)?.price ?? null : p.price_try);
-  const perMonth = (p: BillingPlan) => (p.period !== 'yearly' ? null
-    : ios ? storePrice(p)?.perMonth ?? null : p.price_try != null ? tl(Math.round(p.price_try / 12)) : null);
+  // Yıllıkta ayda düşen: kuruşsuz ("ayda yaklaşık ₺1.000"), web'de ve iOS'ta aynı biçim; mağaza TL dışında fiyat verirse onun metni
+  const perMonth = (p: BillingPlan) => {
+    if (p.period !== 'yearly') return null;
+    const sp = ios ? storePrice(p) : undefined;
+    if (sp && sp.currency !== 'TRY') return sp.perMonth ?? null;
+    const n = ios ? sp?.price : p.price_try;
+    return n != null ? tl(Math.round(n / 12)) : null;
+  };
   const giftOf = (pkg: string) => yearlyGift(amount(plans.find((p) => p.package === pkg && p.period === 'monthly')),
     amount(plans.find((p) => p.package === pkg && p.period === 'yearly')));
   const pkgs = [...new Set(plans.map((p) => p.package))];
@@ -115,7 +128,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     if (!shop || !p.apple_product_id) return;
     if (p.package === 'solo' && (me.member_count ?? 1) > 1) {
       const ok = await new Promise<boolean>((res) => Alert.alert('Ekibin var',
-        `Klinikte ${me.member_count} uzman var. Bireysel pakette yalnız sen panele erişirsin; ekip üyelerinin erişimi kapanır.`,
+        `Klinikte ${me.member_count} uzman var. ${PRO.name} pakette yalnız sen panele erişirsin; ekip üyelerinin erişimi kapanır.`,
         [{ text: 'Vazgeç', style: 'cancel', onPress: () => res(false) }, { text: 'Yine de seç', onPress: () => res(true) }]));
       if (!ok) return;
     }
@@ -168,7 +181,25 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     scrollRef.current?.scrollTo({ y: Math.max(0, packagesY.current - 12), animated: true });
   };
 
-  const shown = plans.filter((p) => p.period === period);
+  const planOf = (pkg: PackageId) => plans.find((p) => p.package === pkg && p.period === period);
+  const proPlan = planOf('solo');
+  const clinicPlan = planOf('clinic');
+  const scrollTo = (y: number) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
+  const openClinic = () => {
+    track('membership.team_row', { open: clinicOpen });
+    if (clinicOpen) return scrollTo(clinicY.current);
+    goClinic.current = true;   // kutu yerleşince (onLayout) oraya kaydırılır
+    setClinicOpen(true);
+  };
+  // Satın alma düğmesinin adı: bugünkü paketin öteki dönemi → "Yıllığa geç" / "Aylığa geç"
+  const ctaOf = (p: BillingPlan) => (status === 'active' && me.plan === p.package
+    ? (p.period === 'yearly' ? 'Yıllığa geç' : 'Aylığa geç')
+    : p.package === 'solo' ? `${PRO.dat} geç` : "Klinik'e geç");
+  const paid = (p: BillingPlan, lead: string, icon: keyof typeof Ionicons.glyphMap) => (
+    <PaidCard plan={p} title={PACKAGES[p.package].title} lead={lead} icon={icon} price={priceOf(p)} perMonth={perMonth(p)}
+      current={current(p)} loading={shop && prices === undefined} canBuy={shop && !!storePrice(p)} cta={ctaOf(p)} web={!ios}
+      busy={busy === p.id} disabled={!!busy && busy !== p.id} onChoose={() => choose(p)} />
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -192,8 +223,17 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           {cancelFlow && owner && !!sub && !sub.billingIssueAt && !sub.willRenew && !!sub.expiresAt && (
             <CancelledCard until={sub.expiresAt} onResume={() => { track('membership.resume'); openApple(); }} />
           )}
-          <StatusCard me={me} status={status} owner={owner}
-            store={cancelFlow && owner && sub ? { billing: !!sub.billingIssueAt, willRenew: sub.willRenew, until: sub.expiresAt } : null} />
+          {!!reason && (
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FFF3D6', borderRadius: 12, padding: 12, marginBottom: 10 }}>
+              <Ionicons name="people-outline" size={18} color="#7A5600" />
+              <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: '#5A4300' }}>{reason}</Text>
+            </View>
+          )}
+          {/* Ücretsiz planda durum, Ücretsiz kutusunun içinde (aile sayısı ve çubuk); öteki durumlar (yenileme tarihi, bitti) üstte kart */}
+          {(!owner || status !== 'free') && (
+            <StatusCard me={me} status={status} owner={owner}
+              store={cancelFlow && owner && sub ? { billing: !!sub.billingIssueAt, willRenew: sub.willRenew, until: sub.expiresAt } : null} />
+          )}
 
           {!owner ? (
             <Text style={[styles.body, { marginTop: 12 }]}>
@@ -201,15 +241,20 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
             </Text>
           ) : (
             <>
-              <View style={{ marginTop: 20 }} onLayout={(e) => { packagesY.current = e.nativeEvent.layout.y; }}>
-                {/* web'de satış yok: nereden alınacağı fiyatların hemen üstünde (kullanıcı isteği 24 Kasım 2026; önce sayfanın en altındaydı) */}
+              {/* 30112026, Moyo Mercek: 9.4 (kullanıcı kararı 1 Aralık 2026): fark tablosu üstte, ekip satırı altında, dönem seçimi
+                  ve fiyat kutuları en altta; "0 TL" yok; Pro'ya geç kutunun parçası */}
+              <CompareTable rows={compareRows(trainingOn)} />
+              <TeamRow open={clinicOpen} onPress={openClinic} />
+
+              <View style={{ marginTop: 28 }} onLayout={(e) => { packagesY.current = e.nativeEvent.layout.y; }}>
+                {/* web'de satış yok: nereden alınacağı fiyatların hemen üstünde (kullanıcı isteği 24 Kasım 2026) */}
                 {!ios && (
                   <View style={styles.buyNote}>
                     <Ionicons name="phone-portrait-outline" size={20} color={colors.navy} />
                     <Text style={styles.buyNoteText}>{WEB_BUY_NOTE}</Text>
                   </View>
                 )}
-                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · ${gift} ay hediye` : 'Yıllık' }]}
+                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · ${gift} ay ücretsiz` : 'Yıllık' }]}
                   value={period} onChange={setPeriod} />
               </View>
 
@@ -223,19 +268,18 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                 <Text style={[styles.small, { marginTop: 12 }]}>Bu sürümde App Store bağlantısı kapalı; üyelik bir sonraki sürümle alınabilir.</Text>
               )}
 
-              <View style={styles.cards}>
-                {shown.map((p) => (
-                  <PlanCard key={p.id} plan={p} price={priceOf(p)} perMonth={perMonth(p)} current={current(p)}
-                    loading={shop && prices === undefined} canBuy={shop && !!storePrice(p)}
-                    busy={busy === p.id} disabled={!!busy && busy !== p.id} onChoose={() => choose(p)}
-                    highlight={p.package === 'clinic'} />
-                ))}
+              <View style={styles.twin}>
+                <FreeCard me={me} current={status === 'free'} />
+                {!!proPlan && paid(proPlan, 'Sınırsız aile', 'people')}
               </View>
-
-              <Label>Her iki pakette</Label>
-              <Card style={{ gap: 8 }}>
-                {commonTerms(gift).map((t) => <Check key={t} text={t} />)}
-              </Card>
+              {clinicOpen && !!clinicPlan && (
+                <View style={{ marginTop: 12 }} onLayout={(e) => {
+                  clinicY.current = e.nativeEvent.layout.y;
+                  if (goClinic.current) { goClinic.current = false; scrollTo(clinicY.current); }
+                }}>
+                  {paid(clinicPlan, '10 uzman · sınırsız aile', 'business')}
+                </View>
+              )}
 
               {status === 'active' && (me.billing_source === 'app_store' || me.billing_source === 'revenuecat') && !ios && (
                 <Text style={[styles.small, { marginTop: 12 }]}>Üyeliğin App Store üzerinden alındı; iPhone/iPad'de Ayarlar › Apple Hesabı › Abonelikler'den yönetilir.</Text>
@@ -248,14 +292,14 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                       <Text style={styles.link}>{syncing ? 'Üyelik açılıyor…' : busy === 'restore' ? 'Geri yükleniyor…' : 'Satın alımları geri yükle'}</Text>
                     </Pressable>
                   )}
-                  <Pressable onPress={manage} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Aboneliği yönet</Text></Pressable>
+                  {status !== 'free' && <Pressable onPress={manage} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Aboneliği yönet</Text></Pressable>}
                 </View>
               )}
 
               {ios && (
-                <Text style={styles.legal}>
-                  Ödeme, onayladığında Apple hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce kapatılmazsa aynı süre ve ücretle otomatik yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde alınır. Ayarlar › Apple Hesabı › Abonelikler'den yönetebilir ya da kapatabilirsin.
-                </Text>
+                // Apple'ın istediği en kısa hâl (30112026, Moyo Mercek: 9.1; App Store İnceleme Kuralları 3.1.2): ad, dönem ve fiyat paket
+                // kutusunda; burada tek satır, altında Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik bağlantıları.
+                <Text style={styles.legal}>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</Text>
               )}
             </>
           )}
@@ -291,20 +335,26 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
 // store: App Store'daki güncel durum (bayrak `cancel_flow`, yalnız sahip). Sunucu kaydı gecikebilir; kart üstteki
 // iptal / ödeme bildirimiyle çelişmesin diye yenileme satırı mağazadaki duruma göre yazılır.
 function StatusCard({ me, status, owner, store: st }: {
-  me: ClinicianMe; status: 'trial' | 'active' | 'expired'; owner: boolean;
+  me: ClinicianMe; status: 'free' | 'trial' | 'active' | 'expired'; owner: boolean;
   store?: { billing: boolean; willRenew: boolean; until: string | null } | null;
 }) {
   let icon: keyof typeof Ionicons.glyphMap = 'time-outline';
   let title = '';
   let text = '';
-  if (status === 'trial') {
+  if (status === 'free') {
+    // Ücretsiz plan (Moyo Mercek 17; ortak akislar 5.8a, metin önerisi 7)
+    icon = 'ribbon-outline';
+    title = 'Ücretsiz plan · 5 aileye kadar';
+    const locked = me.locked_count ?? 0;
+    text = `${familyUsage(me) || '5 aileye kadar'} bağlı; bütün özellikler açık. ${PRO.name} · sınırsız aile.${locked ? ` ${locked} aile kilitli; ${PRO.ins} açılır.` : ''}`;
+  } else if (status === 'trial') {
     const n = daysLeft(me.trial_ends_at);
     title = `Ücretsiz deneme · ${n} gün kaldı`;
     text = `${dateText(me.trial_ends_at)} tarihine kadar her şey açık. ${owner ? 'Sonra devam etmek için bir paket seç.' : 'Sonrası için paketi klinik sahibi seçer.'}`;
   } else if (status === 'active' && !hasAccess(me)) {
     icon = 'lock-closed-outline';
     title = 'Ekip erişimi kapalı';
-    text = 'Klinik Bireysel pakete geçti; bu pakette yalnız klinik sahibi panele erişir. Klinik sahibi Klinik paketini seçince erişimin geri gelir.';
+    text = `Klinik ${PRO.name} pakete geçti; bu pakette yalnız klinik sahibi panele erişir. Klinik sahibi Klinik paketini seçince erişimin geri gelir.`;
   } else if (status === 'active') {
     icon = 'checkmark-circle-outline';
     title = `${packageName(me)}${me.billing_period ? ` · ${me.billing_period === 'yearly' ? 'Yıllık' : 'Aylık'}` : ''}`;
@@ -331,46 +381,111 @@ function StatusCard({ me, status, owner, store: st }: {
   );
 }
 
-function PlanCard({ plan, price, perMonth, current, loading, canBuy, busy, disabled, onChoose, highlight }: {
-  plan: BillingPlan; price: string | null; perMonth: string | null; current: boolean; loading: boolean; canBuy: boolean;
-  busy: boolean; disabled: boolean; onChoose: () => void; highlight?: boolean;
-}) {
-  const meta = PACKAGES[plan.package];
-  const trainingOn = useClientConfig().flag(PARENT_TRAINING_FLAG);
+// Fark tablosu: fark tek satır (Aile), öteki satırlar iki planda da açık; Pro sütunu açık lacivert zeminde
+function CompareTable({ rows }: { rows: { label: string; free?: string; pro?: string }[] }) {
+  const cell = (v: string | undefined, pro: boolean) => (v
+    ? <Text style={[styles.cellText, pro && styles.cellPro]}>{v}</Text>
+    : <Ionicons name="checkmark" size={18} color={colors.ok} accessibilityLabel="Var" />);
   return (
-    <View style={[styles.plan, highlight && styles.planHi]}>
-      <Text style={styles.planTitle}>{meta.title}</Text>
-      <Text style={styles.small}>{meta.who}</Text>
-      {price ? (
-        <Text style={styles.price}>{price}<Text style={styles.per}>{plan.period === 'yearly' ? ' / yıl' : ' / ay'}</Text></Text>
-      ) : (
-        <Text style={[styles.small, { marginTop: 12 }]}>{loading ? 'Fiyat yükleniyor…' : plan.period === 'yearly' ? 'Yıllık' : 'Aylık'}</Text>
-      )}
-      {price && perMonth && <Text style={styles.small}>aylık yaklaşık {perMonth}</Text>}
-      <View style={{ gap: 8, marginTop: 12, flex: 1 }}>
-        {packageFeatures(plan.package, trainingOn).map((f) => <Check key={f} text={f} />)}
+    <View style={styles.table} accessibilityRole="summary" accessibilityLabel="Ücretsiz ve Pro planların karşılaştırması">
+      <View style={[styles.tr, styles.trHead]}>
+        <Text style={[styles.th, { flex: 1, textAlign: 'left' }]}>Neler var</Text>
+        <View style={styles.col}><Text style={styles.th}>Ücretsiz</Text></View>
+        <View style={[styles.col, styles.colPro, styles.colProTop]}><Text style={[styles.th, { color: colors.navy }]}>{PRO.name}</Text></View>
+      </View>
+      {rows.map((r, i) => (
+        <View key={r.label} style={[styles.tr, i === rows.length - 1 && { borderBottomWidth: 0 }]}>
+          <Text style={[styles.td, r.free && { fontWeight: '700' }]}>{r.label}</Text>
+          <View style={styles.col}>{cell(r.free, false)}</View>
+          <View style={[styles.col, styles.colPro, i === rows.length - 1 && styles.colProBottom]}>{cell(r.pro, true)}</View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// "Ekibin mi var?" (9.3): Klinik paketi tablonun altında tek satır; dokununca fiyatı fiyat kutularının altında açılır
+const TeamRow = ({ open, onPress }: { open: boolean; onPress: () => void }) => (
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Ekibin mi var? Klinik paketi: 10 uzmana kadar"
+    style={({ pressed }) => [styles.team, pressed && { opacity: 0.85 }]}>
+    <View style={styles.teamIcon}><Ionicons name="people-outline" size={18} color={colors.navy} /></View>
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Text style={styles.teamTitle}>Ekibin mi var?</Text>
+      <Text style={styles.teamSub}>{open ? 'Klinik: 10 uzmana kadar · fiyatı aşağıda' : 'Klinik: 10 uzmana kadar'}</Text>
+    </View>
+    <Ionicons name={open ? 'arrow-down' : 'chevron-forward'} size={18} color={open ? colors.navy : colors.faint} />
+  </Pressable>
+);
+
+// Ücretsiz: fiyat yerine planın değeri ("0 TL" kalktı, kullanıcı kararı 1 Aralık 2026); bugünkü plansa aile sayısı ve çubuk
+function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
+  const limit = me.family_limit ?? 5;
+  const count = me.family_count ?? 0;
+  const locked = me.locked_count ?? 0;
+  return (
+    <View style={[styles.box, current && styles.boxFree]}>
+      <View style={styles.boxBody}>
+        <Text style={styles.boxName}>Ücretsiz</Text>
+        <View style={[styles.lead, styles.leadFree]}>
+          <Ionicons name="people" size={16} color={colors.ok} />
+          <Text style={[styles.leadText, { color: colors.ok }]} numberOfLines={1}>5 aile</Text>
+        </View>
+        <Text style={styles.freeBig}>Her özellik açık</Text>
+        {current && !!me.family_limit && (
+          <View style={{ gap: 6, marginTop: 10 }}>
+            <Text style={styles.small}>{count} / {limit} aile</Text>
+            <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.min(100, Math.round((count / limit) * 100))}%` }]} /></View>
+            {locked > 0 && <Text style={styles.small}>{locked} aile kilitli; {PRO.ins} açılır.</Text>}
+          </View>
+        )}
+      </View>
+      {current && <View style={styles.footNow}><Ionicons name="checkmark" size={16} color={colors.ok} /><Text style={styles.footNowText}>Şu anki planın</Text></View>}
+    </View>
+  );
+}
+
+// Ücretli paket (Pro ya da Klinik): satın alma düğmesi kutunun alt kenarına ve yanlarına yapışık, kutunun parçası
+function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, canBuy, cta, busy, disabled, onChoose, web }: {
+  plan: BillingPlan; title: string; lead: string; icon: keyof typeof Ionicons.glyphMap; price: string | null; perMonth: string | null;
+  current: boolean; loading: boolean; canBuy: boolean; cta: string; busy: boolean; disabled: boolean; onChoose: () => void; web?: boolean;
+}) {
+  return (
+    <View style={[styles.box, styles.boxPro]}>
+      <View style={styles.boxBody}>
+        <Text style={styles.boxName}>{title}</Text>
+        <View style={[styles.lead, styles.leadPro]}>
+          <Ionicons name={icon} size={16} color="#fff" />
+          <Text style={[styles.leadText, { color: '#fff' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{lead}</Text>
+        </View>
+        {price ? (
+          <>
+            <Text style={styles.price} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{price}</Text>
+            <Text style={styles.per}>{plan.period === 'yearly' ? '/ yıl' : '/ ay'}</Text>
+            {!!perMonth && <Text style={styles.per}>(aylık {perMonth})</Text>}
+          </>
+        ) : (
+          <Text style={[styles.small, { marginTop: 10 }]}>{loading ? 'Fiyat yükleniyor…' : plan.period === 'yearly' ? 'Yıllık' : 'Aylık'}</Text>
+        )}
       </View>
       {current ? (
-        <View style={styles.currentPill}><Text style={styles.currentText}>Mevcut paketin</Text></View>
+        <View style={styles.footNow}><Ionicons name="checkmark" size={16} color={colors.ok} /><Text style={styles.footNowText}>Şu anki planın</Text></View>
       ) : canBuy ? (
-        <Cta label={`${meta.title} paketini seç`} onPress={onChoose} busy={busy} disabled={disabled} style={{ marginTop: 16 }} />
+        <Pressable onPress={onChoose} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={`${cta}: ${title}${price ? `, ${price}` : ''}`}
+          style={({ pressed }) => [styles.footCta, (disabled || pressed) && { opacity: disabled ? 0.5 : 0.85 }]}>
+          {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.footCtaText}>{cta}</Text>}
+        </Pressable>
+      ) : web ? (
+        // web'de satış yok: düğmenin yerinde dokunulmayan soluk bant (alttaki boşluk yarım görünmesin)
+        <View style={styles.footWeb}><Ionicons name="phone-portrait-outline" size={15} color={colors.navy} /><Text style={styles.footWebText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Uygulamada</Text></View>
       ) : null}
     </View>
   );
 }
 
-const Check = ({ text }: { text: string }) => (
-  <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-    <Ionicons name="checkmark" size={16} color={colors.ok} style={{ marginTop: 2 }} />
-    <Text style={[styles.body, { flex: 1 }]}>{text}</Text>
-  </View>
-);
-
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: 24, paddingTop: 16, flexGrow: 1 },
-  column: { width: '100%', maxWidth: 760, alignSelf: 'center' },
+  column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
   title: { fontSize: 24, fontWeight: '700', color: colors.navy, marginTop: 6 },
@@ -379,14 +494,43 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
   status: { flexDirection: 'row', gap: 12, backgroundColor: colors.today, borderRadius: radius.md, padding: 16, marginTop: 8 },
   statusTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 16 },
-  plan: { flexGrow: 1, flexBasis: 300, backgroundColor: '#fff', borderRadius: radius.md, padding: 18, borderWidth: 1, borderColor: colors.line },
-  planHi: { borderColor: colors.navy, borderWidth: 2 },
-  planTitle: { fontSize: 18, fontWeight: '700', color: colors.navy },
-  price: { fontSize: 28, fontWeight: '800', color: colors.navy, marginTop: 10 },
-  per: { fontSize: 14, fontWeight: '500', color: colors.muted },
-  currentPill: { marginTop: 16, alignSelf: 'flex-start', backgroundColor: colors.easy.bg, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
-  currentText: { fontSize: 13, fontWeight: '700', color: colors.ok },
+  table: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16 },
+  tr: { flexDirection: 'row', alignItems: 'center', minHeight: 46, borderBottomWidth: 1, borderBottomColor: colors.line },
+  trHead: { minHeight: 40 },
+  th: { fontSize: 12, fontWeight: '700', color: colors.muted, textAlign: 'center' },
+  td: { flex: 1, minWidth: 0, fontSize: 14.5, color: colors.text, paddingRight: 8 },
+  col: { width: 92, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  colPro: { backgroundColor: '#EEF1FA' },
+  colProTop: { borderTopLeftRadius: 10, borderTopRightRadius: 10 },
+  colProBottom: { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
+  cellText: { fontSize: 14.5, fontWeight: '700', color: colors.text },
+  cellPro: { color: colors.navy, fontWeight: '800' },
+  team: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 },
+  teamIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
+  teamTitle: { fontSize: 14.5, fontWeight: '700', color: colors.navy },
+  teamSub: { fontSize: 12.5, color: colors.muted, marginTop: 2 },
+  twin: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  box: { flex: 1, minWidth: 0, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  boxFree: { borderColor: '#BFE3CB', borderWidth: 2 },
+  boxPro: { borderColor: colors.navy, borderWidth: 2 },
+  boxBody: { flex: 1, padding: 14, gap: 4 },
+  boxName: { fontSize: 22, fontWeight: '800', color: colors.navy },
+  lead: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6, marginTop: 6, maxWidth: '100%' },
+  leadFree: { backgroundColor: colors.easy.bg },
+  leadPro: { backgroundColor: colors.navy },
+  leadText: { fontSize: 14, fontWeight: '800', flexShrink: 1 },
+  freeBig: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 10 },
+  price: { fontSize: 21, fontWeight: '800', color: colors.navy, marginTop: 10 },
+  per: { fontSize: 13, color: '#5B6275', lineHeight: 18 },
+  bar: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' },
+  barFill: { height: 6, borderRadius: 3, backgroundColor: colors.ok },
+  // üç alt bant aynı boyda (kutular yan yana dururken bantların üst çizgisi aynı hizada)
+  footNow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.easy.bg, minHeight: 50, paddingHorizontal: 8 },
+  footNowText: { fontSize: 14, fontWeight: '700', color: colors.ok },
+  footCta: { backgroundColor: colors.navy, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
+  footWeb: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.today, minHeight: 50, paddingHorizontal: 8 },
+  footWebText: { fontSize: 13.5, fontWeight: '700', color: colors.navy, textAlign: 'center', flexShrink: 1 },
+  footCtaText: { fontSize: 15, fontWeight: '700', color: '#fff', textAlign: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginTop: 16 },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
   smallLink: { fontSize: 12, color: colors.muted, textDecorationLine: 'underline' },

@@ -5,6 +5,8 @@
 export const CANCEL_FLOW_FLAG = 'cancel_flow';
 export const SUPPORT_URL = 'https://moyoapp.com.tr/destek';
 
+import { PRO } from './planName.ts';
+
 export type CancelReason = 'few_clients' | 'expensive' | 'team_small' | 'families' | 'pause' | 'feature' | 'switching' | 'problem' | 'other';
 export type CancelAction = 'solo' | 'monthly' | 'yearly' | 'help' | 'support';
 export type CancelPlan = {
@@ -32,15 +34,15 @@ export const reasonsFor = (pkg: CancelPlan['pkg']) => REASONS.filter((r) => !r.c
 
 export type Alternative = { title: string; lines: string[]; actions: { id: CancelAction; label: string }[] };
 
-const SOLO_LINE = 'Bireysel plan tek uzman içindir.';
-const SOLO = { id: 'solo' as const, label: 'Bireysel plana geç' };
+const SOLO_LINE = `${PRO.name} planı tek uzman içindir.`;
+const SOLO = { id: 'solo' as const, label: `${PRO.dat} geç` };
 const SUPPORT = { id: 'support' as const, label: 'Bize yaz' };
 
 // Nedene uyan tek seçenek ekranı; gösterecek bir şey yoksa null (doğrudan çıkışa gidilir). Her seçenek ekranında
 // "Aboneliği iptal et" ayrıca ve aynı görünümde durur (ekranın işi).
 export function alternativeFor(reason: CancelReason, p: CancelPlan): Alternative | null {
   if (reason === 'few_clients' || reason === 'team_small') {
-    if (p.pkg === 'clinic') return { title: 'Bireysel plan', lines: [SOLO_LINE], actions: [SOLO] };
+    if (p.pkg === 'clinic') return { title: `${PRO.name} planı`, lines: [SOLO_LINE], actions: [SOLO] };
     if (reason === 'few_clients' && p.period === 'yearly') {
       return { title: 'Aylık plan', lines: ['Yıllık yerine aylık plana geçebilirsin.'], actions: [{ id: 'monthly', label: 'Aylık plana geç' }] };
     }

@@ -1,0 +1,472 @@
+<title>Moyo Mercek Seçenekler 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+/* Düzen: karar sayfası. Her konu bir bölüm: sorun (kullanıcının sözüyle) → yan yana üç telefon çizimi → öneri. Altta sabit seçim çubuğu. */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --ink:#0F1B3D; --text:#232A3D; --muted:#646C80; --line:#DFE3EC; --soft:#E6EAF5;
+  --ok:#2F7D4A; --ok-bg:#E6F4EA; --warn:#8A5A00; --warn-bg:#FFF3D6; --accent:#0F1B3D; --on-accent:#FFFFFF;
+  --bezel:#1B1E26; --display:"Poppins","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* telefon çizimleri uygulamanın kendi (açık) renkleriyle; temadan bağımsız, kendi zemininde */
+  --m-navy:#0F1B3D; --m-bg:#F5F6F8; --m-card:#FFFFFF; --m-line:#E8EAEF; --m-text:#1E2433; --m-muted:#8A91A3; --m-today:#E6EAF5;
+  --m-ok:#2F7D4A; --m-okbg:#E6F4EA; --m-beige:#FBF7EF; --m-beige-line:#EADFC9; --m-beige-ink:#7A5A1E; --m-graphite:#191B1F; --m-danger:#B3263E;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1220; --surface:#171C2E; --ink:#EEF1FA; --text:#D6DAE8; --muted:#9BA3B8; --line:#2A3148; --soft:#1F2740;
+  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; --bezel:#4A5270; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E1220; --surface:#171C2E; --ink:#EEF1FA; --text:#D6DAE8; --muted:#9BA3B8; --line:#2A3148; --soft:#1F2740;
+  --ok:#7FD39B; --ok-bg:#16301F; --warn:#F2C56B; --warn-bg:#3A2E10; --accent:#C9D4FF; --on-accent:#0E1220; --bezel:#4A5270; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:clamp(24px,4vw,34px);line-height:1.15;color:var(--ink);margin:0 0 10px;text-wrap:balance}
+h2{font-family:var(--display);font-size:clamp(19px,2.6vw,24px);line-height:1.2;color:var(--ink);margin:0;text-wrap:balance}
+h3{font-size:15px;font-weight:700;color:var(--ink);margin:0}
+p{margin:0}
+.lead{max-width:68ch;color:var(--text)}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+.how b{color:var(--ink)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav.toc a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+nav.toc a:hover{border-color:var(--ink)}
+section.topic{margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}
+.ref{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ink);background:var(--soft);border-radius:6px;padding:3px 8px;margin-bottom:10px}
+.ask{max-width:74ch;margin-top:10px;color:var(--muted);font-size:14px}
+.ask q{color:var(--text);quotes:"“" "”"}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:18px;margin-top:20px}
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.opt.rec{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.opt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tag{font-family:var(--display);font-size:13px;font-weight:700;color:var(--on-accent);background:var(--accent);border-radius:6px;padding:1px 8px}
+.badge{font-size:11.5px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:2px 9px;margin-left:auto}
+ul.pc{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13.5px}
+ul.pc li{display:grid;grid-template-columns:16px 1fr;gap:6px}
+ul.pc li::before{content:"+";font-weight:700;color:var(--ok)}
+ul.pc li.con::before{content:"–";color:var(--warn)}
+label.pick{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+label.pick:has(input:checked){background:var(--soft);border-color:var(--ink)}
+label.pick input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+label.pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.why{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:86ch;font-size:14px}
+.why b{color:var(--ink)}
+.why p+p{margin-top:8px}
+.src{margin-top:10px;font-size:12.5px;color:var(--muted);max-width:86ch}
+.src a{color:inherit}
+.qs{display:grid;gap:14px;margin-top:18px;max-width:86ch}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.q fieldset{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.q fieldset label{display:flex;align-items:center;gap:7px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.q fieldset label:has(input:checked){background:var(--soft);border-color:var(--ink);color:var(--ink);font-weight:600}
+.q input[type=radio]{accent-color:var(--accent);margin:0}
+.q input[type=text]{width:100%;margin-top:8px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.q small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+ol.rules{margin:14px 0 0;padding-left:20px;max-width:80ch;display:grid;gap:6px;font-size:14px}
+table.feat{border-collapse:collapse;margin-top:14px;font-size:13.5px;width:100%;max-width:640px}
+table.feat td,table.feat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.feat th{color:var(--muted);font-weight:600;font-size:12.5px}
+.tblwrap{overflow-x:auto}
+/* seçim çubuğu */
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dock-in{max-width:1120px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#ozet{flex:1 1 260px;min-width:0;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+#ozet b{color:var(--ink)}
+button.copy{font:inherit;font-weight:700;font-size:14px;color:var(--on-accent);background:var(--accent);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#yedek{width:100%;font:13px/1.4 var(--body);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:74px}
+/* ---------- telefon çizimi ---------- */
+.ph{align-self:center;width:100%;max-width:264px;background:var(--m-bg);border:6px solid var(--bezel);border-radius:30px;overflow:hidden;position:relative;
+  font:500 10.5px/1.35 var(--body);color:var(--m-text);display:flex;flex-direction:column;height:500px}
+.ph *{min-width:0}
+.ph .sb{height:18px;flex:none}
+.ph .scr{flex:1;overflow:hidden;padding:0 10px 10px;display:flex;flex-direction:column;gap:7px}
+.ph .hd{display:flex;align-items:center;gap:7px;padding:2px 10px 6px;flex:none}
+.ph .hd .t{font-size:13px;font-weight:700;color:var(--m-navy);line-height:1.15}
+.ph .hd .s{font-size:9px;color:var(--m-muted)}
+.ph .rnd{width:24px;height:24px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none;color:var(--m-navy)}
+.ph .av{width:24px;height:24px;border-radius:12px;background:var(--m-today);display:grid;place-items:center;flex:none;font-weight:700;color:var(--m-navy);font-size:11px}
+.ph svg.i{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ph .c{background:var(--m-card);border:1px solid var(--m-line);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:4px}
+.ph .r{display:flex;align-items:center;gap:6px}
+.ph .g{flex:1}
+.ph .b{font-weight:700;color:var(--m-navy)}
+.ph .m{color:var(--m-muted);font-size:9.5px}
+.ph .lnk{color:var(--m-navy);font-weight:700;font-size:9.5px}
+.ph .seg{display:flex;background:#E9ECF2;border-radius:8px;padding:2px;gap:2px;flex:none}
+.ph .seg span{flex:1;text-align:center;padding:4px 2px;border-radius:6px;font-weight:600;color:var(--m-muted);font-size:9.5px}
+.ph .seg span.on{background:#fff;color:var(--m-navy)}
+.ph .chip{font-size:9px;font-weight:700;border-radius:99px;padding:1px 7px;background:var(--m-today);color:var(--m-navy);white-space:nowrap}
+.ph .chip.ok{background:var(--m-okbg);color:var(--m-ok)}
+.ph .chip.w{background:#FFF3D6;color:#7A5600}
+.ph .btn{background:var(--m-navy);color:#fff;font-weight:700;text-align:center;border-radius:9px;padding:8px;font-size:10.5px}
+.ph .btn.o{background:#fff;color:var(--m-navy);border:1.2px solid var(--m-navy)}
+.ph .btn.sm{padding:4px 9px;font-size:9.5px;border-radius:99px}
+.ph .big{font-size:17px;font-weight:700;color:var(--m-navy);line-height:1.1}
+.ph .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ph .bar{height:5px;border-radius:3px;background:var(--m-line);overflow:hidden}
+.ph .bar i{display:block;height:100%;background:var(--m-navy);border-radius:3px}
+.ph .wk{display:grid;grid-template-columns:1fr repeat(7,11px);gap:3px;align-items:center;font-size:9px}
+.ph .wk i{width:11px;height:11px;border-radius:3px;background:var(--m-okbg);display:block}
+.ph .wk i.n{background:#FDE7EA}.ph .wk i.e{background:var(--m-line)}
+.ph .hot{outline:2px solid #C99A2E;outline-offset:-1px;border-radius:10px}
+.ph .cb{width:10px;height:10px;border:1.4px solid var(--m-navy);border-radius:3px;flex:none;display:block}
+.ph .note{font-size:9px;color:var(--m-beige-ink);background:var(--m-beige);border:1px solid var(--m-beige-line);border-radius:8px;padding:5px 7px}
+/* alt çubuklar */
+.ph .dockbar{position:absolute;left:12px;right:12px;bottom:10px;border-radius:22px;display:flex;align-items:center;padding:4px;gap:2px}
+.ph .dockbar.global{background:var(--m-graphite);color:#B9BEC9}
+.ph .dockbar.ctx{background:#fff;border:1px solid var(--m-line);box-shadow:0 6px 18px rgba(15,27,61,.14);color:var(--m-muted)}
+.ph .dockbar span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8px;font-weight:600;padding:5px 0;border-radius:18px}
+.ph .dockbar.global span.on{background:rgba(255,255,255,.16);color:#fff}
+.ph .dockbar.ctx span.on{background:var(--m-navy);color:#fff}
+.ph .tabs{display:flex;gap:12px;overflow:hidden;padding:0 10px;flex:none;border-bottom:1px solid var(--m-line);white-space:nowrap}
+.ph .tabs span{display:flex;align-items:center;gap:4px;padding:6px 0 7px;font-weight:600;color:var(--m-muted);font-size:10px;flex:none}
+.ph .tabs span.on{color:var(--m-navy);box-shadow:inset 0 -2px 0 var(--m-navy)}
+.ph .pad{padding-bottom:54px}
+.ph .tbl{display:grid;grid-template-columns:1.4fr 1fr 1fr;font-size:9.5px}
+.ph .tbl>*{padding:5px 4px;border-bottom:1px solid var(--m-line)}
+.ph .tbl .h{font-weight:700;color:var(--m-navy)}
+.ph .rad{display:flex;align-items:center;gap:6px;border:1.2px solid var(--m-line);border-radius:9px;padding:7px 8px;background:#fff}
+.ph .rad.on{border-color:var(--m-navy)}
+.ph .dot{width:11px;height:11px;border-radius:6px;border:1.5px solid var(--m-muted);flex:none}
+.ph .rad.on .dot{border:3.5px solid var(--m-navy)}
+/* simgeler */
+.icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:18px;margin-top:20px}
+.icoshow{display:flex;gap:14px;align-items:flex-end;padding:18px 14px;border-radius:12px}
+.icoshow.l{background:#E9EDF5}.icoshow.d{background:#12151C}
+.icoshow svg{border-radius:22.4%;display:block}
+.icoshow .lbl{font-size:10.5px;text-align:center;margin-top:5px;font-family:var(--body)}
+.icoshow.l .lbl{color:#232A3D}.icoshow.d .lbl{color:#E7EAF2}
+footer.srcs{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);max-width:92ch}
+footer.srcs a{color:inherit}
+footer.srcs ul{margin:8px 0 0;padding-left:18px;display:grid;gap:3px}
+</style>
+<style>
+.ph .dockbar.ctx{background:rgba(255,255,255,.92)}
+.ph .dockbar.ctx span.on{background:rgba(15,27,61,.08);color:var(--m-navy);font-weight:700}
+.ph .strip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:7px 9px;flex:none}
+.ph .plan{background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:3px}
+.ph .plan.pro{border:1.5px solid var(--m-navy)}
+.ph .ok{color:var(--m-ok);font-weight:700}
+.ph .legal{font-size:8px;color:var(--m-muted);text-align:center;line-height:1.35}
+/* gün başlıkları */
+.ph .gt{background:#fff;border:1px solid var(--m-line);border-radius:10px;overflow:hidden}
+.ph .gr{display:grid;grid-template-columns:1fr;gap:4px;padding:7px 8px;border-top:1px solid var(--m-line)}
+.ph .gr:first-child{border-top:0}
+.ph .gn{display:flex;align-items:center;gap:5px;font-weight:600;color:var(--m-navy)}
+.ph .gn .m{margin-left:auto}
+.ph .gd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.ph .gd i{height:16px;border-radius:4px;background:var(--m-okbg);display:block}
+.ph .gd i.n{background:#FDE7EA}.ph .gd i.e{background:var(--m-line)}
+.ph .gd i.t{outline:1.5px solid var(--m-navy);outline-offset:-1.5px}
+.ph .gh{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:8.5px;font-weight:700;color:var(--m-muted);text-align:center}
+.ph .gh span{border-radius:4px;padding:2px 0}
+.ph .gh span.t{background:var(--m-navy);color:#fff}
+.ph .gh.sm{font-size:7.5px;font-weight:600}
+.ph .tip{position:absolute;background:var(--m-navy);color:#fff;font-size:8.5px;font-weight:600;border-radius:6px;padding:3px 6px;white-space:nowrap;z-index:2}
+.ph .tip::before{content:"";position:absolute;left:50%;top:-4px;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom-color:var(--m-navy)}
+.ph .gh span.sel{outline:1.5px solid var(--m-navy);outline-offset:-1px;color:var(--m-navy)}
+.ph .btn.sm{white-space:nowrap}
+/* üyelik karması */
+.ph .cols{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:0;background:#fff;border:1px solid var(--m-line);border-radius:10px;overflow:hidden;font-size:9px}
+.ph .cols>*{padding:5px 6px;border-top:1px solid var(--m-line)}
+.ph .cols>.hh{border-top:0;padding-top:7px}
+.ph .cols .pc{background:#F3F5FB}
+.ph .cols .b{font-size:10.5px}
+.ph .cols .big2{font-size:12.5px;font-weight:700;color:var(--m-navy);line-height:1.15}
+.ph .gauge{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:8px 9px}
+.ph .twin{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ph .tiny{font-size:8.5px;color:var(--m-muted)}
+.icons3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:20px}
+.icons3 .icoshow{gap:10px;padding:16px 12px}
+.icons3 .opt-h{align-items:flex-start;flex-wrap:nowrap}
+@media (min-width:560px){.icons3 .opt-h{min-height:46px}}
+.icons3 .opt-h h3{flex:1;min-width:0}
+.icons3 .badge{margin-left:0;flex:none}
+.done{margin-top:14px;max-width:86ch;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;display:grid;gap:6px}
+.done b{color:var(--ink)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4l2-2zM10 21h4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-uplus" viewBox="0 0 24 24"><path d="M10 12a4 4 0 100-8 4 4 0 000 8zM3 21a7 7 0 0114 0M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 12a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 5a4 4 0 010 7M18 14a7 7 0 014 7"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zM12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></symbol>
+    <symbol id="isaret" viewBox="0 0 200 180"><path d="M199.67 91.83 L199.52 90.2 L199.34 88.57 L199.14 86.95 L198.92 85.33 L198.66 83.71 L198.38 82.1 L198.08 80.49 L197.75 78.89 L197.39 77.29 L197.0 75.7 L196.59 74.12 L196.16 72.54 L195.69 70.97 L195.21 69.41 L194.69 67.86 L194.15 66.31 L193.59 64.77 L193.0 63.25 L192.39 61.73 L191.75 60.23 L191.09 58.73 L190.4 57.24 L189.69 55.77 L188.95 54.31 L188.19 52.86 L187.41 51.42 L186.6 50.0 L185.77 48.59 L184.92 47.19 L184.04 45.81 L183.15 44.44 L182.23 43.09 L181.28 41.75 L180.32 40.43 L179.34 39.12 L178.33 37.83 L177.3 36.56 L176.25 35.3 L175.18 34.07 L174.1 32.84 L172.99 31.64 L171.86 30.46 L170.71 29.29 L169.54 28.14 L168.36 27.01 L167.16 25.9 L165.93 24.82 L164.7 23.75 L163.44 22.7 L162.17 21.67 L160.88 20.66 L159.57 19.68 L158.25 18.72 L156.91 17.77 L155.56 16.85 L154.19 15.96 L152.81 15.08 L151.41 14.23 L150.0 13.4 L148.58 12.59 L147.14 11.81 L145.69 11.05 L144.23 10.31 L142.76 9.6 L141.27 8.91 L139.77 8.25 L138.27 7.61 L136.75 7.0 L135.23 6.41 L133.69 5.85 L132.14 5.31 L130.59 4.79 L129.03 4.31 L127.46 3.84 L125.88 3.41 L124.3 3.0 L122.71 2.61 L121.11 2.25 L119.51 1.92 L117.9 1.62 L116.29 1.34 L114.67 1.08 L113.05 0.86 L111.43 0.66 L109.8 0.48 L108.17 0.33 L106.54 0.21 L104.91 0.12 L103.27 0.05 L101.64 0.01 L100.0 0.0 L98.36 0.01 L96.73 0.05 L95.09 0.12 L93.46 0.21 L91.83 0.33 L90.2 0.48 L88.57 0.66 L86.95 0.86 L85.33 1.08 L83.71 1.34 L82.1 1.62 L80.49 1.92 L78.89 2.25 L77.29 2.61 L75.7 3.0 L74.12 3.41 L72.54 3.84 L70.97 4.31 L69.41 4.79 L67.86 5.31 L66.31 5.85 L64.77 6.41 L63.25 7.0 L61.73 7.61 L60.23 8.25 L58.73 8.91 L57.24 9.6 L55.77 10.31 L54.31 11.05 L52.86 11.81 L51.42 12.59 L50.0 13.4 L48.59 14.23 L47.19 15.08 L45.81 15.96 L44.44 16.85 L43.09 17.77 L41.75 18.72 L40.43 19.68 L39.12 20.66 L37.83 21.67 L36.56 22.7 L35.3 23.75 L34.07 24.82 L32.84 25.9 L31.64 27.01 L30.46 28.14 L29.29 29.29 L28.14 30.46 L27.01 31.64 L25.9 32.84 L24.82 34.07 L23.75 35.3 L22.7 36.56 L21.67 37.83 L20.66 39.12 L19.68 40.43 L18.72 41.75 L17.77 43.09 L16.85 44.44 L15.96 45.81 L15.08 47.19 L14.23 48.59 L13.4 50.0 L12.59 51.42 L11.81 52.86 L11.05 54.31 L10.31 55.77 L9.6 57.24 L8.91 58.73 L8.25 60.23 L7.61 61.73 L7.0 63.25 L6.41 64.77 L5.85 66.31 L5.31 67.86 L4.79 69.41 L4.31 70.97 L3.84 72.54 L3.41 74.12 L3.0 75.7 L2.61 77.29 L2.25 78.89 L1.92 80.49 L1.62 82.1 L1.34 83.71 L1.08 85.33 L0.86 86.95 L0.66 88.57 L0.48 90.2 L0.33 91.83 L0.21 93.46 L0.12 95.09 L0.05 96.73 L0.01 98.36 L0.0 99.99 L0.0 99.99 L0.0 100.0 L0.0 154.0 L0.01 154.85 L0.06 155.7 L0.13 156.55 L0.22 157.39 L0.35 158.24 L0.5 159.07 L0.68 159.9 L0.89 160.73 L1.12 161.55 L1.38 162.36 L1.67 163.16 L1.98 163.95 L2.32 164.73 L2.68 165.5 L3.07 166.26 L3.48 167.0 L3.92 167.73 L4.38 168.44 L4.87 169.14 L5.37 169.83 L5.9 170.49 L6.45 171.14 L7.02 171.77 L7.62 172.38 L8.23 172.98 L8.86 173.55 L9.51 174.1 L10.17 174.63 L10.86 175.13 L11.56 175.62 L12.27 176.08 L13.0 176.52 L13.74 176.93 L14.5 177.32 L15.27 177.68 L16.05 178.02 L16.84 178.33 L17.64 178.62 L18.45 178.88 L19.27 179.11 L20.1 179.32 L20.93 179.5 L21.76 179.65 L22.61 179.78 L23.45 179.87 L24.3 179.94 L25.15 179.99 L26.0 180.0 L26.85 179.99 L27.7 179.94 L28.55 179.87 L29.39 179.78 L30.24 179.65 L31.07 179.5 L31.9 179.32 L32.73 179.11 L33.55 178.88 L34.36 178.62 L35.16 178.33 L35.95 178.02 L36.73 177.68 L37.5 177.32 L38.26 176.93 L39.0 176.52 L39.73 176.08 L40.44 175.62 L41.14 175.13 L41.83 174.63 L42.49 174.1 L43.14 173.55 L43.77 172.98 L44.38 172.38 L44.98 171.77 L45.55 171.14 L46.1 170.49 L46.63 169.83 L47.13 169.14 L47.62 168.44 L48.08 167.73 L48.52 167.0 L48.93 166.26 L49.32 165.5 L49.68 164.73 L50.02 163.95 L50.33 163.16 L50.62 162.36 L50.88 161.55 L51.11 160.73 L51.32 159.9 L51.5 159.07 L51.65 158.24 L51.78 157.39 L51.87 156.55 L51.94 155.7 L51.99 154.85 L52.0 154.0 L52.0 92.0 L52.01 91.64 L52.02 91.28 L52.05 90.92 L52.09 90.56 L52.15 90.21 L52.21 89.85 L52.29 89.5 L52.37 89.15 L52.47 88.81 L52.58 88.46 L52.71 88.13 L52.84 87.79 L52.98 87.46 L53.13 87.13 L53.3 86.81 L53.47 86.5 L53.66 86.19 L53.85 85.89 L54.06 85.59 L54.27 85.3 L54.5 85.02 L54.73 84.75 L54.97 84.48 L55.22 84.22 L55.48 83.97 L55.75 83.73 L56.02 83.5 L56.3 83.27 L56.59 83.06 L56.89 82.85 L57.19 82.66 L57.5 82.47 L57.81 82.3 L58.13 82.13 L58.46 81.98 L58.79 81.84 L59.13 81.71 L59.46 81.58 L59.81 81.47 L60.15 81.37 L60.5 81.29 L60.85 81.21 L61.21 81.15 L61.56 81.09 L61.92 81.05 L62.28 81.02 L62.64 81.01 L63.0 81.0 L63.36 81.01 L63.72 81.02 L64.08 81.05 L64.44 81.09 L64.79 81.15 L65.15 81.21 L65.5 81.29 L65.85 81.37 L66.19 81.47 L66.54 81.58 L66.87 81.71 L67.21 81.84 L67.54 81.98 L67.87 82.13 L68.19 82.3 L68.5 82.47 L68.81 82.66 L69.11 82.85 L69.41 83.06 L69.7 83.27 L69.98 83.5 L70.25 83.73 L70.52 83.97 L70.78 84.22 L71.03 84.48 L71.27 84.75 L71.5 85.02 L71.73 85.3 L71.94 85.59 L72.15 85.89 L72.34 86.19 L72.53 86.5 L72.7 86.81 L72.87 87.13 L73.02 87.46 L73.16 87.79 L73.29 88.13 L73.42 88.46 L73.53 88.81 L73.63 89.15 L73.71 89.5 L73.79 89.85 L73.85 90.21 L73.91 90.56 L73.95 90.92 L73.98 91.28 L73.99 91.64 L74.0 92.0 L74.0 154.0 L74.01 154.85 L74.06 155.7 L74.13 156.55 L74.22 157.39 L74.35 158.24 L74.5 159.07 L74.68 159.9 L74.89 160.73 L75.12 161.55 L75.38 162.36 L75.67 163.16 L75.98 163.95 L76.32 164.73 L76.68 165.5 L77.07 166.26 L77.48 167.0 L77.92 167.73 L78.38 168.44 L78.87 169.14 L79.37 169.83 L79.9 170.49 L80.45 171.14 L81.02 171.77 L81.62 172.38 L82.23 172.98 L82.86 173.55 L83.51 174.1 L84.17 174.63 L84.86 175.13 L85.56 175.62 L86.27 176.08 L87.0 176.52 L87.74 176.93 L88.5 177.32 L89.27 177.68 L90.05 178.02 L90.84 178.33 L91.64 178.62 L92.45 178.88 L93.27 179.11 L94.1 179.32 L94.93 179.5 L95.76 179.65 L96.61 179.78 L97.45 179.87 L98.3 179.94 L99.15 179.99 L100.0 180.0 L100.85 179.99 L101.7 179.94 L102.55 179.87 L103.39 179.78 L104.24 179.65 L105.07 179.5 L105.9 179.32 L106.73 179.11 L107.55 178.88 L108.36 178.62 L109.16 178.33 L109.95 178.02 L110.73 177.68 L111.5 177.32 L112.26 176.93 L113.0 176.52 L113.73 176.08 L114.44 175.62 L115.14 175.13 L115.83 174.63 L116.49 174.1 L117.14 173.55 L117.77 172.98 L118.38 172.38 L118.98 171.77 L119.55 171.14 L120.1 170.49 L120.63 169.83 L121.13 169.14 L121.62 168.44 L122.08 167.73 L122.52 167.0 L122.93 166.26 L123.32 165.5 L123.68 164.73 L124.02 163.95 L124.33 163.16 L124.62 162.36 L124.88 161.55 L125.11 160.73 L125.32 159.9 L125.5 159.07 L125.65 158.24 L125.78 157.39 L125.87 156.55 L125.94 155.7 L125.99 154.85 L126.0 154.0 L126.0 92.0 L126.01 91.64 L126.02 91.28 L126.05 90.92 L126.09 90.56 L126.15 90.21 L126.21 89.85 L126.29 89.5 L126.37 89.15 L126.47 88.81 L126.58 88.46 L126.71 88.13 L126.84 87.79 L126.98 87.46 L127.13 87.13 L127.3 86.81 L127.47 86.5 L127.66 86.19 L127.85 85.89 L128.06 85.59 L128.27 85.3 L128.5 85.02 L128.73 84.75 L128.97 84.48 L129.22 84.22 L129.48 83.97 L129.75 83.73 L130.02 83.5 L130.3 83.27 L130.59 83.06 L130.89 82.85 L131.19 82.66 L131.5 82.47 L131.81 82.3 L132.13 82.13 L132.46 81.98 L132.79 81.84 L133.13 81.71 L133.46 81.58 L133.81 81.47 L134.15 81.37 L134.5 81.29 L134.85 81.21 L135.21 81.15 L135.56 81.09 L135.92 81.05 L136.28 81.02 L136.64 81.01 L137.0 81.0 L137.36 81.01 L137.72 81.02 L138.08 81.05 L138.44 81.09 L138.79 81.15 L139.15 81.21 L139.5 81.29 L139.85 81.37 L140.19 81.47 L140.54 81.58 L140.87 81.71 L141.21 81.84 L141.54 81.98 L141.87 82.13 L142.19 82.3 L142.5 82.47 L142.81 82.66 L143.11 82.85 L143.41 83.06 L143.7 83.27 L143.98 83.5 L144.25 83.73 L144.52 83.97 L144.78 84.22 L145.03 84.48 L145.27 84.75 L145.5 85.02 L145.73 85.3 L145.94 85.59 L146.15 85.89 L146.34 86.19 L146.53 86.5 L146.7 86.81 L146.87 87.13 L147.02 87.46 L147.16 87.79 L147.29 88.13 L147.42 88.46 L147.53 88.81 L147.63 89.15 L147.71 89.5 L147.79 89.85 L147.85 90.21 L147.91 90.56 L147.95 90.92 L147.98 91.28 L147.99 91.64 L148.0 92.0 L148.0 154.0 L148.01 154.85 L148.06 155.7 L148.13 156.55 L148.22 157.39 L148.35 158.24 L148.5 159.07 L148.68 159.9 L148.89 160.73 L149.12 161.55 L149.38 162.36 L149.67 163.16 L149.98 163.95 L150.32 164.73 L150.68 165.5 L151.07 166.26 L151.48 167.0 L151.92 167.73 L152.38 168.44 L152.87 169.14 L153.37 169.83 L153.9 170.49 L154.45 171.14 L155.02 171.77 L155.62 172.38 L156.23 172.98 L156.86 173.55 L157.51 174.1 L158.17 174.63 L158.86 175.13 L159.56 175.62 L160.27 176.08 L161.0 176.52 L161.74 176.93 L162.5 177.32 L163.27 177.68 L164.05 178.02 L164.84 178.33 L165.64 178.62 L166.45 178.88 L167.27 179.11 L168.1 179.32 L168.93 179.5 L169.76 179.65 L170.61 179.78 L171.45 179.87 L172.3 179.94 L173.15 179.99 L174.0 180.0 L174.85 179.99 L175.7 179.94 L176.55 179.87 L177.39 179.78 L178.24 179.65 L179.07 179.5 L179.9 179.32 L180.73 179.11 L181.55 178.88 L182.36 178.62 L183.16 178.33 L183.95 178.02 L184.73 177.68 L185.5 177.32 L186.26 176.93 L187.0 176.52 L187.73 176.08 L188.44 175.62 L189.14 175.13 L189.83 174.63 L190.49 174.1 L191.14 173.55 L191.77 172.98 L192.38 172.38 L192.98 171.77 L193.55 171.14 L194.1 170.49 L194.63 169.83 L195.13 169.14 L195.62 168.44 L196.08 167.73 L196.52 167.0 L196.93 166.26 L197.32 165.5 L197.68 164.73 L198.02 163.95 L198.33 163.16 L198.62 162.36 L198.88 161.55 L199.11 160.73 L199.32 159.9 L199.5 159.07 L199.65 158.24 L199.78 157.39 L199.87 156.55 L199.94 155.7 L199.99 154.85 L200.0 154.0 L200.0 100.0 L200.0 99.99 L200.0 99.99 L199.99 98.36 L199.95 96.73 L199.88 95.09 L199.79 93.46Z"/></symbol>
+    <linearGradient id="pl-zemin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#202326"/><stop offset=".5" stop-color="#101417"/><stop offset="1" stop-color="#05090C"/></linearGradient>
+    <linearGradient id="pl-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B6D6F"/><stop offset="1" stop-color="#2C2F32"/></linearGradient>
+    <linearGradient id="pl-isaret" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset=".55" stop-color="#D9DADA"/><stop offset="1" stop-color="#848687"/></linearGradient>
+    <symbol id="ico-bugun" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="#16113A"/></symbol>
+    <symbol id="ico-plane" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#pl-zemin)"/><rect x=".6" y=".6" width="98.8" height="98.8" rx="21.8" fill="none" stroke="url(#pl-kenar)" stroke-width="1.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#pl-isaret)"/></symbol>
+    <symbol id="ico-duz" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#pl-zemin)"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="#FFFFFF"/></symbol>
+  
+    <filter id="golge" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.8" flood-color="#000" flood-opacity=".6"/></filter>
+    <filter id="golge-r" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#0B0830" flood-opacity=".35"/></filter>
+    <linearGradient id="v-zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B1D22"/><stop offset="1" stop-color="#0E1014"/></linearGradient>
+    <linearGradient id="v-zemin-acik" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14161A"/><stop offset="1" stop-color="#24272D"/></linearGradient>
+    <linearGradient id="v-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E9198"/><stop offset=".5" stop-color="#60636A"/><stop offset="1" stop-color="#3A3D43"/></linearGradient>
+    <linearGradient id="v1-isaret" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E7E7EB"/><stop offset="1" stop-color="#C3C4C9"/></linearGradient>
+    <!-- 10.4–10.6: gri M (beyaz değil). Bugünkü A: #F5F5F5 → #D9DADA → #848687 (alt uç siyahta kayboluyor); 10.1: #FFFFFF → #C3C4C9 (fazla beyaz) -->
+    <linearGradient id="g4" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#C6C8CD"/><stop offset=".55" stop-color="#B1B4B9"/><stop offset="1" stop-color="#9DA1A7"/></linearGradient>
+    <linearGradient id="g5" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#B0B3B8"/><stop offset=".55" stop-color="#A2A6AB"/><stop offset="1" stop-color="#949AA0"/></linearGradient>
+    <linearGradient id="g6" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#CFD1D5"/><stop offset=".5" stop-color="#ACAFB4"/><stop offset="1" stop-color="#9EA1A7"/></linearGradient>
+    <symbol id="ico-g4" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#v-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#v-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#g4)" filter="url(#golge)"/></symbol>
+    <symbol id="ico-g5" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#v-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#v-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#g5)" stroke="#DADCE0" stroke-width="2.6" filter="url(#golge)"/></symbol>
+    <symbol id="ico-g6" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#v-zemin-acik)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#v-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#g6)" filter="url(#golge)"/></symbol>
+    <symbol id="ico-v1" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#v-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#v-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#v1-isaret)" filter="url(#golge)"/></symbol>
+    <!-- Moyo M1: mavi zemin, gri tonlu M -->
+    <linearGradient id="m1-zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6670EE"/><stop offset="1" stop-color="#4C57D9"/></linearGradient>
+    <linearGradient id="m1-kenar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8BDFF"/><stop offset="1" stop-color="#6A74E4"/></linearGradient>
+    <linearGradient id="m1-beyaz" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#ECEBFC"/><stop offset="1" stop-color="#CFCCF5"/></linearGradient>
+    <linearGradient id="m1-gri-a" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#E2E3E8"/><stop offset=".55" stop-color="#CFD1D7"/><stop offset="1" stop-color="#BCBFC8"/></linearGradient>
+    <linearGradient id="m1-gri-b" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#C9CBD2"/><stop offset=".55" stop-color="#B9BCC4"/><stop offset="1" stop-color="#A9ADB7"/></linearGradient>
+    <symbol id="moyo-m1" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#m1-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#m1-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#m1-beyaz)" filter="url(#golge-r)"/></symbol>
+    <symbol id="moyo-m1a" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#m1-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#m1-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#m1-gri-a)" filter="url(#golge-r)"/></symbol>
+    <symbol id="moyo-m1b" viewBox="0 0 100 100"><rect width="100" height="100" fill="url(#m1-zemin)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="21.3" fill="none" stroke="url(#m1-kenar)" stroke-width="2.2"/><use href="#isaret" x="20" y="23" width="60" height="54" fill="url(#m1-gri-b)" stroke="#EEF0F8" stroke-width="2.6" filter="url(#golge-r)"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <span class="ref">30112026 listesi · 3. tur</span>
+    <h1>Moyo Mercek seçenekleri, 3. tur</h1>
+    <p class="lead">2. turdaki kararlarınız önizlemede: <b>5.b A</b> (Seanslar başlığın altında "Sıradaki seans" şeridi, dokununca liste alttan açılır), <b>5.a</b> tekil adlar (çubuk dört öğe: Rutin · Davranış · Özet · Notlar), <b>9.1</b> Apple satırı tek cümle + bağlantılar. Bu sayfada üç konu: gün başlıkları, üyelik ekranının 1 ve 2'nin karması, gri tonlu simge.</p>
+    <div class="how"><span><b>1</b> Her konuda bir seçeneği işaretleyin.</span><span><b>2</b> Alttaki <b>Seçimlerimi kopyala</b> düğmesine basın.</span><span><b>3</b> Kopyalanan satırı sohbete yapıştırın.</span></div>
+    <nav class="toc" aria-label="Konular">
+      <a href="#gun">5.b · Gün başlıkları</a><a href="#uye">9 · Üyelik: 1 + 2</a><a href="#simge">10 · Gri simge</a>
+    </nav>
+  </header>
+
+  <!-- ================= 5.b gün başlıkları ================= -->
+  <section class="topic" id="gun">
+    <span class="ref">Moyo Mercek: 5.b</span>
+    <h2>Haftalık rutin tablosunda gün başlıkları</h2>
+    <p class="ask">Sorunuz: <q>Haftalık rutin tablosunda kutuların en üstüne başlık olarak günlerin baş harfi konabilir mi (P S Ç gibi)?</q> Uygulamada başlık bugün de var: tablonun en üstünde iki harf (Pt Sa Ça…), bugünün sütunu lacivert. Tek harfte P ve C tekrar eder (P S Ç P C C P). Telefonda her sütun yaklaşık 36 nokta; iki harf rahat sığıyor.</p>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">G1</span><h3>İki harf, tablonun üstünde</h3><span class="badge">Önerim</span></div>
+        <div class="ph" style="height:300px" aria-label="Çizim: tablonun üstünde iki harfli gün başlıkları">
+          <div class="sb"></div>
+          <div class="scr" style="position:relative">
+            <div class="gt">
+              <div class="gr"><div class="gn"><span>Adım</span><span class="m">Son 7 gün</span></div><div class="gh hot"><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span><span>Pt</span><span class="t">Sa</span></div></div>
+              <div class="gr"><div class="gn">🪥 <span>Diş fırçala</span><span class="m">5</span></div><div class="gd"><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e t"></i></div></div>
+              <div class="gr"><div class="gn">🎒 <span>Çantayı hazırla</span><span class="m">4</span></div><div class="gd"><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i></i><i class="e t"></i></div></div>
+              <div class="gr"><div class="gn">📚 <span>Ödev saati</span><span class="m">3</span></div><div class="gd"><i class="n"></i><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i class="e t"></i></div></div>
+            </div>
+          </div>
+        </div>
+        <ul class="pc"><li>Bugünkü hâli; harfler karışmaz (Pe / Pz, Cu / Ct).</li><li>Bugünün sütunu başlıkta lacivert, kutularda ince çerçeve.</li><li class="con">Uzun listede aşağı inince başlık ekrandan çıkar.</li></ul>
+        <label class="pick"><input type="radio" name="t5g" value="G1"> G1'i seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">G2</span><h3>Tek harf, dokununca tam ad</h3></div>
+        <div class="ph" style="height:300px" aria-label="Çizim: tek harfli başlık, dokununca gün adı">
+          <div class="sb"></div>
+          <div class="scr" style="position:relative">
+            <div class="gt">
+              <div class="gr"><div class="gn"><span>Adım</span><span class="m">Son 7 gün</span></div><div class="gh hot"><span>Ç</span><span>P</span><span>C</span><span class="sel">C</span><span>P</span><span>P</span><span class="t">S</span></div></div>
+              <div class="gr"><div class="gn">🪥 <span>Diş fırçala</span><span class="m">5</span></div><div class="gd"><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e t"></i></div></div>
+              <div class="gr"><div class="gn">🎒 <span>Çantayı hazırla</span><span class="m">4</span></div><div class="gd"><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i></i><i class="e t"></i></div></div>
+              <div class="gr"><div class="gn">📚 <span>Ödev saati</span><span class="m">3</span></div><div class="gd"><i class="n"></i><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i class="e t"></i></div></div>
+            </div>
+            <span class="tip" style="left:76px;top:46px">Cumartesi, 28 Kasım</span>
+          </div>
+        </div>
+        <ul class="pc"><li>En sade görünüm; iOS'un Türkçe ay görünümü de tek harf kullanıyor.</li><li class="con">P ve C üçer / ikişer kez; hangi gün olduğu için dokunmak gerekir.</li></ul>
+        <label class="pick"><input type="radio" name="t5g" value="G2"> G2'yi seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">G3</span><h3>Her adımın kutularının üstünde</h3></div>
+        <div class="ph" style="height:300px" aria-label="Çizim: her satırda küçük gün harfleri">
+          <div class="sb"></div>
+          <div class="scr">
+            <div class="gt">
+              <div class="gr"><div class="gn">🪥 <span>Diş fırçala</span><span class="m">5</span></div><div class="gh sm"><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span><span>Pt</span><span class="t">Sa</span></div><div class="gd"><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="e t"></i></div></div>
+              <div class="gr"><div class="gn">🎒 <span>Çantayı hazırla</span><span class="m">4</span></div><div class="gh sm hot"><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span><span>Pt</span><span class="t">Sa</span></div><div class="gd"><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i></i><i class="e t"></i></div></div>
+              <div class="gr"><div class="gn">📚 <span>Ödev saati</span><span class="m">3</span></div><div class="gh sm"><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span><span>Pt</span><span class="t">Sa</span></div><div class="gd"><i class="n"></i><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i class="e t"></i></div></div>
+            </div>
+          </div>
+        </div>
+        <ul class="pc"><li>Uzun listede de her satırda gün belli.</li><li class="con">Aynı harfler her satırda tekrar eder; tablo kalabalıklaşır.</li></ul>
+        <label class="pick"><input type="radio" name="t5g" value="G3"> G3'ü seç</label>
+      </article>
+    </div>
+    <div class="why"><p><b>Neden G1:</b> başlık zaten iki harfle duruyor ve dar ekranda sığıyor; tek harfe inmek yer kazandırmıyor ama P ve C'yi karıştırıyor. Koordinatörün önerdiği "dokununca tam gün adı" G1'e de eklenebilir; ekran okuyucu bugün de tam adı okuyor ("Salı, 1 Aralık · bugün").</p></div>
+  </section>
+
+  <!-- ================= 9 üyelik ================= -->
+  <section class="topic" id="uye">
+    <span class="ref">Moyo Mercek: 9 · 9.2 · 9.3</span>
+    <h2>Üyelik ekranı: 1 ile 2'nin karması</h2>
+    <p class="ask">Kararınız: <q>1 iyi, ama özellikler eklenince çok karışık görünmüş. 1 ile 2'nin karması bir tasarım daha çalış.</q> İkisinde de 1'den yan yana Ücretsiz ve Pro başlıkları, 2'den tek karşılaştırma tablosu alındı; özellik yazıları kartların içinde tekrar etmiyor. Yasal satırlar kararınızla tek cümle + bağlantılar. Ad "Pro" (onayınızla, 1 Aralık); uygulamada tek yerden değişir, bireysel ücretli paket de "Pro".</p>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">9.4</span><h3>Başlıklar kart, altı tablo</h3><span class="badge">Önerim</span></div>
+        <div class="ph" style="height:520px" aria-label="Çizim: üstte iki plan kartı, altında tik tablosu">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="seg"><span class="on">Aylık</span><span>Yıllık · 2 ay ücretsiz</span></div>
+            <div class="twin hot">
+              <div class="plan"><span class="chip ok" style="align-self:flex-start">Şu an</span><span class="b">Ücretsiz</span><span class="big" style="font-size:15px">0 TL</span><span class="m">5 aileye kadar</span><span class="tiny">3 / 5 aile</span><div class="bar"><i style="width:60%"></i></div></div>
+              <div class="plan pro"><span class="chip" style="align-self:flex-start">Sınırsız aile</span><span class="b">Pro</span><span class="big" style="font-size:15px">1.199,99 TL</span><span class="m">/ ay</span><span class="btn sm" style="text-align:center">Pro'ya geç</span></div>
+            </div>
+            <div class="cols">
+              <span class="hh tiny">Neler var</span><span class="hh tiny" style="text-align:center">Ücretsiz</span><span class="hh tiny pc" style="text-align:center">Pro</span>
+              <span>Aile</span><span style="text-align:center">5</span><span class="pc b" style="text-align:center">Sınırsız</span>
+              <span>Ev rutinleri</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Davranış kaydı</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Seans ve takvim</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Rapor (PDF)</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Klinik notları</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+            </div>
+            <div class="strip"><svg class="i"><use href="#i-users"/></svg><div class="g"><div class="b">Ekibin mi var?</div><div class="m">Klinik: 10 uzmana kadar</div></div><svg class="i"><use href="#i-fwd"/></svg></div>
+            <div class="legal">Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.<br>Koşullar (EULA) · Hizmet Sözleşmesi · Gizlilik · Geri yükle</div>
+          </div>
+        </div>
+        <ul class="pc"><li>Üstte iki kart yalnız ad, fiyat ve aile sayısı; karar burada.</li><li>Tabloda fark tek satır (Aile); öteki satırlar iki tik: ücretsiz planın değeri görünür.</li><li>9.3: ekip / Klinik en altta tek satır.</li></ul>
+        <label class="pick"><input type="radio" name="t9" value="9.4"> 9.4'ü seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">9.5</span><h3>Tek tablo, başlıkta fiyat</h3></div>
+        <div class="ph" style="height:520px" aria-label="Çizim: fiyat ve düğme tablonun başlığında">
+          <div class="sb"></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Üyelik</div></div></div>
+          <div class="scr">
+            <div class="gauge"><div class="r"><span class="b g">Ücretsiz plan</span><span class="chip ok">Şu an</span></div><span class="m">3 / 5 aile · her özellik açık</span><div class="bar"><i style="width:60%"></i></div></div>
+            <div class="seg"><span class="on">Aylık</span><span>Yıllık · 2 ay ücretsiz</span></div>
+            <div class="cols hot">
+              <span class="hh"></span><span class="hh" style="text-align:center"><span class="b">Ücretsiz</span><br><span class="big2">0 TL</span></span><span class="hh pc" style="text-align:center"><span class="b">Pro</span><br><span class="big2">1.199,99</span><br><span class="tiny">TL / ay</span></span>
+              <span>Aile</span><span style="text-align:center">5</span><span class="pc b" style="text-align:center">Sınırsız</span>
+              <span>Ev rutinleri</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Davranış kaydı</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Seans ve takvim</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Rapor (PDF)</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span>Klinik notları</span><span class="ok" style="text-align:center">✓</span><span class="ok pc" style="text-align:center">✓</span>
+              <span></span><span class="tiny" style="text-align:center">Şu an</span><span class="pc" style="text-align:center;padding:5px 3px"><span class="btn sm" style="padding:4px 6px;display:inline-block">Pro'ya geç</span></span>
+            </div>
+            <div class="strip"><svg class="i"><use href="#i-users"/></svg><div class="g"><div class="b">Ekibin mi var?</div><div class="m">Klinik: 10 uzmana kadar</div></div><svg class="i"><use href="#i-fwd"/></svg></div>
+            <div class="legal">Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.<br>Koşullar (EULA) · Hizmet Sözleşmesi · Gizlilik · Geri yükle</div>
+          </div>
+        </div>
+        <ul class="pc"><li>Her şey tek tabloda; fiyatlar başlıkta, düğme Pro sütununun altında.</li><li>Üstte şu anki plan ve aile sayacı ayrı kart.</li><li class="con">Pro düğmesi tablonun altında kalıyor; küçük ekranda kaydırmak gerekebilir.</li></ul>
+        <label class="pick"><input type="radio" name="t9" value="9.5"> 9.5'i seç</label>
+      </article>
+    </div>
+    <div class="done"><p><b>Uygulandı (kararınızla):</b> 9.1 yasal satırlar tek cümle: <q>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</q> + Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik bağlantıları. Plan adı "Pro" (onaylandı); uygulamada tek yerden.</p></div>
+  </section>
+
+  <!-- ================= 10 gri simge ================= -->
+  <section class="topic" id="simge">
+    <span class="ref">Moyo Mercek: 10</span>
+    <h2>Simge: gri tonlu M</h2>
+    <p class="ask">Kararınız: <q>Bugünkü simge ile 10.1 arasında bir yer. M beyaz olmasın, gri görsellerdeki gibi gri tonlarında olsun. Bugünkünde bacakların alt kısımları siyahta kayboluyor; düzelt. Ebeveyn için M1 olabilir, orada da M gri tonlarında olmalı.</q></p>
+    <div class="icons3">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">10.1</span><h3>Önceki öneri (karşılaştırma)</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-v1"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-v1"/></svg></div><div><svg width="36" height="36"><use href="#ico-v1"/></svg></div></div>
+        <ul class="pc"><li class="con">M beyaza yakın.</li></ul>
+      </article>
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">10.4</span><h3>Açık gri, gölgeli</h3><span class="badge">Önerim</span></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-g4"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-g4"/></svg></div><div><svg width="36" height="36"><use href="#ico-g4"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-g4"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-g4"/></svg></div><div><svg width="36" height="36"><use href="#ico-g4"/></svg></div></div>
+        <ul class="pc"><li>M açık gri (#C6C8CD) → orta gri (#9DA1A7); beyaz değil.</li><li>Bacak uçları orta grinin altına inmiyor: siyah zeminde kaybolmuyor.</li></ul>
+        <label class="pick"><input type="radio" name="t10" value="10.4"> 10.4'ü seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">10.5</span><h3>Orta gri, ince ışık kenarı</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-g5"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-g5"/></svg></div><div><svg width="36" height="36"><use href="#ico-g5"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-g5"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-g5"/></svg></div><div><svg width="36" height="36"><use href="#ico-g5"/></svg></div></div>
+        <ul class="pc"><li>Orta gri (#B0B3B8 → #949AA0); çevresinde açık gri kenar (#DADCE0), alt uçlar her boyda belli.</li><li class="con">Kenar, örnek simgelerdekinden belirgin.</li></ul>
+        <label class="pick"><input type="radio" name="t10" value="10.5"> 10.5'i seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">10.6</span><h3>Gri M, altta açılan zemin</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#ico-g6"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-g6"/></svg></div><div><svg width="36" height="36"><use href="#ico-g6"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#ico-g6"/></svg><div class="lbl">Moyo Mercek</div></div><div><svg width="60" height="60"><use href="#ico-g6"/></svg></div><div><svg width="36" height="36"><use href="#ico-g6"/></svg></div></div>
+        <ul class="pc"><li>Gri M; zemin aşağıda açılıyor (#14161A → #24272D): bacak uçlarının arkası siyah değil.</li><li class="con">Zemindeki geçiş örnek simgelerdekinden belirgin.</li></ul>
+        <label class="pick"><input type="radio" name="t10" value="10.6"> 10.6'yı seç</label>
+      </article>
+    </div>
+    <h3 style="margin-top:26px">Moyo (ebeveyn) için M1, gri tonlu M</h3>
+    <div class="icons3">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">M1</span><h3>Önceki M1 (karşılaştırma)</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#moyo-m1"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m1"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m1"/></svg></div></div>
+        <ul class="pc"><li class="con">M beyaz ağırlıklı.</li></ul>
+      </article>
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">M1a</span><h3>Açık gri M</h3><span class="badge">Önerim</span></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#moyo-m1a"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m1a"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m1a"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#moyo-m1a"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m1a"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m1a"/></svg></div></div>
+        <ul class="pc"><li>Nötr gri (#E2E3E8 → #BCBFC8); mavi zeminde uçlar belli.</li></ul>
+        <label class="pick"><input type="radio" name="t10m" value="M1a"> M1a'yı seç</label>
+      </article>
+      <article class="opt">
+        <div class="opt-h"><span class="tag">M1b</span><h3>Orta gri M, ışık kenarı</h3></div>
+        <div class="icoshow d"><div><svg width="92" height="92"><use href="#moyo-m1b"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m1b"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m1b"/></svg></div></div>
+        <div class="icoshow l"><div><svg width="92" height="92"><use href="#moyo-m1b"/></svg><div class="lbl">Moyo</div></div><div><svg width="60" height="60"><use href="#moyo-m1b"/></svg></div><div><svg width="36" height="36"><use href="#moyo-m1b"/></svg></div></div>
+        <ul class="pc"><li>Bir ton koyu gri (#C9CBD2 → #A9ADB7); açık kenar (#EEF0F8) işareti mavi zeminden ayırır.</li><li class="con">Kenar olmadan mavi zeminde uçlar soluk kalırdı.</li></ul>
+        <label class="pick"><input type="radio" name="t10m" value="M1b"> M1b'yi seç</label>
+      </article>
+    </div>
+    <p class="src">Moyo simgesi Moyo penceresinin ve Marketing'in işi; seçim çıkınca oraya iletilir. Mercek simgesi seçilince uygulama simgesi, sekme simgesi ve tanıtım sayfalarındaki küçük simge birlikte yenilenir.</p>
+  </section>
+</div>
+
+<div class="dock" role="region" aria-label="Seçimlerim">
+  <div class="dock-in">
+    <div id="ozet" aria-live="polite"></div>
+    <button class="copy" id="kopya" type="button">Seçimlerimi kopyala</button>
+    <textarea id="yedek" hidden readonly aria-label="Kopyalanacak metin"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TOPICS = [['t5g', '5.b (gün başlıkları)'], ['t9', '9'], ['t10', '10'], ['t10m', '10 (Moyo)']];
+  var KEY = 'mercek.secenek.v3';
+  var ozet = document.getElementById('ozet'), yedek = document.getElementById('yedek'), btn = document.getElementById('kopya');
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function state() { var s = {}; TOPICS.forEach(function (t) { s[t[0]] = val(t[0]); }); return s; }
+  function text() { var s = state(); return '30112026 · 3. tur · ' + TOPICS.map(function (t) { return 'Moyo Mercek: ' + t[1] + ' → ' + (s[t[0]] || 'seçmedim'); }).join('; '); }
+  function render() {
+    var s = state();
+    ozet.innerHTML = 'Seçimlerim: ' + TOPICS.map(function (t) { return t[1] + ' <b>' + (s[t[0]] || '–') + '</b>'; }).join(' · ');
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    Object.keys(saved).forEach(function (k) {
+      var els = document.querySelectorAll('input[name="' + k + '"]');
+      for (var i = 0; i < els.length; i++) if (els[i].value === saved[k]) els[i].checked = true;
+    });
+  } catch (e) {}
+  document.addEventListener('change', render);
+  btn.addEventListener('click', function () {
+    var t = text();
+    function shown(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Metni seçip kopyalayın'; setTimeout(function () { btn.textContent = 'Seçimlerimi kopyala'; }, 2400); }
+    function manual() { yedek.hidden = false; yedek.value = t; yedek.focus(); yedek.select(); shown(false); }
+    try { navigator.clipboard.writeText(t).then(function () { shown(true); }, manual); } catch (e) { manual(); }
+  });
+  render();
+})();
+</script>

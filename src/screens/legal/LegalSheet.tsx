@@ -36,7 +36,7 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Yasal ve gizlilik</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }}>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
           {failed ? <Notice icon="alert-circle-outline" text="Yasal metinler yüklenemedi. İnternet bağlantını kontrol et." />
             : docs === undefined ? <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />
             : docs === null || docs.length === 0 ? <Notice icon="time-outline" text="Yasal metinler henüz yayında değil." />

@@ -12,6 +12,10 @@ type Props = {
   placeholder: string;
   clearable?: boolean;
   maximumDate?: Date;
+  minimumDate?: Date;                  // daha erken gün seçilemez (seans: geçmiş tarih yok)
+  minuteInterval?: 1 | 5 | 10 | 15 | 30;   // saat çarkında dakika adımı
+  live?: boolean;                      // çark döndükçe değer yazılır; altta tek "Tamam" (Vazgeç / Kaydet yerine)
+  format?: (v: string) => string;      // kapalı alandaki yazı (ör. gün adıyla tarih)
 };
 
 const box = {
@@ -41,14 +45,19 @@ const fromDate = (mode: Props['mode'], d: Date) =>
 // iOS: alanın altında açılan seçici + Vazgeç / Kaydet. Telefon karanlık moddaysa
 // yazılar beyaz kalıp boş görünmesin diye seçici her zaman açık temada çizilir.
 // Android: sistemin kendi tarih/saat penceresi (Tamam/İptal içinde).
-export default function DateField({ mode, value, onChange, placeholder, clearable, maximumDate }: Props) {
+export default function DateField({ mode, value, onChange, placeholder, clearable, maximumDate, minimumDate, minuteInterval, live, format }: Props) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Date>(() => toDate(mode, value));
 
-  const label = value ? (mode === 'date' ? formatTR(value) : value) : placeholder;
+  const label = value ? (format ? format(value) : mode === 'date' ? formatTR(value) : value) : placeholder;
 
   const show = () => {
-    setDraft(toDate(mode, value));
+    const d = toDate(mode, value);
+    // çark dakikayı adıma yuvarlayarak gösterir; canlı kipte yazılı değer de aynı olsun (09:07 → 09:05)
+    if (mode === 'time' && minuteInterval && minuteInterval > 1) d.setMinutes(Math.floor(d.getMinutes() / minuteInterval) * minuteInterval);
+    if (mode === 'date' && minimumDate && d < minimumDate) d.setTime(minimumDate.getTime());
+    setDraft(d);
+    if (live && value && fromDate(mode, d) !== (mode === 'date' ? value.slice(0, 10) : value)) onChange(fromDate(mode, d));
     setOpen(true);
   };
 
@@ -63,7 +72,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             <Ionicons name="close-circle" size={20} color={colors.faint} />
           </Pressable>
         )}
-        {!value && <Ionicons name={mode === 'date' ? 'calendar-outline' : 'time-outline'} size={18} color={colors.muted} />}
+        {(!value || live) && <Ionicons name={open ? 'chevron-up' : mode === 'date' ? 'calendar-outline' : 'time-outline'} size={18} color={colors.muted} />}
       </View>
 
       {open && Platform.OS === 'android' && (
@@ -72,6 +81,8 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
           mode={mode}
           is24Hour
           maximumDate={maximumDate}
+          minimumDate={minimumDate}
+          minuteInterval={minuteInterval}
           onChange={(e, d) => {
             setOpen(false);
             if (e.type === 'set' && d) onChange(fromDate(mode, d));
@@ -90,9 +101,19 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             themeVariant="light"
             textColor={colors.navy}
             maximumDate={maximumDate}
-            onChange={(_, d) => d && setDraft(d)}
+            minimumDate={minimumDate}
+            minuteInterval={minuteInterval}
+            onChange={(_, d) => { if (!d) return; setDraft(d); if (live) onChange(fromDate(mode, d)); }}
             style={{ height: 200, alignSelf: 'stretch' }}
           />
+          {live ? (
+            <View style={{ padding: 12 }}>
+              <Pressable onPress={() => setOpen(false)} accessibilityRole="button"
+                style={{ height: 44, borderRadius: radius.sm, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>Tamam</Text>
+              </Pressable>
+            </View>
+          ) : (
           <View style={{ flexDirection: 'row', gap: 10, padding: 12 }}>
             <Pressable
               onPress={() => setOpen(false)}
@@ -107,6 +128,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
               <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>Kaydet</Text>
             </Pressable>
           </View>
+          )}
         </View>
       )}
     </View>

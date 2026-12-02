@@ -57,6 +57,20 @@ async function tap(p, text, opt = {}) {
   if (!(await l.count())) throw new Error(`yok: ${text}`);
   if (!(await clickTop(p, l, opt.wait, opt.last))) throw new Error(`üstte değil: ${text}`);
 }
+// Danışan bölümleri: telefonda ve iPad görünümünde (< 900) alt çubukta (30112026, Moyo Mercek: 4); Rapor Özet'in içinde,
+// Danışan Bilgileri çocuğun adına dokununca. Genişte sol menüde yazıyla.
+const BAR = W < 900;
+const BAR_LABEL = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', 'Ebeveyn Eğitimi': 'Eğitim', 'Takip Planı': 'Plan', Notlar: 'Notlar', 'Özet': 'Özet' };
+const barTab = (p, label) => p.locator(`[role="tab"][aria-label^="${label}"]`).filter({ visible: true });
+async function sec(p, label, opt = {}) {
+  if (!BAR) return tap(p, label, opt);
+  if (label === 'Danışan Bilgileri') return tap(p, p.locator('[aria-label$="Danışan Bilgileri"]').filter({ visible: true }), opt);
+  if (label === 'Rapor') { await tap(p, barTab(p, 'Özet'), opt); return tap(p, 'Rapor', opt); }
+  // Seanslar dar düzende çubukta değil: "Sıradaki seans" şeridi alttan pencere açar (5.b A)
+  if (label === 'Seanslar') return tap(p, p.locator('[aria-label$=". Seanslar"]').filter({ visible: true }), opt);
+  return tap(p, barTab(p, BAR_LABEL[label] || label), opt);
+}
+const hasSec = async (p, label) => (BAR ? barTab(p, BAR_LABEL[label] || label).count() : visible(p, label).count());
 async function closeTop(p, back) {
   for (const lab of back ? ['Kapat', 'Önizlemeyi kapat', 'Geri', 'Vazgeç'] : ['Kapat', 'Önizlemeyi kapat', 'Vazgeç']) {
     if (await clickTop(p, p.locator(`[aria-label="${lab}"]`).filter({ visible: true }), 900, true)) return;
@@ -111,21 +125,27 @@ async function login(b, who) {
   if (!ONLY) {
   await step(p, 'bell', async () => { await tap(p, p.getByRole('button', { name: /Bildirim/ })); });
   await closeTop(p);
-  await step(p, 'invite', async () => { await tap(p, 'Aileyi davet et', { last: true }); }, 'E-posta gönder');
+  await step(p, 'invite', async () => { await tap(p, p.locator('[aria-label="Aileyi davet et"]').filter({ visible: true }), { last: true }); }, 'E-posta gönder');
   await closeTop(p);
   await step(p, 'account-sheet', async () => { await tap(p, p.getByRole('button', { name: /^Hesap: / })); });
   await closeTop(p);
   await step(p, 'help', async () => { await tap(p, 'Nasıl kullanılır?'); });
   await closeTop(p);
-  await step(p, 'membership', async () => { await tap(p, 'Paketleri ve fiyatları gör'); });
+  // Örnek klinik 1 Aralık 2026'dan beri ücretsiz planda (Moyo Mercek 17): üyelik satırı "Premium · sınırsız aile"
+  await step(p, 'membership', async () => { await tap(p, p.getByText(/· sınırsız aile/).filter({ visible: true })); }, 'Neler var');
+  await closeTop(p);
   // İptal öncesi akış (uzaktan ayar `cancel_flow`: önizlemede açık, PLAN=1 geçişinde kapalı): Üyeliğin → soru → seçenek → çıkış.
-  // Önizlemede mağaza taklit (preview/demo-store.ts); iptal çıkışı her ekranda görünür olmalı.
+  // Önizlemede mağaza taklit (preview/demo-store.ts, demo.membership); ücretsiz planda abonelik olmadığı için taklit Premium'la açılır.
   if (!PLAN) {
+  await p.evaluate(() => localStorage.setItem('demo.membership', JSON.stringify({ plan: 'clinic', period: 'monthly', state: 'active' })));
+  await p.reload(); await p.waitForTimeout(2500);
+  await step(p, 'membership-premium', async () => { await tap(p, p.getByText(/^Üyelik: /).filter({ visible: true })); }, 'Aboneliği yönet');
   await step(p, 'manage-summary', async () => { await tap(p, 'Aboneliği yönet'); }, 'Planı değiştir');
   await step(p, 'manage-reason', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, 'Yanıtlamadan iptale git');
   await step(p, 'manage-alt', async () => { await tap(p, 'Aileler uygulamayı kullanmıyor'); await tap(p, 'Devam', { last: true }); if (!(await visible(p, 'Aboneliği iptal et').count())) throw new Error('seçenek ekranında "Aboneliği iptal et" yok'); }, 'Bize yaz');
   await step(p, 'manage-exit', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, 'App Store aboneliklerini aç');
   await closeTop(p);
+  await p.evaluate(() => localStorage.removeItem('demo.membership'));
   }
   await closeTop(p);
   await step(p, 'calendar', async () => { await tap(p, 'Takvim'); });
@@ -149,12 +169,14 @@ async function login(b, who) {
   }
   // danışan
   await step(p, 'client-open', async () => { await tap(p, p.getByText(/^Nazlı/).filter({ visible: true }), { wait: 2500 }); }, PLAN ? 'Dönem' : TRAINING ? 'Ebeveyn eğitimleri' : 'Haftalık');
-  await step(p, 'training-menu-state', async () => { const n = await visible(p, 'Ebeveyn Eğitimi').count(); if (TRAINING ? !n : n) throw new Error(TRAINING ? 'Ebeveyn Eğitimi menüde yok' : 'Ebeveyn Eğitimi menüde duruyor'); });
-  await step(p, 'plan-menu-state', async () => { const n = await visible(p, 'Takip Planı').count(); if (PLAN ? !n : n) throw new Error(PLAN ? 'Takip Planı menüde yok' : 'Takip Planı menüde duruyor'); });
+  await step(p, 'training-menu-state', async () => { const n = await hasSec(p, 'Ebeveyn Eğitimi'); if (TRAINING ? !n : n) throw new Error(TRAINING ? 'Ebeveyn Eğitimi menüde yok' : 'Ebeveyn Eğitimi menüde duruyor'); });
+  await step(p, 'plan-menu-state', async () => { const n = await hasSec(p, 'Takip Planı'); if (PLAN ? !n : n) throw new Error(PLAN ? 'Takip Planı menüde yok' : 'Takip Planı menüde duruyor'); });
+  if (!BAR) {
   await step(p, 'menu-closed', async () => { await tap(p, p.locator('[aria-label="Menüyü kapat"]').filter({ visible: true })); if (await visible(p, 'Danışan Bilgileri').count()) throw new Error('menü kapanmadı'); });
   await step(p, 'menu-open', async () => { await tap(p, p.locator('[aria-label="Menüyü aç"]').filter({ visible: true }).first()); }, 'Danışan Bilgileri');
+  }
   if (!ONLY && PLAN) {
-  await step(p, 'client-plan', async () => { await tap(p, 'Takip Planı', { wait: 2000 }); });
+  await step(p, 'client-plan', async () => { await sec(p, 'Takip Planı', { wait: 2000 }); });
   await step(p, 'plan-goal-tab', async () => { await tap(p, 'Davranış hedefi'); });
   await step(p, 'plan-program-tab', async () => { await tap(p, p.getByText(/^Program \d/).filter({ visible: true })); });
   await step(p, 'plan-goal-menu', async () => { await tap(p, p.locator('[aria-label="Diğer işlemler"]').filter({ visible: true })); });
@@ -173,7 +195,7 @@ async function login(b, who) {
   await ensureClosed(p);
   const T = 'Ebeveyn zorlayıcı davranışları ABC ile kaydeder ve tetikleyicileri tanır';
   const subTab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true });
-  await step(p, 'training', async () => { await tap(p, 'Ebeveyn Eğitimi', { wait: 2000 }); }, 'Ebeveyn eğitimleri');
+  await step(p, 'training', async () => { await sec(p, 'Ebeveyn Eğitimi', { wait: 2000 }); }, 'Ebeveyn eğitimleri');
   await step(p, 'training-create', async () => { await tap(p, '+ Eğitim ekle'); }, 'Bu eğitim kimin için?');
   await closeTop(p); await ensureClosed(p);
   await step(p, 'training-detail', async () => { await tap(p, p.getByRole('button', { name: T, exact: true }).filter({ visible: true }), { wait: 1500 }); }, 'Tüm eğitimler');
@@ -209,7 +231,7 @@ async function login(b, who) {
   }
   // Davranışlar ve Olaylar (danışan › İzle)
   const B = 'Ekranı kapatırken ağlama';
-  await step(p, 'behaviors', async () => { await tap(p, 'Davranışlar ve Olaylar', { wait: 2000 }); }, 'Diğer bildirilen olaylar');
+  await step(p, 'behaviors', async () => { await sec(p, 'Davranışlar ve Olaylar', { wait: 2000 }); }, 'Diğer bildirilen olaylar');
   await step(p, 'no-abc-menu', async () => { if (await visible(p, 'Davranış Kayıtları').count()) throw new Error('Davranış Kayıtları menüde duruyor'); });
   await step(p, 'behavior-abc', async () => { await tap(p, p.getByRole('button', { name: B, exact: true }).filter({ visible: true })); }, 'Öncül');
   await step(p, 'behavior-freq', async () => { await tap(p, p.getByRole('button', { name: 'Kardeşine vurma', exact: true }).filter({ visible: true })); });
@@ -233,7 +255,7 @@ async function login(b, who) {
   const MARK = { sessions: 'Seans yapıldı', summary: 'Dönem', routines: 'Haftalık', notes: 'Not', report: 'Raporu aç', details: 'Paylaşımı sonlandır' };
   for (const [tab, name] of [['Seanslar', 'sessions'], ['Özet', 'summary'], ['Ev Rutinleri', 'routines'], ['Notlar', 'notes'], ['Rapor', 'report'], ['Danışan Bilgileri', 'details']]) {
     await ensureClosed(p);
-    await step(p, name, async () => { await tap(p, tab, { wait: 2000 }); }, MARK[name]);
+    await step(p, name, async () => { await sec(p, tab, { wait: 2000 }); }, MARK[name]);
     if (name === 'routines') {
       await step(p, 'routines-trend', async () => { await tap(p, 'Zaman İçinde'); });
       await step(p, 'routines-stats', async () => { await tap(p, 'Oranlar'); });
@@ -247,14 +269,14 @@ async function login(b, who) {
   // Örnek aile + kısa tur (Takip Planı ve ebeveyn eğitimi kapalıyken, 23 Kasım 2026): Ev Rutinleri ile başlar
   if (!PLAN && !TRAINING) {
   await ensureClosed(p);
-  await step(p, 'home-again', async () => { if (!(await clickTop(p, p.locator('[aria-label="Danışanlar"]').filter({ visible: true }), 1500))) await tap(p, 'Tüm Danışanlar', { wait: 1500 }); }, 'Aileyi davet et');
+  await step(p, 'home-again', async () => { if (!(await clickTop(p, p.locator('[aria-label="Danışanlar"]').filter({ visible: true }), 1500))) await tap(p, 'Tüm Danışanlar', { wait: 1500 }); }, 'Nasıl kullanılır?');
   await step(p, 'tour-intro', async () => { await tap(p, p.getByRole('button', { name: 'Ayarlar', exact: true }), { wait: 1500 }); await tap(p, 'Örnek aileyi aç', { wait: 2000 }); }, 'Deniz’le dene');
   await step(p, 'tour-routine', async () => { await tap(p, 'Başla', { last: true }); }, 'Ailenin kaydı');
   }
   // Örnek aile + eğitim turu (lansman odağı "A"; Takip Planı kapalı, ebeveyn eğitimi açıkken): Ayarlar › Örnek aileyi aç
   if (!PLAN && TRAINING) {
   await ensureClosed(p);
-  await step(p, 'home-again', async () => { if (!(await clickTop(p, p.locator('[aria-label="Danışanlar"]').filter({ visible: true }), 1500))) await tap(p, 'Tüm Danışanlar', { wait: 1500 }); }, 'Aileyi davet et');
+  await step(p, 'home-again', async () => { if (!(await clickTop(p, p.locator('[aria-label="Danışanlar"]').filter({ visible: true }), 1500))) await tap(p, 'Tüm Danışanlar', { wait: 1500 }); }, 'Nasıl kullanılır?');
   await step(p, 'tour-intro', async () => { await tap(p, p.getByRole('button', { name: 'Ayarlar', exact: true }), { wait: 1500 }); await tap(p, 'Örnek aileyi aç', { wait: 2000 }); }, 'Deniz’le dene');
   await step(p, 'tour-open', async () => { await tap(p, 'Başla', { last: true }); }, 'Eğitimi aç');
   await step(p, 'tour-modules', async () => { await tap(p, p.getByRole('button', { name: /^Ebeveyn zor geçişlerden/ }).filter({ visible: true })); }, 'Ebeveynin okuduğu ve yanıtladığı içerik');
