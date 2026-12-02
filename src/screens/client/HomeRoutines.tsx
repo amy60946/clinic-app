@@ -363,10 +363,10 @@ function TaskDetailBody({ task, ctx, onClose }: { task: Task; ctx: ClientCtx; on
               return (
                 <View key={h.date} style={[styles.histRow, i > 0 && styles.rowLine]}>
                   <Text style={[styles.small, { width: 92 }]}>{parseDate(h.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' })}</Text>
-                  <View style={{ flex: 1, gap: 3 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      {CELL[st].icon && <Ionicons name={CELL[st].icon!} size={15} color={CELL[st].color} />}
-                      <Text style={styles.body}>{STATE_TEXT[st]}</Text>
+                  <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+                      {CELL[st].icon && <Ionicons name={CELL[st].icon!} size={15} color={CELL[st].color} style={{ marginTop: 2 }} />}
+                      <Text style={[styles.body, { flexShrink: 1 }]}>{STATE_TEXT[st]}</Text>
                     </View>
                     {h.c?.status === 'declined' && h.c.decline_reason && <Text style={styles.small}>Neden: {DECLINE_LABELS[h.c.decline_reason]}</Text>}
                     {!!h.c?.parent_note && <Text style={styles.small}>Ebeveynin notu: {h.c.parent_note}</Text>}

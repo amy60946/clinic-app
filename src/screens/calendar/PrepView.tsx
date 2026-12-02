@@ -46,6 +46,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
 
   const { width } = useWindowDimensions();
   const narrow = width <= 560;
+  const stack = width < 430;   // telefon: konu adı tam satır, altında değer ve değişim (ad dar sütunda ezilmesin)
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
   const print = async () => {
@@ -75,11 +76,21 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
       <View style={st.card}>
         {p.look.length === 0 && <Text style={st.body}>{p.empty ? 'Son seanstan bu yana kayıt yok.' : 'Bu dönemde öne çıkan konu yok.'}</Text>}
         {shown.map((l, i) => (
-          <View key={`${l.name}-${i}`} style={[st.look, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
-            <Text style={[st.lookName, !l.topic && { fontWeight: '500' }]}>{l.name}</Text>
-            <Text style={st.lookVal}>{l.value}</Text>
-            <Text style={[st.lookChange, { width: narrow ? 132 : 190 }, l.good === true && { color: TAG_FG.good }, l.good === false && { color: TAG_FG.bad }]}>{l.change}</Text>
-          </View>
+          stack ? (
+            <View key={`${l.name}-${i}`} style={[st.look, st.lookStack, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
+              <Text style={[st.lookName, { flex: 0 }, !l.topic && { fontWeight: '500' }]}>{l.name}</Text>
+              <Text style={st.lookLine}>
+                <Text style={st.lookVal}>{l.value}</Text>
+                <Text style={[st.lookChange, l.good === true && { color: TAG_FG.good }, l.good === false && { color: TAG_FG.bad }]}>{`\u00a0\u00a0·\u00a0\u00a0${l.change}`}</Text>
+              </Text>
+            </View>
+          ) : (
+            <View key={`${l.name}-${i}`} style={[st.look, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
+              <Text style={[st.lookName, !l.topic && { fontWeight: '500' }]}>{l.name}</Text>
+              <Text style={st.lookVal}>{l.value}</Text>
+              <Text style={[st.lookChange, { width: narrow ? 132 : 190 }, l.good === true && { color: TAG_FG.good }, l.good === false && { color: TAG_FG.bad }]}>{l.change}</Text>
+            </View>
+          )
         ))}
         {hidden > 0 && (
           <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityState={{ expanded: more }} hitSlop={6} style={st.more}>
@@ -139,6 +150,8 @@ const st = StyleSheet.create({
   kSub: { fontSize: 12.5, color: colors.muted },
   card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line },
   look: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  lookStack: { flexDirection: 'column', alignItems: 'stretch', gap: 1 },
+  lookLine: { fontSize: 13.5, lineHeight: 20 },
   lookName: { flex: 1, fontSize: 14.5, fontWeight: '700', color: colors.navy, lineHeight: 20 },
   lookVal: { fontSize: 14.5, fontWeight: '700', color: colors.navy, lineHeight: 20, fontVariant: ['tabular-nums'] } as object,
   lookChange: { fontSize: 13, fontWeight: '600', color: colors.muted, lineHeight: 20, textAlign: 'right' },
