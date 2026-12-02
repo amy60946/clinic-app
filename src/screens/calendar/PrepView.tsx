@@ -78,7 +78,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
           <View key={`${l.name}-${i}`} style={[st.look, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
             <Text style={[st.lookName, !l.topic && { fontWeight: '500' }]}>{l.name}</Text>
             <Text style={st.lookVal}>{l.value}</Text>
-            <Text style={[st.lookChange, { width: narrow ? 112 : 190 }, l.good === true && { color: TAG_FG.good }, l.good === false && { color: TAG_FG.bad }]}>{l.change}</Text>
+            <Text style={[st.lookChange, { width: narrow ? 132 : 190 }, l.good === true && { color: TAG_FG.good }, l.good === false && { color: TAG_FG.bad }]}>{l.change}</Text>
           </View>
         ))}
         {hidden > 0 && (
@@ -149,7 +149,7 @@ const st = StyleSheet.create({
   numText: { color: colors.navy, fontWeight: '800', fontSize: 12 },
   add: { borderWidth: 1, borderColor: colors.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#fff' },
   addText: { fontSize: 12.5, fontWeight: '700', color: colors.navy },
-  added: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 5 },
+  added: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 5, borderWidth: 1, borderColor: 'transparent' },
   addedText: { fontSize: 12.5, fontWeight: '700', color: TAG_FG.good },
   note: { backgroundColor: '#FBF7EF', borderColor: '#EADFC9', borderWidth: 1, borderRadius: radius.md, padding: 14, gap: 8 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },

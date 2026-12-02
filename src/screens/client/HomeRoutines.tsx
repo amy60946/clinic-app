@@ -66,10 +66,13 @@ function Box({ kind, size }: { kind: BoxKind; size: number }) {
   return <View style={[base, { justifyContent: 'flex-end' }]}><View style={{ height: 1.5, backgroundColor: '#D5D9E2' }} /></View>;
 }
 
-const CLS: Partial<Record<StepClass, { bg: string; fg: string }>> = {
+// Her adımda bir etiket (satırlar eşit yükseklikte): sınıf renkli, "Değişmedi" ve "Az veri" nötr gri
+const FEW = { bg: '#EEF0F4', fg: colors.muted };
+const CLS: Record<StepClass, { bg: string; fg: string }> = {
   'Yerleşen': { bg: colors.easy.bg, fg: colors.easy.fg },
   'Gelişen': { bg: colors.today, fg: colors.navy },
   'Desteğe ihtiyaç duyan': { bg: '#FFF3D6', fg: '#7A5600' },
+  'Değişmedi': FEW,
 };
 const pc = (v: number | null) => (v === null ? '–' : `%${v}`);
 
@@ -107,7 +110,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   }, [src, data, ctx.today, ctx.client]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [width, setWidth] = useState(0);
-  const two = width >= 700;
+  const two = width >= 700 && (board?.cards.length ?? 0) > 1;   // tek kart satırı tek başına doldurur
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [open, setOpen] = useState<Task | null>(null);
   const [more, setMore] = useState(false);
@@ -266,15 +269,16 @@ function RoutineCardView({ card, weeks, open, onToggle, first, narrow, onStep }:
             <Text style={[styles.th, { width: 54, textAlign: 'right' }]} numberOfLines={1}>4 HAFTA</Text>
           </View>
           {card.steps.map((s, i) => {
-            const cls = s.cls ? CLS[s.cls] : undefined;
+            const cls = s.cls ? CLS[s.cls] : FEW;   // sınıf için kayıt yetmiyorsa rapordaki gibi "az veri"
+            const clsName = s.cls ?? 'Az veri';
             return (
               <CoachTarget key={s.task.id} id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>
                 <Pressable onPress={() => onStep(s)} accessibilityRole="button"
-                  accessibilityLabel={`${s.task.title}${s.cls && cls ? `, ${s.cls}` : ''}, son 4 hafta ${s.rate4 === null ? 'kayıt yok' : `yüzde ${s.rate4}`}. Ayrıntıyı aç`}
+                  accessibilityLabel={`${s.task.title}, ${clsName}, son 4 hafta ${s.rate4 === null ? 'kayıt yok' : `yüzde ${s.rate4}`}. Ayrıntıyı aç`}
                   style={({ pressed }) => [styles.stepRow, styles.rowLine, pressed && { backgroundColor: '#F7F8FA' }]}>
                   <View style={{ flex: 1, minWidth: 0, gap: 4, alignItems: 'flex-start' }}>
                     <Text style={styles.step} numberOfLines={2}>{s.task.emoji ? `${s.task.emoji} ` : ''}{s.task.title}</Text>
-                    {cls && <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]}>{s.cls}</Text>}
+                    <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]}>{clsName}</Text>
                   </View>
                   <View style={{ width: cellsW, flexDirection: 'row', gap: 3 }}>
                     {s.cells.map((c) => (

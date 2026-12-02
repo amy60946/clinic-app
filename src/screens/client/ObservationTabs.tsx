@@ -46,7 +46,8 @@ function TrendBrief({ client, data, today, openReport }: ClientCtx) {
   );
 }
 
-export function SummaryTab(ctx: ClientCtx) {
+// Sıra: raporun kısa özeti (12 hafta) en üstte, sonra Dönem seçici (period) ve onun göstergeleri
+export function SummaryTab({ period, ...ctx }: ClientCtx & { period?: React.ReactNode }) {
   const { data, today, weeks } = ctx;
   const from = windowStarts(today, weeks)[0];
   const o = useMemo(() => observations(data.tasks, data.completions, from, lastFullDay(today)), [data, from, today]);
@@ -56,12 +57,15 @@ export function SummaryTab(ctx: ClientCtx) {
     return (
       <View>
         <TrendBrief {...ctx} />
+        {period}
         <Empty text="Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo'da rutin ekledikçe göstergeler burada oluşur." />
       </View>
     );
   }
   return (
     <View>
+      <TrendBrief {...ctx} />
+      {period}
       <Label>{`Son ${weeks} hafta (dünkü güne kadar)`}</Label>
       <View style={styles.stats}>
         <Stat value={p(o.rate)} label="Tamamlama" hint={`${o.approved} / ${o.planned} planlanan adım onaylandı`} />
@@ -70,7 +74,6 @@ export function SummaryTab(ctx: ClientCtx) {
           hint={o.withReminder ? `Hatırlatmalı ${o.withReminder} adımın ${o.beforeReminder} tanesi saatinden önce başlandı` : 'Hatırlatma saati olan adım yok'} />
         <Stat value={p(o.declineRate)} label="Yapamam" hint={`${o.declined} kez "Yapamam" dedi`} />
       </View>
-      <TrendBrief {...ctx} />
       <Label>Haftalık tamamlama</Label>
       <Card><WeeklyRateBars data={w} /></Card>
       <Label>Ebeveyn döngüsü</Label>

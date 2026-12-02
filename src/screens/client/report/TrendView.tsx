@@ -190,13 +190,13 @@ function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: V
   const chart = c.values.filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
   return (
     <View style={st.card}>
-      <View style={st.cardHead}>
-        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-          <Text style={st.cardTitle}>{c.title}</Text>
-          {u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
-          {chart && <Kinds kinds={c.kinds} />}
+      <View style={{ gap: 4 }}>
+        <View style={st.cardHead}>
+          <Text style={[st.cardTitle, { flex: 1, minWidth: 0 }]}>{c.title}</Text>
+          {u && <TagChip tag={c.tag} />}
         </View>
-        {u && <TagChip tag={c.tag} />}
+        {u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
+        {chart && <Kinds kinds={c.kinds} />}
       </View>
       {chart && <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
       {u ? <EvalAdvice evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />

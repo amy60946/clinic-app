@@ -703,6 +703,8 @@ test('R2 tam örnek: en çok 3 kart, kartlarda sayı yok, satır numaraları tab
   assert.ok(p.cards.length <= 3 && p.cards.length >= 1);
   assert.equal(p.cards[0].title, 'Kardeşine vurma');   // R4 olumsuz
   assert.equal(p.cards[0].tag.text, '↑ Başlangıç aralığının üstünde');
+  // Durum tablosunda aynı konu aynı etiketle (Bak "aralığın üstünde" derken tablo "Değişmedi" demez)
+  assert.equal(p.rows[p.cards[0].rows[0] - 1].tag.text, p.cards[0].tag.text);
   for (const c of p.cards) {
     assert.ok(!/\d/.test((c.question + c.after).replace(/"[^"]*"/g, '')), c.question);
     for (const n of c.rows) assert.equal(p.rows[n - 1].n, n);

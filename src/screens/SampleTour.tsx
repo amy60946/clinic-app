@@ -151,9 +151,9 @@ export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>
   training: { title: 'Ebeveyn Eğitimi', text: 'Bir eğitim aç: modüller, uygulama görevleri, yapılacaklar. Ebeveyn, sen "Etkin" yapınca görür.' },
   behaviors: { title: 'Davranışlar ve Olaylar', text: 'Hedef davranışı ve stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.' },
   summary: { title: 'Gelişim', text: 'Dönemin ev rutini: tamamlama, tam gün, kendiliğinden başlama. Üstte raporun kısa özeti.' },
-  routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+ Aileye öner".' },
+  routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+\u00a0Aileye\u00a0öner".' },
   goals: { title: 'Takip Planı', text: 'Eklediğin her şey taslak (bej), aile görmez. Göndermek için "Aileye gönder".' },
-  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır / PDF"; aileye "Aile görünümü" gider; kısa not için en altta "Not oluştur".' },
+  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır\u00a0/\u00a0PDF"; aileye "Aile\u00a0görünümü" gider; kısa not için en altta "Not\u00a0oluştur".' },
   details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },
 };
 

@@ -303,17 +303,18 @@ export default function ClientScreen({
           )}
           {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok. Ev Rutinleri'nin dönemleri sabit
               (son 7 gün, 4 hafta, 12 hafta; rutin kartları, 2 Aralık 2026) */}
-          {tab === 'summary' && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
-              <Text style={styles.small}>Dönem</Text>
-              <View style={{ flex: 1, maxWidth: 220 }}>
-                <Segmented options={[{ id: '4', label: '4 hafta' }, { id: '8', label: '8 hafta' }]} value={weeks} onChange={setWeeks} />
-              </View>
-            </View>
-          )}
           <View style={{ marginTop: 18 }}>
             {!sample && !(tab === 'training' && trainingOpen) && <SectionHint userId={me.id} section={tab} />}
-            {tab === 'summary' && <SummaryTab {...ctx} />}
+            {tab === 'summary' && (
+              <SummaryTab {...ctx} period={(
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 24 }}>
+                  <Text style={styles.small}>Dönem</Text>
+                  <View style={{ flex: 1, maxWidth: 220 }}>
+                    <Segmented options={[{ id: '4', label: '4 hafta' }, { id: '8', label: '8 hafta' }]} value={weeks} onChange={setWeeks} />
+                  </View>
+                </View>
+              )} />
+            )}
             {tab === 'routine' && <HomeRoutines {...ctx} view={routineView} onView={setRoutineView} />}
             {tab === 'training' && trainingOn && <TrainingTab {...ctx} sample={!!sample} onDetail={setTrainingOpen} />}
             {tab === 'behaviors' && <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode} />}

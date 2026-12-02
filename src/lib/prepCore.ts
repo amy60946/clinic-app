@@ -121,7 +121,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     used.add(b.id);
     const kinds = b.log_types.map((k) => (k === 'frequency' ? 'Sıklık' : k === 'abc' ? 'ABC' : 'Süre')).join(' · ');
     const tag = m.dir === bad ? m.tag : downGood(b) ? { dir: 'up' as Dir, good: false, text: '↑ Başlangıç aralığının üstünde' } : { dir: 'down' as Dir, good: false, text: '↓ Başlangıç aralığının altında' };
-    cards.push({ kind: 'behavior', title: b.title, sub: kinds, tag, rows: addRows([m]),
+    cards.push({ kind: 'behavior', title: b.title, sub: kinds, tag, rows: addRows([{ ...m, tag }]),
       link: `12 haftalık seyir: Rapor 1, bölüm 1`,
       question: `Son haftalarda ${q(b.title)} öncesinde evde ne değişti?`,
       after: b.log_types.includes('abc') ? 'tetikleyiciyi aileyle birlikte yazın.' : 'bu davranış için ABC kaydını açın.' });

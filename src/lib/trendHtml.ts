@@ -313,13 +313,17 @@ table.bak td.n{white-space:nowrap;font-weight:700}
 table.bak td.iyi{color:#2F7D4A;font-weight:600}
 table.bak td.kotu{color:#7A5600;font-weight:600}
 ol.sor{margin:0;padding-left:18px}
+ul.hat-l{margin:0;padding:7px 10px 7px 26px;background:#FBF6EA;border-radius:6px}
+ul.hat-l li{margin:0 0 3px}
 ol.sor li{margin:0 0 5px}
 .ozet table.dg{width:100%;border-collapse:collapse;margin:2px 0 4px}
 .ozet table.dg th{width:74px;text-align:left;vertical-align:top;font-size:8.5pt;color:#5A6172;font-weight:700;padding:3px 8px 3px 0;border-top:1px solid #E8EAEF}
 .ozet table.dg td{vertical-align:top;padding:3px 0;border-top:1px solid #E8EAEF}
 .ozet table.dg tr:first-child th,.ozet table.dg tr:first-child td{border-top:0}
 .ozet table.dg b{font-weight:600;color:#0F1B3D}
-.ozet table.dg tr.sn th,.ozet table.dg tr.sn td{background:#EEF1FA;padding:5px 6px}
+.ozet table.dg tr.sn th,.ozet table.dg tr.sn td{background:#EEF1FA;padding:5px 0}
+.ozet table.dg tr.sn th{box-shadow:-6px 0 0 #EEF1FA;padding-right:8px}
+.ozet table.dg tr.sn td{box-shadow:6px 0 0 #EEF1FA}
 .ozet table.dg tr.sn th{color:#0F1B3D}
 figure{margin:4px 0 6px}
 figure svg{display:block;width:100%;height:auto}
