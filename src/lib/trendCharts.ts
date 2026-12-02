@@ -4,8 +4,8 @@
 import type { BehaviorCard, LogKind, RoutineLine, WeekCol } from './trendCore.ts';
 import { half, roundHalfUp } from './trendText.ts';
 
-// Çizginin yanındaki 10,5 pt yazıya sığan harf sayısı (ortalama harf ~5,9 px, 8 px pay)
-const fitChars = (px: number) => Math.max(8, Math.floor((px - 8) / 5.9));
+// Çizginin yanındaki 10,5 pt yazıya sığan harf sayısı (ortalama harf ~5,4 px, 6 px pay); yazı grafiğin sağ boşluğuna da uzanabilir
+const fitChars = (px: number) => Math.max(8, Math.floor((px - 6) / 5.4));
 
 export type Shape =
   | { t: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; w: number; dash?: string }
@@ -72,7 +72,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     const px = p.index > 0 ? (x(p.index - 1) + x(p.index)) / 2 : x(0);
     // ad, çizginin yazıldığı yanında kalan yere göre kısalır (10,5 pt yazıda harf başına ~5,9 px); sabit harf sayısıyla değil
     const right = px > W * 0.6;
-    const max = fitChars(right ? px - PAD_L : W - PAD_R - px);
+    const max = fitChars(right ? px - 4 : W - px - 4);
     const label = p.label.length > max ? `${p.label.slice(0, max - 1)}…` : p.label;
     s.push({ t: 'line', x1: px, y1: 4 + (i % 2) * 13, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
     s.push({ t: 'text', x: px + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
@@ -117,7 +117,7 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   [...adds.entries()].forEach(([wk, steps], i) => {
     // tek adımda adı yazılır, yanında kalan yere sığdığı kadar; sığmıyorsa ya da birden çok adımda sayı ("2 adım eklendi"); adlar Ayrıntı'daki tabloda
     const right = x(wk) > W * 0.6;
-    const max = fitChars(right ? x(wk) - PAD_L : W - PAD_R - x(wk)) - ' eklendi'.length;
+    const max = fitChars(right ? x(wk) - 4 : W - x(wk) - 4) - ' eklendi'.length;
     const label = steps.length > 1 || max < 8 ? `${steps.length} adım eklendi` : `${steps[0].length > max ? `${steps[0].slice(0, max - 1)}…` : steps[0]} eklendi`;
     s.push({ t: 'line', x1: x(wk), y1: 4 + (i % 2) * 13, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
     s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });

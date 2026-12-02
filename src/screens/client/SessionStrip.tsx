@@ -33,8 +33,9 @@ export default function SessionStrip({ linkId, reloadKey, onOpen }: { linkId: st
 
   if (!sum) return null;
   // başlık kısa, gün ve saat alt satırda (dar ekranda başlıkta kesiliyordu)
-  const title = asks ? 'Sıradaki seans · aile yeni saat öneriyor' : sum.next ? 'Sıradaki seans' : 'Planlı seans yok';
-  const sub = [sum.next ? `${shortDay(trDay(sum.next.starts_at))} · ${timeRange(sum.next)}` : '', sum.past ? `${sum.past} yapılan seans` : '',
+  // aile yeni saat öneriyorsa başlık yalnız bunu söyler (uzun başlıkta "öneriyor" kesiliyordu); seans alt satırda
+  const title = asks ? 'Aile yeni saat öneriyor' : sum.next ? 'Sıradaki seans' : 'Planlı seans yok';
+  const sub = [sum.next ? `${asks ? 'Sıradaki seans: ' : ''}${shortDay(trDay(sum.next.starts_at))} · ${timeRange(sum.next)}` : '', sum.past ? `${sum.past} yapılan seans` : '',
     sum.due ? `${sum.due} notu bekliyor` : '', !sum.next && !sum.past ? 'Seans planlamak için dokun' : ''].filter(Boolean).join(' · ');
   return (
     <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${title}${sub ? `. ${sub}` : ''}. Seanslar`}

@@ -147,7 +147,7 @@ function Linked({ text, onJump }: { text: string; onJump: (n: number) => void })
 
 function Section({ n, children, onSection }: { n: number; children: React.ReactNode; onSection?: (n: number, node: View | null) => void }) {
   return (
-    <View nativeID={`trend-sec-${n}`} ref={(r) => onSection?.(n, r)} collapsable={false} style={{ gap: 10 }}>
+    <View nativeID={`trend-sec-${n}`} ref={(r) => onSection?.(n, r)} collapsable={false} style={{ gap: 10, paddingTop: 12, marginTop: -12 }}>
       <View style={st.secHead}>
         <View style={st.secNum}><Text style={st.secNumText}>{n}</Text></View>
         <Text style={st.secTitle} accessibilityRole="header">{SECTION_TITLES[n - 1]}</Text>
@@ -272,22 +272,27 @@ export function Details({ details, label = 'Ayrıntı' }: { details: Detail[]; l
 
 // Sütunlu tablo: ilk sütun sola, sayılar sağa hizalı ve eşit genişlikli rakam; dar ekranda yatay kayar
 export function Table({ columns, rows }: { columns: string[]; rows: string[][] }) {
-  const first = Math.min(170, Math.max(90, ...rows.map((r) => (r[0] ?? '').length * 6.5)));
+  // Sütun genişliği içeriğe göre: başlıkta en uzun sözcük, hücrede en uzun değer sığar (sabit 52 pt'de "8 / 12" ve başlıklar
+  // sözcük ortasından kesiliyordu). İlk sütun sarar; sayı sütunları tek satır. Sığmazsa tablo yatay kayar.
+  const first = Math.min(200, Math.max(90, ...rows.map((r) => (r[0] ?? '').length * 6.5), longestWord(columns[0] ?? '') * 6.8 + 8));
+  const widths = columns.map((c, i) => (i === 0 ? first
+    : Math.min(170, Math.max(48, longestWord(c) * 6.8 + 16, ...rows.map((r) => (r[i] ?? '').length * 7.4 + 16)))));
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }}>
       <View style={{ flexGrow: 1 }}>
         <View style={[st.tr, st.trHead]}>
-          {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : st.num]} numberOfLines={2}>{c}</Text>)}
+          {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : [st.num, { width: widths[i] }]]}>{c}</Text>)}
         </View>
         {rows.map((r, j) => (
           <View key={j} style={st.tr}>
-            {r.map((v, i) => <Text key={i} style={[st.td, i === 0 ? { width: first } : st.num]} numberOfLines={i === 0 ? 2 : 1}>{v}</Text>)}
+            {r.map((v, i) => <Text key={i} style={[st.td, i === 0 ? { width: first } : [st.num, { width: widths[i] }]]} numberOfLines={i === 0 ? undefined : 1}>{v}</Text>)}
           </View>
         ))}
       </View>
     </ScrollView>
   );
 }
+const longestWord = (t: string) => Math.max(0, ...t.split(/[\s/]+/).map((w) => w.length));
 
 function DashSample({ dash }: { dash?: string }) {
   const segs = dash ? dash.split(' ').map(Number) : [24];
@@ -513,7 +518,7 @@ const st = StyleSheet.create({
   bullet: { fontSize: 14, color: colors.navy, lineHeight: 21 },
   summaryText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 21 },
   link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline' },
-  itemDot: { fontSize: 14, color: colors.muted, lineHeight: 20 },
+  itemDot: { fontSize: 14, color: colors.navy, lineHeight: 20 },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   secNumText: { color: '#fff', fontSize: 13, fontWeight: '800' },
@@ -539,7 +544,7 @@ const st = StyleSheet.create({
   trHead: { minHeight: 28 },
   th: { fontSize: 11.5, fontWeight: '700', color: colors.muted, textAlign: 'right' },
   td: { fontSize: 13, color: colors.text, paddingRight: 6 },
-  num: { width: 52, textAlign: 'right', fontVariant: ['tabular-nums'], paddingRight: 6 } as object,
+  num: { width: 52, textAlign: 'right', fontVariant: ['tabular-nums'], paddingRight: 6, paddingLeft: 8 } as object,
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   legendText: { fontSize: 12.5, color: colors.text, flexShrink: 1 },

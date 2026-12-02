@@ -282,7 +282,12 @@ export default function ClientScreen({
       {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
       {revoked && <Notice icon="lock-closed-outline" text="Ebeveyn paylaşımı durdurmuş. Bu çocuğun verisine artık erişilemez." />}
       {sample && <Notice icon="sparkles-outline" text="Örnek aile: gerçek bir aile bağlandığında göreceğin verinin örneği. Hiçbir şey kaydedilmez." />}
-      {bar && ctx && !sample && <SessionStrip linkId={client.link_id} reloadKey={stripKey} onOpen={() => { setSessionsOpen(true); track('client.sessions_strip'); }} />}
+      {/* "Sıradaki seans" şeridi: telefonda seans penceresini, geniş ekranda (web) Seanslar bölümünü açar (geri bildirim 9: uygulamadaki
+          şerit web'de yoktu). Seanslar bölümünün kendisinde gösterilmez. */}
+      {ctx && !sample && (bar || tab !== 'sessions') && (
+        <SessionStrip linkId={client.link_id} reloadKey={stripKey}
+          onOpen={() => { if (bar) setSessionsOpen(true); else go('sessions'); track('client.sessions_strip', { wide: !bar }); }} />
+      )}
 
       {ctx && (
         <>
