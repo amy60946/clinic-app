@@ -150,8 +150,8 @@ export function SampleRow({ onOpen, onHide }: { onOpen: () => void; onHide?: () 
 export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>> = {
   training: { title: 'Ebeveyn Eğitimi', text: 'Bir eğitim aç: modüller, uygulama görevleri, yapılacaklar. Ebeveyn, sen "Etkin" yapınca görür.' },
   behaviors: { title: 'Davranışlar ve Olaylar', text: 'Hedef davranışı ve stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.' },
-  summary: { title: 'Özet', text: 'Dönemin ev rutini: tamamlama, tam gün, kendiliğinden başlama.' },
-  routine: { title: 'Ev Rutinleri', text: 'Bir adıma dokun: gün gün ayrıntı. Öneri için "+ Aileye öner".' },
+  summary: { title: 'Gelişim', text: 'Dönemin ev rutini: tamamlama, tam gün, kendiliğinden başlama. Üstte raporun kısa özeti.' },
+  routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+ Aileye öner".' },
   goals: { title: 'Takip Planı', text: 'Eklediğin her şey taslak (bej), aile görmez. Göndermek için "Aileye gönder".' },
   report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır / PDF"; aileye "Aile görünümü" gider; kısa not için en altta "Not oluştur".' },
   details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },

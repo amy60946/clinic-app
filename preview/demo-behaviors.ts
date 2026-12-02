@@ -100,10 +100,22 @@ export function seedPhase2(x: Row) {
     behavior_id: b2.id, day: day(n), created_by: 'demo-parent', created_at: at(n, 21, 0) }));
 }
 
+// Seans öncesi hazırlığın "Sor" bloğu önizlemede dolu gelsin (2 Aralık 2026, "H1" + gündeme ekle): "Kardeşine vurma" dün dört
+// kez bildirildi (son 7 gün, önceki 7 günden çok). Bir kez, daha önce kurulmuş önizleme verisine de.
+function seedPrepTopic(x: Row) {
+  if (x.prepTopicSeeded) return;
+  const b = (x.clinic_target_behaviors ?? []).find((r: Row) => r.link_id === 'demo-link' && r.title === 'Kardeşine vurma');
+  const last = b && (x.behavior_incidents ?? []).filter((i: Row) => i.behavior_id === b.id)
+    .sort((p: Row, q: Row) => String(q.occurred_at).localeCompare(String(p.occurred_at)))[0];
+  if (!last) return;
+  x.prepTopicSeeded = true;
+  x.behavior_incidents.push({ ...last, id: uid(), occurred_at: at(1, 17, 20), created_at: at(1, 17, 40), count: 4, strategy: 'Hemen ve sakin araya gir', response: 2 });
+}
+
 // Örnek aile (Nazlı): üç hedef davranış (ABC + süre · sıklık · süre) ve olayları, iki "diğer" olay
 export function seedBehaviors(x: Row) {
   syncLogTypes(x);
-  if (x.behaviorsSeeded) { seedTwoTypes(x); seedPhase2(x); return; }
+  if (x.behaviorsSeeded) { seedTwoTypes(x); seedPhase2(x); seedPrepTopic(x); return; }
   const link = x.clinic_links.find((l: Row) => l.id === 'demo-link');
   if (!link) return;
   const parent = x.profiles.filter((p: Row) => p.family_id === link.family_id)
@@ -144,6 +156,7 @@ export function seedBehaviors(x: Row) {
   seedTwoTypes(x);
   syncLogTypes(x);
   seedPhase2(x);
+  seedPrepTopic(x);
 }
 
 // Ebeveynin davranış kayıtları (abc_events) Davranışlar ve Olaylar'da (23 Kasım 2026): örnek ailenin kayıtlarına gün bölümü,

@@ -3,21 +3,25 @@ import { View, Text, Pressable, ActivityIndicator, StyleSheet, useWindowDimensio
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { SmallButton } from '../../components/ui';
-import { buildTrend, type TSession } from '../../lib/trendCore';
-import { buildPrep, type PrepReport, type PrepRow } from '../../lib/prepCore';
+import { buildTrend, type TSession, type Detail } from '../../lib/trendCore';
+import { buildPrep, type PrepReport } from '../../lib/prepCore';
 import { getTrendSource, loadPrepExtra, loadSampleSource, SAMPLE_PREP } from '../../lib/trendData';
 import { buildPrepDocument } from '../../lib/trendHtml';
-import { TagChip, Details } from '../client/report/TrendView';
+import { TAG_FG } from '../../lib/trendCharts';
+import { Details } from '../client/report/TrendView';
 import { printReport } from '../../lib/printHtml';
 import { track } from '../../lib/track';
 import { errorText } from '../../lib/errors';
 import type { AbcEvent } from '../../lib/metrics';
 
 // Rapor 2 · Seans öncesi hazırlık (ortak sozlesme/rapor.md §4): seans ayrıntısı › Hazırlık'ın yerine geçer (karar 6).
-// Yalnız uzman okur, aileye gitmez. Bir dakikada okunsun: özet, en çok 3 kart (sayı yok), durum tablosu, hatırlatıcılar.
-export default function PrepView({ linkId, childId, child, session, sessions, abc, today, sample, onOpenReport }: {
+// Yalnız uzman okur, aileye gitmez. Bir dakikada okunsun diye üç sabit blok, her seansta aynı sırada (kullanıcı seçimi
+// 2 Aralık 2026 "H1"): BAK (konu, son dönemin değeri, yön), SOR (en çok üç soru; "+ Gündem" soruyu seans gündemine ekler),
+// HATIRLA (son seans notu, bekleyen öneri, ailenin isteği). Tam durum tablosu ve "seanstan sonra" satırları Ayrıntı'da kapalı.
+export default function PrepView({ linkId, childId, child, session, sessions, abc, today, sample, onOpenReport, agenda, onAddAgenda }: {
   linkId: string; childId: string; child: string; session: { id?: string; starts_at: string } | null; sessions: TSession[];
   abc: AbcEvent[]; today: string; sample?: boolean; onOpenReport?: () => void;
+  agenda?: string[]; onAddAgenda?: (text: string) => void;   // seans gündemi (yoksa "+ Gündem" görünmez)
 }) {
   const [p, setP] = useState<PrepReport | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -43,6 +47,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
   const { width } = useWindowDimensions();
   const narrow = width <= 560;
   const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
   const print = async () => {
     if (!p) return;
     setBusy(true);
@@ -51,117 +56,105 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
 
   if (err) return <Text style={st.small}>{err}</Text>;
   if (!p) return <ActivityIndicator color={colors.navy} style={{ marginTop: 20 }} />;
+  const shown = p.look.filter((l) => l.open || more);
+  const hidden = p.look.length - p.look.filter((l) => l.open).length;
+  // Ayrıntı: tam tablo, yön eşikleri, "seanstan sonra" satırları ve sayım cümleleri
+  const table = [...p.rows, ...p.others];
+  const details: Detail[] = [
+    ...(table.length ? [{ title: 'Durum tablosu', lines: [p.note], table: { columns: ['Ölçüm', `Son ${p.days} gün`, `Önceki ${p.days} gün`, 'Yön'], rows: table.map((r) => [r.label, r.now, r.prev, r.tag.text]) } }] : []),
+    ...(p.ask.length ? [{ title: 'Seanstan sonra', lines: p.ask.map((q) => `${q.title}: ${q.after}`) }] : []),
+    ...(p.details.length ? [{ title: 'Sayımlar', lines: p.details }] : []),
+  ];
   return (
-    <View style={{ gap: 14 }}>
-      <View style={st.summary}>
-        {p.summary.map((x) => <Text key={x} style={st.summaryText}>{x}</Text>)}
+    <View style={{ gap: 12 }}>
+      {/* BAK */}
+      <View style={st.kRow}>
+        <Text style={st.k}>{`BAK · son ${p.days} gün`}</Text>
+        <Text style={st.kSub}>{`önceki ${p.days} güne göre`}</Text>
+      </View>
+      <View style={st.card}>
+        {p.look.length === 0 && <Text style={st.body}>{p.empty ? 'Son seanstan bu yana kayıt yok.' : 'Bu dönemde öne çıkan konu yok.'}</Text>}
+        {shown.map((l, i) => (
+          <View key={`${l.name}-${i}`} style={[st.look, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
+            <Text style={[st.lookName, !l.topic && { fontWeight: '500' }]}>{l.name}</Text>
+            <Text style={st.lookVal}>{l.value}</Text>
+            <Text style={[st.lookChange, { width: narrow ? 112 : 190 }, l.good === true && { color: TAG_FG.good }, l.good === false && { color: TAG_FG.bad }]}>{l.change}</Text>
+          </View>
+        ))}
+        {hidden > 0 && (
+          <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityState={{ expanded: more }} hitSlop={6} style={st.more}>
+            <Text style={st.moreText}>{more ? 'Daha az göster' : `+ ${hidden} konu: değişmedi ya da az veri`}</Text>
+            <Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
+          </Pressable>
+        )}
       </View>
 
-      {p.cards.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Text style={st.h}>Bakılacak konular</Text>
-          {p.cards.map((c, i) => (
-            <View key={`${c.kind}-${c.title}`} style={st.card}>
-              <View style={st.cardHead}>
-                <View style={st.num}><Text style={st.numText}>{i + 1}</Text></View>
-                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                  <Text style={st.cardTitle}>{c.title}</Text>
-                  <Text style={st.small}>{c.sub}</Text>
+      {/* SOR: üç blok her seansta aynı sırada; soru yoksa bunu söyler (rapor.md §4.3) */}
+      <Text style={st.k}>SOR · bu seansta</Text>
+      <View style={[st.card, { gap: 10 }]}>
+        {p.ask.length === 0 && <Text style={[st.body, { color: colors.muted }]}>{p.empty ? 'Kayıt olmadığı için soru yok.' : 'Bu dönemde öne çıkan konu yok.'}</Text>}
+        {p.ask.map((q, i) => {
+              const added = !!agenda?.includes(q.text);
+              return (
+                <View key={q.text} style={st.ask}>
+                  <View style={st.num}><Text style={st.numText}>{i + 1}</Text></View>
+                  <Text style={[st.body, { flex: 1 }]}>{q.text}</Text>
+                  {onAddAgenda && (added ? (
+                    <View style={st.added} accessibilityLabel="Gündemde"><Ionicons name="checkmark" size={13} color={TAG_FG.good} /><Text style={st.addedText}>Gündemde</Text></View>
+                  ) : (
+                    <Pressable onPress={() => { track('prep.agenda_add', { n: i + 1 }); onAddAgenda(q.text); }} accessibilityRole="button"
+                      accessibilityLabel={`Gündeme ekle: ${q.text}`} hitSlop={8} style={st.add}>
+                      <Text style={st.addText}>+ Gündem</Text>
+                    </Pressable>
+                  ))}
                 </View>
-                <TagChip tag={c.tag} />
-              </View>
-              <Text style={st.small}>
-                {`Sayılar: durum tablosu, satır ${c.rows.length > 1 ? `${c.rows[0]}–${c.rows[c.rows.length - 1]}` : c.rows[0]}`}
-                {c.link ? ' · ' : ''}
-                {c.link && (onOpenReport ? <Text style={st.link} onPress={onOpenReport} accessibilityRole="link">{c.link}</Text> : c.link)}
-              </Text>
-              <Text style={st.body}><Text style={st.kicker}>Soru · </Text>{c.question}</Text>
-              <Text style={st.body}><Text style={st.kicker}>Seanstan sonra · </Text>{c.after}</Text>
-            </View>
-          ))}
-        </View>
-      )}
+              );
+            })}
+      </View>
 
-      {(p.rows.length > 0 || p.others.length > 0) && (
-        <View style={{ gap: 8 }}>
-          <Text style={st.h}>Durum tablosu</Text>
-          <View style={st.table}>
-            <View style={[st.tr, st.trHead]}>
-              <Text style={[st.th, { flex: 1, textAlign: 'left' }]}>Ölçüm</Text>
-              <Text style={[st.th, st.col]} numberOfLines={1}>{`Son ${p.days} gün`}</Text>
-              <Text style={[st.th, st.col]} numberOfLines={1}>{`Önceki ${p.days}\u00a0gün`}</Text>
-              {!narrow && <Text style={[st.th, st.colTag, { textAlign: 'left' }]}>Yön</Text>}
-            </View>
-            {p.rows.length > 0 && <Text style={st.group}>Bakılacak konular</Text>}
-            {p.rows.map((r) => <Row key={`r${r.n}`} r={r} narrow={narrow} />)}
-            {p.others.length > 0 && <Text style={st.group}>{p.rows.length ? 'Öteki hedef davranışlar ve rutinler' : 'Hedef davranışlar ve rutinler'}</Text>}
-            {p.others.map((r) => <Row key={`o${r.label}`} r={r} narrow={narrow} />)}
-          </View>
-          <Text style={st.small}>{p.note}</Text>
-        </View>
-      )}
+      {/* HATIRLA */}
+      <Text style={st.k}>HATIRLA</Text>
+      <View style={st.note}>
+        {p.reminders.length === 0 && <Text style={[st.body, { color: colors.muted }]}>Hatırlatıcı yok.</Text>}
+        {p.reminders.map((r) => (
+          <Text key={r.text} style={st.body}>{r.text}{r.private ? <Text style={st.privTag}>  · yalnız sen</Text> : null}</Text>
+        ))}
+      </View>
 
-      {p.reminders.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <Text style={st.h}>Hatırlatıcılar</Text>
-          {p.reminders.map((r) => (
-            <View key={r.text} style={[st.reminder, r.private && st.private]}>
-              <Ionicons name={r.private ? 'lock-closed-outline' : 'notifications-outline'} size={15} color={r.private ? '#7A5600' : colors.navy} style={{ marginTop: 2 }} />
-              <Text style={[st.body, { flex: 1 }]}>{r.text}{r.private ? <Text style={st.privTag}>  · yalnız sen</Text> : null}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      <Details details={[{ lines: p.details }]} />
+      <Details details={details} />
       <View style={st.foot}>
-        <Text style={[st.small, { flex: 1 }]}>{p.footer}</Text>
+        <Text style={[st.small, { flexGrow: 1, flexShrink: 1, flexBasis: 160 }]}>Aileye gitmez.</Text>
+        {onOpenReport && (
+          <Pressable onPress={onOpenReport} accessibilityRole="link" hitSlop={8}><Text style={st.link}>{`12 haftalık seyir: Raporda aç ›`}</Text></Pressable>
+        )}
         {Platform.OS === 'web' && <SmallButton label="Yazdır" onPress={print} busy={busy} />}
       </View>
     </View>
   );
 }
 
-function Row({ r, narrow }: { r: PrepRow; narrow: boolean }) {
-  return (
-    <View style={st.rowWrap}>
-      <View style={st.tr}>
-        <Text style={[st.td, { flex: 1 }]} numberOfLines={2}>{r.n !== null ? <Text style={st.rowNum}>{`${r.n}  `}</Text> : null}{r.label}</Text>
-        <Text style={[st.td, st.col, st.numCell]}>{r.now}</Text>
-        <Text style={[st.td, st.col, st.numCell]}>{r.prev}</Text>
-        {!narrow && <View style={st.colTag}><TagChip tag={r.tag} /></View>}
-      </View>
-      {narrow && <View style={{ alignItems: 'flex-start', paddingBottom: 6 }}><TagChip tag={r.tag} /></View>}
-    </View>
-  );
-}
-
 const st = StyleSheet.create({
-  summary: { backgroundColor: '#EEF1FA', borderRadius: radius.md, padding: 14, gap: 6 },
-  summaryText: { fontSize: 14.5, color: colors.navy, lineHeight: 21, fontWeight: '600' },
-  h: { fontSize: 13, fontWeight: '800', color: colors.navy, letterSpacing: 0.3 },
-  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 14, gap: 8, borderWidth: 1, borderColor: colors.line },
-  cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  num: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  numText: { color: '#fff', fontWeight: '800', fontSize: 12.5 },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  kicker: { fontWeight: '800', color: colors.navy },
+  kRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  k: { fontSize: 12.5, fontWeight: '800', color: colors.navy, letterSpacing: 0.4 },
+  kSub: { fontSize: 12.5, color: colors.muted },
+  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line },
+  look: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  lookName: { flex: 1, fontSize: 14.5, fontWeight: '700', color: colors.navy, lineHeight: 20 },
+  lookVal: { fontSize: 14.5, fontWeight: '700', color: colors.navy, lineHeight: 20, fontVariant: ['tabular-nums'] } as object,
+  lookChange: { fontSize: 13, fontWeight: '600', color: colors.muted, lineHeight: 20, textAlign: 'right' },
+  more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  moreText: { fontSize: 12.5, color: colors.muted, fontWeight: '600' },
+  ask: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  num: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#EEF1FA', alignItems: 'center', justifyContent: 'center', marginTop: -1 },
+  numText: { color: colors.navy, fontWeight: '800', fontSize: 12 },
+  add: { borderWidth: 1, borderColor: colors.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#fff' },
+  addText: { fontSize: 12.5, fontWeight: '700', color: colors.navy },
+  added: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 5 },
+  addedText: { fontSize: 12.5, fontWeight: '700', color: TAG_FG.good },
+  note: { backgroundColor: '#FBF7EF', borderColor: '#EADFC9', borderWidth: 1, borderRadius: radius.md, padding: 14, gap: 8 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
-  link: { color: colors.navy, textDecorationLine: 'underline', fontWeight: '600' },
-  table: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingBottom: 4 },
-  tr: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40 },
-  trHead: { borderBottomWidth: 1, borderBottomColor: colors.line, minHeight: 36 },
-  rowWrap: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  th: { fontSize: 11.5, fontWeight: '700', color: colors.muted, textAlign: 'right' },
-  td: { fontSize: 13.5, color: colors.text },
-  col: { width: 88, textAlign: 'right' },
-  numCell: { fontVariant: ['tabular-nums'] } as object,
-  colTag: { width: 170, alignItems: 'flex-start', paddingLeft: 10 },
-  rowNum: { fontWeight: '800', color: colors.navy },
-  group: { fontSize: 12, fontWeight: '700', color: colors.navy, paddingTop: 10, paddingBottom: 2 },
-  reminder: { flexDirection: 'row', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },
-  private: { backgroundColor: '#FBF7EF', borderColor: '#EADFC9' },
+  link: { fontSize: 13, color: colors.navy, fontWeight: '700' },
   privTag: { fontSize: 12, color: '#7A5600', fontWeight: '700' },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
 });

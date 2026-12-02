@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../../theme';
-import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection } from '../../../lib/trendCore';
+import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, DigestRow } from '../../../lib/trendCore';
 import { behaviorChart, routineChart, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import ChartView from './ChartView';
@@ -18,7 +18,7 @@ export const SECTION_TITLES = ['Hedef davranışlar', 'Rutin adımları', 'Zaman
 
 export default function TrendView({ t, view, onJump, onSection, strategyPick }: {
   t: TrendReport; view: View_;
-  onJump?: (section: number) => void;                       // yönetici özetindeki "bölüm n" bağlantısı
+  onJump?: (section: number) => void;                       // "Özet ve öneriler"deki adlar kendi bölümüne bağlantı
   onSection?: (section: number, node: View | null) => void; // bölümün görünümü (iOS'ta kaydırma için; web'de nativeID yeter)
   strategyPick?: (behaviorId: string) => void;              // bölüm 4: uzman başka hedef davranışı seçer
 }) {
@@ -34,16 +34,23 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
         </View>
       )}
 
-      <View style={st.summary}>
-        <Text style={st.summaryTitle}>{u ? 'Yönetici özeti' : 'Kısaca'}</Text>
-        {(u ? t.summary : t.family).map((s, i) => (
-          <View key={i} style={st.bulletRow}>
-            <Text style={st.bullet}>•</Text>
-            {u && onJump ? <Linked text={nb(s)} onJump={onJump} /> : <Text style={st.summaryText}>{nb(s)}</Text>}
-          </View>
-        ))}
-        {!u && !t.family.length && <Text style={st.summaryText}>Bu dönemde öne çıkan değişim yok.</Text>}
-      </View>
+      {u ? (
+        <View style={[st.summary, { gap: 0, paddingBottom: 0, overflow: 'hidden' }]}>
+          <Text style={[st.summaryTitle, { paddingBottom: 8 }]}>{DIGEST_TITLE}<Text style={st.summarySub}>{`  ·  son ${t.n} hafta`}</Text></Text>
+          <DigestRows rows={t.digest} onJump={onJump} bleed={16} />
+        </View>
+      ) : (
+        <View style={st.summary}>
+          <Text style={st.summaryTitle}>Kısaca</Text>
+          {t.family.map((s, i) => (
+            <View key={i} style={st.bulletRow}>
+              <Text style={st.bullet}>•</Text>
+              <Text style={st.summaryText}>{nb(s)}</Text>
+            </View>
+          ))}
+          {!t.family.length && <Text style={st.summaryText}>Bu dönemde öne çıkan değişim yok.</Text>}
+        </View>
+      )}
 
       {/* 1 Hedef davranışlar */}
       <Section n={1} onSection={onSection}>
@@ -126,22 +133,30 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
   );
 }
 
-// "… (bölüm 2)." → bağlantı cümlenin içinde, sözünü ettiği yerde: "… (bölüm 2 ›)". Hangi maddeye ait olduğu sorulmaz
-// (kullanıcı geri bildirimi 2 Aralık 2026: maddenin altındaki ayrı bağlantı satırı hangi maddeyle ilgili, anlaşılmıyordu).
-// İç içe Text tek metin düğümüdür; kayan satırda ayrı kutu ölçülmez.
-function Linked({ text, onJump }: { text: string; onJump: (n: number) => void }) {
-  const parts = text.split(/\(bölüm (\d)\)/g);   // tek sıradakiler bölüm numarası
+// Özet ve öneriler (ortak rapor.md §3.1; kullanıcı seçimi 2 Aralık 2026 "B"): solda kısa etiket, sağda kısa içerik.
+// Her ad kendi bölümüne bağlantıdır (hangi maddenin bağlantısı sorusu kalmaz); hiçbir şey gizlenmez. "Seansta" satırı
+// açık lacivert zeminde, kartın alt kenarına kadar. İç içe Text tek metin düğümüdür; kayan satırda ayrı kutu ölçülmez.
+// Danışan › Gelişim'in başındaki kısa özet de bunu kullanır (bağlantısız).
+export const DIGEST_TITLE = 'Özet ve öneriler';
+export function DigestRows({ rows, onJump, bleed = 0 }: { rows: DigestRow[]; onJump?: (n: number) => void; bleed?: number }) {
   return (
-    <Text style={st.summaryText}>
-      {parts.map((p, i) => (i % 2 === 0 ? p : (
-        <Text key={i}>
-          {'('}
-          <Text style={st.link} onPress={() => onJump(Number(p))} accessibilityRole="link" suppressHighlighting
-            accessibilityLabel={`Bölüm ${p}: ${SECTION_TITLES[Number(p) - 1]}`}>{`bölüm\u00a0${p}\u00a0›`}</Text>
-          {')'}
-        </Text>
-      )))}
-    </Text>
+    <View>
+      {rows.map((r, i) => {
+        const last = r.key === 'session';
+        return (
+          <View key={r.key} style={[st.dgRow, i === 0 && { borderTopWidth: 0 },
+            last && { backgroundColor: '#EEF1FA', borderTopWidth: 0, marginHorizontal: -bleed, paddingHorizontal: bleed, marginTop: 4, paddingVertical: 10 }]}>
+            <Text style={[st.dgLabel, last && { color: colors.navy }]}>{r.label}</Text>
+            <Text style={st.dgText}>
+              {r.parts.map((p, k) => (p.section && onJump ? (
+                <Text key={k} style={st.link} onPress={() => onJump(p.section as number)} accessibilityRole="link" suppressHighlighting
+                  accessibilityLabel={`${p.text}: bölüm ${p.section}, ${SECTION_TITLES[p.section - 1]}`}>{nb(p.text)}</Text>
+              ) : p.section ? <Text key={k} style={st.dgName}>{nb(p.text)}</Text> : nb(p.text)))}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -203,7 +218,7 @@ function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
   return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;
 }
 
-// Birden çok cümle varsa küçük yuvarlak madde imiyle (yönetici özetindeki gibi); tek cümle düz yazı. Baskıda da aynı (trendHtml block).
+// Birden çok cümle varsa küçük yuvarlak madde imiyle; tek cümle düz yazı. Baskıda da aynı (trendHtml block).
 function Items({ items }: { items: string[] }) {
   if (items.length === 1) return <Text style={st.body}>{nb(items[0])}</Text>;
   return (
@@ -514,6 +529,11 @@ const st = StyleSheet.create({
   badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
   summary: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.line },
   summaryTitle: { fontSize: 15, fontWeight: '800', color: colors.navy },
+  summarySub: { fontSize: 12.5, fontWeight: '500', color: colors.muted },
+  dgRow: { flexDirection: 'row', gap: 10, paddingVertical: 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  dgLabel: { width: 76, fontSize: 12, fontWeight: '800', color: colors.muted, lineHeight: 20, letterSpacing: 0.2 },
+  dgText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
+  dgName: { fontWeight: '600', color: colors.navy },
   bulletRow: { flexDirection: 'row', gap: 8 },
   bullet: { fontSize: 14, color: colors.navy, lineHeight: 21 },
   summaryText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 21 },

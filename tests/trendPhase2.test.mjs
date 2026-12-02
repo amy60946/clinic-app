@@ -35,7 +35,7 @@ const FORBIDDEN = ['işe yaradı', 'etkili', 'düzeldi', 'iyileşti', 'başarı'
 const forbiddenIn = (s) => FORBIDDEN.filter((w) => s.toLocaleLowerCase('tr').includes(w)).concat(/(^|[\s"'(])tanı([\s.,;:)]|$)/u.test(s) ? ['tanı'] : []);
 // Rapordaki bütün cümleler (Ayrıntı satırları dahil; alt bilgi hariç)
 function allText(t) {
-  const out = [...t.summary, ...t.family];
+  const out = [...t.digest.map((r) => r.parts.map((x) => x.text).join('')), ...t.family];
   const part = (x) => { if (!x) return; out.push(...(x.evaluation ?? []), ...(x.advice ?? []));
     if (x.family) out.push(...[x.family].flat()); if (x.line) out.push(x.line); if (x.foot) out.push(x.foot); if (x.caption) out.push(x.caption);
     for (const d of x.details ?? []) out.push(...(d.lines ?? []), d.table?.note ?? ''); };

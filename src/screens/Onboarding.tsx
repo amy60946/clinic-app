@@ -393,10 +393,10 @@ function BoardScene() {
 /* ---------- Danışan ekranı: geniş düzende sol menü (Planla · Takip), dar düzende bölüm seçici ---------- */
 
 const PLAN = ['Seanslar', 'Notlar', 'Rapor', 'Danışan Bilgileri'];
-const WATCH = ['Davranışlar ve Olaylar', 'Ev Rutinleri', 'Özet'];
+const WATCH = ['Davranışlar ve Olaylar', 'Ev Rutinleri', 'Gelişim'];
 const NAV_ICON: Record<string, Icon> = {
   Seanslar: 'calendar-outline', Notlar: 'create-outline', Rapor: 'print-outline', 'Danışan Bilgileri': 'person-circle-outline',
-  'Davranışlar ve Olaylar': 'locate-outline', 'Ev Rutinleri': 'repeat-outline', Özet: 'grid-outline',
+  'Davranışlar ve Olaylar': 'locate-outline', 'Ev Rutinleri': 'repeat-outline', Gelişim: 'grid-outline',
 };
 
 function ClientFrame({ active, sidebar, single, children }: { active: string; sidebar: boolean; single: boolean; children: React.ReactNode }) {
@@ -461,31 +461,17 @@ function ClientFrame({ active, sidebar, single, children }: { active: string; si
   );
 }
 
-const Segments = ({ items }: { items: string[] }) => (
-  <Box bg="#ECEEF3" style={styles.seg}>
-    {items.map((x, i) => (
-      <Box key={x} bg={i === 0 ? WHITE : '#ECEEF3'} style={styles.segItem}>
-        <T s={13} w={i === 0 ? '700' : '500'} c={i === 0 ? colors.navy : colors.muted} n={1}>{x}</T>
-      </Box>
-    ))}
-  </Box>
-);
-
 /* ---------- 3 · Ev Rutinleri: "+ Aileye öner" ---------- */
 
-const DAYS = ['Ça', 'Pe', 'Cu', 'Ct', 'Pz', 'Pt', 'Sa'];
-const WEEK: { title: string; done: number; cells: string }[] = [
-  { title: 'Yatağını topla', done: 5, cells: 'vxvvvvo' },
-  { title: 'Dişlerini fırçala', done: 7, cells: 'vvvvvvv' },
+// Rutin kartı (Ev Rutinleri, 2 Aralık 2026): son 7 günün kutuları (v onaylandı, n işaretlenmedi) ve son 4 haftanın oranı
+const WEEK: { title: string; rate: string; cells: string }[] = [
+  { title: 'Yatağını topla', rate: '%82', cells: 'vnvvvvv' },
+  { title: 'Dişlerini fırçala', rate: '%96', cells: 'vvvvvvv' },
 ];
-const CELL: Record<string, { icon: Icon; c: string }> = {
-  v: { icon: 'checkmark-circle', c: colors.ok }, x: { icon: 'close', c: colors.faint }, o: { icon: 'ellipse-outline', c: colors.faint },
-};
 
 function RoutineScene() {
   return (
     <>
-      <Segments items={['Haftalık', 'Zaman İçinde', 'Oranlar']} />
       <View style={[styles.inline, { gap: 10, rowGap: 14, flexWrap: 'wrap', marginTop: 2 }]}>
         <Box line={colors.line} style={styles.add}>
           <Ico name="download-outline" size={15} />
@@ -503,17 +489,25 @@ function RoutineScene() {
         </Spot>
       </View>
       <Box style={styles.cardBox}>
-        <View style={styles.weekRow}>
-          <T s={11} w="600" c={colors.muted} style={{ flex: 1 }}>Adım</T>
-          {DAYS.map((d) => <View key={d} style={styles.cell}><T s={11} w="600" c={colors.muted}>{d}</T></View>)}
+        <View style={[styles.weekRow, { gap: 10 }]}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <T s={15} w="700" n={1}>Sabah rutini</T>
+            <T s={11} c={colors.muted}>2 adım, her gün</T>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <T s={18} w="800">%93</T>
+            <T s={11} c={colors.muted}>son 7 gün</T>
+          </View>
         </View>
         {WEEK.map((r) => (
-          <View key={r.title} style={styles.weekRow}>
-            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <T s={13} w="600" n={1}>{r.title}</T>
-              <T s={11} c={colors.muted}>Son 7 gün: {r.done}</T>
+          <View key={r.title} style={[styles.weekRow, { gap: 10 }]}>
+            <T s={13} w="600" n={1} style={{ flex: 1, minWidth: 0 }}>{r.title}</T>
+            <View style={{ flexDirection: 'row', gap: 3 }}>
+              {r.cells.split('').map((k, i) => (k === 'v'
+                ? <Box key={i} bg="#4A4670" style={styles.day} />
+                : <Box key={i} line="#A9AEBB" style={[styles.day, { borderStyle: 'dashed' }]} />))}
             </View>
-            {r.cells.split('').map((k, i) => <View key={i} style={styles.cell}><Ico name={CELL[k].icon} size={k === 'x' ? 13 : 17} c={CELL[k].c} /></View>)}
+            <T s={12} w="700" style={{ width: 36, textAlign: 'right' }}>{r.rate}</T>
           </View>
         ))}
       </Box>
@@ -682,13 +676,12 @@ const styles = StyleSheet.create({
   grid: { borderRadius: 10, padding: 3, gap: 3 },
   gridRow: { flexDirection: 'row', gap: 3 },
   gridItem: { flex: 1, minWidth: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 4, borderRadius: 8 },
-  seg: { flexDirection: 'row', borderRadius: 10, padding: 3, gap: 3 },
-  segItem: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
   add: { height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
   pill: { height: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   cardBox: { borderRadius: 16, padding: 14, gap: 10 },
   weekRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cell: { width: 26, alignItems: 'center' },
+  day: { width: 13, height: 13, borderRadius: 4 },
   bcard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 14 },
   sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, padding: 16, gap: 8 },
 });

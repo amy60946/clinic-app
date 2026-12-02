@@ -52,7 +52,7 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
   };
 }
 
-// Rapor ve Özet aynı veriyi okur: bağlantı + gün başına bir kez (2 dakika), "Yeniden dene" taze okur
+// Rapor, Gelişim ve Ev Rutinleri aynı veriyi okur: bağlantı + gün başına bir kez (2 dakika), "Yeniden dene" taze okur
 const cache = new Map<string, { at: number; p: Promise<TrendSource> }>();
 export function getTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc'], fresh = false): Promise<TrendSource> {
   const key = `${linkId}|${today}`;

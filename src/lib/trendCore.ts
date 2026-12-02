@@ -111,11 +111,16 @@ export type KitSection = {
   triggers: KitTriggers | null; consequence: KitConsequence | null; states: KitStates | null;
   focus: { state: string; none: boolean } | null;   // olumlu tepki payı en düşük durum (bölüm 1 önerisi, R2 kartı 3)
 };
+// Özet ve öneriler (rapor.md §3.1): etiketli satırlar. parts sırayla okunur; section taşıyan parça o bölüme bağlantıdır.
+export type DigestKey = 'good' | 'bad' | 'same' | 'few' | 'pattern' | 'session';
+export type DigestPart = { text: string; section?: 1 | 2 | 3 | 4 };
+export type DigestRow = { key: DigestKey; label: string; parts: DigestPart[] };
+export const digestText = (r: DigestRow) => r.parts.map((p) => p.text).join('');
 export type TrendReport = {
   weeks: WeekCol[]; n: number; start: string; end: string;
   title: string; period: string;
   adequacy: { badges: string[]; warnings: string[] };
-  summary: string[]; family: string[];
+  digest: DigestRow[]; family: string[];
   behaviors: BehaviorCard[]; emptyBehaviors: string[]; noBehaviors: boolean;
   routines: RoutineSection | null;
   time: TimeSection | null;
@@ -1013,84 +1018,79 @@ export function buildTrend(r: TrendInput): TrendReport {
   else if (w.start < TRACE_START) warnings.push(`Durum izi ${numCase(longDate(TRACE_START), 'abl')} beri`);
   if (hollowCount >= N / 2) warnings.push('Haftaların yarısından çoğunda kayıt az');
 
-  const summary: string[] = [];
-  // Ö1 genel yön
+  // Özet ve öneriler (rapor.md §3.1; kullanıcı seçimi 2 Aralık 2026 "B, etiketli özet"): cümle yerine etiketli satırlar.
+  // Olumlu · Olumsuz · Değişmedi · Kayıt az · Örüntü · Seansta; boş satır yazılmaz, "Seansta" her zaman vardır.
+  // Her ad kendi bölümüne bağlantıdır (section); özet yeni sayı üretmez, en çok bir anahtar sayı taşır (en önemli değişim).
   const res = cards.filter((c) => c.result !== 'few');
+  const badSideOf = (c: BehaviorCard) => (c.downGood ? 'above' : 'below');
+  const r4Bad = (c: BehaviorCard) => !!c.r4 && c.r4.side === badSideOf(c);
   const goods = res.filter((c) => c.result === 'good'), bads = res.filter((c) => c.result === 'bad'), sames = res.filter((c) => c.result === 'same');
-  let o1 = '';
-  if (!active.length) o1 = 'Hedef davranış yok.';
-  else if (!res.length) o1 = 'Hedef davranışlarda karşılaştırma için kayıt henüz az.';
-  else {
-    const H = res.length;
-    const names = (xs: BehaviorCard[]) => andList(xs.map((c) => c.title));
-    const bits: string[] = [];
-    if (goods.length) bits.push(`${goods.length === H ? 'hepsi' : poss(goods.length)} olumlu yönde değişti (${names(goods)})`);
-    if (bads.length) bits.push(`${bads.length === H ? 'hepsi' : poss(bads.length)} olumsuz yönde (${names(bads)})`);
-    if (sames.length) bits.push(`${sames.length === H ? 'hiçbirinde' : possLoc(sames.length).replace(/^(\S+)/, '$1')} belirgin değişim yok`);
-    o1 = `${Cnt(H)} hedef davranışın ${bits.join(', ')}.`;
-  }
+  const fews = cards.filter((c) => c.result === 'few');
   const rc = routines?.compare.filter((c) => c.a !== null && c.b !== null && c.tag.dir !== 'same' && c.tag.dir !== 'few') ?? [];
-  // Rutin cümlesi: aynı yöndekiler birlikte ("Sabah rutininde ve Akşam rutininde onay arttı")
-  const loc = (c: (typeof rc)[number]) => (c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımlarda' : routineLoc(c.title));
-  const rs: string[] = [];
+  const rNom = (title: string) => (title === 'Rutin dışı adımlar' ? title : routineNom(title));
   const dip = rc.filter((c) => c.tag.dir === 'up' && c.negRun && !c.negRun.toEnd);
-  const ups = rc.filter((c) => c.tag.dir === 'up' && !dip.includes(c)), downs = rc.filter((c) => c.tag.dir === 'down');
-  if (ups.length) rs.push(`${andList(ups.map(loc))} onay arttı`);
-  for (const c of dip) rs.push(`${loc(c)} onay ${c.negRun!.h1}.–${c.negRun!.h2}. haftalarda azaldı, sonra yeniden artıyor`);
-  if (downs.length) rs.push(`${andList(downs.map(loc))} onay azaldı`);
-  if (rs.length) o1 += ` ${cap(rs.join('; '))}.`;
-  if (hollowCount >= N / 2) o1 += ' Kayıt az olduğu için değerlendirmeler temkinli okunmalı.';
-  summary.push(o1.trim());
-  // Ö2 en önemli değişim: R2 sonucu olan hedef davranışlar arasında mutlak göreli değişimi en büyük olan (eşitlikte olay sayısı);
-  // R2 yoksa en büyük rutin puan farkı
+  const ups = rc.filter((c) => c.tag.dir === 'up'), downs = rc.filter((c) => c.tag.dir === 'down');
+  // En önemli değişim: R2 sonucu olan hedef davranışlar arasında mutlak göreli değişimi en büyük olan (eşitlikte olay sayısı);
+  // R2 yoksa en büyük rutin puan farkı. Özetin tek anahtar sayısı budur.
   const r2s = cards.filter((c) => c.r2 && c.r2.dir !== 'same' && c.r2.dir !== 'few' && c.r2.p !== null)
     .sort((a, b) => (b.r2!.p as number) - (a.r2!.p as number) || b.incidents - a.incidents);
-  const big = [...rc].sort((a, b) => Math.abs(b.diff as number) - Math.abs(a.diff as number))[0];
-  if (r2s.length) {
-    const c = r2s[0], d = c.r2!;
-    const isDur = c.main === 'duration';
-    const verb = d.dir === 'down' ? (isDur ? 'kısaldı' : 'azaldı') : (isDur ? 'uzadı' : 'arttı');
-    summary.push(`${wordCase(c.title, 'loc')} ${isDur ? 'olay başına süre' : 'haftalık olay sayısı'}, ${lowerFirst(afterPhase(d))} sonra %${roundHalfUp(d.p as number)} ${verb} (bölüm 1).`);
-  } else if (big) {
-    const nm = big.title === 'Rutin dışı adımlar' ? 'Rutin dışı adımların' : routineGen(big.title);
-    summary.push(`${cap(nm)} onay oranı ilk 4 haftadan son 4 haftaya ${roundHalfUp(Math.abs(big.diff as number))} yüzde puan ${(big.diff as number) > 0 ? 'arttı' : 'azaldı'} (bölüm 2).`);
+  const keyCard = r2s[0] ?? null;
+  const big = keyCard ? null : [...rc].sort((a, b) => Math.abs(b.diff as number) - Math.abs(a.diff as number))[0] ?? null;
+  const keyNote = (c: BehaviorCard) => {
+    if (c !== keyCard) return null;
+    const d = c.r2!, isDur = c.main === 'duration';
+    return `%${roundHalfUp(d.p as number)} ${d.dir === 'down' ? (isDur ? 'kısaldı' : 'azaldı') : (isDur ? 'uzadı' : 'arttı')}`;
+  };
+  const bigNote = (c: (typeof rc)[number]) => (c === big ? `${roundHalfUp(Math.abs(c.diff as number))} yüzde puan ${(c.diff as number) > 0 ? 'arttı' : 'azaldı'}` : null);
+  type Item = { name: string; note: string | null; section: 1 | 2 | 3 | 4 };
+  const good: Item[] = [], bad: Item[] = [], same: Item[] = [];
+  for (const c of goods) if (!r4Bad(c)) good.push({ name: c.title, note: keyNote(c), section: 1 });
+  for (const c of ups) good.push({ name: rNom(c.title), section: 2,
+    note: dip.includes(c) ? `${c.negRun!.h1}.–${c.negRun!.h2}. haftalarda azaldı, yeniden artıyor` : bigNote(c) });
+  for (const c of cards) if (r4Bad(c)) bad.push({ name: c.title, section: 1,
+    note: c.r4!.since ? `${c.r4!.since}. haftadan beri ${c.downGood ? 'artıyor' : 'azalıyor'}` : `başlangıç aralığının ${c.downGood ? 'üstünde' : 'altında'}` });
+  for (const c of bads) if (!r4Bad(c)) bad.push({ name: c.title, note: keyNote(c) ?? moreText(c), section: 1 });
+  for (const c of downs) bad.push({ name: rNom(c.title), note: bigNote(c) ?? 'onay azaldı', section: 2 });
+  for (const c of routines?.compare ?? []) if (c.negRun?.toEnd && !downs.includes(c as (typeof rc)[number])) bad.push({ name: rNom(c.title), note: 'onay son haftalarda azalıyor', section: 2 });
+  for (const c of sames) if (!r4Bad(c)) same.push({ name: c.title, note: null, section: 1 });
+  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) same.push({ name: x.title, note: 'adım', section: 2 });
+  // Satır: adlar virgülle; her ad bağlantı, not ayraç içinde düz yazı. En çok 5 ad, kalanı "ve n konu daha".
+  const listParts = (xs: Item[]): DigestPart[] => {
+    const out: DigestPart[] = [];
+    xs.slice(0, 5).forEach((x, i) => {
+      if (i) out.push({ text: ', ' });
+      out.push({ text: x.name, section: x.section });
+      if (x.note === 'adım') out.push({ text: ' adımı' });
+      else if (x.note) out.push({ text: ` (${x.note})` });
+    });
+    if (xs.length > 5) out.push({ text: ` ve ${cnt(xs.length - 5)} konu daha` });
+    return out;
+  };
+  const digest: DigestRow[] = [];
+  if (good.length) digest.push({ key: 'good', label: 'Olumlu', parts: listParts(good) });
+  if (bad.length) digest.push({ key: 'bad', label: 'Olumsuz', parts: listParts(bad) });
+  if (same.length) digest.push({ key: 'same', label: 'Değişmedi', parts: listParts(same) });
+  if (fews.length || hollowCount >= N / 2) {
+    const parts = listParts(fews.map((c) => ({ name: c.title, note: null, section: 1 as const })));
+    if (hollowCount >= N / 2) parts.push({ text: `${parts.length ? '. ' : ''}Haftaların yarısından çoğunda kayıt az; değerlendirmeler temkinli okunmalı.` });
+    digest.push({ key: 'few', label: 'Kayıt az', parts });
   }
-  // Ö3 dikkat gereken alan (en çok 2) ve Ö5 eylemleri
-  const attention: { text: string; act: string }[] = [];
-  const badSideOf = (c: BehaviorCard) => (c.downGood ? 'above' : 'below');
-  for (const c of cards) if (c.r4 && c.r4.side === badSideOf(c)) attention.push({
-    text: c.downGood
-      ? `${c.title} ${c.r4.since ? `${c.r4.since}. haftadan beri artıyor ve ` : ''}son haftalarda başlangıç aralığının üstünde (bölüm 1).`
-      : `${c.title} ${c.r4.since ? `${c.r4.since}. haftadan beri azalıyor ve ` : ''}son haftalarda başlangıç aralığının altında (bölüm 1).`,
-    act: `${q(c.title)} için ${c.downGood ? 'artışın' : 'azalmanın'} başladığı dönemde evde neyin değiştiğini sorun`,
-  });
-  for (const c of cards) if (c.result === 'bad' && !(c.r4 && c.r4.side === badSideOf(c))) attention.push({
-    text: `${c.title} son haftalarda ${moreText(c)} (bölüm 1).`,
-    act: `${q(c.title)} için o dönemde evde neyin değiştiğini sorun`,
-  });
-  for (const s of routines?.steps.filter((x) => x.cls === 'Desteğe ihtiyaç duyan') ?? []) attention.push({
-    text: `${q(s.title)} adımında belirgin değişim yok (bölüm 2).`,
-    act: `${q(s.title)} adımını küçültmeyi ya da saatini değiştirmeyi konuşun`,
-  });
-  for (const c of routines?.compare ?? []) if (c.negRun?.toEnd) attention.push({
-    text: `${cap(c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımlarda' : routineLoc(c.title))} onay son haftalarda azalıyor (bölüm 2).`,
-    act: `${c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımların' : routineGen(c.title)} uzayıp uzamadığını sorun`,
-  });
-  const top2 = attention.slice(0, 2);
-  const fewN = cards.filter((c) => c.result === 'few').length;
-  summary.push(top2.length ? top2.map((x) => x.text).join(' ')
-    : fewN && !res.length ? `${Cnt(fewN)} hedef davranışta karşılaştırma için kayıt az; dikkat gereken alan için erken.`
-    : 'Dikkat gereken alan yok: değişimler olumlu ya da eşik altında.');
-  // Ö4 örüntü
+  // Örüntü: R10 yoğunlaşma ve R11 "genelin üzerinde" stratejisi (hangisi varsa)
   const above = strategy?.rows.find((x) => x.tag === 'above');
-  const o4: string[] = [];
-  if (time?.focus) o4.push(`Olaylar en çok ${time.focus.cluster} ${PART_PL_LOC[time.focus.part]} kaydedildi (bölüm 3)`);
-  if (above) o4.push(`${q(above.label)} olumlu tepkiyle genelden daha sık birlikte görüldü (bölüm 4)`);
-  if (o4.length) summary.push(`${cap(o4.join('; '))}.`);
-  // Ö5 önerilen sonraki adım
-  const acts = top2.map((x) => x.act);
-  if (!acts.length && goods.length) acts.push(`${q(goods[0].title)} için ${goods[0].r2 ? 'müdahaleyi' : 'bugünkü yaklaşımı'} sürdürmeyi konuşun`);
-  summary.push(acts.length ? `Seansta ${acts.join('; ')}.` : 'Seansta kayıtları aileyle birlikte gözden geçirin.');
+  const pattern: DigestPart[] = [];
+  if (time?.focus) pattern.push({ text: 'Olaylar en çok ' }, { text: `${time.focus.cluster} ${PART_PL[time.focus.part]}`, section: 3 }, { text: '.' });
+  if (above) pattern.push({ text: pattern.length ? ' ' : '' }, { text: q(above.label), section: 4 }, { text: ' olumlu tepkiyle genelden daha sık birlikte görüldü.' });
+  if (pattern.length) digest.push({ key: 'pattern', label: 'Örüntü', parts: pattern.filter((x) => x.text) });
+  // Seansta: dikkat gereken ilk iki konunun eylemi; yoksa olumlu davranış için "sürdürün"; o da yoksa genel cümle.
+  // Öncelik: (a) R4 olumsuz, (b) R2 / R2a olumsuz, (c) desteğe ihtiyaç duyan adım, (d) rutinde son haftaya kadar süren azalma.
+  const acts: string[] = [];
+  for (const c of cards) if (r4Bad(c)) acts.push(`${q(c.title)} için ${c.downGood ? 'artışın' : 'azalmanın'} başladığı dönemde evde neyin değiştiğini sorun`);
+  for (const c of cards) if (c.result === 'bad' && !r4Bad(c)) acts.push(`${q(c.title)} için o dönemde evde neyin değiştiğini sorun`);
+  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) acts.push(`${q(x.title)} adımını küçültmeyi ya da saatini değiştirmeyi konuşun`);
+  for (const c of routines?.compare ?? []) if (c.negRun?.toEnd) acts.push(`${c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımların' : routineGen(c.title)} uzayıp uzamadığını sorun`);
+  const top = acts.slice(0, 2);
+  if (!top.length && goods.length) top.push(`${q(goods[0].title)} için ${goods[0].r2 ? 'müdahaleyi' : 'bugünkü yaklaşımı'} sürdürmeyi konuşun`);
+  digest.push({ key: 'session', label: 'Seansta', parts: [{ text: top.length ? top.map((x) => `${cap(x)}.`).join(' ') : 'Kayıtları aileyle birlikte gözden geçirin.' }] });
 
   // Aile "Kısaca" (A1–A4): sayı yok, öneri yok
   const family: string[] = [];
@@ -1114,7 +1114,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     weeks: w.cols, n: N, start: w.start, end: w.end,
     title: 'Davranış trendi', period: `${rangeText(w.start, w.end)}, ${N}\u00a0hafta`,
     adequacy: { badges, warnings },
-    summary, family: family.slice(0, 4),
+    digest, family: family.slice(0, 4),
     behaviors: cards, emptyBehaviors, noBehaviors: !active.length,
     routines, time, strategy,
     footer: {
@@ -1127,6 +1127,6 @@ export function buildTrend(r: TrendInput): TrendReport {
   return out;
 }
 
-/* ---------- Kısa özet (danışan › Özet, Moyo Mercek 2) ---------- */
-// Yönetici özetinin ilk iki maddesi ve önerilen sonraki adım (en çok 3 madde)
-export const shortSummary = (t: TrendReport) => [t.summary[0], ...t.summary.slice(1, -1).slice(0, 1), t.summary[t.summary.length - 1]].filter(Boolean).slice(0, 3);
+/* ---------- Kısa özet (danışan › Gelişim, Moyo Mercek 2) ---------- */
+// Özetin yön satırları ve seans önerisi (Örüntü ve Kayıt az raporda kalır)
+export const shortDigest = (t: TrendReport) => t.digest.filter((r) => r.key === 'good' || r.key === 'bad' || r.key === 'same' || r.key === 'session');

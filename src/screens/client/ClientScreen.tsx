@@ -41,7 +41,7 @@ export type Tab = 'training' | 'behaviors' | 'summary' | 'routine' | 'goals' | '
 type Section = Exclude<Tab, 'suggestions'>;
 
 // Bölümler: geniş ekranda (web, iPad'de "Web görünümü") gruplu sol menü — Planla · Takip (kullanıcı kararı 30 Ekim 2026;
-// 23 Kasım 2026: "Kayıt" grubu Planla'ya katıldı, Ev Rutinleri Takip'te Özet'in üstünde); telefonda ve "iPad görünümü"nde gri zeminli seçici
+// 23 Kasım 2026: "Kayıt" grubu Planla'ya katıldı, Ev Rutinleri Takip'te Gelişim'in üstünde; "Özet" bölümünün adı 2 Aralık 2026'da "Gelişim" oldu, kullanıcı seçimi); telefonda ve "iPad görünümü"nde gri zeminli seçici
 // Lansman odağı (kullanıcı kararı 11 Kasım 2026, "A"): Takip Planı uzaktan ayar bayrağı `care_plan` (clientConfig.tsx CARE_PLAN_FLAG)
 // açık değilse menüde yok (verisi durur). Ebeveyn Eğitimi de bayrak arkasında (`parent_training`, PARENT_TRAINING_FLAG, 23 Kasım 2026);
 // kapalıyken danışan Ev Rutinleri'nde açılır.
@@ -57,7 +57,7 @@ const SECTIONS: { id: Section; label: string; icon: keyof typeof Ionicons.glyphM
   { id: 'details', label: 'Danışan Bilgileri', icon: 'person-circle-outline', group: 'plan' },
   { id: 'behaviors', label: 'Davranışlar ve Olaylar', icon: 'locate-outline', group: 'watch' },
   { id: 'routine', label: 'Ev Rutinleri', icon: 'repeat-outline', group: 'watch' },
-  { id: 'summary', label: 'Özet', icon: 'grid-outline', group: 'watch' },
+  { id: 'summary', label: 'Gelişim', icon: 'grid-outline', group: 'watch' },
 ];
 
 export const MAX_WEEKS = 8;
@@ -79,7 +79,7 @@ export type ClientCtx = {
   today: string;
   weeks: number;
   reload?: () => Promise<void>;     // çocuğun görev/kayıt verisini yeniden okur (aile az önce bir öneriyi kabul ettiyse)
-  openReport?: () => void;          // Özet'teki kısa özetten Rapor'a (Davranış trendi; Moyo Mercek 2)
+  openReport?: () => void;          // Gelişim'deki kısa özetten ve Ev Rutinleri'nden Rapor'a (Davranış trendi; Moyo Mercek 2)
   scrollTo?: (node: View) => void;  // iPhone / iPad'de sayfayı bir görünüme kaydırır (rapor özetindeki "bölüm n" bağlantısı)
   // Davranış Kayıtları bölümü kalktı (10 Kasım 2026); Takip Planı'ndaki "Davranış kaydı · son 4 hafta" satırı yalnız bilgi (openAbc verilmez)
   openAbc?: (goalId: string) => void;
@@ -118,7 +118,7 @@ export default function ClientScreen({
   const [switcher, setSwitcher] = useState(false);
   const [sessionsOpen, setSessionsOpen] = useState(false);   // dar düzende Seanslar alttan açılan pencerede (5.b A)
   // dar düzende Danışan Bilgileri de alttan pencerede (kullanıcı geri bildirimi 2 Aralık 2026, Moyo Mercek geri bildirim 12): ada dokununca
-  // bölüm değişiyor, Özet | Rapor seçicisi kayboluyor ve geri dönüş yolu görünmüyordu; pencere kapanınca kalınan yere dönülür
+  // bölüm değişiyor, Gelişim | Rapor seçicisi kayboluyor ve geri dönüş yolu görünmüyordu; pencere kapanınca kalınan yere dönülür
   const [infoOpen, setInfoOpen] = useState(false);
   const [stripKey, setStripKey] = useState(0);
   const { desktop } = useLayout();
@@ -292,7 +292,7 @@ export default function ClientScreen({
       {ctx && (
         <>
           {bar && (tab === 'summary' || tab === 'report') && (
-            <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Özet' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
+            <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Gelişim' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
           )}
           {!bar && !menuOpen && (
             <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={`Bölüm: ${sections.find((x) => x.id === tab)?.label ?? ''}. Menüyü aç`} style={styles.closedMenu}>
@@ -301,8 +301,9 @@ export default function ClientScreen({
               <Ionicons name="chevron-down" size={16} color={colors.navy} />
             </Pressable>
           )}
-          {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok */}
-          {['summary', 'routine'].includes(tab) && !(tab === 'routine' && routineView === 'suggest') && (
+          {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok. Ev Rutinleri'nin dönemleri sabit
+              (son 7 gün, 4 hafta, 12 hafta; rutin kartları, 2 Aralık 2026) */}
+          {tab === 'summary' && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
               <Text style={styles.small}>Dönem</Text>
               <View style={{ flex: 1, maxWidth: 220 }}>
@@ -438,15 +439,15 @@ export default function ClientScreen({
 
 // Danışanlar arasında hızlı geçiş (sol menüdeki ad)
 // Telefon ve iPad görünümünde bölümler altta yüzen çubukta (30112026 listesi, Moyo Mercek: 4, seçenek A; 5.a tekil adlar, 5.b A
-// dört öğe): Rutin · Davranış · Özet · Notlar (+ bayrak açıkken Eğitim, Plan). Seanslar çubukta değil, her bölümün üstündeki
-// "Sıradaki seans" şeridinde (SessionStrip; dokununca liste alttan açılır). Rapor Özet'in içinde (Özet | Rapor), Danışan Bilgileri
+// dört öğe): Rutin · Davranış · Gelişim · Notlar (+ bayrak açıkken Eğitim, Plan). Seanslar çubukta değil, her bölümün üstündeki
+// "Sıradaki seans" şeridinde (SessionStrip; dokununca liste alttan açılır). Rapor Gelişim'in içinde (Gelişim | Rapor), Danışan Bilgileri
 // çocuğun adına dokununca. Ana menüyle aynı bileşen ve aynı açık renk.
 const BAR: BarItem<Section>[] = [
   { id: 'training', label: 'Eğitim', icon: 'school-outline', iconOn: 'school' },
   { id: 'goals', label: 'Plan', icon: 'flag-outline', iconOn: 'flag' },
   { id: 'routine', label: 'Rutin', icon: 'repeat-outline', iconOn: 'repeat' },
   { id: 'behaviors', label: 'Davranış', icon: 'locate-outline', iconOn: 'locate' },
-  { id: 'summary', label: 'Özet', icon: 'grid-outline', iconOn: 'grid' },
+  { id: 'summary', label: 'Gelişim', icon: 'grid-outline', iconOn: 'grid' },
   { id: 'notes', label: 'Notlar', icon: 'create-outline', iconOn: 'create' },
 ];
 

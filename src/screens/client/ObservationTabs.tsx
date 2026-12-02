@@ -10,22 +10,23 @@ import {
 } from '../../lib/metrics';
 import type { ClientCtx } from './ClientScreen';
 import { skillName } from '../../skills';
-import { buildTrend, shortSummary, DEFAULT_WEEKS } from '../../lib/trendCore';
+import { buildTrend, shortDigest, DEFAULT_WEEKS, type DigestRow } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource } from '../../lib/trendData';
+import { DigestRows } from './report/TrendView';
 import { track } from '../../lib/track';
 
 const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 
-/* ---------- Özet ---------- */
+/* ---------- Gelişim (eski adı Özet) ---------- */
 
-// Davranış trendinin kısa özeti (Moyo Mercek 2; ortak rapor.md §10): yönetici özetinin ilk maddeleri ve önerilen adım
+// Davranış trendinin kısa özeti (Moyo Mercek 2; ortak rapor.md §3.1): raporun "Özet ve öneriler"inden yön satırları ve seans önerisi
 function TrendBrief({ client, data, today, openReport }: ClientCtx) {
-  const [lines, setLines] = useState<string[] | null>(null);
+  const [lines, setLines] = useState<DigestRow[] | null>(null);
   useEffect(() => {
     let live = true;
     const child = data.child?.name ?? client.child_name;
     (data.sample ? loadSampleSource(today) : getTrendSource(client.link_id, client.child_id, today, data.abc))
-      .then((src) => { if (live) setLines(shortSummary(buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child }))); })
+      .then((src) => { if (live) setLines(shortDigest(buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child }))); })
       .catch(() => { if (live) setLines(null); });
     return () => { live = false; };
   }, [client.link_id, client.child_id, today, data]);
@@ -33,15 +34,10 @@ function TrendBrief({ client, data, today, openReport }: ClientCtx) {
   return (
     <>
       <Label>{`Davranış trendi · son ${DEFAULT_WEEKS} hafta`}</Label>
-      <Card style={{ gap: 8 }}>
-        {lines.map((l, i) => (
-          <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
-            <Text style={{ fontSize: 14, color: colors.navy, lineHeight: 20 }}>•</Text>
-            <Text style={{ flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 }}>{l.replace(/ \(bölüm \d\)/g, '')}</Text>
-          </View>
-        ))}
+      <Card style={{ gap: 0, paddingBottom: openReport ? undefined : 0, overflow: 'hidden' }}>
+        <DigestRows rows={lines} bleed={20} />
         {openReport && (
-          <Pressable onPress={() => { track('summary.trend_open'); openReport(); }} accessibilityRole="button" hitSlop={6} style={{ alignSelf: 'flex-start', paddingTop: 2 }}>
+          <Pressable onPress={() => { track('summary.trend_open'); openReport(); }} accessibilityRole="button" hitSlop={6} style={{ alignSelf: 'flex-start', paddingTop: 12 }}>
             <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.navy }}>Raporun tamamı ›</Text>
           </Pressable>
         )}
@@ -97,7 +93,8 @@ function Row({ k, v }: { k: string; v: string }) {
 
 /* ---------- Rutin (görev başına, beceri alanı, Yapamam nedenleri, ret notları) ---------- */
 
-export function RoutineTab({ data, today, weeks }: ClientCtx) {
+// noSteps: Ev Rutinleri'nin altındaki açılır bölüm (adımlar rutin kartlarında; burada yalnız beceri, "Yapamam", notlar)
+export function RoutineTab({ data, today, weeks, noSteps }: ClientCtx & { noSteps?: boolean }) {
   const from = windowStarts(today, weeks)[0];
   const tasks = useMemo(() => perTask(data.tasks, data.completions, today, weeks), [data, today, weeks]);
   const skills = useMemo(() => bySkill(data.tasks, data.completions, from, lastFullDay(today)), [data, from, today]);
@@ -112,6 +109,7 @@ export function RoutineTab({ data, today, weeks }: ClientCtx) {
   if (!tasks.length) return <Empty text="Bu dönemde planlanmış adım yok." />;
   return (
     <View>
+      {!noSteps && (<>
       <Label>Adım başına (en zorlanandan başlayarak)</Label>
       <Card style={{ gap: 14 }}>
         {tasks.map((s) => (
@@ -137,6 +135,7 @@ export function RoutineTab({ data, today, weeks }: ClientCtx) {
       <Text style={styles.note}>
         Ustalık: tamamlanmış son {MASTERY_WEEKS} haftanın her birinde ≥ %{MASTERY_RATE}. Ödülü azaltmak ya da yeni davranış hedefi koymak için bir işaret; kalıcı değişimi garanti etmez.
       </Text>
+      </>)}
 
       <Label>Beceri alanına göre</Label>
       <Card style={{ gap: 10 }}>

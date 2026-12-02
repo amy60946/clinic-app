@@ -4,7 +4,7 @@
 // Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
 import type { TrendReport, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
-import type { PrepReport, PrepCard, PrepRow } from './prepCore.ts';
+import type { PrepReport, PrepRow } from './prepCore.ts';
 import { behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
 
@@ -235,18 +235,6 @@ function kitSection(K: KitSection, ekRef: (title: string, details: Detail[]) => 
 
 /* ---------- R2 · Seans öncesi hazırlık ---------- */
 
-const rowsText = (ns: number[]) => {
-  if (!ns.length) return '';
-  const contiguous = ns.every((n, i) => i === 0 || n === ns[i - 1] + 1);
-  return ns.length === 1 ? `satır ${ns[0]}` : contiguous ? `satır ${ns[0]}–${ns[ns.length - 1]}` : `satır ${ns.join(', ')}`;
-};
-
-function prepCardHtml(c: PrepCard): string {
-  const refs = [c.rows.length ? `Sayılar: durum tablosu, ${rowsText(c.rows)}` : '', c.link ?? ''].filter(Boolean).join(' · ');
-  return `<div class="kart pk"><div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">${esc(c.sub)}</div></div>${chip(c.tag)}</div>${
-    refs ? `<p class="ref">${esc(refs)}</p>` : ''}<p><b>Soru ·</b> ${esc(c.question)}</p><p><b>Seanstan sonra ·</b> ${esc(c.after)}</p></div>`;
-}
-
 function prepTable(p: PrepReport, foot: string): string {
   const cols = '26px minmax(0,1fr) 84px 84px 168px', colsM = '26px minmax(0,1fr) 70px 70px';
   const row = (r: PrepRow) => `<div class="row"><div class="n">${r.n ?? ''}</div><div class="ad">${esc(r.label)}</div><div class="n">${esc(r.now)}</div><div class="n">${esc(r.prev)}</div><div class="yon">${chip(r.tag)}</div></div>`;
@@ -262,15 +250,20 @@ function prepBody(p: PrepReport, kicker: string): string {
   const per = m ? m[1] : `son ${p.days} gün, önceki ${p.days} günle`;
   const foot = m ? m[2] : p.note;
   const head = `<header class="bas"><div class="kicker">${esc(kicker)}</div><h1>Seans öncesi hazırlık</h1><p class="meta">Seans › ${esc(p.title)} · dönem: ${esc(per)}</p><p class="meta">${esc(rangeText(p.start, p.end))} · karşılaştırma ${esc(rangeText(p.prevStart, p.prevEnd))}</p></header>`;
-  const summary = p.summary.length ? `<div class="ozet"><div class="lbl">Özet</div>${paras(p.summary)}</div>` : '';
-  const cards = p.cards.map(prepCardHtml);
-  const topics = cards.length ? section('', 'Bakılacak konular', cards[0], cards.slice(1).join('')) : '';
+  // Üç sabit blok (§4.2–4.4): Bak · Sor · Hatırla; ardından tam durum tablosu ve sayımlar
+  const cls = (g: boolean | null) => (g === true ? ' class="iyi"' : g === false ? ' class="kotu"' : '');
+  const bak = section('', `Bak · son ${p.days} gün`, p.look.length
+    ? `<table class="bak"><tbody>${p.look.map((l) => `<tr><td>${l.topic ? `<b>${esc(l.name)}</b>` : esc(l.name)}</td><td class="n">${esc(l.value)}</td><td${cls(l.good)}>${esc(l.change)}</td></tr>`).join('')}</tbody></table>`
+    : `<p>${p.empty ? 'Son seanstan bu yana kayıt yok.' : 'Bu dönemde öne çıkan konu yok.'}</p>`);
+  const sor = section('', 'Sor · bu seansta', p.ask.length
+    ? `<ol class="sor">${p.ask.map((x) => `<li>${esc(x.text)}<div class="alt">Seanstan sonra: ${esc(x.after)}</div></li>`).join('')}</ol>`
+    : `<p>${p.empty ? 'Kayıt olmadığı için soru yok.' : 'Bu dönemde öne çıkan konu yok.'}</p>`);
   const table = p.rows.length || p.others.length ? section('', 'Durum tablosu', prepTable(p, foot)) : '';
-  const rem = p.reminders.length
-    ? section('', 'Hatırlatıcılar', `<ul class="hat-l">${p.reminders.map((r) => `<li>${esc(r.text)}${r.private ? ' <span class="ozel">yalnız sen</span>' : ''}</li>`).join('')}</ul>`)
-    : '';
-  const det = p.details.length ? section('', 'Ayrıntı', `<div class="ayr kutu">${paras(p.details)}</div>`) : '';
-  return `<div class="r2">${head}${summary}${topics}${table}${rem}${det}<footer class="altb">${esc(p.footer)}</footer></div>`;
+  const rem = section('', 'Hatırla', p.reminders.length
+    ? `<ul class="hat-l">${p.reminders.map((r) => `<li>${esc(r.text)}${r.private ? ' <span class="ozel">yalnız sen</span>' : ''}</li>`).join('')}</ul>`
+    : '<p>Hatırlatıcı yok.</p>');
+  const det = p.details.length ? section('', 'Sayımlar', `<div class="ayr kutu">${paras(p.details)}</div>`) : '';
+  return `<div class="r2">${head}${bak}${sor}${rem}${table}${det}<footer class="altb">${esc(p.footer)}</footer></div>`;
 }
 
 export function buildPrepHtml(p: PrepReport, child?: string): string {
@@ -313,6 +306,21 @@ li{margin:0 0 3px}
 .rozet.uyari{background:#F6EBD9;color:#7A5600}
 .ozet{border:1px solid #E8EAEF;border-left:3px solid #0F1B3D;border-radius:8px;padding:8px 12px 6px;margin:0 0 8px}
 .ozet .lbl{margin-top:0}
+table.bak{width:100%;border-collapse:collapse}
+table.bak td{padding:4px 8px 4px 0;border-top:1px solid #E8EAEF;vertical-align:top}
+table.bak tr:first-child td{border-top:0}
+table.bak td.n{white-space:nowrap;font-weight:700}
+table.bak td.iyi{color:#2F7D4A;font-weight:600}
+table.bak td.kotu{color:#7A5600;font-weight:600}
+ol.sor{margin:0;padding-left:18px}
+ol.sor li{margin:0 0 5px}
+.ozet table.dg{width:100%;border-collapse:collapse;margin:2px 0 4px}
+.ozet table.dg th{width:74px;text-align:left;vertical-align:top;font-size:8.5pt;color:#5A6172;font-weight:700;padding:3px 8px 3px 0;border-top:1px solid #E8EAEF}
+.ozet table.dg td{vertical-align:top;padding:3px 0;border-top:1px solid #E8EAEF}
+.ozet table.dg tr:first-child th,.ozet table.dg tr:first-child td{border-top:0}
+.ozet table.dg b{font-weight:600;color:#0F1B3D}
+.ozet table.dg tr.sn th,.ozet table.dg tr.sn td{background:#EEF1FA;padding:5px 6px}
+.ozet table.dg tr.sn th{color:#0F1B3D}
 figure{margin:4px 0 6px}
 figure svg{display:block;width:100%;height:auto}
 .lejant{display:flex;flex-wrap:wrap;gap:3px 14px;color:#5A6274;font-size:8.5pt;margin:2px 0 6px}
@@ -406,7 +414,8 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
       t.adequacy.warnings.map((w) => `<span class="rozet uyari">${esc(w)}</span>`).join('')}</div></div>`
     : '';
   const summary = view === 'u'
-    ? (t.summary.length ? `<div class="ozet"><div class="lbl">Yönetici özeti</div><ul>${t.summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
+    ? (t.digest.length ? `<div class="ozet"><div class="lbl">Özet ve öneriler · son ${t.n} hafta</div><table class="dg">${t.digest.map((r) =>
+      `<tr${r.key === 'session' ? ' class="sn"' : ''}><th>${esc(r.label)}</th><td>${r.parts.map((x) => (x.section ? `<b>${esc(x.text)}</b>` : esc(x.text))).join('')}</td></tr>`).join('')}</table></div>` : '')
     : (t.family.length ? `<div class="ozet"><div class="lbl">Kısaca</div><ul>${t.family.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
 
   const s1 = behaviorsSection(t, view, ekRef);
