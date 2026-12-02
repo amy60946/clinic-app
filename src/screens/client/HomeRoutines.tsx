@@ -70,7 +70,7 @@ function Box({ kind, size }: { kind: BoxKind; size: number }) {
 const FEW = { bg: '#EEF0F4', fg: colors.muted };
 const CLS: Record<StepClass, { bg: string; fg: string }> = {
   'Yerleşen': { bg: colors.easy.bg, fg: colors.easy.fg },
-  'Gelişen': { bg: colors.today, fg: colors.navy },
+  'Gelişen': { bg: '#DCE7FB', fg: '#1F3F8F' },
   'Desteğe ihtiyaç duyan': { bg: '#FFF3D6', fg: '#7A5600' },
   'Değişmedi': FEW,
 };
@@ -122,7 +122,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   const from = addDays(today, -DEFAULT_WEEKS * 7);
   const card = (c: RoutineCard, i: number) => (
     <RoutineCardView key={c.id} card={c} weeks={board!.weeks} open={isOpen(c, i)} onToggle={() => toggle(c, i)} first={i === 0}
-      narrow={!two && width < 420} onStep={(s) => setOpen(s.task)} />
+      narrow={!two && width < 420} tight={!two && width > 0 && width < 352} onStep={(s) => setOpen(s.task)} />
   );
   return (
     <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== width) setWidth(w); }}>
@@ -229,11 +229,12 @@ function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => v
 
 /* ---------- Rutin kartı ---------- */
 
-function RoutineCardView({ card, weeks, open, onToggle, first, narrow, onStep }: {
-  card: RoutineCard; weeks: number; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; onStep: (s: StepLine) => void;
+function RoutineCardView({ card, weeks, open, onToggle, first, narrow, tight, onStep }: {
+  card: RoutineCard; weeks: number; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; tight: boolean; onStep: (s: StepLine) => void;
 }) {
-  const size = narrow ? 13 : 16;
-  const cellsW = 7 * size + 6 * 3;
+  // Küçük telefonda (≤ 390 px) kutular biraz küçülür: "Desteğe ihtiyaç duyan" etiketi ad sütununa tek satır sığsın
+  const size = tight ? 11 : narrow ? 13 : 16, gap = tight ? 2 : 3;
+  const cellsW = 7 * size + 6 * gap;
   const has = card.rates.some((x) => x !== null);
   const compare = card.first !== null && card.last !== null;
   return (
@@ -254,7 +255,7 @@ function RoutineCardView({ card, weeks, open, onToggle, first, narrow, onStep }:
       {has && (
         <View style={styles.sparkRow} accessible
           accessibilityLabel={compare ? `${weeks} haftalık onay oranı: ilk 4 hafta yüzde ${card.first}, son 4 hafta yüzde ${card.last}` : `${weeks} haftalık onay oranı çizgisi`}>
-          <View style={{ flex: 1, minWidth: 0 }}><Sized height={32}>{(w) => <Spark rates={card.rates} width={w} height={32} />}</Sized></View>
+          <View style={{ flex: 1, minWidth: 0 }}><View style={{ maxWidth: 420 }}><Sized height={32}>{(w) => <Spark rates={card.rates} width={w} height={32} />}</Sized></View></View>
           <View style={{ alignItems: 'flex-end' }}>
             <Text style={styles.small}>{`${weeks} hafta`}</Text>
             <Text style={styles.sparkVal}>{compare ? `%${card.first} → %${card.last}` : 'kayıt az'}</Text>
@@ -278,9 +279,9 @@ function RoutineCardView({ card, weeks, open, onToggle, first, narrow, onStep }:
                   style={({ pressed }) => [styles.stepRow, styles.rowLine, pressed && { backgroundColor: '#F7F8FA' }]}>
                   <View style={{ flex: 1, minWidth: 0, gap: 4, alignItems: 'flex-start' }}>
                     <Text style={styles.step} numberOfLines={2}>{s.task.emoji ? `${s.task.emoji} ` : ''}{s.task.title}</Text>
-                    <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]}>{clsName}</Text>
+                    <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]} numberOfLines={1}>{clsName}</Text>
                   </View>
-                  <View style={{ width: cellsW, flexDirection: 'row', gap: 3 }}>
+                  <View style={{ width: cellsW, flexDirection: 'row', gap }}>
                     {s.cells.map((c) => (
                       <View key={c.date} accessibilityLabel={`${dayName(c.date)}: ${CELL[c.state].label}`}><Box kind={BOX[c.state]} size={size} /></View>
                     ))}

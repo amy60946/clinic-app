@@ -236,7 +236,7 @@ function kitSection(K: KitSection, ekRef: (title: string, details: Detail[]) => 
 /* ---------- R2 · Seans öncesi hazırlık ---------- */
 
 function prepTable(p: PrepReport, foot: string): string {
-  const cols = '26px minmax(0,1fr) 84px 84px 168px', colsM = '26px minmax(0,1fr) 70px 70px';
+  const cols = '26px minmax(0,1fr) 84px 84px 204px', colsM = '26px minmax(0,1fr) 70px 70px';
   const row = (r: PrepRow) => `<div class="row"><div class="n">${r.n ?? ''}</div><div class="ad">${esc(r.label)}</div><div class="n">${esc(r.now)}</div><div class="n">${esc(r.prev)}</div><div class="yon">${chip(r.tag)}</div></div>`;
   const grp = (title: string) => `<div class="row grp"><div>${esc(title)}</div></div>`;
   const head = `<div class="row hd"><div class="n">#</div><div>Ölçüm</div><div class="n">Son ${p.days} gün</div><div class="n">Önceki ${p.days} gün</div><div class="yon">Yön</div></div>`;
@@ -302,6 +302,7 @@ li{margin:0 0 3px}
 .alt{color:#5A6274;font-size:9pt;margin-top:2px}
 .tur{white-space:nowrap;margin-left:10px}
 .etiket{display:inline-block;padding:2px 9px;border-radius:999px;font-size:9pt;font-weight:600;white-space:nowrap}
+.lst.durum .yon .etiket{white-space:normal;border-radius:10px}
 .rozet{display:inline-block;padding:2px 8px;border-radius:6px;background:#EEEDF3;color:#4A4670;font-size:9pt;margin:0 4px 4px 0}
 .rozet.uyari{background:#F6EBD9;color:#7A5600}
 .ozet{border:1px solid #E8EAEF;border-left:3px solid #0F1B3D;border-radius:8px;padding:8px 12px 6px;margin:0 0 8px}
