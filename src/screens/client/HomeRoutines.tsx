@@ -67,7 +67,7 @@ function Box({ kind, size }: { kind: BoxKind; size: number }) {
 }
 
 // Her adımda bir etiket (satırlar eşit yükseklikte): sınıf renkli, "Değişmedi" ve "Az veri" nötr gri
-const FEW = { bg: '#EEF0F4', fg: colors.muted };
+const FEW = { bg: '#EEF0F4', fg: '#565D70' };   // gri zeminde okunur koyulukta (colors.muted burada soluk kalıyor)
 const CLS: Record<StepClass, { bg: string; fg: string }> = {
   'Yerleşen': { bg: colors.easy.bg, fg: colors.easy.fg },
   'Gelişen': { bg: '#DCE7FB', fg: '#1F3F8F' },
