@@ -66,12 +66,24 @@ table.feat td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
 .ph .dl .dt{font-size:8.5px;font-weight:700;color:var(--m-muted);letter-spacing:.02em;padding-top:1px}
 .ph .dl.s{background:var(--m-today);margin:2px -9px -8px;padding:6px 9px;border-radius:0 0 9px 9px;border-top:0}
 .ph .dl.s .dt{color:var(--m-navy)}
-.ph .bk{display:grid;grid-template-columns:1fr auto 78px;gap:6px;align-items:baseline;padding:5px 0;border-top:1px solid var(--m-line)}
+.ph .bk{display:grid;grid-template-columns:1fr auto 94px;gap:6px;align-items:baseline;padding:5px 0;border-top:1px solid var(--m-line)}
 .ph .bk.f{border-top:0;padding-top:1px}
 .ph .bk .dn,.ph .bk .up{font-size:9px;text-align:right}
 .ph .nq{display:grid;grid-template-columns:13px 1fr;gap:5px;line-height:1.4}
 .ph .nq b{width:13px;height:13px;border-radius:7px;background:var(--m-today);color:var(--m-navy);font-size:8.5px;display:grid;place-items:center;margin-top:1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ph .sc{display:block;position:relative;height:11px;font-size:8px;color:#5A6172}
+.ph .sc i{font-style:normal;position:absolute;top:0;transform:translateX(-50%)}
+.ph .sc i:nth-child(1){left:5.4%}.ph .sc i:nth-child(2){left:50%}.ph .sc i:nth-child(3){left:94.6%}
+.ph .st{grid-template-columns:1fr 56px 38px}
+.ph .st .cl{font-size:8px;padding:1px 5px}
+.why,.qs,.src,.note2{max-width:860px}
+ul.pc li{display:block;position:relative;padding-left:22px}
+ul.pc li::before{position:absolute;left:0;top:0}
+label.pick input,.q input[type=radio]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;margin:0;border:2px solid var(--muted);border-radius:50%;background:transparent;cursor:pointer}
+label.pick input:checked,.q input[type=radio]:checked{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 42%,transparent 46%)}
+.q input[type=radio]{width:15px;height:15px}
+@media (max-width:600px){table.feat td:first-child{white-space:normal}table.feat td,table.feat th{padding:6px 5px}}
 sup{font-size:10px;color:var(--muted);font-weight:600;line-height:0}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 </style>
@@ -114,7 +126,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     <div class="opts">
       <article class="opt">
         <div class="opt-h"><span class="tag">A</span><h3>Maddeli cümleler</h3></div>
-        <div class="ph" style="height:520px" aria-label="Çizim: beş maddeli cümle, bağlantılar cümlenin içinde">
+        <div class="ph" style="height:556px" aria-label="Çizim: beş maddeli cümle, bağlantılar cümlenin içinde">
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Deniz</div><div class="s">Örnek aile</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
           <div class="scr" style="position:relative">
@@ -135,34 +147,34 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
       </article>
 
       <article class="opt rec">
-        <div class="opt-h"><span class="tag">B</span><h3>Etiketli özet: solda başlık, sağda kısa içerik</h3><span class="badge">Önerim</span></div>
-        <div class="ph" style="height:520px" aria-label="Çizim: Olumlu, Olumsuz, Değişmedi, Örüntü ve Seansta satırları">
+        <div class="opt-h"><span class="tag">B</span><h3>Etiketli özet</h3><span class="badge">Önerim</span></div>
+        <div class="ph" style="height:556px" aria-label="Çizim: Olumlu, Olumsuz, Değişmedi, Örüntü ve Seansta satırları">
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Deniz</div><div class="s">Örnek aile</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
           <div class="scr">
             <div class="seg"><span>Özet</span><span class="on">Rapor</span></div>
             <div class="c" style="gap:0">
               <div class="ttl" style="padding-bottom:5px">Özet ve öneriler <span class="m" style="font-weight:500">· son 12 hafta</span></div>
-              <div class="dl"><span class="dt">Olumlu</span><span><span class="il">Ekranı kapatırken ağlama</span> (%40 azaldı) · <span class="il">Yatma saati direnci</span> · <span class="il">Sabah ve Akşam rutini</span></span></div>
+              <div class="dl"><span class="dt">Olumlu</span><span><span class="il">Ekranı kapatırken ağlama</span> (%40 azaldı), <span class="il">Yatma saati direnci</span>, <span class="il">Sabah ve Akşam rutini</span></span></div>
               <div class="dl"><span class="dt">Olumsuz</span><span><span class="il">Kardeşine vurma</span> (8. haftadan beri artıyor)</span></div>
               <div class="dl"><span class="dt">Değişmedi</span><span><span class="il">Çanta hazırlama</span> adımı</span></div>
-              <div class="dl"><span class="dt">Örüntü</span><span><span class="il">Hafta içi akşamları</span> · <span class="il">Önceden 5 dakika uyarısı</span> olumlu tepkiyle daha sık</span></div>
+              <div class="dl"><span class="dt">Örüntü</span><span>Olaylar en çok <span class="il">hafta içi akşamları</span>. <span class="il">Önceden 5 dakika uyarısı</span>nda olumlu tepki daha sık.</span></div>
               <div class="dl s"><span class="dt">Seansta</span><span>Artışın başladığı dönemde evde neyin değiştiğini sorun. Çanta hazırlama adımını küçültmeyi ya da saatini değiştirmeyi konuşun.</span></div>
             </div>
             <div class="c">
               <div class="r"><span class="b g">1 · Hedef davranışlar</span><span class="chip ok">↓ Azaldı · olumlu</span></div>
               <div class="m">Ekranı kapatırken ağlama · haftalık olay sayısı</div>
-              <svg class="ch" viewBox="0 0 220 62" role="img" aria-label="Haftalık olay sayısı 12 haftada 8'den 3'e iniyor; 5. haftada müdahale başlıyor"><path d="M14 52.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="54.3" font-size="6.5" fill="#8A91A3" text-anchor="end">0</text><path d="M14 32.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="34.3" font-size="6.5" fill="#8A91A3" text-anchor="end">5</text><path d="M14 12.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="14.3" font-size="6.5" fill="#8A91A3" text-anchor="end">10</text><path d="M77.6 9V52" stroke="#16113A" stroke-width="1" stroke-dasharray="3 2"/><text x="80.6" y="7" font-size="6.5" fill="#16113A" font-weight="600">Önceden uyarı ve zamanlayıcı başladı</text><polyline points="14.0,20.0 32.2,20.0 50.4,24.0 68.5,24.0 86.7,28.0 104.9,28.0 123.1,32.0 141.3,32.0 159.5,36.0 177.6,36.0 195.8,40.0 214.0,40.0" fill="none" stroke="#0072B2" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14.0" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="32.2" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="50.4" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="68.5" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="86.7" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="104.9" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="123.1" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="141.3" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="159.5" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="177.6" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="195.8" cy="40.0" r="1.9" fill="#0072B2"/><circle cx="214.0" cy="40.0" r="1.9" fill="#0072B2"/><text x="14" y="60" font-size="6.5" fill="#8A91A3">1. hafta</text><text x="214" y="60" font-size="6.5" fill="#8A91A3" text-anchor="end">12. hafta</text></svg>
+              <svg class="ch" viewBox="0 0 220 62" role="img" aria-label="Haftalık olay sayısı 12 haftada 8'den 3'e iniyor; 5. haftada müdahale başlıyor"><path d="M14 52.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="54.3" font-size="8" fill="#6B7285" text-anchor="end">0</text><path d="M14 32.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="34.3" font-size="8" fill="#6B7285" text-anchor="end">5</text><path d="M14 12.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="14.3" font-size="8" fill="#6B7285" text-anchor="end">10</text><path d="M77.6 9V52" stroke="#16113A" stroke-width="1" stroke-dasharray="3 2"/><text x="80.6" y="7" font-size="8" fill="#16113A" font-weight="600">Önceden uyarı ve zamanlayıcı</text><polyline points="14.0,20.0 32.2,20.0 50.4,24.0 68.5,24.0 86.7,28.0 104.9,28.0 123.1,32.0 141.3,32.0 159.5,36.0 177.6,36.0 195.8,40.0 214.0,40.0" fill="none" stroke="#0072B2" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14.0" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="32.2" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="50.4" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="68.5" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="86.7" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="104.9" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="123.1" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="141.3" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="159.5" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="177.6" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="195.8" cy="40.0" r="1.9" fill="#0072B2"/><circle cx="214.0" cy="40.0" r="1.9" fill="#0072B2"/><text x="14" y="60" font-size="8" fill="#6B7285">1. hafta</text><text x="214" y="60" font-size="8" fill="#6B7285" text-anchor="end">12. hafta</text></svg>
             </div>
           </div>
         </div>
-        <ul class="pc"><li>Aynı bilgi yaklaşık yarı boyda; ilk grafik ilk ekrana girer.</li><li>Göz önce etikete gider: neyin iyi, neyin kötü gittiği okumadan görülür.</li><li>Her ad kendi bölümüne bağlantı; "hangi maddenin bağlantısı" sorusu kalmaz.</li><li>Hiçbir şey gizlenmez, dokunmak gerekmez.</li><li class="con">Cümle yerine kısa ifade: özetin kural metinleri (sözleşme) buna göre yeniden yazılır.</li></ul>
+        <ul class="pc"><li>Solda kısa başlık, sağda kısa içerik: aynı bilgi yaklaşık yarı boyda; ilk grafik ilk ekrana girer.</li><li>Göz önce etikete gider: neyin iyi, neyin kötü gittiği okumadan görülür.</li><li>Her ad kendi bölümüne bağlantı; "hangi maddenin bağlantısı" sorusu kalmaz.</li><li>Hiçbir şey gizlenmez, dokunmak gerekmez.</li><li class="con">Cümle yerine kısa ifade: özetin kural metinleri (sözleşme) buna göre yeniden yazılır.</li></ul>
         <label class="pick"><input type="radio" name="t3" value="B"> B'yi seç</label>
       </article>
 
       <article class="opt">
         <div class="opt-h"><span class="tag">C</span><h3>Üç satır, gerisi "Tümünü göster"de</h3></div>
-        <div class="ph" style="height:520px" aria-label="Çizim: üç kısa satır ve Tümünü göster bağlantısı">
+        <div class="ph" style="height:556px" aria-label="Çizim: üç kısa satır ve Tümünü göster bağlantısı">
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Deniz</div><div class="s">Örnek aile</div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
           <div class="scr">
@@ -177,7 +189,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
             <div class="c">
               <div class="r"><span class="b g">1 · Hedef davranışlar</span><span class="chip ok">↓ Azaldı · olumlu</span></div>
               <div class="m">Ekranı kapatırken ağlama · haftalık olay sayısı</div>
-              <svg class="ch" viewBox="0 0 220 62" role="img" aria-label="Haftalık olay sayısı 12 haftada 8'den 3'e iniyor; 5. haftada müdahale başlıyor"><path d="M14 52.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="54.3" font-size="6.5" fill="#8A91A3" text-anchor="end">0</text><path d="M14 32.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="34.3" font-size="6.5" fill="#8A91A3" text-anchor="end">5</text><path d="M14 12.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="14.3" font-size="6.5" fill="#8A91A3" text-anchor="end">10</text><path d="M77.6 9V52" stroke="#16113A" stroke-width="1" stroke-dasharray="3 2"/><text x="80.6" y="7" font-size="6.5" fill="#16113A" font-weight="600">Önceden uyarı ve zamanlayıcı başladı</text><polyline points="14.0,20.0 32.2,20.0 50.4,24.0 68.5,24.0 86.7,28.0 104.9,28.0 123.1,32.0 141.3,32.0 159.5,36.0 177.6,36.0 195.8,40.0 214.0,40.0" fill="none" stroke="#0072B2" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14.0" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="32.2" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="50.4" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="68.5" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="86.7" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="104.9" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="123.1" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="141.3" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="159.5" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="177.6" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="195.8" cy="40.0" r="1.9" fill="#0072B2"/><circle cx="214.0" cy="40.0" r="1.9" fill="#0072B2"/><text x="14" y="60" font-size="6.5" fill="#8A91A3">1. hafta</text><text x="214" y="60" font-size="6.5" fill="#8A91A3" text-anchor="end">12. hafta</text></svg>
+              <svg class="ch" viewBox="0 0 220 62" role="img" aria-label="Haftalık olay sayısı 12 haftada 8'den 3'e iniyor; 5. haftada müdahale başlıyor"><path d="M14 52.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="54.3" font-size="8" fill="#6B7285" text-anchor="end">0</text><path d="M14 32.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="34.3" font-size="8" fill="#6B7285" text-anchor="end">5</text><path d="M14 12.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="10" y="14.3" font-size="8" fill="#6B7285" text-anchor="end">10</text><path d="M77.6 9V52" stroke="#16113A" stroke-width="1" stroke-dasharray="3 2"/><text x="80.6" y="7" font-size="8" fill="#16113A" font-weight="600">Önceden uyarı ve zamanlayıcı</text><polyline points="14.0,20.0 32.2,20.0 50.4,24.0 68.5,24.0 86.7,28.0 104.9,28.0 123.1,32.0 141.3,32.0 159.5,36.0 177.6,36.0 195.8,40.0 214.0,40.0" fill="none" stroke="#0072B2" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14.0" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="32.2" cy="20.0" r="1.9" fill="#0072B2"/><circle cx="50.4" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="68.5" cy="24.0" r="1.9" fill="#0072B2"/><circle cx="86.7" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="104.9" cy="28.0" r="1.9" fill="#0072B2"/><circle cx="123.1" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="141.3" cy="32.0" r="1.9" fill="#0072B2"/><circle cx="159.5" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="177.6" cy="36.0" r="1.9" fill="#0072B2"/><circle cx="195.8" cy="40.0" r="1.9" fill="#0072B2"/><circle cx="214.0" cy="40.0" r="1.9" fill="#0072B2"/><text x="14" y="60" font-size="8" fill="#6B7285">1. hafta</text><text x="214" y="60" font-size="8" fill="#6B7285" text-anchor="end">12. hafta</text></svg>
               <div class="m"><b style="color:var(--m-navy)">Bulgu</b> Müdahale başladıktan sonra haftalık olay sayısı %40 azaldı.</div>
             </div>
           </div>
@@ -187,7 +199,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
       </article>
     </div>
     <div class="why">
-      <p><b>Neden B:</b> uzmanın raporun başında aradığı üç şey var: ne iyi gitti, ne kötü gitti, seansta ne yapmalıyım. B bunları etiketle ayırıyor; cümle okumadan taranıyor ve boyu yaklaşık yarıya iniyor (iPhone'da A yaklaşık 20 satır, B yaklaşık 11 satır; tahmindir, gerçek ekranda ölçüp bildiririm). C daha kısa ama en önemli olumlu değişimi ve örüntüyü bir dokunuşun arkasına koyuyor; kullanılabilirlik araştırması da okurun içeriğin çoğuna ihtiyaç duyduğu yerde katlamayı önermiyor <sup>19</sup>. İlk ekranda görünen şey "önemli" sayılıyor <sup>17</sup>; o yüzden hepsi açık ama kısa kalsın.</p>
+      <p><b>Neden B:</b> uzmanın raporun başında aradığı üç şey var: ne iyi gitti, ne kötü gitti, seansta ne yapmalıyım. B bunları etiketle ayırıyor; cümle okumadan taranıyor ve boyu yaklaşık yarıya iniyor (iPhone'da A yaklaşık 20 satır, B yaklaşık 11 satır; tahmindir, gerçek ekranda ölçüp bildiririm). C daha kısa ama en önemli olumlu değişimi ve örüntüyü bir dokunuşun arkasına koyuyor; kullanılabilirlik araştırması da okurun içeriğin çoğuna ihtiyaç duyduğu yerde katlamayı önermiyor&nbsp;<sup>19</sup>. İlk ekranda görünen şey "önemli" sayılıyor&nbsp;<sup>17</sup>; o yüzden hepsi açık ama kısa kalsın.</p>
       <p>Seçtiğiniz düzen iPhone, iPad, web ve PDF'te aynı olur (madde 8). Yön sözcükleri raporun geri kalanındaki etiketlerle aynı kalır ("olumlu", "olumsuz", "değişmedi"); renkli risk ölçeği yok.</p>
     </div>
   </section>
@@ -199,11 +211,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     <p class="ask">Sözünüz: <q>Yönetici özeti ismini sektörel terimlerden uygun bir şekilde güncelle.</q> "Yönetici özeti" iş raporlarının terimi; psikoloji, özel eğitim ve terapi raporlarında bu bölüm başka adlarla geçiyor. Üç adı bilerek listeye almadım: "Klinik özet", "Genel değerlendirme" ve Türkçe raporlarda yerleşik olan "Sonuç ve öneriler". Üçü de hüküm çağrıştırıyor; alt bilgimiz "tanı ya da değerlendirme değildir" diyor ve 1 Aralık'ta kart başlığını bu yüzden "Değerlendirme"den "Bulgu"ya çevirmiştik. Üst simge sayılar sayfanın sonundaki kaynak numaralarıdır.</p>
     <div class="tblwrap"><table class="feat">
       <tr><th>Ad</th><th>Nerede kullanılır, ne söyler</th><th>Eksisi</th></tr>
-      <tr><td>Özet ve öneriler</td><td>Psikoloji raporlarında kapanış bölümü "Summary and Recommendations"; ABA şablonunda "Summary / Recommendations" <sup>5, 6, 3</sup>. İçerikle birebir: dört özet maddesi ve "Seansta …" önerisi.</td><td>İki sözcük. Türkçe bir klinik şablonda birebir bu adı bulamadık; bulunan yakın ad "Sonuç ve Öneriler" <sup>10</sup>.</td></tr>
-      <tr><td>İlerleme özeti</td><td>ABA ve ergoterapi ilerleme raporlarında yerleşik: "Progress Summary", "Summary of Progress" <sup>2, 4, 8</sup>.</td><td>"İlerleme" olumlu yön ima eder; kötüleşen davranışta ters düşer.</td></tr>
+      <tr><td>Özet ve öneriler</td><td>Psikoloji raporlarında kapanış bölümü "Summary and Recommendations"; ABA şablonunda "Summary / Recommendations"&nbsp;<sup>5, 6, 3</sup>. İçerikle birebir: dört özet maddesi ve "Seansta …" önerisi.</td><td>İki sözcük. Türkçe bir klinik şablonda birebir bu adı bulamadık; bulunan yakın ad "Sonuç ve Öneriler"&nbsp;<sup>10</sup>.</td></tr>
+      <tr><td>İlerleme özeti</td><td>ABA ve ergoterapi ilerleme raporlarında yerleşik: "Progress Summary", "Summary of Progress"&nbsp;<sup>2, 4, 8</sup>.</td><td>"İlerleme" olumlu yön ima eder; kötüleşen davranışta ters düşer.</td></tr>
       <tr><td>Dönem özeti</td><td>Raporun bir dönemi (son 12 hafta) anlattığını söyler; yön bildirmez.</td><td>Öneri içerdiğini söylemez. Sektör şablonlarında karşılığına rastlamadık.</td></tr>
       <tr><td>Temel bulgular</td><td>Kartlardaki "Bulgu" başlığıyla aynı dil.</td><td>Son madde bulgu değil öneri. Klinik rapor başlığı olarak doğrulanamadı.</td></tr>
-      <tr><td>Öne çıkanlar</td><td>Gündelik, kısa; Apple Sağlık'ın özet ekranındaki "Highlights" gibi <sup>13</sup>.</td><td>Tüketici uygulaması dili; rapor ve PDF için hafif kalır.</td></tr>
+      <tr><td>Öne çıkanlar</td><td>Gündelik, kısa; Apple Sağlık'ın özet ekranındaki "Highlights" gibi&nbsp;<sup>13</sup>.</td><td>Tüketici uygulaması dili; rapor ve PDF için hafif kalır.</td></tr>
     </table></div>
     <div class="qs">
       <div class="q"><b>Uzman görünümünde ve PDF'te bölümün adı</b>
@@ -239,16 +251,17 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
           <div class="scr">
             <div class="seg"><span>Bu hafta</span><span>Seyir</span><span class="on">Adımlar</span></div>
             <div class="c" style="gap:0">
-              <div class="lg" style="padding-bottom:5px"><span>○ ilk 4 hafta</span><span>● son 4 hafta</span><span style="margin-left:auto">%0 · %50 · %100</span></div>
+              <div class="lg" style="padding-bottom:3px"><span><b style="color:#4A4670">○</b> ilk 4 hafta</span><span><b style="color:#16113A">●</b> son 4 hafta</span><span>onay oranı</span></div>
+              <div class="dbr h"><span></span><span class="sc"><i>%0</i><i>%50</i><i>%100</i></span><span></span></div>
               <div class="kk" style="padding:4px 0 2px">SABAH RUTİNİ</div>
               <div class="dbr"><span class="nm">Diş fırçalama<span class="cl y">Yerleşen</span></span><svg class="db" viewBox="0 0 74 14" role="img" aria-label="ilk 4 hafta %64, son 4 hafta %93"><path d="M4 7H70" stroke="#E1E0EB" stroke-width="1"/><path d="M4.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M37.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M70.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M46.2 7H65.4" stroke="#4A4670" stroke-width="1.6"/><circle cx="46.2" cy="7" r="3" fill="#fff" stroke="#4A4670" stroke-width="1.4"/><circle cx="65.4" cy="7" r="3.3" fill="#16113A"/></svg><span class="num">%93</span></div>
               <div class="dbr"><span class="nm">Giyinme<span class="cl y">Yerleşen</span></span><svg class="db" viewBox="0 0 74 14" role="img" aria-label="ilk 4 hafta %57, son 4 hafta %89"><path d="M4 7H70" stroke="#E1E0EB" stroke-width="1"/><path d="M4.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M37.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M70.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M41.6 7H62.7" stroke="#4A4670" stroke-width="1.6"/><circle cx="41.6" cy="7" r="3" fill="#fff" stroke="#4A4670" stroke-width="1.4"/><circle cx="62.7" cy="7" r="3.3" fill="#16113A"/></svg><span class="num">%89</span></div>
-              <div class="dbr"><span class="nm">Çanta hazırlama<span class="cl d">Desteğe ihtiyaç duyan</span></span><svg class="db" viewBox="0 0 74 14" role="img" aria-label="ilk 4 hafta %46, son 4 hafta %43"><path d="M4 7H70" stroke="#E1E0EB" stroke-width="1"/><path d="M4.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M37.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M70.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M34.4 7H32.4" stroke="#4A4670" stroke-width="1.6"/><circle cx="34.4" cy="7" r="3" fill="#fff" stroke="#4A4670" stroke-width="1.4"/><circle cx="32.4" cy="7" r="3.3" fill="#16113A"/></svg><span class="num">%43</span></div>
+              <div class="dbr"><span class="nm">Çanta hazırlama<span class="cl d">Desteğe ihtiyaç duyan</span></span><svg class="db" viewBox="0 0 74 14" role="img" aria-label="ilk 4 hafta %46, son 4 hafta %43"><path d="M4 7H70" stroke="#E1E0EB" stroke-width="1"/><path d="M4.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M37.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M70.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M34.4 7H32.4" stroke="#4A4670" stroke-width="1.6"/><circle cx="34.4" cy="7" r="5.2" fill="#fff" stroke="#4A4670" stroke-width="1.4"/><circle cx="32.4" cy="7" r="3.3" fill="#16113A"/></svg><span class="num">%43</span></div>
               <div class="kk" style="padding:8px 0 2px;border-top:1px solid var(--m-line)">AKŞAM RUTİNİ</div>
               <div class="dbr h" style="padding:5px 0"><span class="nm">Pijama giyme<span class="cl y">Yerleşen</span></span><svg class="db" viewBox="0 0 74 14" role="img" aria-label="ilk 4 hafta %71, son 4 hafta %89"><path d="M4 7H70" stroke="#E1E0EB" stroke-width="1"/><path d="M4.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M37.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M70.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M50.9 7H62.7" stroke="#4A4670" stroke-width="1.6"/><circle cx="50.9" cy="7" r="3" fill="#fff" stroke="#4A4670" stroke-width="1.4"/><circle cx="62.7" cy="7" r="3.3" fill="#16113A"/></svg><span class="num">%89</span></div>
               <div class="dbr"><span class="nm">Yatma kartı<span class="cl s">5. haftada eklendi</span></span><svg class="db" viewBox="0 0 74 14" role="img" aria-label="son 4 hafta %64"><path d="M4 7H70" stroke="#E1E0EB" stroke-width="1"/><path d="M4.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M37.0 4V10" stroke="#E1E0EB" stroke-width="1"/><path d="M70.0 4V10" stroke="#E1E0EB" stroke-width="1"/><circle cx="46.2" cy="7" r="3.3" fill="#16113A"/></svg><span class="num">%64</span></div>
             </div>
-            <div class="m">Bu hafta: bugünkü gün tablosu, rutin başlıklarıyla. Seyir: rutin başına tek çizgi.</div>
+            <div class="c" style="gap:3px"><div class="kk">ÖTEKİ SEKMELER</div><div class="m" style="color:var(--m-text)"><b class="b">Bu hafta:</b> bugünkü gün tablosu, rutin başlıklarıyla.</div><div class="r"><span class="m g" style="color:var(--m-text)"><b class="b">Seyir:</b> rutin başına tek çizgi.</span><span style="width:70px"><svg class="sp" viewBox="0 0 120 26" role="img" aria-label="12 haftalık onay oranı çizgisi"><path d="M3 13H115" stroke="#E1E0EB" stroke-width="1" stroke-dasharray="1 3"/><polyline points="3.0,13.4 13.2,12.6 23.4,11.7 33.5,9.9 43.7,11.7 53.9,6.5 64.1,12.6 74.3,9.2 84.5,9.2 94.6,7.4 104.8,9.2 115.0,8.3" fill="none" stroke="#4A4670" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="115.0" cy="8.3" r="2.6" fill="#16113A"/></svg></span></div></div>
           </div>
         </div>
         <ul class="pc"><li>Alışkanlık bozulmaz: Haftalık → Bu hafta, Zaman içinde → Seyir, Oranlar → Adımlar.</li><li>Her sekme tek soruya yanıt verir; adımlar rutin başlığı altında.</li><li class="con">Aynı adımın bu haftası, seyri ve oranı yine üç ayrı yerde.</li><li class="con">Telefonda sekme değiştirmek gerekir.</li></ul>
@@ -262,18 +275,19 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Deniz</div><div class="s">Ev Rutinleri</div></div><span class="btn sm">+ Adım öner</span></div>
           <div class="scr">
             <div class="c" style="gap:5px">
-              <div class="r"><div class="g"><div class="b" style="font-size:11.5px">Sabah rutini</div><div class="m">3 adım · her gün</div></div><div style="text-align:right"><div class="big">%76</div><div class="m">bu hafta</div></div></div>
+              <div class="r"><div class="g"><div class="b" style="font-size:11.5px">Sabah rutini</div><div class="m">3 adım, her gün</div></div><div style="text-align:right"><div class="big">%76</div><div class="m">bu hafta</div></div><svg class="i" style="color:var(--m-muted);transform:rotate(180deg)"><use href="#i-down"/></svg></div>
               <div class="r"><div class="g"><svg class="sp" viewBox="0 0 120 26" role="img" aria-label="12 haftalık onay oranı çizgisi"><path d="M3 13H115" stroke="#E1E0EB" stroke-width="1" stroke-dasharray="1 3"/><polyline points="3.0,13.4 13.2,12.6 23.4,11.7 33.5,9.9 43.7,11.7 53.9,6.5 64.1,12.6 74.3,9.2 84.5,9.2 94.6,7.4 104.8,9.2 115.0,8.3" fill="none" stroke="#4A4670" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="115.0" cy="8.3" r="2.6" fill="#16113A"/></svg></div><span class="m" style="white-space:nowrap">12 hafta<br><b style="color:var(--m-navy)">%56 → %75</b></span></div>
-              <div class="st h" style="padding-top:4px"><span class="kk">ADIM</span><span class="kk" style="text-align:center">SON 7 GÜN</span><span class="kk" style="text-align:right">4 HF</span></div>
+              <div class="st h" style="padding-top:4px"><span class="kk">ADIM</span><span class="kk" style="text-align:center">SON 7 GÜN</span><span class="kk" style="text-align:right">4 HAFTA</span></div>
               <div class="st"><span class="nm">Diş fırçalama<span class="cl y">Yerleşen</span></span><span class="d7"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="num">%93</span></div>
               <div class="st"><span class="nm">Giyinme<span class="cl y">Yerleşen</span></span><span class="d7"><i></i><i></i><i class="x"></i><i></i><i></i><i></i><i></i></span><span class="num">%89</span></div>
               <div class="st"><span class="nm">Çanta hazırlama<span class="cl d">Desteğe ihtiyaç duyan</span></span><span class="d7"><i></i><i class="o"></i><i class="o"></i><i></i><i class="x"></i><i class="o"></i><i></i></span><span class="num">%43</span></div>
             </div>
             <div class="c" style="gap:5px">
-              <div class="r"><div class="g"><div class="b" style="font-size:11.5px">Akşam rutini</div><div class="m">2 adım · her gün</div></div><div style="text-align:right"><div class="big">%71</div><div class="m">bu hafta</div></div><svg class="i" style="color:var(--m-muted)"><use href="#i-down"/></svg></div>
+              <div class="r"><div class="g"><div class="b" style="font-size:11.5px">Akşam rutini</div><div class="m">2 adım, her gün</div></div><div style="text-align:right"><div class="big">%71</div><div class="m">bu hafta</div></div><svg class="i" style="color:var(--m-muted)"><use href="#i-down"/></svg></div>
               <div class="r"><div class="g"><svg class="sp" viewBox="0 0 120 26" role="img" aria-label="12 haftalık onay oranı çizgisi"><path d="M3 13H115" stroke="#E1E0EB" stroke-width="1" stroke-dasharray="1 3"/><polyline points="3.0,6.5 13.2,14.3 23.4,9.2 33.5,6.5 43.7,6.5 53.9,16.8 64.1,15.5 74.3,15.5 84.5,10.5 94.6,6.5 104.8,6.5 115.0,9.2" fill="none" stroke="#4A4670" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/><circle cx="115.0" cy="9.2" r="2.6" fill="#16113A"/></svg></div><span class="m" style="white-space:nowrap">12 hafta<br><b style="color:var(--m-navy)">%71 → %77</b></span></div>
             </div>
             <div class="lg"><span><i></i>onaylandı</span><span><i class="o"></i>işaretlenmedi</span><span><i class="x"></i>"Yapamam" / ret</span></div>
+            <div class="r" style="margin-top:auto"><span class="lnk g">Raporda aç ›</span><span class="lnk">Gönderilenler (2)</span><span class="lnk">İndir</span></div>
           </div>
         </div>
         <ul class="pc"><li>İstediğiniz gibi rutin merkezli: her rutin tek kartta bu haftası, seyri ve adımlarıyla.</li><li>Üç soru tek bakışta: bu hafta nasıl, 12 haftada nereye gidiyor, hangi adım takılıyor.</li><li>Sekme yok; web'de kartlar iki sütun, telefonda alt alta.</li><li>Adıma dokununca bugünkü adım ayrıntısı açılır (gün gün geçmiş, "Yapamam" nedeni, ebeveyn notu).</li><li class="con">Çok rutinli ailede sayfa uzar; ilk kart açık, ötekiler kapalı gelir.</li><li class="con">"Zaman içinde"deki süzgeçler (ekleyen, günün bölümü, beceri) kalkar.</li></ul>
@@ -290,7 +304,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
             <div class="c" style="gap:5px">
               <div class="r"><div class="g"><div class="b">Çanta hazırlama</div><div class="m">Sabah rutini</div></div><span class="num" style="font-size:13px">%43</span></div>
               <div class="m" style="color:var(--m-text)">İlk 4 hafta %46, son 4 hafta %43. 28 planlı günün 11'i işaretlenmedi.</div>
-              <div class="d7" style="max-width:120px"><i></i><i class="o"></i><i class="o"></i><i></i><i class="x"></i><i class="o"></i><i></i></div>
+              <div class="r"><span class="m">Son 7 gün</span><div class="d7 g" style="max-width:110px"><i></i><i class="o"></i><i class="o"></i><i></i><i class="x"></i><i class="o"></i><i></i></div></div>
+              <div class="lg"><span><i></i>onaylandı</span><span><i class="o"></i>işaretlenmedi</span><span><i class="x"></i>"Yapamam"</span></div>
               <div class="lnk">Adımı aç ›</div>
             </div>
             <div class="kk">YENİ EKLENEN · 1</div>
@@ -298,8 +313,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
             <div class="c"><div class="r"><div class="g"><div class="b">Yerleşen · 3</div><div class="m">Diş fırçalama · Giyinme · Pijama giyme</div></div><svg class="i" style="color:var(--m-muted)"><use href="#i-down"/></svg></div></div>
             <div class="c" style="gap:3px">
               <div class="b">Rutinlerin seyri · 12 hafta</div>
-              <svg class="ch" viewBox="0 0 220 62" role="img" aria-label="Sabah rutini düz çizgi, Akşam rutini kesikli çizgi; 12 haftalık onay oranı"><path d="M20 52.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="17" y="54.3" font-size="6.5" fill="#8A91A3" text-anchor="end">%0</text><path d="M20 29.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="17" y="31.3" font-size="6.5" fill="#8A91A3" text-anchor="end">%50</text><path d="M20 6.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="17" y="8.3" font-size="6.5" fill="#8A91A3" text-anchor="end">%100</text><polyline points="20.0,29.9 37.6,28.1 55.3,25.8 72.9,21.2 90.5,25.8 108.2,12.4 125.8,28.1 143.5,19.3 161.1,19.3 178.7,14.7 196.4,19.3 214.0,17.0" fill="none" stroke="#4A4670" stroke-width="1.6" stroke-linejoin="round"/><circle cx="214.0" cy="17.0" r="2.3" fill="#16113A"/><polyline points="20.0,12.4 37.6,32.2 55.3,19.3 72.9,12.4 90.5,12.4 108.2,38.7 125.8,35.4 143.5,35.4 161.1,22.6 178.7,12.4 196.4,12.4 214.0,19.3" fill="none" stroke="#4A4670" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="4 3"/><circle cx="214.0" cy="19.3" r="2.3" fill="#16113A"/><text x="20" y="60" font-size="6.5" fill="#8A91A3">1. hafta</text><text x="214" y="60" font-size="6.5" fill="#8A91A3" text-anchor="end">12. hafta</text></svg>
-              <div class="lg"><span>━ Sabah rutini %75</span><span>╌ Akşam rutini %77</span></div>
+              <svg class="ch" viewBox="0 0 220 62" role="img" aria-label="Sabah rutini düz çizgi, Akşam rutini kesikli çizgi; 12 haftalık onay oranı"><path d="M26 52.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="23" y="54.3" font-size="8" fill="#6B7285" text-anchor="end">%0</text><path d="M26 29.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="23" y="31.3" font-size="8" fill="#6B7285" text-anchor="end">%50</text><path d="M26 6.0H214" stroke="#E1E0EB" stroke-width="1"/><text x="23" y="8.3" font-size="8" fill="#6B7285" text-anchor="end">%100</text><polyline points="26.0,29.9 43.1,28.1 60.2,25.8 77.3,21.2 94.4,25.8 111.5,12.4 128.5,28.1 145.6,19.3 162.7,19.3 179.8,14.7 196.9,19.3 214.0,17.0" fill="none" stroke="#4A4670" stroke-width="1.6" stroke-linejoin="round"/><polyline points="26.0,12.4 43.1,32.2 60.2,19.3 77.3,12.4 94.4,12.4 111.5,38.7 128.5,35.4 145.6,35.4 162.7,22.6 179.8,12.4 196.9,12.4 214.0,19.3" fill="none" stroke="#4A4670" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="4 3"/><text x="26" y="60" font-size="8" fill="#6B7285">1. hafta</text><text x="214" y="60" font-size="8" fill="#6B7285" text-anchor="end">12. hafta</text></svg>
+              <div class="lg"><span><svg width="22" height="6" style="vertical-align:1px"><path d="M0 3H22" stroke="#4A4670" stroke-width="1.8"/></svg> Sabah rutini %75</span><span><svg width="22" height="6" style="vertical-align:1px"><path d="M0 3H22" stroke="#4A4670" stroke-width="1.8" stroke-dasharray="4 3"/></svg> Akşam rutini %77</span></div>
             </div>
           </div>
         </div>
@@ -317,8 +332,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
       </div>
     </div>
     <div class="why">
-      <p><b>Neden R2:</b> isteğiniz "rutinler özelinde" idi ve bugünkü ekranın eksiği tam bu. Kart, rutini bir bütün olarak gösterir; adım satırı küçük çizimlerle (son 7 gün kutuları, yanında oran) raporun ayrıntısına girmeden durumu verir. Küçük çizgi satırın içinde, söz boyutunda durur <sup>23</sup>; ölçeği olmadığı için yanına ilk ve son değeri yazıyoruz <sup>22</sup>. Egzersiz programı izleyen ürünlerde de tek program yüzdesinin atlanan adımı gizlediği, adım adım bakmak gerektiği söyleniyor <sup>20</sup> (satıcı kaynağı).</p>
-      <p>R1 en az değişiklik ama "üç yere bak" sorununu çözmüyor. R3 hızlı, fakat rutini parçalıyor; onun iyi tarafını (önce istisna <sup>22</sup>) R2'nin başına tek satır olarak almayı öneriyorum.</p>
+      <p><b>Neden R2:</b> isteğiniz "rutinler özelinde" idi ve bugünkü ekranın eksiği tam bu. Kart, rutini bir bütün olarak gösterir; adım satırı küçük çizimlerle (son 7 gün kutuları, yanında oran) raporun ayrıntısına girmeden durumu verir. Küçük çizgi satırın içinde, söz boyutunda durur&nbsp;<sup>23</sup>; ölçeği olmadığı için yanına ilk ve son değeri yazıyoruz&nbsp;<sup>22</sup>. Egzersiz programı izleyen ürünlerde de tek program yüzdesinin atlanan adımı gizlediği, adım adım bakmak gerektiği söyleniyor&nbsp;<sup>20</sup> (satıcı kaynağı).</p>
+      <p>R1 en az değişiklik ama "üç yere bak" sorununu çözmüyor. R3 hızlı, fakat rutini parçalıyor; onun iyi tarafını (önce istisna&nbsp;<sup>22</sup>) R2'nin başına tek satır olarak almayı öneriyorum.</p>
       <p>"Aileye adım öner", "Gönderilenler" ve "İndir (CSV)" üç seçenekte de yerinde kalır.</p>
     </div>
   </section>
@@ -331,17 +346,17 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     <div class="opts">
       <article class="opt rec">
         <div class="opt-h"><span class="tag">H1</span><h3>Bak · Sor · Hatırla</h3><span class="badge">Önerim</span></div>
-        <div class="ph" style="height:560px" aria-label="Çizim: Bak, Sor ve Hatırla başlıklı üç blok">
+        <div class="ph" style="height:572px" aria-label="Çizim: Bak, Sor ve Hatırla başlıklı üç blok">
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Deniz · Bireysel</div><div class="s">Çar 9 Ara · 15:00</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
           <div class="scr">
             <div class="seg"><span class="on">Hazırlık</span><span>Seans notları</span></div>
-            <div class="r"><span class="kk g" style="color:var(--m-navy)">BAK · son 14 gün</span><span class="m">önceki 14 günle</span></div>
+            <div class="r"><span class="kk g" style="color:var(--m-navy)">BAK · son 14 gün</span><span class="m">önceki 14 güne göre</span></div>
             <div class="c" style="gap:0">
-              <div class="bk f"><span class="b">Kardeşine vurma</span><span class="num">8 olay</span><span class="dn">↑ aralığın üstünde</span></div>
-              <div class="bk"><span class="b">Giyinme</span><span class="num">%86</span><span class="dn">↓ %93'ten</span></div>
-              <div class="bk"><span class="b">Çanta hazırlama</span><span class="num">%36</span><span class="dn">↓ %43'ten</span></div>
-              <div class="bk"><span class="b">Ekranı kapatırken ağlama</span><span class="num">4 olay</span><span class="up">↓ 8'den</span></div>
+              <div class="bk f"><span class="b">Kardeşine vurma</span><span class="num">8 olay</span><span class="dn">↑ aralığın üstünde, olumsuz</span></div>
+              <div class="bk"><span class="b">Giyinme</span><span class="num">%86</span><span class="dn">↓ %93'ten, olumsuz</span></div>
+              <div class="bk"><span class="b">Çanta hazırlama</span><span class="num">%36</span><span class="dn">↓ %43'ten, olumsuz</span></div>
+              <div class="bk"><span class="b">Ekranı kapatırken ağlama</span><span class="num">4 olay</span><span class="up">↓ 8'den, olumlu</span></div>
               <div class="more">+ 3 konu: değişmedi ya da olumlu ⌄</div>
             </div>
             <div class="kk" style="color:var(--m-navy)">SOR · bu seansta</div>
@@ -364,22 +379,22 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 
       <article class="opt">
         <div class="opt-h"><span class="tag">H2</span><h3>Tek kontrol listesi, gündemle birleşik</h3></div>
-        <div class="ph" style="height:560px" aria-label="Çizim: işaretlenebilir tek liste; veriden gelen maddeler ve kendi maddeleriniz">
+        <div class="ph" style="height:572px" aria-label="Çizim: işaretlenebilir tek liste; veriden gelen maddeler ve kendi maddeleriniz">
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Deniz · Bireysel</div><div class="s">Çar 9 Ara · 15:00</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
           <div class="scr">
             <div class="seg"><span class="on">Hazırlık</span><span>Seans notları</span></div>
             <div class="r"><span class="b g">Seans listesi</span><span class="m">6 madde</span></div>
             <div class="c" style="gap:0">
-              <div class="ck f"><i class="cb"></i><span><b class="b">Kardeşine vurma:</b> evde ne değişti, sor <span class="m">· 8 olay, aralığın üstünde</span></span></div>
-              <div class="ck"><i class="cb"></i><span><b class="b">Giyinme:</b> başlarken mi, bitirirken mi? <span class="m">· %93 → %86</span></span></div>
-              <div class="ck"><i class="cb"></i><span><b class="b">Çanta hazırlama:</b> adımı küçültmeyi konuş <span class="m">· %43 → %36</span></span></div>
+              <div class="ck f"><i class="cb"></i><span><b class="b">Kardeşine vurma:</b> evde ne değişti, sor <span class="m">(8 olay, aralığın üstünde)</span></span></div>
+              <div class="ck"><i class="cb"></i><span><b class="b">Giyinme:</b> başlarken mi, bitirirken mi? <span class="m">(%93 → %86)</span></span></div>
+              <div class="ck"><i class="cb"></i><span><b class="b">Çanta hazırlama:</b> adımı küçültmeyi konuş <span class="m">(%43 → %36)</span></span></div>
               <div class="ck"><i class="cb"></i><span><b class="b">Geçen seanstan:</b> zamanlayıcı akşam denendi mi?</span></div>
               <div class="ck"><i class="cb"></i><span><b class="b">Aile:</b> seans değişikliği isteğini yanıtla</span></div>
-              <div class="ck"><i class="cb on"></i><span style="color:var(--m-muted);text-decoration:line-through">Okul görüşmesini sor <span class="m">· kendi maddem</span></span></div>
+              <div class="ck"><i class="cb on"></i><span style="color:var(--m-muted);text-decoration:line-through">Okul görüşmesini sor <span class="m">(kendi maddem)</span></span></div>
               <div class="more" style="text-align:left">+ Madde ekle</div>
             </div>
-            <div class="c"><div class="kk">İYİ GİDENLER</div><div>Ekranı kapatırken ağlama 8 → 4 olay · Yatma saati direnci 16 → 11 dk</div></div>
+            <div class="c"><div class="kk">İYİ GİDENLER</div><div>Ekranı kapatırken ağlama: 8 → 4 olay. Yatma saati direnci: 16 → 11 dk.</div></div>
             <div class="m">İşaretlenenler seans notlarının gündemine yazılır.</div>
           </div>
         </div>
@@ -389,15 +404,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 
       <article class="opt">
         <div class="opt-h"><span class="tag">H3</span><h3>Gün gün şerit</h3></div>
-        <div class="ph" style="height:560px" aria-label="Çizim: son seanstan bu yana 14 günlük şerit ve öne çıkan günler">
+        <div class="ph" style="height:572px" aria-label="Çizim: son seanstan bu yana 14 günlük şerit ve öne çıkan günler">
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Deniz · Bireysel</div><div class="s">Çar 9 Ara · 15:00</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
           <div class="scr">
             <div class="seg"><span class="on">Hazırlık</span><span>Seans notları</span></div>
             <div class="c" style="gap:3px">
               <div class="b">Son seanstan bu yana · 18 Kas – 1 Ara</div>
-              <svg viewBox="0 0 224 58" style="display:block;width:100%" role="img" aria-label="14 günlük şerit: üstte günlük olay sayısı, altta rutin onay oranı; 24 Kasım'da üç olay ve en düşük onay"><rect x="3" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="8.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="1" y="32" width="14" height="12" rx="2" fill="#C9C7DA"/><text x="8.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">Ç</text><rect x="17" y="32" width="14" height="12" rx="2" fill="#C9C7DA"/><text x="24.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">P</text><rect x="35" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="40.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="33" y="32" width="14" height="12" rx="2" fill="#E1E0EB"/><text x="40.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">C</text><rect x="51" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="56.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="49" y="32" width="14" height="12" rx="2" fill="#C9C7DA"/><text x="56.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">C</text><rect x="65" y="32" width="14" height="12" rx="2" fill="#A9A6C2"/><text x="72.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">P</text><rect x="83" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="88.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="81" y="32" width="14" height="12" rx="2" fill="#E1E0EB"/><text x="88.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">P</text><rect x="99" y="4" width="10" height="24" rx="2" fill="#0072B2"/><text x="104.0" y="2" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">3</text><rect x="97" y="32" width="14" height="12" rx="2" fill="#F1F1F6"/><text x="104.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">S</text><rect x="115" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="120.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="113" y="32" width="14" height="12" rx="2" fill="#E1E0EB"/><text x="120.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">Ç</text><rect x="131" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="136.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="129" y="32" width="14" height="12" rx="2" fill="#C9C7DA"/><text x="136.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">P</text><rect x="145" y="32" width="14" height="12" rx="2" fill="#C9C7DA"/><text x="152.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">C</text><rect x="163" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="168.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="161" y="32" width="14" height="12" rx="2" fill="#E1E0EB"/><text x="168.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">C</text><rect x="179" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="184.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="177" y="32" width="14" height="12" rx="2" fill="#C9C7DA"/><text x="184.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">P</text><rect x="195" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="200.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="193" y="32" width="14" height="12" rx="2" fill="#E1E0EB"/><text x="200.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">P</text><rect x="211" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="216.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="209" y="32" width="14" height="12" rx="2" fill="#C9C7DA"/><text x="216.0" y="54" font-size="6.5" fill="#8A91A3" text-anchor="middle">S</text><path d="M0 28.5H224" stroke="#E1E0EB" stroke-width="1"/><rect x="96" y="1" width="16" height="56" rx="3" fill="none" stroke="#C99A2E" stroke-width="1.2"/></svg>
-              <div class="lg"><span><i style="background:#0072B2"></i>olay sayısı</span><span><i style="background:#C9C7DA"></i>rutin onayı (koyu = yüksek)</span></div>
+              <svg viewBox="0 -9 224 67" style="display:block;width:100%" role="img" aria-label="14 günlük şerit: üstte günlük olay sayısı, altta rutin onay oranı; 24 Kasım'da üç olay ve en düşük onay"><rect x="3" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="8.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="1.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="8.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">18</text><rect x="17.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="24.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">19</text><rect x="35" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="40.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="33.5" y="32.5" width="13" height="11" rx="2" fill="#A9A6C2" stroke="#C9C7DA" stroke-width="0"/><text x="40.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">20</text><rect x="51" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="56.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="49.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="56.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">21</text><rect x="65.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="72.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">22</text><rect x="83" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="88.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="81.5" y="32.5" width="13" height="11" rx="2" fill="#A9A6C2" stroke="#C9C7DA" stroke-width="0"/><text x="88.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">23</text><rect x="99" y="4" width="10" height="24" rx="2" fill="#0072B2"/><text x="104.0" y="2" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">3</text><rect x="97.5" y="32.5" width="13" height="11" rx="2" fill="#E6E5EF" stroke="#C9C7DA" stroke-width="1"/><text x="104.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">24</text><rect x="115" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="120.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="113.5" y="32.5" width="13" height="11" rx="2" fill="#A9A6C2" stroke="#C9C7DA" stroke-width="0"/><text x="120.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">25</text><rect x="131" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="136.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="129.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="136.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">26</text><rect x="145.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="152.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">27</text><rect x="163" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="168.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="161.5" y="32.5" width="13" height="11" rx="2" fill="#A9A6C2" stroke="#C9C7DA" stroke-width="0"/><text x="168.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">28</text><rect x="179" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="184.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="177.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="184.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">29</text><rect x="195" y="20" width="10" height="8" rx="2" fill="#0072B2"/><text x="200.0" y="18" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">1</text><rect x="193.5" y="32.5" width="13" height="11" rx="2" fill="#A9A6C2" stroke="#C9C7DA" stroke-width="0"/><text x="200.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">30</text><rect x="211" y="12" width="10" height="16" rx="2" fill="#0072B2"/><text x="216.0" y="10" font-size="6.5" fill="#16113A" text-anchor="middle" font-weight="600">2</text><rect x="209.5" y="32.5" width="13" height="11" rx="2" fill="#4A4670" stroke="#C9C7DA" stroke-width="0"/><text x="216.0" y="54" font-size="7.5" fill="#6B7285" text-anchor="middle">1</text><path d="M0 28.5H224" stroke="#E1E0EB" stroke-width="1"/><rect x="96" y="-8" width="16" height="65" rx="3" fill="none" stroke="#C99A2E" stroke-width="1.2"/></svg>
+              <div class="lg"><span><i style="background:#0072B2"></i>olay sayısı</span><span><i style="background:#E6E5EF;outline:1px solid #C9C7DA;outline-offset:-1px"></i><i style="background:#A9A6C2"></i><i style="background:#4A4670"></i>rutin onayı: düşük, orta, yüksek</span></div>
             </div>
             <div class="kk">ÖNE ÇIKAN GÜNLER</div>
             <div class="c" style="gap:0">
@@ -415,14 +430,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     <div class="qs">
       <div class="q"><b>H1'de "Sor" maddeleri tek dokunuşla seans gündemine eklenebilsin mi?</b>
         <fieldset><legend class="sr">Soruyu gündeme ekle</legend>
-          <label><input type="radio" name="t11g" value="Evet"> Evet, her sorunun yanında "+ Gündem" <span class="badge" style="margin-left:4px">Önerim</span></label>
+          <label><input type="radio" name="t11g" value="Evet"> Evet, her sorunun yanında "+&nbsp;Gündem" <span class="badge" style="margin-left:4px">Önerim</span></label>
           <label><input type="radio" name="t11g" value="Hayır"> Hayır, yalnız okunsun</label>
         </fieldset>
         <small>H2'nin iyi tarafını (hazırlık ile gündemin bağı) listeleri karıştırmadan alır.</small>
       </div>
     </div>
     <div class="why">
-      <p><b>Neden H1:</b> seans öncesi ekranın işi hatırlatmak ve yönlendirmek; sabit sıra bunu hızlandırır. Hastanelerde nöbet devrinde sabit sıralı kısa bir kalıba (I-PASS) geçilince hataların azaldığı gösterilmiş <sup>32</sup>; bizim alanımızdan değil ama "her seferinde aynı sıra" fikrinin dayanağı. Uzman ürünlerinde de seans öncesi ekran aynı kalıpta: son dönemin kısa özeti, odak listesi ve açılış soruları <sup>28, 29</sup> (satıcı kaynakları).</p>
+      <p><b>Neden H1:</b> seans öncesi ekranın işi hatırlatmak ve yönlendirmek; sabit sıra bunu hızlandırır. Hastanelerde nöbet devrinde sabit sıralı kısa bir kalıba (I-PASS) geçilince hataların azaldığı gösterilmiş&nbsp;<sup>32</sup>; bizim alanımızdan değil ama "her seferinde aynı sıra" fikrinin dayanağı. Uzman ürünlerinde de seans öncesi ekran aynı kalıpta: son dönemin kısa özeti, odak listesi ve açılış soruları&nbsp;<sup>28, 29</sup> (satıcı kaynakları).</p>
       <p>"Bak" satırlarında sayı yön etiketiyle birlikte durur ("↓ %93'ten"); tek başına büyük sayı karosu kullanmıyoruz, puan gibi okunmasın. H2 gündemle bağı iyi kuruyor ama okuma ile kaydı karıştırıyor; o bağı yukarıdaki soruyla H1'e ekleyebiliriz. H3 bilgilendirici fakat bir dakikaya sığmıyor.</p>
     </div>
   </section>
@@ -434,7 +449,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     <p class="ask">Sorunuz: <q>Danışanın isminin yanında i sembolü var, tıklayınca Dönem bilgisi görünme oluyor, tekrar basınca bir şey olmuyor. Özet kısmında da özet / rapor menülerini gizliyor. Bu i ne amaçla orda?</q> Amacı şuydu: 30 Kasım listesinde telefon menüsü dört öğeye inince <b>Danışan Bilgileri</b> (çocuğun yaşı, ebeveynler, onay tarihi, uzmanlar, "Ekip erişimini yönet", "Paylaşımı sonlandır") alt çubuktan çıkmış, ada bağlanmıştı. Hata: "i" bir pencere açmak yerine sizi sessizce o bölüme götürüyordu; geri dönüş yolu görünmüyordu ve Özet | Rapor seçicisi kayboluyordu. Haklısınız, o hâliyle anlamsızdı.</p>
     <div class="opts">
       <article class="opt rec">
-        <div class="opt-h"><span class="tag">A</span><h3>Ad + küçük ok, alttan pencere</h3><span class="badge">Önerim</span></div>
+        <div class="opt-h"><span class="tag">A</span><h3>Ad + ok, alttan pencere</h3><span class="badge">Önerim</span></div>
         <div class="ph" style="height:330px" aria-label="Çizim: ada dokununca alttan açılan Danışan Bilgileri penceresi">
           <div class="sb"></div>
           <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t hot" style="display:inline-flex;align-items:center;gap:3px;padding:1px 5px">Deniz <svg class="i" style="width:10px;height:10px"><use href="#i-down"/></svg></div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
@@ -450,7 +465,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
             </div>
           </div>
         </div>
-        <ul class="pc"><li>Önizlemede hazır. Bulunduğunuz bölüm değişmez; pencere kapanınca aynı yerdesiniz.</li><li>Mesajlar, WhatsApp ve Slack'te de başlıktaki ada dokununca ayrıntı açılır <sup>36, 37, 38</sup>.</li><li>"i" simgesi uygulamada "açıklama" ipuçlarına kalır; tek simge tek anlam.</li><li class="con">Ok küçük; fark etmeyen olabilir (ilk açılışta bir kez ipucu gösterilebilir).</li></ul>
+        <ul class="pc"><li>Önizlemede hazır. Bulunduğunuz bölüm değişmez; pencere kapanınca aynı yerdesiniz.</li><li>Mesajlar, WhatsApp ve Slack'te de başlıktaki ada dokununca ayrıntı açılır&nbsp;<sup>36, 37, 38</sup>.</li><li>"i" simgesi uygulamada "açıklama" ipuçlarına kalır; tek simge tek anlam.</li><li class="con">Ok küçük; fark etmeyen olabilir (ilk açılışta bir kez ipucu gösterilebilir).</li></ul>
         <label class="pick"><input type="radio" name="t12" value="A"> A'yı seç</label>
       </article>
       <article class="opt">
@@ -473,18 +488,20 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
         <div class="opt-h"><span class="tag">C</span><h3>"i" kalsın, ama pencere açsın</h3></div>
         <div class="ph" style="height:330px" aria-label="Çizim: adın yanında i simgesi; dokununca aynı pencere">
           <div class="sb"></div>
-          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t" style="display:inline-flex;align-items:center;gap:4px">Deniz <span class="hot" style="width:13px;height:13px;border-radius:7px;border:1.3px solid var(--m-navy);display:inline-grid;place-items:center;font-size:8px;font-weight:700;outline-offset:2px">i</span></div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
+          <div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t" style="display:inline-flex;align-items:center;gap:8px">Deniz <span class="hot" style="width:13px;height:13px;border-radius:7px;border:1.3px solid var(--m-navy);display:inline-grid;place-items:center;font-size:8px;font-weight:700;outline-offset:2px">i</span></div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div>
           <div class="scr" style="position:relative">
             <div class="seg"><span class="on">Özet</span><span>Rapor</span></div>
             <div class="c"><div class="b">Davranış trendi · son 12 hafta</div><div class="m">Üç hedef davranışın ikisi olumlu yönde…</div></div>
             <div class="dim"></div>
             <div class="sheet">
               <div class="r"><span class="b g" style="font-size:11.5px">Danışan Bilgileri</span><svg class="i"><use href="#i-x"/></svg></div>
-              <div class="kv"><span>Yaş</span><span>7 · yaş grubu A</span><span>Ebeveyn</span><span>Örnek ebeveyn</span></div>
+              <div class="kv"><span>Yaş</span><span>7 · yaş grubu A</span><span>Ebeveyn</span><span>Örnek ebeveyn</span><span>Onay</span><span>12 Eylül 2026</span><span>Uzman</span><span>Siz</span></div>
+              <div class="btn o" style="padding:6px">Ekip erişimini yönet</div>
+              <div style="color:var(--m-danger);font-weight:700;text-align:center;font-size:10px">Paylaşımı sonlandır</div>
             </div>
           </div>
         </div>
-        <ul class="pc"><li>Simge tanıdık; "bilgi" anlamı açık.</li><li class="con">Aynı "i" uygulamanın başka yerlerinde kısa açıklama açıyor; burada sayfa açması iki anlam yaratır.</li><li class="con">Apple'ın kılavuzunda "i" bir satırın ayrıntısı içindir, başlık için değil <sup>39</sup>.</li></ul>
+        <ul class="pc"><li>Simge tanıdık; "bilgi" anlamı açık.</li><li class="con">Aynı "i" uygulamanın başka yerlerinde kısa açıklama açıyor; burada sayfa açması iki anlam yaratır.</li><li class="con">Apple'ın kılavuzunda "i" bir satırın ayrıntısı içindir, başlık için değil&nbsp;<sup>39</sup>.</li></ul>
         <label class="pick"><input type="radio" name="t12" value="C"> C'yi seç</label>
       </article>
     </div>
@@ -497,12 +514,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     <p class="ask">Sorunuz: <q>Özet menüsünün ismini başka ne ile değiştirebiliriz, sanki Gelişim / Süreç / Takip vs. daha anlamlı olabilecek versiyonlar olabilir mi?</q> Bu menünün içinde iki şey var: kısa özet ve Rapor. Yani ad, "bu çocuk zaman içinde nereye gidiyor" sorusunun kapısı olmalı. İçerideki Özet | Rapor seçicisi olduğu gibi kalır.</p>
     <div class="tblwrap"><table class="feat">
       <tr><th>Ad</th><th>Artısı</th><th>Eksisi</th></tr>
-      <tr><td>İlerleme</td><td>Kısa, alt çubuğa sığar. Uygulamadaki "İlerleme notu" ile aynı dil. Strava'nın Türkçesinde de bu ekranın adı <sup>41</sup>.</td><td>Olumlu yön ima eder; kötüleşen dönemde tam oturmaz.</td></tr>
-      <tr><td>Gelişim</td><td>Sıcak, sizin önerinizdi. Moyo Ebeveyn'de aynı adlı sekme var; aileyle "Gelişim'e bakın" diye konuşmak kolay.</td><td>Özel eğitim mevzuatında "bireysel gelişim raporu" bir değerlendirme sonucu belgesi <sup>12</sup>; bizim "değerlendirme değildir" çizgimizle çağrışım riski taşır. İki uygulamada aynı adın içeriği farklı olur.</td></tr>
+      <tr><td>İlerleme</td><td>Kısa, alt çubuğa sığar. Uygulamadaki "İlerleme notu" ile aynı dil. Strava'nın Türkçesinde de bu ekranın adı&nbsp;<sup>41</sup>.</td><td>Olumlu yön ima eder; kötüleşen dönemde tam oturmaz.</td></tr>
+      <tr><td>Gelişim</td><td>Sıcak, sizin önerinizdi. Moyo Ebeveyn'de aynı adlı sekme var; aileyle "Gelişim'e bakın" diye konuşmak kolay.</td><td>Özel eğitim mevzuatında "bireysel gelişim raporu" bir değerlendirme sonucu belgesi&nbsp;<sup>12</sup>; bizim "değerlendirme değildir" çizgimizle çağrışım riski taşır. İki uygulamada aynı adın içeriği farklı olur.</td></tr>
       <tr><td>Seyir</td><td>Yön bildirmez; raporun kendi sözcüğü ("12 haftalık seyir").</td><td>"Hastalığın seyri" çağrışımı; gündelik dilde az kullanılır.</td></tr>
       <tr><td>Süreç</td><td>Sizin öneriniz; yansız.</td><td>Belirsiz: "hangi süreç?" Ekranda ne bulunacağını söylemiyor.</td></tr>
       <tr><td>Takip</td><td>Sizin öneriniz; anlaşılır.</td><td>Web'deki sol menüde grubun adı zaten "Takip" (Davranışlar, Ev Rutinleri ve bu bölüm onun altında); ad kendi grubuyla çakışır. "Takip Planı" ile de karışır.</td></tr>
-      <tr><td>Genel bakış</td><td>Uzman yazılımlarında bu ekranın yerleşik adı ("Overview") <sup>26, 42</sup>; yön bildirmez.</td><td>İki sözcük; telefondaki alt çubukta uzun.</td></tr>
+      <tr><td>Genel bakış</td><td>Uzman yazılımlarında bu ekranın yerleşik adı ("Overview")&nbsp;<sup>26, 42</sup>; yön bildirmez.</td><td>İki sözcük; telefondaki alt çubukta uzun.</td></tr>
     </table></div>
     <div class="barshow" aria-label="Çizim: telefondaki alt çubukta adın görünüşü">
       <div class="minibar"><span><svg><use href="#i-list"/></svg>Rutin</span><span><svg><use href="#i-pulse"/></svg>Davranış</span><span class="on"><svg><use href="#i-chart"/></svg>İlerleme</span><span><svg><use href="#i-note"/></svg>Notlar</span></div>
@@ -583,7 +600,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 
 <script>
 (function () {
-  var TOPICS = [['t3', '3 (özetin sunumu)'], ['t5', '5 (özetin adı)'], ['t10', '10 (Ev Rutinleri)'], ['t10d', '10 (dikkat satırı)'], ['t11', '11 (Hazırlık)'], ['t11g', '11 (soruyu gündeme ekle)'], ['t12', '12 (addaki i)'], ['t13', '13 (menü adı)'], ['t9', '9 (web seans şeridi)']];
+  var TOPICS = [['t3', '3 (özetin sunumu)'], ['t5', '5 (özetin adı)'], ['t10', '10 (Ev Rutinleri)'], ['t10d', '10b (dikkat satırı)'], ['t11', '11 (Hazırlık)'], ['t11g', '11b (soruyu gündeme ekle)'], ['t12', '12 (addaki i)'], ['t13', '13 (menü adı)'], ['t9', '9 (web seans şeridi)']];
   var KEY = 'mercek.secenek.v4';
   var ozet = document.getElementById('ozet'), yedek = document.getElementById('yedek'), btn = document.getElementById('kopya');
   function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
@@ -591,7 +608,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
   function text() { var s = state(); return '2 Aralık geri bildirimi · 4. tur · ' + TOPICS.map(function (t) { return 'Moyo Mercek: ' + t[1] + ' → ' + (s[t[0]] || 'seçmedim'); }).join('; '); }
   function render() {
     var s = state();
-    ozet.innerHTML = 'Seçimlerim: ' + TOPICS.map(function (t) { return t[1].replace(/ \(.*\)$/, '') + ' <b>' + (s[t[0]] || '–') + '</b>'; }).join(' · ');
+    var n = TOPICS.filter(function (t) { return s[t[0]]; }).length;
+    // dar ekranda çubuk sayfayı kapatmasın: yalnız sayı
+    ozet.innerHTML = window.matchMedia('(max-width: 600px)').matches
+      ? 'Seçildi: <b>' + n + ' / ' + TOPICS.length + '</b>'
+      : 'Seçimlerim: ' + TOPICS.map(function (t) { return t[1].replace(/ \(.*\)$/, '') + ' <b>' + (s[t[0]] || '–') + '</b>'; }).join(' · ');
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
   }
   try {
@@ -602,6 +623,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
     });
   } catch (e) {}
   document.addEventListener('change', render);
+  window.addEventListener('resize', render);
   btn.addEventListener('click', function () {
     var t = text();
     function shown(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Metni seçip kopyalayın'; setTimeout(function () { btn.textContent = 'Seçimlerimi kopyala'; }, 2400); }
