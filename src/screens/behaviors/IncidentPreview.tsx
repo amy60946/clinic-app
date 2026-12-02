@@ -2,15 +2,20 @@
 // (rakipteki aile uygulamasına sadık). Ben › Görevlerin › "Çocuğunun davranış olayını bildir" → 1 hangi davranış → 2 ayrıntı: olay tarihi
 // ve davranışın seçili bütün kayıt türleri aynı ekranda (sıklık "Kaç kez oldu?", ABC "önce / sonra ne oldu?", süre "Ne kadar sürdü?";
 // ortak akislar.md 27.3) → 3 strateji ve çocuğun tepkisi → teşekkür. Yerel; kaydedilmez. Gerçek ekranlar ParentApp penceresinin işi.
+// Rapor Aşama 2 (akislar.md 24 "Rapor Aşama 2" 6): uzman tetikleyici / sonuç listesi yazdıysa öncül ve sonuç çiplerle + "Diğer"
+// ("Diğer" seçilince serbest metin); liste boşsa bugünkü serbest metin.
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import ParentPhone from '../../components/ParentPhone';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
-import { LogType, RESPONSES, missingFields } from '../../lib/behaviors';
+import { LogType, RESPONSES, missingFields, OTHER_CHOICE } from '../../lib/behaviors';
 import { normLogTypes } from '../../lib/behaviorRows';
 
-export type PreviewBehavior = { id: string; title: string; strategies: string[]; log_types: LogType[]; parent_logging: boolean };
+export type PreviewBehavior = {
+  id: string; title: string; strategies: string[]; log_types: LogType[]; parent_logging: boolean;
+  antecedent_options?: string[]; consequence_options?: string[];
+};
 type Step = 'home' | 'pick' | 'details' | 'strategy' | 'thanks';
 const NONE = '__none__';
 
@@ -20,18 +25,25 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
   const [pick, setPick] = useState<string | null>(null);
   const [f, setF] = useState({ name: '', count: '', minutes: '', before: '', after: '', tried: '' });
   const [strategy, setStrategy] = useState<string | null>(null);
+  const [aCh, setACh] = useState<string | null>(null);   // listeden seçilen öncül (ya da "Diğer")
+  const [cCh, setCCh] = useState<string | null>(null);
   const [response, setResponse] = useState<number | null>(null);
   const now = useMemo(() => { const d = new Date(); return `Bugün, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   const b = list.find((x) => x.id === pick);
   const other = pick === NONE;
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const num = (v: string) => v.replace(/[^0-9]/g, '').slice(0, 4);
-  const reset = () => { setPick(null); setF({ name: '', count: '', minutes: '', before: '', after: '', tried: '' }); setStrategy(null); setResponse(null); };
+  const reset = () => { setPick(null); setF({ name: '', count: '', minutes: '', before: '', after: '', tried: '' }); setStrategy(null); setResponse(null); setACh(null); setCCh(null); };
 
   // Sunucudaki kurallar (family_incident_report): seçili her türün alanı (sıklıkta sayı, ABC'de öncül + sonuç, sürede dakika),
   // diğer olayda davranışın adı
   const types = b ? normLogTypes(b.log_types) : [];
-  const detailsOk = other ? !!f.name.trim() : !!b && types.length > 0 && missingFields(types, f).length === 0;
+  const aOpts = b?.antecedent_options ?? [];
+  const cOpts = b?.consequence_options ?? [];
+  // Listeden "Diğer" dışında bir seçim yeter; "Diğer"de ya da liste boşken metin gerekir (sunucudaki abc_required)
+  const eff = (opts: string[], ch: string | null, text: string) => (!opts.length ? text : ch && ch !== OTHER_CHOICE ? ch : ch === OTHER_CHOICE ? text : '');
+  const detailsOk = other ? !!f.name.trim()
+    : !!b && types.length > 0 && missingFields(types, { ...f, before: eff(aOpts, aCh, f.before), after: eff(cOpts, cCh, f.after) }).length === 0;
   const strategyOk = (other || strategy !== null) && response !== null;
 
   const body = (() => {
@@ -76,8 +88,12 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
       footer = <Footer back="Vazgeç" onBack={() => setStep('home')} next="İleri" nextDisabled={!pick} onNext={() => setStep('details')} />;
     } else if (step === 'details') {
       const date = <Field label="Olay tarihi" value={now} icon="calendar-outline" />;
-      const before = <Field label="Bu olaydan önce ne oldu?" value={f.before} onChange={set('before')} placeholder="ör. Televizyonu kapatması istendi" multiline />;
-      const after = <Field label="Bu olaydan sonra ne oldu?" value={f.after} onChange={set('after')} placeholder="ör. Bağırdı, bir ayrıcalık kaldırıldı" multiline />;
+      const beforeText = <Field label={aOpts.length ? 'Ne oldu? Kısaca yaz' : 'Bu olaydan önce ne oldu?'} value={f.before} onChange={set('before')} placeholder="ör. Televizyonu kapatması istendi" multiline />;
+      const afterText = <Field label={cOpts.length ? 'Ne oldu? Kısaca yaz' : 'Bu olaydan sonra ne oldu?'} value={f.after} onChange={set('after')} placeholder="ör. Bağırdı, bir ayrıcalık kaldırıldı" multiline />;
+      const before = !other && aOpts.length
+        ? <><Chips label="Bu olaydan önce ne oldu?" options={aOpts} value={aCh} onChange={setACh} />{aCh === OTHER_CHOICE && beforeText}</> : beforeText;
+      const after = !other && cOpts.length
+        ? <><Chips label="Bu olaydan sonra ne oldu?" options={cOpts} value={cCh} onChange={setCCh} />{cCh === OTHER_CHOICE && afterText}</> : afterText;
       const minutes = <Field label="Ne kadar sürdü? (dakika)" value={f.minutes} onChange={(v) => set('minutes')(num(v))} placeholder="0" numeric />;
       const count = <Field label="Kaç kez oldu?" value={f.count} onChange={(v) => set('count')(num(v))} placeholder="0" numeric />;
       content = (
@@ -146,6 +162,25 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
   return <ParentPhone onClose={onClose}>{body}</ParentPhone>;
 }
 
+// Uzmanın listesi + "Diğer" (tek seçim)
+function Chips({ label, options, value, onChange }: { label: string; options: string[]; value: string | null; onChange: (v: string) => void }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={s.label}>{label}</Text>
+      <View style={s.chips} accessibilityRole="radiogroup">
+        {[...options, OTHER_CHOICE].map((o) => {
+          const on = value === o;
+          return (
+            <Pressable key={o} onPress={() => onChange(o)} style={[s.chip, on && s.chipOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+              <Text style={[s.chipText, on && { color: '#fff' }]}>{o}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 function Radio({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[s.opt, on && s.optOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
@@ -212,6 +247,10 @@ const s = StyleSheet.create({
   scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   scaleText: { fontSize: 15, fontWeight: '700', color: colors.navy },
   scaleEnds: { flexDirection: 'row', justifyContent: 'space-between' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8, minHeight: 38, justifyContent: 'center', maxWidth: '100%' },
+  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  chipText: { fontSize: 13.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
   primary: { backgroundColor: colors.navy, borderRadius: radius.pill, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
   primaryText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   ghost: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center' },

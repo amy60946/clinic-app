@@ -56,10 +56,25 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   }
   s.push({ t: 'text', x: PAD_L - 6, y: 10, s: c.main === 'duration' ? 'dk' : 'olay', size: 10, fill: NEUTRAL, anchor: 'end' });
   if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: W - PAD_L - PAD_R, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
-  if (c.medians && c.split !== null) {
+  if (c.periods.length) {
+    // Aşama 2: müdahale işaretleriyle bölünen dönemlerin ortancaları
+    for (const p of c.periods) s.push({ t: 'line', x1: x(p.from), y1: y(p.m), x2: x(p.to), y2: y(p.m), stroke: MED, w: 2, dash: '6 4' });
+  } else if (c.medians && c.split !== null) {
     s.push({ t: 'line', x1: x(0), y1: y(c.medians[0]), x2: x(c.split), y2: y(c.medians[0]), stroke: MED, w: 2, dash: '6 4' });
     s.push({ t: 'line', x1: x(c.split + 1), y1: y(c.medians[1]), x2: x(n - 1), y2: y(c.medians[1]), stroke: MED, w: 2, dash: '6 4' });
   }
+  // Müdahale başlangıcı: işaretin haftasından önce kesikli dikey çizgi, üstünde uzmanın verdiği ad (en çok 3; dar grafikte kısaltılır)
+  const shown = c.phases.slice(-3);
+  shown.forEach((p, i) => {
+    const px = p.index > 0 ? (x(p.index - 1) + x(p.index)) / 2 : x(0);
+    const max = W < 480 ? 14 : 26;
+    const label = p.label.length > max ? `${p.label.slice(0, max - 1)}…` : p.label;
+    const right = px > W * 0.6;
+    s.push({ t: 'line', x1: px, y1: 4 + (i % 2) * 13, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
+    s.push({ t: 'text', x: px + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
+    // x ekseninde müdahale haftası (uçlardaki "1. hafta" ve son haftayla çakışmıyorsa)
+    if (px - x(0) > 56 && x(n - 1) - px > 56) s.push({ t: 'text', x: px, y: H - 4, s: `${p.index + 1}. hafta`, size: 11, fill: NEUTRAL, anchor: 'middle' });
+  });
   const color = KIND[c.main].color;
   let d = '';
   vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
@@ -72,7 +87,8 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
   if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
   const unit = c.main === 'duration' ? 'dakika (olay başına ortanca)' : 'olay';
-  const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.`;
+  const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
+  const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
   return { w: W, h: H, shapes: s, alt };
 }
 

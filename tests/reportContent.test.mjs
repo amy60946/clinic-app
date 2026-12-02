@@ -144,7 +144,9 @@ test('contentProblem: sunucunun reddettiği biçimleri yakalar', () => {
   const ok = { v: 1, sections: [{ type: 'text', body: 'x' }] };
   assert.equal(contentProblem(ok), null);
   assert.notEqual(contentProblem({ ...ok, extra: 1 }), null);
-  assert.notEqual(contentProblem({ v: 2, sections: ok.sections }), null);
+  // v2 (grafikli içerik, ortak proposed/20261202100000) geçerli; başka sürüm reddedilir
+  assert.equal(contentProblem({ v: 2, sections: ok.sections }), null);
+  assert.notEqual(contentProblem({ v: 3, sections: ok.sections }), null);
   assert.notEqual(contentProblem({ v: 1, sections: [] }), null);
   assert.notEqual(contentProblem({ v: 1, sections: [{ type: 'kv', rows: [['a']] }] }), null);
   assert.notEqual(contentProblem({ v: 1, sections: [{ type: 'table', columns: ['a'], rows: [[1]] }] }), null);

@@ -11,7 +11,7 @@ import {
 import type { ClientCtx } from './ClientScreen';
 import { skillName } from '../../skills';
 import { buildTrend, shortSummary, DEFAULT_WEEKS } from '../../lib/trendCore';
-import { getTrendSource, sampleSource } from '../../lib/trendData';
+import { getTrendSource, loadSampleSource } from '../../lib/trendData';
 import { track } from '../../lib/track';
 
 const p = (v: number | null) => (v === null ? '–' : `%${v}`);
@@ -24,7 +24,7 @@ function TrendBrief({ client, data, today, openReport }: ClientCtx) {
   useEffect(() => {
     let live = true;
     const child = data.child?.name ?? client.child_name;
-    (data.sample ? Promise.resolve(sampleSource(today)) : getTrendSource(client.link_id, client.child_id, today, data.abc))
+    (data.sample ? loadSampleSource(today) : getTrendSource(client.link_id, client.child_id, today, data.abc))
       .then((src) => { if (live) setLines(shortSummary(buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child }))); })
       .catch(() => { if (live) setLines(null); });
     return () => { live = false; };

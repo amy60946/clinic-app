@@ -8,10 +8,22 @@
 // uygulama yalnız log_types yazar, sunucu tetikleyicisi log_type'ı ilk türe eşitler. Sütun yoksa (eski sunucu) eski log_type ile.
 import { supabase } from './supabase';
 import { track } from './track';
-import { behaviorTypes, normLogTypes } from './behaviorRows';
+import { behaviorTypes, normLogTypes, cleanOptions } from './behaviorRows';
 
 export type BehaviorStatus = 'baselining' | 'stable' | 'improving' | 'regressing' | 'mastered';
 export type LogType = 'frequency' | 'abc' | 'duration';
+// Rapor Aşama 2 (ortak proposed/20261202110000_report_phase2.sql, veritabani.md 48): yön, tetikleyici ve sonuç listeleri,
+// müdahale işareti, "bugün olmadı". Sütun ya da tablo yoksa (SQL uygulanmadı) alanlar gizlenir, eski davranış sürer.
+export type Direction = 'decrease' | 'increase';
+export const DIRECTIONS: { key: Direction; label: string; hint: string }[] = [
+  { key: 'decrease', label: 'Azaltılacak', hint: 'Raporda azalma olumlu yazılır (ör. ağlama, vurma)' },
+  { key: 'increase', label: 'Artırılacak', hint: 'Raporda artış olumlu yazılır (ör. sırasını beklemek, yardım istemek)' },
+];
+export type PhaseKind = 'intervention' | 'change';
+export type BehaviorPhase = {
+  id: string; behavior_id: string; link_id: string; starts_on: string; label: string; kind: PhaseKind; task_id: string | null; created_at: string;
+};
+export type NoneDay = { behavior_id: string | null; day: string };
 
 export const LOG_TYPES: { key: LogType; label: string; hint: string }[] = [
   { key: 'frequency', label: 'Sıklık sayısı', hint: 'Bu davranışın toplam kaç kez olduğunu belirt' },
@@ -32,6 +44,9 @@ export type TargetBehavior = {
   status: BehaviorStatus; parent_logging: boolean; log_type: LogType; started_at: string; archived: boolean;
   created_by: string | null; created_at: string; updated_at: string | null;
   log_types: LogType[];   // okurken her zaman dolu (eski sunucuda [log_type]); sabit sıra, log_type = ilk tür
+  direction?: Direction;                  // Aşama 2; yoksa azaltılacak sayılır
+  antecedent_options?: string[];          // Aşama 2: uzmanın tetikleyici listesi
+  consequence_options?: string[];         // Aşama 2: uzmanın sonuç listesi
 };
 export type Incident = {
   id: string; link_id: string; family_id: string; child_id: string; behavior_id: string | null; log_type: LogType | null;
@@ -39,9 +54,12 @@ export type Incident = {
   strategy: string; response: number | null; reporter_id: string; reporter_name: string; created_at: string;
   behavior_title?: string;   // ortak 20261120200000: hedef davranışın adı (hedef silinse de kalır)
   log_types?: LogType[] | null;   // bildirim anındaki türler (diğer olayda boş); eski sunucuda yok
+  antecedent_choice?: string | null;   // Aşama 2: ebeveynin listeden seçtiği tetikleyici (ya da "Diğer")
+  consequence_choice?: string | null;  // Aşama 2: ebeveynin listeden seçtiği sonuç (ya da "Diğer")
 };
 // Durum (status) gönderilmez: yeni kayıtta sunucunun varsayılanı, düzenlemede eski değer kalır. Tür yalnız log_types (log_type gönderilmez)
-export type BehaviorDraft = Pick<TargetBehavior, 'title' | 'description' | 'strategies' | 'parent_logging' | 'log_types'>;
+export type BehaviorDraft = Pick<TargetBehavior, 'title' | 'description' | 'strategies' | 'parent_logging' | 'log_types'>
+  & Partial<Pick<TargetBehavior, 'direction' | 'antecedent_options' | 'consequence_options'>>;   // yalnız sunucu destekliyorsa gönderilir
 
 export class BehaviorsNotInstalled extends Error {}
 
@@ -56,7 +74,11 @@ function check<T>(data: T, error: { code?: string; message: string } | null): T 
 export async function loadBehaviors(linkId: string): Promise<TargetBehavior[]> {
   const { data, error } = await supabase.from('clinic_target_behaviors').select('*').eq('link_id', linkId).order('started_at', { ascending: true });
   return check((data ?? []) as TargetBehavior[], error)
-    .map((b) => ({ ...b, strategies: Array.isArray(b.strategies) ? b.strategies : [], log_types: behaviorTypes(b) }));
+    .map((b) => ({
+      ...b, strategies: Array.isArray(b.strategies) ? b.strategies : [], log_types: behaviorTypes(b),
+      ...('antecedent_options' in b ? { antecedent_options: Array.isArray(b.antecedent_options) ? b.antecedent_options : [] } : {}),
+      ...('consequence_options' in b ? { consequence_options: Array.isArray(b.consequence_options) ? b.consequence_options : [] } : {}),
+    }));
 }
 
 export async function loadIncidents(linkId: string): Promise<Incident[]> {
@@ -67,22 +89,47 @@ export async function loadIncidents(linkId: string): Promise<Incident[]> {
 // Boş stratejiler düşer; her biri en çok 200 karakter, en çok 10 (sunucudaki kural)
 export const cleanStrategies = (list: string[]) => list.map((s) => s.trim().slice(0, 200)).filter(Boolean).slice(0, MAX_STRATEGIES);
 
+// Aşama 2 sunucuda var mı: hedef davranışın yön sütunu ve müdahale işareti tablosu (bir kez yoklanır; ağ hatasında yeniden)
+export type Phase2 = { behavior: boolean; phases: boolean };
+let phase2: Promise<Phase2> | null = null;
+const absent = (e: { code?: string } | null) => !!e && ['42703', 'PGRST204', '42P01', 'PGRST205', 'PGRST200'].includes(e.code ?? '');
+export function phase2Supported(): Promise<Phase2> {
+  if (!phase2) {
+    phase2 = Promise.all([
+      supabase.from('clinic_target_behaviors').select('direction').limit(1),
+      supabase.from('clinic_behavior_phases').select('id').limit(1),
+    ]).then(([b, p]) => {
+      if ((b.error && !absent(b.error)) || (p.error && !absent(p.error))) throw new Error((b.error ?? p.error)!.message);
+      return { behavior: !b.error, phases: !p.error };
+    });
+    phase2.catch(() => { phase2 = null; });
+  }
+  return phase2;
+}
+
 // Sütun yok: PostgREST şema önbelleğinde yok (PGRST204) ya da PostgreSQL (42703)
 const noColumn = (e: { code?: string } | null) => !!e && ['PGRST204', '42703'].includes(e.code ?? '');
 
 export async function saveBehavior(p: { id?: string; clinic_id: string; link_id: string } & BehaviorDraft): Promise<void> {
-  const { id, clinic_id, link_id, ...rest } = p;
+  const { id, clinic_id, link_id, direction, antecedent_options, consequence_options, ...rest } = p;
   const types = normLogTypes(rest.log_types);
   const body = { ...rest, log_types: types.length ? types : ['frequency' as LogType], title: rest.title.trim().slice(0, 80),
     description: rest.description.trim().slice(0, 1000), strategies: cleanStrategies(rest.strategies) };
+  // Aşama 2 alanları yalnız formda gösterildiyse (sunucu destekliyorsa) gelir
+  const extra: Record<string, unknown> = {};
+  if (direction) extra.direction = direction;
+  if (antecedent_options) extra.antecedent_options = cleanOptions(antecedent_options);
+  if (consequence_options) extra.consequence_options = cleanOptions(consequence_options);
   const write = (b: Record<string, unknown>) => (id
     ? supabase.from('clinic_target_behaviors').update(b).eq('id', id)
     : supabase.from('clinic_target_behaviors').insert({ ...b, clinic_id, link_id, started_at: new Date().toISOString() }));
-  let { error } = await write(body);
-  // Eski sunucu (log_types sütunu yok): yalnız ilk tür, eski log_type ile
+  let { error } = await write({ ...body, ...extra });
+  // Aşama 2 sütunları yoksa onlarsız; log_types da yoksa (daha eski sunucu) yalnız ilk tür, eski log_type ile
+  if (noColumn(error) && Object.keys(extra).length) ({ error } = await write(body));
   if (noColumn(error)) { const { log_types, ...old } = body; ({ error } = await write({ ...old, log_type: log_types[0] })); }
   check(null, error);
-  track(id ? 'behavior.update' : 'behavior.create', { log_type: body.log_types[0], log_types: body.log_types.join('+'), parent_logging: body.parent_logging, strategies: body.strategies.length });
+  track(id ? 'behavior.update' : 'behavior.create', { log_type: body.log_types[0], log_types: body.log_types.join('+'), parent_logging: body.parent_logging, strategies: body.strategies.length,
+    ...(direction ? { direction } : {}), ...(antecedent_options ? { antecedents: (extra.antecedent_options as string[]).length, consequences: (extra.consequence_options as string[] | undefined)?.length ?? 0 } : {}) });
 }
 
 export async function archiveBehavior(id: string) {
@@ -98,6 +145,40 @@ export async function restoreBehavior(id: string) {
   track('behavior.restore', {});
 }
 
+// ---------------------------------------------------------------- müdahale işareti ve "bugün olmadı" (Aşama 2)
+// Müdahale işareti uzmanın kaydıdır (aile görmez; adı aileye yalnız gönderilen raporla gider). Tablo yoksa null.
+export async function loadPhases(linkId: string): Promise<BehaviorPhase[] | null> {
+  const { data, error } = await supabase.from('clinic_behavior_phases').select('id, behavior_id, link_id, starts_on, label, kind, task_id, created_at')
+    .eq('link_id', linkId).order('starts_on', { ascending: true });
+  if (absent(error)) return null;
+  return check((data ?? []) as BehaviorPhase[], error);
+}
+
+// Sunucu link_id / clinic_id'yi hedef davranıştan doldurur ve günü (bugün − 730 … + 30), adımı ve sayıyı (≤ 20) denetler
+export async function savePhase(p: { id?: string; clinic_id: string; link_id: string; behavior_id: string; starts_on: string; label: string; kind: PhaseKind; task_id: string | null }) {
+  const body = { starts_on: p.starts_on, label: p.label.trim().slice(0, 60), kind: p.kind, task_id: p.task_id };
+  const { error } = p.id
+    ? await supabase.from('clinic_behavior_phases').update(body).eq('id', p.id)
+    : await supabase.from('clinic_behavior_phases').insert({ ...body, behavior_id: p.behavior_id, clinic_id: p.clinic_id, link_id: p.link_id });
+  if (error?.code === '23505') throw new Error('Bu hedef davranışta o gün zaten bir işaret var; adını düzeltebilirsin.');
+  check(null, error);
+  track(p.id ? 'behavior.phase_update' : 'behavior.phase', { kind: p.kind, task: !!p.task_id });
+}
+
+export async function deletePhase(id: string) {
+  const { error } = await supabase.from('clinic_behavior_phases').delete().eq('id', id);
+  check(null, error);
+  track('behavior.phase_delete', {});
+}
+
+// "Bugün olmadı": ebeveynin işaretlediği, hedef davranışın olmadığı günler (raporda ebeveyn işlem günü). Tablo yoksa null.
+export async function loadNoneDays(linkId: string): Promise<NoneDay[] | null> {
+  const { data, error } = await supabase.from('behavior_none_days').select('behavior_id, day').eq('link_id', linkId);
+  if (absent(error)) return null;
+  return check((data ?? []) as NoneDay[], error);
+}
+
 // Tarih biçimleri, kayıt türleri (tablo sütunları, çoklu seçim) ve "Diğer bildirilen olaylar"ın birleşik listesi saf dosyada
 // (testi tests/behaviors.test.mjs)
 export { dayLabel, timeLabel, typesShown, behaviorTypes, incidentTypes, detailCols, toggleLogType, missingFields } from './behaviorRows';
+export { MAX_OPTIONS, OPTION_MAX, OTHER_CHOICE, cleanOptions, strategiesChanged } from './behaviorRows';

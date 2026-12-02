@@ -5,7 +5,7 @@ import { colors, radius } from '../../theme';
 import { SmallButton } from '../../components/ui';
 import { buildTrend, type TSession } from '../../lib/trendCore';
 import { buildPrep, type PrepReport, type PrepRow } from '../../lib/prepCore';
-import { getTrendSource, loadPrepExtra, sampleSource, SAMPLE_PREP } from '../../lib/trendData';
+import { getTrendSource, loadPrepExtra, loadSampleSource, SAMPLE_PREP } from '../../lib/trendData';
 import { buildPrepDocument } from '../../lib/trendHtml';
 import { TagChip, Details } from '../client/report/TrendView';
 import { printReport } from '../../lib/printHtml';
@@ -25,7 +25,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
     let live = true;
     (async () => {
       try {
-        const src = sample ? sampleSource(today) : await getTrendSource(linkId, childId, today, abc);
+        const src = sample ? await loadSampleSource(today) : await getTrendSource(linkId, childId, today, abc);
         const all = sessions.length ? sessions : src.sessions;
         const extra = sample ? { ...SAMPLE_PREP, now: new Date().toISOString(), session } : await loadPrepExtra(linkId, all, session);
         const input = { ...src, sessions: all, today, weeks: 12, child };

@@ -15,7 +15,7 @@ export type PrepExtra = {
   lastReport: { created_at: string; seen_at: string | null } | null;
 };
 export type PrepRow = { n: number | null; label: string; now: string; prev: string; tag: Tag };
-export type PrepCard = { kind: 'behavior' | 'step' | 'strategy' | 'silence'; title: string; sub: string; tag: Tag; rows: number[]; link: string | null; question: string; after: string };
+export type PrepCard = { kind: 'behavior' | 'step' | 'strategy' | 'state' | 'silence'; title: string; sub: string; tag: Tag; rows: number[]; link: string | null; question: string; after: string };
 export type PrepReport = {
   title: string; start: string; end: string; days: number; prevStart: string; prevEnd: string;
   summary: string[]; cards: PrepCard[]; rows: PrepRow[]; others: PrepRow[]; note: string;
@@ -47,12 +47,15 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   for (const a of r.abc) if (a.created_at) action.add(trDay(a.created_at));
   for (const c of r.completions) if (c.reviewed_at) action.add(trDay(c.reviewed_at));
   for (const e of r.events ?? []) if (e.actor === 'parent') action.add(trDay(e.at));
+  for (const d of r.noneDays ?? []) action.add(d.day);   // Aşama 2 "bugün olmadı"
   const actP = [...action].filter(inP).length;
   const comp = new Map(r.completions.map((c) => [`${c.task_id}|${c.date}`, c]));
 
   // H1 ölçüleri
   type M = { label: string; now: string; prev: string; tag: Tag; dir: Dir; key: string };
   const mainKind = (b: TBehavior) => (b.log_types.includes('frequency') ? 'frequency' : b.log_types.includes('duration') ? 'duration' : 'abc');
+  // Yön (rapor.md §2.4, Aşama 2): artırılacak davranışta artış olumlu; alan yoksa azaltılacak
+  const downGood = (b: TBehavior) => b.direction !== 'increase';
   const behaviorM = (b: TBehavior): M => {
     const a = incP.filter((i) => i.behavior_id === b.id), z = incQ.filter((i) => i.behavior_id === b.id);
     if (mainKind(b) === 'duration') {
@@ -60,13 +63,13 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
       const ok = da.length >= 3 && dz.length >= 3;
       const ma = da.length ? median(da) : null, mz = dz.length ? median(dz) : null;
       const dir: Dir = ok && ma !== null && mz !== null ? (Math.abs(ma - mz) < 1 || Math.abs(ma - mz) / mz < 0.2 ? 'same' : ma < mz ? 'down' : 'up') : 'few';
-      return { key: b.id, label: `${b.title}\u00a0· süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, true) };
+      return { key: b.id, label: `${b.title}\u00a0· süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, downGood(b)) };
     }
     const sum = (xs: typeof a) => (mainKind(b) === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length);
     const na = sum(a), nz = sum(z);
     let dir: Dir = na + nz < 10 ? 'few' : countDir(nz, na);
     if (dir !== 'few' && nz > 0 && Math.abs(na - nz) / nz < 0.2) dir = 'same';
-    return { key: b.id, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, true) };
+    return { key: b.id, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, downGood(b)) };
   };
   const stepCounts = (id: string, from: string, to: string) => {
     let p = 0, a = 0, dec = 0;
@@ -102,16 +105,17 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     if (cards.length >= 3) break;
     const m = behaviorM(b);
     const card = t.behaviors.find((c) => c.id === b.id);
-    const r4 = card?.r4?.side === 'above';
-    if (m.dir !== 'up' && !r4) continue;
+    const bad = downGood(b) ? 'up' : 'down';
+    const r4 = card?.r4?.side === (downGood(b) ? 'above' : 'below');
+    if (m.dir !== bad && !r4) continue;
     used.add(b.id);
     const kinds = b.log_types.map((k) => (k === 'frequency' ? 'Sıklık' : k === 'abc' ? 'ABC' : 'Süre')).join(' · ');
-    const tag = m.dir === 'up' ? m.tag : { dir: 'up' as Dir, good: false, text: '↑ Başlangıç aralığının üstünde' };
+    const tag = m.dir === bad ? m.tag : downGood(b) ? { dir: 'up' as Dir, good: false, text: '↑ Başlangıç aralığının üstünde' } : { dir: 'down' as Dir, good: false, text: '↓ Başlangıç aralığının altında' };
     cards.push({ kind: 'behavior', title: b.title, sub: kinds, tag, rows: addRows([m]),
       link: `12 haftalık seyir: Rapor 1, bölüm 1`,
       question: `Son haftalarda ${q(b.title)} öncesinde evde ne değişti?`,
       after: b.log_types.includes('abc') ? 'tetikleyiciyi aileyle birlikte yazın.' : 'bu davranış için ABC kaydını açın.' });
-    topics.push({ name: q(b.title), how: m.dir === 'up' ? `son ${cnt(N)} günde arttı, olumsuz` : 'son haftalarda başlangıç aralığının üstünde, olumsuz' });
+    topics.push({ name: q(b.title), how: m.dir === bad ? `son ${cnt(N)} günde ${bad === 'up' ? 'arttı' : 'azaldı'}, olumsuz` : `son haftalarda başlangıç aralığının ${downGood(b) ? 'üstünde' : 'altında'}, olumsuz` });
   }
   for (const s of r.tasks) {
     if (cards.length >= 3) break;
@@ -132,7 +136,19 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
       question: `${q(s.title)} adımına başlarken mi, bitirirken mi zorlanıyor?`, after: 'adımı küçültün ya da saatini değiştirin.' });
     topics.push({ name: `${q(s.title)} adımı`, how: drop ? 'onay azaldı, olumsuz' : 'belirgin değişim yok' });
   }
-  const below = t.strategy?.rows.filter((x) => x.tag === 'below' && !['Strateji yazılmadı', 'Diğer (listede yok)'].includes(x.label)) ?? [];
+  // Aşama 2: veri kiti varsa 3. kart durumdur (olumlu tepki payı en düşük durum, hiçbir strateji 5 olaya ulaşmadı)
+  const kit = t.strategy?.kit;
+  if (kit?.states && kit.focus?.none && cards.length < 3) {
+    const st = kit.focus.state;
+    const of = (xs: typeof incP) => xs.filter((i) => i.behavior_id === kit.behaviorId && (i.antecedent_choice ?? '').trim() === st);
+    const a = of(incP), z = of(incQ);
+    cards.push({ kind: 'state', title: st, sub: `${kit.behaviorTitle} · Rapor 1'de işaretlendi: durum başına strateji`, tag: { dir: 'same', good: false, text: 'Olumlu tepki payı en düşük durum' },
+      rows: addRows([{ label: `${st}\u00a0· olay (olumlu tepki)`, now: `${a.length} (${a.filter((i) => (i.response ?? 0) >= 4).length})`, prev: String(z.length), tag: tagOf('few', true) }]),
+      link: '12 haftalık seyir: Rapor 1, bölüm 4',
+      question: `${q(st)} durumunda ne yapıyorsunuz?`, after: 'seçilen stratejiyi listeye ekleyin.' });
+    topics.push({ name: `${q(st)} durumu`, how: 'olumlu tepki payı en düşük, strateji denenmedi' });
+  }
+  const below = kit?.states ? [] : t.strategy?.rows.filter((x) => x.tag === 'below' && !['Strateji yazılmadı', 'Diğer (listede yok)'].includes(x.label)) ?? [];
   for (const s of below) {
     if (cards.length >= 3) break;
     const nP = incP.filter((i) => i.behavior_id === t.strategy?.behaviorId && (i.strategy ?? '').trim() === s.label).length;

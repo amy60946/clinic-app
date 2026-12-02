@@ -234,19 +234,26 @@ async function login(b, who) {
   await step(p, 'behaviors', async () => { await sec(p, 'Davranışlar ve Olaylar', { wait: 2000 }); }, 'Diğer bildirilen olaylar');
   await step(p, 'no-abc-menu', async () => { if (await visible(p, 'Davranış Kayıtları').count()) throw new Error('Davranış Kayıtları menüde duruyor'); });
   await step(p, 'behavior-abc', async () => { await tap(p, p.getByRole('button', { name: B, exact: true }).filter({ visible: true })); }, 'Öncül');
+  // Rapor Aşama 2 (önizleme şemasız: yön, listeler ve müdahale işaretleri hep açık): kartta işaret listesi, "Müdahale başlat" penceresi
+  await step(p, 'behavior-phases', async () => {}, 'Önceden uyarı ve zamanlayıcı');
+  await step(p, 'behavior-phase-new', async () => { await tap(p, '+ Müdahale başlat'); }, 'Başladığı gün');
+  await closeTop(p); await ensureClosed(p);
   await step(p, 'behavior-freq', async () => { await tap(p, p.getByRole('button', { name: 'Kardeşine vurma', exact: true }).filter({ visible: true })); });
   await step(p, 'behavior-duration', async () => { await tap(p, p.getByRole('button', { name: 'Yatma saati direnci', exact: true }).filter({ visible: true })); });
   await step(p, 'behavior-other', async () => { await tap(p, 'Diğer bildirilen olaylar'); });
   await step(p, 'behavior-gear', async () => { await tap(p, p.locator('[aria-label="Hedef davranış ayarları"]').filter({ visible: true })); }, 'Arşivle');
-  await step(p, 'behavior-edit', async () => { await tap(p, 'Düzenle', { last: true }); }, 'Hedef davranışı düzenle');
+  await step(p, 'behavior-edit', async () => { await tap(p, 'Düzenle', { last: true }); }, 'Tetikleyiciler');
+  await step(p, 'behavior-edit-period', async () => { await p.getByPlaceholder('Strateji 1').filter({ visible: true }).last().fill('Zamanlayıcıyı birlikte kur'); }, 'Yeni bir dönem mi başlıyor?');
   await closeTop(p); await ensureClosed(p);
   await step(p, 'behavior-new', async () => { await tap(p, '+ Hedef davranış ekle'); }, 'Kayıt türünü seç');
   await closeTop(p); await ensureClosed(p);
   await step(p, 'behavior-preview', async () => { await tap(p, 'Ebeveyn deneyimini önizle'); }, 'Çocuğunun davranış olayını bildir');
   await step(p, 'behavior-preview-pick', async () => { await tap(p, 'Çocuğunun davranış olayını bildir'); }, 'Hangi davranış oldu?');
   await step(p, 'behavior-preview-details', async () => { await tap(p, B, { last: true }); await tap(p, 'İleri', { last: true }); }, 'Bu olaydan önce ne oldu?');
+  // Örnek davranış ABC + süre; uzmanın listesi olduğu için öncül ve sonuç çiplerle (Aşama 2)
   await step(p, 'behavior-preview-strategy', async () => {
-    for (const ph of ['ör. Televizyonu kapatması istendi', 'ör. Bağırdı, bir ayrıcalık kaldırıldı']) await p.getByPlaceholder(ph).filter({ visible: true }).last().fill('Deneme');
+    for (const chip of ['Tablet ya da televizyon kapatıldı', 'Sakinleşti, devam etti']) await tap(p, p.getByRole('radio', { name: chip }).filter({ visible: true }), { last: true });
+    await p.getByPlaceholder('0').filter({ visible: true }).last().fill('5');
     await tap(p, 'İleri', { last: true });
   }, 'Hangi stratejiyi denedin?');
   await step(p, 'behavior-preview-thanks', async () => { await tap(p, 'Hiçbiri', { last: true }); await tap(p, p.getByRole('radio', { name: /^4:/ }).filter({ visible: true })); await tap(p, 'Gönder', { last: true }); }, 'teşekkürler');
