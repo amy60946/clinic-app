@@ -3,8 +3,8 @@
 // basılır (report.ts buildReportHtml düzeni). Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
 // Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
-import type { TrendReport, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection } from './trendCore.ts';
-import type { PrepReport, PrepCard, PrepRow } from './prepCore.ts';
+import type { TrendReport, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
+import type { PrepReport, PrepRow } from './prepCore.ts';
 import { behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
 
@@ -44,6 +44,7 @@ const SYM = {
   session: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,2 11,10 1,10" fill="${INK}"/></svg>`,
   median: `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="#9A98AE" stroke-width="2" stroke-dasharray="6 4"/></svg>`,
   band: `<svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><rect x="0" y="1" width="18" height="8" fill="#ECEBF2"/></svg>`,
+  phase: `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><line x1="5" y1="0" x2="5" y2="12" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 3"/></svg>`,
   added: `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><line x1="5" y1="0" x2="5" y2="12" stroke="#9A98AE" stroke-width="1.2" stroke-dasharray="3 3"/></svg>`,
   line: (dash: string | undefined) => `<svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="${NEUTRAL}" stroke-width="2.2"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>`,
 };
@@ -66,18 +67,20 @@ function detailHtml(d: Detail): string {
 
 /* ---------- Bölüm 1 · Hedef davranışlar ---------- */
 
-function behaviorLegend(view: 'u' | 'a'): string {
+function behaviorLegend(view: 'u' | 'a', phases: boolean): string {
   const items = view === 'u'
     ? [
       `${SYM.hollow} içi boş: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı)`,
       `${SYM.session} yapılan seans`,
-      `${SYM.median} dönem ortancası (ilk yarı / son yarı)`,
+      `${SYM.median} dönem ortancası (${phases ? 'müdahale işaretleri arasında; yoksa ilk yarı / son yarı' : 'ilk yarı / son yarı'})`,
       `${SYM.band} başlangıç aralığı (ilk 4 hafta)`,
+      ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanın verdiği ad`] : []),
     ]
     : [
       `${SYM.hollow} içi boş: o hafta az kayıt girildi`,
       `${SYM.session} uzmanınızla seans yapılan hafta`,
-      `${SYM.median} dönemin ilk ve son yarısında haftaların ortanca değeri`,
+      `${SYM.median} ${phases ? 'dönemlerde haftaların ortanca değeri' : 'dönemin ilk ve son yarısında haftaların ortanca değeri'}`,
+      ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanınızın verdiği ad`] : []),
     ];
   // Öğeler kendi SVG'lerini taşır; metin kısımları sabit ve kaçış gerektirmez
   return `<div class="lejant">${items.map((x) => `<span>${x}</span>`).join('')}</div>`;
@@ -87,7 +90,7 @@ function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRe
   const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>`;
   const fig = `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
   const body = view === 'u'
-    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block('Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
+    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(c.advice.length > 1 ? 'Öneriler' : 'Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
     : block('Bu dönemde', [c.family]);
   return `<div class="kart">${head}${fig}${body}</div>`;
 }
@@ -99,7 +102,7 @@ function behaviorsSection(t: TrendReport, view: 'u' | 'a', ekRef: (title: string
   }
   const cards = t.behaviors.map((c) => behaviorCardHtml(c, t, view, ekRef));
   const empties = t.emptyBehaviors.length ? `<div class="blok bos">${t.emptyBehaviors.map((x) => `<p class="satir">${esc(x)}</p>`).join('')}</div>` : '';
-  const legend = cards.length ? behaviorLegend(view) : '';
+  const legend = cards.length ? behaviorLegend(view, t.behaviors.some((c) => c.phases.length > 0)) : '';
   if (!cards.length) return section('1', 'Hedef davranışlar', empties);
   return section('1', 'Hedef davranışlar', `${legend}${cards[0]}`, cards.slice(1).join(''), empties);
 }
@@ -128,13 +131,13 @@ function routinesSection(R: RoutineSection | null, t: TrendReport, view: 'u' | '
   const legend = `<div class="lejant">${R.lines.map((l) => `<span>${SYM.line(routineDash(l.style))} ${esc(l.title)}</span>`).join('')}${anyAdd ? `<span>${SYM.added} adım eklendi</span>` : ''}</div>`;
   const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks))}</figure>` : '';
   const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Rutin başına haftalık onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün</div></div></div>${chart}${
-    view === 'u' ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block('Öneri', R.advice)}` : block('Bu dönemde', R.family)}</div>`;
+    view === 'u' ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}` : block('Bu dönemde', R.family)}</div>`;
   const foot = view === 'u'
     ? '<p class="dip"><b>İlk 4 hafta ○:</b> adımın dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftasında onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta ●:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan). <b>az veri:</b> uçlardan birinde 10\'dan az planlı gün; oran ve sınıf yazılmaz.</p>'
     : '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında onaylandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
   const k2 = R.steps.length
     ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">İlk 4 hafta ○ → son 4 hafta ●, ölçek %0–100</div></div></div>${dumbbell(R.steps, view)}${foot}${
-      view === 'u' ? `${block(R.stepEvaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.stepEvaluation)}${block('Öneri', R.stepAdvice)}` : ''}</div>`
+      view === 'u' ? `${block(R.stepEvaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Öneriler' : 'Öneri', R.stepAdvice)}` : ''}</div>`
     : '';
   return section('2', 'Rutin adımları', k1, k2, view === 'u' ? ekRef('Rutin adımları', R.details) : '');
 }
@@ -162,7 +165,7 @@ function timeSection(T: TimeSection | null, t: TrendReport, view: 'u' | 'a', ekR
     return line ? section('3', 'Zaman dağılımı', `<div class="kart">${block('Bu dönemde', [line])}</div>`) : '';
   }
   const body = T.enough
-    ? `${heatTable(T)}${block(T.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', T.evaluation)}${block('Öneri', T.advice)}`
+    ? `${heatTable(T)}${block(T.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', T.evaluation)}${block(T.advice.length > 1 ? 'Öneriler' : 'Öneri', T.advice)}`
     : `<p class="satir">${esc(T.line ?? '')}</p>`;
   return section('3', 'Zaman dağılımı', `<div class="kart">${body}${ekRef('Zaman dağılımı', T.details)}</div>`);
 }
@@ -186,27 +189,54 @@ function strategySection(G: StrategySection | null, t: TrendReport, view: 'u' | 
   const foot = `<p class="dip"><b>Olumlu tepki payı:</b> ${esc(who)} tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırda tepkisi işaretlenen olaylara oranı. <b>Olay:</b> stratejinin uygulandığı olay sayısı. <b>Kesikli çizgi:</b> bütün olaylarda olumlu tepki payı${ref === null ? '' : ` (${pctT(G.general)})`}. <b>—:</b> 5 olaydan az, oran yazılmaz.</p>`;
   const list = `<div class="lst" style="--c:${cols};--m:${colsM}">${head}${rows}</div>`;
   const body = view === 'u'
-    ? `${block(G.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', G.evaluation)}${block('Öneri', G.advice)}${ekRef(`Strateji ve tepki · ${G.behaviorTitle}`, G.details)}`
+    ? `${block(G.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', G.evaluation)}${block(G.advice.length > 1 ? 'Öneriler' : 'Öneri', G.advice)}${ekRef(`Strateji ve tepki · ${G.behaviorTitle}`, G.details)}`
     : block('Bu dönemde', G.family ? [G.family] : []);
   return section('4', 'Strateji ve tepki', `<div class="kart"><div class="kbas"><div class="kad"><h3>${esc(G.behaviorTitle)}</h3><div class="alt">Ebeveynin uyguladığı strateji ve çocuğun tepkisi</div></div></div>${list}${foot}${body}</div>`);
 }
 
-/* ---------- R2 · Seans öncesi hazırlık ---------- */
+/* ---------- Bölüm 4b · Veri kiti (Aşama 2, yalnız uzman) ---------- */
 
-const rowsText = (ns: number[]) => {
-  if (!ns.length) return '';
-  const contiguous = ns.every((n, i) => i === 0 || n === ns[i - 1] + 1);
-  return ns.length === 1 ? `satır ${ns[0]}` : contiguous ? `satır ${ns[0]}–${ns[ns.length - 1]}` : `satır ${ns.join(', ')}`;
-};
-
-function prepCardHtml(c: PrepCard): string {
-  const refs = [c.rows.length ? `Sayılar: durum tablosu, ${rowsText(c.rows)}` : '', c.link ?? ''].filter(Boolean).join(' · ');
-  return `<div class="kart pk"><div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">${esc(c.sub)}</div></div>${chip(c.tag)}</div>${
-    refs ? `<p class="ref">${esc(refs)}</p>` : ''}<p><b>Soru ·</b> ${esc(c.question)}</p><p><b>Seanstan sonra ·</b> ${esc(c.after)}</p></div>`;
+const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function kitBar(pct: number | null, ref: number | null, soft = false): string {
+  const fill = pct === null ? '' : `<span class="dol${soft ? ' yum' : ''}" style="width:${clamp(pct).toFixed(1)}%"></span>`;
+  return `<div class="iz"><span class="hat"></span>${fill}${ref === null ? '' : `<span class="ref" style="left:${clamp(ref).toFixed(1)}%"></span>`}</div>`;
+}
+function kitSection(K: KitSection, ekRef: (title: string, details: Detail[]) => string): string {
+  const parts: string[] = [];
+  const cols = 'minmax(0,1.25fr) minmax(0,1fr) 78px 44px', colsM = 'minmax(0,1fr) 78px 44px';
+  const card = (title: string, sub: string, inner: string) => `<div class="kart"><div class="kbas"><div class="kad"><h3>${esc(title)}</h3><div class="alt">${esc(sub)}</div></div></div>${inner}</div>`;
+  const bodyOf = (p: { evaluation: string[]; advice: string[]; details: Detail[] }, ek: string) =>
+    `${block(p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', p.evaluation)}${block(p.advice.length > 1 ? 'Öneriler' : 'Öneri', p.advice)}${ekRef(ek, p.details)}`;
+  const T = K.triggers;
+  if (T) {
+    const inner = T.line ? `<p class="satir">${esc(T.line)}</p>` : `<div class="lst" style="--c:${cols};--m:${colsM}"><div class="row hd"><div>Tetikleyici</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">Olayların payı</div><div class="n">Olay</div></div>${
+      T.rows.map((r) => `<div class="row${r.dim ? ' dim' : ''}"><div class="ad">${esc(r.label)}</div><div class="bar">${kitBar(r.pct, null)}</div><div class="n">${pctT(r.pct)}</div><div class="n">${r.events}</div></div>`).join('')}</div><p class="dip">${md(T.foot)}</p>${bodyOf(T, `Veri kiti · tetikleyici · ${K.behaviorTitle}`)}`;
+    parts.push(card('Tetikleyici: davranıştan hemen önce ne oldu?', K.behaviorTitle, inner));
+  }
+  const C = K.consequence;
+  if (C) {
+    const inner = C.line ? `<p class="satir">${esc(C.line)}</p>` : `<div class="lst" style="--c:${cols};--m:${colsM}"><div class="row hd"><div>Sonuç</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">Öncesi</div><div class="n">Sonrası</div></div>${
+      C.rows.map((r) => `<div class="row${r.dim ? ' dim' : ''}"><div class="ad">${esc(r.label)}</div><div class="bar">${kitBar(r.a, null, true)}${kitBar(r.b, null)}</div><div class="n">${pctT(r.a)}</div><div class="n">${pctT(r.b)}</div></div>`).join('')}</div><p class="dip">Açık çubuk: müdahaleden önce (${C.na} olay); koyu çubuk: sonra (${C.nb} olay). ${md(C.foot)}</p>${bodyOf(C, `Veri kiti · sonuç · ${K.behaviorTitle}`)}`;
+    parts.push(card('Sonuç: davranıştan hemen sonra ne oldu?', `${K.behaviorTitle} · müdahale: ${C.phase || '—'} · yalnız uzman`, inner));
+  }
+  const S = K.states;
+  if (S) {
+    const ref = S.general;
+    const colsS = 'minmax(0,1.25fr) minmax(0,1fr) 78px 44px 112px', colsSM = 'minmax(0,1fr) 70px 40px 96px';
+    const rows = S.groups.map((g) => `<div class="row grp-r"><div class="ad"><b>${esc(g.label)} · bütün olaylar</b></div><div class="bar">${kitBar(g.pct, ref)}</div><div class="n">${pctT(g.pct)}</div><div class="n">${g.events}</div><div></div></div>${
+      g.rows.map((r) => `<div class="row${r.rest ? ' dim' : ''}"><div class="ad girinti">${esc(r.label)}</div><div class="bar">${r.rest ? '' : kitBar(r.pct, ref)}</div><div class="n">${pctT(r.pct)}</div><div class="n">${r.events}</div><div class="not-etk">${r.tag === 'above' ? 'genelin üzerinde' : r.tag === 'below' ? 'genelin altında' : ''}</div></div>`).join('')}`).join('');
+    const inner = S.line ? `<p class="satir">${esc(S.line)}</p>` : `<p class="satir">${esc(S.caption)}</p><div class="lst" style="--c:${colsS};--m:${colsSM}"><div class="row hd"><div>Durum · strateji</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">Olumlu tepki payı</div><div class="n">Olay</div><div></div></div>${rows}</div>${
+      S.others.length ? `<p class="satir">Öteki durumlar (${esc(S.others.join(', '))}) hiçbir stratejide 5 olaya ulaşmadı; sayıları Ayrıntı tablosunda.</p>` : ''}<p class="dip">${md(S.foot)}</p>${bodyOf(S, `Veri kiti · durum başına strateji · ${K.behaviorTitle}`)}`;
+    parts.push(card('Hangi durumda hangi strateji?', K.behaviorTitle, inner));
+  }
+  if (!parts.length) return '';
+  return section('4b', 'Veri kiti: hangi tetikleyici, hangi strateji?', parts[0], parts.slice(1).join(''));
 }
 
+/* ---------- R2 · Seans öncesi hazırlık ---------- */
+
 function prepTable(p: PrepReport, foot: string): string {
-  const cols = '26px minmax(0,1fr) 84px 84px 168px', colsM = '26px minmax(0,1fr) 70px 70px';
+  const cols = '26px minmax(0,1fr) 84px 84px 204px', colsM = '26px minmax(0,1fr) 70px 70px';
   const row = (r: PrepRow) => `<div class="row"><div class="n">${r.n ?? ''}</div><div class="ad">${esc(r.label)}</div><div class="n">${esc(r.now)}</div><div class="n">${esc(r.prev)}</div><div class="yon">${chip(r.tag)}</div></div>`;
   const grp = (title: string) => `<div class="row grp"><div>${esc(title)}</div></div>`;
   const head = `<div class="row hd"><div class="n">#</div><div>Ölçüm</div><div class="n">Son ${p.days} gün</div><div class="n">Önceki ${p.days} gün</div><div class="yon">Yön</div></div>`;
@@ -220,15 +250,20 @@ function prepBody(p: PrepReport, kicker: string): string {
   const per = m ? m[1] : `son ${p.days} gün, önceki ${p.days} günle`;
   const foot = m ? m[2] : p.note;
   const head = `<header class="bas"><div class="kicker">${esc(kicker)}</div><h1>Seans öncesi hazırlık</h1><p class="meta">Seans › ${esc(p.title)} · dönem: ${esc(per)}</p><p class="meta">${esc(rangeText(p.start, p.end))} · karşılaştırma ${esc(rangeText(p.prevStart, p.prevEnd))}</p></header>`;
-  const summary = p.summary.length ? `<div class="ozet"><div class="lbl">Özet</div>${paras(p.summary)}</div>` : '';
-  const cards = p.cards.map(prepCardHtml);
-  const topics = cards.length ? section('', 'Bakılacak konular', cards[0], cards.slice(1).join('')) : '';
+  // Üç sabit blok (§4.2–4.4): Bak · Sor · Hatırla; ardından tam durum tablosu ve sayımlar
+  const cls = (g: boolean | null) => (g === true ? ' class="iyi"' : g === false ? ' class="kotu"' : '');
+  const bak = section('', `Bak · son ${p.days} gün`, p.look.length
+    ? `<table class="bak"><tbody>${p.look.map((l) => `<tr><td>${l.topic ? `<b>${esc(l.name)}</b>` : esc(l.name)}</td><td class="n">${esc(l.value)}</td><td${cls(l.good)}>${esc(l.change)}</td></tr>`).join('')}</tbody></table>`
+    : `<p>${p.empty ? 'Son seanstan bu yana kayıt yok.' : 'Bu dönemde öne çıkan konu yok.'}</p>`);
+  const sor = section('', 'Sor · bu seansta', p.ask.length
+    ? `<ol class="sor">${p.ask.map((x) => `<li>${esc(x.text)}<div class="alt">Seanstan sonra: ${esc(x.after)}</div></li>`).join('')}</ol>`
+    : `<p>${p.empty ? 'Kayıt olmadığı için soru yok.' : 'Bu dönemde öne çıkan konu yok.'}</p>`);
   const table = p.rows.length || p.others.length ? section('', 'Durum tablosu', prepTable(p, foot)) : '';
-  const rem = p.reminders.length
-    ? section('', 'Hatırlatıcılar', `<ul class="hat-l">${p.reminders.map((r) => `<li>${esc(r.text)}${r.private ? ' <span class="ozel">yalnız sen</span>' : ''}</li>`).join('')}</ul>`)
-    : '';
-  const det = p.details.length ? section('', 'Ayrıntı', `<div class="ayr kutu">${paras(p.details)}</div>`) : '';
-  return `<div class="r2">${head}${summary}${topics}${table}${rem}${det}<footer class="altb">${esc(p.footer)}</footer></div>`;
+  const rem = section('', 'Hatırla', p.reminders.length
+    ? `<ul class="hat-l">${p.reminders.map((r) => `<li>${esc(r.text)}${r.private ? ' <span class="ozel">yalnız sen</span>' : ''}</li>`).join('')}</ul>`
+    : '<p>Hatırlatıcı yok.</p>');
+  const det = p.details.length ? section('', 'Sayımlar', `<div class="ayr kutu">${paras(p.details)}</div>`) : '';
+  return `<div class="r2">${head}${bak}${sor}${rem}${table}${det}<footer class="altb">${esc(p.footer)}</footer></div>`;
 }
 
 export function buildPrepHtml(p: PrepReport, child?: string): string {
@@ -267,10 +302,30 @@ li{margin:0 0 3px}
 .alt{color:#5A6274;font-size:9pt;margin-top:2px}
 .tur{white-space:nowrap;margin-left:10px}
 .etiket{display:inline-block;padding:2px 9px;border-radius:999px;font-size:9pt;font-weight:600;white-space:nowrap}
+.lst.durum .yon .etiket{white-space:normal;border-radius:10px}
 .rozet{display:inline-block;padding:2px 8px;border-radius:6px;background:#EEEDF3;color:#4A4670;font-size:9pt;margin:0 4px 4px 0}
 .rozet.uyari{background:#F6EBD9;color:#7A5600}
 .ozet{border:1px solid #E8EAEF;border-left:3px solid #0F1B3D;border-radius:8px;padding:8px 12px 6px;margin:0 0 8px}
 .ozet .lbl{margin-top:0}
+table.bak{width:100%;border-collapse:collapse}
+table.bak td{padding:4px 8px 4px 0;border-top:1px solid #E8EAEF;vertical-align:top}
+table.bak tr:first-child td{border-top:0}
+table.bak td.n{white-space:nowrap;font-weight:700}
+table.bak td.iyi{color:#2F7D4A;font-weight:600}
+table.bak td.kotu{color:#7A5600;font-weight:600}
+ol.sor{margin:0;padding-left:18px}
+ul.hat-l{margin:0;padding:7px 10px 7px 26px;background:#FBF6EA;border-radius:6px}
+ul.hat-l li{margin:0 0 3px}
+ol.sor li{margin:0 0 5px}
+.ozet table.dg{width:100%;border-collapse:collapse;margin:2px 0 4px}
+.ozet table.dg th{width:74px;text-align:left;vertical-align:top;font-size:8.5pt;color:#5A6172;font-weight:700;padding:3px 8px 3px 0;border-top:1px solid #E8EAEF}
+.ozet table.dg td{vertical-align:top;padding:3px 0;border-top:1px solid #E8EAEF}
+.ozet table.dg tr:first-child th,.ozet table.dg tr:first-child td{border-top:0}
+.ozet table.dg b{font-weight:600;color:#0F1B3D}
+.ozet table.dg tr.sn th,.ozet table.dg tr.sn td{background:#EEF1FA;padding:5px 0}
+.ozet table.dg tr.sn th{box-shadow:-6px 0 0 #EEF1FA;padding-right:8px}
+.ozet table.dg tr.sn td{box-shadow:6px 0 0 #EEF1FA}
+.ozet table.dg tr.sn th{color:#0F1B3D}
 figure{margin:4px 0 6px}
 figure svg{display:block;width:100%;height:auto}
 .lejant{display:flex;flex-wrap:wrap;gap:3px 14px;color:#5A6274;font-size:8.5pt;margin:2px 0 6px}
@@ -293,6 +348,9 @@ figure svg{display:block;width:100%;height:auto}
 .iz{position:relative;height:14px}
 .iz .hat{position:absolute;left:0;right:0;top:6px;height:2px;background:#E8EAEF}
 .iz .dol{position:absolute;left:0;top:3px;height:8px;border-radius:2px;background:#4A4670}
+.iz .dol.yum{background:#C9C7DA}
+.lst .grp-r{border-top:1px solid #D9DCE3}
+.lst .girinti{padding-left:12px}
 .iz .ref{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed #16113A}
 .iz .ara{position:absolute;top:6px;height:2px;background:#4A4670}
 .iz .o,.iz .d{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.6px solid #4A4670}
@@ -361,13 +419,15 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
       t.adequacy.warnings.map((w) => `<span class="rozet uyari">${esc(w)}</span>`).join('')}</div></div>`
     : '';
   const summary = view === 'u'
-    ? (t.summary.length ? `<div class="ozet"><div class="lbl">Yönetici özeti</div><ul>${t.summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
+    ? (t.digest.length ? `<div class="ozet"><div class="lbl">Özet ve öneriler · son ${t.n} hafta</div><table class="dg">${t.digest.map((r) =>
+      `<tr${r.key === 'session' ? ' class="sn"' : ''}><th>${esc(r.label)}</th><td>${r.parts.map((x) => (x.section ? `<b>${esc(x.text)}</b>` : esc(x.text))).join('')}</td></tr>`).join('')}</table></div>` : '')
     : (t.family.length ? `<div class="ozet"><div class="lbl">Kısaca</div><ul>${t.family.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
 
   const s1 = behaviorsSection(t, view, ekRef);
   const s2 = routinesSection(t.routines, t, view, ekRef);
   const s3 = timeSection(t.time, t, view, ekRef);
   const s4 = strategySection(t.strategy, t, view, o.child, ekRef);
+  const s4b = view === 'u' && t.strategy?.kit ? kitSection(t.strategy.kit, ekRef) : '';
 
   let closing = '';
   if (view === 'u') {
@@ -386,5 +446,5 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
     : '';
   const r2 = view === 'u' && o.prep ? `<div class="yeni">${buildPrepHtml(o.prep, o.child)}</div>` : '';
 
-  return doc(`${t.title} – ${o.child}`, `${head}${adequacy}${summary}${s1}${s2}${s3}${s4}${closing}${footer}${annex}${r2}`);
+  return doc(`${t.title} – ${o.child}`, `${head}${adequacy}${summary}${s1}${s2}${s3}${s4}${s4b}${closing}${footer}${annex}${r2}`);
 }

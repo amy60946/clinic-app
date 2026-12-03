@@ -266,7 +266,8 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               <>
                 {/* Rapor 2 · Seans öncesi hazırlık (ortak rapor.md §4; karar 6: Hazırlık'ın yerine) */}
                 <PrepView linkId={client.link_id} childId={client.child_id} child={data?.child?.name ?? client.child_name} session={session}
-                  sessions={linkSessions} abc={data?.abc ?? []} today={today} onOpenReport={() => onOpenClient(client, 'report')} />
+                  sessions={linkSessions} abc={data?.abc ?? []} today={today} onOpenReport={() => onOpenClient(client, 'report')}
+                  agenda={agenda.map((a) => a.text)} onAddAgenda={(text) => touch(setAgenda)([...agenda, { text, done: false }])} />
                 <Fold open={fold === 'agenda'} onToggle={() => setFold(fold === 'agenda' ? null : 'agenda')} title="Seans gündemi"
                   value={String(agenda.length)} sub={agenda.length ? `${agenda.filter((a) => a.done).length} konuşuldu` : 'madde yok'}>
                   <AgendaBox bare agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} />

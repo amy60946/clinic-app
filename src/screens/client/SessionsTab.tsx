@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, Alert, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
 import { Notice, SmallButton } from '../../components/ui';
 import type { Client, Member } from '../../lib/clinic';
@@ -27,6 +28,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   const [missing, setMissing] = useState(false);
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
   const [detail, setDetail] = useState<Session | null>(null);
+  const [open, setOpen] = useState<{ up?: boolean; past?: boolean }>({});
   const now = new Date();
 
   const load = useCallback(async () => {
@@ -56,6 +58,14 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
     }).reverse();
   }, [sessions, data]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const upcoming = rows.filter((r) => Date.parse(r.x.starts_at) > now.getTime()).reverse();
+  const past = rows.filter((r) => Date.parse(r.x.starts_at) <= now.getTime()).slice(0, 30);
+  const dayOf = (r: (typeof rows)[number]) => `${shortDay(trDay(r.x.starts_at))}, ${timeRange(r.x)}`;
+  const groups = [
+    { key: 'up' as const, title: 'Yaklaşan seanslar', list: upcoming, hint: upcoming.length ? `Sıradaki: ${dayOf(upcoming[0])}` : '' },
+    { key: 'past' as const, title: 'Geçmiş seanslar', list: past, hint: past.length ? `Son: ${dayOf(past[0])}` : '' },
+  ].filter((g) => g.list.length);
+
   if (missing) return <Notice icon="construct-outline" text="Seans planlama için veritabanı güncellemesi bekleniyor (ortak 20261105100000_sessions.sql)." />;
   if (!sessions || !att) return <ActivityIndicator color={colors.navy} style={{ marginTop: 30 }} />;
 
@@ -70,13 +80,22 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
         {att.next && <SmallButton label="Sonraki seansı aç" onPress={() => setDetail(att.next)} />}
       </View>
 
-      <View style={s.card}>
-        {rows.length === 0 && <Text style={s.small}>Henüz seans yok. "+ Seans" ile ilk seansı planla.</Text>}
-        {[{ key: 'up', title: 'Yaklaşan', list: rows.filter((r) => Date.parse(r.x.starts_at) > now.getTime()).reverse() },
-          { key: 'past', title: 'Geçmiş', list: rows.filter((r) => Date.parse(r.x.starts_at) <= now.getTime()).slice(0, 30) }].filter((g) => g.list.length).map((g) => (
-          <View key={g.key}>
-        <Text style={[s.label, { marginTop: g.key === 'past' ? 10 : 0, marginBottom: 2 }]}>{g.title}</Text>
-        {g.list.map(({ x, rate, abc }) => (
+      {rows.length === 0 && <View style={s.card}><Text style={s.small}>Henüz seans yok. "+ Seans" ile ilk seansı planla.</Text></View>}
+      {/* Yaklaşan ve geçmiş seanslar açılır kapanır iki başlık altında (kullanıcı geri bildirimi 2 Aralık 2026, Moyo Mercek geri bildirim 6).
+          Yaklaşan açık gelir; geçmiş, yaklaşan seans yoksa açık gelir. Kapalı başlıkta sayı ve en yakın seansın günü yazar. */}
+      {groups.map((g) => {
+        const isOpen = open[g.key] ?? (g.key === 'up' || !upcoming.length);
+        return (
+          <View key={g.key} style={[s.card, { paddingVertical: 0, gap: 0, paddingBottom: isOpen ? 8 : 0 }]}>
+            <Pressable onPress={() => setOpen((o) => ({ ...o, [g.key]: !isOpen }))} accessibilityRole="button" accessibilityState={{ expanded: isOpen }}
+              accessibilityLabel={`${g.title}, ${g.list.length} seans`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={[s.body, { fontWeight: '700', color: colors.navy }]}>{g.title} <Text style={{ fontWeight: '500', color: colors.muted }}>· {g.list.length}</Text></Text>
+                {!isOpen && <Text style={s.small} numberOfLines={1}>{g.hint}</Text>}
+              </View>
+              <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
+            </Pressable>
+        {isOpen && g.list.map(({ x, rate, abc }) => (
           <Pressable key={x.id} onPress={() => setDetail(x)} style={[s.row, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'flex-start' }]}>
             {/* 375 px telefonda 128 + 140 + durum çipi ekrandan taşıyordu (5 Kasım 2026) */}
             <View style={{ width: 100 }}>
@@ -97,8 +116,8 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
           </Pressable>
         ))}
           </View>
-        ))}
-      </View>
+        );
+      })}
 
       <SessionSheet open={!!form} me={me} team={team} clients={clients.length ? clients : [client]} rooms={rooms} availability={avail} settings={settings}
         editing={form?.editing} preset={form?.preset} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); }} />

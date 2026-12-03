@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../../theme';
-import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow } from '../../../lib/trendCore';
+import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, DigestRow } from '../../../lib/trendCore';
 import { behaviorChart, routineChart, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import ChartView from './ChartView';
@@ -18,8 +18,8 @@ export const SECTION_TITLES = ['Hedef davranışlar', 'Rutin adımları', 'Zaman
 
 export default function TrendView({ t, view, onJump, onSection, strategyPick }: {
   t: TrendReport; view: View_;
-  onJump?: (section: number) => void;                       // yönetici özetindeki "bölüm n" bağlantısı
-  onSection?: (section: number, y: number) => void;         // bölüm başlığının yeri (kaydırma için)
+  onJump?: (section: number) => void;                       // "Özet ve öneriler"deki adlar kendi bölümüne bağlantı
+  onSection?: (section: number, node: View | null) => void; // bölümün görünümü (iOS'ta kaydırma için; web'de nativeID yeter)
   strategyPick?: (behaviorId: string) => void;              // bölüm 4: uzman başka hedef davranışı seçer
 }) {
   const u = view === 'u';
@@ -34,16 +34,23 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
         </View>
       )}
 
-      <View style={st.summary}>
-        <Text style={st.summaryTitle}>{u ? 'Yönetici özeti' : 'Kısaca'}</Text>
-        {(u ? t.summary : t.family).map((s, i) => (
-          <View key={i} style={st.bulletRow}>
-            <Text style={st.bullet}>•</Text>
-            {u && onJump ? <Linked text={nb(s)} onJump={onJump} /> : <Text style={st.summaryText}>{nb(s)}</Text>}
-          </View>
-        ))}
-        {!u && !t.family.length && <Text style={st.summaryText}>Bu dönemde öne çıkan değişim yok.</Text>}
-      </View>
+      {u ? (
+        <View style={[st.summary, { gap: 0, paddingBottom: 0, overflow: 'hidden' }]}>
+          <Text style={[st.summaryTitle, { paddingBottom: 8 }]}>{DIGEST_TITLE}<Text style={st.summarySub}>{`  ·  son ${t.n} hafta`}</Text></Text>
+          <DigestRows rows={t.digest} onJump={onJump} bleed={16} />
+        </View>
+      ) : (
+        <View style={st.summary}>
+          <Text style={st.summaryTitle}>Kısaca</Text>
+          {t.family.map((s, i) => (
+            <View key={i} style={st.bulletRow}>
+              <Text style={st.bullet}>•</Text>
+              <Text style={st.summaryText}>{nb(s)}</Text>
+            </View>
+          ))}
+          {!t.family.length && <Text style={st.summaryText}>Bu dönemde öne çıkan değişim yok.</Text>}
+        </View>
+      )}
 
       {/* 1 Hedef davranışlar */}
       <Section n={1} onSection={onSection}>
@@ -118,34 +125,44 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
         </Section>
       )}
 
+      {/* 4b Veri kiti (Aşama 2, yalnız uzman) */}
+      {u && !t.noBehaviors && t.strategy?.kit && <KitView k={t.strategy.kit} />}
+
       <Text style={st.footer}>{u ? t.footer.u : t.footer.a}</Text>
     </View>
   );
 }
 
-// "… (bölüm 2)." → metin parantezsiz; altında dokunulabilir "Bölüm 2 ›" (satır içi bağlantı kayan satırda üst üste ölçülüyordu)
-function Linked({ text, onJump }: { text: string; onJump: (n: number) => void }) {
-  const refs = [...new Set([...text.matchAll(/bölüm (\d)/g)].map((m) => Number(m[1])))];
-  const clean = text.replace(/ \(bölüm \d\)/g, '');
+// Özet ve öneriler (ortak rapor.md §3.1; kullanıcı seçimi 2 Aralık 2026 "B"): solda kısa etiket, sağda kısa içerik.
+// Her ad kendi bölümüne bağlantıdır (hangi maddenin bağlantısı sorusu kalmaz); hiçbir şey gizlenmez. "Seansta" satırı
+// açık lacivert zeminde, kartın alt kenarına kadar. İç içe Text tek metin düğümüdür; kayan satırda ayrı kutu ölçülmez.
+// Danışan › Gelişim'in başındaki kısa özet de bunu kullanır (bağlantısız).
+export const DIGEST_TITLE = 'Özet ve öneriler';
+export function DigestRows({ rows, onJump, bleed = 0 }: { rows: DigestRow[]; onJump?: (n: number) => void; bleed?: number }) {
   return (
-    <View style={{ flex: 1, gap: 4 }}>
-      <Text style={st.summaryText}>{clean}</Text>
-      {refs.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {refs.map((n) => (
-            <Pressable key={n} onPress={() => onJump(n)} accessibilityRole="link" hitSlop={8} accessibilityLabel={`Bölüm ${n}: ${SECTION_TITLES[n - 1]}`}>
-              <Text style={st.link}>{`Bölüm ${n} ›`}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
+    <View>
+      {rows.map((r, i) => {
+        const last = r.key === 'session';
+        return (
+          <View key={r.key} style={[st.dgRow, i === 0 && { borderTopWidth: 0 },
+            last && { backgroundColor: '#EEF1FA', borderTopWidth: 0, marginHorizontal: -bleed, paddingHorizontal: bleed, marginTop: 4, paddingVertical: 10 }]}>
+            <Text style={[st.dgLabel, last && { color: colors.navy }]}>{r.label}</Text>
+            <Text style={st.dgText}>
+              {r.parts.map((p, k) => (p.section && onJump ? (
+                <Text key={k} style={st.link} onPress={() => onJump(p.section as number)} accessibilityRole="link" suppressHighlighting
+                  accessibilityLabel={`${p.text}: bölüm ${p.section}, ${SECTION_TITLES[p.section - 1]}`}>{nb(p.text)}</Text>
+              ) : p.section ? <Text key={k} style={st.dgName}>{nb(p.text)}</Text> : nb(p.text)))}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-function Section({ n, children, onSection }: { n: number; children: React.ReactNode; onSection?: (n: number, y: number) => void }) {
+function Section({ n, children, onSection }: { n: number; children: React.ReactNode; onSection?: (n: number, node: View | null) => void }) {
   return (
-    <View nativeID={`trend-sec-${n}`} onLayout={(e) => onSection?.(n, e.nativeEvent.layout.y)} style={{ gap: 10 }}>
+    <View nativeID={`trend-sec-${n}`} ref={(r) => onSection?.(n, r)} collapsable={false} style={{ gap: 10, paddingTop: 12, marginTop: -12 }}>
       <View style={st.secHead}>
         <View style={st.secNum}><Text style={st.secNumText}>{n}</Text></View>
         <Text style={st.secTitle} accessibilityRole="header">{SECTION_TITLES[n - 1]}</Text>
@@ -173,13 +190,13 @@ function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: V
   const chart = c.values.filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
   return (
     <View style={st.card}>
-      <View style={st.cardHead}>
-        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-          <Text style={st.cardTitle}>{c.title}</Text>
-          {u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
-          {chart && <Kinds kinds={c.kinds} />}
+      <View style={{ gap: 4 }}>
+        <View style={st.cardHead}>
+          <Text style={[st.cardTitle, { flex: 1, minWidth: 0 }]}>{c.title}</Text>
+          {u && <TagChip tag={c.tag} />}
         </View>
-        {u && <TagChip tag={c.tag} />}
+        {u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
+        {chart && <Kinds kinds={c.kinds} />}
       </View>
       {chart && <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
       {u ? <EvalAdvice evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
@@ -191,12 +208,29 @@ function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: V
 
 function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
   const items = [
-    c.medians ? (u ? 'kesikli gri: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
+    c.periods.length ? (u ? 'kesikli gri: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: dönemlerin tipik değeri')
+      : c.medians ? (u ? 'kesikli gri: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
+    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
     c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
     c.hollow.some((h, k) => h && c.values[k] !== null) ? 'içi boş: eksik kayıt haftası' : null,
     u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
   ].filter(Boolean);
   return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;
+}
+
+// Birden çok cümle varsa küçük yuvarlak madde imiyle; tek cümle düz yazı. Baskıda da aynı (trendHtml block).
+function Items({ items }: { items: string[] }) {
+  if (items.length === 1) return <Text style={st.body}>{nb(items[0])}</Text>;
+  return (
+    <View style={{ gap: 4 }}>
+      {items.map((x) => (
+        <View key={x} style={st.bulletRow}>
+          <Text style={st.itemDot}>•</Text>
+          <Text style={[st.body, { flex: 1 }]}>{nb(x)}</Text>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: string[] }) {
@@ -205,13 +239,13 @@ function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: stri
       {evaluation.length > 0 && (
         <View style={{ gap: 3 }}>
           <Text style={st.kicker}>{evaluation.length > 1 ? 'Bulgular' : 'Bulgu'}</Text>
-          {evaluation.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
+          <Items items={evaluation} />
         </View>
       )}
       {advice.length > 0 && (
         <View style={{ gap: 3 }}>
-          <Text style={st.kicker}>Öneri</Text>
-          {advice.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
+          <Text style={st.kicker}>{advice.length > 1 ? 'Öneriler' : 'Öneri'}</Text>
+          <Items items={advice} />
         </View>
       )}
     </View>
@@ -222,7 +256,7 @@ function Family({ lines }: { lines: string[] }) {
   return (
     <View style={{ gap: 3 }}>
       <Text style={st.kicker}>Bu dönemde</Text>
-      {lines.map((x) => <Text key={x} style={st.body}>{nb(x)}</Text>)}
+      <Items items={lines} />
     </View>
   );
 }
@@ -253,22 +287,27 @@ export function Details({ details, label = 'Ayrıntı' }: { details: Detail[]; l
 
 // Sütunlu tablo: ilk sütun sola, sayılar sağa hizalı ve eşit genişlikli rakam; dar ekranda yatay kayar
 export function Table({ columns, rows }: { columns: string[]; rows: string[][] }) {
-  const first = Math.min(170, Math.max(90, ...rows.map((r) => (r[0] ?? '').length * 6.5)));
+  // Sütun genişliği içeriğe göre: başlıkta en uzun sözcük, hücrede en uzun değer sığar (sabit 52 pt'de "8 / 12" ve başlıklar
+  // sözcük ortasından kesiliyordu). İlk sütun sarar; sayı sütunları tek satır. Sığmazsa tablo yatay kayar.
+  const first = Math.min(200, Math.max(90, ...rows.map((r) => (r[0] ?? '').length * 6.5), longestWord(columns[0] ?? '') * 6.8 + 8));
+  const widths = columns.map((c, i) => (i === 0 ? first
+    : Math.min(170, Math.max(48, longestWord(c) * 6.8 + 16, ...rows.map((r) => (r[i] ?? '').length * 7.4 + 16)))));
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }}>
       <View style={{ flexGrow: 1 }}>
         <View style={[st.tr, st.trHead]}>
-          {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : st.num]} numberOfLines={2}>{c}</Text>)}
+          {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : [st.num, { width: widths[i] }]]}>{c}</Text>)}
         </View>
         {rows.map((r, j) => (
           <View key={j} style={st.tr}>
-            {r.map((v, i) => <Text key={i} style={[st.td, i === 0 ? { width: first } : st.num]} numberOfLines={i === 0 ? 2 : 1}>{v}</Text>)}
+            {r.map((v, i) => <Text key={i} style={[st.td, i === 0 ? { width: first } : [st.num, { width: widths[i] }]]} numberOfLines={i === 0 ? undefined : 1}>{v}</Text>)}
           </View>
         ))}
       </View>
     </ScrollView>
   );
 }
+const longestWord = (t: string) => Math.max(0, ...t.split(/[\s/]+/).map((w) => w.length));
 
 function DashSample({ dash }: { dash?: string }) {
   const segs = dash ? dash.split(' ').map(Number) : [24];
@@ -380,17 +419,126 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
   );
 }
 
+// Bölüm 4b · Veri kiti (rapor.md §3.6): tetikleyici payı (R12), sonuç önce / sonra (R14), durum başına strateji
+type KitRow = { key: string; label: string; pct: number | null; pct2?: number | null; cells: [string, string]; dim?: boolean; bold?: boolean; indent?: boolean; tag?: 'above' | 'below' | null };
+function Foot({ text }: { text: string }) {
+  // "**kalın:** metin" biçimi (modeldeki dipnot baskıyla aynı)
+  return <Text style={st.small}>{text.split('**').map((x, i) => <Text key={i} style={i % 2 ? { fontWeight: '700' } : undefined}>{x}</Text>)}</Text>;
+}
+function KitBars({ head, rows, refPct }: { head: [string, string, string]; rows: KitRow[]; refPct: number | null }) {
+  const [w, setW] = useState(0);
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={st.barHead}>
+        <Text style={[st.th, { flex: 1, textAlign: 'left' }]}>{head[0]}</Text>
+        <Text style={[st.th, st.colPct]} numberOfLines={2}>{head[1]}</Text>
+        <Text style={[st.th, st.colN]}>{head[2]}</Text>
+      </View>
+      {rows.map((r) => (
+        <View key={r.key} style={[st.barRow, r.dim && { opacity: 0.55 }, r.bold && st.kitGroup]}>
+          <View style={st.barTop}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3, paddingLeft: r.indent ? 12 : 0 }}>
+              <Text style={[st.body, r.bold && { fontWeight: '700' }]}>{r.label}</Text>
+              {r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? TAG_BG.good : TAG_BG.bad }]}><Text style={[st.tagText, { color: r.tag === 'above' ? TAG_FG.good : TAG_FG.bad }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
+            </View>
+            <Text style={[st.td, st.colPct, st.num]}>{r.cells[0]}</Text>
+            <Text style={[st.td, st.colN, st.num]}>{r.cells[1]}</Text>
+          </View>
+          {r.pct2 !== undefined && (
+            <View style={st.barTrack}>{r.pct !== null && <View style={[st.barFill, st.barSoft, { width: `${r.pct}%` }]} />}</View>
+          )}
+          {!(r.dim && r.pct === null && r.pct2 === undefined) && (
+            <View style={st.barTrack} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+              {(r.pct2 !== undefined ? r.pct2 : r.pct) !== null && <View style={[st.barFill, { width: `${(r.pct2 !== undefined ? r.pct2 : r.pct) as number}%` }]} />}
+              {refPct !== null && w > 0 && <View style={[st.ref, { left: (refPct / 100) * w }]} />}
+            </View>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+const pctS = (x: number | null) => (x === null ? '—' : `%${Math.round(x)}`);
+function KitView({ k }: { k: KitSection }) {
+  const T = k.triggers, C = k.consequence, S = k.states;
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={st.secHead}>
+        <View style={[st.secNum, { width: 34 }]}><Text style={st.secNumText}>4b</Text></View>
+        <Text style={[st.secTitle, { flex: 1 }]} accessibilityRole="header">Veri kiti: hangi tetikleyici, hangi strateji?</Text>
+      </View>
+      {T && (
+        <View style={st.card}>
+          <Text style={st.cardTitle}>Tetikleyici: davranıştan hemen önce ne oldu?</Text>
+          <Text style={st.cardSub}>{k.behaviorTitle}</Text>
+          {T.line ? <Text style={st.body}>{T.line}</Text> : (
+            <>
+              <KitBars head={['Tetikleyici', 'Olayların payı', 'Olay']} refPct={null}
+                rows={T.rows.map((r) => ({ key: r.label, label: r.label, pct: r.pct, cells: [pctS(r.pct), String(r.events)], dim: r.dim }))} />
+              <Foot text={T.foot} />
+              <EvalAdvice evaluation={T.evaluation} advice={T.advice} />
+              <Details details={T.details} />
+            </>
+          )}
+        </View>
+      )}
+      {C && (
+        <View style={st.card}>
+          <Text style={st.cardTitle}>Sonuç: davranıştan hemen sonra ne oldu?</Text>
+          <Text style={st.cardSub}>{k.behaviorTitle}{C.phase ? ` · müdahale: ${C.phase}` : ''} · yalnız sen görürsün</Text>
+          {C.line ? <Text style={st.body}>{C.line}</Text> : (
+            <>
+              <KitBars head={['Sonuç', 'Öncesi', 'Sonrası']} refPct={null}
+                rows={C.rows.map((r) => ({ key: r.label, label: r.label, pct: r.a, pct2: r.b, cells: [pctS(r.a), pctS(r.b)], dim: r.dim }))} />
+              <Text style={st.small}>Açık çubuk: müdahaleden önce ({C.na} olay); koyu çubuk: sonra ({C.nb} olay).</Text>
+              <Foot text={C.foot} />
+              <EvalAdvice evaluation={C.evaluation} advice={C.advice} />
+              <Details details={C.details} />
+            </>
+          )}
+        </View>
+      )}
+      {S && (
+        <View style={st.card}>
+          <Text style={st.cardTitle}>Hangi durumda hangi strateji?</Text>
+          <Text style={st.cardSub}>{k.behaviorTitle}</Text>
+          {S.line ? <Text style={st.body}>{S.line}</Text> : (
+            <>
+              <Text style={st.small}>{S.caption}</Text>
+              <KitBars head={['Durum · strateji', 'Olumlu tepki payı', 'Olay']} refPct={S.general}
+                rows={S.groups.flatMap((g) => [
+                  { key: `g:${g.label}`, label: `${g.label} · bütün olaylar`, pct: g.pct, cells: [pctS(g.pct), String(g.events)] as [string, string], bold: true },
+                  ...g.rows.map((r) => ({ key: `${g.label}:${r.label}`, label: r.label, pct: r.pct, cells: [pctS(r.pct), String(r.events)] as [string, string], indent: true, dim: !!r.rest, tag: r.tag })),
+                ])} />
+              {S.others.length > 0 && <Text style={st.small}>Öteki durumlar ({S.others.join(', ')}) hiçbir stratejide 5 olaya ulaşmadı; sayıları Ayrıntı tablosunda.</Text>}
+              <Foot text={S.foot} />
+              <EvalAdvice evaluation={S.evaluation} advice={S.advice} />
+              <Details details={S.details} />
+            </>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEF1FA', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEF1FA', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, maxWidth: '100%' },
   warn: { backgroundColor: '#FFF3D6' },
-  badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy },
+  badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
   summary: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.line },
   summaryTitle: { fontSize: 15, fontWeight: '800', color: colors.navy },
+  summarySub: { fontSize: 12.5, fontWeight: '500', color: colors.muted },
+  dgRow: { flexDirection: 'row', gap: 10, paddingVertical: 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  dgLabel: { width: 76, fontSize: 12, fontWeight: '800', color: colors.muted, lineHeight: 20, letterSpacing: 0.2 },
+  dgText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
+  dgName: { fontWeight: '600', color: colors.navy },
   bulletRow: { flexDirection: 'row', gap: 8 },
   bullet: { fontSize: 14, color: colors.navy, lineHeight: 21 },
   summaryText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 21 },
-  link: { color: colors.navy, fontSize: 13, fontWeight: '700' },
+  link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline' },
+  itemDot: { fontSize: 14, color: colors.navy, lineHeight: 20 },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   secNumText: { color: '#fff', fontSize: 13, fontWeight: '800' },
@@ -416,7 +564,7 @@ const st = StyleSheet.create({
   trHead: { minHeight: 28 },
   th: { fontSize: 11.5, fontWeight: '700', color: colors.muted, textAlign: 'right' },
   td: { fontSize: 13, color: colors.text, paddingRight: 6 },
-  num: { width: 52, textAlign: 'right', fontVariant: ['tabular-nums'], paddingRight: 6 } as object,
+  num: { width: 52, textAlign: 'right', fontVariant: ['tabular-nums'], paddingRight: 6, paddingLeft: 8 } as object,
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   legendText: { fontSize: 12.5, color: colors.text, flexShrink: 1 },
@@ -446,5 +594,7 @@ const st = StyleSheet.create({
   colN: { width: 44 },
   barTrack: { height: 8, borderRadius: 4, backgroundColor: '#F1F1F6', overflow: 'visible' },
   barFill: { height: 8, borderRadius: 4, backgroundColor: NEUTRAL },
+  barSoft: { backgroundColor: '#C9C7DA' },
+  kitGroup: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, marginTop: 4, paddingTop: 8 },
   ref: { position: 'absolute', top: -3, width: 0, height: 14, borderLeftWidth: 1.5, borderLeftColor: INK, borderStyle: 'dashed' },
 });

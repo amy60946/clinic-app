@@ -41,7 +41,7 @@ export type Tab = 'training' | 'behaviors' | 'summary' | 'routine' | 'goals' | '
 type Section = Exclude<Tab, 'suggestions'>;
 
 // Bölümler: geniş ekranda (web, iPad'de "Web görünümü") gruplu sol menü — Planla · Takip (kullanıcı kararı 30 Ekim 2026;
-// 23 Kasım 2026: "Kayıt" grubu Planla'ya katıldı, Ev Rutinleri Takip'te Özet'in üstünde); telefonda ve "iPad görünümü"nde gri zeminli seçici
+// 23 Kasım 2026: "Kayıt" grubu Planla'ya katıldı, Ev Rutinleri Takip'te Gelişim'in üstünde; "Özet" bölümünün adı 2 Aralık 2026'da "Gelişim" oldu, kullanıcı seçimi); telefonda ve "iPad görünümü"nde gri zeminli seçici
 // Lansman odağı (kullanıcı kararı 11 Kasım 2026, "A"): Takip Planı uzaktan ayar bayrağı `care_plan` (clientConfig.tsx CARE_PLAN_FLAG)
 // açık değilse menüde yok (verisi durur). Ebeveyn Eğitimi de bayrak arkasında (`parent_training`, PARENT_TRAINING_FLAG, 23 Kasım 2026);
 // kapalıyken danışan Ev Rutinleri'nde açılır.
@@ -57,7 +57,7 @@ const SECTIONS: { id: Section; label: string; icon: keyof typeof Ionicons.glyphM
   { id: 'details', label: 'Danışan Bilgileri', icon: 'person-circle-outline', group: 'plan' },
   { id: 'behaviors', label: 'Davranışlar ve Olaylar', icon: 'locate-outline', group: 'watch' },
   { id: 'routine', label: 'Ev Rutinleri', icon: 'repeat-outline', group: 'watch' },
-  { id: 'summary', label: 'Özet', icon: 'grid-outline', group: 'watch' },
+  { id: 'summary', label: 'Gelişim', icon: 'grid-outline', group: 'watch' },
 ];
 
 export const MAX_WEEKS = 8;
@@ -79,7 +79,8 @@ export type ClientCtx = {
   today: string;
   weeks: number;
   reload?: () => Promise<void>;     // çocuğun görev/kayıt verisini yeniden okur (aile az önce bir öneriyi kabul ettiyse)
-  openReport?: () => void;          // Özet'teki kısa özetten Rapor'a (Davranış trendi; Moyo Mercek 2)
+  openReport?: () => void;          // Gelişim'deki kısa özetten ve Ev Rutinleri'nden Rapor'a (Davranış trendi; Moyo Mercek 2)
+  scrollTo?: (node: View) => void;  // iPhone / iPad'de sayfayı bir görünüme kaydırır (rapor özetindeki "bölüm n" bağlantısı)
   // Davranış Kayıtları bölümü kalktı (10 Kasım 2026); Takip Planı'ndaki "Davranış kaydı · son 4 hafta" satırı yalnız bilgi (openAbc verilmez)
   openAbc?: (goalId: string) => void;
 };
@@ -116,6 +117,9 @@ export default function ClientScreen({
   const [access, setAccess] = useState(false);
   const [switcher, setSwitcher] = useState(false);
   const [sessionsOpen, setSessionsOpen] = useState(false);   // dar düzende Seanslar alttan açılan pencerede (5.b A)
+  // dar düzende Danışan Bilgileri de alttan pencerede (kullanıcı geri bildirimi 2 Aralık 2026, Moyo Mercek geri bildirim 12): ada dokununca
+  // bölüm değişiyor, Gelişim | Rapor seçicisi kayboluyor ve geri dönüş yolu görünmüyordu; pencere kapanınca kalınan yere dönülür
+  const [infoOpen, setInfoOpen] = useState(false);
   const [stripKey, setStripKey] = useState(0);
   const { desktop } = useLayout();
   const planOn = config.flag(CARE_PLAN_FLAG);
@@ -214,12 +218,13 @@ export default function ClientScreen({
   const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   const ctx: ClientCtx | null = data && data.child ? {
-    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'),
+    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'), scrollTo: scrollToNode,
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
   // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar
   useEffect(() => {
     if (bar && tab === 'sessions' && !sample) { setSessionsOpen(true); setTab('routine'); }
+    if (bar && tab === 'details') { setInfoOpen(true); setTab('routine'); }
   }, [bar, tab, sample]);
   useEffect(() => {
     if (!planOn && tab === 'goals') setTab(trainingOn ? 'training' : 'routine');
@@ -242,10 +247,10 @@ export default function ClientScreen({
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {bar ? (
-            <Pressable onPress={() => go('details')} accessibilityRole="button" accessibilityLabel={`${client.child_name || 'Adsız'}: Danışan Bilgileri`} hitSlop={6}
+            <Pressable onPress={() => { setInfoOpen(true); track('client.info'); }} accessibilityRole="button" accessibilityLabel={`${client.child_name || 'Adsız'}: Danışan Bilgileri`} hitSlop={6}
               style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4 }, pressed && { opacity: 0.7 }]}>
               <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>
-              <Ionicons name={tab === 'details' ? 'information-circle' : 'information-circle-outline'} size={18} color={colors.muted} />
+              <Ionicons name="chevron-down" size={16} color={colors.muted} />
             </Pressable>
           ) : <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>}
           {sample && <Text style={styles.sampleTag}>Örnek aile</Text>}
@@ -277,14 +282,18 @@ export default function ClientScreen({
       {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
       {revoked && <Notice icon="lock-closed-outline" text="Ebeveyn paylaşımı durdurmuş. Bu çocuğun verisine artık erişilemez." />}
       {sample && <Notice icon="sparkles-outline" text="Örnek aile: gerçek bir aile bağlandığında göreceğin verinin örneği. Hiçbir şey kaydedilmez." />}
-      {bar && ctx && !sample && <SessionStrip linkId={client.link_id} reloadKey={stripKey} onOpen={() => { setSessionsOpen(true); track('client.sessions_strip'); }} />}
+      {/* "Sıradaki seans" şeridi: telefonda seans penceresini, geniş ekranda (web) Seanslar bölümünü açar (geri bildirim 9: uygulamadaki
+          şerit web'de yoktu). Seanslar bölümünün kendisinde gösterilmez. */}
+      {ctx && !sample && (bar || tab !== 'sessions') && (
+        <SessionStrip linkId={client.link_id} reloadKey={stripKey}
+          onOpen={() => { if (bar) setSessionsOpen(true); else go('sessions'); track('client.sessions_strip', { wide: !bar }); }} />
+      )}
 
       {ctx && (
         <>
           {bar && (tab === 'summary' || tab === 'report') && (
-            <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Özet' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
+            <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Gelişim' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
           )}
-          {bar && tab === 'details' && <Text style={[styles.closedMenuText, { marginTop: 4, marginBottom: 8 }]}>Danışan Bilgileri</Text>}
           {!bar && !menuOpen && (
             <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={`Bölüm: ${sections.find((x) => x.id === tab)?.label ?? ''}. Menüyü aç`} style={styles.closedMenu}>
               <Text style={styles.closedMenuText} numberOfLines={1}>{sections.find((x) => x.id === tab)?.label ?? ''}</Text>
@@ -292,18 +301,20 @@ export default function ClientScreen({
               <Ionicons name="chevron-down" size={16} color={colors.navy} />
             </Pressable>
           )}
-          {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok */}
-          {['summary', 'routine'].includes(tab) && !(tab === 'routine' && routineView === 'suggest') && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
-              <Text style={styles.small}>Dönem</Text>
-              <View style={{ flex: 1, maxWidth: 220 }}>
-                <Segmented options={[{ id: '4', label: '4 hafta' }, { id: '8', label: '8 hafta' }]} value={weeks} onChange={setWeeks} />
-              </View>
-            </View>
-          )}
+          {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok. Ev Rutinleri'nin dönemleri sabit
+              (son 7 gün, 4 hafta, 12 hafta; rutin kartları, 2 Aralık 2026) */}
           <View style={{ marginTop: 18 }}>
             {!sample && !(tab === 'training' && trainingOpen) && <SectionHint userId={me.id} section={tab} />}
-            {tab === 'summary' && <SummaryTab {...ctx} />}
+            {tab === 'summary' && (
+              <SummaryTab {...ctx} period={(
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 24 }}>
+                  <Text style={styles.small}>Dönem</Text>
+                  <View style={{ flex: 1, maxWidth: 220 }}>
+                    <Segmented options={[{ id: '4', label: '4 hafta' }, { id: '8', label: '8 hafta' }]} value={weeks} onChange={setWeeks} />
+                  </View>
+                </View>
+              )} />
+            )}
             {tab === 'routine' && <HomeRoutines {...ctx} view={routineView} onView={setRoutineView} />}
             {tab === 'training' && trainingOn && <TrainingTab {...ctx} sample={!!sample} onDetail={setTrainingOpen} />}
             {tab === 'behaviors' && <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode} />}
@@ -313,7 +324,7 @@ export default function ClientScreen({
               : <SessionsTab {...ctx} team={team} clients={clients} onOpenTab={(t) => go(t === 'suggestions' ? 'routine' : t)} />)}
             {tab === 'notes' && <NotesTab {...ctx} />}
             {tab === 'report' && <ReportTab {...ctx} />}
-            {tab === 'details' && (
+            {tab === 'details' && !bar && (
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => setAccess(true) : undefined}
                 onRevoke={sample ? undefined : revoke} />
@@ -372,7 +383,7 @@ export default function ClientScreen({
       {bar && ctx && (
         <LiquidTabBar<Section> items={BAR.map((b) => ({ ...b, dot: !!dots[b.id] || (b.id === 'summary' && !!dots.report) }))}
           hide={BAR.map((b) => b.id).filter((id) => !sections.some((x) => x.id === id))}
-          active={tab === 'report' ? 'summary' : tab === 'details' ? null : tab} onSelect={(to) => { if (to !== tab) { go(to); track('client.bar', { to }); } }} />
+          active={tab === 'report' ? 'summary' : tab} onSelect={(to) => { if (to !== tab) { go(to); track('client.bar', { to }); } }} />
       )}
       {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
@@ -390,6 +401,19 @@ export default function ClientScreen({
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               <SessionsTab {...ctx} team={team} clients={clients}
                 onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+      )}
+      {bar && ctx && (
+        <Modal visible={infoOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInfoOpen(false)}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+            <SheetHeader title="Danışan Bilgileri" sub={client.child_name || undefined} onClose={() => setInfoOpen(false)} />
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+              {/* iOS'ta bir pencere açıkken ikincisi açılmaz: önce bu kapanır, sonra ekip erişimi açılır */}
+              <DetailsTab {...ctx} team={team}
+                onTeamAccess={!sample && owner && team.length > 1 ? () => { setInfoOpen(false); setTimeout(() => setAccess(true), 350); } : undefined}
+                onRevoke={sample ? undefined : () => { setInfoOpen(false); setTimeout(revoke, 350); }} />
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -416,15 +440,15 @@ export default function ClientScreen({
 
 // Danışanlar arasında hızlı geçiş (sol menüdeki ad)
 // Telefon ve iPad görünümünde bölümler altta yüzen çubukta (30112026 listesi, Moyo Mercek: 4, seçenek A; 5.a tekil adlar, 5.b A
-// dört öğe): Rutin · Davranış · Özet · Notlar (+ bayrak açıkken Eğitim, Plan). Seanslar çubukta değil, her bölümün üstündeki
-// "Sıradaki seans" şeridinde (SessionStrip; dokununca liste alttan açılır). Rapor Özet'in içinde (Özet | Rapor), Danışan Bilgileri
+// dört öğe): Rutin · Davranış · Gelişim · Notlar (+ bayrak açıkken Eğitim, Plan). Seanslar çubukta değil, her bölümün üstündeki
+// "Sıradaki seans" şeridinde (SessionStrip; dokununca liste alttan açılır). Rapor Gelişim'in içinde (Gelişim | Rapor), Danışan Bilgileri
 // çocuğun adına dokununca. Ana menüyle aynı bileşen ve aynı açık renk.
 const BAR: BarItem<Section>[] = [
   { id: 'training', label: 'Eğitim', icon: 'school-outline', iconOn: 'school' },
   { id: 'goals', label: 'Plan', icon: 'flag-outline', iconOn: 'flag' },
   { id: 'routine', label: 'Rutin', icon: 'repeat-outline', iconOn: 'repeat' },
   { id: 'behaviors', label: 'Davranış', icon: 'locate-outline', iconOn: 'locate' },
-  { id: 'summary', label: 'Özet', icon: 'grid-outline', iconOn: 'grid' },
+  { id: 'summary', label: 'Gelişim', icon: 'grid-outline', iconOn: 'grid' },
   { id: 'notes', label: 'Notlar', icon: 'create-outline', iconOn: 'create' },
 ];
 

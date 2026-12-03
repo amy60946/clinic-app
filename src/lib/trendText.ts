@@ -43,6 +43,8 @@ export function numCase(text: string, c: Case): string {
 }
 // Özel ada ek (kesmeyle): "Deniz'in", "Ada'nın"
 export const nameCase = (name: string, c: Case) => `${name}'${suffixFor(name.trim().split(/\s+/).pop() ?? name, c)}`;
+// Cins ada ek (kesmesiz): "Ekranı kapatırken ağlamada", "Kardeşine vurmanın"
+export const wordCase = (text: string, c: Case) => `${text}${suffixFor(text.trim().split(/\s+/).pop() ?? text, c)}`;
 
 // Sayım: ondan küçükse yazıyla ("üç hedef davranış"), değilse rakamla
 export const cnt = (n: number) => (n >= 0 && n < 10 ? WORD[n] : String(n));

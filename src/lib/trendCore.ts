@@ -5,7 +5,7 @@ import { occursOn, addDays, isoDow, parseDate, MASTERY_RATE } from './metrics.ts
 import type { Task, Completion, DeclineReason } from './metrics.ts';
 import { trDay, trMinutes } from './sessionCore.ts';
 import {
-  andList, cap, cnt, Cnt, poss, possLoc, numCase, nameCase, half, one, roundHalfUp, q,
+  andList, cap, cnt, Cnt, poss, possLoc, numCase, nameCase, wordCase, half, one, roundHalfUp, q,
   routineGen, routineLoc, routineLocKi, routineNom, PARTS, PART_PL, PART_PL_LOC, PART_GEN, PART_EXAMPLE, partOfMinutes,
   DAY_NAMES, weekLabel, rangeText, longDate, type Part,
 } from './trendText.ts';
@@ -16,11 +16,17 @@ export type LogKind = 'frequency' | 'abc' | 'duration';
 export type TBehavior = {
   id: string; title: string; strategies: string[]; parent_logging: boolean; log_types: LogKind[];
   started_at: string; archived: boolean; created_at: string;
+  direction?: 'decrease' | 'increase';                          // Aşama 2 (§2.4); yoksa azaltılacak
+  antecedent_options?: string[]; consequence_options?: string[];  // Aşama 2: uzmanın tetikleyici / sonuç listesi
 };
 export type TIncident = {
   behavior_id: string | null; occurred_at: string; count: number | null; duration_min: number | null;
   strategy: string | null; response: number | null; created_at: string;
+  antecedent_choice?: string | null; consequence_choice?: string | null;   // Aşama 2: listeden seçim ya da "Diğer"
 };
+// Aşama 2 müdahale işareti (clinic_behavior_phases): başladığı gün, uzmanın verdiği ad, isteğe bağlı rutin adımı (R15)
+export type TPhase = { behavior_id: string; starts_on: string; label: string; kind: 'intervention' | 'change'; task_id: string | null };
+export type TNoneDay = { behavior_id: string | null; day: string };
 export type TTask = Task & { routine_id?: string | null; routine_title?: string | null };
 export type TEvent = { task_id: string | null; day: string; event: string; actor: string; old_status: string | null; at: string };
 export type TSession = { id: string; starts_at: string; status: string };
@@ -36,6 +42,8 @@ export type TrendInput = {
   events: TEvent[] | null;  // completion_events; null = tablo yok (eski sunucu)
   sessions: TSession[];     // bu paylaşımın seansları (yapılanlar ▲)
   strategyBehavior?: string | null;   // bölüm 4'te uzmanın seçtiği hedef davranış
+  phases?: TPhase[] | null;           // Aşama 2; null / yok = tablo yok (müdahale işareti yok, R2a)
+  noneDays?: TNoneDay[] | null;       // Aşama 2 "bugün olmadı"; null / yok = tablo yok
 };
 
 export const TRACE_START = '2026-12-01';      // completion_events o günden beri (geçmiş doldurulmaz)
@@ -60,6 +68,11 @@ export type BehaviorCard = {
   evaluation: string[]; advice: string[]; details: Detail[]; family: string;
   r4: { side: 'above' | 'below'; k: number; since: number | null } | null;
   incidents: number;
+  downGood: boolean;                   // Aşama 2 yön: false = artırılacak davranış (artış olumlu)
+  // Aşama 2 müdahale işaretleri (pencere içinde, haftaya göre birleşik) ve dönem ortancaları (grafikte gri çizgi)
+  phases: { index: number; label: string; starts_on: string; kind: 'intervention' | 'change'; task_id: string | null }[];
+  periods: { from: number; to: number; m: number }[];
+  r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; kind: 'intervention' | 'change' } | null;
 };
 export type RoutineLine = { id: string; title: string; rates: (number | null)[]; planned: number; style: 'solid' | 'dash' | 'dot' | 'dashdot'; adds: { week: number; step: string }[] };
 export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Değişmedi';
@@ -83,12 +96,31 @@ export type StrategyRow = { label: string; events: number; responded: number; po
 export type StrategySection = {
   line: string | null; behaviorId: string | null; behaviorTitle: string; choices: { id: string; title: string; n: number }[];
   rows: StrategyRow[]; general: number | null; evaluation: string[]; advice: string[]; family: string | null; details: Detail[];
+  kit: KitSection | null;   // Aşama 2 bölüm 4b (yalnız uzman)
 };
+// Bölüm 4b · veri kiti (rapor.md §3.6, Aşama 2): tetikleyici listeden seçilince. Aileye gitmez.
+export type KitPart = { line: string | null; evaluation: string[]; advice: string[]; details: Detail[]; foot: string };
+export type KitTriggers = KitPart & { rows: { label: string; events: number; pct: number; dim: boolean }[]; total: number };
+export type KitConsequence = KitPart & { phase: string; starts_on: string; na: number; nb: number; rows: { label: string; a: number | null; b: number | null; dim: boolean }[] };
+// rest: 5 olaydan az kullanılan stratejiler tek satırda ('some' = başka satır da var, 'none' = hiçbiri 5'e ulaşmadı)
+export type KitStateRow = { label: string; events: number; positive: number; pct: number | null; tag: 'above' | 'below' | null; rest: 'some' | 'none' | null };
+export type KitState = { label: string; events: number; positive: number; pct: number | null; rows: KitStateRow[] };
+export type KitStates = KitPart & { caption: string; groups: KitState[]; others: string[]; general: number | null };
+export type KitSection = {
+  behaviorId: string; behaviorTitle: string;
+  triggers: KitTriggers | null; consequence: KitConsequence | null; states: KitStates | null;
+  focus: { state: string; none: boolean } | null;   // olumlu tepki payı en düşük durum (bölüm 1 önerisi, R2 kartı 3)
+};
+// Özet ve öneriler (rapor.md §3.1): etiketli satırlar. parts sırayla okunur; section taşıyan parça o bölüme bağlantıdır.
+export type DigestKey = 'good' | 'bad' | 'same' | 'few' | 'pattern' | 'session';
+export type DigestPart = { text: string; section?: 1 | 2 | 3 | 4 };
+export type DigestRow = { key: DigestKey; label: string; parts: DigestPart[] };
+export const digestText = (r: DigestRow) => r.parts.map((p) => p.text).join('');
 export type TrendReport = {
   weeks: WeekCol[]; n: number; start: string; end: string;
   title: string; period: string;
   adequacy: { badges: string[]; warnings: string[] };
-  summary: string[]; family: string[];
+  digest: DigestRow[]; family: string[];
   behaviors: BehaviorCard[]; emptyBehaviors: string[]; noBehaviors: boolean;
   routines: RoutineSection | null;
   time: TimeSection | null;
@@ -145,7 +177,30 @@ const range = (xs: number[], fmt: (x: number) => string = (x) => half(x)) => {
   return lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`;
 };
 const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : null);
+// Olumsuz yönde değişim (yöne göre): azaltılacak davranışta "daha sık kaydedildi / daha uzun sürdü", artırılacakta tersi
+const moreText = (c: { main: LogKind; downGood: boolean }) => (c.main === 'duration'
+  ? (c.downGood ? 'daha uzun sürdü' : 'daha kısa sürdü') : (c.downGood ? 'daha sık kaydedildi' : 'daha seyrek kaydedildi'));
+const lowerFirst = (s: string) => (s ? s.charAt(0).toLocaleLowerCase('tr') + s.slice(1) : s);
+// "{müdahale adı} {eklendikten/başladıktan}" (rapor.md §3.1 Ö2, §3.2 aile): adı zaten "… eklendi / başladı" ise ek ona uyar;
+// rutin adımına bağlı işaret "eklendikten", öteki "başladıktan"
+export function afterPhase(p: { label: string; task_id: string | null }): string {
+  const m = p.label.match(/^(.*\S)\s+(eklendi|başladı)$/i);
+  if (m) return `${m[1]} ${m[2].toLocaleLowerCase('tr') === 'eklendi' ? 'eklendikten' : 'başladıktan'}`;
+  return `${p.label} ${p.task_id ? 'eklendikten' : 'başladıktan'}`;
+}
 const pctTxt = (x: number | null) => (x === null ? '—' : `%${roundHalfUp(x)}`);
+// R15 gün bölümü sözcükleri (adımın hatırlatma saatinden; saat yoksa "gün")
+const PART_NOM: Record<Part | 'gün', string> = { sabah: 'sabah', öğle: 'öğle', akşam: 'akşam', gece: 'gece', gün: 'gün' };
+const PART_PLN: Record<Part | 'gün', string> = { sabah: 'sabahlar', öğle: 'öğleler', akşam: 'akşamlar', gece: 'geceler', gün: 'günler' };
+const PART_PLLOC: Record<Part | 'gün', string> = { sabah: 'sabahlarda', öğle: 'öğlelerde', akşam: 'akşamlarda', gece: 'gecelerde', gün: 'günlerde' };
+const PART_PLACC: Record<Part | 'gün', string> = { ...PART_PL, gün: 'günleri' };
+const rate2 = (a: number, b: number) => (b > 0 ? (a / b).toFixed(2).replace('.', ',') : '—');
+// "%32'si", "%30'u" (iyelik)
+const pctPoss = (x: number) => { const n = roundHalfUp(x); return n >= 10 ? `%${poss(n)}` : `%${n}'${['ı', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'][n]}`; };
+const OTHER = 'Diğer';
+const NO_STRATEGY = 'Strateji yazılmadı', OFF_LIST = 'Diğer (listede yok)';
+const strategyOf = (b: TBehavior, i: TIncident) => { const s = (i.strategy ?? '').trim(); return !s ? NO_STRATEGY : b.strategies.includes(s) ? s : OFF_LIST; };
+const choiceOf = (s: string | null | undefined) => { const t = (s ?? '').trim(); return t || null; };
 
 /* ---------- Model ---------- */
 
@@ -163,6 +218,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   for (const a of r.abc) if (a.created_at) action.add(trDay(a.created_at));
   for (const c of r.completions) if (c.reviewed_at) action.add(trDay(c.reviewed_at));
   for (const e of r.events ?? []) if (e.actor === 'parent') action.add(trDay(e.at));
+  for (const d of r.noneDays ?? []) action.add(d.day);   // Aşama 2 "bugün olmadı": işaretlenen gün sayılır (§2.3)
   const actionDays = [...action].filter(inWin);
   const perWeekAction = w.cols.map((c) => actionDays.filter((d) => d >= c.start && d <= c.end).length);
   const hollow = perWeekAction.map((n) => n < 4);
@@ -187,6 +243,10 @@ export function buildTrend(r: TrendInput): TrendReport {
     const main: LogKind = kinds.includes('frequency') ? 'frequency' : kinds.includes('duration') ? 'duration' : 'abc';
     const isDur = main === 'duration';
     const unit = isDur ? 'dakika' : 'olay';
+    // Yön (§2.4, Aşama 2): azaltılacak davranışta azalma, artırılacak davranışta artış olumlu; alan yoksa azaltılacak
+    const downGood = b.direction !== 'increase';
+    const goodDir: Dir = downGood ? 'down' : 'up';
+    const badSide: 'above' | 'below' = downGood ? 'above' : 'below';
     const startDay = trDay(b.started_at) < w.start ? w.start : trDay(b.started_at);
     const first = Math.max(0, weekOf(startDay));
     const byWeek = w.cols.map((c) => inc.filter((i) => { const d = trDay(i.occurred_at); return d >= c.start && d <= c.end; }));
@@ -207,23 +267,64 @@ export function buildTrend(r: TrendInput): TrendReport {
     const measure = isDur ? 'olay başına süre' : 'olay sayısının';
     const evaluation: string[] = [];
     const advice: string[] = [];
+    const lines: string[] = [];          // Ayrıntı satırları (seyir, ilk değişim, örtüşmeyen hafta, müdahale …)
     let dir: Dir = 'few';
     let medians: [number, number] | null = null;
     let split: number | null = null;
     let h = 0;
-    if (n < 6) {
+    let before: number[] = [], after: number[] = [];   // karşılaştırılan iki dönemin haftalık değerleri (R2a: ilk / son yarı)
+
+    // Müdahale işaretleri (Aşama 2): pencere içindekiler grafikte; aynı haftadaki adlar birleşir ("A · B", ≤ 60)
+    const allPh = (r.phases ?? []).filter((p) => p.behavior_id === b.id).sort((x, y) => x.starts_on.localeCompare(y.starts_on));
+    const inPh = allPh.filter((p) => inWin(p.starts_on) && weekOf(p.starts_on) > 0);
+    const merged: BehaviorCard['phases'] = [];
+    for (const p of inPh) {
+      const k = weekOf(p.starts_on);
+      const last = merged[merged.length - 1];
+      if (last && last.index === k) last.label = `${last.label} · ${p.label}`.slice(0, 60);
+      else merged.push({ index: k, label: p.label, starts_on: p.starts_on, kind: p.kind, task_id: p.task_id });
+    }
+    // Dönemler: işaret haftalarıyla bölünür (işaretin haftası sonraki döneme girer)
+    const bounds = [0, ...merged.map((p) => p.index), N];
+    const segs = bounds.slice(0, -1).map((a, i) => ({ from: a, to: bounds[i + 1] - 1 }));
+    const segVals = (s: { from: number; to: number }) => valid.filter((k) => k >= s.from && k <= s.to).map((k) => values[k] as number);
+    // R2: en son işaret, önceki döneminde en az 3, kendi döneminde en az 5 haftalık kayıtla
+    let r2: BehaviorCard['r2'] = null;
+    for (let i = merged.length - 1; i >= 0; i--) {
+      const a = segVals(segs[i]), z = segVals(segs[i + 1]);
+      if (a.length >= 3 && z.length >= 5) {
+        const m0 = median(a), m1 = median(z);
+        r2 = { label: merged[i].label, index: merged[i].index, a: a.length, b: z.length, m0, m1, p: m0 >= 2 ? (Math.abs(m1 - m0) / m0) * 100 : null,
+          dir: countDir(m0, m1), task_id: merged[i].task_id, kind: merged[i].kind };
+        before = a; after = z;
+        break;
+      }
+    }
+    const periods: BehaviorCard['periods'] = merged.length
+      ? segs.map((s) => { const xs = segVals(s); return xs.length ? { from: s.from, to: s.to, m: median(xs) } : null; }).filter((x): x is NonNullable<typeof x> => !!x)
+      : [];
+
+    if (r2) {
+      dir = r2.dir;
+      keep(r2.a, r2.b, half(r2.m0), half(r2.m1), r2.p === null ? null : roundHalfUp(r2.p));
+      const good = (dir === 'down') === downGood;
+      evaluation.push(dir === 'same'
+        ? `Haftalık ${measure} ortancası ${fmt(r2.m0)} ve ${fmt(r2.m1)}: belirgin değişim yok.`
+        : `Haftalık ${measure} ortancası müdahale öncesi ${r2.a} haftada ${fmt(r2.m0)}, müdahale sonrası ${r2.b} haftada ${fmt(r2.m1)}: ${r2.p === null ? '' : `%${roundHalfUp(r2.p)} `}${dir === 'down' ? 'azaldı' : 'arttı'} (${goodWord(good)} yönde).`);
+    } else if (n < 6) {
       evaluation.push(`Kayıt ${n} hafta; karşılaştırma için en az 6 hafta gerekir.`);
     } else {
       h = Math.floor(n / 2);
-      const a = vv.slice(0, h), z = vv.slice(n - h);
-      const m0 = median(a), m1 = median(z);
+      before = vv.slice(0, h); after = vv.slice(n - h);
+      const m0 = median(before), m1 = median(after);
       medians = [m0, m1]; split = valid[h - 1];
       dir = countDir(m0, m1);
       keep(h, half(m0), half(m1));
       evaluation.push(dir === 'same'
         ? `Haftalık ${measure} ortancası ${fmt(m0)} ve ${fmt(m1)}: belirgin değişim yok.`
-        : `Haftalık ${measure} ortancası ilk ${h} haftada ${fmt(m0)}, son ${h} haftada ${fmt(m1)}: ${dir === 'down' ? 'azaldı' : 'arttı'} (${goodWord(dir === 'down')} yönde).`);
+        : `Haftalık ${measure} ortancası ilk ${h} haftada ${fmt(m0)}, son ${h} haftada ${fmt(m1)}: ${dir === 'down' ? 'azaldı' : 'arttı'} (${goodWord((dir === 'down') === downGood)} yönde).`);
     }
+    const compared = !!r2 || n >= 6;
     // R4 başlangıç aralığı (≥ 8 hafta): son 4 haftanın en az 3'ü ilk 4 haftanın aralığı dışında
     let band: [number, number] | null = null;
     let r4: BehaviorCard['r4'] = null;
@@ -246,41 +347,94 @@ export function buildTrend(r: TrendInput): TrendReport {
         evaluation.push(`Son 4 haftanın ${poss(r4.k)} başlangıç aralığının ${side === 'above' ? 'üstünde' : 'altında'}.`);
       }
     }
-    // Süre eki: süre davranışında olay sayısı da eşiği aşarak değişti
-    if (isDur && counts && n >= 6) {
-      const cv = valid.map((k) => counts[k] as number);
-      const c0 = cv.slice(0, h), c1 = cv.slice(n - h);
-      const cd = countDir(median(c0), median(c1));
+    // Süre eki: süre davranışında olay sayısı da eşiği aşarak değişti (R2'de önce / sonra, R2a'da ilk / son yarı)
+    if (isDur && counts && compared) {
+      const cOf = (ks: number[]) => ks.map((k) => counts[k] as number);
+      const c0 = r2 ? cOf(valid.filter((k) => k < r2!.index)).slice(-r2.a) : cOf(valid.slice(0, h));
+      const c1 = r2 ? cOf(valid.filter((k) => k >= r2!.index)).slice(0, r2.b) : cOf(valid.slice(n - h));
+      const cd = c0.length && c1.length ? countDir(median(c0), median(c1)) : 'same';
       if (cd === 'down' || cd === 'up') {
         evaluation.push(`Haftalık olay sayısı da ${numCase(range(c0), 'abl')} ${numCase(range(c1), 'dat')} ${cd === 'down' ? 'azaldı' : 'arttı'}.`);
         keep(range(c0), range(c1));
       }
     }
-    // R3 seyir
-    const slope = theilSen(valid.map((k, j) => [k, vv[j]] as [number, number]));
-    const all = n ? median(vv) : 0;
-    const flat = n < 2 || Math.abs(slope * (n - 1)) < 1 || (all > 0 && Math.abs(slope * (n - 1)) / all < 0.2);
-    const trend = n >= 6
-      ? `Seyir: dönem boyunca ${flat ? 'yatay' : slope < 0 ? 'azalma sürüyor' : 'artış sürüyor'} (haftada yaklaşık ${one(Math.abs(slope))} ${unit})${n < 12 ? ' (erken)' : ''}.`
-      : null;
+    // R3 seyir: R2'de müdahale öncesi ve sonrası ayrı, yoksa bütün dönem
+    const slopeOf = (ks: number[], xs: number[]) => theilSen(ks.map((k, j) => [k, xs[j]] as [number, number]));
+    const flatOf = (sl: number, xs: number[]) => {
+      const m = xs.length ? median(xs) : 0;
+      return xs.length < 2 || Math.abs(sl * (xs.length - 1)) < 1 || (m > 0 && Math.abs(sl * (xs.length - 1)) / m < 0.2);
+    };
+    const word = (sl: number, flat: boolean) => (flat ? 'yatay' : sl < 0 ? 'azalma sürüyor' : 'artış sürüyor');
+    let slope: number, flat: boolean, trend: string | null;
+    if (r2) {
+      const ka = valid.filter((k) => k < r2!.index).slice(-r2.a), kz = valid.filter((k) => k >= r2!.index).slice(0, r2.b);
+      const sa = slopeOf(ka, before), sz = slopeOf(kz, after);
+      slope = sz; flat = flatOf(sz, after);
+      trend = `Seyir: müdahale öncesi ${word(sa, flatOf(sa, before))}; sonrasında ${word(sz, flat)} (haftada yaklaşık ${one(Math.abs(sz))} ${unit})${n < 12 ? ' (erken)' : ''}.`;
+    } else {
+      slope = slopeOf(valid, vv); flat = flatOf(slope, vv);
+      trend = n >= 6 ? `Seyir: dönem boyunca ${word(slope, flat)} (haftada yaklaşık ${one(Math.abs(slope))} ${unit})${n < 12 ? ' (erken)' : ''}.` : null;
+    }
     keep(one(Math.abs(slope)));
 
-    const bad = (r4?.side === 'above') || dir === 'up';
-    const good = !bad && dir === 'down';
-    const result: BehaviorCard['result'] = n < 6 ? 'few' : bad ? 'bad' : good ? 'good' : 'same';
-    // R4 tek başına (ortanca farkı eşik altı): etiket "arttı" demez, aralığın üstünde olduğunu söyler
-    const tag = result === 'bad' && dir !== 'up' ? { dir: 'up' as Dir, good: false, text: '↑ Başlangıç aralığının üstünde · olumsuz' } : tagOf(dir, true);
-    if (result === 'good' && !flat && slope < 0) advice.push('Bugünkü yaklaşımı sürdürün.');
+    const bad = (r4?.side === badSide) || (compared && dir !== 'same' && dir !== 'few' && dir !== goodDir);
+    const good = !bad && dir === goodDir;
+    const result: BehaviorCard['result'] = !compared ? 'few' : bad ? 'bad' : good ? 'good' : 'same';
+    // R4 tek başına (ortanca farkı eşik altı): etiket "arttı" demez, aralığın dışında olduğunu söyler
+    const tag: Tag = result === 'bad' && dir !== (downGood ? 'up' : 'down')
+      ? (downGood ? { dir: 'up', good: false, text: '↑ Başlangıç aralığının üstünde · olumsuz' } : { dir: 'down', good: false, text: '↓ Başlangıç aralığının altında · olumsuz' })
+      : tagOf(dir, downGood);
+    const sustained = !flat && (slope < 0) === downGood;   // seyir olumlu yönde sürüyor
+    const change = downGood ? 'Artış' : 'Azalma';
+    if (result === 'good' && r2) advice.push('Müdahaleyi sürdürün.');
+    else if (result === 'good' && sustained) advice.push('Bugünkü yaklaşımı sürdürün.');
     else if (result === 'good') advice.push('Bugünkü yaklaşımı sürdürün; seyri sonraki haftalarda izleyin.');
     if (result === 'bad') {
-      advice.push(r4?.since ? `Artış ${r4.since}. haftada başladı; o dönemde evde neyin değiştiğini sorun.` : 'Artışın başladığı haftalarda evde neyin değiştiğini sorun.');
+      advice.push(r4?.since && r4.side === badSide ? `${change} ${r4.since}. haftada başladı; o dönemde evde neyin değiştiğini sorun.` : `${change}ın başladığı haftalarda evde neyin değiştiğini sorun.`);
       if (!kinds.includes('abc')) advice.push('Tetikleyiciyi görmek için bu hedef davranışa ABC kaydını açın.');
-      advice.push('Artış sürerse seansta bir müdahale belirleyin.');
+      if (!merged.length && !allPh.length) advice.push(`${change} sürerse seansta bir müdahale belirleyin.`);
     }
     if (result === 'same') advice.push('Bu davranışın tanımını ve kaydını seansta aileyle gözden geçirin.');
 
+    // R15 aynı gün eşleştirme (Aşama 2): müdahale bir rutin adımıysa son 4 haftada olayın günü ile adımın o günkü durumu.
+    // En az 10 olay ve 20 planlı gün; birlikte görülme, neden-sonuç değil.
+    let r15: Detail | null = null;
+    const r15Phase = r2?.task_id ? r2 : [...allPh].reverse().find((p) => p.task_id) ?? null;
+    const step = r15Phase?.task_id ? r.tasks.find((t) => t.id === r15Phase.task_id) : undefined;
+    if (step) {
+      const from = w.cols[Math.max(0, N - 4)].start;
+      const status = new Map(r.completions.filter((c) => c.task_id === step.id).map((c) => [c.date, c.status]));
+      const planned: string[] = [];
+      for (let d = from; d <= w.end; d = addDays(d, 1)) if (occursOn(step, d)) planned.push(d);
+      const occ = (i: TIncident) => (main === 'frequency' ? i.count ?? 1 : 1);
+      const onDay = new Map<string, number>();
+      for (const i of inc) { const d = trDay(i.occurred_at); if (d >= from) onDay.set(d, (onDay.get(d) ?? 0) + occ(i)); }
+      const okDays = planned.filter((d) => status.get(d) === 'approved'), noDays = planned.filter((d) => status.get(d) !== 'approved');
+      const sum = (ds: string[]) => ds.reduce((s, d) => s + (onDay.get(d) ?? 0), 0);
+      const all = sum(planned), ok = sum(okDays), no = sum(noDays);
+      if (planned.length >= 20 && all >= 10) {
+        const part: Part | 'gün' = step.reminder ? partOfMinutes(Number(step.reminder.slice(0, 2)) * 60 + Number(step.reminder.slice(3, 5))) : 'gün';
+        const P = cap(PART_NOM[part]);
+        r15 = { title: 'Rutinle aynı gün', lines: [], table: {
+          columns: ['Rutinle aynı gün · son 4 hafta', P, 'Olay', `${P} başına olay`],
+          rows: [
+            [`${q(step.title)} onaylandı`, String(okDays.length), String(ok), rate2(ok, okDays.length)],
+            ['Onaylanmadı ya da işaretlenmedi', String(noDays.length), String(no), rate2(no, noDays.length)],
+            [`Bütün ${PART_PLN[part]}`, String(planned.length), String(all), rate2(all, planned.length)],
+          ],
+          note: `${P} sayıları adım tablosuyla aynı payda (bölüm 2). Birlikte görülme; neden-sonuç değil.`,
+        } };
+        // Eşleşme: olayların çoğu adımın onaylanmadığı günlerde ve o günlerde gün başına olay daha çok
+        const match = okDays.length > 0 && no > all / 2 && no / noDays.length > ok / okDays.length;
+        if (match && result === 'good' && r2) {
+          advice[0] = `${q(step.title)} adımını sürdürün. Son 4 haftada olayların çoğu adımın onaylanmadığı ${PART_PLLOC[part]} (Ayrıntı); adımın uygulanmadığı ${PART_PLACC[part]} aileyle konuşun.`;
+        }
+      }
+    }
+
     // Ayrıntı
     const details: Detail[] = [];
+    const phaseCol = new Map(merged.map((p) => [p.index, p]));
     const rows: string[][] = [[isDur ? 'Süre ortancası (dk)' : main === 'frequency' ? 'Olay (sayı toplamı)' : 'Olay', ...values.map((v, k) => (v === null ? '' : `${half(v)}${hollow[k] ? '*' : ''}`))]];
     if (counts) rows.push(['Olay sayısı', ...counts.map((v) => (v === null ? '' : String(v)))]);
     // Birden çok türde öteki türün değeri Ayrıntı'da (§2.3): sıklıkla birlikte süre ortancası
@@ -290,34 +444,71 @@ export function buildTrend(r: TrendInput): TrendReport {
         return k < first || !ds.length ? '' : half(median(ds));
       })]);
     }
-    details.push({ title: 'Haftalık değer', lines: ['*: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı). Boş: kayıt yok (hedef davranış henüz eklenmemişti).'],
-      table: { columns: ['', ...w.cols.map((_, k) => String(k + 1))], rows } });
-    const lines: string[] = [];
+    details.push({ title: 'Haftalık değer', lines: [
+      '*: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı). Boş: kayıt yok (hedef davranış henüz eklenmemişti).',
+      ...merged.map((p) => `|${p.index + 1}: ${p.kind === 'change' ? 'değişiklik' : 'müdahale başlangıcı'} (${p.index + 1}. hafta, ${q(p.label)}).`),
+    ], table: { columns: ['', ...w.cols.map((_, k) => `${phaseCol.has(k) ? '|' : ''}${k + 1}`)], rows } });
     if (trend) lines.push(trend);
-    if (n >= 6) {
+    if (r2) {
+      // R6 ilk değişim ve örtüşmeyen hafta (yalnız R2)
+      const l3 = before.slice(-3), f3 = after.slice(0, 3);
+      lines.push(`İlk değişim: müdahaleden önceki son 3 haftanın ortancası ${fmt(median(l3))}, sonraki ilk 3 haftanın ${fmt(median(f3))}.`);
+      keep(half(median(l3)), half(median(f3)));
+      const edge = downGood ? Math.min(...before) : Math.max(...before);
+      const k = after.filter((x) => (downGood ? x < edge : x > edge)).length;
+      keep(k, half(edge));
+      lines.push(isDur
+        ? `Örtüşmeyen hafta: müdahale sonrası ${r2.b} haftanın ${poss(k)}, önceki en ${downGood ? 'kısa' : 'uzun'} haftadan (${half(edge)} dk) daha ${downGood ? 'kısa' : 'uzun'}.`
+        : `Örtüşmeyen hafta: müdahale sonrası ${r2.b} haftanın ${poss(k)}, önceki dönemin en ${downGood ? 'düşük' : 'yüksek'} haftasından (${half(edge)}) daha ${downGood ? 'düşük' : 'yüksek'}.`);
+      if (r2.a < 5) lines.push(`Başlangıç ölçümü ${r2.a} hafta: karşılaştırma için yeterli (en az 3) ama kısa.`);
+      lines.push(`Dalgalanma: müdahale öncesi ${range(before)}, sonrası ${range(after)}, son 4 hafta ${range(vv.slice(Math.max(0, n - 4)))}${isDur ? ' dakika' : ''}.`);
+      keep(range(before), range(after), range(vv.slice(Math.max(0, n - 4))));
+    } else if (n >= 6) {
       const l4 = vv.slice(Math.max(0, n - 4));
-      lines.push(`Dalgalanma: ilk ${h} hafta ${range(vv.slice(0, h))}, son ${h} hafta ${range(vv.slice(n - h))}, son 4 hafta ${range(l4)}${isDur ? ' dakika' : ''}.`);
-      keep(range(vv.slice(0, h)), range(vv.slice(n - h)), range(l4));
+      lines.push(`Dalgalanma: ilk ${h} hafta ${range(before)}, son ${h} hafta ${range(after)}, son 4 hafta ${range(l4)}${isDur ? ' dakika' : ''}.`);
+      keep(range(before), range(after), range(l4));
     }
+    if (merged.length && !r2) lines.push('Müdahale işareti var ama önce / sonra karşılaştırması için kayıt az (önce en az 3, sonra en az 5 hafta); ilk yarı ile son yarı karşılaştırıldı.');
     const miss = hollow.map((x, k) => (x && values[k] !== null ? `${k + 1}.` : '')).filter(Boolean);
     lines.push(`Eksik kayıt haftası: ${miss.length ? `${miss.join(', ')} hafta` : 'yok'}.`);
-    lines.push(`${inc.length} olay · kaynak: ebeveyn bildirimi.`);
+    // "Bugün olmadı" (Aşama 2): olaysız gün kaydı; olay ÷ kayıtlı gün
+    if (r.noneDays) {
+      const none = new Set(r.noneDays.filter((x) => x.behavior_id === b.id && inWin(x.day) && x.day >= startDay).map((x) => x.day));
+      const withInc = new Set(inc.map((i) => trDay(i.occurred_at)));
+      const recorded = new Set([...none, ...withInc]).size;
+      keep(none.size, withInc.size, recorded);
+      lines.push(none.size
+        ? `"Bugün olmadı": ${none.size} gün. Olaylı ${withInc.size} gün; kayıtlı ${recorded} günün her birinde ortalama ${one(inc.length / recorded)} olay.`
+        : '"Bugün olmadı" işaretlenmedi: olay kaydı olmayan günlerin olaysız mı, kaydedilmemiş mi olduğu bilinmiyor.');
+    }
+    lines.push(`${inc.length} olay.`);
     keep(inc.length);
-    lines.push(`Yöntem: R2a dönem karşılaştırması (ilk yarı / son yarı, en az 6 hafta; ortanca farkı en az 1 ${isDur ? 'dakika' : 'olay'} ve en az %20)${n >= 6 ? ' · R3 seyir' : ''}${band ? ' · R4 başlangıç aralığı' : ''} · R1 eksik kayıt haftası.`);
+    for (const p of allPh) {
+      lines.push(`${p.kind === 'change' ? 'Değişiklik' : 'Müdahale'}: ${q(p.label)}, ${longDate(p.starts_on)}${inWin(p.starts_on) ? ` (${weekOf(p.starts_on) + 1}. hafta)` : p.starts_on < w.start ? ' (dönemden önce)' : ' (dönemden sonra)'}.`);
+    }
     details.push({ lines });
+    if (r15) details.push(r15);
 
-    // Aile "Bu dönemde"
+    // Aile "Bu dönemde" (yön uygulanmış; artırılacak davranışta artış olumlu)
     let family = 'Karşılaştırma için kayıt henüz az.';
-    if (n >= 6 && medians) {
-      const a = vv.slice(0, h), z = vv.slice(n - h);
-      if (result === 'good' && !isDur) family = `İlk ${h} haftada her hafta ${range(a)} kez, son ${h} haftada ${range(z)} kez kaydettiniz; azaldı.`;
-      else if (result === 'good') family = `${b.title} ilk haftalara göre daha kısa sürdü: önce ${range(a)} dakika, son 4 haftada ${range(vv.slice(n - 4))} dakika.`;
-      else if (result === 'bad') family = 'Son haftalarda daha sık kaydedildi. Uzmanınız bunu seansta sizinle konuşacak.';
+    if (compared) {
+      const moreWord = isDur ? (downGood ? 'daha uzun sürdü' : 'daha kısa sürdü') : (downGood ? 'daha sık kaydedildi' : 'daha seyrek kaydedildi');
+      if (result === 'good' && !isDur) {
+        family = r2
+          ? `Müdahaleden önce haftada ${range(before)} kez, sonra ${range(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`
+          : `İlk ${h} haftada her hafta ${range(before)} kez, son ${h} haftada ${range(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`;
+      } else if (result === 'good') {
+        const l4 = range(vv.slice(Math.max(0, n - 4)));
+        family = r2
+          ? `${afterPhase(r2)} sonra ${lowerFirst(b.title)} daha ${downGood ? 'kısa' : 'uzun'} sürdü: önce ${range(before)} dakika, son 4 haftada ${l4} dakika.`
+          : `${b.title} ilk haftalara göre daha ${downGood ? 'kısa' : 'uzun'} sürdü: önce ${range(before)} dakika, son 4 haftada ${l4} dakika.`;
+      } else if (result === 'bad') family = `Son haftalarda ${moreWord}. Uzmanınız bunu seansta sizinle konuşacak.`;
       else family = 'Haftadan haftaya benzer sayıda kaydedildi.';
     }
     return {
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
       band, medians, split, tag, result, evaluation, advice, details, family, r4, incidents: inc.length,
+      downGood, phases: merged, periods, r2,
     };
   }
 
@@ -501,7 +692,6 @@ export function buildTrend(r: TrendInput): TrendReport {
     details.push({ lines: [
       anyReason ? `"Yapamam" nedeni: Zor ${reasons.hard} · Vakit yok ${reasons.no_time} · İstemedim ${reasons.did_not_want} · Başka ${reasons.other} · Boş ${blank}.` : '"Yapamam" nedeni boş: oyun nedeni sormuyor.',
       ...(hidden.length ? [`Grafikte gösterilmeyen rutinler: ${hidden.map((l) => l.title).join(', ')}.`] : []),
-      'Yöntem: dönem karşılaştırması (ilk 4 / son 4 hafta, fark en az 5 puan) · R7 seyir (en az 3 hafta aynı yönde, toplam en az 10 puan) · R8 adım sınıfı (her uçta en az 10 planlı gün) · R9 geri alma.',
     ] });
     return { lines, hidden, evaluation, advice, steps: rows, stepEvaluation, stepAdvice, details, family, compare };
   }
@@ -525,10 +715,9 @@ export function buildTrend(r: TrendInput): TrendReport {
     const details: Detail[] = [{ lines: [
       'Gün bölümleri: sabah 05–11, öğle 11–16, akşam 16–21, gece 21–05. Olay kendi takvim gününe yazılır.',
       'Ortam olayı: davranıştan önce gelen ve olasılığını değiştiren koşul (uyku, açlık, program değişikliği).',
-      'Olaysız günler kaydedilmiyor; boş hücre olay olmadığını kesin göstermez.',
+      r.noneDays ? '"Bugün olmadı" işaretlenen günler olaysız sayılır; işaretlenmemiş boş hücre olay olmadığını kesin göstermez.' : 'Olaysız günler kaydedilmiyor; boş hücre olay olmadığını kesin göstermez.',
       `Haritaya girmeyen kayıtlar: hedef davranışa bağlı olmayan ${other} olay, eski davranış kaydı ${abcN}.`,
-      `${total} olay · kaynak: ebeveyn bildirimi.`,
-      'Yöntem: R10 (ilk ve son olay arası en az 28 gün ve en az 15 olay; öne çıkan hücre ortalamanın en az iki katı ve en az 5 olay; yoğunlaşma olayların en az %40\'ı). Dayanak: Touchette 1985, Kahng 1998, Kennedy ve Itkonen 1993.',
+      `${total} olay.`,
     ] }];
     keep(total, other, abcN);
     // R10 (rapor.md §11, 1 Aralık 2026): pencere içinde ilk ve son olay arası en az 28 gün ve en az 15 olay
@@ -608,7 +797,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     const pick = (r.strategyBehavior && choices.find((c) => c.id === r.strategyBehavior)) || choices[0];
     if (!pick || pick.n < 10) {
       return { line: `Strateji ve tepki için kayıt az: strateji yazılan ${pick?.n ?? 0} olay; en az 10 gerekir.`, behaviorId: pick?.id ?? null, behaviorTitle: pick?.title ?? '',
-        choices, rows: [], general: null, evaluation: [], advice: [], family: null, details: [] };
+        choices, rows: [], general: null, evaluation: [], advice: [], family: null, details: [], kit: kitSection(pick?.id ?? null) };
     }
     const b = active.find((x) => x.id === pick.id)!;
     const inc = winInc.filter((i) => i.behavior_id === b.id);
@@ -628,7 +817,8 @@ export function buildTrend(r: TrendInput): TrendReport {
     }
     const advice: string[] = [];
     for (const x of above) advice.push(`${q(x.label)} stratejisini sürdürmeyi konuşun.`);
-    if (below.length) advice.push('Genelin altındaki stratejilerin hangi durumda seçildiğine bakın; zor anlarda seçilmiş olabilirler.');
+    const kit = kitSection(b.id);
+    if (below.length) advice.push(`Genelin altındaki stratejilerin hangi durumda seçildiğine ${kit?.behaviorId === b.id && kit.states ? 'veri kitinden ' : ''}bakın; zor anlarda seçilmiş olabilirler.`);
     const fam = rows.filter((x) => x.pct !== null && x.events >= 5 && !['Strateji yazılmadı', 'Diğer (listede yok)'].includes(x.label)).sort((a, b) => (b.pct as number) - (a.pct as number))[0];
     // payda tepkisi işaretli olaylar (yüzdeyle aynı taban; "22 olayın 14'ü" %64 sanılmasın)
     const family = fam ? `${q(fam.label)} uyguladığınız ve tepki işaretlediğiniz ${fam.responded} olayın ${possLoc(fam.positive)} ${nameCase(r.child, 'gen')} tepkisi "iyi" ya da "çok iyi" oldu.` : null;
@@ -639,10 +829,168 @@ export function buildTrend(r: TrendInput): TrendReport {
     });
     const details: Detail[] = [{ title: 'Tepki dağılımı', lines: [
       'Tepki ebeveynin değerlendirmesidir. Strateji rastgele seçilmediği için "işe yaradı" denmez, "birlikte görüldü" denir.',
-      `${inc.length} olay, tepkisi işaretli ${inc.filter((i) => i.response !== null && i.response !== undefined).length} · kaynak: ebeveyn bildirimi.`,
-      'Yöntem: R11 (satırda en az 5 olay; genelin en az 20 puan üstü ve en az 3 olumlu tepki = "genelin üzerinde"; en az 20 puan altı = "genelin altında").',
+      `${inc.length} olay, tepkisi işaretli ${inc.filter((i) => i.response !== null && i.response !== undefined).length}.`,
     ], table: { columns: ['Strateji', 'İyi (4–5)', 'Orta (3)', 'Kötü (1–2)', 'Tepki işaretlenmedi'], rows: dist } }];
-    return { line: null, behaviorId: b.id, behaviorTitle: b.title, choices, rows, general, evaluation, advice, family, details };
+    return { line: null, behaviorId: b.id, behaviorTitle: b.title, choices, rows, general, evaluation, advice, family, details, kit };
+  }
+
+  /* --- Bölüm 4b · Veri kiti (R12, R14, durum başına strateji; Aşama 2, yalnız uzman) --- */
+  function kitSection(prefer: string | null): KitSection | null {
+    const has = (b: TBehavior) => !!((b.antecedent_options ?? []).length || (b.consequence_options ?? []).length)
+      || winInc.some((i) => i.behavior_id === b.id && (choiceOf(i.antecedent_choice) || choiceOf(i.consequence_choice)));
+    const cand = active.filter(has);
+    if (!cand.length) return null;
+    const nChosen = (b: TBehavior) => winInc.filter((i) => i.behavior_id === b.id && choiceOf(i.antecedent_choice)).length;
+    const b = cand.find((x) => x.id === prefer) ?? [...cand].sort((x, y) => nChosen(y) - nChosen(x))[0];
+    const inc = winInc.filter((i) => i.behavior_id === b.id);
+    const total = inc.length;
+    const card = cards.find((c) => c.id === b.id);
+    const isPos = (i: TIncident) => (i.response ?? 0) >= 4;
+    const hasResp = (i: TIncident) => i.response !== null && i.response !== undefined;
+    const responded = inc.filter(hasResp);
+    const general = pct(responded.filter(isPos).length, responded.length);
+
+    // R12 tetikleyici: en az 10 olayda listeden seçim; en sık olan olayların en az %30'u ve en az 5 olay
+    const chosen = inc.filter((i) => choiceOf(i.antecedent_choice));
+    let triggers: KitTriggers | null = null;
+    let topTrigger: string | null = null;
+    const trigFoot = '**Olayların payı:** tetikleyicinin seçildiği olayların bütün olaylara oranı. **Olay:** o tetikleyicinin seçildiği olay sayısı.';
+    if ((b.antecedent_options ?? []).length || chosen.length) {
+      if (chosen.length < 10) {
+        triggers = { line: `Tetikleyici için kayıt az: listeden tetikleyici seçilen ${chosen.length} olay; en az 10 gerekir.`, evaluation: [], advice: [], details: [], foot: trigFoot, rows: [], total };
+      } else {
+        const m = new Map<string, number>();
+        for (const i of chosen) { const c = choiceOf(i.antecedent_choice)!; m.set(c, (m.get(c) ?? 0) + 1); }
+        const rows = [...m.entries()].map(([label, events]) => ({ label, events, pct: (events / total) * 100, dim: false }))
+          .sort((x, y) => Number(x.label === OTHER) - Number(y.label === OTHER) || y.events - x.events);
+        if (total > chosen.length) rows.push({ label: 'Seçilmedi', events: total - chosen.length, pct: ((total - chosen.length) / total) * 100, dim: true });
+        const top = rows.filter((x) => !x.dim && x.label !== OTHER).sort((x, y) => y.events - x.events)[0];
+        const evaluation: string[] = [], advice: string[] = [];
+        if (top && top.pct >= 30 && top.events >= 5) {
+          topTrigger = top.label;
+          const share = top.pct > 50 ? 'yarısından fazlası' : top.pct === 50 ? 'yarısı' : top.pct > 100 / 3 ? 'üçte birinden fazlası' : pctPoss(top.pct);
+          evaluation.push(`En sık tetikleyici ${q(top.label)}; olayların ${share}.`);
+          advice.push('Bu durumda önceden yapılacakları aileyle birlikte netleştirin.');
+        } else evaluation.push('Öne çıkan tetikleyici yok: hiçbiri olayların en az %30\'unda ve en az 5 olayda seçilmedi.');
+        triggers = { line: null, evaluation, advice, foot: trigFoot, rows, total, details: [{ lines: [
+          'Sayılar olay sayısıdır; bir olayda tek tetikleyici seçilir.',
+          `${total} olay.`,
+        ] }] };
+      }
+    }
+
+    // R14 sonuç önce / sonra (müdahale işareti gerekir; her dönemde en az 10 olay). Göreli değişim yazılmaz.
+    let consequence: KitConsequence | null = null;
+    const consFoot = '**Öncesi, sonrası:** o sonucun seçildiği olayların, o dönemdeki bütün olaylara oranı; olay sayıları Ayrıntı\'da.';
+    if ((b.consequence_options ?? []).length || inc.some((i) => choiceOf(i.consequence_choice))) {
+      const ph = card?.r2 ?? (card?.phases.length ? card.phases[card.phases.length - 1] : null);
+      const base = { evaluation: [] as string[], advice: [] as string[], details: [] as Detail[], foot: consFoot, phase: ph?.label ?? '', starts_on: '', na: 0, nb: 0, rows: [] as KitConsequence['rows'] };
+      if (!ph) consequence = { ...base, line: 'Sonuç önce / sonra için müdahale işareti gerekir (hedef davranış kartında "Müdahale başlat").' };
+      else {
+        const startsOn = card!.phases.find((p) => p.index === ph.index)?.starts_on ?? w.cols[ph.index].start;
+        const A = inc.filter((i) => weekOf(trDay(i.occurred_at)) < ph.index), Z = inc.filter((i) => weekOf(trDay(i.occurred_at)) >= ph.index);
+        if (A.length < 10 || Z.length < 10) {
+          consequence = { ...base, starts_on: startsOn, na: A.length, nb: Z.length,
+            line: `Sonuç önce / sonra için kayıt az: müdahaleden önce ${A.length}, sonra ${Z.length} olay; her dönemde en az 10 gerekir.` };
+        } else {
+          const labels = new Set<string>();
+          for (const i of inc) { const c = choiceOf(i.consequence_choice); if (c) labels.add(c); }
+          const cnt2 = (xs: TIncident[], l: string | null) => xs.filter((i) => choiceOf(i.consequence_choice) === l).length;
+          const rows = [...labels].map((label) => ({ label, ca: cnt2(A, label), cz: cnt2(Z, label) }))
+            .sort((x, y) => Number(x.label === OTHER) - Number(y.label === OTHER) || y.ca + y.cz - (x.ca + x.cz));
+          const none = { label: 'Seçilmedi', ca: cnt2(A, null), cz: cnt2(Z, null) };
+          if (none.ca + none.cz) rows.push(none);
+          const evaluation: string[] = [], advice: string[] = [];
+          const fell = rows.filter((x) => x.label !== 'Seçilmedi' && (x.ca / A.length - x.cz / Z.length) * 100 >= 20).map((x) => q(x.label));
+          const rose = rows.filter((x) => x.label !== 'Seçilmedi' && (x.cz / Z.length - x.ca / A.length) * 100 >= 20).map((x) => q(x.label));
+          if (fell.length || rose.length) {
+            evaluation.push(`Müdahaleden sonra ${[fell.length ? `${andList(fell)} azaldı` : '', rose.length ? `${andList(rose)} arttı` : ''].filter(Boolean).join(', ')}.`);
+            const firstBefore = rows.filter((x) => x.label !== 'Seçilmedi' && x.label !== OTHER).sort((x, y) => y.ca - x.ca)[0];
+            if (topTrigger && firstBefore?.ca) advice.push(`Seansta şu hipotezi sınayın: ${q(topTrigger)} → ${q(b.title)} → ${q(firstBefore.label)}. Ev kaydı davranışın işlevini kanıtlamaz.`);
+          } else evaluation.push('Sonuçların payı müdahaleden önce ve sonra benzer.');
+          consequence = { ...base, line: null, starts_on: startsOn, na: A.length, nb: Z.length, evaluation, advice,
+            rows: rows.map((x) => ({ label: x.label, a: (x.ca / A.length) * 100, b: (x.cz / Z.length) * 100, dim: x.label === 'Seçilmedi' })),
+            details: [{ lines: [
+              'Göreli değişim ("%69 azaldı") küçük tabanda abartır; bu yüzden olayların payı ve sayısı birlikte verilir.',
+              'Aileye giden sürümde yer almaz: ebeveyni suçlar gibi okunabilir.',
+            ], table: { columns: ['Sonuç (olay)', 'Öncesi', 'Sonrası'], rows: [
+              ...rows.map((x) => [x.label, String(x.ca), String(x.cz)]),
+              ['Bütün olaylar', String(A.length), String(Z.length)],
+            ] } }] };
+        }
+      }
+    }
+
+    // Durum başına strateji (R11 hücre düzeyinde): her durum ≥ 5 olayla, içinde ≥ 5 olaylı stratejiler
+    let states: KitStates | null = null;
+    let focus: KitSection['focus'] = null;
+    if (chosen.length >= 10) {
+      const byState = new Map<string, TIncident[]>();
+      for (const i of chosen) { const c = choiceOf(i.antecedent_choice)!; byState.set(c, [...(byState.get(c) ?? []), i]); }
+      const share = (xs: TIncident[]) => { const rr = xs.filter(hasResp); return pct(rr.filter(isPos).length, rr.length); };
+      const tagFor = (p: number | null, positive: number): KitStateRow['tag'] =>
+        p !== null && general !== null && p >= general + 20 && positive >= 3 ? 'above' : p !== null && general !== null && p <= general - 20 ? 'below' : null;
+      const groups: KitState[] = [], others: string[] = [];
+      const strategyNames = [...b.strategies, NO_STRATEGY, OFF_LIST];
+      const matrix: string[][] = [];
+      const usedS = strategyNames.filter((sn) => chosen.some((i) => strategyOf(b, i) === sn));
+      const cell = (xs: TIncident[]) => {
+        if (!xs.length) return '–';
+        const pos = xs.filter(isPos).length, p = share(xs);
+        return `${pos} / ${xs.length}${xs.length >= 5 && p !== null ? ` · %${roundHalfUp(p)}` : ''}`;
+      };
+      const ordered = [...byState.entries()].sort((x, y) => Number(x[0] === OTHER) - Number(y[0] === OTHER) || y[1].length - x[1].length);
+      for (const [label, xs] of ordered) {
+        matrix.push([label, ...usedS.map((sn) => cell(xs.filter((i) => strategyOf(b, i) === sn))), cell(xs)]);
+        if (xs.length < 5) { others.push(label); continue; }
+        const rows: KitStateRow[] = [];
+        const small: { label: string; n: number }[] = [];
+        for (const sn of usedS) {
+          const ys = xs.filter((i) => strategyOf(b, i) === sn);
+          if (!ys.length) continue;
+          if (ys.length < 5) { small.push({ label: sn, n: ys.length }); continue; }
+          const positive = ys.filter(isPos).length, p = share(ys);
+          rows.push({ label: sn, events: ys.length, positive, pct: p, tag: tagFor(p, positive), rest: null });
+        }
+        rows.sort((x, y) => y.events - x.events);
+        if (small.length) rows.push({ label: `${rows.length ? '5 olaydan az' : 'Hiçbir strateji 5 olaya ulaşmadı'}: ${small.map((x) => x.label).join(', ')}`,
+          events: small.reduce((s2, x) => s2 + x.n, 0), positive: 0, pct: null, tag: null, rest: rows.length ? 'some' : 'none' });
+        groups.push({ label, events: xs.length, positive: xs.filter(isPos).length, pct: share(xs), rows });
+      }
+      const evaluation: string[] = [], advice: string[] = [];
+      for (const g of groups) {
+        const up = g.rows.filter((x) => x.tag === 'above').map((x) => q(x.label));
+        if (up.length) evaluation.push(`${q(g.label)} durumunda ${andList(up)} genelin üzerinde.`);
+      }
+      const ranked = groups.filter((g) => g.pct !== null && g.label !== OTHER);
+      const low = ranked.length >= 2 ? [...ranked].sort((x, y) => (x.pct as number) - (y.pct as number) || y.events - x.events)[0] : null;
+      if (low) {
+        const none = !low.rows.some((x) => !x.rest);
+        focus = { state: low.label, none };
+        evaluation.push(`${q(low.label)} olumlu tepki payı en düşük durum${none ? '; hiçbir strateji 5 kez denenmedi' : ''}.`);
+        advice.push(`${q(low.label)} için seansta bir strateji belirleyin, hedef davranışın strateji listesine ekleyin ve sonraki raporda bu durumu yeniden değerlendirin.`);
+      }
+      if (!evaluation.length) evaluation.push('Durumlar arasında belirgin bir fark görünmüyor.');
+      states = {
+        line: groups.length ? null : 'Durum başına strateji için kayıt az: hiçbir durum 5 olaya ulaşmadı.',
+        caption: 'Her durumun ilk satırı o durumdaki bütün olaylar; altında ebeveynin uyguladığı stratejiler. 5 olaydan az kullanılan stratejiler tek satırda toplanır.',
+        groups, others, general, evaluation, advice,
+        foot: `**Olumlu tepki payı:** çocuğun tepkisinin 4 ya da 5 işaretlendiği olayların, o satırdaki olaylara oranı. **Olay:** o satırdaki olay sayısı.${general === null ? '' : ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${roundHalfUp(general)}).`} —: 5 olaydan az, oran yazılmaz; hücreler Ayrıntı tablosunda.`,
+        details: [{ title: 'Tetikleyici × strateji tablosunun tamamı', lines: [
+          'Hücre: olumlu tepki / o durumda o stratejinin kullanıldığı olay. Gri hücreler 5 olaydan az, yorumlanmaz.',
+        ], table: { columns: ['Durum', ...usedS, 'Toplam'], rows: matrix } }],
+      };
+    }
+    if (!triggers && !consequence && !states) return null;
+    return { behaviorId: b.id, behaviorTitle: b.title, triggers, consequence, states, focus };
+  }
+  // Bölüm 1: veri kiti varsa olumlu R2 önerisine "Sıradaki odak" eki (rapor.md §3.2)
+  if (strategy?.kit?.focus) {
+    const c = cards.find((x) => x.id === strategy.kit!.behaviorId);
+    const f = strategy.kit.focus;
+    if (c && c.result === 'good' && c.r2 && c.advice.length) {
+      c.advice[0] += ` Sıradaki odak ${q(f.state)} durumu olsun: olumlu tepki payı en düşük durum bu${f.none ? ' ve hiçbir strateji 5 kez denenmedi' : ''} (durum başına strateji). Seansta aileyle bu durum için bir strateji belirleyin.`;
+    }
   }
   // Bölüm 4'te olmayan davranışların strateji tablosu kendi Ayrıntı'sında (§3.2, 7)
   for (const c of cards) {
@@ -663,101 +1011,110 @@ export function buildTrend(r: TrendInput): TrendReport {
   /* --- Başlık, kayıt yeterliliği, özet --- */
   const badges = [`${winInc.length ? `${cnt(winInc.length)} olay` : 'Olay yok'}, ${active.length ? `${cnt(active.length)} hedef davranış` : 'hedef davranış yok'}`, `Ebeveyn ${N * 7} günün ${possLoc(actionDays.length)} işlem yaptı`];
   keep(winInc.length, active.length, N * 7, actionDays.length, N);
-  const warnings = ['Tetikleyici serbest metin'];
+  // Aşama 2: tetikleyici listesi olan bir hedef davranış varsa tetikleyici sayılabilir; yoksa serbest metin
+  const warnings = active.some((b) => (b.antecedent_options ?? []).length) ? [] : ['Tetikleyici serbest metin'];
   if (!r.completions.some((c) => c.status === 'declined' && c.decline_reason && inWin(c.date))) warnings.push('"Yapamam" nedeni boş');
   if (w.end < TRACE_START) warnings.push(`Geri alma kaydı bu dönemde yok (${numCase(longDate(TRACE_START), 'abl')} beri tutuluyor)`);
   else if (w.start < TRACE_START) warnings.push(`Durum izi ${numCase(longDate(TRACE_START), 'abl')} beri`);
   if (hollowCount >= N / 2) warnings.push('Haftaların yarısından çoğunda kayıt az');
 
-  const summary: string[] = [];
-  // Ö1 genel yön
+  // Özet ve öneriler (rapor.md §3.1; kullanıcı seçimi 2 Aralık 2026 "B, etiketli özet"): cümle yerine etiketli satırlar.
+  // Olumlu · Olumsuz · Değişmedi · Kayıt az · Örüntü · Seansta; boş satır yazılmaz, "Seansta" her zaman vardır.
+  // Her ad kendi bölümüne bağlantıdır (section); özet yeni sayı üretmez, en çok bir anahtar sayı taşır (en önemli değişim).
   const res = cards.filter((c) => c.result !== 'few');
+  const badSideOf = (c: BehaviorCard) => (c.downGood ? 'above' : 'below');
+  const r4Bad = (c: BehaviorCard) => !!c.r4 && c.r4.side === badSideOf(c);
   const goods = res.filter((c) => c.result === 'good'), bads = res.filter((c) => c.result === 'bad'), sames = res.filter((c) => c.result === 'same');
-  let o1 = '';
-  if (!active.length) o1 = 'Hedef davranış yok.';
-  else if (!res.length) o1 = 'Hedef davranışlarda karşılaştırma için kayıt henüz az.';
-  else {
-    const H = res.length;
-    const names = (xs: BehaviorCard[]) => andList(xs.map((c) => c.title));
-    const bits: string[] = [];
-    if (goods.length) bits.push(`${goods.length === H ? 'hepsi' : poss(goods.length)} olumlu yönde değişti (${names(goods)})`);
-    if (bads.length) bits.push(`${bads.length === H ? 'hepsi' : poss(bads.length)} olumsuz yönde (${names(bads)})`);
-    if (sames.length) bits.push(`${sames.length === H ? 'hiçbirinde' : possLoc(sames.length).replace(/^(\S+)/, '$1')} belirgin değişim yok`);
-    o1 = `${Cnt(H)} hedef davranışın ${bits.join(', ')}.`;
-  }
+  const fews = cards.filter((c) => c.result === 'few');
   const rc = routines?.compare.filter((c) => c.a !== null && c.b !== null && c.tag.dir !== 'same' && c.tag.dir !== 'few') ?? [];
-  // Rutin cümlesi: aynı yöndekiler birlikte ("Sabah rutininde ve Akşam rutininde onay arttı")
-  const loc = (c: (typeof rc)[number]) => (c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımlarda' : routineLoc(c.title));
-  const rs: string[] = [];
+  const rNom = (title: string) => (title === 'Rutin dışı adımlar' ? title : routineNom(title));
   const dip = rc.filter((c) => c.tag.dir === 'up' && c.negRun && !c.negRun.toEnd);
-  const ups = rc.filter((c) => c.tag.dir === 'up' && !dip.includes(c)), downs = rc.filter((c) => c.tag.dir === 'down');
-  if (ups.length) rs.push(`${andList(ups.map(loc))} onay arttı`);
-  for (const c of dip) rs.push(`${loc(c)} onay ${c.negRun!.h1}.–${c.negRun!.h2}. haftalarda azaldı, sonra yeniden artıyor`);
-  if (downs.length) rs.push(`${andList(downs.map(loc))} onay azaldı`);
-  if (rs.length) o1 += ` ${cap(rs.join('; '))}.`;
-  if (hollowCount >= N / 2) o1 += ' Kayıt az olduğu için değerlendirmeler temkinli okunmalı.';
-  summary.push(o1.trim());
-  // Ö2 en önemli değişim: Aşama 1'de R2 yok → en büyük rutin puan farkı
-  const big = [...rc].sort((a, b) => Math.abs(b.diff as number) - Math.abs(a.diff as number))[0];
-  if (big) {
-    const nm = big.title === 'Rutin dışı adımlar' ? 'Rutin dışı adımların' : routineGen(big.title);
-    summary.push(`${cap(nm)} onay oranı ilk 4 haftadan son 4 haftaya ${roundHalfUp(Math.abs(big.diff as number))} yüzde puan ${(big.diff as number) > 0 ? 'arttı' : 'azaldı'} (bölüm 2).`);
+  const ups = rc.filter((c) => c.tag.dir === 'up'), downs = rc.filter((c) => c.tag.dir === 'down');
+  // En önemli değişim: R2 sonucu olan hedef davranışlar arasında mutlak göreli değişimi en büyük olan (eşitlikte olay sayısı);
+  // R2 yoksa en büyük rutin puan farkı. Özetin tek anahtar sayısı budur.
+  const r2s = cards.filter((c) => c.r2 && c.r2.dir !== 'same' && c.r2.dir !== 'few' && c.r2.p !== null)
+    .sort((a, b) => (b.r2!.p as number) - (a.r2!.p as number) || b.incidents - a.incidents);
+  const keyCard = r2s[0] ?? null;
+  const big = keyCard ? null : [...rc].sort((a, b) => Math.abs(b.diff as number) - Math.abs(a.diff as number))[0] ?? null;
+  const keyNote = (c: BehaviorCard) => {
+    if (c !== keyCard) return null;
+    const d = c.r2!, isDur = c.main === 'duration';
+    return `%${roundHalfUp(d.p as number)} ${d.dir === 'down' ? (isDur ? 'kısaldı' : 'azaldı') : (isDur ? 'uzadı' : 'arttı')}`;
+  };
+  const bigNote = (c: (typeof rc)[number]) => (c === big ? `${roundHalfUp(Math.abs(c.diff as number))} yüzde puan ${(c.diff as number) > 0 ? 'arttı' : 'azaldı'}` : null);
+  type Item = { name: string; note: string | null; section: 1 | 2 | 3 | 4 };
+  const good: Item[] = [], bad: Item[] = [], same: Item[] = [];
+  for (const c of goods) if (!r4Bad(c)) good.push({ name: c.title, note: keyNote(c), section: 1 });
+  for (const c of ups) good.push({ name: rNom(c.title), section: 2,
+    note: dip.includes(c) ? `${c.negRun!.h1}.–${c.negRun!.h2}. haftalarda azaldı, yeniden artıyor` : bigNote(c) });
+  for (const c of cards) if (r4Bad(c)) bad.push({ name: c.title, section: 1,
+    note: c.r4!.since ? `${c.r4!.since}. haftadan beri ${c.downGood ? 'artıyor' : 'azalıyor'}` : `başlangıç aralığının ${c.downGood ? 'üstünde' : 'altında'}` });
+  for (const c of bads) if (!r4Bad(c)) bad.push({ name: c.title, note: keyNote(c) ?? moreText(c), section: 1 });
+  for (const c of downs) bad.push({ name: rNom(c.title), note: bigNote(c) ?? 'onay azaldı', section: 2 });
+  for (const c of routines?.compare ?? []) if (c.negRun?.toEnd && !downs.includes(c as (typeof rc)[number])) bad.push({ name: rNom(c.title), note: 'onay son haftalarda azalıyor', section: 2 });
+  for (const c of sames) if (!r4Bad(c)) same.push({ name: c.title, note: null, section: 1 });
+  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) same.push({ name: x.title, note: 'adım', section: 2 });
+  // Satır: adlar virgülle; her ad bağlantı, not ayraç içinde düz yazı. En çok 5 ad, kalanı "ve n konu daha".
+  const listParts = (xs: Item[]): DigestPart[] => {
+    const out: DigestPart[] = [];
+    xs.slice(0, 5).forEach((x, i) => {
+      if (i) out.push({ text: ', ' });
+      out.push({ text: x.name, section: x.section });
+      if (x.note === 'adım') out.push({ text: ' adımı' });
+      else if (x.note) out.push({ text: ` (${x.note})` });
+    });
+    if (xs.length > 5) out.push({ text: ` ve ${cnt(xs.length - 5)} konu daha` });
+    return out;
+  };
+  const digest: DigestRow[] = [];
+  if (good.length) digest.push({ key: 'good', label: 'Olumlu', parts: listParts(good) });
+  if (bad.length) digest.push({ key: 'bad', label: 'Olumsuz', parts: listParts(bad) });
+  if (same.length) digest.push({ key: 'same', label: 'Değişmedi', parts: listParts(same) });
+  if (fews.length || hollowCount >= N / 2) {
+    const parts = listParts(fews.map((c) => ({ name: c.title, note: null, section: 1 as const })));
+    if (hollowCount >= N / 2) parts.push({ text: `${parts.length ? '. ' : ''}Haftaların yarısından çoğunda kayıt az; değerlendirmeler temkinli okunmalı.` });
+    digest.push({ key: 'few', label: 'Kayıt az', parts });
   }
-  // Ö3 dikkat gereken alan (en çok 2) ve Ö5 eylemleri
-  const attention: { text: string; act: string }[] = [];
-  for (const c of cards) if (c.r4?.side === 'above') attention.push({
-    text: `${c.title} ${c.r4.since ? `${c.r4.since}. haftadan beri artıyor ve ` : ''}son haftalarda başlangıç aralığının üstünde (bölüm 1).`,
-    act: `${q(c.title)} için artışın başladığı dönemde evde neyin değiştiğini sorun`,
-  });
-  for (const c of cards) if (c.result === 'bad' && c.r4?.side !== 'above') attention.push({
-    text: `${c.title} son haftalarda ${c.main === 'duration' ? 'daha uzun sürdü' : 'daha sık kaydedildi'} (bölüm 1).`,
-    act: `${q(c.title)} için o dönemde evde neyin değiştiğini sorun`,
-  });
-  for (const s of routines?.steps.filter((x) => x.cls === 'Desteğe ihtiyaç duyan') ?? []) attention.push({
-    text: `${q(s.title)} adımında belirgin değişim yok (bölüm 2).`,
-    act: `${q(s.title)} adımını küçültmeyi ya da saatini değiştirmeyi konuşun`,
-  });
-  for (const c of routines?.compare ?? []) if (c.negRun?.toEnd) attention.push({
-    text: `${cap(c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımlarda' : routineLoc(c.title))} onay son haftalarda azalıyor (bölüm 2).`,
-    act: `${c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımların' : routineGen(c.title)} uzayıp uzamadığını sorun`,
-  });
-  const top2 = attention.slice(0, 2);
-  const fewN = cards.filter((c) => c.result === 'few').length;
-  summary.push(top2.length ? top2.map((x) => x.text).join(' ')
-    : fewN && !res.length ? `${Cnt(fewN)} hedef davranışta karşılaştırma için kayıt az; dikkat gereken alan için erken.`
-    : 'Dikkat gereken alan yok: değişimler olumlu ya da eşik altında.');
-  // Ö4 örüntü
+  // Örüntü: R10 yoğunlaşma ve R11 "genelin üzerinde" stratejisi (hangisi varsa)
   const above = strategy?.rows.find((x) => x.tag === 'above');
-  const o4: string[] = [];
-  if (time?.focus) o4.push(`Olaylar en çok ${time.focus.cluster} ${PART_PL_LOC[time.focus.part]} kaydedildi (bölüm 3)`);
-  if (above) o4.push(`${q(above.label)} olumlu tepkiyle genelden daha sık birlikte görüldü (bölüm 4)`);
-  if (o4.length) summary.push(`${cap(o4.join('; '))}.`);
-  // Ö5 önerilen sonraki adım
-  const acts = top2.map((x) => x.act);
-  if (!acts.length && goods.length) acts.push(`${q(goods[0].title)} için bugünkü yaklaşımı sürdürmeyi konuşun`);
-  summary.push(acts.length ? `Seansta ${acts.join('; ')}.` : 'Seansta kayıtları aileyle birlikte gözden geçirin.');
+  const pattern: DigestPart[] = [];
+  if (time?.focus) pattern.push({ text: 'Olaylar en çok ' }, { text: `${time.focus.cluster} ${PART_PL[time.focus.part]}`, section: 3 }, { text: '.' });
+  if (above) pattern.push({ text: pattern.length ? ' ' : '' }, { text: q(above.label), section: 4 }, { text: ' olumlu tepkiyle genelden daha sık birlikte görüldü.' });
+  if (pattern.length) digest.push({ key: 'pattern', label: 'Örüntü', parts: pattern.filter((x) => x.text) });
+  // Seansta: dikkat gereken ilk iki konunun eylemi; yoksa olumlu davranış için "sürdürün"; o da yoksa genel cümle.
+  // Öncelik: (a) R4 olumsuz, (b) R2 / R2a olumsuz, (c) desteğe ihtiyaç duyan adım, (d) rutinde son haftaya kadar süren azalma.
+  const acts: string[] = [];
+  for (const c of cards) if (r4Bad(c)) acts.push(`${q(c.title)} için ${c.downGood ? 'artışın' : 'azalmanın'} başladığı dönemde evde neyin değiştiğini sorun`);
+  for (const c of cards) if (c.result === 'bad' && !r4Bad(c)) acts.push(`${q(c.title)} için o dönemde evde neyin değiştiğini sorun`);
+  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) acts.push(`${q(x.title)} adımını küçültmeyi ya da saatini değiştirmeyi konuşun`);
+  for (const c of routines?.compare ?? []) if (c.negRun?.toEnd) acts.push(`${c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımların' : routineGen(c.title)} uzayıp uzamadığını sorun`);
+  const top = acts.slice(0, 2);
+  if (!top.length && goods.length) top.push(`${q(goods[0].title)} için ${goods[0].r2 ? 'müdahaleyi' : 'bugünkü yaklaşımı'} sürdürmeyi konuşun`);
+  digest.push({ key: 'session', label: 'Seansta', parts: [{ text: top.length ? top.map((x) => `${cap(x)}.`).join(' ') : 'Kayıtları aileyle birlikte gözden geçirin.' }] });
 
   // Aile "Kısaca" (A1–A4): sayı yok, öneri yok
   const family: string[] = [];
-  const goodCount = goods.filter((c) => c.main !== 'duration'), goodDur = goods.filter((c) => c.main === 'duration');
-  if (goodCount.length || goodDur.length) {
-    family.push(goodCount.length
-      ? `${andList(goodCount.map((c) => c.title))} azaldı${goodDur.length ? `; ${andList(goodDur.map((c) => c.title))} artık daha kısa sürüyor` : ''}.`
-      : `${andList(goodDur.map((c) => c.title))} artık daha kısa sürüyor.`);
-  }
+  // A1: azalan / artan (yöne göre olumlu) sayılar, kısalan / uzayan süreler
+  const a1 = ([
+    [goods.filter((c) => c.main !== 'duration' && c.downGood), 'azaldı'],
+    [goods.filter((c) => c.main !== 'duration' && !c.downGood), 'arttı'],
+    [goods.filter((c) => c.main === 'duration' && c.downGood), 'artık daha kısa sürüyor'],
+    [goods.filter((c) => c.main === 'duration' && !c.downGood), 'artık daha uzun sürüyor'],
+  ] as [BehaviorCard[], string][]).filter(([xs]) => xs.length).map(([xs, v]) => `${andList(xs.map((c) => c.title))} ${v}`);
+  if (a1.length) family.push(`${a1.join('; ')}.`);
   const bestR = rc.filter((c) => c.tag.dir === 'up').sort((a, b) => (b.diff as number) - (a.diff as number))[0];
   if (bestR) {
     const sup = routines?.steps.find((x) => x.cls === 'Desteğe ihtiyaç duyan');
     family.push(`${cap(bestR.title === 'Rutin dışı adımlar' ? bestR.title : routineNom(bestR.title))} son ${N} haftada ${(bestR.diff as number) >= 20 ? 'çok daha sık' : 'daha sık'} tamamlandı.${sup ? ` ${q(sup.title)} adımı hâlâ en zorlayıcı adım.` : ''}`);
   }
-  for (const c of bads) family.push(`${c.title} son haftalarda daha sık kaydedildi; uzmanınız bunu seansta sizinle konuşacak.`);
+  for (const c of bads) family.push(`${c.title} son haftalarda ${moreText(c)}; uzmanınız bunu seansta sizinle konuşacak.`);
   if (time?.focus) family.push(`Zorlanmalar en çok ${time.focus.cluster} ${PART_PL[time.focus.part]} kaydedildi.`);
 
   const out: TrendReport = {
     weeks: w.cols, n: N, start: w.start, end: w.end,
     title: 'Davranış trendi', period: `${rangeText(w.start, w.end)}, ${N}\u00a0hafta`,
     adequacy: { badges, warnings },
-    summary, family: family.slice(0, 4),
+    digest, family: family.slice(0, 4),
     behaviors: cards, emptyBehaviors, noBehaviors: !active.length,
     routines, time, strategy,
     footer: {
@@ -770,6 +1127,6 @@ export function buildTrend(r: TrendInput): TrendReport {
   return out;
 }
 
-/* ---------- Kısa özet (danışan › Özet, Moyo Mercek 2) ---------- */
-// Yönetici özetinin ilk iki maddesi ve önerilen sonraki adım (en çok 3 madde)
-export const shortSummary = (t: TrendReport) => [t.summary[0], ...t.summary.slice(1, -1).slice(0, 1), t.summary[t.summary.length - 1]].filter(Boolean).slice(0, 3);
+/* ---------- Kısa özet (danışan › Gelişim, Moyo Mercek 2) ---------- */
+// Özetin yön satırları ve seans önerisi (Örüntü ve Kayıt az raporda kalır)
+export const shortDigest = (t: TrendReport) => t.digest.filter((r) => r.key === 'good' || r.key === 'bad' || r.key === 'same' || r.key === 'session');

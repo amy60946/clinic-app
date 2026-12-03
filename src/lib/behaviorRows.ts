@@ -6,6 +6,25 @@ import type { TargetBehavior, Incident, LogType } from './behaviors';
 import type { AbcEvent, DayPart } from './metrics';
 import { dayPart } from './metrics.ts';
 
+// ---------------------------------------------------------------- tetikleyici / sonuç listeleri ve strateji değişikliği (Rapor Aşama 2)
+export const MAX_OPTIONS = 10;      // tetikleyici ve sonuç listesi: en çok 10 seçenek, her biri 1–80 karakter
+export const OPTION_MAX = 80;
+export const OTHER_CHOICE = 'Diğer'; // ebeveyne her zaman sunulur; listeye yazılmaz
+// Sunucudaki behavior_options_norm'a uyar (o hata verir, burada düzeltilir): kırpılır, boş ve "Diğer" (büyük / küçük harf fark etmez) düşer,
+// tekrar bir kez, en çok 10
+const isOther = (v: string) => v.toLocaleLowerCase('tr') === OTHER_CHOICE.toLocaleLowerCase('tr');
+export const cleanOptions = (list: string[]) => {
+  const out: string[] = [];
+  for (const x of list) { const v = x.trim().slice(0, OPTION_MAX).trim(); if (v && !isOther(v) && !out.includes(v)) out.push(v); }
+  return out.slice(0, MAX_OPTIONS);
+};
+// Strateji listesi değişti mi ("Yeni bir dönem mi başlıyor?" sorusu): sıra değişikliği, boşlar ve kenar boşlukları sayılmaz
+export function strategiesChanged(before: string[], after: string[]): boolean {
+  const norm = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))].sort();
+  const a = norm(before), b = norm(after);
+  return a.length !== b.length || a.some((x, i) => x !== b[i]);
+}
+
 // ---------------------------------------------------------------- kayıt türleri
 // Sabit sıra sıklık · ABC · süre (sunucu da bu sıraya dizer, tekrarı düşürür; log_type = ilk tür)
 export const LOG_TYPE_ORDER: readonly LogType[] = ['frequency', 'abc', 'duration'];

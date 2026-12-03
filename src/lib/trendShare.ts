@@ -2,8 +2,8 @@
 // "Aile için yorum · taslak" kutusunun Aşama 1 taslağı (kural tabanlı, sağlayıcı yok) ve aile yorumunun sayı ve dil
 // denetimi. Saf işlevler; sınırlar ve kırpma report.ts'ten (fitContent, sunucunun report_content_check'i).
 import type { TrendReport } from './trendCore.ts';
-import { fitContent, clip, type ReportContent, type ReportSection } from './report.ts';
-import { KIND } from './trendCharts.ts';
+import { fitContent, clip, type ReportContent, type ReportSection, type SeriesSection } from './report.ts';
+import { KIND, behaviorChart } from './trendCharts.ts';
 import { half, roundHalfUp, nameCase } from './trendText.ts';
 
 const FAMILY_NOTE_MAX = 2000;
@@ -14,15 +14,38 @@ export const trendShareTitle = (t: TrendReport) => `${t.title} · ${t.period}`;
 
 /* ---------- İçerik biçimi v1 (§6.2) ---------- */
 
-export function trendContent(t: TrendReport, o: { child: string; familyNote?: string; aiComment?: string | null }): ReportContent {
+// v2 (§6.3, bayrak report_content_v2): tablolar yerine grafik bölümleri (series, dumbbell, bars); başlangıç aralığı bandı,
+// ısı haritası, veri kiti ve sonuç çözümlemesi aileye gitmez.
+export function trendContent(t: TrendReport, o: { child: string; familyNote?: string; aiComment?: string | null; v2?: boolean }): ReportContent {
   const S: ReportSection[] = [];
+  const v2 = !!o.v2;
   if (t.family.length) S.push({ type: 'list', title: 'Kısaca', items: t.family.slice(0, 4) });
+  const weeks = t.weeks.map((w) => w.start);
+  const idx = (xs: boolean[]) => xs.map((x, k) => (x ? k : -1)).filter((k) => k >= 0);
 
-  // Hedef davranışlar: "Bu dönemde" cümlesi + haftalık değer tablosu (Aşama 1'de grafiğin yerine)
+  // Hedef davranışlar: "Bu dönemde" cümlesi + haftalık çizgi (v2) ya da haftalık değer tablosu (v1)
   for (const c of t.behaviors) {
     S.push({ type: 'text', title: c.title, body: c.family });
+    if (v2) {
+      const ser: SeriesSection = {
+        type: 'series', title: `Haftalık kayıt · ${c.kinds.map((k) => KIND[k].name).join(', ')}`,
+        unit: c.main === 'duration' ? 'dk' : 'olay', direction: c.downGood ? 'down_good' : 'up_good', weeks,
+        lines: [{ name: c.title, kind: c.main, values: c.values.map((v) => (v === null ? null : Math.round(v * 2) / 2)),
+          hollow: idx(c.hollow.map((h, k) => h && c.values[k] !== null)) }],
+        medians: !!(c.periods.length || c.medians), sessions: idx(c.sessions),
+        alt: behaviorChart(c, t.weeks, 'a').alt,
+      };
+      if (c.phases.length) {
+        ser.phases = c.phases.slice(-3).map((p) => ({ index: p.index, label: p.label }));
+        ser.caption = 'Kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanınızın verdiği ad.';
+      }
+      S.push(ser);
+      continue;
+    }
+    // müdahale haftası etiketinde " · {müdahale adı} başladı" (§6.2); ad zaten "… eklendi / başladı" ise olduğu gibi
+    const ph = new Map(c.phases.map((p) => [p.index, /\b(başladı|eklendi)$/i.test(p.label.trim()) ? p.label.trim() : `${p.label.trim()} başladı`]));
     const rows = c.values
-      .map((v, k) => (v === null ? null : [t.weeks[k].label, half(v)]))
+      .map((v, k) => (v === null ? null : [`${t.weeks[k].label}${ph.has(k) ? ` · ${ph.get(k)}` : ''}`, half(v)]))
       .filter((r): r is string[] => r !== null);
     if (rows.length) {
       S.push({
@@ -38,7 +61,20 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
   if (!R) S.push({ type: 'text', title: 'Rutin adımları', body: 'Rutin yok.' });
   else {
     if (R.family.length) S.push({ type: 'text', title: 'Rutin adımları', body: R.family.join(' ') });
-    if (R.lines.length) {
+    if (v2 && R.lines.length) {
+      // "{adım} eklendi" evreleri: aynı haftadakiler tek çizgi, en çok 3 (sonuncular)
+      const adds = new Map<number, string[]>();
+      for (const l of R.lines.slice(0, 4)) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
+      const phases = [...adds.entries()].sort((a, b) => a[0] - b[0]).slice(-3)
+        .map(([index, steps]) => ({ index, label: steps.length > 1 ? `${steps.length} adım eklendi` : `${steps[0]} eklendi` }));
+      S.push({
+        type: 'series', title: 'Haftalık onay oranı', unit: '%', weeks,
+        lines: R.lines.slice(0, 4).map((l) => ({ name: l.title, kind: 'rate' as const, style: l.style === 'dashdot' ? 'dash' as const : l.style,
+          values: l.rates.map((v) => (v === null ? null : roundHalfUp(v))) })),
+        ...(phases.length ? { phases } : {}),
+        alt: `Rutin başına haftalık onay oranı: ${R.lines.slice(0, 4).map((l) => `${l.title} ${l.rates.filter((v) => v !== null).length ? `son hafta %${roundHalfUp(l.rates.filter((v): v is number => v !== null).pop() as number)}` : 'plan yok'}`).join('; ')}.`,
+      });
+    } else if (R.lines.length) {
       const rows = t.weeks
         .map((w, k) => (R.lines.some((l) => l.rates[k] !== null)
           ? [w.label, ...R.lines.map((l) => (l.rates[k] === null ? '' : String(roundHalfUp(l.rates[k] as number))))]
@@ -46,7 +82,13 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
         .filter((r): r is string[] => r !== null);
       if (rows.length) S.push({ type: 'table', title: 'Haftalık onay oranı', columns: ['Hafta', ...R.lines.map((l) => `${l.title} %`)], rows });
     }
-    if (R.steps.length) {
+    if (v2 && R.steps.length) {
+      S.push({
+        type: 'dumbbell', title: 'Adımlar', columns: ['İlk 4 hafta', 'Son 4 hafta'],
+        rows: R.steps.slice(0, 20).map((s) => ({ label: s.title, from: s.first === null ? null : roundHalfUp(s.first), to: s.last === null ? null : roundHalfUp(s.last) })),
+        note: 'İlk 4 hafta ve son 4 hafta: adımın planlandığı günlerin yüzde kaçında onaylandığı. Boş: karşılaştırma için planlı gün az.',
+      });
+    } else if (R.steps.length) {
       S.push({
         type: 'table', title: 'Adımlar', columns: ['Adım', 'İlk 4 hafta', 'Son 4 hafta'],
         rows: R.steps.map((s) => [s.title, s.first === null ? 'az veri' : pctT(s.first), s.last === null ? 'az veri' : pctT(s.last)]),
@@ -62,11 +104,17 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
   const G = t.strategy;
   if (G && !G.line && G.rows.length) {
     if (G.family) S.push({ type: 'text', title: 'Strateji ve tepki', body: G.family });
-    S.push({
+    if (v2) S.push({
+      type: 'bars', title: `${G.behaviorTitle} · uyguladığınız stratejiler`, columns: ['Olumlu tepki payı', 'Olay'],
+      ...(G.general === null ? {} : { ref: roundHalfUp(G.general), ref_label: 'Bütün olaylar' }),
+      rows: G.rows.slice(0, 20).map((r) => ({ label: r.label, pct: r.pct === null ? null : roundHalfUp(r.pct), values: [pctT(r.pct), String(r.events)], dim: r.dim })),
+      note: `Olumlu tepki payı: ${nameCase(o.child, 'gen')} tepkisini 4 (iyi) ya da 5 (çok iyi) işaretlediğiniz olayların oranı${G.general === null ? '' : `; kesikli çizgi bütün olaylarda (${pctT(G.general)})`}. —: 5 olaydan az, oran yazılmaz.`,
+    });
+    else S.push({
       type: 'table', title: `${G.behaviorTitle} · uyguladığınız stratejiler`, columns: ['Strateji', 'Olumlu tepki payı', 'Olay'],
       rows: G.rows.map((r) => [r.label, pctT(r.pct), String(r.events)]),
     });
-    S.push({
+    if (!v2) S.push({
       type: 'text',
       body: `Olumlu tepki payı: ${nameCase(o.child, 'gen')} tepkisini 4 (iyi) ya da 5 (çok iyi) işaretlediğiniz olayların oranı${G.general === null ? '' : `; bütün olaylarda ${pctT(G.general)}`}. —: 5 olaydan az, oran yazılmaz.`,
     });
@@ -77,7 +125,7 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
   const note = (o.familyNote ?? '').trim();
   if (note) S.push({ type: 'text', title: 'Uzmanınızın notu', body: clip(note, FAMILY_NOTE_MAX) });
 
-  return fitContent({ v: 1, child: { name: o.child }, period: { start: t.start, end: t.end }, footer: t.footer.a, sections: S });
+  return fitContent({ v: v2 ? 2 : 1, child: { name: o.child }, period: { start: t.start, end: t.end }, footer: t.footer.a, sections: S });
 }
 
 /* ---------- Aile için yorum · taslak (Aşama 1, §3.7) ---------- */

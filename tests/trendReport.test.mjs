@@ -5,9 +5,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, isoDow } from '../src/lib/metrics.ts';
-import { buildTrend, trendWindow, median, theilSen, countDir, rateDir, tagOf, TRACE_START } from '../src/lib/trendCore.ts';
+import { buildTrend, trendWindow, median, theilSen, countDir, rateDir, tagOf, TRACE_START, digestText, shortDigest } from '../src/lib/trendCore.ts';
 import { buildPrep } from '../src/lib/prepCore.ts';
 import { sampleTrendInput, SAMPLE_BEHAVIORS } from '../src/lib/trendSample.ts';
+
+// Özet ve öneriler (rapor.md §3.1): etiket → satırın düz metni
+const dg = (t) => Object.fromEntries(t.digest.map((r) => [r.label, digestText(r)]));
 
 /* ---------- Girdi kurucuları ---------- */
 
@@ -127,20 +130,22 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.equal(t.adequacy.badges[1], "Ebeveyn 84 günün 84'ünde işlem yaptı");
   assert.ok(t.adequacy.warnings.includes('Tetikleyici serbest metin'));
   assert.ok(t.adequacy.warnings.includes("Geri alma kaydı bu dönemde yok (1 Aralık 2026'dan beri tutuluyor)"));
-  // yönetici özeti: 4–6 madde, Ö1 önce, Ö5 son
-  assert.ok(t.summary.length >= 4 && t.summary.length <= 6, `madde sayısı ${t.summary.length}`);
-  assert.equal(t.summary[0], 'Üç hedef davranışın ikisi olumlu yönde değişti (Ekranı kapatırken ağlama ve Yatma saati direnci), biri olumsuz yönde (Kardeşine vurma). Sabah rutininde ve Akşam rutininde onay arttı.');
-  assert.ok(t.summary.at(-1).startsWith('Seansta '));
-  assert.equal(t.summary.at(-1), 'Seansta "Kardeşine vurma" için artışın başladığı dönemde evde neyin değiştiğini sorun; "Çanta hazırlama" adımını küçültmeyi ya da saatini değiştirmeyi konuşun.');
-  // Ö2 (Aşama 1: R2 yok → en büyük rutin puan farkı), Ö3 (R4 olumsuz), Ö4 (R10 + R11)
-  assert.ok(t.summary.includes('Sabah rutininin onay oranı ilk 4 haftadan son 4 haftaya 19 yüzde puan arttı (bölüm 2).'), t.summary.join(' | '));
-  assert.ok(t.summary.some((x) => x.includes('Kardeşine vurma 8. haftadan beri artıyor ve son haftalarda başlangıç aralığının üstünde (bölüm 1).')));
-  assert.ok(t.summary.includes('Olaylar en çok hafta içi akşamlarında kaydedildi (bölüm 3); "Önceden 5 dakika uyarısı" olumlu tepkiyle genelden daha sık birlikte görüldü (bölüm 4).'));
-  // madde başına en çok bir anahtar sayı (tırnak içi ad, "bölüm n", "n. hafta" ve "ilk/son 4 hafta" sayılmaz)
-  for (const s of t.summary) {
-    const rest = s.replace(/"[^"]*"/g, '').replace(/bölüm \d+/g, '').replace(/\d+\.(–\d+\.)?/g, '').replace(/\d+ hafta/g, '');
-    assert.ok((rest.match(/\d+(,\d+)?/g) ?? []).length <= 1, s);
-  }
+  // Özet ve öneriler: etiketli satırlar, sıra Olumlu · Olumsuz · Değişmedi · (Kayıt az) · Örüntü · Seansta
+  assert.deepEqual(t.digest.map((r) => r.label), ['Olumlu', 'Olumsuz', 'Değişmedi', 'Örüntü', 'Seansta']);
+  // Aşama 1: R2 yok → tek anahtar sayı en büyük rutin puan farkı
+  assert.equal(dg(t).Olumlu, 'Ekranı kapatırken ağlama, Yatma saati direnci, Sabah rutini (19 yüzde puan arttı), Akşam rutini');
+  assert.equal(dg(t).Olumsuz, 'Kardeşine vurma (8. haftadan beri artıyor)');
+  assert.equal(dg(t).Değişmedi, 'Çanta hazırlama adımı');
+  assert.equal(dg(t).Örüntü, 'Olaylar en çok hafta içi akşamları. "Önceden 5 dakika uyarısı" olumlu tepkiyle genelden daha sık birlikte görüldü.');
+  assert.equal(dg(t).Seansta, '"Kardeşine vurma" için artışın başladığı dönemde evde neyin değiştiğini sorun. "Çanta hazırlama" adımını küçültmeyi ya da saatini değiştirmeyi konuşun.');
+  // her ad kendi bölümüne bağlantı: davranış 1, rutin ve adım 2, zaman 3, strateji 4
+  const links = t.digest.flatMap((r) => r.parts.filter((x) => x.section).map((x) => `${x.text}:${x.section}`));
+  assert.deepEqual(links, ['Ekranı kapatırken ağlama:1', 'Yatma saati direnci:1', 'Sabah rutini:2', 'Akşam rutini:2', 'Kardeşine vurma:1', 'Çanta hazırlama:2', 'hafta içi akşamları:3', '"Önceden 5 dakika uyarısı":4']);
+  // özetin tamamında en çok bir anahtar sayı (tırnak içi ad ve "n. hafta" sayılmaz)
+  const rest = t.digest.map(digestText).join(' ').replace(/"[^"]*"/g, '').replace(/\d+\.(–\d+\.)?/g, '');
+  assert.ok((rest.match(/\d+(,\d+)?/g) ?? []).length <= 1, rest);
+  // danışan › Gelişim'in kısa özeti: yön satırları ve seans önerisi
+  assert.deepEqual(shortDigest(t).map((r) => r.label), ['Olumlu', 'Olumsuz', 'Değişmedi', 'Seansta']);
   // aile "Kısaca": en çok 4 madde, sıra olumlu · rutin · olumsuz · zaman
   assert.ok(t.family.length <= 4);
   assert.deepEqual(t.family, [
@@ -197,7 +202,7 @@ test('§8.1 tam örnek: veri §8\'deki olay sayılarıyla aynı (66 + 35 + 44)',
 test('§2.7 dil: uzman ve aile metinlerinde yasak sözcük yok (tam örnek)', () => {
   const t = buildTrend(sampleTrendInput(TODAY));
   const texts = [
-    ...t.summary, ...t.family,
+    ...t.digest.map(digestText), ...t.family,
     ...t.behaviors.flatMap((c) => [...c.evaluation, ...c.advice, c.family]),
     ...t.routines.evaluation, ...t.routines.advice, ...t.routines.stepEvaluation, ...t.routines.stepAdvice, ...t.routines.family,
     ...t.time.evaluation, ...t.time.advice, t.time.family,
@@ -220,7 +225,9 @@ test('§8.2 üç haftalık veri: "Kayıt 3 hafta; …" ve öneri yok', () => {
   assert.equal(c.tag.text, 'az veri');
   assert.equal(c.medians, null);
   assert.equal(c.band, null);
-  assert.equal(t.summary[0], 'Hedef davranışlarda karşılaştırma için kayıt henüz az.');
+  assert.deepEqual(t.digest.map((r) => r.label), ['Kayıt az', 'Seansta']);
+  assert.equal(dg(t)['Kayıt az'], c.title);
+  assert.equal(dg(t).Seansta, 'Kayıtları aileyle birlikte gözden geçirin.');
 });
 
 test('§8.3 hedef davranış yok: bölüm 1, 3, 4 yok; özet yalnız rutinle', () => {
@@ -234,11 +241,9 @@ test('§8.3 hedef davranış yok: bölüm 1, 3, 4 yok; özet yalnız rutinle', (
   assert.equal(t.time, null);
   assert.equal(t.strategy, null);
   assert.ok(t.routines);
-  assert.ok(t.summary.length >= 3);
-  assert.ok(t.summary[0].startsWith('Hedef davranış yok.'));
-  assert.ok(t.summary[0].includes('Sabah rutininde onay arttı'));
-  assert.ok(t.summary.at(-1).startsWith('Seansta '));
-  for (const s of t.summary) assert.ok(!/bölüm [134]/.test(s), s);
+  assert.ok(dg(t).Olumlu.startsWith('Sabah rutini'), dg(t).Olumlu);
+  assert.ok(dg(t).Seansta);
+  for (const r of t.digest) for (const x of r.parts) assert.ok(!x.section || x.section === 2, `${r.label}: ${x.text}`);
   assert.equal(t.adequacy.badges[0], 'Olay yok, hedef davranış yok');
   assert.deepEqual(t.family, ['Sabah rutini son 12 haftada çok daha sık tamamlandı.']);
 });
@@ -258,8 +263,8 @@ test('§8.4 bütün değişimler eşik altında: "belirgin değişim yok" ve eş
   assert.deepEqual(c.advice, ['Bu davranışın tanımını ve kaydını seansta aileyle gözden geçirin.']);
   assert.equal(c.family, 'Haftadan haftaya benzer sayıda kaydedildi.');
   assert.deepEqual(t.routines.evaluation, ['Sabah rutininin onay oranı ilk 4 haftada %71, son 4 haftada %71: belirgin değişim yok.']);
-  assert.equal(t.summary[0], 'Bir hedef davranışın hiçbirinde belirgin değişim yok.');
-  assert.ok(t.summary.includes('Dikkat gereken alan yok: değişimler olumlu ya da eşik altında.'));
+  assert.deepEqual(t.digest.map((r) => r.label), ['Değişmedi', 'Seansta']);   // olumsuz yoksa "Olumsuz" satırı da yok
+  assert.equal(dg(t).Değişmedi, c.title);
   assert.deepEqual(t.family, []);
 });
 
@@ -328,7 +333,7 @@ test('§8.6 tepkisi boş olaylar strateji paydasına girmez', () => {
   assert.equal(s.family, '"Ayırma" uyguladığınız ve tepki işaretlediğiniz 3 olayın üçünde Ada\'nın tepkisi "iyi" ya da "çok iyi" oldu.');
   const dist = s.details[0].table.rows.find((r) => r[0] === 'Ayırma');
   assert.deepEqual(dist, ['Ayırma', '3', '0', '0', '3']);   // İyi · Orta · Kötü · Tepki işaretlenmedi
-  assert.ok(s.details[0].lines.includes('15 olay, tepkisi işaretli 12 · kaynak: ebeveyn bildirimi.'));
+  assert.ok(s.details[0].lines.includes('15 olay, tepkisi işaretli 12.'));
 });
 
 test('bölüm 4: strateji yazılan olay 10\'dan azsa tek satır; uzman başka davranış seçebilir', () => {
@@ -380,8 +385,8 @@ test('§8.8 artış ve ABC yok (R13): ABC kaydını açma önerisi', () => {
     'Artış sürerse seansta bir müdahale belirleyin.',
   ]);
   assert.equal(c.tag.text, '↑ Arttı · olumsuz');
-  assert.ok(noAbc.summary.includes('Vurma 7. haftadan beri artıyor ve son haftalarda başlangıç aralığının üstünde (bölüm 1).'));
-  assert.equal(noAbc.summary.at(-1), 'Seansta "Vurma" için artışın başladığı dönemde evde neyin değiştiğini sorun.');
+  assert.equal(dg(noAbc).Olumsuz, 'Vurma (7. haftadan beri artıyor)');
+  assert.equal(dg(noAbc).Seansta, '"Vurma" için artışın başladığı dönemde evde neyin değiştiğini sorun.');
   assert.deepEqual(noAbc.family, ['Vurma son haftalarda daha sık kaydedildi; uzmanınız bunu seansta sizinle konuşacak.']);
   // kayıt türünde ABC varsa bu öneri yok
   const withAbc = card(buildTrend(input({ behaviors: [B('Vurma', { log_types: ['frequency', 'abc'] })], incidents: freq('Vurma', vals) })), 'Vurma');
@@ -396,7 +401,7 @@ test('§8.9 ustalık karşılandı: son 4 haftanın her biri ≥ %90', () => {
   assert.deepEqual(t.routines.advice, ['Sabah rutininde ustalık ölçütü karşılandı; hatırlatmayı azaltmayı konuşun.']);
   assert.equal(t.routines.evaluation[0], 'Sabah rutininin onay oranı ilk 4 haftada %57, son 4 haftada %100: arttı (olumlu).');
   assert.equal(t.routines.steps[0].cls, 'Yerleşen');
-  assert.ok(t.summary.includes('Sabah rutininin onay oranı ilk 4 haftadan son 4 haftaya 43 yüzde puan arttı (bölüm 2).'));   // Ö2 yedek kuralı
+  assert.equal(dg(t).Olumlu, 'Sabah rutini (43 yüzde puan arttı)');   // R2 yoksa anahtar sayı en büyük rutin puan farkı
   assert.deepEqual(t.family, ['Sabah rutini son 12 haftada çok daha sık tamamlandı.']);   // puan farkı ≥ 20
   // son 4 hafta ≥ %80 ama ustalık yok
   const notYet = '… ustalık ölçütü (4 hafta üst üste %90) henüz karşılanmadı; karşılanınca hatırlatmayı azaltmayı konuşun.'.slice(1);
@@ -426,12 +431,12 @@ test('§8.10 tek sayıda hafta: R2a h = 3, ortadaki hafta iki yarıya da girmez'
   assert.equal(c.result, 'good');
   assert.ok(c.details[1].lines[0].endsWith('(erken).'), c.details[1].lines[0]);   // 6–11 hafta: R3 "(erken)"
   assert.equal(c.family, 'İlk 3 haftada her hafta 10–14 kez, son 3 haftada 4–8 kez kaydettiniz; azaldı.');
-  // Ö3 boş → Ö5 olumlu davranışın "sürdürün" önerisi
-  assert.ok(t.summary.includes('Dikkat gereken alan yok: değişimler olumlu ya da eşik altında.'));
-  assert.equal(t.summary.at(-1), 'Seansta "x" için bugünkü yaklaşımı sürdürmeyi konuşun.');
+  // dikkat gereken konu yok → "Seansta" olumlu davranışın "sürdürün" önerisi; "Olumsuz" satırı yok
+  assert.ok(!('Olumsuz' in dg(t)));
+  assert.equal(dg(t).Seansta, '"x" için bugünkü yaklaşımı sürdürmeyi konuşun.');
 });
 
-test('Ö1 genel yön: olumlu, olumsuz ve değişmeyen birlikte; "Kısaca" sırası', () => {
+test('Özet: olumlu, olumsuz ve değişmeyen ayrı satırlarda; "Kısaca" sırası', () => {
   const t = buildTrend(input({
     behaviors: [B('a', { created_at: at('2026-08-01') }), B('b', { created_at: at('2026-08-02') }), B('c', { created_at: at('2026-08-03') })],
     incidents: [
@@ -441,10 +446,12 @@ test('Ö1 genel yön: olumlu, olumsuz ve değişmeyen birlikte; "Kısaca" sıras
     ],
   }));
   assert.deepEqual(t.behaviors.map((c) => c.result), ['good', 'bad', 'same']);
-  assert.equal(t.summary[0], 'Üç hedef davranışın biri olumlu yönde değişti (a), biri olumsuz yönde (b), birinde belirgin değişim yok.');
+  assert.equal(dg(t).Olumlu, 'a');
+  assert.equal(dg(t).Olumsuz, 'b (7. haftadan beri artıyor)');
+  assert.equal(dg(t).Değişmedi, 'c');
   // sıra: olumlu · (rutin yok) · olumsuz · zaman (bütün olaylar salı akşamı)
   assert.deepEqual(t.family, ['a azaldı.', 'b son haftalarda daha sık kaydedildi; uzmanınız bunu seansta sizinle konuşacak.', 'Zorlanmalar en çok hafta içi akşamları kaydedildi.']);
-  assert.ok(t.summary.length >= 3 && t.summary.length <= 6);
+  assert.equal(t.digest.at(-1).label, 'Seansta');
 });
 
 /* ---------- Bölüm 1 ayrıntıları ---------- */
@@ -484,7 +491,7 @@ test('bölüm 1: eksik kayıt haftası (< 4 ebeveyn işlem günü), seans ▲ ya
   assert.equal(c.details[0].table.rows[0][2], '4');
   // 11 hafta eksik: uyarı ve Ö1 sonunda temkin cümlesi
   assert.ok(t.adequacy.warnings.includes('Haftaların yarısından çoğunda kayıt az'));
-  assert.ok(t.summary[0].endsWith('Kayıt az olduğu için değerlendirmeler temkinli okunmalı.'));
+  assert.ok(dg(t)['Kayıt az'].endsWith('Haftaların yarısından çoğunda kayıt az; değerlendirmeler temkinli okunmalı.'), dg(t)['Kayıt az']);
   assert.equal(t.adequacy.badges[1], "Ebeveyn 84 günün yedisinde işlem yaptı");
 });
 
@@ -518,8 +525,8 @@ test('kayıt yeterliliği: "Yapamam" nedeni dolu bir kayıt varsa uyarı yok', (
 test('R7 seyir: en az 3 hafta aynı yönde ve toplam en az 10 puan; son haftaya kadar sürerse Ö3', () => {
   const t = buildTrend(input({ tasks: [T('Diş fırçalama')], completions: [...busy(), ...approvals('Diş fırçalama', [7, 7, 7, 7, 7, 7, 7, 7, 6, 5, 4, 3])] }));
   assert.ok(t.routines.evaluation.includes('Sabah rutini son beş haftada 57 puan azaldı (olumsuz).'), t.routines.evaluation.join(' | '));
-  assert.ok(t.summary.includes('Sabah rutininde onay son haftalarda azalıyor (bölüm 2).'));
-  assert.equal(t.summary.at(-1), 'Seansta Sabah rutininin uzayıp uzamadığını sorun.');
+  assert.ok(dg(t).Olumsuz.startsWith('Sabah rutini ('), dg(t).Olumsuz);
+  assert.equal(dg(t).Seansta, 'Sabah rutininin uzayıp uzamadığını sorun.');
   // ortada biten seyir: "{h1}.–{h2}. haftalarda"
   const mid = buildTrend(input({ tasks: [T('Diş fırçalama')], completions: [...busy(), ...approvals('Diş fırçalama', [7, 7, 7, 7, 6, 5, 4, 3, 7, 7, 7, 7])] }));
   assert.ok(mid.routines.evaluation.includes('Sabah rutini 4.–8. haftalarda 57 puan azaldı (olumsuz).'), mid.routines.evaluation.join(' | '));
@@ -592,7 +599,12 @@ test('R2: en çok 3 kart, öncelik sırasıyla; öteki davranışlar durum tablo
   const p = buildPrep(input({ behaviors, incidents, completions: [] }), X());
   assert.equal(p.cards.length, 3);
   assert.deepEqual(p.cards.map((c) => [c.kind, c.title]), [['behavior', 'b1'], ['behavior', 'b2'], ['behavior', 'b3']]);
-  assert.equal(p.summary[0], 'Bu seansta öncelik "b1" (son 14 günde arttı, olumsuz) ve "b2" (son 14 günde arttı, olumsuz); üçüncü konu "b3".');
+  // Bak: üç konu sırayla, ardından dördüncü davranış (yönü değişti → açık); Sor: kartların soruları
+  assert.deepEqual(p.look.map((l) => [l.name, l.value, l.change, l.good, l.open, l.topic]), [
+    ['b1', '10 olay', "↑ 2'den, olumsuz", false, true, true], ['b2', '10 olay', "↑ 2'den, olumsuz", false, true, true],
+    ['b3', '10 olay', "↑ 2'den, olumsuz", false, true, true], ['b4', '10 olay', "↑ 2'den, olumsuz", false, true, false]]);
+  assert.deepEqual(p.ask.map((x) => x.text), p.cards.map((c) => c.question));
+  assert.equal(p.ask[0].after, 'bu davranış için ABC kaydını açın.');
   assert.deepEqual(p.cards[0].rows, [1]);
   assert.deepEqual(p.rows[0], { n: 1, label: 'b1\u00a0· olay', now: '10', prev: '2', tag: { dir: 'up', good: false, text: '↑ Arttı · olumsuz' } });
   assert.equal(p.cards[0].question, 'Son haftalarda "b1" öncesinde evde ne değişti?');
@@ -621,7 +633,8 @@ test('R2: adım kartı (onay ≥ 5 puan düştü) üç satır; yüksek ve deği�
   assert.equal(p.rows[step.rows[0] - 1].tag.text, '↓ Azaldı · olumsuz');
   assert.equal(step.question, '"Diş" adımına başlarken mi, bitirirken mi zorlanıyor?');
   assert.equal(step.after, 'adımı küçültün ya da saatini değiştirin.');
-  assert.ok(p.summary[0].includes('"Diş" adımı (onay azaldı, olumsuz)'));
+  assert.deepEqual([p.look[0].name, p.look[0].value, p.look[0].good, p.look[0].topic], ['Diş', p.rows[step.rows[0] - 1].now, false, true]);
+  assert.ok(/^↓ %100'den, olumsuz$/.test(p.look[0].change), p.look[0].change);
   const evening = p.others.find((r) => r.label === 'Akşam rutini\u00a0· onay oranı');
   assert.equal(evening.tag.text, '= Değişmedi, yüksek');
   assert.ok(p.details.includes('"Diş": 14 planlı günün yedisi onaylı.'));
@@ -647,7 +660,9 @@ test('R2: sessizlik kartı (ebeveyn işlem günü dönemin yarısından az)', ()
   assert.equal(p.cards[0].kind, 'silence');
   assert.equal(p.cards[0].question, 'Kayıt tutmayı ne zorlaştırıyor?');
   assert.equal(p.rows[0].now, '2 / 14');
-  assert.equal(p.summary[0], 'Bu seansta öncelik kayıt tutma (işlem günü az).');
+  assert.deepEqual(p.look[0], { name: 'Kayıt tutma', value: '2 / 14 gün', change: 'işlem günü az', good: false, open: true, topic: true });
+  assert.equal(p.look[1].change, '= değişmedi');
+  assert.equal(p.look[1].open, false);   // değişmeyen ölçü "+ n konu" altında
   assert.equal(p.others[0].tag.text, '= Değişmedi');   // 5 ve 5: toplam 10, değişmedi
   assert.ok(p.details[0].startsWith('Ebeveyn 14 günün ikisinde işlem yaptı; dönemde 5 olay.'));
 });
@@ -659,11 +674,10 @@ test('R2: dönemde hiç kayıt yok → "Son seanstan bu yana kayıt yok.", kart 
     lastReport: { created_at: '2026-11-21T10:00:00Z', seen_at: null },
   }));
   assert.equal(p.empty, true);
-  assert.equal(p.summary[0], 'Son seanstan bu yana kayıt yok.');
+  assert.equal(p.empty, true);
+  assert.deepEqual([p.look, p.ask], [[], []]);
   assert.deepEqual(p.cards, []);
   assert.deepEqual(p.rows, []);
-  assert.ok(p.summary.includes('Gönderilen rapor açılmadı.'))   // seans isteği yalnız hatırlatıcılarda (rapor.md §11)
-  assert.ok(!p.summary.some((x) => x.includes('seans değişikliği')));
   const texts = p.reminders.map((r) => r.text);
   assert.ok(texts.includes('Ailenin seans değişikliği isteği var.'));
   assert.deepEqual(p.reminders.find((r) => r.text.startsWith('Son seans notu')), { text: 'Son seans notu: Yatma kartını dene', private: true });
@@ -680,7 +694,6 @@ test('R2 hatırlatıcılar: bekleyen öneri, gözlemin ilk 200 karakteri, kayıt
   assert.ok(texts.includes('İki rutin önerisi beş gündür ailenin kararını bekliyor ("Akşam" ve "Sabah").'), texts.join(' | '));
   assert.ok(texts.includes(`Son seans notu: ${'a'.repeat(200)}`));
   assert.ok(texts.includes('"yeni" dönemde eklendi; henüz kayıt yok.'));
-  assert.ok(p.summary.includes('İki rutin önerisi ailenin kararını bekliyor.'));
 });
 
 test('R2 tam örnek: en çok 3 kart, kartlarda sayı yok, satır numaraları tabloyla eşleşir', () => {
@@ -690,11 +703,18 @@ test('R2 tam örnek: en çok 3 kart, kartlarda sayı yok, satır numaraları tab
   assert.ok(p.cards.length <= 3 && p.cards.length >= 1);
   assert.equal(p.cards[0].title, 'Kardeşine vurma');   // R4 olumsuz
   assert.equal(p.cards[0].tag.text, '↑ Başlangıç aralığının üstünde');
+  // Durum tablosunda aynı konu aynı etiketle (Bak "aralığın üstünde" derken tablo "Değişmedi" demez)
+  assert.equal(p.rows[p.cards[0].rows[0] - 1].tag.text, p.cards[0].tag.text);
   for (const c of p.cards) {
     assert.ok(!/\d/.test((c.question + c.after).replace(/"[^"]*"/g, '')), c.question);
     for (const n of c.rows) assert.equal(p.rows[n - 1].n, n);
   }
-  assert.ok(p.summary.length >= 1 && p.summary.length <= 3);
+  // Bak · Sor · Hatırla: konular önce, en çok 5 açık satır; her kartın bir sorusu
+  assert.deepEqual(p.look.filter((l) => l.topic).map((l) => l.name), p.cards.map((c) => c.title));
+  assert.ok(p.look.filter((l) => l.open).length <= 5);
+  assert.equal(p.look[0].change, '↑ aralığın üstünde, olumsuz');
+  assert.equal(p.ask.length, p.cards.length);
+  assert.ok(p.look.some((l) => l.name === 'Ekranı kapatırken ağlama' && l.good === true && /olumlu$/.test(l.change)), JSON.stringify(p.look));
 });
 
 test('başlık rozeti: hedef davranış sayımı ondan küçükse yazıyla', () => {

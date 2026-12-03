@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { markReportSeen } from '../SampleTour';
 import { CoachTarget, useCoachEmit } from '../../lib/coach';
 import { View, Text, TextInput, Alert, Platform, Pressable, StyleSheet } from 'react-native';
@@ -12,14 +12,14 @@ import { Goal, listGoals } from '../../lib/clinic';
 import { contentBytes } from '../../lib/report';
 import { loadSentReports, shareReport, type SentReport } from '../../lib/reportShare';
 import { buildTrend, WEEK_OPTIONS, DEFAULT_WEEKS } from '../../lib/trendCore';
-import { getTrendSource, sampleSource, type TrendSource } from '../../lib/trendData';
+import { getTrendSource, loadSampleSource, type TrendSource } from '../../lib/trendData';
 import { buildTrendHtml } from '../../lib/trendHtml';
 import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare';
 import { parseDate } from '../../lib/metrics';
 import { ageText, type ClientCtx } from './ClientScreen';
 import TrendView from './report/TrendView';
 import { track } from '../../lib/track';
-import { useClientConfig, REPORT_AI_FLAG } from '../../lib/clientConfig';
+import { useClientConfig, REPORT_AI_FLAG, REPORT_V2_FLAG } from '../../lib/clientConfig';
 import { errorText } from '../../lib/errors';
 import { printReport } from '../../lib/printHtml';
 
@@ -42,8 +42,10 @@ const sentAt = (iso: string) => {
 type Sent = { state: 'loading' } | { state: 'missing' } | { state: 'ok'; rows: SentReport[] } | { state: 'error'; text: string };
 type Src = { state: 'loading' } | { state: 'ok'; src: TrendSource } | { state: 'error'; text: string };
 
-export default function ReportTab({ client, me, data, today }: ClientCtx) {
-  const ai = useClientConfig().flag(REPORT_AI_FLAG);
+export default function ReportTab({ client, me, data, today, scrollTo }: ClientCtx) {
+  const cfg = useClientConfig();
+  const ai = cfg.flag(REPORT_AI_FLAG);
+  const v2 = cfg.flag(REPORT_V2_FLAG);
   const childLabel = data.child?.name ?? client.child_name;
   const [src, setSrc] = useState<Src>({ state: 'loading' });
   const [weeks, setWeeks] = useState(DEFAULT_WEEKS);
@@ -53,7 +55,7 @@ export default function ReportTab({ client, me, data, today }: ClientCtx) {
   const emit = useCoachEmit();
 
   const load = useCallback(async (fresh = false) => {
-    if (data.sample) { setSrc({ state: 'ok', src: sampleSource(today) }); return; }
+    if (data.sample) { setSrc({ state: 'ok', src: await loadSampleSource(today) }); return; }
     setSrc({ state: 'loading' });
     try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) { setSrc({ state: 'error', text: errorText(e) }); }
   }, [client.link_id, client.child_id, today, data]);
@@ -121,9 +123,9 @@ export default function ReportTab({ client, me, data, today }: ClientCtx) {
     setSending(true);
     setResult(null);
     try {
-      const content = trendContent(t, { child: childLabel, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null });
+      const content = trendContent(t, { child: childLabel, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null, v2 });
       await shareReport(client.link_id, `Davranış trendi · ${periodText(t.start, t.end)}`, { start: t.start, end: t.end }, content);
-      track('report.share', { v: 1, sections: content.sections.length, bytes: contentBytes(content) });
+      track('report.share', { v: content.v, sections: content.sections.length, bytes: contentBytes(content) });
       if (ai) track('report.ai_note', { on: addComment, edited: comment !== null && comment !== draft });
       setResult({ ok: true, text: 'Rapor gönderildi' });
       await loadSent();
@@ -155,8 +157,11 @@ export default function ReportTab({ client, me, data, today }: ClientCtx) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // Özetteki "bölüm n" bağlantısı: web'de tarayıcı kaydırır, iPhone / iPad'de danışan sayfasının kaydırması (ClientCtx.scrollTo)
+  const secs = useRef<Record<number, View | null>>({});
   const jump = (n: number) => {
     if (Platform.OS === 'web') (document.getElementById(`trend-sec-${n}`) as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else { const node = secs.current[n]; if (node) scrollTo?.(node); }
   };
 
   return (
@@ -185,7 +190,7 @@ export default function ReportTab({ client, me, data, today }: ClientCtx) {
 
       {src.state === 'loading' ? <Card><Text style={styles.body}>Rapor hazırlanıyor…</Text></Card>
         : src.state === 'error' ? <Card style={{ gap: 10 }}><Text style={styles.body}>{src.text}</Text><SmallButton label="Yeniden dene" onPress={() => load(true)} /></Card>
-        : t && <TrendView t={t} view={view} onJump={jump} strategyPick={setPick} />}
+        : t && <TrendView t={t} view={view} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />}
 
       {t && (
         <>
@@ -224,7 +229,11 @@ export default function ReportTab({ client, me, data, today }: ClientCtx) {
             <>
               <Label>Raporu aileye gönder</Label>
               <Card style={{ gap: 12 }}>
-                <Text style={styles.body}>Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.</Text>
+                <Text style={styles.body}>
+                  {v2
+                    ? 'Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
+                    : 'Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
+                </Text>
                 <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed} />
                 {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
                   : !previewed ? <Text style={styles.small}>Göndermeden önce aile görünümüne bak ya da raporu aç.</Text> : null}

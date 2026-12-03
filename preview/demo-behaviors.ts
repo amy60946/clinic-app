@@ -2,13 +2,16 @@
 // demo-supabase.ts'ten çağrılır: tablolar, uzman görünürlüğü ve örnek veri. Gerçek sürümde kullanılmaz.
 type Row = Record<string, any>;
 
-export const BEHAVIOR_TABLES = ['clinic_target_behaviors', 'behavior_incidents'];
+// Rapor Aşama 2 (ortak proposed/20261202110000_report_phase2.sql): müdahale işaretleri ve "bugün olmadı" günleri; önizleme şemasız olduğu için
+// yön / liste / seçim sütunları ve bu tablolar hep "var" görünür (uygulama Aşama 2 ekranlarını açar).
+export const BEHAVIOR_TABLES = ['clinic_target_behaviors', 'behavior_incidents', 'clinic_behavior_phases', 'behavior_none_days'];
 
 export const BEHAVIOR_DEFAULTS: Record<string, Row> = {
   clinic_target_behaviors: { description: '', strategies: [], status: 'baselining', parent_logging: true, log_type: 'frequency', archived: false,
-    created_by: 'demo-clinician', updated_at: null },
+    created_by: 'demo-clinician', updated_at: null, direction: 'decrease', antecedent_options: [], consequence_options: [] },
   behavior_incidents: { behavior_id: null, log_type: null, log_types: null, other_behavior: '', count: null, duration_min: null, antecedent: '', consequence: '',
-    strategy: '', response: null, reporter_name: '' },
+    strategy: '', response: null, reporter_name: '', antecedent_choice: null, consequence_choice: null },
+  clinic_behavior_phases: { kind: 'intervention', task_id: null, created_by: 'demo-clinician' },
 };
 
 const uid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 3) | 8).toString(16); });
@@ -20,10 +23,13 @@ const at = (n: number, hh: number, mm = 0) => { const d = new Date(Date.now() - 
 // Aile hedef davranışları family_target_behaviors() işleviyle okur; önizlemede ParentApp tarafı yok.
 export function behaviorVisible(table: string, r: Row, m: Row | null, db: Row, linkVisible: (m: Row, l: Row) => boolean): boolean | undefined {
   if (!BEHAVIOR_TABLES.includes(table)) return undefined;
+  // Müdahale işareti uzmanın kaydı (aile görmez); "bugün olmadı" günlerini aile kendi satırlarıyla okur
+  if (table === 'clinic_behavior_phases' && !m) return false;
+  if (table === 'behavior_none_days' && !m) return true;
   const link = db.clinic_links.find((l: Row) => l.id === r.link_id);
   if (!m) return table === 'clinic_target_behaviors' ? !r.archived && r.parent_logging && link?.status === 'active' : false;
   if (!link || link.clinic_id !== m.clinic_id) return false;
-  if (table === 'clinic_target_behaviors') return r.clinic_id === m.clinic_id && linkVisible(m, link);
+  if (table === 'clinic_target_behaviors' || table === 'clinic_behavior_phases') return r.clinic_id === m.clinic_id && linkVisible(m, link);
   return link.status === 'active' && linkVisible(m, link);
 }
 
@@ -62,10 +68,54 @@ function seedTwoTypes(x: Row) {
     });
 }
 
+// Rapor Aşama 2 (bir kez, daha önce kurulmuş önizleme verisine de): "Ekranı kapatırken ağlama"ya tetikleyici / sonuç listeleri,
+// olaylarına ebeveyn seçimleri ve 8 gün önce "Önceden uyarı ve zamanlayıcı" müdahale işareti; "Kardeşine vurma"ya son haftada üç
+// "bugün olmadı" günü. Yön hepsinde azaltılacak.
+export function seedPhase2(x: Row) {
+  if (x.phase2Seeded) return;
+  const link = x.clinic_links.find((l: Row) => l.id === 'demo-link');
+  const mine = (title: string) => (x.clinic_target_behaviors ?? []).find((r: Row) => r.link_id === 'demo-link' && r.title === title);
+  const b1 = mine('Ekranı kapatırken ağlama'), b2 = mine('Kardeşine vurma');
+  if (!link || !b1) return;
+  x.phase2Seeded = true;
+  x.clinic_behavior_phases = x.clinic_behavior_phases ?? [];
+  x.behavior_none_days = x.behavior_none_days ?? [];
+  (x.clinic_target_behaviors ?? []).forEach((b: Row) => {
+    b.direction = b.direction ?? 'decrease';
+    b.antecedent_options = b.antecedent_options ?? [];
+    b.consequence_options = b.consequence_options ?? [];
+  });
+  b1.antecedent_options = ['Tablet ya da televizyon kapatıldı', 'Yemek ya da banyo saati geldi', 'Ödev saati geldi'];
+  b1.consequence_options = ['Ekran süresi uzatıldı', 'Sakinleşti, devam etti', 'Odasına gitti'];
+  const CHOICE: [RegExp, string][] = [[/yemeği|Banyo/, 'Yemek ya da banyo saati geldi'], [/Ödev/, 'Ödev saati geldi'], [/./, 'Tablet ya da televizyon kapatıldı']];
+  (x.behavior_incidents ?? []).filter((i: Row) => i.behavior_id === b1.id).forEach((i: Row) => {
+    i.antecedent_choice = CHOICE.find(([re]) => re.test(String(i.antecedent)))?.[1] ?? null;
+    const c = String(i.consequence);
+    i.consequence_choice = /daha verildi/.test(c) ? 'Ekran süresi uzatıldı' : /odasına/i.test(c) ? 'Odasına gitti' : /geldi|oturdu/.test(c) ? 'Sakinleşti, devam etti' : 'Diğer';
+  });
+  const day = (n: number) => { const d = new Date(Date.now() - n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  x.clinic_behavior_phases.push({ id: uid(), clinic_id: b1.clinic_id, link_id: link.id, behavior_id: b1.id, starts_on: day(8),
+    label: 'Önceden uyarı ve zamanlayıcı', kind: 'intervention', task_id: null, created_by: 'demo-clinician', created_at: ago(8 * 1440) });
+  if (b2) [6, 5, 3].forEach((n) => x.behavior_none_days.push({ id: uid(), link_id: link.id, family_id: link.family_id, child_id: link.child_id,
+    behavior_id: b2.id, day: day(n), created_by: 'demo-parent', created_at: at(n, 21, 0) }));
+}
+
+// Seans öncesi hazırlığın "Sor" bloğu önizlemede dolu gelsin (2 Aralık 2026, "H1" + gündeme ekle): "Kardeşine vurma" dün dört
+// kez bildirildi (son 7 gün, önceki 7 günden çok). Bir kez, daha önce kurulmuş önizleme verisine de.
+function seedPrepTopic(x: Row) {
+  if (x.prepTopicSeeded) return;
+  const b = (x.clinic_target_behaviors ?? []).find((r: Row) => r.link_id === 'demo-link' && r.title === 'Kardeşine vurma');
+  const last = b && (x.behavior_incidents ?? []).filter((i: Row) => i.behavior_id === b.id)
+    .sort((p: Row, q: Row) => String(q.occurred_at).localeCompare(String(p.occurred_at)))[0];
+  if (!last) return;
+  x.prepTopicSeeded = true;
+  x.behavior_incidents.push({ ...last, id: uid(), occurred_at: at(1, 17, 20), created_at: at(1, 17, 40), count: 4, strategy: 'Hemen ve sakin araya gir', response: 2 });
+}
+
 // Örnek aile (Nazlı): üç hedef davranış (ABC + süre · sıklık · süre) ve olayları, iki "diğer" olay
 export function seedBehaviors(x: Row) {
   syncLogTypes(x);
-  if (x.behaviorsSeeded) { seedTwoTypes(x); return; }
+  if (x.behaviorsSeeded) { seedTwoTypes(x); seedPhase2(x); seedPrepTopic(x); return; }
   const link = x.clinic_links.find((l: Row) => l.id === 'demo-link');
   if (!link) return;
   const parent = x.profiles.filter((p: Row) => p.family_id === link.family_id)
@@ -105,6 +155,8 @@ export function seedBehaviors(x: Row) {
   x.behaviorsSeeded = true;
   seedTwoTypes(x);
   syncLogTypes(x);
+  seedPhase2(x);
+  seedPrepTopic(x);
 }
 
 // Ebeveynin davranış kayıtları (abc_events) Davranışlar ve Olaylar'da (23 Kasım 2026): örnek ailenin kayıtlarına gün bölümü,

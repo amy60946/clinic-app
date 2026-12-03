@@ -3,7 +3,8 @@
 // bunu kullanır. Gerçek kişi ya da kayıt değildir.
 import { addDays, isoDow } from './metrics.ts';
 import type { Completion } from './metrics.ts';
-import { trendWindow, type TrendInput, type TBehavior, type TIncident, type TTask, type TEvent, type TSession } from './trendCore.ts';
+import { trendWindow, type TrendInput, type TBehavior, type TIncident, type TTask, type TEvent, type TSession, type TPhase, type TNoneDay } from './trendCore.ts';
+import { trDay } from './sessionCore.ts';
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -16,7 +17,7 @@ export const SAMPLE_BEHAVIORS = {
   screen: 'sample-b-screen', hit: 'sample-b-hit', bed: 'sample-b-bed',
 };
 
-export function sampleTrendInput(today: string, child = 'Deniz'): TrendInput {
+export function sampleTrendInput(today: string, child = 'Deniz', opts: { phase2?: boolean } = {}): TrendInput {
   const r = rng(20261201);
   const w = trendWindow(today, 26);         // 26 haftalık veri: uzman pencereyi büyütünce de görünsün
   const w12 = trendWindow(today, 12);
@@ -93,5 +94,57 @@ export function sampleTrendInput(today: string, child = 'Deniz'): TrendInput {
   }
   const events: TEvent[] = [];
   const sessions: TSession[] = [0, 2, 4, 6, 8, 10].map((k) => ({ id: `sample-s-${k}`, starts_at: at(addDays(start12, k * 7 + 2), 15), status: 'done' }));
-  return { today, weeks: 12, child, behaviors, incidents, abc, tasks, completions, events, sessions };
+  const input: TrendInput = { today, weeks: 12, child, behaviors, incidents, abc, tasks, completions, events, sessions };
+  return opts.phase2 ? withPhase2(input, start12) : input;
+}
+
+// Aşama 2 (rapor.md §7): yön, tetikleyici / sonuç listeleri ve seçimleri, müdahale işaretleri, "bugün olmadı" günleri.
+// Ayrı tohumla eklenir; Aşama 1 örneği aynı kalır.
+export const SAMPLE_TRIGGERS = ['Ekran süresi bitti', 'Oyunun ortasında kesildi', 'Yemeğe çağrıldı'];
+export const SAMPLE_CONSEQUENCES = ['Ekran süresi uzatıldı', 'Ekran kapandı, sakinleşti', 'Odaya gitti'];
+function withPhase2(x: TrendInput, start12: string): TrendInput {
+  const r = rng(20261202);
+  const screenStart = addDays(start12, 28), cardStart = addDays(start12, 35);
+  const behaviors = x.behaviors.map((b) => ({ ...b, direction: 'decrease' as const,
+    antecedent_options: b.id === SAMPLE_BEHAVIORS.screen ? SAMPLE_TRIGGERS : [],
+    consequence_options: b.id === SAMPLE_BEHAVIORS.screen ? SAMPLE_CONSEQUENCES : [] }));
+  const strategies = ['Önceden 5 dakika uyarısı', 'Zamanlayıcı', 'Sakin ses', 'Seçenek sunma', ''];
+  let cycle = 0;
+  const comp = new Map(x.completions.filter((c) => c.task_id === 'sample-t-card').map((c) => [c.date, c.status]));
+  const last4 = addDays(x.today, -28);
+  const incidents = x.incidents.map((i) => {
+    const day = trDay(i.occurred_at);
+    if (i.behavior_id === SAMPLE_BEHAVIORS.screen) {
+      const y = r();
+      const trig = y < 0.55 ? SAMPLE_TRIGGERS[0] : y < 0.8 ? SAMPLE_TRIGGERS[1] : y < 0.92 ? SAMPLE_TRIGGERS[2] : y < 0.97 ? 'Diğer' : null;
+      const after = day >= screenStart, z = r();
+      const cons = after ? (z < 0.15 ? SAMPLE_CONSEQUENCES[0] : z < 0.8 ? SAMPLE_CONSEQUENCES[1] : SAMPLE_CONSEQUENCES[2])
+        : (z < 0.6 ? SAMPLE_CONSEQUENCES[0] : z < 0.8 ? SAMPLE_CONSEQUENCES[1] : SAMPLE_CONSEQUENCES[2]);
+      // "Oyunun ortasında kesildi": stratejiler dağınık, tepki çoğunlukla orta / kötü (veri kitinde en düşük durum)
+      if (trig === SAMPLE_TRIGGERS[1]) return { ...i, antecedent_choice: trig, consequence_choice: cons, strategy: strategies[cycle++ % strategies.length], response: r() < 0.2 ? 4 : r() < 0.5 ? 3 : 2 };
+      if (trig === SAMPLE_TRIGGERS[2]) return { ...i, antecedent_choice: trig, consequence_choice: cons, response: r() < 0.6 ? 4 : 3 };
+      return { ...i, antecedent_choice: trig, consequence_choice: cons };
+    }
+    // Yatma: son 4 haftada olayların çoğu yatma kartının onaylanmadığı akşamlarda (R15)
+    if (i.behavior_id === SAMPLE_BEHAVIORS.bed && day >= last4 && comp.get(day) === 'approved' && r() < 0.75) {
+      const monday = addDays(day, 1 - isoDow(day));
+      for (let k = 0; k < 7; k++) {
+        const d = addDays(monday, k);
+        if (d < x.today && comp.get(d) !== 'approved') {
+          const shift = Date.parse(d) - Date.parse(day);
+          return { ...i, occurred_at: new Date(Date.parse(i.occurred_at) + shift).toISOString(), created_at: new Date(Date.parse(i.created_at) + shift).toISOString() };
+        }
+      }
+    }
+    return i;
+  });
+  const phases: TPhase[] = [
+    { behavior_id: SAMPLE_BEHAVIORS.screen, starts_on: screenStart, label: 'Önceden uyarı ve zamanlayıcı başladı', kind: 'intervention', task_id: null },
+    { behavior_id: SAMPLE_BEHAVIORS.bed, starts_on: cardStart, label: 'Yatma kartı eklendi', kind: 'intervention', task_id: 'sample-t-card' },
+  ];
+  // "Bugün olmadı": son 6 haftada ekranla ilgili olaysız günlerin çoğu işaretli
+  const noneDays: TNoneDay[] = [];
+  const screenDays = new Set(incidents.filter((i) => i.behavior_id === SAMPLE_BEHAVIORS.screen).map((i) => trDay(i.occurred_at)));
+  for (let d = addDays(x.today, -42); d < x.today; d = addDays(d, 1)) if (!screenDays.has(d) && r() < 0.7) noneDays.push({ behavior_id: SAMPLE_BEHAVIORS.screen, day: d });
+  return { ...x, behaviors, incidents, phases, noneDays };
 }

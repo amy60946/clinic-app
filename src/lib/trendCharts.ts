@@ -4,6 +4,9 @@
 import type { BehaviorCard, LogKind, RoutineLine, WeekCol } from './trendCore.ts';
 import { half, roundHalfUp } from './trendText.ts';
 
+// Çizginin yanındaki 10,5 pt yazıya sığan harf sayısı (ortalama harf ~5,4 px, 6 px pay); yazı grafiğin sağ boşluğuna da uzanabilir
+const fitChars = (px: number) => Math.max(8, Math.floor((px - 6) / 5.4));
+
 export type Shape =
   | { t: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; w: number; dash?: string }
   | { t: 'path'; d: string; stroke: string; w: number; fill?: string; dash?: string }
@@ -56,10 +59,28 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   }
   s.push({ t: 'text', x: PAD_L - 6, y: 10, s: c.main === 'duration' ? 'dk' : 'olay', size: 10, fill: NEUTRAL, anchor: 'end' });
   if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: W - PAD_L - PAD_R, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
-  if (c.medians && c.split !== null) {
+  if (c.periods.length) {
+    // Aşama 2: müdahale işaretleriyle bölünen dönemlerin ortancaları
+    for (const p of c.periods) s.push({ t: 'line', x1: x(p.from), y1: y(p.m), x2: x(p.to), y2: y(p.m), stroke: MED, w: 2, dash: '6 4' });
+  } else if (c.medians && c.split !== null) {
     s.push({ t: 'line', x1: x(0), y1: y(c.medians[0]), x2: x(c.split), y2: y(c.medians[0]), stroke: MED, w: 2, dash: '6 4' });
     s.push({ t: 'line', x1: x(c.split + 1), y1: y(c.medians[1]), x2: x(n - 1), y2: y(c.medians[1]), stroke: MED, w: 2, dash: '6 4' });
   }
+  // Müdahale başlangıcı: işaretin haftasından önce kesikli dikey çizgi, üstünde uzmanın verdiği ad (en çok 3; dar grafikte kısaltılır)
+  const shown = c.phases.slice(-3);
+  shown.forEach((p, i) => {
+    const px = p.index > 0 ? (x(p.index - 1) + x(p.index)) / 2 : x(0);
+    // ad, çizginin yazıldığı yanında kalan yere göre kısalır (10,5 pt yazıda harf başına ~5,9 px); sabit harf sayısıyla değil
+    const right = px > W * 0.6;
+    const max = fitChars(right ? px - 4 : W - px - 4);
+    const label = p.label.length > max ? `${p.label.slice(0, max - 1)}…` : p.label;
+    s.push({ t: 'line', x1: px, y1: 4 + (i % 2) * 13, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
+    s.push({ t: 'text', x: px + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
+    // x ekseninde müdahale haftası (uçlardaki "1. hafta" ve son haftayla çakışmıyorsa)
+    // yazı o haftanın noktasının altında (çizgi iki haftanın arasında durur)
+    const wx = x(p.index);
+    if (wx - x(0) > 56 && x(n - 1) - wx > 56) s.push({ t: 'text', x: wx, y: H - 4, s: `${p.index + 1}. hafta`, size: 11, fill: NEUTRAL, anchor: 'middle' });
+  });
   const color = KIND[c.main].color;
   let d = '';
   vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
@@ -72,7 +93,8 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
   if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
   const unit = c.main === 'duration' ? 'dakika (olay başına ortanca)' : 'olay';
-  const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.`;
+  const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
+  const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
   return { w: W, h: H, shapes: s, alt };
 }
 
@@ -93,9 +115,10 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   const adds = new Map<number, string[]>();
   for (const l of lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
   [...adds.entries()].forEach(([wk, steps], i) => {
-    // dar grafikte ad yazılmaz ("1 adım eklendi"); adlar Ayrıntı'daki tabloda
-    const label = steps.length > 1 || W < 480 ? `${steps.length} adım eklendi` : `${steps[0].length > 22 ? `${steps[0].slice(0, 21)}…` : steps[0]} eklendi`;
+    // tek adımda adı yazılır, yanında kalan yere sığdığı kadar; sığmıyorsa ya da birden çok adımda sayı ("2 adım eklendi"); adlar Ayrıntı'daki tabloda
     const right = x(wk) > W * 0.6;
+    const max = fitChars(right ? x(wk) - 4 : W - x(wk) - 4) - ' eklendi'.length;
+    const label = steps.length > 1 || max < 8 ? `${steps.length} adım eklendi` : `${steps[0].length > max ? `${steps[0].slice(0, max - 1)}…` : steps[0]} eklendi`;
     s.push({ t: 'line', x1: x(wk), y1: 4 + (i % 2) * 13, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
     s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
   });
