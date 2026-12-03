@@ -1,0 +1,90 @@
+// Hap sekmeler (kullanıcı isteği 3 Aralık 2026): sağ ve sol kenarı oval, birbirine bitişik olmayan düğmeler. Seçili sekme lacivert.
+// Telefonda (`scroll`) şerit yana kayar ve ekranın iki kenarına kadar uzanır (kayınca sekmeler sayfa boşluğunda kesilmez); ikiden çok
+// sekme varsa son sekme sağ kenardan yarım görünür
+// ("kaydırılabileceği anlaşılsın"): öndeki sekmeler, sonuncudan PEEK kadar yer kalacak biçimde genişler. Seçilen sekme görünür alana
+// kaydırılır. Geniş ekranda (web) sekmeler yan yana durur, kaydırma yok; `right` aynı satırın sağına konur (ör. ekleme düğmesi).
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, StyleSheet, type LayoutChangeEvent } from 'react-native';
+import { colors, radius } from '../theme';
+import { hScrollGuard } from '../lib/tabSwipe';
+
+export type PillTab<T extends string> = { id: T; label: string; count?: number; dot?: boolean };
+
+const GAP = 8;
+const PEEK = 46;   // son sekmenin kenardan görünen kısmı
+
+export default function PillTabs<T extends string>({ options, value, onChange, scroll, bleed = 20, right, label }: {
+  options: PillTab<T>[]; value: T; onChange: (to: T) => void;
+  scroll?: boolean;      // telefonda: yana kayan şerit
+  bleed?: number;        // sayfanın kenar boşluğu: şerit iki yana bu kadar taşar (ekran kenarına kadar)
+  right?: React.ReactNode;
+  label?: string;        // ekran okuyucu için sekme takımının adı
+}) {
+  const ref = useRef<ScrollView>(null);
+  const [w, setW] = useState(0);
+  const spots = useRef(new Map<string, { x: number; w: number }>());
+  const peek = !!scroll && options.length > 2 && w > 0 && w < 600;
+  const lead = peek ? Math.max(0, w - bleed - PEEK - GAP) : 0;
+
+  // seçilen sekme görünür alana gelir (son sekme: şeridin sonu)
+  useEffect(() => {
+    if (!scroll || !w) return;
+    const i = options.findIndex((o) => o.id === value);
+    if (i < 0) return;
+    const t = setTimeout(() => {
+      if (i === options.length - 1) { ref.current?.scrollToEnd({ animated: true }); return; }
+      const s = spots.current.get(value);
+      ref.current?.scrollTo({ x: i === 0 ? 0 : Math.max(0, (s?.x ?? 0) - 28), animated: true });
+    }, 30);
+    return () => clearTimeout(t);
+  }, [value, scroll, w, options]);
+
+  const pill = (o: PillTab<T>, grow: boolean) => {
+    const on = o.id === value;
+    return (
+      <Pressable key={o.id} onPress={() => onChange(o.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
+        accessibilityLabel={o.count != null ? `${o.label}, ${o.count}` : o.label} hitSlop={{ top: 4, bottom: 4 }}
+        onLayout={(e: LayoutChangeEvent) => { spots.current.set(o.id, { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }); }}
+        style={({ pressed }) => [styles.pill, on && styles.pillOn, grow && { flexGrow: 1 }, pressed && !on && { backgroundColor: '#F1F3F8' }]}>
+        <Text numberOfLines={1} style={[styles.text, on && styles.textOn]}>{o.label}</Text>
+        {o.count != null && <Text style={[styles.count, on && styles.countOn]}>{o.count}</Text>}
+        {o.dot && <View style={styles.dot} />}
+      </Pressable>
+    );
+  };
+
+  if (!scroll) {
+    return (
+      <View style={styles.rowWide}>
+        <View style={styles.wide} accessibilityRole="tablist" accessibilityLabel={label}>{options.map((o) => pill(o, false))}</View>
+        {right}
+      </View>
+    );
+  }
+  const head = peek ? options.slice(0, -1) : options;
+  return (
+    <View style={{ marginHorizontal: -bleed }} onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width))}>
+      <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" {...hScrollGuard}
+        accessibilityRole="tablist" accessibilityLabel={label} contentContainerStyle={{ gap: GAP, paddingHorizontal: bleed, paddingVertical: 2, alignItems: 'center' }}>
+        {peek ? <View style={[styles.lead, { minWidth: lead }]}>{head.map((o) => pill(o, true))}</View> : head.map((o) => pill(o, false))}
+        {peek && pill(options[options.length - 1], false)}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  rowWide: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  wide: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, flexGrow: 1, flexShrink: 1 },
+  lead: { flexDirection: 'row', gap: GAP },
+  pill: {
+    height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 16, flexShrink: 0,
+    borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff',
+  },
+  pillOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  text: { fontSize: 14, fontWeight: '600', color: colors.navy },
+  textOn: { color: '#fff', fontWeight: '700' },
+  count: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
+  countOn: { color: 'rgba(255,255,255,0.78)' },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger },
+});

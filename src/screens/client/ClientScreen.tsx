@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, Modal, StyleSheet, ActivityIndicator, RefreshControl, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { Notice, Segmented, IconButton } from '../../components/ui';
+import PillTabs from '../../components/PillTabs';
+import { SwipeTabs } from '../../lib/tabSwipe';
 import Bell from '../../components/Bell';
 import NotificationsSheet, { notificationTab } from '../NotificationsSheet';
 import { useNotifications } from '../../lib/notificationsContext';
@@ -31,7 +33,7 @@ import { fromISO } from '../../dates';
 import { SectionHint } from '../SampleTour';
 import { useLayout, LayoutToggle } from '../../lib/layout';
 import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
-import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE } from '../../lib/tabBar';
+import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE, TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
 
 // 'suggestions' eski bağlantılar ve bildirimler için: Ev rutinleri'nde öneri penceresi (Gönderilenler) açılır.
@@ -83,7 +85,13 @@ export type ClientCtx = {
   scrollTo?: (node: View) => void;  // iPhone / iPad'de sayfayı bir görünüme kaydırır (rapor özetindeki "bölüm n" bağlantısı)
   // Davranış Kayıtları bölümü kalktı (10 Kasım 2026); Takip Planı'ndaki "Davranış kaydı · son 4 hafta" satırı yalnız bilgi (openAbc verilmez)
   openAbc?: (goalId: string) => void;
+  // Yüzen yuvarlak "+" (telefon ve iPad görünümü): bölüm kendi ekleme işini verir, danışan ekranı alt çubuğun üstünde çizer; null kaldırır
+  setFab?: (fab: FabSpec | null) => void;
 };
+export type FabSpec = { label: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap };
+const FAB_SIZE = 56;
+const FAB_GAP = 12;      // alt çubukla düğme arası
+const PROGRESS: readonly Section[] = ['summary', 'report'];
 
 export default function ClientScreen({
   client, me, team = [], clients = [], initialTab = 'summary', initialFocus = null, sample, focusTab, onBack, onRevoked, onOpenNotification, onTeamChanged, onSwitch, footer, overlay,
@@ -121,6 +129,8 @@ export default function ClientScreen({
   // bölüm değişiyor, Gelişim | Rapor seçicisi kayboluyor ve geri dönüş yolu görünmüyordu; pencere kapanınca kalınan yere dönülür
   const [infoOpen, setInfoOpen] = useState(false);
   const [stripKey, setStripKey] = useState(0);
+  const [fab, setFab] = useState<FabSpec | null>(null);
+  const insets = useSafeAreaInsets();
   const { desktop } = useLayout();
   const planOn = config.flag(CARE_PLAN_FLAG);
   const sections = useMemo(() => SECTIONS.filter((x) => (x.id !== 'goals' || planOn) && (x.id !== 'training' || trainingOn)), [planOn, trainingOn]);
@@ -218,7 +228,7 @@ export default function ClientScreen({
   const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   const ctx: ClientCtx | null = data && data.child ? {
-    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'), scrollTo: scrollToNode,
+    client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'), scrollTo: scrollToNode, setFab,
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
   // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar
@@ -292,7 +302,10 @@ export default function ClientScreen({
       {ctx && (
         <>
           {bar && (tab === 'summary' || tab === 'report') && (
-            <View style={{ marginBottom: 6 }}><Segmented options={[{ id: 'summary', label: 'Gelişim' }, { id: 'report', label: 'Rapor' }]} value={tab} onChange={(v) => go(v as Section)} /></View>
+            <View style={{ marginBottom: 6 }}>
+              <PillTabs scroll options={[{ id: 'summary', label: 'Gelişim', dot: !!dots.summary && tab !== 'summary' }, { id: 'report', label: 'Rapor', dot: !!dots.report && tab !== 'report' }]}
+                value={tab} onChange={(v) => go(v as Section)} label="Gelişim ve Rapor" />
+            </View>
           )}
           {!bar && !menuOpen && (
             <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={`Bölüm: ${sections.find((x) => x.id === tab)?.label ?? ''}. Menüyü aç`} style={styles.closedMenu}>
@@ -303,8 +316,9 @@ export default function ClientScreen({
           )}
           {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok. Ev Rutinleri'nin dönemleri sabit
               (son 7 gün, 4 hafta, 12 hafta; rutin kartları, 2 Aralık 2026) */}
-          <View style={{ marginTop: 18 }}>
-            {!sample && !(tab === 'training' && trainingOpen) && <SectionHint userId={me.id} section={tab} />}
+          <SwipeTabs ids={PROGRESS} value={tab} onChange={go} enabled={bar && PROGRESS.includes(tab)} name="progress" style={{ marginTop: 18 }}>
+            {/* Davranış'ta (dar düzen) ipucu sekmelerin altında çizilir: Gelişim | Rapor'la aynı sıra (önce sekmeler, sonra ipucu) */}
+            {!sample && !(tab === 'training' && trainingOpen) && !(bar && tab === 'behaviors') && <SectionHint userId={me.id} section={tab} />}
             {tab === 'summary' && (
               <SummaryTab {...ctx} period={(
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 24 }}>
@@ -317,7 +331,10 @@ export default function ClientScreen({
             )}
             {tab === 'routine' && <HomeRoutines {...ctx} view={routineView} onView={setRoutineView} />}
             {tab === 'training' && trainingOn && <TrainingTab {...ctx} sample={!!sample} onDetail={setTrainingOpen} />}
-            {tab === 'behaviors' && <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode} />}
+            {tab === 'behaviors' && (
+              <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode}
+                hint={bar && !sample ? <SectionHint userId={me.id} section="behaviors" /> : null} />
+            )}
             {tab === 'goals' && <PlanTab {...ctx} />}
             {tab === 'sessions' && (sample
               ? <Notice icon="calendar-outline" text={'Seanslar gerçek danışanlarda görünür: Takvim\'den ya da burada "+ Seans" ile planlanır.'} />
@@ -329,11 +346,12 @@ export default function ClientScreen({
                 onTeamAccess={!sample && owner && team.length > 1 ? () => setAccess(true) : undefined}
                 onRevoke={sample ? undefined : revoke} />
             )}
-          </View>
+          </SwipeTabs>
         </>
       )}
     </>
   );
+  const fabOn = bar && !!ctx && !!fab && tab === 'behaviors';
 
   return (
     <TabBarProvider visible={bar && !!ctx}>
@@ -376,7 +394,8 @@ export default function ClientScreen({
           automaticallyAdjustKeyboardInsets
           refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.navy} />}
         >
-          <View ref={contentRef} collapsable={false} style={[styles.column, sidebar && tab === 'goals' && { maxWidth: 1320 }, !!footer && { paddingBottom: 170 }]}>{body}</View>
+          <View ref={contentRef} collapsable={false} style={[styles.column, sidebar && tab === 'goals' && { maxWidth: 1320 }, desktop && tab === 'behaviors' && { maxWidth: 1200 },
+            !!footer && { paddingBottom: 170 }, fabOn && { paddingBottom: FAB_SIZE + FAB_GAP + 8 }]}>{body}</View>
         </TabBarScrollView>
       </View>
       {/* tanıtım turu içeriğin üstünde, altta durur; içerik altına boşluk bırakılır */}
@@ -384,6 +403,13 @@ export default function ClientScreen({
         <LiquidTabBar<Section> items={BAR.map((b) => ({ ...b, dot: !!dots[b.id] || (b.id === 'summary' && !!dots.report) }))}
           hide={BAR.map((b) => b.id).filter((id) => !sections.some((x) => x.id === id))}
           active={tab === 'report' ? 'summary' : tab} onSelect={(to) => { if (to !== tab) { go(to); track('client.bar', { to }); } }} />
+      )}
+      {/* Yüzen "+": alt çubuğun üstünde, sağda. İçeriğin sonuna düğme kadar boşluk bırakılır: son satır düğmenin altında kalmaz. */}
+      {fabOn && fab && (
+        <Pressable onPress={fab.onPress} accessibilityRole="button" accessibilityLabel={fab.label} testID="fab"
+          style={({ pressed }) => [styles.fab, { bottom: insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + FAB_GAP, right: 20 + insets.right }, pressed && { transform: [{ scale: 0.95 }] }]}>
+          <Ionicons name={fab.icon ?? 'add'} size={30} color="#fff" />
+        </Pressable>
       )}
       {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
@@ -498,6 +524,10 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted },
   sampleTag: { fontSize: 11, fontWeight: '700', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  fab: {
+    position: 'absolute', width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#0F1B3D', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+  },
   sidebar: { width: 232, paddingHorizontal: 12, paddingTop: 16, gap: 4, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.line, backgroundColor: '#FAFBFC' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 6 },
   backText: { fontSize: 13, fontWeight: '600', color: colors.navy },

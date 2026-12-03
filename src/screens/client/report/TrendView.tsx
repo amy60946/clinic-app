@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius } from '../../../theme';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, DigestRow } from '../../../lib/trendCore';
 import { behaviorChart, routineChart, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from '../../../lib/trendCharts';
@@ -293,7 +294,7 @@ export function Table({ columns, rows }: { columns: string[]; rows: string[][] }
   const widths = columns.map((c, i) => (i === 0 ? first
     : Math.min(170, Math.max(48, longestWord(c) * 6.8 + 16, ...rows.map((r) => (r[i] ?? '').length * 7.4 + 16)))));
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }} {...hScrollGuard}>
       <View style={{ flexGrow: 1 }}>
         <View style={[st.tr, st.trHead]}>
           {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : [st.num, { width: widths[i] }]]}>{c}</Text>)}

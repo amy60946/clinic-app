@@ -3,7 +3,9 @@ import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, ActivityInd
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
-import { Segmented, SmallButton, IconButton } from '../../components/ui';
+import { SmallButton, IconButton } from '../../components/ui';
+import PillTabs from '../../components/PillTabs';
+import { SwipeTabs } from '../../lib/tabSwipe';
 import { useActionMenu } from '../../components/ActionMenu';
 import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member } from '../../lib/clinic';
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
@@ -29,6 +31,8 @@ import { errorText } from '../../lib/errors';
 // 30 Kasım 2026 (Moyo Mercek: 2.b.ii–iv, 10): "Kayıt" sekmesinin adı "Seans notları"; sayfanın üstünde tek "yalnız sen görürsün"
 // bandı (alan alan tekrar yok); yazılanlar kendiliğinden kaydedilir ("Kaydet" düğmesi ve kapatırken soru yok; yalnız kayıt
 // başarısız olursa sorulur); gündem maddesi düzenlenir ve silinir, "Ekle"den sonra klavye kapanır.
+const VIEWS = ['prep', 'record'] as const;
+
 export default function SessionDetailSheet(p: {
   session: Session | null; client: Client | null; me: ClinicianMe; team: Member[]; rooms: Room[];
   onClose: () => void; onChanged: () => void; onEdit: (s: Session) => void;
@@ -258,8 +262,11 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>{session.cancelled_by === 'family' ? 'Ailenin notu' : 'Neden'}: {session.cancel_reason}</Text>}
           {!!request && status === 'planned' && <RequestCard session={session} request={request} onDone={afterAnswer} />}
 
-          {client && <Segmented options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} />}
+          {client && <PillTabs scroll bleed={0} options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} label="Seans" />}
           {!!loadErr && <Text style={[s.small, { color: colors.danger }]}>{loadErr}</Text>}
+
+          {/* Hazırlık ↔ Seans notları: parmakla sağa sola kaydırınca sekme değişir (yazı yazılırken değişmez) */}
+          <SwipeTabs ids={VIEWS} value={view} onChange={setView} enabled={!!client} name="session" style={{ gap: 16, minHeight: 260 }}>
 
           {client && view === 'prep' && (
             !prep ? <ActivityIndicator color={colors.navy} style={{ marginTop: 20 }} /> : (
@@ -364,6 +371,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               )}
             </>
           )}
+          </SwipeTabs>
 
         </ScrollView>
         {menu}

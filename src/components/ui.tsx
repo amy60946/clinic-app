@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator, TextInputProps, ViewStyle, GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { hScrollGuard } from '../lib/tabSwipe';
 import { colors, radius, Difficulty, difficultyMeta } from '../theme';
 
 // ParentApp'in bileşenleriyle aynı görünüm (src/components/ui.tsx, src/screens/AuthScreens.tsx)
@@ -127,7 +128,7 @@ export function ChipBar<T extends string>({ options, value, onChange, inset = 0 
   inset?: number; // kaydırma alanı ekran kenarına kadar uzanırken ilk/son çipin kenardan boşluğu
 }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" {...hScrollGuard}
       contentContainerStyle={{ gap: 8, paddingVertical: 4, paddingHorizontal: inset, alignItems: 'center' }}>
       {options.map((o) => {
         const on = o.id === value;

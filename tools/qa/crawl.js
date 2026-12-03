@@ -118,6 +118,7 @@ async function login(b, who) {
   const b = await chromium.launch();
   // 1) klinik sahibi, dolu hesap
   let { ctx, p } = await login(b, 'uzman');
+  const subTab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true });
   const ONLY = process.env.ONLY === 'training';   // ONLY=training: yalnız kütüphane, ebeveyn eğitimi, davranışlar ve olaylar
   const PLAN = !!process.env.PLAN;                // PLAN=1: Takip Planı bayrağı açık (varsayılan kapalı: lansman odağı "A")
   const TRAINING = !!process.env.TRAINING;        // TRAINING=1: ebeveyn eğitimi bayrağı açık (varsayılan kapalı, 23 Kasım 2026); ONLY=training bunu ister
@@ -130,7 +131,10 @@ async function login(b, who) {
   await step(p, 'account-sheet', async () => { await tap(p, p.getByRole('button', { name: /^Hesap: / })); });
   await closeTop(p);
   await step(p, 'help', async () => { await tap(p, 'Nasıl kullanılır?'); });
+  // 4. adım: Davranışlar ve Olaylar çizimi (hap sekmeler; telefonda yüzen "+", geniş ekranda sekme satırındaki düğme)
+  await step(p, 'help-behavior', async () => { for (let i = 0; i < 3; i += 1) await tap(p, 'İleri', { wait: 500 }); }, 'Hedef davranış ekle');
   await closeTop(p);
+  if (process.env.ONLY === 'help') { await ctx.close(); await finish(b); return; }   // ONLY=help: yalnız yardım turu
   // Örnek klinik 1 Aralık 2026'dan beri ücretsiz planda (Moyo Mercek 17): üyelik satırı "Premium · sınırsız aile"
   await step(p, 'membership', async () => { await tap(p, p.getByText(/· sınırsız aile/).filter({ visible: true })); }, 'Neler var');
   await closeTop(p);
@@ -194,7 +198,6 @@ async function login(b, who) {
   // Ebeveyn eğitimi (danışan › Planla)
   await ensureClosed(p);
   const T = 'Ebeveyn zorlayıcı davranışları ABC ile kaydeder ve tetikleyicileri tanır';
-  const subTab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true });
   await step(p, 'training', async () => { await sec(p, 'Ebeveyn Eğitimi', { wait: 2000 }); }, 'Ebeveyn eğitimleri');
   await step(p, 'training-create', async () => { await tap(p, '+ Eğitim ekle'); }, 'Bu eğitim kimin için?');
   await closeTop(p); await ensureClosed(p);
@@ -231,21 +234,56 @@ async function login(b, who) {
   }
   // Davranışlar ve Olaylar (danışan › İzle)
   const B = 'Ekranı kapatırken ağlama';
-  await step(p, 'behaviors', async () => { await sec(p, 'Davranışlar ve Olaylar', { wait: 2000 }); }, 'Diğer bildirilen olaylar');
+  // 3 Aralık 2026 düzeni: üç hap sekme (Hedef davranışlar · Diğer olaylar · Arşiv); ayrıntı telefonda alttan pencerede, genişte sağdaki
+  // alanda (ilk davranış seçili, satırlar açık); "+" telefonda yüzen düğme, genişte sekme satırının sağında
+  const btab = (name) => p.locator(`[role="tab"][aria-label^="${name}"]`).filter({ visible: true });
+  const brow = (name) => p.getByRole('button', { name, exact: true }).filter({ visible: true });
+  const fold = (name) => p.locator(`[aria-label^="${name},"]`).filter({ visible: true });
+  const shut = async () => { if (BAR) { await closeTop(p); await ensureClosed(p); } };
+  await step(p, 'behaviors', async () => { await sec(p, 'Davranışlar ve Olaylar', { wait: 2000 }); }, 'Hedef davranışlar');
   await step(p, 'no-abc-menu', async () => { if (await visible(p, 'Davranış Kayıtları').count()) throw new Error('Davranış Kayıtları menüde duruyor'); });
-  await step(p, 'behavior-abc', async () => { await tap(p, p.getByRole('button', { name: B, exact: true }).filter({ visible: true })); }, 'Öncül');
-  // Rapor Aşama 2 (önizleme şemasız: yön, listeler ve müdahale işaretleri hep açık): kartta işaret listesi, "Müdahale başlat" penceresi
+  await step(p, 'behavior-no-title', async () => { if (await visible(p, 'Hedef davranışlar ve bildirilen olaylar').count()) throw new Error('büyük başlık duruyor'); });
+  await step(p, 'behavior-abc', async () => { await tap(p, brow(B)); }, 'Öncül');
+  // Telefonda Stratejiler ve Müdahale işaretleri kapalı gelir (özet satırı); genişte açık
+  await step(p, 'behavior-folds', async () => { if (BAR) { await tap(p, fold('Stratejiler'), { last: true }); await tap(p, fold('Müdahale işaretleri'), { last: true }); } }, '+ Müdahale başlat');
+  // Rapor Aşama 2 (önizleme şemasız: yön, listeler ve müdahale işaretleri hep açık): işaret listesi, "Müdahale başlat" penceresi
   await step(p, 'behavior-phases', async () => {}, 'Önceden uyarı ve zamanlayıcı');
-  await step(p, 'behavior-phase-new', async () => { await tap(p, '+ Müdahale başlat'); }, 'Başladığı gün');
-  await closeTop(p); await ensureClosed(p);
-  await step(p, 'behavior-freq', async () => { await tap(p, p.getByRole('button', { name: 'Kardeşine vurma', exact: true }).filter({ visible: true })); });
-  await step(p, 'behavior-duration', async () => { await tap(p, p.getByRole('button', { name: 'Yatma saati direnci', exact: true }).filter({ visible: true })); });
-  await step(p, 'behavior-other', async () => { await tap(p, 'Diğer bildirilen olaylar'); });
-  await step(p, 'behavior-gear', async () => { await tap(p, p.locator('[aria-label="Hedef davranış ayarları"]').filter({ visible: true })); }, 'Arşivle');
+  await step(p, 'behavior-phase-new', async () => { await tap(p, '+ Müdahale başlat', { last: true }); }, 'Başladığı gün');
+  await closeTop(p);
+  await step(p, 'behavior-gear', async () => { await tap(p, p.locator('[aria-label="Hedef davranış ayarları"]').filter({ visible: true }), { last: true }); }, 'Arşivle');
   await step(p, 'behavior-edit', async () => { await tap(p, 'Düzenle', { last: true }); }, 'Tetikleyiciler');
   await step(p, 'behavior-edit-period', async () => { await p.getByPlaceholder('Strateji 1').filter({ visible: true }).last().fill('Zamanlayıcıyı birlikte kur'); }, 'Yeni bir dönem mi başlıyor?');
   await closeTop(p); await ensureClosed(p);
-  await step(p, 'behavior-new', async () => { await tap(p, '+ Hedef davranış ekle'); }, 'Kayıt türünü seç');
+  await step(p, 'behavior-freq', async () => { await tap(p, brow('Kardeşine vurma')); }, 'Sayı');
+  await shut();
+  await step(p, 'behavior-duration', async () => { await tap(p, brow('Yatma saati direnci')); }, 'Süre');
+  await shut();
+  await step(p, 'behavior-other', async () => { await tap(p, btab('Diğer olaylar')); }, 'Davranış kaydı');
+  await step(p, 'behavior-archive', async () => {
+    await tap(p, btab('Arşiv'));
+    const ok = await p.evaluate(() => /Geri al|Arşivlenen hedef davranış yok/.test(document.body.innerText));
+    if (!ok) throw new Error('Arşiv sekmesi açılmadı');
+  });
+  if (BAR) {
+    // parmakla kaydırma: Arşiv → sağa kaydır → Diğer olaylar → sağa kaydır → Hedef davranışlar; tablonun üstünde kaydırma sekme değiştirmez
+    const sel = (name) => btab(name).first().getAttribute('aria-selected');
+    const swipe = async (dx, on) => {
+      const box = await (on ? p.locator(on).filter({ visible: true }).first() : btab('Arşiv').first()).boundingBox();
+      // tablo dışı: sekmelerin hemen altındaki açıklama satırı (Diğer olaylar'da alanın çoğu tablo; tabloda kaydırma tabloyu kaydırır)
+      const y = on ? box.y + box.height / 2 : box.y + box.height + 30, x0 = dx < 0 ? 300 : 80;
+      const c = await p.context().newCDPSession(p);
+      await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+      for (let i = 1; i <= 8; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (dx * i) / 8, y }] }); await p.waitForTimeout(16); }
+      await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await c.detach(); await p.waitForTimeout(600);
+    };
+    await step(p, 'behavior-swipe-right', async () => { await swipe(180); if ((await sel('Diğer olaylar')) !== 'true') throw new Error('sağa kaydırma sekme değiştirmedi'); }, 'Davranış kaydı');
+    await step(p, 'behavior-swipe-table', async () => { await swipe(-160, '[data-testid="table-scroll"]'); if ((await sel('Diğer olaylar')) !== 'true') throw new Error('tabloda kaydırma sekme değiştirdi'); });
+    await step(p, 'behavior-swipe-right-2', async () => { await swipe(180); if ((await sel('Hedef davranışlar')) !== 'true') throw new Error('ikinci kaydırma sekme değiştirmedi'); });
+    await step(p, 'behavior-swipe-left', async () => { await swipe(-180); if ((await sel('Diğer olaylar')) !== 'true') throw new Error('sola kaydırma sekme değiştirmedi'); });
+  }
+  await step(p, 'behavior-tab-back', async () => { await tap(p, btab('Hedef davranışlar')); }, 'Ebeveyn deneyimini önizle');
+  await step(p, 'behavior-new', async () => { await tap(p, BAR ? p.locator('[data-testid="fab"]').filter({ visible: true }) : visible(p, '+ Hedef davranış ekle')); }, 'Kayıt türünü seç');
   await closeTop(p); await ensureClosed(p);
   await step(p, 'behavior-preview', async () => { await tap(p, 'Ebeveyn deneyimini önizle'); }, 'Çocuğunun davranış olayını bildir');
   await step(p, 'behavior-preview-pick', async () => { await tap(p, 'Çocuğunun davranış olayını bildir'); }, 'Hangi davranış oldu?');
@@ -332,6 +370,9 @@ async function login(b, who) {
     fs.writeFileSync(`${OUT}/api-${who}.json`, JSON.stringify(api));
     await ctx.close();
   }
+  await finish(b);
+})();
+async function finish(b) {
   fs.writeFileSync(`${OUT}/api.json`, JSON.stringify(api));
   fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
   await b.close();
@@ -340,4 +381,4 @@ async function login(b, who) {
       r.overlap.length && `üst üste ${JSON.stringify(r.overlap)}`, r.errors.length && `hata ${JSON.stringify(r.errors)}`].filter(Boolean).join(' | ');
     console.log(`${r.name}: ${flags || 'temiz'}`);
   }
-})();
+}

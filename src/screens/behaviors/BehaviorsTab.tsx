@@ -1,11 +1,16 @@
 // Danışan › Davranışlar ve Olaylar (rakipteki "Target behaviors & reported incidents"e sadık; kullanıcı isteği 9 Kasım 2026).
-// Her hedef davranış açılır kart: ad, başlangıç, ayar (Düzenle · Arşivle); açılınca kayıt türlerine göre olay tablosu
-// (davranışın seçili bütün türleri + olayların kendi türleri). Kayıt türü çoklu seçim bayrak arkasında (behavior_log_types, 23 Kasım 2026).
-// Altta "Diğer bildirilen olaylar": hedefe bağlı olmayan olaylar ve ebeveynin Moyo'daki "Davranış kaydı" (abc_events), yeniden eskiye;
-// en altta açılıp kapanan "Arşivlenenler" (olaylarıyla; "Geri al"). Durum alanı ve "Dışa aktar" kalktı (kullanıcı kararı 23 Kasım 2026).
-// Olayları ebeveyn ParentApp'ten bildirir; uzman yalnız okur. focus: bildirimden gelen kayıt açılır, vurgulanır ve ekrana kaydırılır.
+// Düzen (kullanıcı kararları 3 Aralık 2026, 5. tur: D1 → B, D2 → yüzen "+", D3 → alttan pencere + özetli açılır satırlar, D4):
+// üç sekme: Hedef davranışlar · Diğer olaylar · Arşiv. Büyük başlık ve yuvarlak simge yok (bölümün adı alt çubukta / sol menüde).
+//  - Telefon ve iPad görünümü: hap sekmeler yana kayar (Arşiv kenardan yarım görünür), parmakla sağa sola kaydırınca sekme değişir;
+//    "+" yüzen yuvarlak düğme (ClientScreen çizer, alt çubuğun üstünde, her sekmede); hedef davranışa dokununca ayrıntı alttan
+//    açılan pencerede (aşağı çekince kapanır): açıklama + özetli açılır satırlar (Stratejiler, Müdahale işaretleri, Olaylar açık).
+//  - Geniş ekran (web): sekmeler üstte tıklanır, "+ Hedef davranış ekle" aynı satırda sağda; liste solda, seçilen davranışın
+//    ayrıntısı sağda (ilk davranış seçili gelir, satırların hepsi açık). Kaydırma ve alt alta açılır kart yok.
+// "Ebeveyn deneyimini önizle" hedef davranış listesinin altında. Ayar (Düzenle · Arşivle) ve "Geri al" ayrıntının başlığında.
+// Diğer olaylar: hedefe bağlı olmayan olaylar ve ebeveynin Moyo'daki "Davranış kaydı" (abc_events), yeniden eskiye.
+// Olayları ebeveyn ParentApp'ten bildirir; uzman yalnız okur. focus: bildirimden gelen kayıt: sekmesi ve davranışı açılır, satır vurgulanır.
 // Rapor Aşama 2 (ortak akislar.md 24 "Rapor Aşama 2" 4–5; sunucuda yoksa görünmez): formda yön ve tetikleyici / sonuç listeleri,
-// kartta müdahale işaretleri ("Müdahale başlat"), strateji listesi değişince "Yeni bir dönem mi başlıyor?", tabloda ebeveynin seçimi.
+// ayrıntıda müdahale işaretleri ("Müdahale başlat"), strateji listesi değişince "Yeni bir dönem mi başlıyor?", tabloda ebeveynin seçimi.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,11 +18,16 @@ import { colors, radius } from '../../theme';
 import { Cta, Input, Notice, IconButton, Toggle } from '../../components/ui';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
 import AbcVoice from '../../components/AbcVoice';
+import PillTabs from '../../components/PillTabs';
+import BottomSheet from '../../components/BottomSheet';
 import type { ClientCtx } from '../client/ClientScreen';
 import { SheetFrame, GhostButton } from '../training/parts';
 import { track } from '../../lib/track';
+import { useLayout } from '../../lib/layout';
+import { SwipeTabs, hScrollGuard } from '../../lib/tabSwipe';
 import { loadAbcEvents, listGoals } from '../../lib/clinic';
 import { loadParents } from '../../lib/training';
+import { longDate } from '../../lib/trendText';
 import type { AbcEvent } from '../../lib/metrics';
 import {
   TargetBehavior, Incident, LogType, BehaviorDraft, LOG_TYPES, MAX_STRATEGIES, responseLabel, typesShown, detailCols, toggleLogType,
@@ -38,6 +48,7 @@ const HEAD_BTN = { height: 44, marginTop: 0, paddingHorizontal: 16 };
 
 type Props = ClientCtx & {
   sample?: boolean;
+  hint?: React.ReactNode;   // dar düzende bölümün tek seferlik ipucu: sekmelerin altında çizilir
   // Bildirimden geliş: abc_event → { kind: 'abc', id: data.abc_id }, behavior_incident → { kind: 'incident', id: data.incident_id }
   focus?: BehaviorFocus | null;
   // Satırı kaydırma alanında görünür yapar (iOS'ta danışan ekranının ScrollView'u ile). Verilmezse web'de scrollIntoView, iOS'ta kaydırma yok.
@@ -47,7 +58,11 @@ type Props = ClientCtx & {
 const NO_P2: Phase2 = { behavior: false, phases: false };
 const PERIOD_LABEL = 'Strateji listesi değişti';
 
-export default function BehaviorsTab({ client, data, today, sample, focus, onScrollTo }: Props) {
+type TabId = 'targets' | 'other' | 'archive';
+const TABS: readonly TabId[] = ['targets', 'other', 'archive'];
+
+export default function BehaviorsTab({ client, data, today, sample, focus, onScrollTo, setFab, hint }: Props) {
+  const { desktop } = useLayout();
   const [list, setList] = useState<TargetBehavior[] | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [abc, setAbc] = useState<AbcEvent[]>([]);
@@ -55,8 +70,8 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
   const [parents, setParents] = useState<Record<string, string>>({});
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState<Set<string>>(new Set());
-  const [archOpen, setArchOpen] = useState(false);
+  const [tab, setTab] = useState<TabId>('targets');
+  const [picked, setPicked] = useState<string | null>(null);  // telefonda penceresi açık, geniş ekranda sağda gösterilen hedef davranış
   const [hl, setHl] = useState<string | null>(null);         // vurgulanan satır (bildirimden gelen kayıt)
   const [lost, setLost] = useState(false);                    // bildirimdeki kayıt bulunamadı
   const [sheet, setSheet] = useState<null | { edit: TargetBehavior | null } | 'preview'>(null);
@@ -68,6 +83,8 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
   const multiType = useClientConfig().flag(BEHAVIOR_LOG_TYPES_FLAG);
   const abcFallback = useRef(data.abc);
   abcFallback.current = data.abc;
+  const sheetScroll = useRef<ScrollView>(null);
+  const sheetContent = useRef<View>(null);
 
   const reload = useCallback(async () => {
     try {
@@ -96,7 +113,16 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
   const others = useMemo(() => otherRows(incidents, list ?? [], abc), [incidents, list, abc]);
   const otherCols = useMemo(() => otherColumns(goals, parents), [goals, parents]);
 
-  // Bildirimden gelen kayıt: kartı (gerekirse Arşivlenenler'i) açar, satırı vurgular; bulunamazsa bir kez yeniden okur
+  // Yüzen "+" (telefon ve iPad görünümü): danışan ekranı çizer, alt çubuğun üstünde; her sekmede yeni hedef davranış formunu açar.
+  // Geniş ekranda düğme sekme satırının sağında.
+  const ready = !sample && !missing && !!list;
+  useEffect(() => {
+    if (!setFab || !ready || desktop) return;
+    setFab({ label: 'Hedef davranış ekle', onPress: () => { setSheet({ edit: null }); track('behavior.add_open', { from: 'fab' }); } });
+    return () => setFab(null);
+  }, [setFab, ready, desktop]);
+
+  // Bildirimden gelen kayıt: sekmesi ve (hedef davranışsa) ayrıntısı açılır, satır vurgulanır; bulunamazsa bir kez yeniden okur
   const rows = useRef(new Map<string, View>());
   const applied = useRef<string | null>(null);
   const retried = useRef<string | null>(null);
@@ -111,35 +137,33 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
     }
     applied.current = focusKey;
     setLost(false);
-    setOpen((o) => new Set(o).add(place.card));
-    if (place.archived) setArchOpen(true);
+    if (place.card === OTHER) { setTab('other'); setPicked(null); } else { setTab(place.archived ? 'archive' : 'targets'); setPicked(place.card); }
     setHl(place.row);
     pendingScroll.current = place.row;
   }, [focusKey, list, incidents, abc]); // eslint-disable-line react-hooks/exhaustive-deps
+  const inSheet = !desktop && !!picked;
   useEffect(() => {
     if (!pendingScroll.current) return;
+    // pencere açılırken satır henüz yerinde değil: açılış bitince kaydır
     const t = setTimeout(() => {
       const key = pendingScroll.current;
       const node = key ? rows.current.get(key) : undefined;
       if (!node) return;
       pendingScroll.current = null;
-      if (onScrollTo) onScrollTo(node);
-      else if (Platform.OS === 'web') (node as unknown as { scrollIntoView?: (o: object) => void }).scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-    }, 150);
+      if (Platform.OS === 'web') { (node as unknown as { scrollIntoView?: (o: object) => void }).scrollIntoView?.({ block: 'center', behavior: 'smooth' }); return; }
+      if (inSheet) {
+        const host = sheetContent.current;
+        if (host) node.measureLayout(host as any, (_x, y) => sheetScroll.current?.scrollTo({ y: Math.max(0, y - 60), animated: true }), () => {});
+      } else onScrollTo?.(node);
+    }, inSheet ? 420 : 150);
     return () => clearTimeout(t);
-  }, [hl, open, archOpen, onScrollTo]);
+  }, [hl, tab, inSheet, onScrollTo]);
   const rowRef = useCallback((key: string) => (node: View | null) => { if (node) rows.current.set(key, node); else rows.current.delete(key); }, []);
 
   if (sample) return <Notice icon="locate-outline" text="Davranışlar ve olaylar gerçek danışanlarda: aileyi davet et, sonra buradan hedef davranış tanımla; ebeveyn olayları aile uygulamasından bildirir." />;
   if (missing) return <Notice icon="cloud-offline-outline" text="Davranışlar ve olaylar için veritabanı güncellemesi bekleniyor." />;
   if (!list) return <ActivityIndicator color={colors.navy} style={{ marginTop: 30 }} />;
 
-  const toggle = (id: string) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n; });
-  // Arşivlenenler açılınca kartlar olaylarıyla açık gelir
-  const toggleArch = () => {
-    if (!archOpen) setOpen((o) => { const n = new Set(o); archived.forEach((b) => n.add(b.id)); return n; });
-    setArchOpen(!archOpen);
-  };
   const run = async (fn: () => Promise<unknown>) => { try { await fn(); await reload(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } };
   const phasesOf = (id: string) => (phases ?? []).filter((p) => p.behavior_id === id);
   // Kaydet: hedef davranış, sonra istenmişse bugün "yeni dönem" işareti (işaret kaydedilemezse davranış yine kaydedilmiş kalır)
@@ -150,95 +174,82 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
         await savePhase({ clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: edit.id, starts_on: today, label: period, kind: 'change', task_id: null });
       } catch (e) { Alert.alert('Yeni dönem işaretlenemedi', errorText(e)); }
     }
+    if (!edit) setTab('targets');
   });
   const savePhaseOf = (b: TargetBehavior, edit: BehaviorPhase | null, kind: PhaseKind) => (d: PhaseDraft) =>
     run(() => savePhase({ ...d, id: edit?.id, kind: edit?.kind ?? kind, clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: b.id }));
   const removePhase = (p: BehaviorPhase, e?: any) => openMenu(confirmSpec('Müdahale işareti silinsin mi?',
     `"${p.label}" raporlardan kalkar; önce / sonra karşılaştırması bir önceki işarete göre yapılır. Olaylar silinmez.`, 'Sil',
     () => run(() => deletePhase(p.id))), e);
+  // arşivlenen / geri alınan davranış bulunduğu listeden çıkar: ayrıntısı kapanır (geniş ekranda sıradaki seçilir)
+  const leave = (fn: () => Promise<unknown>) => run(async () => { await fn(); setPicked(null); });
   const gear = (b: TargetBehavior) => (e: any) => openMenu({ items: [
     { label: 'Düzenle', icon: 'create-outline', onPress: () => setSheet({ edit: b }) },
     { label: 'Arşivle', icon: 'archive-outline', destructive: true, onPress: () => openMenu(confirmSpec('Hedef davranış arşivlensin mi?',
-      'Ebeveyn bu davranış için artık olay bildiremez. Kaydedilen olaylar silinmez; "Arşivlenenler"de durur, oradan geri alınabilir.', 'Arşivle',
-      () => run(() => archiveBehavior(b.id)), 'archive-outline')) },
+      'Ebeveyn bu davranış için artık olay bildiremez. Kaydedilen olaylar silinmez; "Arşiv" sekmesinde durur, oradan geri alınabilir.', 'Arşivle',
+      () => leave(() => archiveBehavior(b.id)), 'archive-outline')) },
   ] }, e);
-  const add = () => setSheet({ edit: null });
+  const add = () => { setSheet({ edit: null }); track('behavior.add_open', { from: desktop ? 'tabs' : 'empty' }); };
   const previewOf = (bs: TargetBehavior[]): PreviewBehavior[] => bs.map((b) => ({ id: b.id, title: b.title, strategies: b.strategies, log_types: b.log_types,
     parent_logging: b.parent_logging, antecedent_options: b.antecedent_options, consequence_options: b.consequence_options }));
-  const card = (b: TargetBehavior) => (
-    <BehaviorCard key={b.id} behavior={b} incidents={incidents.filter((i) => i.behavior_id === b.id)} open={open.has(b.id)}
-      onToggle={() => toggle(b.id)} onGear={b.archived ? undefined : gear(b)} hl={hl} rowRef={rowRef}
-      onRestore={b.archived ? () => run(() => restoreBehavior(b.id)) : undefined}
-      phases={phases ? (
-        <PhaseList phases={phasesOf(b.id)} tasks={data.tasks} readOnly={b.archived}
+  const incidentsOf = (id: string) => incidents.filter((i) => i.behavior_id === id);
+  const abcCount = others.filter((r) => r.kind === 'abc').length;
+
+  const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
+  const open = (b: TargetBehavior) => { setPicked(b.id); track('behavior.open', { archived: b.archived }); };
+  const tabList = tab === 'archive' ? archived : shown;
+  // Telefonda: penceresi açık davranış. Geniş ekranda: seçilen, yoksa sekmenin ilk davranışı.
+  const current = tab === 'other' ? null : desktop ? tabList.find((b) => b.id === picked) ?? tabList[0] ?? null : tabList.find((b) => b.id === picked) ?? null;
+
+  const subOf = (b: TargetBehavior, n: number) => `Başlangıç: ${dayLabel(b.started_at)} · ${n} olay${b.archived ? '' : b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}`;
+  const restoreBtn = (b: TargetBehavior) => (
+    <Pressable onPress={() => leave(() => restoreBehavior(b.id))} style={({ pressed }) => [styles.outline, pressed && { opacity: 0.7 }]} accessibilityRole="button"
+      accessibilityLabel={`${b.title}: arşivden geri al`} hitSlop={4}>
+      <Ionicons name="arrow-undo-outline" size={15} color={colors.navy} />
+      <Text style={styles.outlineText}>Geri al</Text>
+    </Pressable>
+  );
+  const headAction = (b: TargetBehavior) => (b.archived ? restoreBtn(b) : <IconButton name="settings-outline" label="Hedef davranış ayarları" onPress={gear(b)} />);
+  const detailOf = (b: TargetBehavior) => (
+    <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} hl={hl} rowRef={rowRef} allOpen={desktop}
+      phases={phases ? phasesOf(b.id) : null} phaseList={phases ? (
+        <PhaseList bare phases={phasesOf(b.id)} tasks={data.tasks} readOnly={b.archived}
           onAdd={() => setPhaseSheet({ behavior: b, edit: null, kind: 'intervention' })}
           onEdit={(p) => setPhaseSheet({ behavior: b, edit: p, kind: p.kind })} onDelete={removePhase} />
       ) : null} />
   );
-  const abcCount = others.filter((r) => r.kind === 'abc').length;
+  const row = (b: TargetBehavior) => (
+    <BehaviorRow key={b.id} behavior={b} sub={subOf(b, incidentsOf(b.id).length)} onPress={() => open(b)} selected={desktop && current?.id === b.id}
+      chevron={!desktop} right={b.archived && !desktop ? restoreBtn(b) : null} />
+  );
+  const previewLink = (
+    <Pressable onPress={() => { setSheet('preview'); track('behavior.preview', { from: 'tab' }); }} style={styles.previewLink} accessibilityRole="button" hitSlop={6}>
+      <Ionicons name="phone-portrait-outline" size={15} color={colors.navy} />
+      <Text style={styles.link}>Ebeveyn deneyimini önizle</Text>
+    </Pressable>
+  );
+  const emptyTargets = (
+    <View style={styles.empty}>
+      <Ionicons name="locate-outline" size={26} color={colors.muted} />
+      <Text style={styles.emptyTitle}>Henüz hedef davranış yok</Text>
+      <Text style={[styles.small, { textAlign: 'center' }]}>Odaklanmak istediğin davranışı ve ailenin uygulayacağı stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.</Text>
+      <Cta label="+ Hedef davranış ekle" onPress={add} style={HEAD_BTN} />
+    </View>
+  );
+  const archNote = <Text style={styles.small}>{`Ebeveyn arşivlenen davranışlar için olay bildiremez; kaydedilen olaylar durur. "Geri\u00a0al" ile etkin listeye döner.`}</Text>;
+  const emptyArch = <Text style={[styles.small, { paddingVertical: 6 }]}>Arşivlenen hedef davranış yok. Bir hedef davranışı ayar menüsünden arşivleyebilirsin; kaydedilen olaylar silinmez.</Text>;
+  const otherBody = (
+    <>
+      <Text style={styles.small}>Hedef davranışlara bağlı olmayan olaylar ve ebeveynin Moyo'da girdiği davranış kayıtları</Text>
+      <Table cols={otherCols} rows={others} rowKey={(r) => r.key} hl={hl} rowRef={rowRef} empty="Henüz olay ya da davranış kaydı yok." />
+      {abcCount > 0 && <Text style={styles.small}>"Davranış kaydı" satırlarını ebeveyn Moyo'da "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>}
+    </>
+  );
 
-  return (
-    <View style={{ gap: 12 }}>
+  // Açık pencereler: telefonda ayrıntı penceresi açıkken onun içinde çizilir (iOS'ta açık pencerenin dışındaki pencere açılmaz)
+  const overlays = (
+    <>
       {menu}
-      {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
-      {lost && <Notice icon="information-circle-outline" text="Bildirimdeki kayıt artık görünmüyor (silinmiş ya da paylaşım dışında kalmış olabilir)." />}
-      <View style={styles.headRow}>
-        <View style={styles.headTitle}>
-          <View style={styles.headIcon}><Ionicons name="locate-outline" size={20} color={colors.navy} /></View>
-          <Text style={styles.title}>Hedef davranışlar ve bildirilen olaylar</Text>
-        </View>
-        <Cta label="+ Hedef davranış ekle" onPress={add} style={HEAD_BTN} />
-      </View>
-      <Pressable onPress={() => { setSheet('preview'); track('behavior.preview', { from: 'tab' }); }} style={styles.previewLink} accessibilityRole="button" hitSlop={6}>
-        <Ionicons name="phone-portrait-outline" size={15} color={colors.navy} />
-        <Text style={styles.link}>Ebeveyn deneyimini önizle</Text>
-      </Pressable>
-
-      {shown.length === 0 && (
-        <View style={styles.empty}>
-          <Ionicons name="locate-outline" size={26} color={colors.muted} />
-          <Text style={styles.emptyTitle}>Henüz hedef davranış yok</Text>
-          <Text style={[styles.small, { textAlign: 'center' }]}>Odaklanmak istediğin davranışı ve ailenin uygulayacağı stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.</Text>
-          <Cta label="+ Hedef davranış ekle" onPress={add} style={HEAD_BTN} />
-        </View>
-      )}
-
-      {shown.map(card)}
-
-      <View style={styles.card}>
-        <Pressable onPress={() => toggle(OTHER)} style={styles.cardHead} accessibilityRole="button" accessibilityState={{ expanded: open.has(OTHER) }}>
-          <Ionicons name={open.has(OTHER) ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.navy} />
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={styles.cardTitle}>Diğer bildirilen olaylar</Text>
-            <Text style={styles.small}>Hedef davranışlara bağlı olmayan olaylar ve ebeveynin Moyo'da girdiği davranış kayıtları</Text>
-          </View>
-          <Text style={[styles.small, { flexShrink: 0 }]}>{others.length} kayıt</Text>
-        </Pressable>
-        {open.has(OTHER) && (
-          <Table cols={otherCols} rows={others} rowKey={(r) => r.key} hl={hl} rowRef={rowRef} empty="Henüz olay ya da davranış kaydı yok." />
-        )}
-        {open.has(OTHER) && abcCount > 0 && (
-          <Text style={[styles.small, styles.indent]}>"Davranış kaydı" satırlarını ebeveyn Moyo'da "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>
-        )}
-      </View>
-
-      {archived.length > 0 && (
-        <View style={{ gap: 10 }}>
-          <Pressable onPress={toggleArch} style={styles.archHead} accessibilityRole="button" accessibilityState={{ expanded: archOpen }} hitSlop={4}>
-            <Ionicons name={archOpen ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.navy} />
-            <Ionicons name="archive-outline" size={16} color={colors.muted} />
-            <Text style={styles.archTitle}>Arşivlenenler</Text>
-            <Text style={[styles.small, { flexShrink: 0 }]}>{archived.length}</Text>
-          </Pressable>
-          {archOpen && (
-            <>
-              <Text style={[styles.small, styles.indent]}>Ebeveyn arşivlenen davranışlar için olay bildiremez; kaydedilen olaylar durur. "Geri al" ile etkin listeye döner.</Text>
-              {archived.map(card)}
-            </>
-          )}
-        </View>
-      )}
-
       {sheet === 'preview' && <IncidentPreview behaviors={previewOf(shown)} childName={client.child_name} onClose={() => setSheet(null)} />}
       {sheet && typeof sheet === 'object' && (
         <BehaviorSheet behavior={sheet.edit} others={previewOf(shown.filter((x) => x.id !== sheet.edit?.id))} childName={client.child_name}
@@ -251,51 +262,157 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
           taken={phasesOf(phaseSheet.behavior.id).filter((p) => p.id !== phaseSheet.edit?.id).map((p) => p.starts_on)}
           onClose={() => setPhaseSheet(null)} onSave={savePhaseOf(phaseSheet.behavior, phaseSheet.edit, phaseSheet.kind)} />
       )}
+    </>
+  );
+  const notices = (
+    <>
+      {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
+      {lost && <Notice icon="information-circle-outline" text="Bildirimdeki kayıt artık görünmüyor (silinmiş ya da paylaşım dışında kalmış olabilir)." />}
+    </>
+  );
+  const tabs = [
+    { id: 'targets' as const, label: 'Hedef davranışlar', count: shown.length },
+    { id: 'other' as const, label: 'Diğer olaylar', count: others.length },
+    { id: 'archive' as const, label: 'Arşiv', count: archived.length },
+  ];
+
+  // ---- geniş ekran (web): sekmeler tıklanır; liste solda, seçilen davranış sağda
+  if (desktop) {
+    return (
+      <View style={{ gap: 16 }}>
+        {overlays}
+        {notices}
+        <PillTabs options={tabs} value={tab} onChange={(to) => pickTab(to, 'tap')} label="Davranışlar ve Olaylar"
+          right={<Cta label="+ Hedef davranış ekle" onPress={add} style={HEAD_BTN} />} />
+        {tab === 'other' && <View style={{ gap: 10 }}>{otherBody}</View>}
+        {tab !== 'other' && tabList.length === 0 && (tab === 'targets' ? emptyTargets : emptyArch)}
+        {tab !== 'other' && tabList.length > 0 && (
+          <View style={styles.split}>
+            <View style={styles.listCol}>
+              {tab === 'archive' && archNote}
+              {tabList.map(row)}
+              {tab === 'targets' && <View style={{ marginTop: 4 }}>{previewLink}</View>}
+            </View>
+            {current && (
+              <View style={[styles.card, styles.detailCol, current.archived && styles.cardArchived]}>
+                <View style={styles.detailHead}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                    <Text style={styles.detailTitle} accessibilityRole="header">{current.title}</Text>
+                    <Text style={styles.small}>{subOf(current, incidentsOf(current.id).length)}</Text>
+                  </View>
+                  {headAction(current)}
+                </View>
+                {detailOf(current)}
+              </View>
+            )}
+          </View>
+        )}
+      </View>
+    );
+  }
+
+  // ---- telefon ve iPad görünümü: hap sekmeler + kaydırma; ayrıntı alttan pencerede
+  return (
+    <View style={{ gap: 14 }}>
+      {!current && overlays}
+      {notices}
+      <PillTabs scroll options={tabs} value={tab} onChange={(to) => pickTab(to, 'tap')} label="Davranışlar ve Olaylar" />
+      <SwipeTabs ids={TABS} value={tab} onChange={(to) => pickTab(to, 'swipe')} name="behaviors" style={styles.pane}>
+        {/* ipucu kaydırma alanının içinde: üstünde başlayan kaydırma da sekme değiştirir */}
+        {hint}
+        {tab === 'targets' && (
+          <>
+            {shown.length === 0 ? emptyTargets : shown.map(row)}
+            <View style={{ marginTop: 2 }}>{previewLink}</View>
+          </>
+        )}
+        {tab === 'other' && otherBody}
+        {tab === 'archive' && (archived.length === 0 ? emptyArch : <>{archNote}{archived.map(row)}</>)}
+      </SwipeTabs>
+      {current && (
+        <BottomSheet title={current.title} sub={subOf(current, incidentsOf(current.id).length)} right={headAction(current)} onClose={() => setPicked(null)}
+          scrollRef={sheetScroll} contentRef={sheetContent} testID="behavior-sheet">
+          {detailOf(current)}
+          {overlays}
+        </BottomSheet>
+      )}
     </View>
   );
 }
 
 type RowRef = (key: string) => (node: View | null) => void;
 
-function BehaviorCard({ behavior: b, incidents, open, onToggle, onGear, onRestore, hl, rowRef, phases }: {
-  behavior: TargetBehavior; incidents: Incident[]; open: boolean; onToggle: () => void; onGear?: (e: any) => void; onRestore?: () => void;
-  hl: string | null; rowRef: RowRef; phases: React.ReactNode;
+// Listedeki satır: ad + "Başlangıç · n olay". Dokununca ayrıntı açılır (telefonda alttan pencere, geniş ekranda sağdaki alan).
+function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right }: {
+  behavior: TargetBehavior; sub: string; onPress: () => void; selected: boolean; chevron: boolean; right: React.ReactNode;
+}) {
+  return (
+    <View style={[styles.row, b.archived && styles.cardArchived, selected && styles.rowOn]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={b.title} accessibilityState={{ selected }}
+        style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}>
+        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+          <Text style={styles.cardTitle}>{b.title}</Text>
+          <Text style={styles.small}>{sub}</Text>
+        </View>
+        {chevron && !right && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
+      </Pressable>
+      {right}
+    </View>
+  );
+}
+
+// Ayrıntının içi (telefonda pencere, geniş ekranda sağdaki alan): açıklama + özetli açılır satırlar. Kapalı satır içindekini tek
+// satırda özetler (ilk strateji, son işaret, son olay); "Olaylar" açık gelir. Geniş ekranda (allOpen) hepsi açık gelir.
+type FoldId = 'strategies' | 'phases' | 'incidents';
+function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef, allOpen }: {
+  behavior: TargetBehavior; incidents: Incident[]; phases: BehaviorPhase[] | null; phaseList: React.ReactNode; hl: string | null; rowRef: RowRef; allOpen: boolean;
 }) {
   const cols = useMemo(() => colsFor(typesShown(b, incidents)), [b, incidents]);
+  const [open, setOpen] = useState<Record<FoldId, boolean>>({ strategies: allOpen, phases: allOpen, incidents: true });
+  const flip = (id: FoldId) => setOpen((o) => { track('behavior.fold', { part: id, open: !o[id] }); return { ...o, [id]: !o[id] }; });
+  const lastPhase = phases?.length ? [...phases].sort((x, y) => y.starts_on.localeCompare(x.starts_on))[0] : null;
+  const lastIncident = incidents.length ? incidents.reduce((m, i) => (i.occurred_at > m.occurred_at ? i : m)) : null;
+  // arşivde işareti olmayan davranışta işaret satırı yok (eklenemez)
+  const showPhases = !!phases && !(b.archived && !phases.length);
   return (
-    <View style={[styles.card, b.archived && styles.cardArchived]}>
-      <View style={styles.cardHead}>
-        <Pressable onPress={onToggle} style={styles.cardToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={b.title}>
-          <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.navy} />
-          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-            <Text style={styles.cardTitle}>{b.title}</Text>
-            <Text style={styles.small}>
-              Başlangıç: {dayLabel(b.started_at)} · {incidents.length} olay{b.archived ? '' : b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}
-            </Text>
-          </View>
-        </Pressable>
-        {onRestore && (
-          <Pressable onPress={onRestore} style={({ pressed }) => [styles.outline, pressed && { opacity: 0.7 }]} accessibilityRole="button"
-            accessibilityLabel={`${b.title}: arşivden geri al`} hitSlop={4}>
-            <Ionicons name="arrow-undo-outline" size={15} color={colors.navy} />
-            <Text style={styles.outlineText}>Geri al</Text>
-          </Pressable>
-        )}
-        {onGear && <IconButton name="settings-outline" label="Hedef davranış ayarları" onPress={onGear} />}
-      </View>
-      {open && (
-        <View style={{ gap: 8 }}>
-          {!!b.description && <Text style={[styles.body, styles.indent]}>{b.description}</Text>}
-          {b.strategies.length > 0 && (
-            <View style={[{ gap: 4 }, styles.indent]}>
-              <Text style={styles.label}>Stratejiler</Text>
-              {b.strategies.map((x, i) => <Text key={i} style={styles.body}>• {x}</Text>)}
-            </View>
-          )}
-          {phases}
-          <Table cols={cols} rows={incidents} rowKey={(i) => incidentKey(i.id)} hl={hl} rowRef={rowRef} empty="Henüz olay kaydedilmedi." />
-        </View>
+    <View style={{ gap: 10 }}>
+      {!!b.description && <Text style={styles.body}>{b.description}</Text>}
+      {b.strategies.length > 0 && (
+        <Fold title="Stratejiler" count={b.strategies.length} open={open.strategies} onToggle={() => flip('strategies')}
+          preview={b.strategies.length > 1 ? `${b.strategies[0]}, +${b.strategies.length - 1}` : b.strategies[0]}>
+          {b.strategies.map((x, i) => <Text key={i} style={styles.body}>• {x}</Text>)}
+        </Fold>
       )}
+      {showPhases && (
+        <Fold title="Müdahale işaretleri" count={phases!.length} open={open.phases} onToggle={() => flip('phases')}
+          preview={lastPhase ? `${lastPhase.label} · ${longDate(lastPhase.starts_on)}` : 'Henüz işaret yok'}>
+          {phaseList}
+        </Fold>
+      )}
+      <Fold title="Olaylar" count={incidents.length} open={open.incidents} onToggle={() => flip('incidents')}
+        preview={lastIncident ? `Son olay: ${dayLabel(lastIncident.occurred_at)}` : 'Henüz olay kaydedilmedi'}>
+        <Table cols={cols} rows={incidents} rowKey={(i) => incidentKey(i.id)} hl={hl} rowRef={rowRef} empty="Henüz olay kaydedilmedi." />
+      </Fold>
+    </View>
+  );
+}
+
+function Fold({ title, count, preview, open, onToggle, children }: {
+  title: string; count: number; preview: string; open: boolean; onToggle: () => void; children: React.ReactNode;
+}) {
+  return (
+    <View style={styles.fold}>
+      <Pressable onPress={onToggle} style={styles.foldHead} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}, ${count}`}>
+        <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.navy} />
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={styles.foldTitle}>{title}</Text>
+            <Text style={styles.foldCount}>{count}</Text>
+          </View>
+          {!open && <Text style={styles.small} numberOfLines={1}>{preview}</Text>}
+        </View>
+      </Pressable>
+      {open && <View style={styles.foldBody}>{children}</View>}
     </View>
   );
 }
@@ -361,25 +478,33 @@ function AbcBehavior({ e, goal }: { e: AbcEvent; goal: string | null }) {
 }
 
 // Sütun genişlikleri ölçülen alana göre hesaplanır (yatay kaydırmada içerik metnin tek satırlık genişliğine yayılmasın; web ve iOS aynı):
-// alan yetiyorsa sütunlar orantılı genişler, yetmiyorsa tablo en dar hâliyle yatay kayar. hl: vurgulanan satır (bildirimden gelen kayıt)
+// alan yetiyorsa sütunlar orantılı genişler; biraz dar kalıyorsa (geniş metin sütunları %80'ine kadar) yalnız metin sütunları daralır;
+// daha da darsa tablo en dar hâliyle yatay kayar. hl: vurgulanan satır (bildirimden gelen kayıt).
+// Yana kayan alan sekme kaydırmasını devralmaz (hScrollGuard): tabloda parmak tabloyu kaydırır, sekme değişmez.
+const FLEX_FROM = 110;   // bu genişlikten itibaren sütun "metin sütunu" sayılır (daralabilir)
+const FLEX_MIN = 0.8;
 function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
   cols: Col<R>[]; rows: R[]; rowKey: (r: R) => string; hl: string | null; rowRef: RowRef; empty: string;
 }) {
   const [avail, setAvail] = useState(0);
   if (!rows.length) return <Text style={[styles.small, { paddingVertical: 6 }]}>{empty}</Text>;
   const total = cols.reduce((n, c) => n + c.w, 0);
-  const width = Math.max(total, avail);
-  const cell = (c: Col<R>) => [styles.cell, { width: Math.floor((c.w * width) / total) }];
+  const flex = cols.reduce((n, c) => n + (c.w >= FLEX_FROM ? c.w : 0), 0);
+  const fixed = total - flex;
+  const tight = avail > 0 && avail < total && flex > 0 && avail >= fixed + flex * FLEX_MIN;
+  const width = tight ? avail : Math.max(total, avail);
+  const widthOf = (c: Col<R>) => (tight ? (c.w >= FLEX_FROM ? Math.floor((c.w * (avail - fixed)) / flex) : c.w) : Math.floor((c.w * width) / total));
+  const cell = (c: Col<R>) => [styles.cell, { width: widthOf(c) }];
   // dar ekranda son sütunlar görünmeyebilir: tablonun yana kaydığını söyle (ör. ABC'de "Sonuç" tam kenarda bitiyordu)
-  const scrolls = avail > 0 && total > avail;
+  const scrolls = avail > 0 && width > avail;
   return (
     <View style={{ gap: 4 }}>
     {scrolls && <Text style={[styles.small, { textAlign: 'right' }]}>{`Öteki sütunlar için sağa kaydır ›`}</Text>}
     <View style={styles.table} onLayout={(e) => setAvail(Math.floor(e.nativeEvent.layout.width) - 2)}>
-      <ScrollView horizontal showsHorizontalScrollIndicator>
+      <ScrollView horizontal showsHorizontalScrollIndicator testID="table-scroll" {...hScrollGuard}>
         <View style={{ width }}>
           <View style={[styles.trow, styles.thead]}>
-            {cols.map((c) => <View key={c.key} style={cell(c)}><Text style={styles.th}>{c.label}</Text></View>)}
+            {cols.map((c) => <View key={c.key} style={[cell(c), { justifyContent: 'center' }]}><Text style={styles.th}>{c.label}</Text></View>)}
           </View>
           {rows.map((r, k) => {
             const key = rowKey(r);
@@ -532,10 +657,20 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
 }
 
 const styles = StyleSheet.create({
-  headRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  headTitle: { flexDirection: 'row', alignItems: 'center', gap: 10, flexGrow: 1, flexShrink: 1, minWidth: 220 },
-  headIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '700', color: colors.navy, flexShrink: 1 },
+  pane: { gap: 12, minHeight: 340 },   // kısa içerikte de sağa sola kaydırılacak alan kalsın
+  split: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  listCol: { width: 264, flexShrink: 0, gap: 10 },
+  detailCol: { flex: 1, minWidth: 0, gap: 14 },
+  detailHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  detailTitle: { fontSize: 17, fontWeight: '700', color: colors.navy, lineHeight: 22, flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingRight: 12 },
+  rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingLeft: 14, minHeight: 64 },
+  rowOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
+  fold: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12 },
+  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, minHeight: 48 },
+  foldTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  foldCount: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
+  foldBody: { paddingHorizontal: 12, paddingBottom: 12, gap: 6 },
   outline: { height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 12, flexShrink: 0 },
   outlineText: { fontSize: 13.5, fontWeight: '600', color: colors.navy },
   previewLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
@@ -544,17 +679,12 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
   card: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, gap: 10 },
   cardArchived: { backgroundColor: '#FAFBFC' },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  indent: { paddingLeft: 26 },   // ok (18) + aralık (8): başlıkla aynı hiza
-  cardToggle: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  archHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, alignSelf: 'flex-start' },
-  archTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, flexShrink: 1 },
   small: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
   label: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 6 },
   error: { fontSize: 13, color: colors.danger, fontWeight: '600' },
-  table: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, overflow: 'hidden' },
+  table: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, overflow: 'hidden', backgroundColor: '#fff' },
   trow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line },
   trowHl: { backgroundColor: colors.medium.bg },
   thead: { backgroundColor: '#F7F8FA' },

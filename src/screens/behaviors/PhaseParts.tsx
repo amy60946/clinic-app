@@ -19,25 +19,28 @@ const LABEL_MAX = 60;
 // Sunucudaki aralık (clinic_behavior_phases_guard): bugün − 730 … bugün + 30
 export const phaseRange = (today: string) => ({ min: toISO(addDays(fromISO(today), -730)), max: toISO(addDays(fromISO(today), 30)) });
 
-export function PhaseList({ phases, tasks, readOnly, onAdd, onEdit, onDelete }: {
-  phases: BehaviorPhase[]; tasks: Task[]; readOnly?: boolean;
+// bare: başlığı ve kutusu olmadan (ayrıntıdaki "Müdahale işaretleri" açılır satırının içinde; başlık satırın kendisinde)
+export function PhaseList({ phases, tasks, readOnly, bare, onAdd, onEdit, onDelete }: {
+  phases: BehaviorPhase[]; tasks: Task[]; readOnly?: boolean; bare?: boolean;
   onAdd: () => void; onEdit: (p: BehaviorPhase) => void; onDelete: (p: BehaviorPhase, e?: GestureResponderEvent) => void;
 }) {
   if (readOnly && !phases.length) return null;
   const taskOf = (id: string | null) => (id ? tasks.find((t) => t.id === id) : undefined);
   return (
-    <View style={st.box}>
-      <View style={st.head}>
-        <Ionicons name="flag-outline" size={15} color={colors.navy} />
-        <Text style={st.label}>Müdahale işaretleri</Text>
-      </View>
+    <View style={bare ? st.bare : st.box}>
+      {!bare && (
+        <View style={st.head}>
+          <Ionicons name="flag-outline" size={15} color={colors.navy} />
+          <Text style={st.label}>Müdahale işaretleri</Text>
+        </View>
+      )}
       {!phases.length && (
         <Text style={st.small}>Ailenin evde yeni bir yaklaşıma başladığı günü işaretle: raporda kesikli çizgi olur, önce / sonra bu günden karşılaştırılır.</Text>
       )}
-      {phases.map((p) => {
+      {phases.map((p, i) => {
         const t = taskOf(p.task_id);
         return (
-          <View key={p.id} style={st.row}>
+          <View key={p.id} style={[st.row, bare && i === 0 && st.rowFirst]}>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={st.title}>{p.label}</Text>
               <Text style={st.small}>
@@ -137,6 +140,8 @@ export function OptionList({ label, hint, add, item, values, onChange }: {
 }
 
 const st = StyleSheet.create({
+  bare: { gap: 8 },
+  rowFirst: { borderTopWidth: 0, paddingTop: 0 },
   box: { gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: '#FAFBFC' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   label: { fontSize: 13, fontWeight: '700', color: colors.navy },

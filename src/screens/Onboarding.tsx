@@ -515,33 +515,44 @@ function RoutineScene() {
   );
 }
 
-/* ---------- 4 · Davranışlar ve Olaylar: "+ Hedef davranış ekle" ---------- */
+/* ---------- 4 · Davranışlar ve Olaylar: hedef davranış ekle ---------- */
 
-function BehaviorCard({ title, sub, right }: { title: string; sub: string; right?: string }) {
+function BehaviorCard({ title, sub }: { title: string; sub: string }) {
   return (
     <Box line={colors.line} style={styles.bcard}>
-      <Ico name="chevron-forward" />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <T s={15} w="700">{title}</T>
         <T s={12} c={colors.muted}>{sub}</T>
       </View>
-      {right ? <T s={12} c={colors.muted}>{right}</T> : <Ico name="settings-outline" />}
+      <Ico name="chevron-forward" c={colors.faint} />
     </Box>
   );
 }
 
+// 3 Aralık 2026 düzeni: hap sekmeler, satırlar; ekleme telefonda yüzen "+", geniş ekranda sekme satırındaki düğme
 function BehaviorScene() {
+  const { desktop } = useLayout();
+  const pill = (label: string, n: number, on?: boolean) => (
+    <Box bg={on ? colors.navy : WHITE} line={on ? colors.navy : colors.line} style={styles.bpill}>
+      <T s={13} w={on ? '700' : '600'} c={on ? WHITE : colors.navy} n={1}>{label}</T>
+      <T s={12} w="700" c={on ? WHITE : colors.muted}>{n}</T>
+    </Box>
+  );
   return (
     <>
-      <View style={[styles.inline, { gap: 10 }]}>
-        <Round icon="locate-outline" />
-        <T s={17} w="700" style={{ flex: 1 }}>Hedef davranışlar ve bildirilen olaylar</T>
-      </View>
-      <View style={{ flexDirection: 'row', marginTop: 2 }}>
-        <Spot r={14}><Box bg={colors.navy} style={[styles.cta, { paddingHorizontal: 18 }]}><T s={15} w="700" c={WHITE}>+ Hedef davranış ekle</T></Box></Spot>
+      <View style={[styles.inline, { gap: 8, overflow: 'hidden' }]}>
+        {pill('Hedef davranışlar', 2, true)}
+        {pill('Diğer olaylar', 9)}
+        {desktop && <View style={{ flex: 1 }} />}
+        {desktop && <Spot r={14}><Box bg={colors.navy} style={[styles.cta, { height: 40, paddingHorizontal: 16 }]}><T s={14} w="700" c={WHITE}>+ Hedef davranış ekle</T></Box></Spot>}
       </View>
       <BehaviorCard title="Ekranı kapatırken ağlama" sub="Başlangıç: 3 Kas · 4 olay" />
-      <BehaviorCard title="Diğer bildirilen olaylar" sub="Hedefe bağlı olmayan olaylar ve davranış kayıtları" right="9 kayıt" />
+      <BehaviorCard title="Kardeşine vurma" sub="Başlangıç: 10 Kas · 6 olay" />
+      {!desktop && (
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 }}>
+          <Spot r={28}><Box bg={colors.navy} style={styles.bfab}><Ico name="add" size={30} c={WHITE} /></Box></Spot>
+        </View>
+      )}
     </>
   );
 }
@@ -683,5 +694,7 @@ const styles = StyleSheet.create({
   cell: { width: 26, alignItems: 'center' },
   day: { width: 13, height: 13, borderRadius: 4 },
   bcard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 14 },
+  bpill: { height: 36, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, flexShrink: 0 },
+  bfab: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, padding: 16, gap: 8 },
 });
