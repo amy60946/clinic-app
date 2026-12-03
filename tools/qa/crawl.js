@@ -131,8 +131,12 @@ async function login(b, who) {
   await step(p, 'account-sheet', async () => { await tap(p, p.getByRole('button', { name: /^Hesap: / })); });
   await closeTop(p);
   await step(p, 'help', async () => { await tap(p, 'Nasıl kullanılır?'); });
-  // 4. adım: Davranışlar ve Olaylar çizimi (hap sekmeler; telefonda yüzen "+", geniş ekranda sekme satırındaki düğme)
-  await step(p, 'help-behavior', async () => { for (let i = 0; i < 3; i += 1) await tap(p, 'İleri', { wait: 500 }); }, 'Hedef davranış ekle');
+  // Danışan ekranını çizen adımlar (3, 4, 6): geniş düzende sol menü, dar düzende altta yüzen çubuk.
+  // 4. adım: hap sekmeler; telefonda yüzen "+", geniş ekranda sekme satırındaki düğme
+  const next = async (n) => { for (let i = 0; i < n; i += 1) await tap(p, 'İleri', { wait: 500 }); };
+  await step(p, 'help-routine', () => next(2), 'Rutin öner');
+  await step(p, 'help-behavior', () => next(1), 'Hedef davranış ekle');
+  await step(p, 'help-report', () => next(2), 'Raporu aileye gönder');
   await closeTop(p);
   if (process.env.ONLY === 'help') { await ctx.close(); await finish(b); return; }   // ONLY=help: yalnız yardım turu
   // Örnek klinik 1 Aralık 2026'dan beri ücretsiz planda (Moyo Mercek 17): üyelik satırı "Premium · sınırsız aile"

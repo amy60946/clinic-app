@@ -35,10 +35,10 @@ type Step = { id: StepId; title: string; line: string; need: number };
 const STEPS: Step[] = [
   { id: 'invite', title: 'Aileyi davet et', line: 'Ana ekranda "Aileyi davet et"e dokun, ebeveynin e-postasını yaz.', need: 330 },
   { id: 'board', title: 'Kimde ne var?', line: 'Yeni kayıt giren aileler üstte, 7 gündür sessiz kalanlar altta durur.', need: 480 },
-  { id: 'routine', title: 'Rutin öner', line: 'Ev Rutinleri\'nde "Aileye öner"e dokun, hazır bir rutin seç.', need: 320 },
-  { id: 'behavior', title: 'Hedef davranış ekle', line: 'Davranışı ve stratejileri yaz, ebeveyn olayları Moyo\'dan bildirsin.', need: 280 },
+  { id: 'routine', title: 'Rutin öner', line: 'Ev Rutinleri\'nde "Aileye öner"e dokun, hazır bir rutin seç.', need: 230 },
+  { id: 'behavior', title: 'Hedef davranış ekle', line: 'Davranışı ve stratejileri yaz, ebeveyn olayları Moyo\'dan bildirsin.', need: 330 },
   { id: 'session', title: 'Seans planla', line: 'Takvim\'de "+ Seans"a dokun, saati ve istersen ücreti yaz.', need: 60 },
-  { id: 'report', title: 'Raporu aileye gönder', line: 'Önce raporu aç ve gözden geçir, sonra "Aileye gönder"e dokun.', need: 520 },
+  { id: 'report', title: 'Raporu aileye gönder', line: 'Önce raporu aç ve gözden geçir, sonra "Aileye gönder"e dokun.', need: 470 },
   { id: 'done', title: 'Hazırsın', line: 'Örnek aile Deniz\'le hepsini kendin dene.', need: 310 },
 ];
 const N = STEPS.length;
@@ -177,7 +177,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
         {STEPS.map((s) => (
           <View key={s.id} style={{ width: pw, overflow: 'hidden' }}>
             <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && styles.pageHome]}>
-              <Scene id={s.id} sidebar={desktop} single={width >= 1000} />
+              <Scene id={s.id} sidebar={desktop} />
             </View>
           </View>
         ))}
@@ -291,15 +291,15 @@ const Input = ({ value, ghost, style }: { value: string; ghost?: boolean; style?
 const Sec = ({ children }: { children: string }) => <T s={11} w="700" c="#6B7387" style={styles.sec}>{children}</T>;
 const Label = ({ children }: { children: string }) => <T s={13} w="600" c={colors.muted} style={{ marginTop: 6 }}>{children}</T>;
 
-function Scene({ id, sidebar, single }: { id: StepId; sidebar: boolean; single: boolean }) {
+function Scene({ id, sidebar }: { id: StepId; sidebar: boolean }) {
   if (id === 'invite') return <InviteScene />;
   if (id === 'board') return <BoardScene />;
   if (id === 'session') return <SessionScene />;
   if (id === 'done') return <DoneScene />;
   const active = id === 'routine' ? 'Ev Rutinleri' : id === 'behavior' ? 'Davranışlar ve Olaylar' : 'Rapor';
   return (
-    <ClientFrame active={active} sidebar={sidebar} single={single}>
-      {id === 'routine' ? <RoutineScene /> : id === 'behavior' ? <BehaviorScene /> : <ReportScene />}
+    <ClientFrame active={active} sidebar={sidebar}>
+      {id === 'routine' ? <RoutineScene /> : id === 'behavior' ? <BehaviorScene /> : <ReportScene narrow={!sidebar} />}
     </ClientFrame>
   );
 }
@@ -390,7 +390,7 @@ function BoardScene() {
   );
 }
 
-/* ---------- Danışan ekranı: geniş düzende sol menü (Planla · Takip), dar düzende bölüm seçici ---------- */
+/* ---------- Danışan ekranı: geniş düzende sol menü (Planla · Takip), dar düzende altta yüzen çubuk ---------- */
 
 const PLAN = ['Seanslar', 'Notlar', 'Rapor', 'Danışan Bilgileri'];
 const WATCH = ['Davranışlar ve Olaylar', 'Ev Rutinleri', 'Gelişim'];
@@ -399,34 +399,38 @@ const NAV_ICON: Record<string, Icon> = {
   'Davranışlar ve Olaylar': 'locate-outline', 'Ev Rutinleri': 'repeat-outline', Gelişim: 'grid-outline',
 };
 
-function ClientFrame({ active, sidebar, single, children }: { active: string; sidebar: boolean; single: boolean; children: React.ReactNode }) {
+// Dar düzendeki alt çubuk (1 Aralık 2026): Rapor Gelişim'in içinde
+const BAR: [string, Icon, Icon][] = [
+  ['Rutin', 'repeat-outline', 'repeat'], ['Davranış', 'locate-outline', 'locate'], ['Gelişim', 'grid-outline', 'grid'], ['Notlar', 'create-outline', 'create'],
+];
+const BAR_OF: Record<string, string> = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', Rapor: 'Gelişim' };
+
+function ClientFrame({ active, sidebar, children }: { active: string; sidebar: boolean; children: React.ReactNode }) {
   const head = (
     <View style={styles.head}>
-      <Round icon="menu" />
-      {!sidebar && <Round icon="chevron-back" />}
+      <Round icon={sidebar ? 'menu' : 'chevron-back'} />
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-        <T s={19} w="700">Nazlı</T>
+        <View style={styles.inline}>
+          <T s={19} w="700">Nazlı</T>
+          {!sidebar && <Ico name="chevron-down" size={14} c={colors.muted} />}
+        </View>
         <T s={12} c={colors.muted} n={1}>8 yaş · Ebeveyn: Ayşe</T>
       </View>
       <Round icon="notifications-outline" />
     </View>
   );
-  // açık bölüm aydınlık (çerçevesiz): nerede olduğun görünür
-  const item = (label: string, cell: boolean) => {
-    const on = label === active;
-    const body = cell ? (
-      <Box key={label} bg={on ? WHITE : '#ECEEF3'} style={styles.gridItem}>
-        <T s={12} w={on ? '700' : '500'} c={on ? colors.navy : colors.muted} n={2} style={{ textAlign: 'center', flexShrink: 1 }}>{label}</T>
-      </Box>
-    ) : (
-      <Box key={label} bg={on ? colors.today : '#FAFBFC'} style={styles.nav}>
-        <Ico name={NAV_ICON[label]} size={16} c={on ? colors.navy : colors.muted} />
-        <T s={13} w={on ? '700' : '500'} style={{ flexShrink: 1 }}>{label}</T>
-      </Box>
-    );
-    return on ? <Glow key={label}>{body}</Glow> : body;
-  };
   if (sidebar) {
+    // açık bölüm aydınlık (çerçevesiz): nerede olduğun görünür
+    const item = (label: string) => {
+      const on = label === active;
+      const body = (
+        <Box key={label} bg={on ? colors.today : '#FAFBFC'} style={styles.nav}>
+          <Ico name={NAV_ICON[label]} size={16} c={on ? colors.navy : colors.muted} />
+          <T s={13} w={on ? '700' : '500'} style={{ flexShrink: 1 }}>{label}</T>
+        </Box>
+      );
+      return on ? <Glow key={label}>{body}</Glow> : body;
+    };
     return (
       <View style={{ flexDirection: 'row', gap: 16 }}>
         <Box bg="#FAFBFC" style={styles.side}>
@@ -441,7 +445,7 @@ function ClientFrame({ active, sidebar, single, children }: { active: string; si
           {([['Planla', PLAN], ['Takip', WATCH]] as [string, string[]][]).map(([g, items]) => (
             <View key={g} style={{ gap: 2 }}>
               <T s={10.5} w="700" c={colors.muted} style={styles.group}>{g}</T>
-              {items.map((x) => item(x, false))}
+              {items.map(item)}
             </View>
           ))}
         </Box>
@@ -449,14 +453,22 @@ function ClientFrame({ active, sidebar, single, children }: { active: string; si
       </View>
     );
   }
-  const rows = single ? [[...PLAN, ...WATCH]] : [PLAN, WATCH];
+  const on = BAR_OF[active];
   return (
     <View style={{ gap: 10 }}>
       {head}
-      <Box bg="#ECEEF3" style={styles.grid}>
-        {rows.map((row, i) => <View key={i} style={styles.gridRow}>{row.map((x) => item(x, true))}</View>)}
-      </Box>
       {children}
+      <Box line={colors.line} style={styles.bar}>
+        {BAR.map(([label, icon, iconOn]) => {
+          const cell = (
+            <Box key={label} bg={label === on ? '#E7E9EF' : WHITE} style={styles.barItem}>
+              <Ico name={label === on ? iconOn : icon} size={19} c={label === on ? colors.navy : colors.muted} />
+              <T s={10.5} w={label === on ? '700' : '500'} c={label === on ? colors.navy : colors.muted} n={1}>{label}</T>
+            </Box>
+          );
+          return label === on ? <Glow key={label}>{cell}</Glow> : cell;
+        })}
+      </Box>
     </View>
   );
 }
@@ -540,7 +552,7 @@ function BehaviorScene() {
   );
   return (
     <>
-      <View style={[styles.inline, { gap: 8, overflow: 'hidden' }]}>
+      <View style={[styles.inline, { gap: 8 }, desktop ? { paddingRight: 12, marginVertical: 4 } : { overflow: 'hidden' }]}>
         {pill('Hedef davranışlar', 2, true)}
         {pill('Diğer olaylar', 9)}
         {desktop && <View style={{ flex: 1 }} />}
@@ -598,9 +610,15 @@ function SessionScene() {
 
 /* ---------- 6 · Rapor: "Raporu aç", sonra "Aileye gönder" ---------- */
 
-function ReportScene() {
+function ReportScene({ narrow }: { narrow: boolean }) {
   return (
     <>
+      {narrow && (
+        <View style={[styles.inline, { gap: 8 }]}>
+          <Box line={colors.line} style={styles.bpill}><T s={13} w="600" n={1}>Gelişim</T></Box>
+          <Glow><Box bg={colors.navy} style={styles.bpill}><T s={13} w="700" c={WHITE} n={1}>Rapor</T></Box></Glow>
+        </View>
+      )}
       <Label>Ev rutini gözlem raporu (4 hafta)</Label>
       <Box style={styles.cardBox}>
         <T s={13} n={2}>Haftalık rutin kartı, adım tabloları ve davranış kaydı özeti.</T>
@@ -684,9 +702,8 @@ const styles = StyleSheet.create({
   switch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginVertical: 6 },
   group: { textTransform: 'uppercase', letterSpacing: 0.6, paddingHorizontal: 10, marginTop: 8, marginBottom: 2 },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10 },
-  grid: { borderRadius: 10, padding: 3, gap: 3 },
-  gridRow: { flexDirection: 'row', gap: 3 },
-  gridItem: { flex: 1, minWidth: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 4, borderRadius: 8 },
+  bar: { alignSelf: 'center', width: '88%', maxWidth: 420, height: 60, borderRadius: 30, padding: 5, flexDirection: 'row', gap: 2, marginTop: 4 },
+  barItem: { flex: 1, minWidth: 0, borderRadius: 25, alignItems: 'center', justifyContent: 'center', gap: 2 },
   add: { height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
   pill: { height: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   cardBox: { borderRadius: 16, padding: 14, gap: 10 },
