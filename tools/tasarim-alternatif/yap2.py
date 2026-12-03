@@ -9,8 +9,9 @@ stil = re.search(r'<style>.*?</style>', k1, re.S).group(0)
 tanim = re.search(r'<defs>(.*?)</defs>', k1, re.S).group(1)
 tanim = tanim.replace('<!--ISARET-->', '<symbol id="isaret" viewBox="0 0 200 180">%s</symbol>' % yollar)
 # 2. tur (kaynak2 → index2), 3. tur (kaynak3 → index3, 30112026 kararlarından sonra: gün başlıkları, üyelik 1+2, gri simge)
-# ve 4. tur (kaynak4 → index4, 2 Aralık geri bildirimi: özetin sunumu ve adı, Ev Rutinleri, Hazırlık, addaki "i", menü adı)
-for kay, cik in (('kaynak2.html', 'index2.html'), ('kaynak3.html', 'index3.html'), ('kaynak4.html', 'index4.html')):
+# 4. tur (kaynak4 → index4, 2 Aralık geri bildirimi: özetin sunumu ve adı, Ev Rutinleri, Hazırlık, addaki "i", menü adı)
+# ve 5. tur (kaynak5 → index5, 3 Aralık isteği: Davranışlar ve Olaylar sayfasının gösterimi; içerik aynı)
+for kay, cik in (('kaynak2.html', 'index2.html'), ('kaynak3.html', 'index3.html'), ('kaynak4.html', 'index4.html'), ('kaynak5.html', 'index5.html')):
     if not os.path.exists(os.path.join(H, kay)):
         continue
     sayfa = open(os.path.join(H, kay), encoding='utf-8').read()

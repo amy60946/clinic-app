@@ -1,0 +1,600 @@
+<title>Moyo Mercek Seçenekler 5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+<!--STIL-->
+<style>
+/* 5. tur (3 Aralık isteği): Davranışlar ve Olaylar sayfasının gösterimi. İçerik aynı; başlık, açılır bölümler, ekle düğmesinin yeri.
+   Çizimler uygulamanın açık renkleriyle ve dokunulabilir (details / küçük betik). Ortak parçalar <template> ile çoğaltılır. */
+.mk *{min-width:0}
+.mk [hidden]{display:none!important}
+.ph.mk .scr{overflow-y:auto;scrollbar-width:none;gap:6px}
+.ph.mk .scr::-webkit-scrollbar{display:none}
+.ph.mk .scr>*{flex:none}
+.mk svg.i{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mk .m{color:var(--m-muted);font-size:9px}
+.mk .strip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--m-line);border-radius:9px;padding:5px 8px;font-size:9px;color:var(--m-muted)}
+.mk .strip b{color:var(--m-navy)}
+.mk .dockbar.ctx span.on{background:rgba(15,27,61,.1);color:var(--m-navy)}
+/* bugünkü başlık */
+.mk .bt{display:flex;gap:7px;align-items:center}
+.mk .bt .ic{width:23px;height:23px;border-radius:12px;background:var(--m-today);display:grid;place-items:center;flex:none;color:var(--m-navy)}
+.mk .bt .tt{font-size:13px;font-weight:700;color:var(--m-navy);line-height:1.28}
+.mk .cta{background:var(--m-navy);color:#fff;font-weight:700;border-radius:8px;padding:8px 11px;font-size:10px;align-self:flex-start}
+.mk .ul{color:var(--m-navy);font-weight:700;text-decoration:underline;font-size:9px;display:flex;gap:4px;align-items:center;align-self:flex-start}
+/* açılır parçalar */
+.mk details{display:block}
+.mk summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.mk summary::-webkit-details-marker{display:none}
+.mk summary:focus-visible,.mk button:focus-visible{outline:2px solid #C99A2E;outline-offset:-2px;border-radius:6px}
+.mk .cv{color:var(--m-navy);transition:transform .15s}
+.mk details[open]>summary>.cv{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.mk .cv{transition:none}}
+.mk .sec>summary{padding:6px 2px;font-size:11px;font-weight:700;color:var(--m-navy)}
+.mk .sec>.sb2{display:flex;flex-direction:column;gap:6px;padding-bottom:4px}
+.mk .cnt{font-size:8.5px;font-weight:700;color:#565D70;background:#E4E7EE;border-radius:99px;padding:0 6px;line-height:15px;flex:none}
+.mk .add{margin-left:auto;display:flex;align-items:center;gap:3px;background:var(--m-navy);color:#fff;font-weight:700;font-size:9px;border-radius:99px;padding:4px 9px;flex:none;white-space:nowrap}
+.mk .add svg.i{width:9px;height:9px;stroke-width:2.8}
+.mk .grp{background:#fff;border:1px solid var(--m-line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.mk .grp>*+*{border-top:1px solid var(--m-line)}
+.mk .grp>details>summary,.mk .rowl{padding:8px 9px}
+.mk button.rowl{font:inherit;color:inherit;text-align:left;background:transparent;border:0;width:100%;display:flex;align-items:center;gap:6px;cursor:pointer}
+.mk .cd{background:#fff;border:1px solid var(--m-line);border-radius:10px}
+.mk .cd>summary{padding:9px}
+.mk .cd.arch{background:#FAFBFC}
+.mk .nm{flex:1;display:flex;flex-direction:column;gap:1px}
+.mk .nm b{font-size:10.5px;color:var(--m-navy);line-height:1.25}
+.mk .gear{color:var(--m-muted)}
+.mk .in{padding:0 9px 9px 28px;display:flex;flex-direction:column;gap:6px}
+.mk .lb{font-size:9px;font-weight:700;color:var(--m-navy);display:flex;align-items:center;gap:4px}
+.mk .bul{display:grid;gap:1px;font-size:9.5px}
+.mk .box{border:1px solid var(--m-line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;background:#FAFBFC}
+.mk .lnk{color:var(--m-navy);font-weight:700;font-size:9px}
+.mk .hint{font-size:8px;color:var(--m-muted);text-align:right}
+.mk .tb{display:grid;border:1px solid var(--m-line);border-radius:8px;overflow:hidden;font-size:9px;background:#fff}
+.mk .tb>*{padding:5px 6px;border-top:1px solid var(--m-line)}
+.mk .tb>b{background:#F7F8FA;color:var(--m-muted);font-size:8px;font-weight:700;border-top:0}
+.mk .tb i{display:block;font-style:normal;color:var(--m-muted);font-size:8px}
+.mk .tb.c3{grid-template-columns:42px 1fr 1fr}
+.mk .tb.c6{grid-template-columns:50px 64px 1fr 1fr 1fr 82px}
+.mk .sub>summary{padding:6px 0 5px;font-size:9.5px;font-weight:700;color:var(--m-navy);border-top:1px solid var(--m-line)}
+.mk .sub>summary .pv{font-weight:500;color:var(--m-muted);font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.mk .sub[open]>summary .pv{visibility:hidden}
+.mk .sub>.bd{padding:0 0 7px 19px;display:flex;flex-direction:column;gap:4px}
+.mk .dash{border:1.2px dashed #A9AEBB;border-radius:10px;padding:8px 9px;color:var(--m-navy);font-weight:700;font-size:10px;display:flex;align-items:center;gap:6px;justify-content:center}
+.mk .dash svg.i{width:10px;height:10px;stroke-width:2.6}
+.mk .fab{position:absolute;right:14px;bottom:56px;width:36px;height:36px;border-radius:18px;background:var(--m-navy);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,27,61,.32)}
+.mk .fab svg.i{width:15px;height:15px;stroke-width:2.4}
+.mk .seg3{display:flex;background:#E9ECF2;border-radius:8px;padding:2px;gap:2px}
+.mk .seg3 button{flex:1;font:600 9px/1.3 var(--body);color:var(--m-muted);background:transparent;border:0;border-radius:6px;padding:5px 2px;cursor:pointer;white-space:nowrap}
+.mk .seg3 button.on{background:#fff;color:var(--m-navy);font-weight:700}
+.mk .cap{font-size:8px;font-weight:700;letter-spacing:.05em;color:var(--m-muted);padding:5px 2px 0;display:flex;align-items:center;gap:6px}
+.mk .back{font:700 9.5px/1.3 var(--body);color:var(--m-navy);background:transparent;border:0;padding:2px 0;display:flex;align-items:center;gap:3px;cursor:pointer;align-self:flex-start}
+.mk .dt{font-size:12px;font-weight:700;color:var(--m-navy);line-height:1.25}
+.mk .sp{height:50px}
+.mk .out{border:1px solid var(--m-line);background:#fff;border-radius:8px;padding:3px 8px;font-size:9px;font-weight:600;color:var(--m-navy);flex:none}
+/* web çizimi */
+.wb{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--m-bg);font:500 10.5px/1.35 var(--body);color:var(--m-text);display:grid;grid-template-columns:148px 1fr;max-width:860px}
+.wb .side{background:#fff;border-right:1px solid var(--m-line);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.wb .side .who{font-size:12px;font-weight:700;color:var(--m-navy);padding:2px 6px 4px}
+.wb .side .g{font-size:8px;font-weight:700;letter-spacing:.05em;color:var(--m-muted);padding:8px 6px 3px}
+.wb .side span{padding:5px 6px;border-radius:7px;font-weight:600}
+.wb .side span.on{background:var(--m-today);color:var(--m-navy);font-weight:700}
+.wb .main{padding:12px 14px 16px;display:flex;flex-direction:column;gap:7px}
+.wb .split{display:grid;grid-template-columns:210px 1fr;gap:10px;align-items:start}
+.wb .pane{background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.wbcap{margin-top:22px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.wbcap span{font-weight:500;color:var(--muted)}
+@media (max-width:640px){.wb{grid-template-columns:1fr}.wb .side{display:none}.wb .split{grid-template-columns:1fr}.mk .tb.c6{grid-template-columns:42px 1fr 1fr}.mk .tb.c6>.x{display:none}}
+/* sayfa */
+.inv{margin-top:18px;display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr);gap:22px;align-items:start;max-width:900px}
+@media (max-width:640px){.inv{grid-template-columns:1fr}.inv .ph{justify-self:center}}
+ol.cont{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
+ol.cont b{color:var(--ink)}
+.same{margin-top:18px;max-width:86ch;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.same b{color:var(--ink)}
+.same ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.touch{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--soft);border-radius:999px;padding:3px 10px;margin-top:10px}
+.why,.qs,.src,.note2{max-width:860px}
+ul.pc li{display:block;position:relative;padding-left:22px}
+ul.pc li::before{position:absolute;left:0;top:0}
+label.pick input,.q input[type=radio]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;margin:0;border:2px solid var(--muted);border-radius:50%;background:transparent;cursor:pointer}
+label.pick input:checked,.q input[type=radio]:checked{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 42%,transparent 46%)}
+.q input[type=radio]{width:15px;height:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.feat{max-width:860px}
+table.feat td:first-child{font-weight:600;color:var(--ink)}
+@media (max-width:600px){table.feat td,table.feat th{padding:6px 5px}}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!--TANIMLAR-->
+    <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 20a8 8 0 100-16 8 8 0 000 16zM12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></symbol>
+    <symbol id="i-arch" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12"/></symbol>
+  </defs>
+</svg>
+
+<!-- ortak parçalar -->
+<template id="t-head"><div class="sb"></div><div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px"><use href="#i-down"/></svg></div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div></template>
+<template id="t-strip"><div class="strip"><svg class="i"><use href="#i-cal"/></svg><span><b>Sıradaki seans</b> · Çar 9 Ara · 15:00</span><svg class="i" style="margin-left:auto;width:10px;height:10px"><use href="#i-fwd"/></svg></div></template>
+<template id="t-dock"><div class="dockbar ctx"><span><svg class="i"><use href="#i-list"/></svg>Rutin</span><span class="on"><svg class="i"><use href="#i-pulse"/></svg>Davranış</span><span><svg class="i"><use href="#i-chart"/></svg>Gelişim</span><span><svg class="i"><use href="#i-note"/></svg>Notlar</span></div></template>
+<template id="t-tb3"><div class="hint">Öteki sütunlar için sağa kaydır ›</div><div class="tb c3"><b>Tarih</b><b>Öncül</b><b>Sonuç</b><span>1 Ara<i>19:40</i></span><span>Tablet kapatıldı</span><span>Ağladı, 10 dk sürdü</span><span>29 Kas<i>20:05</i></span><span>Zamanlayıcı çaldı</span><span>Kısa itiraz, kapattı</span><span>27 Kas<i>19:30</i></span><span>Yemeğe çağrıldı</span><span>Ağladı, odasına gitti</span></div></template>
+<template id="t-tb6"><div class="tb c6"><b>Tarih</b><b class="x">Bildiren</b><b>Öncül</b><b>Sonuç</b><b class="x">Uygulanan strateji</b><b class="x">Çocuğun tepkisi</b><span>1 Ara<i>19:40</i></span><span class="x">Elif</span><span>Tablet kapatıldı</span><span>Ağladı, 10 dk sürdü</span><span class="x">Önceden 5 dakika uyarısı</span><span class="x">Orta <i>3/5</i></span><span>29 Kas<i>20:05</i></span><span class="x">Elif</span><span>Zamanlayıcı çaldı</span><span>Kısa itiraz, kapattı</span><span class="x">Zamanlayıcı</span><span class="x">İyi <i>4/5</i></span><span>27 Kas<i>19:30</i></span><span class="x">Murat</span><span>Yemeğe çağrıldı</span><span>Ağladı, odasına gitti</span><span class="x">Hiçbiri</span><span class="x">Kötü <i>1/5</i></span></div></template>
+<template id="t-str"><div class="bul"><span>• Önceden 5 dakika uyarısı</span><span>• Zamanlayıcı kullan</span><span>• Kapattığında hemen övgü</span></div></template>
+<template id="t-mud"><div style="display:flex;gap:6px;align-items:flex-start"><div class="nm"><b style="font-size:9.5px">Önceden uyarı ve zamanlayıcı</b><span class="m">24 Kasım 2026</span></div></div><span class="lnk">+ Müdahale başlat</span><span class="m">Aile görmez; adı yalnız aileye gönderdiğin raporda görünür.</span></template>
+<!-- kartın içi, bugünkü gibi (hepsi alt alta) -->
+<template id="t-in1"><div class="in"><span>Tablet ya da televizyon kapatılınca ağlama ve bağırma.</span><div><div class="lb">Stratejiler</div><div data-tpl="t-str"></div></div><div class="box"><div class="lb"><svg class="i" style="width:10px;height:10px"><use href="#i-flag"/></svg>Müdahale işaretleri</div><div data-tpl="t-mud"></div></div><div data-tpl="t-tb3"></div></div></template>
+<template id="t-in1w"><div class="in"><span>Tablet ya da televizyon kapatılınca ağlama ve bağırma.</span><div><div class="lb">Stratejiler</div><div data-tpl="t-str"></div></div><div class="box"><div class="lb"><svg class="i" style="width:10px;height:10px"><use href="#i-flag"/></svg>Müdahale işaretleri</div><div data-tpl="t-mud"></div></div><div data-tpl="t-tb6"></div></div></template>
+<!-- öteki iki davranış ve iki alt bölümün içi -->
+<template id="t-in-b"><div class="in"><span>Kardeşiyle oyun sırasında vurma.</span><span class="m">Stratejiler, müdahale işaretleri ve olay tablosu bu davranışın kendi kayıtlarıyla.</span></div></template>
+<template id="t-other"><span class="m" style="padding:0 2px">Hedef davranışlara bağlı olmayan olaylar ve ebeveynin Moyo'da girdiği davranış kayıtları</span><div class="tb c3"><b>Tarih</b><b>Davranış</b><b>Öncül</b><span>30 Kas<i>akşam</i></span><span>Ödev başında masadan kalkma</span><span>Ödev saati başladı</span><span>28 Kas<i>08:10</i></span><span>Giyinmeyi reddetme</span><span>Okula hazırlık</span></div></template>
+<template id="t-arch"><span class="m" style="padding:0 2px">Ebeveyn arşivlenen davranışlar için olay bildiremez; kaydedilen olaylar durur.</span><div class="cd arch"><div style="display:flex;align-items:center;gap:6px;padding:9px"><svg class="i cv"><use href="#i-fwd"/></svg><div class="nm"><b>Yemekte masadan kalkma</b><span class="m">Başlangıç: 6 Eki · 4 olay</span></div><span class="out">Geri al</span></div></div></template>
+
+<div class="wrap">
+  <header>
+    <span class="ref">3 Aralık isteği · Davranışlar ve Olaylar</span>
+    <h1>Moyo Mercek seçenekleri, 5. tur</h1>
+    <p class="lead">Davranışlar ve Olaylar sayfasının içeriği aynı kalıyor: aynı bilgiler, aynı metinler, aynı düğmeler. Değişen yalnız gösterim: büyük başlık, açılır kapanır bölümler ve "+ Hedef davranış ekle" düğmesinin yeri. Hiçbiri ürüne girmedi; seçtiğinizi önce önizlemeye işlerim, siz bakıp onaylayınca ürüne alırım.</p>
+    <div class="how"><span><b>1</b> Her konuda bir seçeneği işaretleyin.</span><span><b>2</b> Alttaki <b>Seçimlerimi kopyala</b> düğmesine basın.</span><span><b>3</b> Kopyalanan satırı sohbete yapıştırın.</span></div>
+    <span class="touch">Çizimler dokunulabilir: başlıklara ve satırlara dokunun, açılıp kapanır.</span>
+    <nav class="toc" aria-label="Konular">
+      <a href="#bugun">Bugün</a><a href="#duzen">D1 · Sayfanın düzeni</a><a href="#ekle">D2 · Ekle düğmesi</a><a href="#kart">D3 · Açılan kartın içi</a><a href="#onizle">D4 · Önizleme bağlantısı</a><a href="#ozetim">Önerimin özeti</a>
+    </nav>
+  </header>
+
+  <!-- ================= bugün ================= -->
+  <section class="topic" id="bugun">
+    <span class="ref">Bugünkü ekran</span>
+    <h2>Sayfada bugün ne var</h2>
+    <p class="ask">Sözünüz: <q>Başlık kocaman, icon vs. var; açılır kapanır menüler uygun diye düşünüyorum; davranış ekle butonu daha iyi, güzel konumlandırılabilir.</q> Aşağıdaki altı parça her seçenekte durur.</p>
+    <div class="inv">
+      <div class="ph mk" style="height:540px" aria-label="Çizim: bugünkü Davranışlar ve Olaylar ekranı">
+        <div data-tpl="t-head"></div>
+        <div class="scr">
+          <div data-tpl="t-strip"></div>
+          <div class="bt"><span class="ic"><svg class="i"><use href="#i-target"/></svg></span><span class="tt">Hedef davranışlar ve bildirilen olaylar</span></div>
+          <span class="cta">+ Hedef davranış ekle</span>
+          <span class="ul"><svg class="i" style="width:10px;height:10px"><use href="#i-phone"/></svg>Ebeveyn deneyimini önizle</span>
+          <details class="cd"><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in1"></div></details>
+          <details class="cd"><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+          <details class="cd"><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+          <details class="cd"><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Diğer bildirilen olaylar</b><span class="m">Hedef davranışlara bağlı olmayan olaylar ve ebeveynin Moyo'da girdiği davranış kayıtları</span></span><span class="m" style="flex:none">5 kayıt</span></summary></details>
+          <div style="display:flex;align-items:center;gap:6px;padding:4px 2px"><svg class="i cv"><use href="#i-fwd"/></svg><svg class="i" style="color:var(--m-muted);width:11px;height:11px"><use href="#i-arch"/></svg><b style="color:var(--m-navy);font-size:10.5px">Arşivlenenler</b><span class="m">1</span></div>
+          <div class="sp"></div>
+        </div>
+        <div data-tpl="t-dock"></div>
+      </div>
+      <div>
+        <ol class="cont">
+          <li><b>Başlık:</b> yuvarlak simge + "Hedef davranışlar ve bildirilen olaylar". iPhone'da iki satır tutuyor.</li>
+          <li><b>"+ Hedef davranış ekle"</b> düğmesi: iPhone'da başlığın yanına sığmadığı için alt satıra düşüyor.</li>
+          <li><b>"Ebeveyn deneyimini önizle"</b> bağlantısı.</li>
+          <li><b>Hedef davranış kartları:</b> ad, başlangıç günü, olay sayısı, ayar. Açılınca açıklama, stratejiler, müdahale işaretleri ve olay tablosu.</li>
+          <li><b>Diğer bildirilen olaylar</b> kartı (açıklama cümlesi ve kayıt sayısıyla).</li>
+          <li><b>Arşivlenenler</b> (yalnız arşivde davranış varsa).</li>
+        </ol>
+        <div class="same" style="margin-top:14px">
+          <b>Hesabım</b> (ekranın kodundaki ölçülerden): iPhone'da başlık, düğme ve bağlantı, ilk davranıştan önce yaklaşık 150 nokta yer tutuyor; ekranın altıda biri kadar. Sayfanın adı zaten iki yerde yazıyor: telefonda alt çubukta "Davranış", web'de sol menüde "Davranışlar ve Olaylar". Dördüncü, beşinci ve altıncı parçalar bugün de açılır kapanır; ama üçü üç ayrı görünüşte (kart, kart, düz satır).
+        </div>
+      </div>
+    </div>
+    <div class="same">
+      <b>Üç düzen seçeneğinde de ortak olanlar</b>
+      <ul>
+        <li>Büyük başlık ve yuvarlak simge kalkar; sayfanın adı alt çubukta ve sol menüde kalır.</li>
+        <li>İçerik, metinler, ayar menüsü (Düzenle · Arşivle), "Geri al", olay tablosunun sütunları aynıdır.</li>
+        <li>Hiç hedef davranış yokken büyük "+ Hedef davranış ekle" çağrısı yerinde kalır.</li>
+        <li>Bildirimden gelince ilgili kayıt kendiliğinden açılır ve vurgulanır (bugünkü gibi).</li>
+        <li>"Sıradaki seans" şeridi yerinde kalır.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= D1 düzen ================= -->
+  <section class="topic" id="duzen">
+    <span class="ref">Moyo Mercek: D1</span>
+    <h2>Sayfanın düzeni</h2>
+    <p class="ask">Üç farklı yön. Çizimlerde "+ Ekle" düğmesi ve önizleme bağlantısı benim önerdiğim yerde duruyor; yerlerini D2 ve D4'te ayrıca seçersiniz.</p>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">A</span><h3>Üç açılır bölüm</h3><span class="badge">Önerim</span></div>
+        <div class="ph mk" style="height:540px" aria-label="Çizim A: Hedef davranışlar, Diğer bildirilen olaylar ve Arşivlenenler açılır bölümleri">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div data-tpl="t-strip"></div>
+            <details class="sec" open><summary><svg class="i cv"><use href="#i-fwd"/></svg>Hedef davranışlar<span class="cnt">3</span><span class="add" data-noop><svg class="i"><use href="#i-plus"/></svg>Ekle</span></summary>
+              <div class="sb2">
+                <div class="grp">
+                  <details><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in1"></div></details>
+                  <details><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+                  <details><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+                </div>
+                <span class="ul" style="padding-left:2px"><svg class="i" style="width:10px;height:10px"><use href="#i-phone"/></svg>Ebeveyn deneyimini önizle</span>
+              </div>
+            </details>
+            <details class="sec"><summary><svg class="i cv"><use href="#i-fwd"/></svg>Diğer bildirilen olaylar<span class="cnt">5</span></summary><div class="sb2"><div data-tpl="t-other"></div></div></details>
+            <details class="sec"><summary><svg class="i cv"><use href="#i-fwd"/></svg>Arşivlenenler<span class="cnt">1</span></summary><div class="sb2"><div data-tpl="t-arch"></div></div></details>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Üç bölüm aynı görünüşte, her birinde sayı; sayfa açılınca üçü de tek ekranda.</li><li>Davranışlar ayrı kartlar yerine tek listede; ilk davranış bugünkünden yaklaşık 110 nokta yukarıda başlar.</li><li>Hangi bölümü açık bıraktıysanız cihaz hatırlar.</li><li>Düşündüğünüz yön: açılır kapanır.</li><li class="con">"Diğer bildirilen olaylar"ın açıklama cümlesi yalnız bölüm açılınca görünür.</li><li class="con">Uzun bir tablo açıkken alttaki bölümlere inmek için kaydırmak gerekir (bugün de öyle).</li></ul>
+        <label class="pick"><input type="radio" name="d1" value="A"> A'yı seç</label>
+      </article>
+
+      <article class="opt">
+        <div class="opt-h"><span class="tag">B</span><h3>Üç sekme</h3></div>
+        <div class="ph mk" style="height:540px" data-panes aria-label="Çizim B: Hedef, Diğer olaylar ve Arşiv sekmeleri">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div data-tpl="t-strip"></div>
+            <div class="seg3" role="tablist" aria-label="Bölüm"><button type="button" class="on" data-go="h">Hedef 3</button><button type="button" data-go="o">Diğer olaylar 5</button><button type="button" data-go="a">Arşiv 1</button></div>
+            <div data-pane="h" style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:6px"><span class="ul"><svg class="i" style="width:10px;height:10px"><use href="#i-phone"/></svg>Ebeveyn deneyimini önizle</span><span class="add" data-noop><svg class="i"><use href="#i-plus"/></svg>Ekle</span></div>
+              <details class="cd"><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in1"></div></details>
+              <details class="cd"><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+              <details class="cd"><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+            </div>
+            <div data-pane="o" hidden style="display:flex;flex-direction:column;gap:6px"><div data-tpl="t-other"></div></div>
+            <div data-pane="a" hidden style="display:flex;flex-direction:column;gap:6px"><div data-tpl="t-arch"></div></div>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Sayfa en kısa hâlinde: aynı anda tek liste.</li><li>Sayılar sekmelerin üstünde, hep görünür.</li><li class="con">Diğer olaylar ve arşiv bir sekmenin arkasında kalır; bakmak için sekme değiştirmek gerekir.</li><li class="con">Telefonda alt çubuğun üstüne ikinci bir gezinme katmanı ekler.</li><li class="con">Açılır kapanır değil; düşündüğünüz yönle örtüşmüyor.</li></ul>
+        <label class="pick"><input type="radio" name="d1" value="B"> B'yi seç</label>
+      </article>
+
+      <article class="opt">
+        <div class="opt-h"><span class="tag">C</span><h3>Liste, dokununca ayrıntı sayfası</h3></div>
+        <div class="ph mk" style="height:540px" data-panes aria-label="Çizim C: sade liste; bir davranışa dokununca kendi sayfası açılır">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div data-pane="l" style="display:flex;flex-direction:column;gap:6px">
+              <div data-tpl="t-strip"></div>
+              <div class="cap">HEDEF DAVRANIŞLAR · 3<span class="add" data-noop><svg class="i"><use href="#i-plus"/></svg>Ekle</span></div>
+              <div class="grp">
+                <button type="button" class="rowl" data-go="d"><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-fwd"/></svg></button>
+                <button type="button" class="rowl" data-go="d"><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-fwd"/></svg></button>
+                <button type="button" class="rowl" data-go="d"><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-fwd"/></svg></button>
+              </div>
+              <span class="ul" style="padding-left:2px"><svg class="i" style="width:10px;height:10px"><use href="#i-phone"/></svg>Ebeveyn deneyimini önizle</span>
+              <div class="cap">DİĞER</div>
+              <div class="grp">
+                <div class="rowl"><span class="nm"><b>Diğer bildirilen olaylar</b></span><span class="cnt">5</span><svg class="i gear"><use href="#i-fwd"/></svg></div>
+                <div class="rowl"><span class="nm"><b>Arşivlenenler</b></span><span class="cnt">1</span><svg class="i gear"><use href="#i-fwd"/></svg></div>
+              </div>
+              <span class="m" style="text-align:center;padding-top:4px">Bir davranışa dokunun: sayfası açılır.</span>
+            </div>
+            <div data-pane="d" hidden style="display:flex;flex-direction:column;gap:7px">
+              <button type="button" class="back" data-go="l"><svg class="i" style="width:10px;height:10px"><use href="#i-back"/></svg>Davranışlar</button>
+              <div style="display:flex;gap:6px;align-items:flex-start"><div class="nm"><span class="dt">Ekranı kapatırken ağlama</span><span class="m">Başlangıç: 3 Kas · 14 olay</span></div><svg class="i gear"><use href="#i-gear"/></svg></div>
+              <span>Tablet ya da televizyon kapatılınca ağlama ve bağırma.</span>
+              <div><div class="lb">Stratejiler</div><div data-tpl="t-str"></div></div>
+              <div class="box"><div class="lb"><svg class="i" style="width:10px;height:10px"><use href="#i-flag"/></svg>Müdahale işaretleri</div><div data-tpl="t-mud"></div></div>
+              <div data-tpl="t-tb3"></div>
+            </div>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Liste en sade hâlinde: ad, başlangıç, olay sayısı.</li><li>Olay tablosu kendi sayfasında tam genişlikte. Web'de liste solda, ayrıntı sağda durur.</li><li class="con">Her davranış için bir kat içeri girilir ve geri dönülür; iki davranış aynı anda görülmez.</li><li class="con">En çok geliştirme isteyen seçenek: yeni bir sayfa ve bildirimden gelişin yeniden bağlanması.</li><li class="con">Açılır kapanır değil.</li></ul>
+        <label class="pick"><input type="radio" name="d1" value="C"> C'yi seç</label>
+      </article>
+    </div>
+
+    <p class="wbcap">Web'de A <span>· sol menü yerinde; geniş ekranda düğmenin tam adı sığar, tablo bütün sütunlarıyla görünür</span></p>
+    <div class="wb mk" aria-label="Çizim: A seçeneğinin web görünümü">
+      <div class="side"><span class="m" style="padding:2px 6px">‹ Tüm danışanlar</span><div class="who">Nazlı</div><div class="g">PLANLA</div><span>Seanslar</span><span>Notlar</span><span>Rapor</span><span>Danışan Bilgileri</span><div class="g">TAKİP</div><span class="on">Davranışlar ve Olaylar</span><span>Ev Rutinleri</span><span>Gelişim</span></div>
+      <div class="main">
+        <div data-tpl="t-strip"></div>
+        <details class="sec" open><summary><svg class="i cv"><use href="#i-fwd"/></svg>Hedef davranışlar<span class="cnt">3</span><span class="add" data-noop><svg class="i"><use href="#i-plus"/></svg>Hedef davranış ekle</span></summary>
+          <div class="sb2">
+            <div class="grp">
+              <details open><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in1w"></div></details>
+              <details><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+              <details><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in-b"></div></details>
+            </div>
+            <span class="ul" style="padding-left:2px"><svg class="i" style="width:10px;height:10px"><use href="#i-phone"/></svg>Ebeveyn deneyimini önizle</span>
+          </div>
+        </details>
+        <details class="sec"><summary><svg class="i cv"><use href="#i-fwd"/></svg>Diğer bildirilen olaylar<span class="cnt">5</span></summary><div class="sb2"><div data-tpl="t-other"></div></div></details>
+        <details class="sec"><summary><svg class="i cv"><use href="#i-fwd"/></svg>Arşivlenenler<span class="cnt">1</span></summary><div class="sb2"><div data-tpl="t-arch"></div></div></details>
+      </div>
+    </div>
+
+    <p class="wbcap">Web'de C <span>· liste solda, seçilen davranış sağda</span></p>
+    <div class="wb mk" aria-label="Çizim: C seçeneğinin web görünümü">
+      <div class="side"><span class="m" style="padding:2px 6px">‹ Tüm danışanlar</span><div class="who">Nazlı</div><div class="g">PLANLA</div><span>Seanslar</span><span>Notlar</span><span>Rapor</span><span>Danışan Bilgileri</span><div class="g">TAKİP</div><span class="on">Davranışlar ve Olaylar</span><span>Ev Rutinleri</span><span>Gelişim</span></div>
+      <div class="main">
+        <div data-tpl="t-strip"></div>
+        <div class="split">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="cap">HEDEF DAVRANIŞLAR · 3<span class="add" data-noop><svg class="i"><use href="#i-plus"/></svg>Ekle</span></div>
+            <div class="grp">
+              <div class="rowl" style="background:var(--m-today)"><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">14 olay</span></span></div>
+              <div class="rowl"><span class="nm"><b>Kardeşine vurma</b><span class="m">9 olay</span></span></div>
+              <div class="rowl"><span class="nm"><b>Yatma saati direnci</b><span class="m">6 olay</span></span></div>
+            </div>
+            <div class="cap">DİĞER</div>
+            <div class="grp"><div class="rowl"><span class="nm"><b>Diğer bildirilen olaylar</b></span><span class="cnt">5</span></div><div class="rowl"><span class="nm"><b>Arşivlenenler</b></span><span class="cnt">1</span></div></div>
+          </div>
+          <div class="pane">
+            <div style="display:flex;gap:6px;align-items:flex-start"><div class="nm"><span class="dt">Ekranı kapatırken ağlama</span><span class="m">Başlangıç: 3 Kas · 14 olay</span></div><svg class="i gear"><use href="#i-gear"/></svg></div>
+            <span>Tablet ya da televizyon kapatılınca ağlama ve bağırma.</span>
+            <div><div class="lb">Stratejiler</div><div data-tpl="t-str"></div></div>
+            <div class="box"><div class="lb"><svg class="i" style="width:10px;height:10px"><use href="#i-flag"/></svg>Müdahale işaretleri</div><div data-tpl="t-mud"></div></div>
+            <div data-tpl="t-tb6"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why">
+      <p><b>Neden A:</b> sayfada zaten açılıp kapanan üç şey var; A bunları tek kalıba sokuyor ve üstteki büyük başlığa gerek bırakmıyor. Uzman sayfayı açınca kaç hedef davranış, kaç başka olay ve kaç arşiv olduğunu tek bakışta görür, ilgilendiğini açar. Apple'ın tasarım rehberi, başlık gezinmedeki adı yineliyorsa başlık alanının boş bırakılabileceğini söylüyor. NN/g araştırması açılır bölümleri, kullanıcı bölümlerin aynı anda yalnız birkaçına baktığında öneriyor; birden çok bölüm aynı anda açık kalabilmeli. Linear'da grup başlıkları sayı taşır; baktığım klinik araçlarda (Jane, SimplePractice, Motivity, Rethink) bölümün adı yalnız sekmede ya da menüde yazıyor, sayfada ikinci bir büyük başlık görmedim.</p>
+      <p><b>C'yi ne zaman seçerdim:</b> bir çocukta on–on beş hedef davranış ve yüzlerce olay birikmeye başlarsa. Bugünkü kullanımda (çocuk başına birkaç davranış) fazladan bir kat gezinme getiriyor. Motivity ve Rethink gibi yoğun veri toplayan klinik araçlar bu kalıbı kullanıyor (arama özetlerinden; yardım sayfalarını açamadım). İleride gerekirse A'dan C'ye geçilebilir; veri aynı.</p>
+    </div>
+  </section>
+
+  <!-- ================= D2 ekle düğmesi ================= -->
+  <section class="topic" id="ekle">
+    <span class="ref">Moyo Mercek: D2</span>
+    <h2>"+ Hedef davranış ekle" nerede dursun</h2>
+    <p class="ask">Bugün düğme sayfanın en üstünde, başlıkla aynı satırda; iPhone'da alt satıra düşüyor. Çizimler A düzeni üzerinde; B ve C'de de aynı üç yer geçerli.</p>
+    <div class="opts">
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">1</span><h3>Bölüm başlığında küçük düğme</h3><span class="badge">Önerim</span></div>
+        <div class="ph mk" style="height:330px" aria-label="Çizim 1: Hedef davranışlar başlığının sağında küçük Ekle düğmesi">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <details class="sec" open><summary><svg class="i cv"><use href="#i-fwd"/></svg>Hedef davranışlar<span class="cnt">3</span><span class="add" data-noop><svg class="i"><use href="#i-plus"/></svg>Ekle</span></summary>
+              <div class="sb2"><div class="grp">
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+              </div></div>
+            </details>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Eklediği listenin başlığında durur; liste uzasa da yeri değişmez.</li><li>Yer tutmaz. Web'de tam adıyla yazar: "+ Hedef davranış ekle".</li><li>Bölüm kapalıyken de görünür.</li><li class="con">Küçük; ilk kez gelen biri kesikli satır kadar çabuk fark etmeyebilir. (Liste boşken büyük düğme zaten görünür.)</li></ul>
+        <label class="pick"><input type="radio" name="d2" value="1"> 1'i seç</label>
+      </article>
+
+      <article class="opt">
+        <div class="opt-h"><span class="tag">2</span><h3>Listenin sonunda kesikli satır</h3></div>
+        <div class="ph mk" style="height:330px" aria-label="Çizim 2: listenin sonunda kesikli Hedef davranış ekle satırı">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <details class="sec" open><summary><svg class="i cv"><use href="#i-fwd"/></svg>Hedef davranışlar<span class="cnt">3</span></summary>
+              <div class="sb2"><div class="grp">
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+              </div>
+              <div class="dash"><svg class="i"><use href="#i-plus"/></svg>Hedef davranış ekle</div></div>
+            </details>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Yeni davranışın düşeceği yerde durur; ne eklediği tam adıyla yazar.</li><li>Geniş, dokunması kolay.</li><li class="con">Bir davranış açıkken liste uzar; satır aşağıda kalır, kaydırmak gerekir.</li><li class="con">Her zaman bir satır yer tutar.</li></ul>
+        <label class="pick"><input type="radio" name="d2" value="2"> 2'yi seç</label>
+      </article>
+
+      <article class="opt">
+        <div class="opt-h"><span class="tag">3</span><h3>Yüzen yuvarlak "+"</h3></div>
+        <div class="ph mk" style="height:330px" aria-label="Çizim 3: alt çubuğun üstünde yüzen yuvarlak artı düğmesi">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <details class="sec" open><summary><svg class="i cv"><use href="#i-fwd"/></svg>Hedef davranışlar<span class="cnt">3</span></summary>
+              <div class="sb2"><div class="grp">
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="m">Başlangıç: 3 Kas · 9 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+                <div class="rowl"><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Yatma saati direnci</b><span class="m">Başlangıç: 10 Kas · 6 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></div>
+              </div></div>
+            </details>
+            <div class="sp"></div>
+          </div>
+          <span class="fab"><svg class="i"><use href="#i-plus"/></svg></span>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Kaydırsanız da hep görünür.</li><li class="con">Telefonda alt menü de yüzüyor; iki yüzen katman üst üste biner ve tablonun son satırlarını örter.</li><li class="con">Neyi eklediği yazmaz (yalnız "+").</li><li class="con">Yüzen düğme, ekranda en sık yapılan iş içindir (Android tasarım rehberi); hedef davranış eklemek seyrek bir iş.</li><li class="con">Web'de yüzen düğme alışılmış değil; orada yine sağ üstte düğme gerekir, yani iki ayrı çözüm.</li></ul>
+        <label class="pick"><input type="radio" name="d2" value="3"> 3'ü seç</label>
+      </article>
+    </div>
+    <div class="why"><p><b>Neden 1:</b> düğme ait olduğu listenin başlığında, hep aynı yerde ve yer tutmadan durur. NN/g'ye göre nesnesinden uzakta duran düğme gözden kaçar; yüzen düğmeler de çoğu zaman fark edilmez, tek yol olmamalıdır. Asana bölüm başlığında "+" kullanır. Todoist ve Trello'da ekleme satırı listenin sonundadır; Asana forumunda kullanıcılar bu satırın açılan içerikle aşağıda kalmasından yakınıyor. İsterseniz 1 ile 2 birlikte de olur (başlıkta küçük düğme, listenin sonunda kesikli satır); sohbete "D2 → 1 + 2" yazmanız yeter.</p></div>
+  </section>
+
+  <!-- ================= D3 kartın içi ================= -->
+  <section class="topic" id="kart">
+    <span class="ref">Moyo Mercek: D3</span>
+    <h2>Açılan davranış kartının içi</h2>
+    <p class="ask">Bir hedef davranışı açınca bugün dört şey alt alta geliyor: açıklama, stratejiler, müdahale işaretleri ve en altta olay tablosu. iPhone'da tablo ilk ekranın altında kalıyor; görmek için kaydırmak gerekiyor. İçerik üç seçenekte de aynı.</p>
+    <div class="opts">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">K1</span><h3>Bugünkü gibi, hepsi alt alta</h3></div>
+        <div class="ph mk" style="height:470px" aria-label="Çizim K1: açıklama, stratejiler, müdahale işaretleri ve olay tablosu alt alta">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div class="grp"><details open><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary><div data-tpl="t-in1"></div></details></div>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Değişiklik yok; her şey açık, tek bakışta.</li><li class="con">Olay tablosu en altta; telefonda ilk ekrana sığmaz.</li><li class="con">Müdahale kutusunun açıklama yazıları her kartta yinelenir.</li></ul>
+        <label class="pick"><input type="radio" name="d3" value="K1"> K1'i seç</label>
+      </article>
+
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">K2</span><h3>Özetli açılır satırlar</h3><span class="badge">Önerim</span></div>
+        <div class="ph mk" style="height:470px" aria-label="Çizim K2: Olaylar açık; Stratejiler ve Müdahale işaretleri özetli kapalı satırlar">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div class="grp"><details open><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary>
+              <div class="in" style="gap:0">
+                <span style="padding-bottom:6px">Tablet ya da televizyon kapatılınca ağlama ve bağırma.</span>
+                <details class="sub"><summary><svg class="i cv" style="width:11px;height:11px"><use href="#i-fwd"/></svg>Stratejiler<span class="cnt">3</span><span class="pv">Önceden 5 dakika uyarısı, Zamanlayıcı kullan, …</span></summary><div class="bd"><div data-tpl="t-str"></div></div></details>
+                <details class="sub"><summary><svg class="i cv" style="width:11px;height:11px"><use href="#i-fwd"/></svg>Müdahale işaretleri<span class="cnt">1</span><span class="pv">Önceden uyarı ve zamanlayıcı · 24 Kas</span></summary><div class="bd"><div data-tpl="t-mud"></div></div></details>
+                <details class="sub" open><summary><svg class="i cv" style="width:11px;height:11px"><use href="#i-fwd"/></svg>Olaylar<span class="cnt">14</span></summary><div class="bd" style="padding-left:0"><div data-tpl="t-tb3"></div></div></details>
+              </div>
+            </details></div>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Kart açılınca olaylar hemen görünür.</li><li>Kapalı satır içindekini özetler (ilk stratejiler, son müdahalenin adı ve günü); çoğu zaman açmaya gerek kalmaz.</li><li>İkisini birlikte açıp tablodaki "Uygulanan strateji" ile listeyi karşılaştırabilirsiniz.</li><li>Sayfanın geri kalanıyla aynı kalıp: açılır satır.</li><li class="con">İç içe üç kat açılır (bölüm, davranış, satır); girinti ve küçük okla ayırıyorum.</li></ul>
+        <label class="pick"><input type="radio" name="d3" value="K2"> K2'yi seç</label>
+      </article>
+
+      <article class="opt">
+        <div class="opt-h"><span class="tag">K3</span><h3>Kartın içinde üç sekme</h3></div>
+        <div class="ph mk" style="height:470px" aria-label="Çizim K3: Olaylar, Stratejiler ve Müdahale sekmeleri">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div class="grp"><details open><summary><svg class="i cv"><use href="#i-fwd"/></svg><span class="nm"><b>Ekranı kapatırken ağlama</b><span class="m">Başlangıç: 3 Kas · 14 olay</span></span><svg class="i gear"><use href="#i-gear"/></svg></summary>
+              <div class="in" data-panes>
+                <span>Tablet ya da televizyon kapatılınca ağlama ve bağırma.</span>
+                <div class="seg3" role="tablist" aria-label="Kartın içi"><button type="button" class="on" data-go="o">Olaylar 14</button><button type="button" data-go="s">Stratejiler 3</button><button type="button" data-go="m">Müdahale 1</button></div>
+                <div data-pane="o"><div data-tpl="t-tb3"></div></div>
+                <div data-pane="s" hidden><div data-tpl="t-str"></div></div>
+                <div data-pane="m" hidden style="display:flex;flex-direction:column;gap:3px"><div data-tpl="t-mud"></div></div>
+              </div>
+            </details></div>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock"></div>
+        </div>
+        <ul class="pc"><li>Kart boyu kısa ve sabit; aynı anda tek içerik.</li><li>İç içe ok yok.</li><li class="con">Stratejiler ile olaylar aynı anda görünmez; karşılaştırmak için sekme değiştirmek gerekir.</li><li class="con">Sayfaya açılır satırın yanında ikinci bir kalıp (sekme) ekler.</li></ul>
+        <label class="pick"><input type="radio" name="d3" value="K3"> K3'ü seç</label>
+      </article>
+    </div>
+    <div class="why"><p><b>Neden K2:</b> uzman karta çoğunlukla olaylara bakmak için giriyor; K2'de tablo ilk sırada açık geliyor, stratejiler ve müdahale ise birer satırda özetleniyor. Açık söyleyeyim: NN/g çok katlı iç içe açılır yapılara karşı uyarıyor ve K2 üçüncü katı ekliyor. Kapalı satırlar özet taşıdığı için çoğu zaman açmak gerekmez; önizlemede kalabalık gelirse K1'e dönmek kolaydır. Web'de yer bol olduğu için aynı düzen daha ferah durur; orada Stratejiler satırını açık getirebilirim.</p></div>
+  </section>
+
+  <!-- ================= D4 önizleme ================= -->
+  <section class="topic" id="onizle">
+    <span class="ref">Moyo Mercek: D4</span>
+    <h2>"Ebeveyn deneyimini önizle" bağlantısı</h2>
+    <p class="ask">Ebeveynin Moyo'da olay bildirirken göreceği ekranı açar. Seyrek kullanılan ikincil bir işlem; bugün başlığın hemen altında, en görünür yerde duruyor.</p>
+    <div class="qs">
+      <div class="q"><b>Bağlantı nerede dursun?</b>
+        <fieldset><legend class="sr">Önizleme bağlantısının yeri</legend>
+          <label><input type="radio" name="d4" value="Listenin altında"> Hedef davranışlar listesinin altında <span class="badge" style="margin-left:4px">Önerim</span></label>
+          <label><input type="radio" name="d4" value="Başlıkta simge"> Bölüm başlığında, "+ Ekle"nin yanında telefon simgesi</label>
+          <label><input type="radio" name="d4" value="Bugünkü yerinde"> Bugünkü gibi en üstte</label>
+        </fieldset>
+        <small>Çizimlerde listenin altında duruyor. Simge seçeneğinde yazı olmaz; simgeye basılı tutunca ya da üstüne gelince adı görünür. Aynı önizleme, hedef davranış ekleme ve düzenleme penceresinin içinde de var; o yerinde kalır.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= önerinin özeti ================= -->
+  <section class="topic" id="ozetim">
+    <span class="ref">Özet</span>
+    <h2>Önerimin özeti</h2>
+    <div class="tblwrap"><table class="feat">
+      <tr><th>Konu</th><th>Önerim</th><th>Kazanç</th></tr>
+      <tr><td>D1 · Düzen</td><td>A · Üç açılır bölüm</td><td>Büyük başlık kalkar; üç bölüm tek kalıpta, sayılarıyla.</td></tr>
+      <tr><td>D2 · Ekle düğmesi</td><td>1 · Bölüm başlığında</td><td>Hep aynı yerde, yer tutmadan.</td></tr>
+      <tr><td>D3 · Kartın içi</td><td>K2 · Özetli açılır satırlar</td><td>Olay tablosu ilk sırada; stratejiler ve müdahale birer satır.</td></tr>
+      <tr><td>D4 · Önizleme</td><td>Listenin altında</td><td>İkincil işlem, ikincil yerde.</td></tr>
+    </table></div>
+    <p class="note2">Seçiminizi önce önizlemeye işlerim (iPhone ve web birlikte). Siz önizlemede bakıp onaylayınca ana dala ve TestFlight'a alırım. Veritabanında değişiklik gerekmiyor.</p>
+  </section>
+
+  <footer class="srcs">
+    <b>Kaynaklar.</b> Tarama 3 Aralık 2026'da yapıldı. "Açıldı" denenleri okudum; "arama özeti" denenlerin sayfası bu ortamdan açılamadı, yalnız arama sonucundaki özetine bakıldı. Doğrulanamayanlar: Joon Health uzman panelinin bu ekranı (herkese açık sayfası yalnız tanıtım), ürünlerdeki başlık boyutları, Material 3 sitesi, Todoist ve Apple destek sayfaları. Satıcı sayfaları satıcının kendi anlatımıdır.
+    <ul>
+      <li>Açıldı · Accordions on Desktop, Nielsen Norman Group: <a href="https://www.nngroup.com/articles/accordions-on-desktop/">nngroup.com</a></li>
+      <li>Açıldı · Accordions for Complex Website Content, Nielsen Norman Group: <a href="https://www.nngroup.com/articles/accordions-complex-content/">nngroup.com</a></li>
+      <li>Açıldı · Accordions on Mobile, Nielsen Norman Group: <a href="https://www.nngroup.com/articles/mobile-accordions/">nngroup.com</a></li>
+      <li>Açıldı · Closeness of Actions and Objects in GUI Design, Nielsen Norman Group: <a href="https://www.nngroup.com/articles/closeness-of-actions-and-objects-gui/">nngroup.com</a></li>
+      <li>Açıldı · Apple Human Interface Guidelines, Toolbars: <a href="https://developer.apple.com/design/human-interface-guidelines/toolbars">developer.apple.com</a></li>
+      <li>Açıldı · Apple Human Interface Guidelines, Disclosure controls: <a href="https://developer.apple.com/design/human-interface-guidelines/disclosure-controls">developer.apple.com</a></li>
+      <li>Açıldı · Apple Human Interface Guidelines, Lists and tables: <a href="https://developer.apple.com/design/human-interface-guidelines/lists-and-tables">developer.apple.com</a></li>
+      <li>Açıldı · Floating action button, Android Developers: <a href="https://developer.android.com/develop/ui/compose/components/fab">developer.android.com</a></li>
+      <li>Açıldı · Display options, Linear: <a href="https://linear.app/docs/display-options">linear.app</a></li>
+      <li>Açıldı · Charting, Jane: <a href="https://jane.app/guide/chapter-4-charting">jane.app</a></li>
+      <li>Arama özeti · View learner details, Motivity: <a href="https://help.motivity.net/view-learner-details-e.g.-programs-teams-and-historical-data">help.motivity.net</a></li>
+      <li>Arama özeti · Behavior Support Programming, Rethink: <a href="https://rethinkautism.atlassian.net/wiki/spaces/NSGSC/pages/3137798958/Behavior+Support+Programming.">rethinkautism.atlassian.net</a></li>
+      <li>Arama özeti · Setting up programs, Hi Rasmus: <a href="https://help.hirasmus.com/knowledge/setting-up-programs-an-overview">help.hirasmus.com</a></li>
+      <li>Arama özeti · Client Overview, SimplePractice: <a href="https://support.simplepractice.com/hc/en-us/articles/18314732128653">support.simplepractice.com</a></li>
+      <li>Arama özeti · Introduction to sections, Todoist: <a href="https://todoist.com/help/articles/introduction-to-sections">todoist.com</a></li>
+      <li>Arama özeti · Adding cards, Trello: <a href="https://support.atlassian.com/trello/docs/adding-cards">support.atlassian.com</a></li>
+      <li>Arama özeti · "Add a task to this group" konusu, Asana forumu: <a href="https://forum.asana.com/t/add-a-task-to-this-group-button-not-working-in-the-project-list-view/1083768">forum.asana.com</a></li>
+    </ul>
+  </footer>
+</div>
+
+<div class="dock" role="region" aria-label="Seçimlerim">
+  <div class="dock-in">
+    <div id="ozet" aria-live="polite"></div>
+    <button class="copy" id="kopya" type="button">Seçimlerimi kopyala</button>
+    <textarea id="yedek" hidden readonly aria-label="Kopyalanacak metin"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ortak parçalar: <div data-tpl="kimlik"> yerine şablonun kopyası (iç içe şablon için birkaç geçiş)
+  for (var pass = 0; pass < 4; pass++) {
+    var hs = document.querySelectorAll('[data-tpl]');
+    if (!hs.length) break;
+    for (var i = 0; i < hs.length; i++) {
+      var t = document.getElementById(hs[i].getAttribute('data-tpl'));
+      if (t && t.content) hs[i].replaceWith(t.content.cloneNode(true)); else hs[i].removeAttribute('data-tpl');
+    }
+  }
+  // çizimlerde sekme / sayfa değişimi: [data-panes] içinde data-go → data-pane
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-noop]')) { e.preventDefault(); return; }
+    var go = e.target.closest('[data-go]');
+    if (!go) return;
+    var root = go.closest('[data-panes]');
+    if (!root) return;
+    var key = go.getAttribute('data-go');
+    var panes = root.querySelectorAll('[data-pane]');
+    for (var i = 0; i < panes.length; i++) if (panes[i].closest('[data-panes]') === root) panes[i].hidden = panes[i].getAttribute('data-pane') !== key;
+    var btns = root.querySelectorAll('.seg3 [data-go]');
+    for (var j = 0; j < btns.length; j++) if (btns[j].closest('[data-panes]') === root) btns[j].classList.toggle('on', btns[j] === go);
+    var scr = root.querySelector('.scr'); if (scr) scr.scrollTop = 0;
+  });
+
+  var TOPICS = [['d1', 'D1 (sayfanın düzeni)'], ['d2', 'D2 (ekle düğmesi)'], ['d3', 'D3 (kartın içi)'], ['d4', 'D4 (önizleme bağlantısı)']];
+  var KEY = 'mercek.secenek.v5';
+  var ozet = document.getElementById('ozet'), yedek = document.getElementById('yedek'), btn = document.getElementById('kopya');
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function state() { var s = {}; TOPICS.forEach(function (t) { s[t[0]] = val(t[0]); }); return s; }
+  function text() { var s = state(); return 'Davranışlar ve Olaylar · 5. tur · ' + TOPICS.map(function (t) { return 'Moyo Mercek: ' + t[1] + ' → ' + (s[t[0]] || 'seçmedim'); }).join('; '); }
+  function render() {
+    var s = state();
+    var n = TOPICS.filter(function (t) { return s[t[0]]; }).length;
+    ozet.innerHTML = window.matchMedia('(max-width: 600px)').matches
+      ? 'Seçildi: <b>' + n + ' / ' + TOPICS.length + '</b>'
+      : 'Seçimlerim: ' + TOPICS.map(function (t) { return t[1].replace(/ \(.*\)$/, '') + ' <b>' + (s[t[0]] || '–') + '</b>'; }).join(' · ');
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    Object.keys(saved).forEach(function (k) {
+      var els = document.querySelectorAll('input[name="' + k + '"]');
+      for (var i = 0; i < els.length; i++) if (els[i].value === saved[k]) els[i].checked = true;
+    });
+  } catch (e) {}
+  document.addEventListener('change', render);
+  window.addEventListener('resize', render);
+  btn.addEventListener('click', function () {
+    var t = text();
+    function shown(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Metni seçip kopyalayın'; setTimeout(function () { btn.textContent = 'Seçimlerimi kopyala'; }, 2400); }
+    function manual() { yedek.hidden = false; yedek.value = t; yedek.focus(); yedek.select(); shown(false); }
+    try { navigator.clipboard.writeText(t).then(function () { shown(true); }, manual); } catch (e) { manual(); }
+  });
+  render();
+})();
+</script>
