@@ -25,6 +25,7 @@ import BottomSheet from '../../components/BottomSheet';
 import type { ClientCtx } from '../client/ClientScreen';
 import { SheetFrame, GhostButton } from '../training/parts';
 import { track } from '../../lib/track';
+import { useCached } from '../../lib/cached';
 import { useLayout } from '../../lib/layout';
 import { SwipeTabs, hScrollGuard } from '../../lib/tabSwipe';
 import { loadAbcEvents, listGoals } from '../../lib/clinic';
@@ -67,6 +68,13 @@ type Props = ClientCtx & {
 };
 
 const NO_P2: Phase2 = { behavior: false, phases: false };
+// Bölümün okuduğu her şey tek kayıtta (bellekte 'behaviors:<bağ>'); boş değerler sabit (her çizimde yeni dizi olmasın)
+type Loaded = {
+  list: TargetBehavior[]; incidents: Incident[]; abc: AbcEvent[]; goals: Record<string, string>; parents: Record<string, string>;
+  p2: Phase2; phases: BehaviorPhase[] | null;
+};
+const NONE: never[] = [];
+const NO_NAMES: Record<string, string> = {};
 const PERIOD_LABEL = 'Strateji listesi değişti';
 
 type TabId = 'targets' | 'other' | 'archive';
@@ -75,20 +83,11 @@ const TABS: readonly TabId[] = ['targets', 'other', 'archive'];
 export default function BehaviorsTab({ client, me, data, today, sample,focus, onScrollTo, setFab, hint, topics }: Props) {
   const { desktop, width } = useLayout();
   const stack = width < 900;   // dar web penceresi: liste ile ayrıntı yan yana sığmaz, alt alta
-  const [list, setList] = useState<TargetBehavior[] | null>(null);
-  const [incidents, setIncidents] = useState<Incident[]>([]);
-  const [abc, setAbc] = useState<AbcEvent[]>([]);
-  const [goals, setGoals] = useState<Record<string, string>>({});
-  const [parents, setParents] = useState<Record<string, string>>({});
-  const [missing, setMissing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<TabId>('targets');
   const [picked, setPicked] = useState<string | null>(null);  // telefonda penceresi açık, geniş ekranda sağda gösterilen hedef davranış
   const [hl, setHl] = useState<string | null>(null);         // vurgulanan satır (bildirimden gelen kayıt)
   const [lost, setLost] = useState(false);                    // bildirimdeki kayıt bulunamadı
   const [sheet, setSheet] = useState<null | { edit: TargetBehavior | null } | 'preview'>(null);
-  const [p2, setP2] = useState<Phase2>(NO_P2);
-  const [phases, setPhases] = useState<BehaviorPhase[] | null>(null);   // null: tablo yok (müdahale işareti gizli)
   const [phaseSheet, setPhaseSheet] = useState<null | { behavior: TargetBehavior; edit: BehaviorPhase | null; kind: PhaseKind; label?: string }>(null);
   const [menu, openMenu] = useActionMenu();
   // Kayıt türü çoklu seçim: Moyo güncellenene dek kapalı (eski Moyo çok türlü davranışa olay gönderemez; ortak akislar.md 27.3)
@@ -98,27 +97,35 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const sheetScroll = useRef<ScrollView>(null);
   const sheetContent = useRef<View>(null);
 
-  const reload = useCallback(async () => {
-    try {
-      const [bs, is, ab, gs, ps, sup, ph] = await Promise.all([
-        loadBehaviors(client.link_id),
-        loadIncidents(client.link_id),
-        // davranış kaydı okunamazsa danışan verisindeki kopya (ekranı durdurmaz)
-        loadAbcEvents(client.child_id).catch(() => abcFallback.current),
-        listGoals(client.link_id).then((g) => Object.fromEntries(g.map((x) => [x.id, x.title]))).catch(() => ({} as Record<string, string>)),
-        loadParents(client.link_id, client.parents)
-          .then((p) => Object.fromEntries(p.filter((x) => x.id).map((x) => [x.id as string, x.name]))).catch(() => ({} as Record<string, string>)),
-        // Rapor Aşama 2: yoklama ya da okuma olmazsa alanlar gizli kalır (ekranı durdurmaz)
-        phase2Supported().catch(() => NO_P2),
-        loadPhases(client.link_id).catch(() => null),
-      ]);
-      setList(bs); setIncidents(is); setAbc(ab); setGoals(gs); setParents(ps); setP2(sup); setPhases(sup.phases ? ph : null); setError(null);
-    } catch (e) {
-      if (e instanceof BehaviorsNotInstalled) setMissing(true); else setError(errorText(e));
-      setList([]);
-    }
+  // Yedi okuma birlikte ve bellekte ("Moyo Mercek: G2"): bölüm yeniden açılınca liste beklemeden görünür, yenisi arkada okunur;
+  // kayıttan sonra da liste ekranda kalır. Okunamazsa eldeki liste durur, üstte "Yüklenemedi".
+  const loadAll = useCallback(async (): Promise<Loaded> => {
+    const [bs, is, ab, gs, ps, sup, ph] = await Promise.all([
+      loadBehaviors(client.link_id),
+      loadIncidents(client.link_id),
+      // davranış kaydı okunamazsa danışan verisindeki kopya (ekranı durdurmaz)
+      loadAbcEvents(client.child_id).catch(() => abcFallback.current),
+      listGoals(client.link_id).then((g) => Object.fromEntries(g.map((x) => [x.id, x.title]))).catch(() => ({} as Record<string, string>)),
+      loadParents(client.link_id, client.parents)
+        .then((p) => Object.fromEntries(p.filter((x) => x.id).map((x) => [x.id as string, x.name]))).catch(() => ({} as Record<string, string>)),
+      // Rapor Aşama 2: yoklama ya da okuma olmazsa alanlar gizli kalır (ekranı durdurmaz)
+      phase2Supported().catch(() => NO_P2),
+      loadPhases(client.link_id).catch(() => null),
+    ]);
+    return { list: bs, incidents: is, abc: ab, goals: gs, parents: ps, p2: sup, phases: sup.phases ? ph : null };
   }, [client.link_id, client.child_id, client.parents]);
-  useEffect(() => { if (!sample) reload(); }, [reload, sample]);
+  const loaded = useCached<Loaded>(sample ? null : `behaviors:${client.link_id}`, loadAll);
+  const got = loaded.data;
+  const missing = !got && loaded.error instanceof BehaviorsNotInstalled;
+  const error = loaded.error && !(loaded.error instanceof BehaviorsNotInstalled) ? errorText(loaded.error) : null;
+  const list: TargetBehavior[] | null = got ? got.list : loaded.error ? NONE : null;
+  const incidents: Incident[] = got?.incidents ?? NONE;
+  const abc: AbcEvent[] = got?.abc ?? NONE;
+  const goals = got?.goals ?? NO_NAMES;
+  const parents = got?.parents ?? NO_NAMES;
+  const p2 = got?.p2 ?? NO_P2;
+  const phases = got ? got.phases : null;   // null: tablo yok (müdahale işareti gizli)
+  const reload = loaded.reload;
 
   const shown = useMemo(() => (list ?? []).filter((b) => !b.archived), [list]);
   const archived = useMemo(() => (list ?? []).filter((b) => b.archived), [list]);

@@ -15,7 +15,10 @@ export type Homework = {
   drafts: number;
 };
 
-export async function loadHomework(client: Client, tasks: Task[], today: string): Promise<Homework> {
+// `tasks` bir söz de olabilir: plan ve öneriler adımları beklemeden okunur (seans penceresi; "Moyo Mercek: G2")
+export async function loadHomework(client: Client, tasks: Task[] | Promise<Task[]>, today: string): Promise<Homework> {
+  const tasksP = Promise.resolve(tasks);
+  tasksP.catch(() => {});   // hata aşağıda await ile gelir; o âna dek "yakalanmadı" uyarısı çıkmasın
   const [plan, sugg] = await Promise.all([
     loadPlan({ kind: 'link', linkId: client.link_id, clinicId: client.clinic_id }),
     listSuggestions(client.link_id).catch(() => [] as Suggestion[]),
@@ -25,7 +28,7 @@ export async function loadHomework(client: Client, tasks: Task[], today: string)
     plan.legacy ? Promise.resolve(null) : loadModuleGoals(ids).catch(() => null),
     loadPublished(client.link_id).catch(() => null),
   ]);
-  const groups = groupSuggestions(sugg, tasks, today).filter((r) => visibleGroup(r, today));
+  const groups = groupSuggestions(sugg, await tasksP, today).filter((r) => visibleGroup(r, today));
   const live = plan.goals.filter((g) => !g.archived);
   return {
     items: pub ? publishItems({ goals: plan.goals, modules: plan.modules, groups, changes: sugg, pub, links }) : null,

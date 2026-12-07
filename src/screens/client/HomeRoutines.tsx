@@ -20,7 +20,7 @@ import { PickBar, PickBarState } from './StepPicker';
 import { listSuggestions } from '../../lib/clinic';
 import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
 import { buildTrend, DEFAULT_WEEKS, type StepClass } from '../../lib/trendCore';
-import { getTrendSource, loadSampleSource, type TrendSource } from '../../lib/trendData';
+import { getTrendSource, loadSampleSource, peekTrendSource, type TrendSource } from '../../lib/trendData';
 import { routineBoard, NO_ROUTINE, type RoutineCard, type StepLine } from '../../lib/routineCards';
 import { errorText } from '../../lib/errors';
 import { track } from '../../lib/track';
@@ -90,7 +90,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   useEffect(() => { if (view === 'suggest') { setSheet('sent'); onView('week'); } }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rapor ve Gelişim'le aynı veri (2 dakika önbellek); örnek ailede cihazda üretilir
-  const [src, setSrc] = useState<TrendSource | null>(null);
+  const [src, setSrc] = useState<TrendSource | null>(() => (data.sample ? null : peekTrendSource(client.link_id, today, data.abc) ?? null));   // bellekte varsa beklemeden (G2)
   const [err, setErr] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
   useEffect(() => {

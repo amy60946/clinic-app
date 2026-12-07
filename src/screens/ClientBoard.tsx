@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../theme';
@@ -12,6 +12,7 @@ import { useNotifications } from '../lib/notificationsContext';
 import { notificationChildren } from '../lib/notifications';
 import { loadTrainingsFor, loadDetail, type Training } from '../lib/training';
 import { track } from '../lib/track';
+import { useCached } from '../lib/cached';
 
 // Tüm danışanlar (kullanıcı kararı 2 Kasım 2026: dikkat panosu "liste + neden"; ortak clinic_attention_summary, veritabani.md 23).
 // Danışan başına tek satır; bölümler Senin sıran · Ebeveynden yeni · Sessiz kalanlar · Diğer danışanlar. Neden çipleri yalnız olgu
@@ -47,13 +48,20 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
   onTrainings?: (ts: Training[] | null) => void;                    // yüklenen eğitim listesi (hatırlatma planı yeniden okumasın); null: okunamadı
 }) {
   const [q, setQ] = useState('');
-  const [att, setAtt] = useState<Record<string, Attention> | null>(null);
+  // Önce eldeki pano, arkada yenileme ("Moyo Mercek: G2"): danışandan dönünce bölümler beklemeden çizilir (önce düz liste
+  // görünüp sonra bölümlere ayrılıyordu). Ana ekranın Başlarken kartı aynı okumayı kullanır ('attention'). null: işlev yok.
+  const attC = useCached<Record<string, Attention> | null>('attention', loadAttention, { maxAgeMs: 10_000 });
+  const att = attC.data ?? null;
   const [seen, setSeen] = useState<Record<string, string>>(() => peekSeen(me.id));
   const { items: notes, markRead } = useNotifications();
   const [who, setWho] = useState<string>('all');
+  // liste yenilenince (ana ekran yeniden okudu) pano da yenilenir; ilk açılışı useCached yapar
+  const firstClients = useRef(clients);
+  useEffect(() => { if (clients !== firstClients.current) { firstClients.current = clients; attC.reload(); } }, [clients]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    loadAttention().then((a) => { setAtt(a); onAttention?.(a); }).catch(() => { setAtt(null); onAttention?.(null); });
-  }, [clients]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (attC.data !== undefined) onAttention?.(attC.data);
+    else if (attC.error) onAttention?.(null);
+  }, [attC.data, attC.error]); // eslint-disable-line react-hooks/exhaustive-deps
   // Takip Planı kapalıyken danışan başına eğitim özeti (sunucuda eğitim tabloları yoksa neden eklenmez)
   const [training, setTraining] = useState<Record<string, TrainingStat> | null>(null);
   useEffect(() => {
