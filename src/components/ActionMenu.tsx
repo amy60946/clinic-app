@@ -3,6 +3,7 @@ import { View, Text, Pressable, Modal, StyleSheet, Platform, useWindowDimensions
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
+import { tick } from '../lib/haptics';
 
 // Uygulamanın kendi menüsü (kullanıcı isteği 3 Kasım 2026: "üç nokta, Sürüyor/Ulaşıldı gibi düğmelerin açılan pencereleri
 // uygulamanın UI'ıyla güncellensin; şu an Apple menüsü gibi"). İşleyiş referansı: Apple HIG — iPad'de dokunulan yerin yanında
@@ -42,6 +43,7 @@ function ActionMenu({ spec, onClose }: { spec: Open | null; onClose: () => void 
   // iOS'ta bir pencere kapanırken başka pencere açılamaz: seçilen işlem menü kapanınca çalışır
   const pick = (f?: () => void) => {
     if (!f) return onClose();
+    tick();
     if (Platform.OS === 'ios') { pending.current = f; onClose(); } else { onClose(); setTimeout(f, 0); }
   };
   const run = () => { const f = pending.current; pending.current = null; f?.(); };

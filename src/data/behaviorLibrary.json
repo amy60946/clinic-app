@@ -1,0 +1,1651 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "key": "ofke-nobeti",
+   "kind": "behavior",
+   "title": "Öfke nöbeti (ağlayıp yere atılma)",
+   "stems": [
+    "öfke",
+    "sinir",
+    "kriz",
+    "nöbet",
+    "tantrum"
+   ],
+   "hints": [
+    "ağl",
+    "bağır",
+    "yere",
+    "tepin",
+    "atıl"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Ne tetikliyor, sonra ne oluyor: ABC",
+   "description": "Ağlama, bağırma ya da yere atılmanın birlikte görüldüğü an. Çocuk sakinleşip yaptığı işe dönünce biter. Kısa bir itiraz cümlesi sayılmaz.",
+   "strategies": [
+    "Önceden haber ver: 5 dakika kaldı",
+    "Sakin ve kısa konuş, tartışmaya girme",
+    "Güvenli bir yerde yanında bekle",
+    "Sakinleşince kısa konuş",
+    "Sakin kaldığı anları fark et ve söyle"
+   ],
+   "antecedents": [
+    "Bir isteğine hayır denildi",
+    "Sevdiği etkinlik bitirildi",
+    "Yorgun ya da açtı",
+    "Bir iş istendi",
+    "Bir geçiş anıydı"
+   ],
+   "consequences": [
+    "Sakince yanında beklendi",
+    "İstediği verildi",
+    "Dikkati başka yere çekildi",
+    "Kısa konuşuldu",
+    "İstek ertelendi"
+   ]
+  },
+  {
+   "key": "aglama",
+   "kind": "behavior",
+   "title": "İstediği olmayınca ağlama",
+   "stems": [
+    "ağl",
+    "sızlan",
+    "mızıkçı",
+    "mızmız"
+   ],
+   "hints": [
+    "isted",
+    "olmay",
+    "hayır",
+    "verilm"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Hangi anlarda olduğunu görmek için: ABC",
+   "description": "Bir isteği karşılanmadığında başlayan ağlama ya da sızlanma. Çocuk sakinleşince biter. Canı yandığında ağlaması sayılmaz.",
+   "strategies": [
+    "İki seçenek sun",
+    "Duygusunu adlandır: Üzüldün, biliyorum",
+    "Sakin bir sesle bir kez yanıt ver",
+    "Sakinleşince kısa konuş",
+    "İsteğini sözle söylediğinde hemen fark et"
+   ],
+   "antecedents": [
+    "Bir isteğine hayır denildi",
+    "Beklemesi gerekti",
+    "Yorgun ya da açtı",
+    "Kardeşi bir şey aldı",
+    "Plan değişti"
+   ],
+   "consequences": [
+    "Sakince yanıt verildi",
+    "İstediği verildi",
+    "Seçenek sunuldu",
+    "Dikkati başka yere çekildi",
+    "Görmezden gelindi"
+   ]
+  },
+  {
+   "key": "bagirma",
+   "kind": "behavior",
+   "title": "Bağırarak konuşma",
+   "stems": [
+    "bağır",
+    "çığlık",
+    "ses"
+   ],
+   "hints": [
+    "yüksek",
+    "konuş",
+    "kız"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Ev içinde konuşurken ya da bir şey isterken sesini belirgin biçimde yükseltmesi. Oyunda neşeyle bağırması ve dışarıda seslenmesi sayılmaz.",
+   "strategies": [
+    "Kendin alçak sesle yanıt ver",
+    "Sakin sesi önceden birlikte dene",
+    "Alçak sesle istediğinde hemen yanıt ver",
+    "Sakin sesle konuştuğunda fark et ve söyle"
+   ],
+   "antecedents": [
+    "Bir isteği yanıtlanmadı",
+    "Kardeşiyle tartıştı",
+    "Oyun bölündü",
+    "Ortam gürültülüydü",
+    "Bir iş istendi"
+   ],
+   "consequences": [
+    "Alçak sesle yanıt verildi",
+    "İsteği yerine getirildi",
+    "Ona da bağırıldı",
+    "Sakin ses hatırlatıldı",
+    "Görmezden gelindi"
+   ]
+  },
+  {
+   "key": "vurma",
+   "kind": "behavior",
+   "title": "Başkasına vurma",
+   "stems": [
+    "vur",
+    "döv",
+    "tekme",
+    "tokat",
+    "yumruk"
+   ],
+   "hints": [
+    "el",
+    "arkadaş",
+    "anne",
+    "baba",
+    "itiyor",
+    "itme",
+    "itti"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Neden olduğunu görmek için: ABC",
+   "description": "Eliyle, ayağıyla ya da bir eşyayla başka birine vurması, tekme atması ya da itmesi. Kurallı oyunda kazara değmesi sayılmaz.",
+   "strategies": [
+    "Hemen araya gir, kısa ve sakin dur",
+    "Ne yapabileceğini söyle: Kızdım de",
+    "Sık olduğu anlardan önce yanında ol",
+    "Sakinleşince kısa konuş",
+    "Nazik dokunduğunda fark et ve söyle"
+   ],
+   "antecedents": [
+    "Oyuncağı alındı",
+    "Bir isteğine hayır denildi",
+    "Oyunda kaybetti",
+    "Kalabalık ya da gürültülü ortam",
+    "Yorgun ya da açtı"
+   ],
+   "consequences": [
+    "Araya girildi",
+    "Ortamdan ayrıldı",
+    "Oyuncak geri verildi",
+    "Kısa konuşuldu",
+    "Karşıdaki ağladı"
+   ]
+  },
+  {
+   "key": "kardese-vurma",
+   "kind": "behavior",
+   "title": "Kardeşine vurma",
+   "stems": [
+    "kardeş",
+    "abla",
+    "abi",
+    "ağabey"
+   ],
+   "hints": [
+    "vur",
+    "döv",
+    "çimdik",
+    "kavga",
+    "itiyor",
+    "itme",
+    "itti"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Kavgayı neyin başlattığı önemli: ABC",
+   "description": "Kardeşine eliyle, ayağıyla ya da bir eşyayla vurması, çimdiklemesi ya da itmesi. Birlikte oynarken kazara değmesi sayılmaz.",
+   "strategies": [
+    "Hemen araya gir, ikisini ayır",
+    "Sıra ve paylaşım kuralını önceden konuş",
+    "Ne yapabileceğini söyle: Bana gel",
+    "Birlikte iyi oynadıklarında fark et",
+    "Sakinleşince kısa konuş"
+   ],
+   "antecedents": [
+    "Kardeşi oyuncağını aldı",
+    "Sıra tartışması oldu",
+    "Kardeşi ilgi gördü",
+    "Aynı şeyi istediler",
+    "Yorgun ya da açtı"
+   ],
+   "consequences": [
+    "Araya girildi",
+    "İkisi ayrıldı",
+    "Oyuncak geri verildi",
+    "Kardeşi ağladı",
+    "Kısa konuşuldu"
+   ]
+  },
+  {
+   "key": "isirma",
+   "kind": "behavior",
+   "title": "Isırma",
+   "stems": [
+    "ısır"
+   ],
+   "hints": [
+    "arkadaş",
+    "kardeş",
+    "kol"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Hangi anlarda olduğunu görmek için: ABC",
+   "description": "Başka birini ya da kendini dişleriyle ısırması ya da ısırmaya kalkması. Yemek ya da oyuncak ısırması sayılmaz.",
+   "strategies": [
+    "Hemen ve sakin bir sesle durdur",
+    "Ne yapabileceğini göster: Hayır de",
+    "Sık olduğu anlardan önce yakında ol",
+    "Nazik dokunduğunda fark et ve söyle"
+   ],
+   "antecedents": [
+    "Oyuncağı alındı",
+    "Kalabalık ortam",
+    "Yorgun ya da açtı",
+    "Bir isteğine hayır denildi"
+   ],
+   "consequences": [
+    "Durduruldu",
+    "Ortamdan ayrıldı",
+    "Karşıdaki ağladı",
+    "Kısa konuşuldu",
+    "İstediği verildi"
+   ]
+  },
+  {
+   "key": "esya-firlatma",
+   "kind": "behavior",
+   "title": "Eşya fırlatma",
+   "stems": [
+    "fırlat",
+    "savur"
+   ],
+   "hints": [
+    "eşya",
+    "oyunca",
+    "yere",
+    "atıyor",
+    "atma",
+    "kır"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Ne tetikliyor, sonra ne oluyor: ABC",
+   "description": "Bir eşyayı ya da oyuncağı birine, duvara ya da yere atması. Top gibi atılmak için yapılmış oyuncakla oynaması sayılmaz.",
+   "strategies": [
+    "Sakin ve kısa durdur",
+    "Kızınca ne yapabileceğini birlikte seç",
+    "Atılabilecek bir şey göster: yastık, top",
+    "Sakinleşince birlikte topla",
+    "Sakin kaldığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Oyun istediği gibi gitmedi",
+    "Bir isteğine hayır denildi",
+    "Bir iş istendi",
+    "Etkinlik bitirildi"
+   ],
+   "consequences": [
+    "Durduruldu",
+    "Eşya kaldırıldı",
+    "Birlikte toplandı",
+    "Kısa konuşuldu",
+    "İstediği verildi"
+   ]
+  },
+  {
+   "key": "kaba-soz",
+   "kind": "behavior",
+   "title": "Kaba söz söyleme",
+   "stems": [
+    "küfür",
+    "küfr",
+    "kaba",
+    "argo",
+    "hakaret",
+    "laf"
+   ],
+   "hints": [
+    "söz",
+    "söyle",
+    "kelime",
+    "ad"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Birine ya da bir durum için küfür, hakaret ya da aşağılayıcı bir ad kullanması. Bir sözcüğü anlamını bilmeden tekrar etmesi ayrı tutulur.",
+   "strategies": [
+    "Sakin ve kısa yanıt ver, büyütme",
+    "Yerine söyleyebileceği sözü öner",
+    "Kızgınlığını sözle söylediğinde fark et",
+    "Evdeki dil kuralını önceden konuş"
+   ],
+   "antecedents": [
+    "Kızdı ya da kaybetti",
+    "Kardeşiyle tartıştı",
+    "Ekranda duydu",
+    "Bir isteğine hayır denildi"
+   ],
+   "consequences": [
+    "Sakince yanıt verildi",
+    "Güldü ya da tepki gördü",
+    "Yeni söz önerildi",
+    "Görmezden gelindi"
+   ]
+  },
+  {
+   "key": "yonerge-uymama",
+   "kind": "behavior",
+   "title": "Yönergeye uymama",
+   "stems": [
+    "yönerge",
+    "talimat",
+    "uym",
+    "dinlem",
+    "itaat"
+   ],
+   "hints": [
+    "söz",
+    "söylen",
+    "istenen",
+    "iste",
+    "yapm"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Hangi istekte zorlandığını görmek için: ABC",
+   "description": "Kendisine açıkça söylenen bir isteği belirli bir süre içinde (ör. bir dakika) yapmaya başlamaması. Söylenen işi duymadığı ya da anlamadığı durumlar sayılmaz.",
+   "strategies": [
+    "Yakına gel, göz göze gelince söyle",
+    "Tek ve kısa bir istek söyle",
+    "İki seçenek sun",
+    "İlk adımı birlikte başlat",
+    "Yaptığında hemen fark et ve söyle"
+   ],
+   "antecedents": [
+    "Ekran ya da oyun sırasında",
+    "Birden çok iş istendi",
+    "Uzaktan söylendi",
+    "Yorgun ya da açtı",
+    "Sevmediği bir iş"
+   ],
+   "consequences": [
+    "İstek tekrarlandı",
+    "Birlikte yapıldı",
+    "İş başkası tarafından yapıldı",
+    "İstek ertelendi",
+    "Yaptığında övüldü"
+   ]
+  },
+  {
+   "key": "ekran-kapatma",
+   "kind": "behavior",
+   "title": "Ekranı kapatırken ağlama",
+   "stems": [
+    "ekran",
+    "tablet",
+    "telefon",
+    "televizyon",
+    "tv"
+   ],
+   "hints": [
+    "kapat",
+    "ağl",
+    "bırak",
+    "süre",
+    "oyun"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Öncesi ve sonrası önemli: ABC",
+   "description": "Ekran süresi bitince ağlaması, itiraz etmesi ya da cihazı vermemesi. Ekranı kapatma isteğiyle başlar, çocuk başka bir işe geçince biter.",
+   "strategies": [
+    "Önceden haber ver: 5 dakika kaldı",
+    "Görsel zamanlayıcı kullan",
+    "Bittikten sonra ne yapacağını önceden seç",
+    "Kapattığında hemen fark et ve söyle",
+    "Sakin ve kısa konuş, pazarlığa girme"
+   ],
+   "antecedents": [
+    "Süre bitti, uyarı yapılmadı",
+    "Süre bitti, uyarı yapıldı",
+    "Oyunun ortasında kapatıldı",
+    "Yemek ya da yatma saati geldi",
+    "Kardeşi izlemeye devam etti"
+   ],
+   "consequences": [
+    "Sakince beklendi",
+    "Ek süre verildi",
+    "Başka bir etkinliğe geçildi",
+    "Cihaz alındı",
+    "Kısa konuşuldu"
+   ]
+  },
+  {
+   "key": "yatma-direnci",
+   "kind": "behavior",
+   "title": "Yatma saatinde yatağa gitmeme",
+   "stems": [
+    "yatma",
+    "yatağ",
+    "yatak",
+    "uyku",
+    "uyu"
+   ],
+   "hints": [
+    "diren",
+    "kalk",
+    "geç",
+    "saat",
+    "itiraz",
+    "istem"
+   ],
+   "direction": "decrease",
+   "log": "duration",
+   "logWhy": "Ne kadar sürdüğü önemli: Süre",
+   "description": "Yatma saati söylendikten sonra yatağa gitmemesi, yataktan kalkması ya da uzun pazarlık etmesi. Yatma saatinin söylenmesiyle başlar, çocuk yatakta kalınca biter.",
+   "strategies": [
+    "Her akşam aynı sırayı izle",
+    "Önceden haber ver: 10 dakika kaldı",
+    "Yatmadan önce ekranı kapat",
+    "Kısa ve sakin bir iyi geceler sözü belirle",
+    "Yatağında kaldığında sabah fark et ve söyle"
+   ],
+   "antecedents": [
+    "Ekran yatmaya yakın kapandı",
+    "Kardeşi hâlâ uyanıktı",
+    "Gün içinde uyudu",
+    "Evde misafir vardı",
+    "Yatma saati değişti"
+   ],
+   "consequences": [
+    "Sakince yatağa götürüldü",
+    "Yanında kalındı",
+    "Ek süre verildi",
+    "Kısa konuşuldu",
+    "Sabah fark edilip söylendi"
+   ]
+  },
+  {
+   "key": "sabah-hazirlanma",
+   "kind": "behavior",
+   "title": "Sabah hazırlanırken oyalanma",
+   "stems": [
+    "sabah",
+    "hazırlan",
+    "okul"
+   ],
+   "hints": [
+    "oyalan",
+    "diren",
+    "geç",
+    "giyin",
+    "kahvalt",
+    "yavaş"
+   ],
+   "direction": "decrease",
+   "log": "duration",
+   "logWhy": "Ne kadar sürdüğü önemli: Süre",
+   "description": "Sabah kalktıktan sonra hazırlanma işlerine (giyinme, kahvaltı, çanta) başlamaması ya da sık sık bırakması. Kalkışla başlar, kapıdan çıkınca biter.",
+   "strategies": [
+    "Sabah işlerini resimli listeye dök",
+    "Kıyafeti akşamdan birlikte seç",
+    "Görsel zamanlayıcı kullan",
+    "Her adımı bitirince fark et ve söyle",
+    "Ekranı sabah açma"
+   ],
+   "antecedents": [
+    "Geç yattı",
+    "Ekran açıktı",
+    "Kıyafet seçilmemişti",
+    "Kardeşiyle tartıştı",
+    "Okul ya da etkinlik istemiyordu"
+   ],
+   "consequences": [
+    "Hatırlatıldı",
+    "Birlikte yapıldı",
+    "Yerine yapıldı",
+    "Geç kalındı",
+    "Bitirince fark edildi"
+   ]
+  },
+  {
+   "key": "odeve-erteleme",
+   "kind": "behavior",
+   "title": "Ödeve oturmayı erteleme",
+   "stems": [
+    "ödev",
+    "ders"
+   ],
+   "hints": [
+    "erte",
+    "otur",
+    "başla",
+    "kaç",
+    "zorlan"
+   ],
+   "direction": "decrease",
+   "log": "duration",
+   "logWhy": "Başlaması ne kadar sürüyor: Süre",
+   "description": "Ödev saati söylendikten sonra masaya oturup ilk işe başlamaması. Ödev saatinin söylenmesiyle başlar, ilk işe başlayınca biter.",
+   "strategies": [
+    "Her gün aynı saati ve yeri belirle",
+    "İlk adımı küçült: yalnız ilk soru",
+    "Görsel zamanlayıcı kullan",
+    "Başladığında hemen fark et ve söyle",
+    "Masadaki dikkat dağıtıcıları kaldır"
+   ],
+   "antecedents": [
+    "Ekran ya da oyun sırasında",
+    "Ödev zor ya da uzundu",
+    "Okuldan yorgun geldi",
+    "Masa dağınıktı",
+    "Kardeşi oynuyordu"
+   ],
+   "consequences": [
+    "Hatırlatıldı",
+    "Birlikte başlandı",
+    "Ödev ertelendi",
+    "Kısa ara verildi",
+    "Başlayınca övüldü"
+   ]
+  },
+  {
+   "key": "sofradan-kalkma",
+   "kind": "behavior",
+   "title": "Yemek sırasında sofradan kalkma",
+   "stems": [
+    "sofra",
+    "masa"
+   ],
+   "hints": [
+    "kalk",
+    "yemek",
+    "otur",
+    "kaç"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez kalktığı yeterli: Sıklık",
+   "description": "Yemek bitmeden ve izin almadan masadan kalkması. Tuvalete gitmek için izin isteyip kalkması sayılmaz.",
+   "strategies": [
+    "Sofrada ekranı kapat",
+    "Yemek süresini kısa ve belli tut",
+    "Masada küçük bir görev ver",
+    "Oturduğu sürece fark et ve söyle"
+   ],
+   "antecedents": [
+    "Ekran açıktı",
+    "Sevmediği yemek vardı",
+    "Aç değildi",
+    "Kardeşi kalktı"
+   ],
+   "consequences": [
+    "Masaya geri çağrıldı",
+    "Yemek kaldırıldı",
+    "Görmezden gelindi",
+    "Oturunca fark edildi"
+   ]
+  },
+  {
+   "key": "yemek-secme",
+   "kind": "behavior",
+   "title": "Yeni yiyeceği reddetme",
+   "stems": [
+    "yiyece",
+    "sebze",
+    "seçici",
+    "yemek"
+   ],
+   "hints": [
+    "redd",
+    "tat",
+    "yeni",
+    "seç",
+    "yeme"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Tabağına konan yeni ya da az bildiği bir yiyeceği tatmadan geri itmesi ya da istememesi. Tadıp sevmediğini söylemesi sayılmaz.",
+   "strategies": [
+    "Yeni yiyeceği bildiği bir yiyecekle koy",
+    "Küçük bir lokma yeterli de",
+    "Kendin de aynı yiyecekten ye",
+    "Tattığında fark et ve söyle",
+    "Yemeği hazırlarken yardım etsin"
+   ],
+   "antecedents": [
+    "Tabakta yeni yiyecek vardı",
+    "Aç değildi",
+    "Yemekten önce atıştırdı",
+    "Yemek görünüşü farklıydı"
+   ],
+   "consequences": [
+    "Israr edilmedi",
+    "Başka yemek verildi",
+    "Bir lokma tattı",
+    "Kısa konuşuldu"
+   ]
+  },
+  {
+   "key": "elinden-kacma",
+   "kind": "behavior",
+   "title": "Dışarıda elinden kaçma",
+   "stems": [
+    "kaç"
+   ],
+   "hints": [
+    "dışarı",
+    "sokak",
+    "elin",
+    "park",
+    "market",
+    "koş",
+    "bırak"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Dışarıda yetişkinin elini bırakıp ya da yanından ayrılıp izinsiz uzaklaşması. Parkta izin verilen alanda koşması sayılmaz.",
+   "strategies": [
+    "Çıkmadan önce kuralı kısa söyle",
+    "Yürürken elini tutmasını oyunlaştır",
+    "Yanında yürüdüğü her an fark et",
+    "Kalabalık yerlerde sürekli el ele yürü"
+   ],
+   "antecedents": [
+    "İlgisini çeken bir şey gördü",
+    "Kalabalık yer",
+    "Çıkmak istemiyordu",
+    "Bekleme sırası"
+   ],
+   "consequences": [
+    "Peşinden koşuldu",
+    "Durduruldu ve el tutuldu",
+    "Eve dönüldü",
+    "Kısa konuşuldu"
+   ]
+  },
+  {
+   "key": "sira-beklememe",
+   "kind": "behavior",
+   "title": "Sırasını beklememe",
+   "stems": [
+    "sıra",
+    "bekle"
+   ],
+   "hints": [
+    "zorlan",
+    "sabır",
+    "araya",
+    "itiş",
+    "oyun"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Oyunda ya da bir işte sırası gelmeden araya girmesi, başkasının sırasını alması. Sırasını sözle istemesi sayılmaz.",
+   "strategies": [
+    "Kimin sırası olduğunu görünür yap",
+    "Beklerken yapacağı küçük bir iş ver",
+    "Bekleme süresini kısa başlat",
+    "Beklediğinde hemen fark et ve söyle"
+   ],
+   "antecedents": [
+    "Kardeşiyle oyun",
+    "Sevdiği oyuncak tekti",
+    "Uzun bekleme",
+    "Kalabalık ortam"
+   ],
+   "consequences": [
+    "Sırası hatırlatıldı",
+    "Sıra verildi",
+    "Oyun durdu",
+    "Beklediğinde övüldü"
+   ]
+  },
+  {
+   "key": "soz-kesme",
+   "kind": "behavior",
+   "title": "Konuşanın sözünü kesme",
+   "stems": [
+    "söz",
+    "araya"
+   ],
+   "hints": [
+    "kes",
+    "konuş",
+    "böl"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Başkası konuşurken araya girip kendi konuşmaya başlaması. Acil bir durumu haber vermesi sayılmaz.",
+   "strategies": [
+    "Söz almak için bir işaret belirle",
+    "İşaret verince kısa sürede yanıt ver",
+    "Beklediğinde fark et ve söyle",
+    "Telefon görüşmesinden önce oyun hazırla"
+   ],
+   "antecedents": [
+    "Yetişkinler konuşuyordu",
+    "Telefon görüşmesi",
+    "Bir şey anlatmak istedi",
+    "Misafir vardı"
+   ],
+   "consequences": [
+    "Hemen yanıt verildi",
+    "Beklemesi hatırlatıldı",
+    "Görmezden gelindi",
+    "Beklediğinde dinlendi"
+   ]
+  },
+  {
+   "key": "paylasmama",
+   "kind": "behavior",
+   "title": "Oyuncağını paylaşmama",
+   "stems": [
+    "paylaş"
+   ],
+   "hints": [
+    "oyunca",
+    "kardeş",
+    "arkadaş",
+    "vermi",
+    "verme"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Ortak oyunda bir oyuncağı istendiğinde vermeyi reddetmesi, saklaması ya da elinden çekip alması. Çok özel bir eşyasını vermek istememesi ayrı tutulur.",
+   "strategies": [
+    "Paylaşılmayacak özel eşyaları önceden ayır",
+    "Sırayla oynamak için zamanlayıcı kullan",
+    "Paylaştığında hemen fark et",
+    "Önce kısa bir süre paylaşmayı dene"
+   ],
+   "antecedents": [
+    "Kardeşi ya da arkadaşı istedi",
+    "Sevdiği oyuncaktı",
+    "Oyunun ortasıydı",
+    "Misafir çocuk geldi"
+   ],
+   "consequences": [
+    "Oyuncak alındı",
+    "Sıra kuruldu",
+    "Arkadaşı ağladı",
+    "Paylaşınca övüldü"
+   ]
+  },
+  {
+   "key": "izinsiz-alma",
+   "kind": "behavior",
+   "title": "İzin almadan eşya alma",
+   "stems": [
+    "izin",
+    "izinsiz",
+    "habersiz"
+   ],
+   "hints": [
+    "al",
+    "eşya",
+    "başkası",
+    "çanta"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Başkasına ait bir eşyayı sormadan alması ya da kullanması. Ortak kullanılan eşyalar sayılmaz.",
+   "strategies": [
+    "Kimin eşyası olduğunu belirgin yap",
+    "Nasıl izin isteneceğini birlikte dene",
+    "İzin istediğinde hemen fark et",
+    "Sakin bir sesle geri vermesini iste"
+   ],
+   "antecedents": [
+    "Eşya ortadaydı",
+    "Kardeşinin eşyasıydı",
+    "Merak etti",
+    "İstediği şey ona verilmemişti"
+   ],
+   "consequences": [
+    "Geri verildi",
+    "Kısa konuşuldu",
+    "Fark edilmedi",
+    "İzin isteyince verildi"
+   ]
+  },
+  {
+   "key": "tirnak-yeme",
+   "kind": "behavior",
+   "title": "Tırnak yeme",
+   "stems": [
+    "tırnak"
+   ],
+   "hints": [
+    "yeme",
+    "ısır",
+    "kopar"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez fark edildiği yeterli: Sıklık",
+   "description": "Tırnağını ya da tırnak çevresindeki deriyi ağzıyla ısırması ya da koparması. Tırnağını makasla kesmesi sayılmaz.",
+   "strategies": [
+    "Ellerini meşgul edecek bir şey ver",
+    "Fark edince sessiz bir işaret kullan",
+    "Tırnaklarını kısa tut",
+    "Elleri serbest kaldığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Ekran izlerken",
+    "Ödev sırasında",
+    "Bekleme anı",
+    "Gergin ya da sıkıldı"
+   ],
+   "consequences": [
+    "İşaretle hatırlatıldı",
+    "Elleri meşgul edildi",
+    "Görmezden gelindi",
+    "Uyarıldı"
+   ]
+  },
+  {
+   "key": "banyo-direnci",
+   "kind": "behavior",
+   "title": "Banyo yapmaya direnme",
+   "stems": [
+    "banyo",
+    "duş",
+    "yıkan"
+   ],
+   "hints": [
+    "diren",
+    "istem",
+    "girme",
+    "saç"
+   ],
+   "direction": "decrease",
+   "log": "frequency",
+   "logWhy": "Kaç kez olduğu yeterli: Sıklık",
+   "description": "Banyo saati söylendiğinde gitmemesi, itiraz etmesi ya da banyodan çıkmak için ağlaması. Banyo sırasında suyun sıcaklığından yakınması sayılmaz.",
+   "strategies": [
+    "Banyoyu her gün aynı sıraya koy",
+    "Önceden haber ver: 5 dakika kaldı",
+    "Banyoda bir oyuncak seçsin",
+    "Banyoya gittiğinde fark et ve söyle"
+   ],
+   "antecedents": [
+    "Oyunun ortasıydı",
+    "Saç yıkanacaktı",
+    "Yorgundu",
+    "Ekran açıktı"
+   ],
+   "consequences": [
+    "Ertelendi",
+    "Birlikte gidildi",
+    "Oyunla gidildi",
+    "Kısa konuşuldu"
+   ]
+  },
+  {
+   "key": "kaybedince-kizma",
+   "kind": "behavior",
+   "title": "Oyunu kaybedince kızma",
+   "stems": [
+    "kaybe",
+    "kaybı",
+    "yenil"
+   ],
+   "hints": [
+    "oyun",
+    "kız",
+    "ağl",
+    "maç"
+   ],
+   "direction": "decrease",
+   "log": "abc",
+   "logWhy": "Hangi oyunlarda olduğunu görmek için: ABC",
+   "description": "Bir oyunu kaybettiğinde bağırması, oyunu dağıtması ya da ağlaması. Kısa bir hayal kırıklığı sözü sayılmaz.",
+   "strategies": [
+    "Oyundan önce kaybedince ne yapacağını konuş",
+    "Kendin kaybedince sakin tepki göster",
+    "Kısa oyunlarla başla",
+    "Sakin kaldığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Kardeşine kaybetti",
+    "Uzun bir oyundu",
+    "Yorgundu",
+    "İzleyenler vardı"
+   ],
+   "consequences": [
+    "Oyun bitirildi",
+    "Yeniden oynandı",
+    "Kısa konuşuldu",
+    "Sakinleşince övüldü"
+   ]
+  },
+  {
+   "key": "yardim-isteme",
+   "kind": "behavior",
+   "title": "Zorlanınca yardım isteme",
+   "stems": [
+    "yardım"
+   ],
+   "hints": [
+    "iste",
+    "zorlan",
+    "sor"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
+   "description": "Bir işte zorlandığında ağlamak ya da bırakmak yerine sözle ya da bir işaretle yardım istemesi. Yardım istemeden yapabildiği işler sayılmaz.",
+   "strategies": [
+    "Yardım isteme cümlesini birlikte dene",
+    "Zorlandığını görünce hatırlat",
+    "İstediğinde hemen yanıt ver",
+    "Yardım istediğinde fark et ve söyle"
+   ],
+   "antecedents": [
+    "Zor bir iş",
+    "Yeni bir oyuncak",
+    "Ödev",
+    "Kardeşi yanındaydı"
+   ],
+   "consequences": [
+    "Hemen yardım edildi",
+    "Birlikte yapıldı",
+    "Bekletildi",
+    "Övüldü"
+   ]
+  },
+  {
+   "key": "sira-bekleme",
+   "kind": "behavior",
+   "title": "Sırasını bekleme",
+   "stems": [
+    "sıra",
+    "bekle"
+   ],
+   "hints": [
+    "sabır",
+    "oyun"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
+   "description": "Oyunda ya da bir işte sırası gelene kadar araya girmeden beklemesi. Yetişkin eliyle tuttuğu için beklemesi sayılmaz.",
+   "strategies": [
+    "Kimin sırası olduğunu görünür yap",
+    "Kısa beklemelerle başla",
+    "Beklerken yapacağı bir iş ver",
+    "Beklediğinde hemen fark et ve söyle"
+   ],
+   "antecedents": [
+    "Kardeşiyle oyun",
+    "Masa oyunu",
+    "Kalabalık ortam",
+    "Market sırası"
+   ],
+   "consequences": [
+    "Sırası geldi",
+    "Övüldü",
+    "Oyun sürdü",
+    "Fark edilmedi"
+   ]
+  },
+  {
+   "key": "paylasma",
+   "kind": "behavior",
+   "title": "Oyuncağını paylaşma",
+   "stems": [
+    "paylaş"
+   ],
+   "hints": [
+    "oyunca",
+    "kardeş",
+    "arkadaş"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
+   "description": "Ortak oyunda istendiğinde ya da kendiliğinden bir oyuncağını başkasına vermesi ya da sırayla kullanması. Yetişkin elinden aldığı için vermesi sayılmaz.",
+   "strategies": [
+    "Sırayla oynamak için zamanlayıcı kullan",
+    "Paylaştığında hemen fark et",
+    "Önce kısa bir süre paylaşmayı dene",
+    "Kendin de paylaşırken sesli söyle"
+   ],
+   "antecedents": [
+    "Kardeşi istedi",
+    "Arkadaşı geldi",
+    "Ortak oyun",
+    "Kendiliğinden"
+   ],
+   "consequences": [
+    "Birlikte oynandı",
+    "Övüldü",
+    "Oyuncak geri geldi",
+    "Fark edilmedi"
+   ]
+  },
+  {
+   "key": "ilk-soyleyiste",
+   "kind": "behavior",
+   "title": "Yönergeyi ilk söyleyişte yapma",
+   "stems": [
+    "yönerge",
+    "talimat",
+    "ilk"
+   ],
+   "hints": [
+    "söyle",
+    "dinle",
+    "yap",
+    "hemen"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
+   "description": "Kendisine söylenen bir isteği tekrar gerekmeden, kısa süre içinde (ör. bir dakika) yapmaya başlaması. Hatırlatmayla yaptıkları ayrı tutulur.",
+   "strategies": [
+    "Yakına gel, göz göze gelince söyle",
+    "Tek ve kısa bir istek söyle",
+    "Yaptığında hemen fark et ve söyle",
+    "İki seçenek sun"
+   ],
+   "antecedents": [
+    "Oyun sırasında",
+    "Ekran sırasında",
+    "Tek istek",
+    "Birden çok istek"
+   ],
+   "consequences": [
+    "Övüldü",
+    "Birlikte bitirildi",
+    "Fark edilmedi",
+    "Ödül çizelgesine işlendi"
+   ]
+  },
+  {
+   "key": "duygu-sozle",
+   "kind": "behavior",
+   "title": "Duygusunu sözle anlatma",
+   "stems": [
+    "duygu",
+    "his",
+    "hisset"
+   ],
+   "hints": [
+    "anlat",
+    "söyle",
+    "söz",
+    "üzgün",
+    "kızgın"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
+   "description": "Üzüldüğünde, kızdığında ya da korktuğunda bunu bir sözcükle söylemesi (ör. Kızdım). Yetişkin sorunca söylemesi de sayılır.",
+   "strategies": [
+    "Duyguları resimli kartla göster",
+    "Kendi duygunu sesli adlandır",
+    "Duygusunu söylediğinde dinle ve yansıt",
+    "Sakin bir anda duygu oyunu oyna"
+   ],
+   "antecedents": [
+    "Kardeşiyle tartıştı",
+    "Bir isteğine hayır denildi",
+    "Okuldan geldi",
+    "Kendiliğinden"
+   ],
+   "consequences": [
+    "Dinlendi",
+    "Birlikte çözüm arandı",
+    "Sarıldı",
+    "Fark edilmedi"
+   ]
+  },
+  {
+   "key": "nezaket",
+   "kind": "behavior",
+   "title": "Lütfen ve teşekkür ederim deme",
+   "stems": [
+    "lütfen",
+    "teşekkür",
+    "nezaket",
+    "kibar"
+   ],
+   "hints": [
+    "de",
+    "söyle",
+    "kullan"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
+   "description": "Bir şey isterken lütfen, bir şey alınca teşekkür ederim demesi. Hatırlatınca söylemesi ayrı tutulabilir.",
+   "strategies": [
+    "Kendin de her seferinde söyle",
+    "Unuttuğunda bekleyerek hatırlat",
+    "Söylediğinde fark et ve söyle",
+    "Oyuncaklarla dükkan oyunu oyna"
+   ],
+   "antecedents": [
+    "Bir şey istedi",
+    "Bir şey verildi",
+    "Misafir vardı",
+    "Sofrada"
+   ],
+   "consequences": [
+    "İsteği yerine getirildi",
+    "Övüldü",
+    "Hatırlatıldı",
+    "Fark edilmedi"
+   ]
+  },
+  {
+   "key": "hareket",
+   "kind": "habit",
+   "title": "Her gün hareket etme",
+   "stems": [
+    "spor",
+    "egzersiz",
+    "hareket",
+    "yürü",
+    "koş",
+    "bisiklet",
+    "dans",
+    "yüzme"
+   ],
+   "hints": [
+    "yap",
+    "düzenli",
+    "her",
+    "gün",
+    "aktif",
+    "fiziksel"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
+   "description": "Gün içinde en az birkaç dakika koşma, zıplama, dans, bisiklet ya da yürüyüş gibi bedenini hareket ettiren bir etkinlik yapması.",
+   "strategies": [
+    "Her gün aynı saate koy",
+    "Hareketi oyuna çevir",
+    "Kendin de birlikte yap",
+    "Yaptığı günü çizelgede işaretle",
+    "Kısa sürelerle başla"
+   ],
+   "antecedents": [
+    "Okuldan sonra",
+    "Ekran öncesi",
+    "Hafta sonu",
+    "Hava kötüydü"
+   ],
+   "consequences": [
+    "Birlikte yapıldı",
+    "Çizelgeye işlendi",
+    "Övüldü",
+    "Yapılmadı"
+   ],
+   "routine": {
+    "note": "Kısa ve günlük hareket adımları",
+    "find": [
+     "spor",
+     "dans",
+     "bisiklet",
+     "zıpla",
+     "yürüyüş",
+     "esne"
+    ]
+   }
+  },
+  {
+   "key": "dis-fircalama",
+   "kind": "habit",
+   "title": "Dişlerini fırçalama",
+   "stems": [
+    "diş",
+    "fırça"
+   ],
+   "hints": [
+    "sabah",
+    "akşam",
+    "yatmadan",
+    "her"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Günde kaç kez yaptığı yeterli: Sıklık",
+   "description": "Sabah ve yatmadan önce dişlerini fırçalaması. Hatırlatmayla başlaması da sayılır.",
+   "strategies": [
+    "Hep aynı ana bağla: kahvaltı sonrası",
+    "Görsel zamanlayıcı kullan",
+    "Birlikte fırçalayın",
+    "Yaptığında çizelgede işaretle"
+   ],
+   "antecedents": [
+    "Sabah acelesi",
+    "Yorgun yattı",
+    "Hatırlatıldı",
+    "Kendiliğinden"
+   ],
+   "consequences": [
+    "Övüldü",
+    "Çizelgeye işlendi",
+    "Birlikte yapıldı",
+    "Atlandı"
+   ],
+   "routine": {
+    "note": "Sabah ve akşam fırçalama adımları",
+    "find": [
+     "diş"
+    ]
+   }
+  },
+  {
+   "key": "kitap-okuma",
+   "kind": "habit",
+   "title": "Her gün kitap okuma",
+   "stems": [
+    "kitap",
+    "okuma",
+    "okusun",
+    "okuması"
+   ],
+   "hints": [
+    "sayfa",
+    "dakika",
+    "her",
+    "gün"
+   ],
+   "direction": "increase",
+   "log": "duration",
+   "logWhy": "Ne kadar okuduğu önemli: Süre",
+   "description": "Kendi okuyarak ya da bir büyüğüyle birlikte kitap okuması. Ödev için okuduğu metinler ayrı tutulabilir.",
+   "strategies": [
+    "Her gün aynı saati belirle",
+    "Kitabı kendisi seçsin",
+    "Kısa sürelerle başla",
+    "Okuduktan sonra bir soru sor"
+   ],
+   "antecedents": [
+    "Yatmadan önce",
+    "Okuldan sonra",
+    "Ekran sonrası",
+    "Hatırlatıldı"
+   ],
+   "consequences": [
+    "Birlikte okundu",
+    "Çizelgeye işlendi",
+    "Övüldü",
+    "Okunmadı"
+   ],
+   "routine": {
+    "note": "Kısa okuma adımları",
+    "find": [
+     "kitap"
+    ]
+   }
+  },
+  {
+   "key": "oyuncak-toplama",
+   "kind": "habit",
+   "title": "Oyuncaklarını toplama",
+   "stems": [
+    "oyunca",
+    "topla",
+    "dağınık"
+   ],
+   "hints": [
+    "oda",
+    "düzen",
+    "kaldır"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
+   "description": "Oyun bitince ya da günün belli bir saatinde oyuncaklarını yerlerine koyması. Birlikte toplaması da sayılır.",
+   "strategies": [
+    "Her oyuncağın yerini resimle göster",
+    "Toplama şarkısı ya da zamanlayıcı kullan",
+    "Önce birlikte, sonra kendisi",
+    "Topladığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Oyun bitti",
+    "Yatma saati",
+    "Yemek saati",
+    "Hatırlatıldı"
+   ],
+   "consequences": [
+    "Birlikte toplandı",
+    "Övüldü",
+    "Yerine toplandı",
+    "Kaldı"
+   ],
+   "routine": {
+    "note": "Toplama adımları",
+    "find": [
+     "oyunca",
+     "odanı",
+     "ortalığı"
+    ]
+   }
+  },
+  {
+   "key": "odev-duzeni",
+   "kind": "habit",
+   "title": "Ödevini her gün aynı saatte yapma",
+   "stems": [
+    "ödev",
+    "ders"
+   ],
+   "hints": [
+    "düzen",
+    "saat",
+    "plan",
+    "her"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
+   "description": "Ödevini her gün belirlenen saatte ve yerde yapmaya başlaması. Saatinden biraz sonra başlaması da sayılır.",
+   "strategies": [
+    "Saati ve yeri birlikte seç",
+    "Ödev listesini birlikte yaz",
+    "Kısa aralar planla",
+    "Başladığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Okuldan sonra",
+    "Ekran sonrası",
+    "Hatırlatıldı",
+    "Kendiliğinden"
+   ],
+   "consequences": [
+    "Bitirildi",
+    "Övüldü",
+    "Yarıda kaldı",
+    "Ertelendi"
+   ],
+   "routine": {
+    "note": "Ödev düzeni adımları",
+    "find": [
+     "ödev"
+    ]
+   }
+  },
+  {
+   "key": "erken-yatma",
+   "kind": "habit",
+   "title": "Her akşam aynı saatte yatma",
+   "stems": [
+    "yat",
+    "uyku",
+    "uyu"
+   ],
+   "hints": [
+    "erken",
+    "saat",
+    "akşam",
+    "her",
+    "düzen"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Hangi akşamlar yaptığı yeterli: Sıklık",
+   "description": "Belirlenen yatma saatinde (birkaç dakika farkla) yatağında olması.",
+   "strategies": [
+    "Her akşam aynı sırayı izle",
+    "Yatmadan önce ekranı kapat",
+    "Önceden haber ver: 10 dakika kaldı",
+    "Sabah fark et ve söyle"
+   ],
+   "antecedents": [
+    "Ekran geç kapandı",
+    "Misafir vardı",
+    "Hafta sonu",
+    "Gün içinde uyudu"
+   ],
+   "consequences": [
+    "Zamanında yattı",
+    "Geç yattı",
+    "Övüldü",
+    "Çizelgeye işlendi"
+   ],
+   "routine": {
+    "note": "Yatma öncesi adımlar",
+    "find": [
+     "yatmadan",
+     "uyu",
+     "yatağında"
+    ]
+   }
+  },
+  {
+   "key": "kendi-giyinme",
+   "kind": "habit",
+   "title": "Kendi kendine giyinme",
+   "stems": [
+    "giyin",
+    "giysi",
+    "kıyafet",
+    "elbise"
+   ],
+   "hints": [
+    "kendi",
+    "yardımsız",
+    "sabah"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
+   "description": "Kıyafetlerini büyük ölçüde kendisi giymesi. Düğme ya da fermuar gibi küçük yardımlar sayılır.",
+   "strategies": [
+    "Kıyafeti akşamdan birlikte seç",
+    "Giyinme sırasını resimle göster",
+    "Zor parçada yalnız başlat",
+    "Giyindiğinde fark et ve söyle"
+   ],
+   "antecedents": [
+    "Sabah acelesi",
+    "Yeni kıyafet",
+    "Kıyafet seçilmemişti",
+    "Hatırlatıldı"
+   ],
+   "consequences": [
+    "Kendisi giyindi",
+    "Yardım edildi",
+    "Övüldü",
+    "Yerine giydirildi"
+   ],
+   "routine": {
+    "note": "Giyinme adımları",
+    "find": [
+     "giyin"
+    ]
+   }
+  },
+  {
+   "key": "el-yikama",
+   "kind": "habit",
+   "title": "Ellerini yıkama",
+   "stems": [
+    "eller",
+    "elini",
+    "yıka",
+    "hijyen"
+   ],
+   "hints": [
+    "sabun",
+    "yemek",
+    "tuvalet",
+    "dışarı"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
+   "description": "Yemekten önce, tuvaletten ve dışarıdan sonra ellerini sabunla yıkaması.",
+   "strategies": [
+    "Lavaboya basamak ve sabun koy",
+    "Kısa bir şarkı süresince yıkayın",
+    "Hep aynı anlara bağla",
+    "Yıkadığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Yemekten önce",
+    "Dışarıdan gelince",
+    "Tuvaletten sonra",
+    "Hatırlatıldı"
+   ],
+   "consequences": [
+    "Kendisi yıkadı",
+    "Birlikte yıkandı",
+    "Övüldü",
+    "Atlandı"
+   ],
+   "routine": {
+    "note": "El yıkama adımları",
+    "find": [
+     "ellerini"
+    ]
+   }
+  },
+  {
+   "key": "su-icme",
+   "kind": "habit",
+   "title": "Gün içinde su içme",
+   "stems": [
+    "su",
+    "suyu"
+   ],
+   "hints": [
+    "içm",
+    "içs",
+    "bardak",
+    "gün"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Kaç bardak içtiği yeterli: Sıklık",
+   "description": "Gün içinde belli anlarda bir bardak su içmesi.",
+   "strategies": [
+    "Kendi su şişesini seçsin",
+    "Hep aynı anlara bağla",
+    "Kendin de birlikte iç",
+    "İçtiğini çizelgede işaretle"
+   ],
+   "antecedents": [
+    "Kahvaltıda",
+    "Okuldan sonra",
+    "Oyun sonrası",
+    "Hatırlatıldı"
+   ],
+   "consequences": [
+    "İçti",
+    "Övüldü",
+    "Çizelgeye işlendi",
+    "Atlandı"
+   ],
+   "routine": {
+    "note": "Su içme adımları",
+    "find": [
+     "bol",
+     "bardak"
+    ]
+   }
+  },
+  {
+   "key": "canta-hazirlama",
+   "kind": "habit",
+   "title": "Okul çantasını akşamdan hazırlama",
+   "stems": [
+    "çanta"
+   ],
+   "hints": [
+    "hazırla",
+    "okul",
+    "akşam",
+    "unut"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Hangi akşamlar yaptığı yeterli: Sıklık",
+   "description": "Ertesi günün kitap ve eşyalarını akşamdan çantasına koyması. Bir büyüğün kontrol etmesi sayılır.",
+   "strategies": [
+    "Ders programını çantanın yanına as",
+    "Hep aynı saate bağla",
+    "Önce birlikte, sonra kendisi",
+    "Hazırladığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Akşam yemeğinden sonra",
+    "Ödev bitince",
+    "Yatmadan önce",
+    "Hatırlatıldı"
+   ],
+   "consequences": [
+    "Kendisi hazırladı",
+    "Birlikte hazırlandı",
+    "Övüldü",
+    "Sabaha kaldı"
+   ],
+   "routine": {
+    "note": "Çanta hazırlama adımları",
+    "find": [
+     "çanta"
+    ]
+   }
+  },
+  {
+   "key": "sabah-kalkma",
+   "kind": "habit",
+   "title": "Sabah kendi kalkma",
+   "stems": [
+    "kalk",
+    "uyan"
+   ],
+   "hints": [
+    "sabah",
+    "kendi",
+    "alarm",
+    "erken"
+   ],
+   "direction": "increase",
+   "log": "frequency",
+   "logWhy": "Hangi sabahlar yaptığı yeterli: Sıklık",
+   "description": "Sabah çalar saatle ya da bir kez seslenince yatağından kalkması.",
+   "strategies": [
+    "Kendi çalar saatini kursun",
+    "Akşam aynı saatte yatsın",
+    "Perdeyi açıp ışık ver",
+    "Kalktığında fark et ve söyle"
+   ],
+   "antecedents": [
+    "Geç yattı",
+    "Okul günü",
+    "Hafta sonu",
+    "Çalar saat kuruluydu"
+   ],
+   "consequences": [
+    "Kendisi kalktı",
+    "Birkaç kez seslenildi",
+    "Övüldü",
+    "Geç kalındı"
+   ],
+   "routine": {
+    "note": "Sabah kalkış adımları",
+    "find": [
+     "kalk"
+    ]
+   }
+  }
+ ]
+}

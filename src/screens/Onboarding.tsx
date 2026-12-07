@@ -608,26 +608,26 @@ function SessionScene() {
   );
 }
 
-/* ---------- 6 · Rapor: "Raporu aç", sonra "Aileye gönder" ---------- */
+/* ---------- 6 · Rapor: "Yazdır / PDF" ile aç, sonra "Aileye gönder" ---------- */
 
 function ReportScene({ narrow }: { narrow: boolean }) {
   return (
     <>
       {narrow && (
         <View style={[styles.inline, { gap: 8 }]}>
-          <Box line={colors.line} style={styles.bpill}><T s={13} w="600" n={1}>Gelişim</T></Box>
+          <Box line={colors.line} style={styles.bpill}><T s={13} w="600" n={1}>Özet</T></Box>
           <Glow><Box bg={colors.navy} style={styles.bpill}><T s={13} w="700" c={WHITE} n={1}>Rapor</T></Box></Glow>
         </View>
       )}
-      <Label>Ev rutini gözlem raporu (4 hafta)</Label>
+      <Label>Davranış trendi · son 12 hafta</Label>
       <Box style={styles.cardBox}>
-        <T s={13} n={2}>Haftalık rutin kartı, adım tabloları ve davranış kaydı özeti.</T>
-        <Cta label="Raporu aç" />
+        <T s={13} n={2}>Özet ve öneriler, hedef davranışlar, rutin adımları, strateji ve tepki.</T>
+        <Cta label="Yazdır / PDF" />
       </Box>
       <Label>Raporu aileye gönder</Label>
       <Box style={styles.cardBox}>
         <T s={13} n={2}>Rapor ailenin Moyo uygulamasına gider.</T>
-        <Input value="Ev rutini gözlem raporu" />
+        <Input value="Davranış trendi · son 12 hafta" />
         <Spot r={14}><Cta label="Aileye gönder" /></Spot>
       </Box>
     </>

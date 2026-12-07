@@ -24,7 +24,8 @@ export type RoutineBoard = {
   support: StepLine[];        // "Desteğe ihtiyaç duyan" adımlar, kartların sırasıyla (puanla sıralanmaz)
 };
 
-const NONE = '__none';
+export const NO_ROUTINE = '__none';
+const NONE = NO_ROUTINE;
 const pct = (a: number, p: number) => (p > 0 ? roundHalfUp((a / p) * 100) : null);
 const sameDays = (a: number[], b: number[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 

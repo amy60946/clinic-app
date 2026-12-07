@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Keyboard, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { tick } from '../lib/haptics';
 import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT, useTabBarShrunk, type TabId } from '../lib/tabBar';
 
 // Alt ana menü: ortada yüzen hap. Ekran aşağı kaydırılırken bütün olarak biraz küçülür (0,84), yukarı kaydırınca, en üstte
@@ -12,7 +13,7 @@ const TABS: BarItem<TabId>[] = [
   { id: 'clients', label: 'Danışanlar', icon: 'people-outline', iconOn: 'people' },
   { id: 'calendar', label: 'Takvim', icon: 'calendar-outline', iconOn: 'calendar' },
   { id: 'library', label: 'Kütüphane', icon: 'library-outline', iconOn: 'library' },
-  { id: 'settings', label: 'Ayarlar', icon: 'settings-outline', iconOn: 'settings' },
+  { id: 'settings', label: 'Hesap', icon: 'person-circle-outline', iconOn: 'person-circle' },
 ];
 const SHRUNK = 0.84;
 const PRESSED = 1.045;
@@ -109,7 +110,7 @@ export default function LiquidTabBar<T extends string = TabId>({ active, onSelec
           const on = t.id === active;
           return (
             <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={t.dot ? `${t.label}, yeni` : t.label}
-              onPressIn={() => { expand(); pressTo(PRESSED); }} onPressOut={() => pressTo(1)} onPress={() => onSelect(t.id)}
+              onPressIn={() => { expand(); pressTo(PRESSED); }} onPressOut={() => pressTo(1)} onPress={() => { tick(); onSelect(t.id); }}
               style={[styles.slot, { width: slotW }]}>
               <View>
                 <Ionicons name={on ? t.iconOn : t.icon} size={22} color={on ? ON : DIM} />

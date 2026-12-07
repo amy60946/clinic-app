@@ -26,7 +26,7 @@ export function PersonalCodeCard({ compact }: { compact?: boolean }) {
     if (!code) return;
     track('team.code_copy', { share: true });
     if (Platform.OS === 'web') return copy();
-    await Share.share({ message: `Moyo Mercek kişisel uzman kodum: ${code}\nKlinik sahibi Ayarlar › Ekip › "Uzman ekle"ye yazınca ben onaylarım.` }).catch(() => {});
+    await Share.share({ message: `Moyo Mercek kişisel uzman kodum: ${code}\nKlinik sahibi Hesap › Klinik ve ekip › "Uzman ekle"ye yazınca ben onaylarım.` }).catch(() => {});
   };
   const rotate = () => Alert.alert('Kod yenilensin mi?', 'Eski kod çalışmaz. Gönderilmiş istekler geçerli kalır.', [
     { text: 'Vazgeç', style: 'cancel' },
@@ -154,7 +154,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
         {owner && (members.length + requests.length < seats ? (
           <View style={styles.add}>
             <Text style={styles.addTitle}>Uzman ekle</Text>
-            <Text style={styles.small}>Uzmandan kişisel kodunu iste (onun Ayarlar sayfasında). Kodu yaz; uzman onaylayınca ekibine katılır.</Text>
+            <Text style={styles.small}>Uzmandan kişisel kodunu iste (onun Hesap sayfasında). Kodu yaz; uzman onaylayınca ekibine katılır.</Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <View style={styles.field}>
                 <Input value={code} onChangeText={(t) => { setCode(t.toUpperCase()); setResult(null); }} placeholder="Uzmanın kodu"

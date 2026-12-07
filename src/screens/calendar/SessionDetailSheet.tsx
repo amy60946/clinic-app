@@ -18,6 +18,9 @@ import { loadLinkSessions, loadRecords, saveRecord, setSessionStatus, deleteSess
   type RequestAction, type Conflict } from '../../lib/sessions';
 import RequestCard from './RequestCard';
 import PrepView from './PrepView';
+import { useTopics, TopicInline, TopicPill } from '../client/Topics';
+import { usePin } from '../../lib/pins';
+import { pinnedTopic } from '../../lib/topics';
 import { loadHomework, sendHomework, type Homework } from '../../lib/homework';
 import PublishSheet from '../plan/PublishSheet';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
@@ -77,6 +80,12 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   const [pub, setPub] = useState(false);
   const now = new Date();
   const today = trDay(now.toISOString());
+  // Konular (6. tur T2, kullanıcı kararı 7 Aralık 2026): danışanda iğnelenen konu seans penceresinde de hap olarak durur; hap ya da
+  // Bak satırı konunun 12 haftalık bölümünü bu pencerenin içinde tam alanda açar (ikinci pencere açılmaz, yazılan not kaybolmaz)
+  const topics = useTopics(client && data?.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc } : null, data);
+  const [pin, setPin] = usePin(client?.link_id);
+  const [topicOpen, setTopicOpen] = useState<string | null>(null);
+  const pinned = pinnedTopic(topics?.all ?? [], pin);
   const room = rooms.find((r) => r.id === session.room_id);
   const who = team.find((m) => m.id === session.clinician_id);
   const clientName = client?.child_name ?? session.title ?? 'Danışansız blok';
@@ -248,12 +257,13 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               ] }, e)} />
             )}
           </View>} />
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: pinned ? 84 : 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={[s.row, { flexWrap: 'wrap' }]}>
             {/* durum çipi başlıktan buraya (denetim 30112026: başlıkta alt satırı sıkıştırıyordu) */}
             <StatusChip status={status} by={session.cancelled_by} />
-            {session.visible_to_family ? <Tag icon="eye-outline" text="Ailede görünür" /> : client ? <Tag icon="eye-off-outline" text="Aileye gösterilmiyor" /> : null}
-            {session.series_id && <Tag icon="repeat-outline" text="Tekrarlayan" />}
+            {/* "Ailede görünür" ve "Tekrarlayan" kalktı (kullanıcı geri bildirimi 7 Aralık 2026): ekranın tamamı aileye gidiyor sanılıyordu;
+                aileye giden tek yazı "Aileye not". Seyrek olan karşıtı kalır. */}
+            {!session.visible_to_family && client ? <Tag icon="eye-off-outline" text="Aileye gösterilmiyor" /> : null}
             {session.booked_by === 'family' && <Tag icon="phone-portrait-outline" text="Aile aldı" />}
             {session.family_response && !request && status === 'planned' && <Tag icon={session.family_response === 'ok' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
               text={RESPONSE_LABEL[session.family_response]} warn={session.family_response === 'unavailable'} />}
@@ -274,7 +284,8 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                 {/* Rapor 2 · Seans öncesi hazırlık (ortak rapor.md §4; karar 6: Hazırlık'ın yerine) */}
                 <PrepView linkId={client.link_id} childId={client.child_id} child={data?.child?.name ?? client.child_name} session={session}
                   sessions={linkSessions} abc={data?.abc ?? []} today={today} onOpenReport={() => onOpenClient(client, 'report')}
-                  agenda={agenda.map((a) => a.text)} onAddAgenda={(text) => touch(setAgenda)([...agenda, { text, done: false }])} />
+                  agenda={agenda.map((a) => a.text)} onAddAgenda={(text) => touch(setAgenda)([...agenda, { text, done: false }])}
+                  onTopic={topics ? setTopicOpen : undefined} />
                 <Fold open={fold === 'agenda'} onToggle={() => setFold(fold === 'agenda' ? null : 'agenda')} title="Seans gündemi"
                   value={String(agenda.length)} sub={agenda.length ? `${agenda.filter((a) => a.done).length} konuşuldu` : 'madde yok'}>
                   <AgendaBox bare agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} />
@@ -374,7 +385,15 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           </SwipeTabs>
 
         </ScrollView>
+        {!!pinned && !topicOpen && (
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 12, alignItems: 'center' }}>
+            <TopicPill topic={pinned} onPress={() => { Keyboard.dismiss(); setTopicOpen(pinned.id); }} />
+          </View>
+        )}
         {menu}
+        {!!topics && !!topicOpen && (
+          <TopicInline d={topics} id={topicOpen} onChange={setTopicOpen} onClose={() => setTopicOpen(null)} pin={pin} onPin={setPin} />
+        )}
       </View>
       {client && hw?.items && (
         <PublishSheet items={pub ? hw.items : null} groups={hw.groups} onClose={() => setPub(false)}

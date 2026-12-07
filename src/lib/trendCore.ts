@@ -85,7 +85,8 @@ export type RoutineSection = {
   evaluation: string[]; advice: string[];
   steps: StepRow[]; stepEvaluation: string[]; stepAdvice: string[];
   details: Detail[]; family: string[];
-  compare: { title: string; a: number | null; b: number | null; tag: Tag; mastered: boolean; diff: number | null; negRun: { h1: number; h2: number; toEnd: boolean; step: string | null } | null }[];
+  // id, evaluation, advice: o rutinin kendi Bulgu / Öneri cümleleri (Gelişim › Özet'teki konu penceresi; 7 Aralık 2026)
+  compare: { id: string; title: string; a: number | null; b: number | null; tag: Tag; mastered: boolean; diff: number | null; negRun: { h1: number; h2: number; toEnd: boolean; step: string | null } | null; evaluation: string[]; advice: string[] }[];
 };
 export type TimeSection = {
   enough: boolean; line: string | null; grid: number[][]; hot: boolean[][]; level: number[][]; total: number;
@@ -558,6 +559,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     const lastK = [N - 4, N - 3, N - 2, N - 1].filter((k) => k >= 0);
     for (const l of all) {
       const g = groups.get(l.id)!;
+      const e0 = evaluation.length, v0 = advice.length;
       const ids = g.steps.map((t) => t.id);
       const withData = w.cols.map((_, k) => k).filter((k) => l.rates[k] !== null);
       const firstK = withData.slice(0, 4);
@@ -588,8 +590,9 @@ export function buildTrend(r: TrendInput): TrendReport {
       const last4 = lastK.map((k) => l.rates[k]);
       const mastered = last4.length === 4 && last4.every((x) => x !== null && x >= MASTERY_RATE);
       const negRun = runs.find((x) => x.dir < 0) ?? null;
-      compare.push({ title: l.title, a, b, tag, mastered, diff: a !== null && b !== null ? b - a : null,
-        negRun: negRun ? { h1: negRun.h1 + 1, h2: negRun.h2 + 1, toEnd: negRun.h2 === N - 1, step: addedNear(negRun.h1) } : null });
+      const cmp: RoutineSection['compare'][number] = { id: l.id, title: l.title, a, b, tag, mastered, diff: a !== null && b !== null ? b - a : null,
+        negRun: negRun ? { h1: negRun.h1 + 1, h2: negRun.h2 + 1, toEnd: negRun.h2 === N - 1, step: addedNear(negRun.h1) } : null, evaluation: [], advice: [] };
+      compare.push(cmp);
       if (a !== null && b !== null) {
         keep(roundHalfUp(a), roundHalfUp(b), roundHalfUp(Math.abs(b - a)));
         evaluation.push(d === 'same'
@@ -610,6 +613,7 @@ export function buildTrend(r: TrendInput): TrendReport {
         else if (lastRate !== null && lastRate >= 80) advice.push(`${cap(routineLoc(l.title))} ustalık ölçütü (4 hafta üst üste %90) henüz karşılanmadı; karşılanınca hatırlatmayı azaltmayı konuşun.`);
         if (negRun && addedNear(negRun.h1)) advice.push(`${cap(routineLocKi(l.title))} azalma ${q(addedNear(negRun.h1)!)} adımı eklendikten sonra başladı; rutinin uzayıp uzamadığını sorun.`);
       }
+      cmp.evaluation = evaluation.slice(e0); cmp.advice = advice.slice(v0);
       // aile
       const label = isNone ? 'Rutin dışı adımlar' : routineNom(l.title);
       if (negRun && negRun.h2 < N - 1 && runs.some((x) => x.dir > 0 && x.h1 >= negRun.h2) && addedNear(negRun.h1)) {

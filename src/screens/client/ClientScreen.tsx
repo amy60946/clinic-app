@@ -35,6 +35,9 @@ import { useLayout, LayoutToggle } from '../../lib/layout';
 import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
 import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE, TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
+import { useTopics, TopicSheet, TopicPill, type TopicData } from './Topics';
+import { usePin } from '../../lib/pins';
+import { pinnedTopic } from '../../lib/topics';
 
 // 'suggestions' eski bağlantılar ve bildirimler için: Ev rutinleri'nde öneri penceresi (Gönderilenler) açılır.
 // "Davranış Kayıtları" bölümü (eski 'abc' sekmesi) 10 Kasım 2026'da menüden kalktı (kullanıcı kararı: güncel özellik Davranışlar ve Olaylar);
@@ -87,10 +90,15 @@ export type ClientCtx = {
   openAbc?: (goalId: string) => void;
   // Yüzen yuvarlak "+" (telefon ve iPad görünümü): bölüm kendi ekleme işini verir, danışan ekranı alt çubuğun üstünde çizer; null kaldırır
   setFab?: (fab: FabSpec | null) => void;
+  // Konular (hedef davranışlar + rutinler; Gelişim › Özet'in izleme listesi) ve bir konunun penceresini açma (7 Aralık 2026)
+  topics?: TopicData | null;
+  openTopic?: (id: string) => void;
 };
 export type FabSpec = { label: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap };
 const FAB_SIZE = 56;
 const FAB_GAP = 12;      // alt çubukla düğme arası
+const PILL_H = 44;       // iğnelenen konu hapı (alt çubuğun üstünde)
+const PILL_GAP = 10;
 const PROGRESS: readonly Section[] = ['summary', 'report'];
 
 export default function ClientScreen({
@@ -227,8 +235,14 @@ export default function ClientScreen({
   const revoked = data && !data.child;
   const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
+  // Konular: rapor ve Ev Rutinleri'yle aynı veriden; iğnelenen konu bu cihazda saklanır ve her bölümde hap olarak durur
+  const topics = useTopics(data && data.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc, sample: !!data.sample } : null, data);
+  const [pin, setPin] = usePin(client.link_id);
+  const [topicOpen, setTopicOpen] = useState<string | null>(null);
+  const pinned = pinnedTopic(topics?.all ?? [], pin);
   const ctx: ClientCtx | null = data && data.child ? {
     client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'), scrollTo: scrollToNode, setFab,
+    topics, openTopic: setTopicOpen,
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
   // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar
@@ -302,9 +316,9 @@ export default function ClientScreen({
       {ctx && (
         <>
           {bar && (tab === 'summary' || tab === 'report') && (
-            <View style={{ marginBottom: 6 }}>
-              <PillTabs scroll options={[{ id: 'summary', label: 'Gelişim', dot: !!dots.summary && tab !== 'summary' }, { id: 'report', label: 'Rapor', dot: !!dots.report && tab !== 'report' }]}
-                value={tab} onChange={(v) => go(v as Section)} label="Gelişim ve Rapor" />
+            <View style={{ marginBottom: 6, marginTop: sample ? 12 : 0 }}>
+              <PillTabs scroll options={[{ id: 'summary', label: 'Özet', dot: !!dots.summary && tab !== 'summary' }, { id: 'report', label: 'Rapor', dot: !!dots.report && tab !== 'report' }]}
+                value={tab} onChange={(v) => go(v as Section)} label="Özet ve Rapor" />
             </View>
           )}
           {!bar && !menuOpen && (
@@ -352,6 +366,7 @@ export default function ClientScreen({
     </>
   );
   const fabOn = bar && !!ctx && !!fab && tab === 'behaviors';
+  const pillOn = bar && !!ctx && !!pinned && !footer;
 
   return (
     <TabBarProvider visible={bar && !!ctx}>
@@ -395,7 +410,7 @@ export default function ClientScreen({
           refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.navy} />}
         >
           <View ref={contentRef} collapsable={false} style={[styles.column, sidebar && tab === 'goals' && { maxWidth: 1320 }, desktop && tab === 'behaviors' && { maxWidth: 1200 },
-            !!footer && { paddingBottom: 170 }, fabOn && { paddingBottom: FAB_SIZE + FAB_GAP + 8 }]}>{body}</View>
+            !!footer && { paddingBottom: 170 }, pillOn && { paddingBottom: PILL_H + PILL_GAP + 8 }, fabOn && { paddingBottom: FAB_SIZE + FAB_GAP + 8 }]}>{body}</View>
         </TabBarScrollView>
       </View>
       {/* tanıtım turu içeriğin üstünde, altta durur; içerik altına boşluk bırakılır */}
@@ -410,6 +425,16 @@ export default function ClientScreen({
           style={({ pressed }) => [styles.fab, { bottom: insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + FAB_GAP, right: 20 + insets.right }, pressed && { transform: [{ scale: 0.95 }] }]}>
           <Ionicons name={fab.icon ?? 'add'} size={30} color="#fff" />
         </Pressable>
+      )}
+      {/* İğnelenen konu: alt çubuğun üstünde küçük hap; dokununca konunun penceresi açılır. Yüzen "+" varsa ona yer bırakır. */}
+      {pillOn && pinned && (
+        <View pointerEvents="box-none" style={[styles.pillWrap, { bottom: insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + PILL_GAP, left: 20 + insets.left, right: (fabOn ? 20 + FAB_SIZE + 12 : 20) + insets.right }]}>
+          <TopicPill topic={pinned} onPress={() => setTopicOpen(pinned.id)} />
+        </View>
+      )}
+      {!!ctx && !!topics && !!topicOpen && (
+        <TopicSheet d={topics} id={topicOpen} onChange={setTopicOpen} onClose={() => setTopicOpen(null)} pin={pin} onPin={setPin}
+          onOpenReport={() => { setTopicOpen(null); go('report'); }} />
       )}
       {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
@@ -524,6 +549,7 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted },
   sampleTag: { fontSize: 11, fontWeight: '700', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  pillWrap: { position: 'absolute', alignItems: 'center' },
   fab: {
     position: 'absolute', width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center',
     shadowColor: '#0F1B3D', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8,

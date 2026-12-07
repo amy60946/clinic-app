@@ -12,7 +12,7 @@ import { useAuth } from '../lib/auth';
 import {
   clinicianMe, listClients, listTeam, deleteAccount, familyKeepsRecords, ClinicNotInstalled, ClinicianMe, Client, Member,
 } from '../lib/clinic';
-import SettingsScreen from './SettingsScreen';
+import SettingsScreen, { type AccountPage } from './SettingsScreen';
 import { WorkspaceSheet, TeamRequestsCard, PERSONAL_LABEL, TEAM_LABEL } from './WorkspaceSheet';
 import { useWorkspace } from '../lib/workspace';
 import CalendarScreen from './calendar/CalendarScreen';
@@ -39,7 +39,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, familyUsage, loadPlanStatus, FAMILY_LIMIT_TEXT, PRO, type PlanStatus } from '../lib/billing';
+import { hasAccess, packageOfProduct, loadPlanStatus, FAMILY_LIMIT_TEXT, PRO, type PlanStatus } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -66,15 +66,7 @@ type State =
   | { kind: 'ready'; me: ClinicianMe; clients: Client[]; team: Member[] };
 
 const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR') || '?';
-const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-function planText(me: ClinicianMe) {
-  const st = billingStatus(me);
-  if (st === 'free') return `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`;
-  if (st === 'trial') return `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`;
-  if (st === 'expired') return me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi';
-  return `${packageName(me)} paket${me.period_end ? ` · ${dateText(me.period_end)}` : ''}`;
-}
 
 // Bireysel uzman (kayıtta "Bireysel uzman" seçildi, auth meta `practice`): ana ekranda ekip bölümü yok.
 // Klinik paketine geçince ya da ekipte başka uzman varsa görünür. Seçimi kaydı olmayan eski hesapta kliniğin adı uzmanın adıysa bireysel sayılır.
@@ -119,8 +111,10 @@ export default function HomeScreen() {
   const [inviteOpenKey, setInviteOpenKey] = useState(0);
   const [inviteOpenCode, setInviteOpenCode] = useState<string | null>(null);   // "süresi doluyor" hatırlatması: o davetin penceresi
   const skipGuide = useRef(false);
-  // Ayarlar (sağ üstteki ad), örnek aile + tur, "Başlarken" kartı
-  const [settings, setSettings] = useState(false);
+  // Hesap (alt menüde; 7 Aralık 2026'ya kadar "Ayarlar"), örnek aile + tur, "Başlarken" kartı. `page`: açılacak alt sayfa,
+  // `key`: her açılışta yeni (ekran baştan kurulur, ör. davet bildirimi Davetlerim'i açar).
+  const [settings, setSettings] = useState<false | { page: AccountPage | null; key: number }>(false);
+  const openAccount = (page: AccountPage | null = null) => setSettings({ page, key: Date.now() });
   // Takvim (ortak akislar.md 20): ana ekrandan; seans bildirimi o seansı açar
   const [calendar, setCalendar] = useState<{ sessionId?: string | null } | null>(null);
   const calendarOpen = useRef(false);
@@ -340,7 +334,7 @@ export default function HomeScreen() {
       return;
     }
     // davet bildirimleri: ana ekrandaki davet listesi yenilenir
-    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); setSettings(true); setInvitesKey((k) => k + 1); return; }   // Davetlerim Ayarlar'da (Moyo Mercek: 16)
+    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); openAccount('invites'); setInvitesKey((k) => k + 1); return; }   // Davetlerim Hesap'ta (Moyo Mercek: 16)
     // invite_child_updated: ebeveynin düzelttiği çocuk, danışan olarak açılır (aşağıda)
     const ids = notificationChildren(n);
     if (!ids.length) return;
@@ -511,6 +505,7 @@ export default function HomeScreen() {
     return (
       <>
         <SettingsScreen
+          key={settings.key} initialPage={settings.page} invites={nudgeInvites} onInvites={setNudgeInvites}
           me={state.me} team={state.team} clients={state.clients} email={session?.user.email ?? ''}
           solo={state.me.personal ?? isSolo(state.me, state.team, session?.user.user_metadata?.practice)}
           onLeft={() => { setSettings(false); ws.switchTo(null); }}
@@ -581,13 +576,13 @@ export default function HomeScreen() {
             {state.kind === 'ready' && <LayoutToggle />}
             {state.kind === 'ready' && <Bell count={unread} onPress={() => setBell(true)} />}
             {state.kind === 'ready' ? (
-              <Pressable onPress={() => setSettings(true)} accessibilityRole="button" accessibilityLabel="Ayarlar" hitSlop={6}
+              <Pressable onPress={() => openAccount()} accessibilityRole="button" accessibilityLabel="Hesap" hitSlop={6}
                 style={({ pressed }) => [styles.profile, pressed && { opacity: 0.8 }]}>
                 <View style={styles.avatar}>
                   <Text style={styles.avatarText}>{initials(state.me.name)}</Text>
                 </View>
                 {width >= 720 && <Text style={styles.profileName} numberOfLines={1}>{state.me.name}</Text>}
-                <Ionicons name="settings-outline" size={16} color={colors.muted} />
+                <Ionicons name="chevron-forward" size={16} color={colors.muted} />
               </Pressable>
             ) : (
               <Pressable onPress={logout} accessibilityLabel="Çıkış yap" hitSlop={8} style={styles.iconBtn}>
@@ -598,10 +593,9 @@ export default function HomeScreen() {
           {/* alt satır düğmelerin altında tam genişlikte: telefonda dar sütunda kırılmasın */}
           {state.kind === 'ready' && (
             <Text style={styles.subtitle}>
-              {[[!state.me.personal && state.me.name !== state.me.clinic && state.me.name, state.me.title,
-                  !state.me.personal && state.me.workspaces !== undefined && (state.me.role === 'owner' ? 'Sahip' : 'Ekip üyesi')].filter(Boolean).join(' · '),
-                  billingStatus(state.me) !== 'free' && planText(state.me)]
-                .filter(Boolean).join('\n')}
+              {/* üyelik bilgisi 7 Aralık 2026'dan beri yalnız Hesap › Üyelik'te */}
+              {[!state.me.personal && state.me.name !== state.me.clinic && state.me.name, state.me.title,
+                !state.me.personal && state.me.workspaces !== undefined && (state.me.role === 'owner' ? 'Sahip' : 'Ekip üyesi')].filter(Boolean).join(' · ')}
             </Text>
           )}
           </View>
@@ -616,7 +610,6 @@ export default function HomeScreen() {
           {state.kind === 'ready' && survey !== 'unknown' && legal !== 'unknown' && (
             <>
               <TeamRequestsCard me={state.me} reloadKey={reqKey} onAccepted={afterAccept} />
-              <MembershipRow me={state.me} onOpen={() => setPlans(true)} />
               {cancelFlow && state.me.role === 'owner' && !!storeSub?.billingIssueAt && (
                 <BillingBanner compact solo={(packageOfProduct(storeSub.productId) ?? state.me.plan) === 'solo'}
                   onFix={async () => { track('membership.billing_fix'); await openAppleSubscriptions(state.me.id); refreshStoreSub(true); load(); }} />
@@ -645,7 +638,7 @@ export default function HomeScreen() {
                   </Pressable>
                 ) : undefined}
                 belowHeader={state.clients.length > 0 ? (
-                  <InvitesCard part="invite" compact onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+                  <InvitesCard part="invite" compact onOpenList={() => openAccount('invites')} me={state.me} team={state.team} reloadKey={invitesKey}
                     canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                     onItems={setNudgeInvites} onInviteSent={afterInvite} />
                 ) : undefined}
@@ -662,24 +655,24 @@ export default function HomeScreen() {
               )}
               {/* danışanı olmayan hesapta büyük davet kartı kalır; danışan varsa davet başlıktaki yuvarlak düğmeden */}
               {state.clients.length === 0 && (
-              <InvitesCard part="invite" onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+              <InvitesCard part="invite" onOpenList={() => openAccount('invites')} me={state.me} team={state.team} reloadKey={invitesKey}
                 canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                 onItems={setNudgeInvites} onInviteSent={afterInvite} />
               )}
               {!solo && (
-                <Pressable onPress={() => setSettings(true)} accessibilityRole="button"
+                <Pressable onPress={() => openAccount('clinic')} accessibilityRole="button"
                   style={({ pressed }) => [styles.member, { marginTop: 16 }, pressed && { opacity: 0.8 }]}>
                   <Ionicons name="people-outline" size={20} color={colors.navy} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.memberTitle}>{`Ekip · ${state.team.length} uzman`}</Text>
-                    <Text style={styles.small}>{state.me.role === 'owner' ? 'Uzman ekleme ve ekip üyeleri Ayarlar\'da' : 'Ekip üyeleri Ayarlar\'da'}</Text>
+                    <Text style={styles.small}>{state.me.role === 'owner' ? 'Uzman ekleme ve ekip üyeleri Hesap\'ta' : 'Ekip üyeleri Hesap\'ta'}</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={colors.faint} />
                 </Pressable>
               )}
               <View style={styles.accountLinks}>
                 <Pressable onPress={() => setHelp(true)} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Nasıl kullanılır?</Text></Pressable>
-                <Pressable onPress={() => setSettings(true)} hitSlop={8}><Text style={styles.link}>Ayarlar</Text></Pressable>
+                <Pressable onPress={() => openAccount()} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Hesap</Text></Pressable>
               </View>
             </>
           )}
@@ -699,13 +692,14 @@ export default function HomeScreen() {
   const screen = renderScreen();
   const barOn = !desktop && tab !== null;
   const selectTab = (to: TabId) => {
-    if (to === tab) return;
+    // Hesap'ın alt sayfasındayken alt menüde Hesap'a dokununca Hesap'ın başına dönülür
+    if (to === tab) { if (to === 'settings' && settings && settings.page !== null) openAccount(); return; }
     track('tabbar.switch', { to });
     if (calendar) refreshToday();      // takvimden çıkarken ana ekrandaki "bugün" satırı yenilenir (Geri düğmesi gibi)
     setSelected(null);
     setLibrary(to === 'library');
     setCalendar(to === 'calendar' ? {} : null);
-    setSettings(to === 'settings');
+    setSettings(to === 'settings' ? { page: null, key: Date.now() } : false);
   };
   return (
     <TabBarProvider visible={barOn}>
@@ -718,33 +712,6 @@ export default function HomeScreen() {
   );
 }
 
-// Üyelik özeti: denemede kalan gün, pakette yenileme tarihi; sahip dokununca üyelik ekranı.
-// Ekip üyesi üyeliği yönetemez: satır yalnız bilgi (ok yok, dokunulmaz).
-function MembershipRow({ me, onOpen }: { me: ClinicianMe; onOpen: () => void }) {
-  const st = billingStatus(me);
-  const left = daysLeft(me.trial_ends_at);
-  const urgent = st === 'trial' && left <= 2;
-  const owner = me.role === 'owner';
-  const body = (
-    <>
-      <Ionicons name={st === 'trial' ? 'time-outline' : 'ribbon-outline'} size={20} color={colors.navy} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.memberTitle}>{st === 'free' ? planText(me) : st === 'trial' ? `Ücretsiz deneme: ${left} gün kaldı` : `Üyelik: ${packageName(me)}`}</Text>
-        <Text style={styles.small}>{owner
-          ? (st === 'free' ? `${PRO.name} · sınırsız aile${me.locked_count ? ` · ${me.locked_count} aile kilitli` : ''}` : st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
-          : `${st === 'trial' || st === 'free' ? '' : `${planText(me)} · `}Üyeliği klinik sahibi${me.owner_name ? ` (${me.owner_name})` : ''} yönetir`}</Text>
-      </View>
-      {owner && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
-    </>
-  );
-  if (!owner) return <View style={[styles.member, urgent && { backgroundColor: '#FFF3D6' }]}>{body}</View>;
-  return (
-    <Pressable onPress={onOpen} accessibilityRole="button"
-      style={({ pressed }) => [styles.member, urgent && { backgroundColor: '#FFF3D6' }, pressed && { opacity: 0.8 }]}>
-      {body}
-    </Pressable>
-  );
-}
 
 // Belge incelemesi (ortak akislar.md 14): rozet varsa kısa satır, yoksa ailelere görünen rozete çağrı
 // Ana ekranda takvim satırı: bugünün seansları ve sıradaki; seans tablosu yoksa da görünür (takvim kurulum notunu gösterir)

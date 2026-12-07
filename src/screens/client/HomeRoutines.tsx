@@ -2,25 +2,23 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { colors, radius } from '../../theme';
 import { Card, Label, Empty, IconButton, Segmented, SmallButton } from '../../components/ui';
-import { Sized } from '../../components/charts';
+import TopicCard from '../../components/TopicCard';
+import { routineTopics, type Topic } from '../../lib/topics';
 import {
   CellState, Task, Completion, timeOfDay, TIME_OF_DAY_LABEL, instances, parseDate, addDays, DECLINE_LABELS, isoDow,
 } from '../../lib/metrics';
 import { skillName } from '../../skills';
 import { repeatSummary } from './SuggestionEditor';
 import type { ClientCtx } from './ClientScreen';
-import { RoutineTab } from './ObservationTabs';
+import RoutineInsights from './RoutineInsights';
 import SuggestionsTab from './SuggestionsTab';
-import ExportButton from '../../components/ExportButton';
-import { routineRows, csvName, ROUTINE_HEADER } from '../../lib/csv';
 import { listSuggestions } from '../../lib/clinic';
 import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
 import { buildTrend, DEFAULT_WEEKS, type StepClass } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource, type TrendSource } from '../../lib/trendData';
-import { routineBoard, sparkPath, type RoutineCard, type StepLine } from '../../lib/routineCards';
+import { routineBoard, NO_ROUTINE, type RoutineCard, type StepLine } from '../../lib/routineCards';
 import { errorText } from '../../lib/errors';
 import { track } from '../../lib/track';
 
@@ -37,25 +35,27 @@ const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
 const dayName = (d: string) => `${DAY_FULL[isoDow(d) - 1]}, ${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
 const shortDay = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1].slice(0, 3)}`;
 
-const CELL: Record<CellState, { icon: keyof typeof Ionicons.glyphMap | null; color: string; label: string }> = {
-  approved: { icon: 'checkmark-circle', color: colors.ok, label: 'Yaptı, ebeveyn onayladı' },
-  waiting: { icon: 'checkmark-circle-outline', color: colors.medium.fg, label: '"Yaptım" dedi, ebeveyn incelemedi' },
-  declined: { icon: 'hand-left-outline', color: colors.medium.fg, label: '"Yapamam" dedi' },
-  rejected: { icon: 'close-circle', color: colors.danger, label: 'Ebeveyn onaylamadı' },
-  retry: { icon: 'refresh-circle-outline', color: '#2C4A9A', label: 'Ebeveyn "Tekrar dene" dedi' },
-  missed: { icon: 'close', color: colors.faint, label: 'Planlıydı, kayıt yok' },
-  today: { icon: 'ellipse-outline', color: colors.faint, label: 'Bugün, henüz kayıt yok' },
-  off: { icon: null, color: colors.faint, label: 'Planlı değil' },
+// Ekran okuyucu metni. Gün simgesi hem haftalık kutularda hem adım ayrıntısının gün gün listesinde aynı (Box, BOX).
+const CELL: Record<CellState, { label: string }> = {
+  approved: { label: 'Yaptı, ebeveyn onayladı' },
+  waiting: { label: '"Yaptım" dedi, ebeveyn incelemedi' },
+  declined: { label: '"Yapamam" dedi' },
+  rejected: { label: 'Ebeveyn onaylamadı' },
+  retry: { label: 'Ebeveyn "Tekrar dene" dedi' },
+  missed: { label: 'Planlıydı, kayıt yok' },
+  today: { label: 'Bugün, henüz kayıt yok' },
+  off: { label: 'Planlı değil' },
 };
 
 // Son 7 gün kutusu: dolu = onaylandı, açık dolu = onay bekliyor, kesikli = işaretlenmedi, kırmızı çerçeve = "Yapamam" / ret,
 // alt çizgi = planlı değil. Ayrım yalnız renkle değil, biçimle de (dolu / kesikli / çerçeve / çizgi).
+// Açıklama yalnız açık kartın altında, kısa tek satır (kullanıcı geri bildirimi 7 Aralık 2026).
 const INK = '#4A4670';
 type BoxKind = 'done' | 'wait' | 'none' | 'no' | 'off';
 const BOX: Record<CellState, BoxKind> = { approved: 'done', waiting: 'wait', declined: 'no', rejected: 'no', retry: 'no', missed: 'none', today: 'off', off: 'off' };
 const LEGEND: { kind: BoxKind; label: string }[] = [
-  { kind: 'done', label: 'onaylandı' }, { kind: 'wait', label: 'onay bekliyor' }, { kind: 'none', label: 'işaretlenmedi' },
-  { kind: 'no', label: '"Yapamam" / ret' }, { kind: 'off', label: 'planlı değil' },
+  { kind: 'done', label: 'Onaylandı' }, { kind: 'wait', label: 'Bekliyor' }, { kind: 'none', label: 'Yok' },
+  { kind: 'no', label: 'Yapamam / ret' }, { kind: 'off', label: 'Plansız' },
 ];
 function Box({ kind, size }: { kind: BoxKind; size: number }) {
   const base = { width: size, height: size, borderRadius: 4 };
@@ -78,8 +78,8 @@ const pc = (v: number | null) => (v === null ? '–' : `%${v}`);
 
 export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onView: (v: RoutineView) => void }) {
   const { view, onView, data, client, today } = ctx;
-  // Öneriler bir sekme değil, bir eylem (kullanıcı isteği 30 Ekim 2026): "+ Aileye öner" ve "Gönderilenler" aynı pencereyi açar.
-  // 'suggest' görünümü eski bildirim bağlantıları için pencereyi "Gönderilenler"de açar; arkada rutin kartları kalır.
+  // Öneriler bir sekme değil, bir eylem (kullanıcı isteği 30 Ekim 2026): "+ Aileye öner" ve "Önerdiklerin" aynı pencereyi açar.
+  // 'suggest' görünümü eski bildirim bağlantıları için pencereyi "Önerdiklerin"de açar; arkada rutin kartları kalır.
   const [sheet, setSheet] = useState<'suggest' | 'sent' | null>(view === 'suggest' ? 'sent' : null);
   const [sent, setSent] = useState<number | null>(null);
   useEffect(() => { if (view === 'suggest') { setSheet('sent'); onView('week'); } }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,12 +96,16 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
       .catch((e) => { if (live) setErr(errorText(e)); });
     return () => { live = false; };
   }, [client.link_id, client.child_id, today, data, turn]);
-  const board = useMemo(() => {
+  // Rutin kartının başlığı uygulamadaki ortak konu kartıdır (TopicCard; Gelişim › Özet'teki rutin kartıyla aynı)
+  const built = useMemo(() => {
     if (!src) return null;
     const child = data.child?.name ?? client.child_name;
-    return routineBoard(src.tasks, src.completions, buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child }), today);
+    const trend = buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child });
+    const b = routineBoard(src.tasks, src.completions, trend, today);
+    return { board: b, topics: new Map(routineTopics(trend, b).map((t) => [t.ref, t])) };
   }, [src, today, data.child, client.child_name]);
-  // Adım ayrıntısı, CSV ve alttaki ayrıntılar da aynı adımlarla çalışır; ebeveynin "motive etmek" yanıtı danışan verisinden eklenir
+  const board = built?.board ?? null;
+  // Adım ayrıntısı ve alttaki ayrıntılar da aynı adımlarla çalışır; ebeveynin "motive etmek" yanıtı danışan verisinden eklenir
   const inner: ClientCtx = useMemo(() => {
     if (!src) return { ...ctx, weeks: DEFAULT_WEEKS };
     const mot = new Map(data.completions.filter((c) => c.motivation).map((c) => [`${c.task_id}|${c.date}`, c.motivation]));
@@ -113,36 +117,33 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   const two = width >= 700 && (board?.cards.length ?? 0) > 1;   // tek kart satırı tek başına doldurur
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [open, setOpen] = useState<Task | null>(null);
-  const [more, setMore] = useState(false);
   const emit = useCoachEmit();
   const cards = board?.cards ?? [];
   const isOpen = (c: RoutineCard, i: number) => toggled[c.id] ?? i < (two ? 2 : 1);
   const toggle = (c: RoutineCard, i: number) => { const v = !isOpen(c, i); track('routine.card', { open: v }); setToggled((t) => ({ ...t, [c.id]: v })); };
   const steps = cards.reduce((n, c) => n + c.steps.length, 0);
-  const from = addDays(today, -DEFAULT_WEEKS * 7);
+  // "Rutin dışı adımlar" kartı rutin sayılmaz (yalnız o varsa satır "n adım")
+  const realCards = cards.filter((c) => c.id !== NO_ROUTINE).length;
   const card = (c: RoutineCard, i: number) => (
-    <RoutineCardView key={c.id} card={c} weeks={board!.weeks} open={isOpen(c, i)} onToggle={() => toggle(c, i)} first={i === 0}
+    <RoutineCardView key={c.id} card={c} topic={built!.topics.get(c.id)!} open={isOpen(c, i)} onToggle={() => toggle(c, i)} first={i === 0}
       narrow={!two && width < 420} tight={!two && width > 0 && width < 352} onStep={(s) => setOpen(s.task)} />
   );
   return (
     <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== width) setWidth(w); }}>
-      <View style={styles.head}>
-        <Text style={styles.count}>{board ? (cards.length ? `${cards.length} rutin · ${steps} adım` : '') : ''}</Text>
-        <ExportButton name={csvName('ev-rutini', client.child_name, from, today)} header={ROUTINE_HEADER} event="export.routine"
-          rows={() => routineRows(inner.data.tasks, inner.data.completions, from, today)} />
-        {!data.sample && (
-          <>
-            <Pressable onPress={() => setSheet('sent')} style={styles.ghost} accessibilityRole="button">
-              <Ionicons name="paper-plane-outline" size={16} color={colors.navy} />
-              <Text style={styles.ghostText}>Gönderilenler{sent ? ` (${sent})` : ''}</Text>
-            </Pressable>
-            <Pressable onPress={() => setSheet('suggest')} style={styles.add} accessibilityRole="button">
-              <Ionicons name="add" size={18} color="#fff" />
-              <Text style={styles.addText}>Aileye öner</Text>
-            </Pressable>
-          </>
-        )}
-      </View>
+      {/* Eylem satırı yalnız düğmeler; "n rutin · n adım" listenin hemen üstünde kendi satırında (kullanıcı geri bildirimi 7 Aralık 2026) */}
+      {!data.sample && (
+        <View style={styles.head}>
+          <Pressable onPress={() => setSheet('sent')} style={styles.ghost} accessibilityRole="button"
+            accessibilityLabel={`Önerdiklerin${sent ? `, ${sent}` : ''}`}>
+            <Ionicons name="paper-plane-outline" size={16} color={colors.navy} />
+            <Text style={styles.ghostText} numberOfLines={1}>Önerdiklerin{sent ? ` (${sent})` : ''}</Text>
+          </Pressable>
+          <Pressable onPress={() => setSheet('suggest')} style={styles.add} accessibilityRole="button">
+            <Ionicons name="add" size={18} color="#fff" />
+            <Text style={styles.addText} numberOfLines={1}>Aileye öner</Text>
+          </Pressable>
+        </View>
+      )}
 
       {err ? (
         <View style={{ gap: 10, marginTop: 16, alignItems: 'flex-start' }}>
@@ -165,19 +166,15 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
               ))}
             </Text>
           )}
+          <Text style={styles.count}>{realCards > 0 ? `${realCards} rutin · ${steps} adım` : `${steps} adım`}</Text>
           {two ? (
-            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', marginTop: 8 }}>
               {[0, 1].map((col) => (
                 <View key={col} style={{ flex: 1, minWidth: 0, gap: 16 }}>{cards.map((c, i) => (i % 2 === col ? card(c, i) : null))}</View>
               ))}
             </View>
-          ) : <View style={{ gap: 14, marginTop: 12 }}>{cards.map(card)}</View>}
+          ) : <View style={{ gap: 14, marginTop: 8 }}>{cards.map(card)}</View>}
 
-          <View style={styles.legend}>
-            {LEGEND.map((l) => (
-              <View key={l.kind} style={styles.legendItem}><Box kind={l.kind} size={12} /><Text style={styles.small}>{l.label}</Text></View>
-            ))}
-          </View>
           <Text style={styles.note}>
             {`Kutular ${shortDay(board.dates[0])} – ${shortDay(board.dates[6])} (bugün sayılmaz). ${board.weeks} hafta: ilk 4 haftanın onay oranı → son 4 haftanın onay oranı; rapordaki dönemle aynı. Adıma dokununca gün gün geçmişi açılır.`}
           </Text>
@@ -187,14 +184,8 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
             </Pressable>
           )}
 
-          {/* Eski "Oranlar" sekmesinin kalanları (beceri alanı, "Yapamam" nedenleri, ebeveynin notları) kapalı gelir */}
-          <View style={styles.fold}>
-            <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityState={{ expanded: more }} style={styles.foldHead}>
-              <Text style={styles.foldTitle}>{`Beceri alanı, "Yapamam" nedenleri, ebeveyn notları · son ${DEFAULT_WEEKS} hafta`}</Text>
-              <Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
-            </Pressable>
-            {more && <RoutineTab {...inner} noSteps />}
-          </View>
+          {/* Eski "Oranlar" sekmesinin yerinde rutin analizi (beceri alanı, motive etme, "Yapamam", ebeveynin onaylamadıkları; rapor.md §3.3b) */}
+          <RoutineInsights ctx={inner} />
         </>
       )}
 
@@ -208,7 +199,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
               <Text style={styles.sheetTitle}>{ctx.client.child_name ? `${ctx.client.child_name} · ` : ''}Aileye öneriler</Text>
             </View>
             <View style={{ paddingHorizontal: 16 }}>
-              <Segmented options={[{ id: 'suggest' as const, label: 'Öner' }, { id: 'sent' as const, label: `Gönderilenler${sent ? ` (${sent})` : ''}` }]}
+              <Segmented options={[{ id: 'suggest' as const, label: 'Öner' }, { id: 'sent' as const, label: `Önerdiklerin${sent ? ` (${sent})` : ''}` }]}
                 value={sheet ?? 'suggest'} onChange={setSheet} />
             </View>
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
@@ -221,7 +212,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   );
 }
 
-// "Gönderilenler (n)" sayısı pencere açılmadan da görünsün
+// "Önerdiklerin (n)" sayısı pencere açılmadan da görünsün
 function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => void }) {
   useEffect(() => { listSuggestions(ctx.client.link_id).then((x) => onCount(x.length)).catch(() => {}); }, [ctx.client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
@@ -229,39 +220,14 @@ function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => v
 
 /* ---------- Rutin kartı ---------- */
 
-function RoutineCardView({ card, weeks, open, onToggle, first, narrow, tight, onStep }: {
-  card: RoutineCard; weeks: number; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; tight: boolean; onStep: (s: StepLine) => void;
+function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, onStep }: {
+  card: RoutineCard; topic: Topic; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; tight: boolean; onStep: (s: StepLine) => void;
 }) {
   // Küçük telefonda (≤ 390 px) kutular biraz küçülür: "Desteğe ihtiyaç duyan" etiketi ad sütununa tek satır sığsın
   const size = tight ? 11 : narrow ? 13 : 16, gap = tight ? 2 : 3;
   const cellsW = 7 * size + 6 * gap;
-  const has = card.rates.some((x) => x !== null);
-  const compare = card.first !== null && card.last !== null;
   return (
-    <Card style={{ padding: 0, overflow: 'hidden' }}>
-      <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${card.title}, ${card.sub}, son 7 gün ${card.week === null ? 'planlı gün yok' : `yüzde ${card.week}`}`}
-        style={({ pressed }) => [styles.cardHead, pressed && { backgroundColor: '#F7F8FA' }]}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.cardTitle} numberOfLines={2}>{card.title}</Text>
-          <Text style={styles.small}>{card.sub}</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={styles.big}>{pc(card.week)}</Text>
-          <Text style={styles.small}>son 7 gün</Text>
-        </View>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
-      </Pressable>
-      {has && (
-        <View style={styles.sparkRow} accessible
-          accessibilityLabel={compare ? `${weeks} haftalık onay oranı: ilk 4 hafta yüzde ${card.first}, son 4 hafta yüzde ${card.last}` : `${weeks} haftalık onay oranı çizgisi`}>
-          <View style={{ flex: 1, minWidth: 0 }}><View style={{ maxWidth: 420 }}><Sized height={32}>{(w) => <Spark rates={card.rates} width={w} height={32} />}</Sized></View></View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={styles.small}>{`${weeks} hafta`}</Text>
-            <Text style={styles.sparkVal}>{compare ? `%${card.first} → %${card.last}` : 'kayıt az'}</Text>
-          </View>
-        </View>
-      )}
+    <TopicCard topic={topic} onPress={onToggle} accessory={open ? 'up' : 'down'} expanded={open}>
       {open && (
         <View>
           <View style={[styles.stepRow, styles.stepHead]}>
@@ -291,22 +257,14 @@ function RoutineCardView({ card, weeks, open, onToggle, first, narrow, tight, on
               </CoachTarget>
             );
           })}
+          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: dolu onaylandı, açık dolu bekliyor, kesikli kayıt yok, kırmızı çerçeve yapamam ya da ret, alt çizgi planlı değil">
+            {LEGEND.map((l) => (
+              <View key={l.kind} style={styles.legendItem}><Box kind={l.kind} size={10} /><Text style={styles.legendText}>{l.label}</Text></View>
+            ))}
+          </View>
         </View>
       )}
-    </Card>
-  );
-}
-
-// 12 haftalık onay oranı: ölçeksiz küçük çizgi (yanında ilk ve son 4 haftanın değeri yazılı), ortada %50 çizgisi
-function Spark({ rates, width, height }: { rates: (number | null)[]; width: number; height: number }) {
-  const s = sparkPath(rates, width, height, 4);
-  return (
-    <Svg width={width} height={height}>
-      <Line x1={4} x2={width - 4} y1={s.mid} y2={s.mid} stroke="#E1E0EB" strokeWidth={1} strokeDasharray="1 3" />
-      {!!s.d && <Path d={s.d} fill="none" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" />}
-      {s.dots.map((p) => <Circle key={p.x} cx={p.x} cy={p.y} r={1.6} fill={INK} />)}
-      {s.last && <Circle cx={s.last.x} cy={s.last.y} r={3} fill={colors.navy} />}
-    </Svg>
+    </TopicCard>
   );
 }
 
@@ -366,7 +324,7 @@ function TaskDetailBody({ task, ctx, onClose }: { task: Task; ctx: ClientCtx; on
                   <Text style={[styles.small, { width: 92 }]}>{parseDate(h.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' })}</Text>
                   <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
-                      {CELL[st].icon && <Ionicons name={CELL[st].icon!} size={15} color={CELL[st].color} style={{ marginTop: 2 }} />}
+                      <View style={{ marginTop: 3 }}><Box kind={BOX[st]} size={14} /></View>
                       <Text style={[styles.body, { flexShrink: 1 }]}>{STATE_TEXT[st]}</Text>
                     </View>
                     {h.c?.status === 'declined' && h.c.decline_reason && <Text style={styles.small}>Neden: {DECLINE_LABELS[h.c.decline_reason]}</Text>}
@@ -399,19 +357,14 @@ const styles = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
-  head: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 4 },
-  count: { flexGrow: 1, flexShrink: 1, flexBasis: 120, fontSize: 13, fontWeight: '600', color: colors.muted },
-  add: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 4 },
+  count: { fontSize: 12.5, color: colors.muted, marginTop: 14 },
+  add: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
   addText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
   ghostText: { color: colors.navy, fontSize: 13, fontWeight: '600' },
   support: { marginTop: 14, backgroundColor: '#FFF3D6', borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13.5, lineHeight: 20, color: '#5C4200' },
   supportLink: { fontWeight: '700', textDecorationLine: 'underline', color: '#5C4200' },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.navy, lineHeight: 21 },
-  big: { fontSize: 22, fontWeight: '800', color: colors.navy, lineHeight: 26, fontVariant: ['tabular-nums'] },
-  sparkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-  sparkVal: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
   stepHead: { backgroundColor: '#F7F8FA', paddingVertical: 7 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -423,10 +376,8 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   note: { fontSize: 11.5, color: colors.muted, marginTop: 8, lineHeight: 17 },
   link: { fontSize: 13.5, fontWeight: '700', color: colors.navy },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6, marginTop: 14 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  fold: { marginTop: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 4 },
-  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
-  foldTitle: { flex: 1, fontSize: 13, fontWeight: '700', color: colors.navy },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, paddingHorizontal: 16, paddingVertical: 10 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  legendText: { fontSize: 11, color: colors.muted, lineHeight: 15 },
   histRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 10 },
 });

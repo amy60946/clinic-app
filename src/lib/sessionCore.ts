@@ -141,6 +141,16 @@ export function attendance(sessions: Session[], now: Date) {
   return { done: past.filter((s) => s.status === 'done').length, missed: past.filter((s) => isMissed(s.status)).length, next };
 }
 
+// Danışan › Seanslar › Yaklaşan seanslar (kullanıcı geri bildirimi 7 Aralık 2026): önce yalnız bu ayın (Türkiye saati) seansları,
+// kalanı "Dahasını göster" ile. Bu ay seans yoksa en yakın tek seans görünür. Liste başlangıç saatine göre artan sıralı verilir.
+export function splitThisMonth<T>(upcoming: T[], startOf: (x: T) => string, now: Date): { shown: T[]; more: T[] } {
+  const month = trDay(now.toISOString()).slice(0, 7);
+  let n = upcoming.findIndex((x) => trDay(startOf(x)).slice(0, 7) > month);
+  if (n === -1) n = upcoming.length;
+  if (n === 0 && upcoming.length) n = 1;
+  return { shown: upcoming.slice(0, n), more: upcoming.slice(n) };
+}
+
 // Takvimin ek ayarları (çalışma saatleri, odalar, ailenin uygulamadan randevu alması, takvim aktarımı, dış takvim) ilk sürümde
 // gizli (kullanıcı kararı 30 Kasım 2026, Moyo Mercek: 13): kod ve veri durur, Takvim ayarları'nda yalnız aileye hatırlatma görünür.
 export const CALENDAR_EXTRAS = false;

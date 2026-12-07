@@ -85,7 +85,7 @@ export function WorkspaceSheet({ visible, me, onClose }: { visible: boolean; me:
                   <Ionicons name="business-outline" size={20} color={colors.muted} style={{ marginTop: -1 }} />
                   <View style={{ flex: 1 }}>
                     <InfoText small text="Henüz klinik daveti yok"
-                      detail={['Bir kliniğin davetini kabul ettiğinde hesap burada görünür; o kliniğin danışanlarıyla buradan çalışırsın. Klinik seni Ayarlar\'daki kişisel kodunla davet eder.']} />
+                      detail={['Bir kliniğin davetini kabul ettiğinde hesap burada görünür; o kliniğin danışanlarıyla buradan çalışırsın. Klinik seni Hesap sayfasındaki kişisel kodunla davet eder.']} />
                   </View>
                 </View>
               )}

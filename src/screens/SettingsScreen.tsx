@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -6,34 +6,64 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 import { Card, Label, Input, SmallButton } from '../components/ui';
 import { ClinicianMe, Client, Member, updateProfile, updateClinicName, listWorkspaces, createClinicWorkspace } from '../lib/clinic';
+import type { FamilyInvite } from '../lib/invites';
 import { useWorkspace } from '../lib/workspace';
 import { billingStatus, daysLeft, packageName, familyUsage } from '../lib/billing';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
+import { LayoutToggle, isPad, useLayout } from '../lib/layout';
+import { nudgeDeviceOn } from '../lib/nudges';
 import TeamCard, { PersonalCodeCard } from './TeamCard';
 import { NudgeSettings } from './NudgeParts';
 import InvitesCard from './invite/InvitesCard';
 import { errorText } from '../lib/errors';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR') || '?';
 
-// Ayarlar (ana ekranda sağ üstteki ad): kişisel bilgiler, klinik adı, ekip, üyelik, danışanlar, davetlerim, yasal ve hesap.
-// Davetlerim 30 Kasım 2026'da ana ekrandan buraya taşındı (Moyo Mercek: 16).
+// Üyelik özeti (7 Aralık 2026'ya kadar Danışanlar ekranındaki satırdaydı; artık yalnız Hesap › Üyelik'te)
+export function planText(me: ClinicianMe) {
+  const st = billingStatus(me);
+  if (st === 'free') return `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`;
+  if (st === 'trial') return `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`;
+  if (st === 'expired') return me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi';
+  return `${packageName(me)} paket${me.period_end ? ` · ${dateText(me.period_end)}` : ''}`;
+}
+
+// Hesap ekranının alt sayfaları (aynı ekranda, geri okuyla döner; yeni pencere açılmaz)
+export type AccountPage = 'profile' | 'clinic' | 'notifications' | 'invites' | 'clients' | 'layout' | 'help';
+const PAGE_TITLE: Record<AccountPage, string> = {
+  profile: 'Profil', clinic: 'Klinik ve ekip', notifications: 'Bildirimler', invites: 'Davetlerim',
+  clients: 'Danışanlar', layout: 'Görünüm', help: 'Yardım',
+};
+
+type Row = { key: string; icon: keyof typeof Ionicons.glyphMap; title: string; value?: string; on: () => void; urgent?: boolean };
+
+// Hesap (alt menüde "Hesap", 7 Aralık 2026'ya kadar "Ayarlar"): üstte kısa profil başlığı, altında gruplu satırlar.
+// Satıra dokununca o bölümün içeriği aynı ekranda alt sayfa olarak açılır. Davetlerim 30 Kasım 2026'da ana ekrandan buraya taşındı.
 export default function SettingsScreen({
   me, team, clients, email, solo, verified, onBack, onChanged, onPlans, onOpenClient, onSample, onLegal, onGuide, onLogout, onDelete, legalOn, onLeft, nudges,
+  initialPage = null, invites, onInvites,
 }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; verified: boolean; legalOn: boolean;
-  nudges?: boolean;   // uzaktan ayar `lifecycle_nudges` açık: Bildirimler bloğu (yalnız iPhone / iPad'de görünür)
+  nudges?: boolean;   // uzaktan ayar `lifecycle_nudges` açık: Bildirimler (yalnız iPhone / iPad'de)
   onBack: () => void; onChanged: () => void; onPlans: () => void; onOpenClient: (c: Client) => void; onSample: () => void;
   onLegal: () => void; onGuide: () => void; onLogout: () => void; onDelete: () => void; onLeft: () => void;
+  initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)
+  invites?: FamilyInvite[] | null;                // bekleyen davet sayısı için (ana ekranın yüklediği liste)
+  onInvites?: (list: FamilyInvite[] | null) => void;
 }) {
   const owner = me.role === 'owner';
+  const [page, setPage] = useState<AccountPage | null>(initialPage);
   const [name, setName] = useState(me.name);
   const [title, setTitle] = useState(me.title);
   const [clinic, setClinic] = useState(me.clinic);
   const [busy, setBusy] = useState<string | null>(null);
   const st = billingStatus(me);
+  const { mode } = useLayout();
   const { scrollProps, bottomPad } = useTabBarScroll();     // alt ana menü
+  const scrollRef = useRef<ScrollView>(null);
+  const go = (p: AccountPage | null) => { setPage(p); scrollRef.current?.scrollTo({ y: 0, animated: false }); if (p) track('settings.page', { page: p }); };
   // Kendi kliniğini kur (kullanıcı kararı 5 Kasım 2026): hesap seçicide değil, burada; kliniğin adını yalnız sahibi yazar.
   // Sahibi olduğu bir klinik varsa görünmez.
   const { switchTo } = useWorkspace();
@@ -58,7 +88,7 @@ export default function SettingsScreen({
 
   const saveProfile = () => {
     if (!name.trim()) return Alert.alert('Adını yaz.');
-    const go = async () => {
+    const save = async () => {
       setBusy('profile');
       try {
         // bireysel hesapta çalışma alanının adı uzmanın adıdır; ad değişince o da değişir
@@ -75,9 +105,9 @@ export default function SettingsScreen({
     };
     if (verified && name.trim() !== me.name.trim()) {
       return Alert.alert('Adın değişsin mi?', 'Belge incelemesi adına göre yapıldı; ad değişince "Belge yüklendi" rozeti kalkar, yeniden belge yüklemen gerekir.',
-        [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Değiştir', onPress: go }]);
+        [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Değiştir', onPress: save }]);
     }
-    go();
+    save();
   };
 
   const saveClinic = async () => {
@@ -96,99 +126,148 @@ export default function SettingsScreen({
   };
 
   const responsible = (c: Client) => (c.clinician_id ? (c.clinician_id === me.id ? 'sen' : c.clinician_name || team.find((m) => m.id === c.clinician_id)?.name || '') : '');
+  const waiting = invites ? invites.filter((i) => ['sent', 'opened', 'claimed'].includes(i.status)).length : 0;
+  const hasClinic = !solo || me.workspaces !== undefined;
+  const notifOn = !!nudges && nudgeDeviceOn;
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={[styles.scroll, bottomPad > 0 && { paddingBottom: 48 + bottomPad }]} keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets {...scrollProps}>
-        <View style={styles.column}>
-          <View style={styles.header}>
-            <Pressable onPress={onBack} accessibilityLabel="Geri" hitSlop={8} style={styles.iconBtn}>
-              <Ionicons name="chevron-back" size={20} color={colors.navy} />
-            </Pressable>
-            <Text style={styles.title}>Ayarlar</Text>
+  const groups: Row[][] = [
+    [
+      { key: 'profile', icon: 'person-outline', title: 'Profil', value: me.title || 'Ad ve unvan', on: () => go('profile') },
+      ...(hasClinic ? [{ key: 'clinic', icon: 'business-outline' as const, title: 'Klinik ve ekip',
+        value: !solo ? `${me.clinic} · ${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
+      { key: 'plan', icon: st === 'trial' ? 'time-outline' : 'ribbon-outline', title: 'Üyelik', value: planText(me), on: onPlans,
+        urgent: st === 'trial' && daysLeft(me.trial_ends_at) <= 2 },
+    ],
+    [
+      ...(notifOn ? [{ key: 'notifications', icon: 'notifications-outline' as const, title: 'Bildirimler', value: 'Hatırlatmalar ve ipuçları', on: () => go('notifications') }] : []),
+      { key: 'invites', icon: 'mail-outline', title: 'Davetlerim', value: waiting > 0 ? `${waiting} yanıt bekliyor` : undefined, on: () => go('invites') },
+      { key: 'clients', icon: 'people-outline', title: 'Danışanlar', value: `${clients.length}`, on: () => go('clients') },
+      ...(isPad ? [{ key: 'layout', icon: 'tablet-landscape-outline' as const, title: 'Görünüm', value: mode === 'web' ? 'Web' : 'iPad', on: () => go('layout') }] : []),
+    ],
+    [
+      { key: 'help', icon: 'help-circle-outline', title: 'Yardım', on: () => go('help') },
+      ...(legalOn ? [{ key: 'legal', icon: 'shield-checkmark-outline' as const, title: 'Yasal ve gizlilik', on: onLegal }] : []),
+      { key: 'logout', icon: 'log-out-outline', title: 'Çıkış yap', on: onLogout },
+    ],
+  ];
+
+  const rowList = (rows: Row[]) => (
+    <Card style={styles.group}>
+      {rows.map((r, i) => (
+        <Pressable key={r.key} onPress={r.on} accessibilityRole="button" accessibilityLabel={r.value ? `${r.title}: ${r.value}` : r.title}
+          style={({ pressed }) => [styles.tr, i > 0 && styles.line, r.urgent && { backgroundColor: '#FFF3D6' }, pressed && { backgroundColor: '#F7F8FA' }]}>
+          <View style={styles.rowIcon}><Ionicons name={r.icon} size={18} color={colors.navy} /></View>
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text style={styles.rowTitle} numberOfLines={1}>{r.title}</Text>
+            {!!r.value && <Text style={styles.small} numberOfLines={1}>{r.value}</Text>}
           </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </Pressable>
+      ))}
+    </Card>
+  );
 
-          <Text style={styles.section}>Kişisel bilgiler</Text>
-          <Label>Adın soyadın</Label>
-          <Input value={name} onChangeText={setName} placeholder="Adın soyadın" maxLength={80} autoComplete="name" />
-          <Label>Unvanın</Label>
-          <Input value={title} onChangeText={setTitle} placeholder="Ör. Klinik Psikolog" maxLength={80} />
-          <Text style={[styles.small, { marginTop: 8 }]}>Aileler bu ad ve unvanı davet e-postasında ve Moyo › Uzmanım'da görür.</Text>
-          <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
-            <SmallButton label="Kaydet" onPress={saveProfile} busy={busy === 'profile'} />
-          </View>
+  const root = (
+    <>
+      <View style={styles.header}>
+        <Pressable onPress={onBack} accessibilityLabel="Geri" hitSlop={8} style={styles.iconBtn}>
+          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+        </Pressable>
+        <Text style={styles.title}>Hesap</Text>
+      </View>
+      <Pressable onPress={() => go('profile')} accessibilityRole="button" accessibilityLabel={`Profil: ${me.name}`}
+        style={({ pressed }) => [styles.profile, pressed && { opacity: 0.85 }]}>
+        <View style={styles.avatar}><Text style={styles.avatarText}>{initials(me.name)}</Text></View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.profileName} numberOfLines={1}>{me.name}</Text>
+          {!!me.title && <Text style={styles.small} numberOfLines={1}>{me.title}</Text>}
+          <Text style={styles.small} numberOfLines={1}>{me.personal ? 'Bireysel hesap' : me.clinic}</Text>
+        </View>
+      </Pressable>
+      {groups.map((g, i) => <View key={i}>{rowList(g)}</View>)}
+      <Pressable onPress={onDelete} hitSlop={8} style={styles.delete} accessibilityRole="button">
+        <Text style={[styles.link, { color: colors.danger }]}>Hesabı sil</Text>
+      </Pressable>
+      {!!email && <Text style={styles.foot}>{`Giriş: ${email}`}</Text>}
+    </>
+  );
 
-          {me.workspaces !== undefined && (
-            <>
-              <Text style={styles.section}>Kişisel kodun</Text>
-              <PersonalCodeCard />
-              {canFound && (newClinic === null ? (
-                <Pressable onPress={() => setNewClinic('')} accessibilityRole="button"
-                  style={({ pressed }) => [styles.foundRow, pressed && { opacity: 0.85 }]}>
-                  <Ionicons name="business-outline" size={18} color={colors.navy} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.rowTitle}>Kendi kliniğini kur</Text>
-                    <Text style={styles.small}>Sahibi sen olursun; ayrı bir ekip hesabı açılır.</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-                </Pressable>
-              ) : (
-                <Card style={{ gap: 8, marginTop: 12 }}>
-                  <Text style={styles.rowTitle}>Kendi kliniğini kur</Text>
-                  <Input value={newClinic} onChangeText={setNewClinic} placeholder="Kliniğin adı" maxLength={120} />
-                  <Text style={styles.small}>Sahibi sen olursun; uzmanları kişisel kodlarıyla ekibine eklersin. Klinik ayrı bir ekip hesabı olur, bireysel hesabın ayrı kalır.</Text>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <SmallButton label="Kur" onPress={foundClinic} busy={busy === 'found'} />
-                    <SmallButton label="Vazgeç" onPress={() => setNewClinic(null)} />
-                  </View>
-                </Card>
-              ))}
-            </>
-          )}
-
-          {!solo && (
-            <>
-              <Text style={styles.section}>Klinik</Text>
-              {owner ? (
-                <>
-                  <Label>Kliniğin adı</Label>
-                  <Input value={clinic} onChangeText={setClinic} placeholder="Kliniğin adı" maxLength={120} />
-                  <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
-                    <SmallButton label="Klinik adını kaydet" onPress={saveClinic} busy={busy === 'clinic'} />
-                  </View>
-                </>
-              ) : <Card><Text style={styles.body}>{me.clinic}</Text></Card>}
-              <TeamCard me={me} team={team} onChanged={onChanged} onUpgrade={onPlans} onLeft={onLeft} />
-            </>
-          )}
-
-          <Text style={styles.section}>Üyelik</Text>
-          <Pressable onPress={onPlans} accessibilityRole="button" style={({ pressed }) => [styles.rowCard, pressed && { opacity: 0.85 }]}>
-            <Ionicons name={st === 'trial' ? 'time-outline' : 'ribbon-outline'} size={20} color={colors.navy} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rowTitle}>
-                {st === 'free' ? `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`
-                  : st === 'trial' ? `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`
-                  : st === 'expired' ? (me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi') : `${packageName(me)} paket`}
-              </Text>
-              <Text style={styles.small}>{owner ? 'Paketleri gör, üyeliği yönet' : 'Üyeliği klinik sahibi yönetir'}</Text>
+  const body = (p: AccountPage) => {
+    switch (p) {
+      case 'profile':
+        return (
+          <>
+            <Label>Adın soyadın</Label>
+            <Input value={name} onChangeText={setName} placeholder="Adın soyadın" maxLength={80} autoComplete="name" />
+            <Label>Unvanın</Label>
+            <Input value={title} onChangeText={setTitle} placeholder="Ör. Klinik Psikolog" maxLength={80} />
+            <Text style={[styles.small, { marginTop: 8 }]}>Aileler bu ad ve unvanı davet e-postasında ve Moyo › Uzmanım'da görür.</Text>
+            <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
+              <SmallButton label="Kaydet" onPress={saveProfile} busy={busy === 'profile'} />
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-          </Pressable>
-
-          {nudges && <NudgeSettings userId={me.id} />}
-
-          <Text style={styles.section}>{`Danışanlar (${clients.length})`}</Text>
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
+          </>
+        );
+      case 'clinic':
+        return (
+          <>
+            {!solo && (
+              <>
+                <Text style={[styles.section, styles.first]}>Klinik</Text>
+                {owner ? (
+                  <>
+                    <Label>Kliniğin adı</Label>
+                    <Input value={clinic} onChangeText={setClinic} placeholder="Kliniğin adı" maxLength={120} />
+                    <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
+                      <SmallButton label="Klinik adını kaydet" onPress={saveClinic} busy={busy === 'clinic'} />
+                    </View>
+                  </>
+                ) : <Card><Text style={styles.body}>{me.clinic}</Text></Card>}
+                <TeamCard me={me} team={team} onChanged={onChanged} onUpgrade={onPlans} onLeft={onLeft} />
+              </>
+            )}
+            {me.workspaces !== undefined && (
+              <>
+                <Text style={[styles.section, solo && styles.first]}>Kişisel kodun</Text>
+                <PersonalCodeCard />
+                {canFound && (newClinic === null ? (
+                  <Pressable onPress={() => setNewClinic('')} accessibilityRole="button"
+                    style={({ pressed }) => [styles.foundRow, pressed && { opacity: 0.85 }]}>
+                    <Ionicons name="business-outline" size={18} color={colors.navy} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.rowTitle}>Kendi kliniğini kur</Text>
+                      <Text style={styles.small}>Sahibi sen olursun; ayrı bir ekip hesabı açılır.</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+                  </Pressable>
+                ) : (
+                  <Card style={{ gap: 8, marginTop: 12 }}>
+                    <Text style={styles.rowTitle}>Kendi kliniğini kur</Text>
+                    <Input value={newClinic} onChangeText={setNewClinic} placeholder="Kliniğin adı" maxLength={120} />
+                    <Text style={styles.small}>Sahibi sen olursun; uzmanları kişisel kodlarıyla ekibine eklersin. Klinik ayrı bir ekip hesabı olur, bireysel hesabın ayrı kalır.</Text>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      <SmallButton label="Kur" onPress={foundClinic} busy={busy === 'found'} />
+                      <SmallButton label="Vazgeç" onPress={() => setNewClinic(null)} />
+                    </View>
+                  </Card>
+                ))}
+              </>
+            )}
+          </>
+        );
+      case 'notifications':
+        return <NudgeSettings userId={me.id} />;
+      case 'invites':
+        return <InvitesCard part="list" me={me} team={team} onChanged={onChanged} onItems={onInvites} />;
+      case 'clients':
+        return (
+          <Card style={{ padding: 0, overflow: 'hidden', marginTop: 12 }}>
             {clients.length === 0 ? <Text style={[styles.small, { padding: 16 }]}>Henüz danışan yok.</Text> : clients.map((c, i) => (
               <Pressable key={c.link_id} onPress={() => onOpenClient(c)} accessibilityRole="button"
                 style={({ pressed }) => [styles.tr, i > 0 && styles.line, pressed && { backgroundColor: '#F7F8FA' }]}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.rowTitle}>{c.child_name || 'Adsız'}</Text>
                   <Text style={styles.small}>
-                    {[c.parents && `Ebeveyn: ${c.parents}`, `Eklendi ${dateText(c.consent_at)}`, team.length > 1 && responsible(c) && `Uzman: ${responsible(c)}`]
+                    {[c.parents && `Ebeveyn: ${c.parents}`, `Eklendi ${dateText(c.consent_at)}`, team.length > 1 && responsible(c) && `Uzman:\u00a0${responsible(c)}`]
                       .filter(Boolean).join(' · ')}
                   </Text>
                 </View>
@@ -196,28 +275,39 @@ export default function SettingsScreen({
               </Pressable>
             ))}
           </Card>
-
-          <InvitesCard part="list" me={me} team={team} onChanged={onChanged} />
-
-          <Text style={styles.section}>Hesap</Text>
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
-            {[
-              ...(legalOn ? [{ label: 'Yasal ve gizlilik', icon: 'shield-checkmark-outline' as const, on: onLegal }] : []),
-              { label: 'Nasıl kullanılır?', icon: 'help-circle-outline' as const, on: onGuide },
-              { label: 'Örnek aileyi aç', icon: 'sparkles-outline' as const, on: onSample },
-              { label: 'Çıkış yap', icon: 'log-out-outline' as const, on: onLogout },
-            ].map((x, i) => (
-              <Pressable key={x.label} onPress={x.on} accessibilityRole="button" style={({ pressed }) => [styles.tr, i > 0 && styles.line, pressed && { backgroundColor: '#F7F8FA' }]}>
-                <Ionicons name={x.icon} size={18} color={colors.navy} />
-                <Text style={[styles.body, { flex: 1 }]}>{x.label}</Text>
-                <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-              </Pressable>
-            ))}
+        );
+      case 'layout':
+        return (
+          <Card style={{ gap: 10, marginTop: 12 }}>
+            <View style={{ alignItems: 'flex-start' }}><LayoutToggle /></View>
+            <Text style={styles.small}>Web: solda menü. iPad: üstte bölüm seçici.</Text>
           </Card>
-          <Pressable onPress={onDelete} hitSlop={8} style={{ alignSelf: 'flex-start', marginTop: 20 }} accessibilityRole="button">
-            <Text style={[styles.link, { color: colors.danger }]}>Hesabı sil</Text>
-          </Pressable>
-          {!!email && <Text style={styles.foot}>{`Giriş: ${email}`}</Text>}
+        );
+      case 'help':
+        return rowList([
+          { key: 'guide', icon: 'help-circle-outline', title: 'Nasıl kullanılır?', on: onGuide },
+          { key: 'sample', icon: 'sparkles-outline', title: 'Örnek aileyi aç', on: onSample },
+        ]);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar style="dark" />
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, bottomPad > 0 && { paddingBottom: 48 + bottomPad }]} keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets {...scrollProps}>
+        <View style={styles.column}>
+          {page === null ? root : (
+            <>
+              <View style={styles.header}>
+                <Pressable onPress={() => go(null)} accessibilityLabel="Hesap'a dön" accessibilityRole="button" hitSlop={8} style={styles.iconBtn}>
+                  <Ionicons name="chevron-back" size={20} color={colors.navy} />
+                </Pressable>
+                <Text style={styles.title} numberOfLines={1}>{PAGE_TITLE[page]}</Text>
+              </View>
+              {body(page)}
+            </>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -226,19 +316,26 @@ export default function SettingsScreen({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  scroll: { padding: 24, paddingTop: 16, paddingBottom: 48, flexGrow: 1 },
-  column: { width: '100%', maxWidth: 760, alignSelf: 'center' },
+  scroll: { padding: 20, paddingTop: 16, paddingBottom: 48, flexGrow: 1 },
+  column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 24, fontWeight: '700', color: colors.navy },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: '700', color: colors.navy, flexShrink: 1 },
   section: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 28, marginBottom: 4 },
+  first: { marginTop: 12 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
+  small: { fontSize: 12.5, color: colors.muted, lineHeight: 17 },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  rowCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.today, borderRadius: radius.md, padding: 14 },
-  rowTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#fff', borderRadius: radius.md, padding: 16, marginTop: 12 },
+  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  profileName: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  group: { padding: 0, overflow: 'hidden', marginTop: 16 },
+  rowIcon: { width: 32, height: 32, borderRadius: 8, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontSize: 14.5, fontWeight: '600', color: colors.navy },
   foundRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 12 },
-  tr: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  tr: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, minHeight: 52 },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  foot: { fontSize: 11, color: colors.faint, marginTop: 16 },
+  delete: { alignSelf: 'center', marginTop: 24, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  foot: { fontSize: 11, color: colors.faint, marginTop: 4, textAlign: 'center' },
 });

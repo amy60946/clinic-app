@@ -30,7 +30,7 @@ const STATUS: Record<Suggestion['status'], { label: string; fg: string; bg: stri
 
 // Uzman yalnız önerir; görevi ekleyip eklememek ebeveynin kararıdır (ParentApp › Uzmanım › <uzman> › Görev önerileri).
 // Bekleyen öneri güncellenebilir ya da geri çekilebilir; karar verilmiş öneri değişmez.
-// section: Ev rutinleri'ndeki pencere "Öner" ve "Gönderilenler" bölümlerini ayrı gösterir (yoksa ikisi alt alta)
+// section: Ev rutinleri'ndeki pencere "Öner" ve "Önerdiklerin" bölümlerini ayrı gösterir (yoksa ikisi alt alta)
 export default function SuggestionsTab({ client, me, data, section, onCount }: ClientCtx & { section?: 'suggest' | 'sent'; onCount?: (n: number) => void }) {
   const [items, setItems] = useState<Suggestion[] | null>(null);
   const [editor, setEditor] = useState<{ open: boolean; editing: Suggestion | null }>({ open: false, editing: null });
@@ -174,7 +174,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
       )}
 
       {showSent && (<>
-      <Label>{`Gönderilen öneriler (${items?.length ?? 0})`}</Label>
+      {/* pencerede sekme adı zaten "Önerdiklerin (n)": başlık yalnız iki bölüm alt alta gösterilirken */}
+      {section !== 'sent' && <Label>{`Önerdiklerin (${items?.length ?? 0})`}</Label>}
       {!items ? <ActivityIndicator color={colors.navy} /> : items.length === 0 ? <Empty text="Henüz öneri gönderilmedi." /> : (
         <View style={{ gap: 10 }}>
           {groupSent(items).map((entry) => entry.kind === 'routine' ? (
@@ -251,7 +252,7 @@ function SuggestionCard({ s, onEdit }: { s: Suggestion; onEdit: () => void }) {
             );
 }
 
-// Gönderilenler: aynı paketteki öneriler tek kartta (en yeni üstte); paketsiz öneriler tek tek
+// Önerdiklerin: aynı paketteki öneriler tek kartta (en yeni üstte); paketsiz öneriler tek tek
 type SentEntry = { kind: 'routine'; group: string; items: Suggestion[] } | { kind: 'single'; item: Suggestion };
 function groupSent(items: Suggestion[]): SentEntry[] {
   const out: SentEntry[] = [];

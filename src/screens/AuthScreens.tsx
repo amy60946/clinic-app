@@ -96,7 +96,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
         <Ionicons name="people-outline" size={22} color={colors.navy} />
         <View style={{ flex: 1 }}>
           <Text style={styles.teamTitle}>Bir kliniğin ekibine mi katılıyorsun?</Text>
-          <Text style={styles.small}>Kendi hesabını aç, Ayarlar'daki kişisel kodunu klinik sahibine ver. Seni eklediğinde onay sana gelir.</Text>
+          <Text style={styles.small}>Kendi hesabını aç, Hesap sayfasındaki kişisel kodunu klinik sahibine ver. Seni eklediğinde onay sana gelir.</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.faint} />
       </Pressable>
@@ -172,11 +172,11 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false }: { g
   return (
     <Layout
       title={clinic ? 'Klinik kaydı' : 'Uzman kaydı'}
-      subtitle={clinic ? 'Kliniğinin sahibiysen bu hesabı aç. Ekibini sonra Ayarlar\'dan kurarsın.' : undefined}
+      subtitle={clinic ? 'Kliniğinin sahibiysen bu hesabı aç. Ekibini sonra Hesap sayfasından kurarsın.' : undefined}
       onBack={() => go('login')}
     >
       {noAccount && <Notice icon="person-add-outline" text="Bu e-postayla bir uzman hesabı bulunamadı. Aşağıdan yeni hesabını aç." />}
-      {initialJoin && <Notice icon="people-outline" text="Kliniğin ekibine katılmak için önce kendi hesabını aç. Sonra Ayarlar › Kişisel kodun'u klinik sahibine ver; seni eklediğinde onay sana gelir." />}
+      {initialJoin && <Notice icon="people-outline" text="Kliniğin ekibine katılmak için önce kendi hesabını aç. Sonra Hesap › Kişisel kodun'u klinik sahibine ver; seni eklediğinde onay sana gelir." />}
       {join && (
         <Input value={teamCode} onChangeText={(t) => setTeamCode(t.toUpperCase())} placeholder="Kod (klinik sahibinden, 8 karakter)"
           autoCapitalize="characters" autoCorrect={false} maxLength={8} />

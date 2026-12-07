@@ -285,7 +285,6 @@ function Legend({ grid, ext }: { grid: boolean; ext: boolean }) {
         return <View key={k} style={[s.row, { gap: 5 }]}><View style={{ width: 13, height: 13, borderRadius: 4, backgroundColor: m.bg, borderWidth: 1, borderColor: m.line }} /><Text style={s.small}>{m.label}</Text></View>;
       })}
       {ext && <View style={[s.row, { gap: 5 }]}><View style={{ width: 13, height: 13, borderRadius: 4, borderWidth: 1, borderColor: colors.faint, borderStyle: 'dashed' }} /><Text style={s.small}>Dış takvim</Text></View>}
-      <View style={[s.row, { gap: 5 }]}><Ionicons name="eye-outline" size={13} color={colors.muted} /><Text style={s.small}>Ailede görünür</Text></View>
       {grid && CALENDAR_EXTRAS && <View style={[s.row, { gap: 5 }]}><View style={{ width: 13, height: 13, borderRadius: 4, backgroundColor: '#F3F5FA', borderWidth: 1, borderColor: '#D5DBE8' }} /><Text style={s.small}>Çalışma saatim</Text></View>}
       {grid && CALENDAR_EXTRAS && <View style={[s.row, { gap: 5 }]}><View style={{ width: 13, height: 13, borderRadius: 4, backgroundColor: '#EEF6F0', borderWidth: 1, borderColor: '#BFDCC8' }} /><Text style={s.small}>Aileye açık</Text></View>}
     </View>
@@ -366,7 +365,6 @@ function Block({ x, name, onPress, style, ask }: { x: Session; name: string; onP
         <View style={[s.row, { gap: 4 }]}>
           <Text style={{ flex: 1, fontSize: 12.5, fontWeight: '700', color: x.status === 'postponed' ? colors.muted : colors.navy,
             textDecorationLine: x.status === 'postponed' ? 'line-through' : 'none' }} numberOfLines={1}>{name}</Text>
-          {x.visible_to_family && <Ionicons name="eye-outline" size={11} color={colors.muted} />}
           {(ask || x.family_response === 'unavailable') && <Ionicons name={ask ? 'time' : 'alert-circle'} size={12} color="#9A6B00" accessibilityLabel={ask ? 'Aile yeni saat öneriyor' : undefined} />}
         </View>
         <Text style={{ fontSize: 11, color: m.fg }} numberOfLines={1}>{timeRange(x)} · {KIND_LABEL[x.kind]}</Text>
@@ -445,7 +443,6 @@ function Agenda({ days, today, sessions, external, nameOf, onOpen, onExt, onNew,
                     </View>
                   )}
                 </View>
-                {x.visible_to_family && <Ionicons name="eye-outline" size={14} color={colors.muted} />}
                 <StatusChip status={x.status} by={x.cancelled_by} small />
               </Pressable>
             ))}

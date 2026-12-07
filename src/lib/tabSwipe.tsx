@@ -5,6 +5,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, PanResponder, Platform, TextInput, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { track } from './track';
+import { tick } from './haptics';
 
 const NATIVE = Platform.OS !== 'web';
 const TOUCH = NATIVE || (typeof navigator !== 'undefined' && (navigator.maxTouchPoints ?? 0) > 0);
@@ -55,6 +56,7 @@ export function useTabSwipe<T extends string>(ids: readonly T[], value: T, onCha
         const to = target(g.dx);
         if (to === undefined) return;
         if (live.current.name) track('tabs.swipe', { screen: live.current.name, to });
+        tick();
         live.current.onChange(to);
       },
     }).panHandlers;

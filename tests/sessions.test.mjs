@@ -1,7 +1,7 @@
 // Seans planlama yardımcıları (src/lib/sessionCore.ts). Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepTasks, stripSummary, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
+import { prepTasks, stripSummary, splitThisMonth, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
          freeStarts, seriesDates, matchClient, weekdayOf, mondayOfDay, sessionWhen } from '../src/lib/sessionCore.ts';
 
 const S = (p = {}) => ({ id: 's', clinic_id: 'k', clinician_id: 'd1', link_id: 'L', title: null, series_id: null, starts_at: '2026-11-11T12:00:00.000Z',
@@ -178,4 +178,25 @@ test('stripSummary: sıradaki planlı seans, yapılan sayısı, notu bekleyen', 
   assert.equal(r.past, 2);
   assert.equal(r.due, 1);
   assert.equal(stripSummary([], {}, now).next, null);
+});
+
+test('Yaklaşan seanslar: bu ay görünür, kalanı "Dahasını göster"de', () => {
+  const at = (iso) => S({ id: iso, starts_at: iso });
+  const now = new Date('2026-12-07T09:00:00Z');
+  const up = [at('2026-12-10T12:00:00Z'), at('2026-12-31T20:30:00Z'), at('2026-12-31T21:30:00Z'), at('2027-01-07T12:00:00Z')];
+  const r = splitThisMonth(up, (x) => x.starts_at, now);
+  // 31 Aralık 21:30 UTC Türkiye'de 1 Ocak'tır
+  assert.deepEqual(r.shown.map((x) => x.id), ['2026-12-10T12:00:00Z', '2026-12-31T20:30:00Z']);
+  assert.deepEqual(r.more.map((x) => x.id), ['2026-12-31T21:30:00Z', '2027-01-07T12:00:00Z']);
+  // bu ay seans yoksa en yakın tek seans
+  const r2 = splitThisMonth(up.slice(3).concat(at('2027-02-01T12:00:00Z')), (x) => x.starts_at, now);
+  assert.deepEqual(r2.shown.map((x) => x.id), ['2027-01-07T12:00:00Z']);
+  assert.equal(r2.more.length, 1);
+  // hepsi bu ay
+  assert.equal(splitThisMonth(up.slice(0, 2), (x) => x.starts_at, now).more.length, 0);
+  assert.deepEqual(splitThisMonth([], (x) => x.starts_at, now), { shown: [], more: [] });
+  // ay sonu gecesi: Türkiye'de artık Ocak
+  const r3 = splitThisMonth(up.slice(2), (x) => x.starts_at, new Date('2026-12-31T21:10:00Z'));
+  assert.equal(r3.shown.length, 2);
+  assert.equal(r3.more.length, 0);
 });

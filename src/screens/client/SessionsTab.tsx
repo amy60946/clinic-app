@@ -6,7 +6,7 @@ import { Notice, SmallButton } from '../../components/ui';
 import type { Client, Member } from '../../lib/clinic';
 import { observations, addDays } from '../../lib/metrics';
 import {
-  DEFAULT_SETTINGS, KIND_LABEL, STATUS_META, RESPONSE_LABEL, attendance, hasNote, isOfferLeftover, shortDay, trDay, timeRange,
+  DEFAULT_SETTINGS, KIND_LABEL, STATUS_META, RESPONSE_LABEL, attendance, hasNote, isOfferLeftover, splitThisMonth, shortDay, trDay, timeRange,
   type Session, type SessionRecord, type Room, type Availability, type SessionSettings, feeText } from '../../lib/sessionCore';
 import { SessionsNotInstalled, loadLinkSessions, loadRecords, loadSettings, listRooms, listAvailability } from '../../lib/sessions';
 import SessionSheet, { type SessionPreset } from '../calendar/SessionSheet';
@@ -29,6 +29,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
   const [detail, setDetail] = useState<Session | null>(null);
   const [open, setOpen] = useState<{ up?: boolean; past?: boolean }>({});
+  const [more, setMore] = useState(false);   // yaklaşanlarda bu aydan sonrakiler
   const now = new Date();
 
   const load = useCallback(async () => {
@@ -61,6 +62,8 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   const upcoming = rows.filter((r) => Date.parse(r.x.starts_at) > now.getTime()).reverse();
   const past = rows.filter((r) => Date.parse(r.x.starts_at) <= now.getTime()).slice(0, 30);
   const dayOf = (r: (typeof rows)[number]) => `${shortDay(trDay(r.x.starts_at))}, ${timeRange(r.x)}`;
+  // yaklaşanlarda önce bu ayın seansları; kalanı "Dahasını göster (n)" (kullanıcı geri bildirimi 7 Aralık 2026)
+  const upSplit = splitThisMonth(upcoming, (r) => r.x.starts_at, now);
   const groups = [
     { key: 'up' as const, title: 'Yaklaşan seanslar', list: upcoming, hint: upcoming.length ? `Sıradaki: ${dayOf(upcoming[0])}` : '' },
     { key: 'past' as const, title: 'Geçmiş seanslar', list: past, hint: past.length ? `Son: ${dayOf(past[0])}` : '' },
@@ -75,9 +78,9 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
         <Tile n={String(att.done)} t="Seans yapıldı" />
         <Tile n={String(att.missed)} t="Seans yapılmadı" />
       </View>
+      {/* "Sonraki seansı aç" kalktı (7 Aralık 2026): en yakın seans "Yaklaşan seanslar"ın ilk satırı */}
       <View style={[s.row, { flexWrap: 'wrap' }]}>
         <SmallButton label="+ Seans" onPress={() => setForm({ preset: { link_id: client.link_id } })} />
-        {att.next && <SmallButton label="Sonraki seansı aç" onPress={() => setDetail(att.next)} />}
       </View>
 
       {rows.length === 0 && <View style={s.card}><Text style={s.small}>Henüz seans yok. "+ Seans" ile ilk seansı planla.</Text></View>}
@@ -95,7 +98,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
               </View>
               <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
             </Pressable>
-        {isOpen && g.list.map(({ x, rate, abc }) => (
+        {isOpen && (g.key === 'up' && !more ? upSplit.shown : g.list).map(({ x, rate, abc }) => (
           <Pressable key={x.id} onPress={() => setDetail(x)} style={[s.row, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'flex-start' }]}>
             {/* 375 px telefonda 128 + 140 + durum çipi ekrandan taşıyordu (5 Kasım 2026) */}
             <View style={{ width: 100 }}>
@@ -115,6 +118,12 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
             <StatusChip status={x.status} by={x.cancelled_by} />
           </Pressable>
         ))}
+            {isOpen && g.key === 'up' && !more && upSplit.more.length > 0 && (
+              <Pressable onPress={() => setMore(true)} accessibilityRole="button" accessibilityLabel={`Dahasını göster, ${upSplit.more.length} seans`}
+                style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.line }, pressed && { opacity: 0.6 }]}>
+                <Text style={[s.body, { fontWeight: '600', color: colors.navy }]}>{`Dahasını göster (${upSplit.more.length})`}</Text>
+              </Pressable>
+            )}
           </View>
         );
       })}

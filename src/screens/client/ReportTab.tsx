@@ -27,6 +27,9 @@ import { printReport } from '../../lib/printHtml';
 // yerine geçer (rapor.md §10.1 önerisi); ilerleme notu altta "Not oluştur" olarak kalır. Hesap cihazda (trendCore.ts),
 // yazdırma statik HTML (trendHtml.ts; web'de betiksiz iframe, iPad'de expo-print), aileye içerik biçimi v1, grafiksiz (§6.2).
 
+// Uzman | Aile görünümü seçimi şimdilik gizli (kullanıcı kararı 7 Aralık 2026); true yapınca geri gelir
+const FAMILY_VIEW = false;
+
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const dayText = (iso: string, year = true) => {
   const d = iso.length <= 10 ? parseDate(iso) : new Date(iso);
@@ -185,7 +188,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           ))}
           <Text style={styles.small}>hafta</Text>
         </View>
-        <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />
+        {FAMILY_VIEW && <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />}
       </View>
 
       {src.state === 'loading' ? <Card><Text style={styles.body}>Rapor hazırlanıyor…</Text></Card>
@@ -231,12 +234,12 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
               <Card style={{ gap: 12 }}>
                 <Text style={styles.body}>
                   {v2
-                    ? 'Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
-                    : 'Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
+                    ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
+                    : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
                 <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed} />
                 {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
-                  : !previewed ? <Text style={styles.small}>Göndermeden önce aile görünümüne bak ya da raporu aç.</Text> : null}
+                  : !previewed ? <Text style={styles.small}>Göndermeden önce raporu aç.</Text> : null}
                 {result && (
                   <View style={styles.result} accessibilityLiveRegion="polite">
                     <Ionicons name={result.ok ? 'checkmark-circle' : 'alert-circle'} size={18} color={result.ok ? colors.ok : colors.danger} />
@@ -288,7 +291,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
 
       {confirm && (
         <ConfirmDialog title="Rapor aileye gönderilsin mi?" confirm="Gönder" onCancel={() => setConfirm(false)} onConfirm={send}
-          body="Aile görünümü ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
+          body="Raporun aile için yazılmış sürümü ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
       )}
     </View>
   );

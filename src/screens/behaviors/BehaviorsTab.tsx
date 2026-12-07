@@ -3,14 +3,16 @@
 // üç sekme: Hedef davranışlar · Diğer olaylar · Arşiv. Büyük başlık ve yuvarlak simge yok (bölümün adı alt çubukta / sol menüde).
 //  - Telefon ve iPad görünümü: hap sekmeler yana kayar (Arşiv kenardan yarım görünür), parmakla sağa sola kaydırınca sekme değişir;
 //    "+" yüzen yuvarlak düğme (ClientScreen çizer, alt çubuğun üstünde, her sekmede); hedef davranışa dokununca ayrıntı alttan
-//    açılan pencerede (aşağı çekince kapanır): açıklama + özetli açılır satırlar (Stratejiler, Müdahale işaretleri, Olaylar açık).
+//    açılan pencerede (aşağı çekince kapanır): açıklama + özetli açılır satırlar (Stratejiler, Dönemler, Olaylar açık).
+//    Olaylar ve Diğer olaylar dar ekranda tablo değil, ekrana sığan kartlar (IncidentCard; 7 Aralık 2026, C1–C2).
 //  - Geniş ekran (web): sekmeler üstte tıklanır, "+ Hedef davranış ekle" aynı satırda sağda; liste solda, seçilen davranışın
 //    ayrıntısı sağda (ilk davranış seçili gelir, satırların hepsi açık). Kaydırma ve alt alta açılır kart yok.
 // "Ebeveyn deneyimini önizle" hedef davranış listesinin altında. Ayar (Düzenle · Arşivle) ve "Geri al" ayrıntının başlığında.
 // Diğer olaylar: hedefe bağlı olmayan olaylar ve ebeveynin Moyo'daki "Davranış kaydı" (abc_events), yeniden eskiye.
 // Olayları ebeveyn ParentApp'ten bildirir; uzman yalnız okur. focus: bildirimden gelen kayıt: sekmesi ve davranışı açılır, satır vurgulanır.
 // Rapor Aşama 2 (ortak akislar.md 24 "Rapor Aşama 2" 4–5; sunucuda yoksa görünmez): formda yön ve tetikleyici / sonuç listeleri,
-// ayrıntıda müdahale işaretleri ("Müdahale başlat"), strateji listesi değişince "Yeni bir dönem mi başlıyor?", tabloda ebeveynin seçimi.
+// ayrıntıda müdahale işaretleri (kullanıcıya "Dönemler", "+ Yeni dönem"), strateji listesi değişince "Yeni bir dönem mi başlıyor?"
+// (7 Aralık 2026'dan beri açık gelir), tabloda ebeveynin seçimi.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,9 +37,17 @@ import {
   Phase2, BehaviorPhase, PhaseKind, Direction, DIRECTIONS, cleanOptions, strategiesChanged, phase2Supported, loadPhases, savePhase, deletePhase,
 } from '../../lib/behaviors';
 import { PhaseList, PhaseSheet, PhaseDraft, OptionList } from './PhaseParts';
+import {
+  useBehaviorSuggest, NameSuggest, RoutineOffer, RoutineCtx, DescSuggest, StrategySuggest, OptionSuggest, LogWhy, SuggestedBadge,
+} from './SuggestParts';
+import { fillSlots } from '../../lib/behaviorSuggest';
+import { MAX_OPTIONS } from '../../lib/behaviors';
+import { childBand } from '../../lib/routineCore';
+import TopicCard from '../../components/TopicCard';
 import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
+import IncidentCard from './IncidentCard';
 import { errorText } from '../../lib/errors';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
 
@@ -61,7 +71,7 @@ const PERIOD_LABEL = 'Strateji listesi değişti';
 type TabId = 'targets' | 'other' | 'archive';
 const TABS: readonly TabId[] = ['targets', 'other', 'archive'];
 
-export default function BehaviorsTab({ client, data, today, sample, focus, onScrollTo, setFab, hint }: Props) {
+export default function BehaviorsTab({ client, me, data, today, sample,focus, onScrollTo, setFab, hint, topics }: Props) {
   const { desktop } = useLayout();
   const [list, setList] = useState<TargetBehavior[] | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
@@ -178,8 +188,8 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
   });
   const savePhaseOf = (b: TargetBehavior, edit: BehaviorPhase | null, kind: PhaseKind) => (d: PhaseDraft) =>
     run(() => savePhase({ ...d, id: edit?.id, kind: edit?.kind ?? kind, clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: b.id }));
-  const removePhase = (p: BehaviorPhase, e?: any) => openMenu(confirmSpec('Müdahale işareti silinsin mi?',
-    `"${p.label}" raporlardan kalkar; önce / sonra karşılaştırması bir önceki işarete göre yapılır. Olaylar silinmez.`, 'Sil',
+  const removePhase = (p: BehaviorPhase, e?: any) => openMenu(confirmSpec('Dönem silinsin mi?',
+    `"${p.label}" rapordan kalkar; karşılaştırma bir önceki döneme göre yapılır. Olaylar silinmez.`, 'Sil',
     () => run(() => deletePhase(p.id))), e);
   // arşivlenen / geri alınan davranış bulunduğu listeden çıkar: ayrıntısı kapanır (geniş ekranda sıradaki seçilir)
   const leave = (fn: () => Promise<unknown>) => run(async () => { await fn(); setPicked(null); });
@@ -211,17 +221,28 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
   );
   const headAction = (b: TargetBehavior) => (b.archived ? restoreBtn(b) : <IconButton name="settings-outline" label="Hedef davranış ayarları" onPress={gear(b)} />);
   const detailOf = (b: TargetBehavior) => (
-    <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} hl={hl} rowRef={rowRef} allOpen={desktop}
+    <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} hl={hl} rowRef={rowRef} allOpen={desktop} cards={!desktop}
       phases={phases ? phasesOf(b.id) : null} phaseList={phases ? (
         <PhaseList bare phases={phasesOf(b.id)} tasks={data.tasks} readOnly={b.archived}
           onAdd={() => setPhaseSheet({ behavior: b, edit: null, kind: 'intervention' })}
           onEdit={(p) => setPhaseSheet({ behavior: b, edit: p, kind: p.kind })} onDelete={removePhase} />
       ) : null} />
   );
-  const row = (b: TargetBehavior) => (
-    <BehaviorRow key={b.id} behavior={b} sub={subOf(b, incidentsOf(b.id).length)} onPress={() => open(b)} selected={desktop && current?.id === b.id}
-      chevron={!desktop} right={b.archived && !desktop ? restoreBtn(b) : null} />
-  );
+  // Etkin hedef davranış satırı uygulamadaki ortak konu kartıdır (çizgisiz): ad, kayıt türü · yön, son haftanın değeri ve
+  // rapordaki yön etiketi (kullanıcı kararı 7 Aralık 2026). Rapor verisi gelmediyse ya da arşivdeyse eski sade satır.
+  const row = (b: TargetBehavior) => {
+    const topic = b.archived ? undefined : topics?.behaviors.find((t) => t.ref === b.id);
+    if (topic) {
+      return (
+        <TopicCard key={b.id} topic={{ ...topic, sub: `${topic.sub}${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}` }} line={false} onPress={() => open(b)}
+          selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row" />
+      );
+    }
+    return (
+      <BehaviorRow key={b.id} behavior={b} sub={subOf(b, incidentsOf(b.id).length)} onPress={() => open(b)} selected={desktop && current?.id === b.id}
+        chevron={!desktop} right={b.archived && !desktop ? restoreBtn(b) : null} />
+    );
+  };
   const previewLink = (
     <Pressable onPress={() => { setSheet('preview'); track('behavior.preview', { from: 'tab' }); }} style={styles.previewLink} accessibilityRole="button" hitSlop={6}>
       <Ionicons name="phone-portrait-outline" size={15} color={colors.navy} />
@@ -238,12 +259,22 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
   );
   const archNote = <Text style={styles.small}>{`Ebeveyn arşivlenen davranışlar için olay bildiremez; kaydedilen olaylar durur. "Geri\u00a0al" ile etkin listeye döner.`}</Text>;
   const emptyArch = <Text style={[styles.small, { paddingVertical: 6 }]}>Arşivlenen hedef davranış yok. Bir hedef davranışı ayar menüsünden arşivleyebilirsin; kaydedilen olaylar silinmez.</Text>;
-  const otherBody = (
+  // Dar ekranda kartlar (yatay kaydırma yok, üstteki açıklama yok); geniş ekranda tablo
+  const otherBody = desktop ? (
     <>
       <Text style={styles.small}>Hedef davranışlara bağlı olmayan olaylar ve ebeveynin Moyo'da girdiği davranış kayıtları</Text>
       <Table cols={otherCols} rows={others} rowKey={(r) => r.key} hl={hl} rowRef={rowRef} empty="Henüz olay ya da davranış kaydı yok." />
       {abcCount > 0 && <Text style={styles.small}>"Davranış kaydı" satırlarını ebeveyn Moyo'da "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>}
     </>
+  ) : (
+    <View style={{ gap: 8 }}>
+      {others.length === 0 && <Text style={[styles.small, { paddingVertical: 6 }]}>Henüz olay ya da davranış kaydı yok.</Text>}
+      {others.map((r) => (r.kind === 'abc'
+        ? <IncidentCard key={r.key} ref={rowRef(r.key)} kind="abc" abc={r.abc} hl={r.key === hl}
+            reporter={r.abc.created_by ? parents[r.abc.created_by] ?? '' : ''} goal={r.abc.goal_id ? goals[r.abc.goal_id] ?? 'Davranış hedefi' : null} />
+        : <IncidentCard key={r.key} ref={rowRef(r.key)} kind="incident" incident={r.incident} showBehavior hl={r.key === hl} />))}
+      {abcCount > 0 && <Text style={styles.small}>"Davranış kaydı" satırlarını ebeveyn Moyo'da "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>}
+    </View>
   );
 
   // Açık pencereler: telefonda ayrıntı penceresi açıkken onun içinde çizilir (iOS'ta açık pencerenin dışındaki pencere açılmaz)
@@ -254,6 +285,7 @@ export default function BehaviorsTab({ client, data, today, sample, focus, onScr
       {sheet && typeof sheet === 'object' && (
         <BehaviorSheet behavior={sheet.edit} others={previewOf(shown.filter((x) => x.id !== sheet.edit?.id))} childName={client.child_name}
           multi={multiType} p2={p2} periodOk={!!phases && !!sheet.edit && !phasesOf(sheet.edit.id).some((p) => p.starts_on === today)}
+          routine={{ client, by: me.id, band: childBand(data.child), sample: !!sample || !!data.sample, taken: data.tasks.map((t) => t.title) }}
           onClose={() => setSheet(null)} onSave={saveSheet(sheet.edit)} />
       )}
       {phaseSheet && (
@@ -364,14 +396,16 @@ function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right }: {
 // Ayrıntının içi (telefonda pencere, geniş ekranda sağdaki alan): açıklama + özetli açılır satırlar. Kapalı satır içindekini tek
 // satırda özetler (ilk strateji, son işaret, son olay); "Olaylar" açık gelir. Geniş ekranda (allOpen) hepsi açık gelir.
 type FoldId = 'strategies' | 'phases' | 'incidents';
-function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef, allOpen }: {
+function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef, allOpen, cards }: {
   behavior: TargetBehavior; incidents: Incident[]; phases: BehaviorPhase[] | null; phaseList: React.ReactNode; hl: string | null; rowRef: RowRef; allOpen: boolean;
+  cards: boolean;   // dar ekran: tablo yerine olay kartları (yeniden eskiye)
 }) {
   const cols = useMemo(() => colsFor(typesShown(b, incidents)), [b, incidents]);
   const [open, setOpen] = useState<Record<FoldId, boolean>>({ strategies: allOpen, phases: allOpen, incidents: true });
   const flip = (id: FoldId) => setOpen((o) => { track('behavior.fold', { part: id, open: !o[id] }); return { ...o, [id]: !o[id] }; });
   const lastPhase = phases?.length ? [...phases].sort((x, y) => y.starts_on.localeCompare(x.starts_on))[0] : null;
   const lastIncident = incidents.length ? incidents.reduce((m, i) => (i.occurred_at > m.occurred_at ? i : m)) : null;
+  const recent = useMemo(() => (cards ? [...incidents].sort((x, y) => Date.parse(y.occurred_at) - Date.parse(x.occurred_at)) : incidents), [incidents, cards]);
   // arşivde işareti olmayan davranışta işaret satırı yok (eklenemez)
   const showPhases = !!phases && !(b.archived && !phases.length);
   return (
@@ -384,14 +418,20 @@ function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef,
         </Fold>
       )}
       {showPhases && (
-        <Fold title="Müdahale işaretleri" count={phases!.length} open={open.phases} onToggle={() => flip('phases')}
-          preview={lastPhase ? `${lastPhase.label} · ${longDate(lastPhase.starts_on)}` : 'Henüz işaret yok'}>
+        <Fold title="Dönemler" count={phases!.length} open={open.phases} onToggle={() => flip('phases')}
+          preview={lastPhase ? `${lastPhase.label} · ${longDate(lastPhase.starts_on)}` : 'Henüz dönem yok'}>
           {phaseList}
         </Fold>
       )}
       <Fold title="Olaylar" count={incidents.length} open={open.incidents} onToggle={() => flip('incidents')}
         preview={lastIncident ? `Son olay: ${dayLabel(lastIncident.occurred_at)}` : 'Henüz olay kaydedilmedi'}>
-        <Table cols={cols} rows={incidents} rowKey={(i) => incidentKey(i.id)} hl={hl} rowRef={rowRef} empty="Henüz olay kaydedilmedi." />
+        {cards ? (
+          recent.length ? (
+            <View style={{ gap: 8 }}>
+              {recent.map((i) => <IncidentCard key={i.id} ref={rowRef(incidentKey(i.id))} kind="incident" incident={i} hl={incidentKey(i.id) === hl} />)}
+            </View>
+          ) : <Text style={[styles.small, { paddingVertical: 6 }]}>Henüz olay kaydedilmedi.</Text>
+        ) : <Table cols={cols} rows={incidents} rowKey={(i) => incidentKey(i.id)} hl={hl} rowRef={rowRef} empty="Henüz olay kaydedilmedi." />}
       </Fold>
     </View>
   );
@@ -527,11 +567,18 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
 // zaten birden çok türü olan davranışta çoklu seçim görünür (düzenleme türleri sessizce düşürmesin).
 // Aşama 2 (p2.behavior): yön her zaman, tetikleyici / sonuç listeleri ABC seçiliyken; ABC seçili değilse listeler gönderilmez (var olan kalır).
 // periodOk: düzenlemede müdahale işareti tablosu var ve bugün işaret yok → strateji listesi değişince "Yeni bir dönem mi başlıyor?"
-function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, onClose, onSave }: {
+// Öneriler (7 Aralık 2026; SuggestParts.tsx, ortak akislar.md 24.4): ad yazıldıkça cihazda kütüphaneyle eşleşir; ilgili alanın altında
+// leylak kutu, "Kullan" / "Ekle" ile gelir, hiçbiri kendiliğinden uygulanmaz. Düzenlemede yalnız ad değiştirilince başlar.
+// routine: alışkanlık gibi görünen adda rutin önerisini aileye göndermek için (danışan, uzman, yaş grubu, örnek aile, çocuğun adımları).
+function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, onClose, onSave }: {
   behavior: TargetBehavior | null; others: PreviewBehavior[]; childName: string; multi: boolean; p2: Phase2; periodOk: boolean;
+  routine: RoutineCtx;
   onClose: () => void; onSave: (d: BehaviorDraft, period: string | null) => void;
 }) {
   const [title, setTitle] = useState(behavior?.title ?? '');
+  const [typed, setTyped] = useState(!behavior);
+  const { sug, clean, text: sugText } = useBehaviorSuggest(typed ? title : '');
+  const entry = sug?.entry ?? null;
   const [desc, setDesc] = useState(behavior?.description ?? '');
   const [strategies, setStrategies] = useState<string[]>(behavior?.strategies.length ? behavior.strategies : ['', '']);
   const [logging, setLogging] = useState(behavior?.parent_logging ?? true);
@@ -540,7 +587,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
   const [direction, setDirection] = useState<Direction>(behavior?.direction ?? 'decrease');
   const [ants, setAnts] = useState<string[]>(behavior?.antecedent_options ?? []);
   const [cons, setCons] = useState<string[]>(behavior?.consequence_options ?? []);
-  const [period, setPeriod] = useState(false);
+  const [period, setPeriod] = useState(true);   // strateji listesi değişince açık gelir (7 Aralık 2026, C3); kapatılabilir
   const [periodLabel, setPeriodLabel] = useState(PERIOD_LABEL);
   const [tried, setTried] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -569,8 +616,11 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
 
       <Text style={styles.label}>Hedef davranış</Text>
       <Text style={styles.small}>Odaklandığın davranış</Text>
-      <Input value={title} onChangeText={setTitle} maxLength={80} placeholder="ör. Ekranı kapatırken ağlama" accessibilityLabel="Hedef davranış" />
+      <Input value={title} onChangeText={(t) => { setTitle(t); setTyped(true); }} maxLength={80} placeholder="ör. Ekranı kapatırken ağlama" accessibilityLabel="Hedef davranış" />
       {tried && missingTitle && <Text style={styles.error}>⚠ Lütfen bir başlık gir</Text>}
+      {sug?.habit
+        ? <RoutineOffer key={entry?.key ?? '_habit'} entry={entry} text={sugText} ctx={routine} />
+        : <NameSuggest sug={sug} clean={clean} current={title} onUse={setTitle} />}
 
       {p2.behavior && (
         <>
@@ -579,7 +629,13 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
             const on = direction === d.key;
             return (
               <Pressable key={d.key} onPress={() => setDirection(d.key)} style={[styles.opt, on && styles.optOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                <View style={{ flex: 1, minWidth: 0, gap: 2 }}><Text style={styles.optTitle}>{d.label}</Text><Text style={styles.small}>{d.hint}</Text></View>
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <Text style={[styles.optTitle, { flexShrink: 1 }]}>{d.label}</Text>
+                    {!on && !!sug?.directionConfident && sug.direction === d.key && <SuggestedBadge />}
+                  </View>
+                  <Text style={styles.small}>{d.hint}</Text>
+                </View>
                 <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? colors.navy : colors.faint} />
               </Pressable>
             );
@@ -590,6 +646,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
       <Text style={styles.label}>Açıklama</Text>
       <Text style={styles.small}>Bu davranış aile için ne anlama geliyor, aileden ne istiyorsun?</Text>
       <Input value={desc} onChangeText={setDesc} maxLength={1000} multiline numberOfLines={4} placeholder="Açıklama" accessibilityLabel="Açıklama" />
+      {entry && !desc.trim() && <DescSuggest entry={entry} onAdd={setDesc} />}
 
       <Text style={styles.label}>Stratejiler</Text>
       {strategies.map((v, i) => (
@@ -606,11 +663,15 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
           <Text style={styles.link}>+ Strateji ekle</Text>
         </Pressable>
       )}
+      {entry && (
+        <StrategySuggest entry={entry} current={strategies} full={strategies.length >= MAX_STRATEGIES && strategies.every((v) => v.trim())}
+          onAdd={(list) => setStrategies((x) => fillSlots(x, list, MAX_STRATEGIES))} />
+      )}
       {askPeriod && (
         <View style={[styles.toggleRow, period && { alignItems: 'flex-start' }]}>
           <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
             <Text style={styles.optTitle}>Yeni bir dönem mi başlıyor?</Text>
-            <Text style={styles.small}>Strateji listesi değişti. Açarsan bugün raporda yeni dönem olarak işaretlenir; önce / sonra bu günden karşılaştırılır. Aile görmez.</Text>
+            <Text style={styles.small}>Strateji listesi değişti. Açık kalırsa bugün yeni dönem başlar; rapor bu günün öncesini ve sonrasını karşılaştırır.</Text>
             {period && <Input value={periodLabel} onChangeText={setPeriodLabel} maxLength={60} placeholder={PERIOD_LABEL} accessibilityLabel="Dönemin adı" />}
           </View>
           <Toggle value={period} onChange={setPeriod} />
@@ -636,17 +697,32 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
               <Pressable key={t.key} onPress={() => setTypes((x) => (multi ? toggleLogType(x, t.key) : [t.key]))} style={[styles.opt, on && styles.optOn]}
                 accessibilityRole={multi ? 'checkbox' : 'radio'} accessibilityState={multi ? { checked: on } : { selected: on }}
                 aria-checked={on}>
-                <View style={{ flex: 1, minWidth: 0, gap: 2 }}><Text style={styles.optTitle}>{t.label}</Text><Text style={styles.small}>{t.hint}</Text></View>
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <Text style={[styles.optTitle, { flexShrink: 1 }]}>{t.label}</Text>
+                    {entry?.log === t.key && <SuggestedBadge />}
+                  </View>
+                  <Text style={styles.small}>{t.hint}</Text>
+                </View>
                 <Ionicons name={icon} size={22} color={on ? colors.navy : colors.faint} />
               </Pressable>
             );
           })}
+          {entry && <LogWhy entry={entry} />}
           {lists && (
             <>
               <OptionList label="Tetikleyiciler" item="Tetikleyici" add="Tetikleyici ekle" values={ants} onChange={setAnts}
                 hint={'Ebeveyn olayın öncesini bu listeden seçer; listede yoksa "Diğer"i seçip yazar. Boş bırakırsan ebeveyn kendisi yazar.'} />
+              {entry && (
+                <OptionSuggest items={entry.antecedents} current={ants} field="antecedents" full={ants.length >= MAX_OPTIONS && ants.every((v) => v.trim())}
+                  onAdd={(list) => setAnts((x) => fillSlots(x, list, MAX_OPTIONS))} />
+              )}
               <OptionList label="Sonuçlar" item="Sonuç" add="Sonuç ekle" values={cons} onChange={setCons}
                 hint={'Olaydan sonra ne olduğu: ebeveyn bu listeden seçer ya da "Diğer"i seçip yazar.'} />
+              {entry && (
+                <OptionSuggest items={entry.consequences} current={cons} field="consequences" full={cons.length >= MAX_OPTIONS && cons.every((v) => v.trim())}
+                  onAdd={(list) => setCons((x) => fillSlots(x, list, MAX_OPTIONS))} />
+              )}
             </>
           )}
         </>

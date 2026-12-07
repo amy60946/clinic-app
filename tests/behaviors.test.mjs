@@ -88,3 +88,15 @@ test('olay formu: seçili her türün alanı zorunlu (family_incident_report)', 
   assert.deepEqual(missingFields(['frequency'], { ...empty, count: '0' }), ['frequency']);                          // sayı en az 1
   assert.deepEqual(missingFields(['frequency', 'abc', 'duration'], { count: '2', minutes: '5', before: 'a', after: 'b' }), []);
 });
+
+test('olay kartı: ölçüm ve öncül / sonuç parçaları', async () => {
+  const { measureText, choiceParts } = await import('../src/lib/behaviorRows.ts');
+  assert.equal(measureText({ count: 3, duration_min: null }), '3 kez');
+  assert.equal(measureText({ count: null, duration_min: 12 }), '12 dk');
+  assert.equal(measureText({ count: 2, duration_min: 5 }), '2 kez · 5 dk');
+  assert.equal(measureText({}), '');
+  assert.equal(choiceParts(null, '  '), null);
+  assert.deepEqual(choiceParts(null, ' Ekran kapandı '), { choice: '', note: 'Ekran kapandı' });
+  assert.deepEqual(choiceParts('Ekran kapandı', 'Ekran kapandı'), { choice: 'Ekran kapandı', note: '' });
+  assert.deepEqual(choiceParts('Diğer', 'Misafir geldi'), { choice: 'Diğer', note: 'Misafir geldi' });
+});
