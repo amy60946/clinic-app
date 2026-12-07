@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays } from '../src/lib/metrics.ts';
-import { buildTrend } from '../src/lib/trendCore.ts';
+import { buildTrend, phaseTaskIds } from '../src/lib/trendCore.ts';
 import { buildPrep } from '../src/lib/prepCore.ts';
 import { sampleTrendInput } from '../src/lib/trendSample.ts';
 import { trendContent } from '../src/lib/trendShare.ts';
@@ -109,6 +109,26 @@ test('örnek aile Aşama 2: müdahale, veri kiti (tetikleyici · sonuç · durum
   assert.ok(k.consequence.evaluation.some((s) => /azaldı/.test(s)));
   assert.deepEqual(k.focus, { state: 'Oyunun ortasında kesildi', none: true });
   assert.ok(screen.advice[0].includes('Sıradaki odak "Oyunun ortasında kesildi" durumu olsun'));
+});
+
+/* ---------- Birden çok adımlı dönem (task_ids; ortak proposed/20261207100000_phase_task_ids) ---------- */
+
+test('phaseTaskIds: liste boşsa ya da yoksa tek adıma (task_id) düşer', () => {
+  assert.deepEqual(phaseTaskIds({ task_id: 'a', task_ids: [] }), ['a']);
+  assert.deepEqual(phaseTaskIds({ task_id: 'a' }), ['a']);
+  assert.deepEqual(phaseTaskIds({ task_id: 'a', task_ids: null }), ['a']);
+  assert.deepEqual(phaseTaskIds({ task_id: null, task_ids: [] }), []);
+  assert.deepEqual(phaseTaskIds({ task_id: 'a', task_ids: ['b', 'c'] }), ['b', 'c']);
+});
+
+test('rutinle aynı gün: iki adıma bağlı dönemde her adım için ayrı ayrıntı, tek adımda başlık aynı', () => {
+  const base = sampleTrendInput('2027-03-31', 'Deniz', { phase2: true });
+  const title = (t) => t.behaviors.find((b) => b.title === 'Yatma saati direnci').details.map((d) => d.title).filter((x) => x?.startsWith('Rutinle aynı gün'));
+  assert.deepEqual(title(buildTrend(base)), ['Rutinle aynı gün']);
+  const two = { ...base, phases: base.phases.map((p) => (p.task_id === 'sample-t-card' ? { ...p, task_ids: ['sample-t-card', 'sample-t-pj'] } : p)) };
+  const t = buildTrend(two);
+  assert.deepEqual(t.behaviors.find((b) => b.title === 'Yatma saati direnci').r2.task_ids, ['sample-t-card', 'sample-t-pj']);
+  assert.deepEqual(title(t), ['Rutinle aynı gün · Yatma kartı', 'Rutinle aynı gün · Pijama giyme']);
 });
 
 test('Aşama 2 metinlerinde yasak sözcük yok; aile metninde kit ve rutin eşleştirmesi yok', () => {
