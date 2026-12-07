@@ -856,7 +856,7 @@ function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => vo
 }
 
 const styles = StyleSheet.create({
-  inviteBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  inviteBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1, backgroundColor: colors.bg },
   split: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
   main: { flex: 1, minWidth: 0 },
