@@ -12,6 +12,9 @@ import { Wordmark, type NavKey, type NavModel } from './AppDrawer';
 
 export const PANEL_OPEN = 240;
 export const PANEL_RAIL = 64;
+// Ad içeriği kadar yer tutsun, yanındaki "Örnek" etiketi hemen ardından gelsin. `flex: 0` web'de genişliği sıfırlıyordu (taban 0%);
+// uzun adlar ayrı ayrı yazılır (web kısa adı ezmez, iOS / Yoga `flex: undefined` ile kısa adı kaldırır).
+export const NAME_FIT = { flex: undefined, flexGrow: 0, flexShrink: 1, flexBasis: 'auto' } as const;
 
 type St = PressableStateCallbackType & { hovered?: boolean; focused?: boolean };
 // Odak çerçevesi yalnız klavyeyle gezilirken (tarayıcının :focus-visible kuralı gibi): fareyle tıklanan satırda çerçeve kalmasın
@@ -123,7 +126,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
           {m.quickOpen && m.sample && (
             <Pressable onPress={m.sample.onPress} accessibilityRole="button" accessibilityLabel="Deniz, örnek aile" style={st(styles.quickRow, m.sample.current)}>
               <View style={[styles.avatar, { backgroundColor: colors.sampleBg }]}><Text style={[styles.avatarText, { color: colors.sampleFg }]}>D</Text></View>
-              <Text style={[styles.label, { flex: undefined, flexGrow: 0, flexShrink: 1 }, m.sample.current && styles.bold]} numberOfLines={1}>Deniz</Text>
+              <Text style={[styles.label, NAME_FIT, m.sample.current && styles.bold]} numberOfLines={1}>Deniz</Text>
               <Text style={styles.sampleTag}>Örnek</Text>
             </Pressable>
           )}

@@ -169,7 +169,7 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
                   <View style={[styles.avatar, { backgroundColor: colors.sampleBg }]}>
                     <Text style={[styles.avatarText, { color: colors.sampleFg }]}>D</Text>
                   </View>
-                  <Text style={[styles.quickName, { flex: 0, flexShrink: 1 }, m.sample.current && styles.bold]} numberOfLines={1}>Deniz</Text>
+                  <Text style={[styles.quickName, { flex: undefined, flexGrow: 0, flexShrink: 1, flexBasis: 'auto' }, m.sample.current && styles.bold]} numberOfLines={1}>Deniz</Text>
                   <Text style={styles.sampleTag}>Örnek</Text>
                 </Pressable>
                 <Pressable onPress={() => { tick(); m.invite(); }} accessibilityRole="button" accessibilityLabel="Aileyi davet et"
