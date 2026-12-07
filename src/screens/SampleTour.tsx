@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import type { Tab } from './client/ClientScreen';
 import type { CoachStep } from '../lib/coach';
 import { track } from '../lib/track';
@@ -97,7 +97,7 @@ export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvi
           <Text style={[styles.cardTitle, { flexShrink: 1 }]}>Başlarken</Text>
           <Text style={styles.count}>{`${done} / ${items.length}`}</Text>
           <View style={{ flex: 1 }} />
-          <View style={styles.fold}><Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.navy} /></View>
+          <View style={styles.fold}><Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.ink} /></View>
         </Pressable>
         <Pressable onPress={onHide} hitSlop={8} accessibilityRole="button" accessibilityLabel="Başlarken kartını kaldır">
           <Ionicons name="close" size={18} color={colors.muted} />
@@ -116,7 +116,7 @@ export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvi
               <Text style={[styles.itemTitle, (x.done || locked) && { color: colors.muted }]}>{x.title}</Text>
               <Text style={styles.small}>{x.sub}</Text>
             </View>
-            {locked ? <Text style={styles.wait}>Aile bağlanınca</Text> : <Ionicons name={x.icon} size={18} color={x.done ? colors.faint : colors.navy} />}
+            {locked ? <Text style={styles.wait}>Aile bağlanınca</Text> : <Ionicons name={x.icon} size={18} color={x.done ? colors.faint : colors.ink} />}
           </Pressable>
         );
       })}
@@ -128,19 +128,19 @@ export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvi
 export function SampleRow({ onOpen, onHide }: { onOpen: () => void; onHide?: () => void }) {
   return (
     <Pressable onPress={onOpen} accessibilityRole="button" style={({ pressed }) => [styles.sampleRow, pressed && { opacity: 0.85 }]}>
-      <View style={styles.initial}><Text style={{ fontSize: 16, fontWeight: '700', color: colors.navy }}>D</Text></View>
+      <View style={styles.initial}><Text style={{ fontSize: 15, fontWeight: '600', color: colors.sampleFg }}>D</Text></View>
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={styles.itemTitle}>Deniz</Text>
-          <Text style={styles.tag}>Örnek aile</Text>
+          <Text style={styles.tag}>Örnek</Text>
         </View>
         <Text style={styles.small}>Gerçek değil; ekranların nasıl görüneceğini gösterir</Text>
       </View>
       {onHide ? (
         <Pressable onPress={onHide} hitSlop={10} accessibilityLabel="Örnek aileyi listeden kaldır">
-          <Ionicons name="close" size={18} color={colors.muted} />
+          <Ionicons name="close" size={18} color={colors.sampleFg} />
         </Pressable>
-      ) : <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
+      ) : <Ionicons name="chevron-forward" size={18} color={colors.sampleFg} />}
     </Pressable>
   );
 }
@@ -150,10 +150,10 @@ export function SampleRow({ onOpen, onHide }: { onOpen: () => void; onHide?: () 
 export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>> = {
   training: { title: 'Ebeveyn Eğitimi', text: 'Bir eğitim aç: modüller, uygulama görevleri, yapılacaklar. Ebeveyn, sen "Etkin" yapınca görür.' },
   behaviors: { title: 'Davranışlar ve Olaylar', text: 'Hedef davranışı ve stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.' },
-  summary: { title: 'Gelişim', text: 'Dönemin ev rutini: tamamlama, tam gün, kendiliğinden başlama. Üstte raporun kısa özeti.' },
+  summary: { title: 'Gelişim', text: 'Hedef davranışlar ve rutinler tek listede. Birine dokun: grafiği açılır; iğnelersen her bölümde altta durur.' },
   routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+\u00a0Aileye\u00a0öner".' },
   goals: { title: 'Takip Planı', text: 'Eklediğin her şey taslak (bej), aile görmez. Göndermek için "Aileye gönder".' },
-  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır\u00a0/\u00a0PDF"; aileye "Aile\u00a0görünümü" gider; kısa not için en altta "Not\u00a0oluştur".' },
+  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır\u00a0/\u00a0PDF"; aileye göndermek için "Aileye\u00a0gönder"; kısa not için en altta "Not\u00a0oluştur".' },
   details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },
 };
 
@@ -176,7 +176,7 @@ export function OnceHint({ userId, id, hint }: { userId: string; id: string; hin
   const close = () => { setShow(false); AsyncStorage.setItem(HINT_KEY(userId, section), '1').catch(() => {}); };
   return (
     <View style={styles.hint}>
-      <Ionicons name="bulb-outline" size={18} color={colors.gold} />
+      <Ionicons name="bulb-outline" size={18} color={colors.ink} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={styles.hintTitle}>{hint.title}</Text>
         <Text style={styles.hintText}>{hint.text}</Text>
@@ -270,24 +270,24 @@ export const TOUR: (CoachStep & { tab: Tab })[] = [
 ];
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, borderWidth: 1, borderColor: colors.today },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  count: { fontSize: 13, fontWeight: '700', color: colors.muted },
-  fold: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  progress: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', marginTop: 10, marginBottom: 2 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, ...shadow.card },
+  cardTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+  count: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  fold: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  progress: { height: 6, borderRadius: 3, backgroundColor: colors.inset, overflow: 'hidden', marginTop: 10, marginBottom: 2 },
   progressFill: { height: '100%', borderRadius: 3, backgroundColor: colors.ok },
-  wait: { fontSize: 11, fontWeight: '700', color: '#7A5A1E', backgroundColor: '#F7F1E6', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
+  wait: { fontSize: 11, fontWeight: '600', color: colors.privateFg, backgroundColor: colors.privateBg, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   itemTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  sampleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
-  initial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  tag: { fontSize: 11, fontWeight: '700', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
-  hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#FFF8E6', borderRadius: radius.md, padding: 14, marginBottom: 10,
-    borderWidth: 1, borderColor: '#F3DFA6' },
-  hintTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
-  hintText: { fontSize: 13, color: colors.text, lineHeight: 19 },
-  hintBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#fff' },
-  hintBtnText: { fontSize: 12, fontWeight: '700', color: colors.navy },
+  // örnek aile mor tonla işaretli (kullanıcı kararı 7 Aralık 2026: kolay ayırt edilsin)
+  sampleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.sampleBg, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, borderWidth: 1, borderColor: colors.sampleEdge },
+  initial: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  tag: { fontSize: 12, fontWeight: '600', color: colors.sampleFg, backgroundColor: colors.card, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
+  hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 10, ...shadow.card },
+  hintTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
+  hintText: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  hintBtn: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.inset },
+  hintBtnText: { fontSize: 12, fontWeight: '600', color: colors.ink },
 });

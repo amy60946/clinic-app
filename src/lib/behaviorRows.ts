@@ -122,3 +122,19 @@ export function locateFocus(f: BehaviorFocus, behaviors: Pick<TargetBehavior, 'i
   const b = i.behavior_id ? behaviors.find((x) => x.id === i.behavior_id) : undefined;
   return b ? { card: b.id, archived: b.archived, row: incidentKey(i.id) } : { card: OTHER, archived: false, row: incidentKey(i.id) };
 }
+
+// ---------------------------------------------------------------- dar ekrandaki olay kartı (kullanıcı geri bildirimi 7 Aralık 2026, C1–C2)
+// Tablonun bütün bilgisi, yatay kaydırma olmadan: yalnız değeri olan alanlar (tür sonradan değişse de eski olayın alanları görünür).
+// Ölçüm (tablo hücresi; sütun başlığı Sayı / Süre): "3 kez", "12 dk" (ikisi de varsa "3 kez · 12 dk")
+export const measureText = (i: { count?: number | null; duration_min?: number | null }) =>
+  [i.count != null ? `${i.count} kez` : '', i.duration_min != null ? `${i.duration_min} dk` : ''].filter(Boolean).join(' · ');
+// Olay kartının sağ üstü: sütun başlığı olmadığından süre adıyla ("3 kez", "Süre: 12 dk", "3 kez · Süre: 12 dk")
+export const cardMeasureText = (i: { count?: number | null; duration_min?: number | null }) =>
+  [i.count != null ? `${i.count} kez` : '', i.duration_min != null ? `Süre: ${i.duration_min} dk` : ''].filter(Boolean).join(' · ');
+// Öncül / sonuç: ebeveynin listeden seçtiği (çip) + yazdığı metin (seçimle aynıysa tekrar edilmez); ikisi de boşsa null
+export type ChoicePart = { choice: string; note: string };
+export function choiceParts(choice: string | null | undefined, text: string | null | undefined): ChoicePart | null {
+  const c = (choice ?? '').trim(), t = (text ?? '').trim();
+  if (!c && !t) return null;
+  return { choice: c, note: c && t === c ? '' : t };
+}

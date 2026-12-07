@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../../theme';
-import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, DigestRow } from '../../../lib/trendCore';
-import { behaviorChart, routineChart, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from '../../../lib/trendCharts';
+import { hScrollGuard } from '../../../lib/tabSwipe';
+import { colors, radius, shadow } from '../../../theme';
+import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, KitState, DigestRow } from '../../../lib/trendCore';
+import { behaviorChart, routineChart, routineDash, KIND } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import ChartView from './ChartView';
 
@@ -13,6 +14,12 @@ export type View_ = 'u' | 'a';
 
 // "3–5" gibi aralıklar satır sonunda bölünmesin (yalnız ekranda; modeldeki metin aynı kalır)
 const nb = (x: string) => x.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+
+// Ekranda jetonlar (trendCharts.ts'in sabit renkleri yalnız baskı içindir)
+const TAG_TONE = { good: { bg: colors.okBg, fg: colors.ok }, bad: { bg: colors.dangerBg, fg: colors.danger }, same: { bg: colors.inset, fg: colors.muted } };
+const KIND_TONE = { frequency: colors.blue, abc: colors.orange, duration: colors.purple };
+// Isı haritası: hücre koyuluğu vurgu renginin opaklığıyla (koyu görünümde de okunur)
+const HEAT = [0.04, 0.12, 0.24, 0.4];
 
 export const SECTION_TITLES = ['Hedef davranışlar', 'Rutin adımları', 'Zaman dağılımı', 'Strateji ve tepki'];
 
@@ -29,7 +36,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
         <View style={st.badges}>
           {t.adequacy.badges.map((b) => <View key={b} style={st.badge}><Text style={st.badgeText}>{b}</Text></View>)}
           {t.adequacy.warnings.map((b) => (
-            <View key={b} style={[st.badge, st.warn]}><Ionicons name="alert-circle-outline" size={13} color="#7A5600" /><Text style={[st.badgeText, { color: '#7A5600' }]}>{b}</Text></View>
+            <View key={b} style={[st.badge, st.warn]}><Ionicons name="alert-circle-outline" size={13} color={colors.amber} /><Text style={[st.badgeText, { color: colors.amber }]}>{b}</Text></View>
           ))}
         </View>
       )}
@@ -108,7 +115,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
                 {t.strategy.choices.map((c) => (
                   <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" accessibilityState={{ selected: c.id === t.strategy!.behaviorId }}
                     style={[st.chip, c.id === t.strategy!.behaviorId && st.chipOn]}>
-                    <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: '#fff' }]} numberOfLines={1}>{c.title}</Text>
+                    <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: colors.onInk }]} numberOfLines={1}>{c.title}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -145,8 +152,8 @@ export function DigestRows({ rows, onJump, bleed = 0 }: { rows: DigestRow[]; onJ
         const last = r.key === 'session';
         return (
           <View key={r.key} style={[st.dgRow, i === 0 && { borderTopWidth: 0 },
-            last && { backgroundColor: '#EEF1FA', borderTopWidth: 0, marginHorizontal: -bleed, paddingHorizontal: bleed, marginTop: 4, paddingVertical: 10 }]}>
-            <Text style={[st.dgLabel, last && { color: colors.navy }]}>{r.label}</Text>
+            last && { backgroundColor: colors.inset, borderTopWidth: 0, marginHorizontal: -bleed, paddingHorizontal: bleed, marginTop: 4, paddingVertical: 10 }]}>
+            <Text style={[st.dgLabel, last && { color: colors.text }]}>{r.label}</Text>
             <Text style={st.dgText}>
               {r.parts.map((p, k) => (p.section && onJump ? (
                 <Text key={k} style={st.link} onPress={() => onJump(p.section as number)} accessibilityRole="link" suppressHighlighting
@@ -174,30 +181,35 @@ function Section({ n, children, onSection }: { n: number; children: React.ReactN
 
 export function TagChip({ tag }: { tag: Tag }) {
   const k = tag.good === true ? 'good' : tag.good === false ? 'bad' : 'same';
-  return <View style={[st.tag, { backgroundColor: TAG_BG[k] }]}><Text style={[st.tagText, { color: TAG_FG[k] }]}>{tag.text}</Text></View>;
+  return <View style={[st.tag, { backgroundColor: TAG_TONE[k].bg }]}><Text style={[st.tagText, { color: TAG_TONE[k].fg }]}>{tag.text}</Text></View>;
 }
 
 function Kinds({ kinds }: { kinds: BehaviorCard['kinds'] }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-      {kinds.map((k) => <Text key={k} style={[st.kind, { color: KIND[k].color }]}>{KIND[k].mark} <Text style={{ color: NEUTRAL }}>{KIND[k].name}</Text></Text>)}
+      {kinds.map((k) => <Text key={k} style={[st.kind, { color: KIND_TONE[k] }]}>{KIND[k].mark} <Text style={{ color: colors.muted }}>{KIND[k].name}</Text></Text>)}
     </View>
   );
 }
 
-function BehaviorView({ c, t, view }: { c: BehaviorCard; t: TrendReport; view: View_ }) {
+// head={false}: konu penceresinde ad ve etiket pencere başlığında ve değer şeridinde yazılı, burada yinelenmez
+export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: TrendReport; view: View_; head?: boolean }) {
   const u = view === 'u';
   const chart = c.values.filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
   return (
     <View style={st.card}>
-      <View style={{ gap: 4 }}>
-        <View style={st.cardHead}>
-          <Text style={[st.cardTitle, { flex: 1, minWidth: 0 }]}>{c.title}</Text>
-          {u && <TagChip tag={c.tag} />}
+      {(head || chart) && (
+        <View style={{ gap: 4 }}>
+          {head && (
+            <View style={st.cardHead}>
+              <Text style={[st.cardTitle, { flex: 1, minWidth: 0 }]}>{c.title}</Text>
+              {u && <TagChip tag={c.tag} />}
+            </View>
+          )}
+          {head && u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
+          {chart && <Kinds kinds={c.kinds} />}
         </View>
-        {u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
-        {chart && <Kinds kinds={c.kinds} />}
-      </View>
+      )}
       {chart && <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
       {u ? <EvalAdvice evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
         : <Family lines={[c.family]} />}
@@ -233,7 +245,7 @@ function Items({ items }: { items: string[] }) {
   );
 }
 
-function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: string[] }) {
+export function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: string[] }) {
   return (
     <View style={{ gap: 8 }}>
       {evaluation.length > 0 && (
@@ -293,7 +305,7 @@ export function Table({ columns, rows }: { columns: string[]; rows: string[][] }
   const widths = columns.map((c, i) => (i === 0 ? first
     : Math.min(170, Math.max(48, longestWord(c) * 6.8 + 16, ...rows.map((r) => (r[i] ?? '').length * 7.4 + 16)))));
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }} {...hScrollGuard}>
       <View style={{ flexGrow: 1 }}>
         <View style={[st.tr, st.trHead]}>
           {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : [st.num, { width: widths[i] }]]}>{c}</Text>)}
@@ -313,12 +325,12 @@ function DashSample({ dash }: { dash?: string }) {
   const segs = dash ? dash.split(' ').map(Number) : [24];
   const out: React.ReactNode[] = [];
   let x = 0, on = true, i = 0;
-  while (x < 24 && out.length < 12) { const len = Math.min(segs[i % segs.length], 24 - x); if (on) out.push(<View key={x} style={{ position: 'absolute', left: x, width: Math.max(1.5, len), height: 2.5, top: 0, backgroundColor: NEUTRAL, borderRadius: 1 }} />); x += len; on = !on; i++; }
+  while (x < 24 && out.length < 12) { const len = Math.min(segs[i % segs.length], 24 - x); if (on) out.push(<View key={x} style={{ position: 'absolute', left: x, width: Math.max(1.5, len), height: 2.5, top: 0, backgroundColor: colors.ink, borderRadius: 1 }} />); x += len; on = !on; i++; }
   return <View style={{ width: 24, height: 2.5 }}>{out}</View>;
 }
 
 // Adım dambılı: ○ ilk 4 hafta → ● son 4 hafta, %0–100
-function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']>['steps']; view: View_ }) {
+export function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']>['steps']; view: View_ }) {
   const [w, setW] = useState(0);
   return (
     <View style={{ gap: 6 }}>
@@ -353,7 +365,7 @@ function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']
 
 // Isı haritası: 7 gün × 4 gün bölümü; ton hücrenin ortalamaya oranından, öne çıkan hücre koyu ve kalın
 function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: boolean[][] }) {
-  const legend = [['< 0,5×', HEAT[0]], ['< 1×', HEAT[1]], ['< 1,5×', HEAT[2]], ['≥ 1,5× ortalama', HEAT[3]], ['öne çıkan: 2× ve en az 5 olay', INK]] as const;
+  const legend = [['< 0,5×', HEAT[0]], ['< 1×', HEAT[1]], ['< 1,5×', HEAT[2]], ['≥ 1,5× ortalama', HEAT[3]], ['öne çıkan: 2× ve en az 5 olay', 1]] as const;
   return (
     <View style={{ gap: 4 }} accessible accessibilityLabel={`Olayların gün ve gün bölümüne dağılımı: ${grid.map((r, d) => `${DAY_SHORT[d]} ${r.map((v, p) => `${PARTS[p]} ${v}`).join(', ')}`).join('; ')}`}>
       <View style={st.heatRow}>
@@ -364,8 +376,9 @@ function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: 
         <View key={d} style={st.heatRow}>
           <Text style={[st.small, st.heatDay]}>{DAY_SHORT[d]}</Text>
           {row.map((v, p) => (
-            <View key={p} style={[st.heatCell, { backgroundColor: hot[d][p] ? INK : HEAT[level[d][p]] }]}>
-              <Text style={[st.heatText, hot[d][p] && { color: '#fff', fontWeight: '800' }]}>{v || ''}</Text>
+            <View key={p} style={[st.heatCell, hot[d][p] && { backgroundColor: colors.ink }]}>
+              {!hot[d][p] && <View style={[st.heatFill, { opacity: HEAT[level[d][p]] }]} />}
+              <Text style={[st.heatText, hot[d][p] && { color: colors.onInk, fontWeight: '800' }]}>{v || ''}</Text>
             </View>
           ))}
         </View>
@@ -373,7 +386,7 @@ function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
         {legend.map(([l, c]) => (
           <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: c }} />
+            <View style={st.heatKey}><View style={[st.heatFill, { opacity: c }]} /></View>
             <Text style={st.key}>{l}</Text>
           </View>
         ))}
@@ -397,7 +410,7 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
           <View style={st.barTop}>
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={st.body} numberOfLines={2}>{r.label}</Text>
-              {view === 'u' && r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? TAG_BG.good : TAG_BG.bad }]}><Text style={[st.tagText, { color: r.tag === 'above' ? TAG_FG.good : TAG_FG.bad }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
+              {view === 'u' && r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? colors.okBg : colors.dangerBg }]}><Text style={[st.tagText, { color: r.tag === 'above' ? colors.ok : colors.danger }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
             </View>
             <Text style={[st.td, st.colPct, st.num]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}</Text>
             <Text style={[st.td, st.colN, st.num]}>{r.events}</Text>
@@ -439,7 +452,7 @@ function KitBars({ head, rows, refPct }: { head: [string, string, string]; rows:
           <View style={st.barTop}>
             <View style={{ flex: 1, minWidth: 0, gap: 3, paddingLeft: r.indent ? 12 : 0 }}>
               <Text style={[st.body, r.bold && { fontWeight: '700' }]}>{r.label}</Text>
-              {r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? TAG_BG.good : TAG_BG.bad }]}><Text style={[st.tagText, { color: r.tag === 'above' ? TAG_FG.good : TAG_FG.bad }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
+              {r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? colors.okBg : colors.dangerBg }]}><Text style={[st.tagText, { color: r.tag === 'above' ? colors.ok : colors.danger }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
             </View>
             <Text style={[st.td, st.colPct, st.num]}>{r.cells[0]}</Text>
             <Text style={[st.td, st.colN, st.num]}>{r.cells[1]}</Text>
@@ -505,11 +518,7 @@ function KitView({ k }: { k: KitSection }) {
           {S.line ? <Text style={st.body}>{S.line}</Text> : (
             <>
               <Text style={st.small}>{S.caption}</Text>
-              <KitBars head={['Durum · strateji', 'Olumlu tepki payı', 'Olay']} refPct={S.general}
-                rows={S.groups.flatMap((g) => [
-                  { key: `g:${g.label}`, label: `${g.label} · bütün olaylar`, pct: g.pct, cells: [pctS(g.pct), String(g.events)] as [string, string], bold: true },
-                  ...g.rows.map((r) => ({ key: `${g.label}:${r.label}`, label: r.label, pct: r.pct, cells: [pctS(r.pct), String(r.events)] as [string, string], indent: true, dim: !!r.rest, tag: r.tag })),
-                ])} />
+              <StateFolds groups={S.groups} general={S.general} focus={k.focus?.state ?? null} />
               {S.others.length > 0 && <Text style={st.small}>Öteki durumlar ({S.others.join(', ')}) hiçbir stratejide 5 olaya ulaşmadı; sayıları Ayrıntı tablosunda.</Text>}
               <Foot text={S.foot} />
               <EvalAdvice evaluation={S.evaluation} advice={S.advice} />
@@ -522,43 +531,84 @@ function KitView({ k }: { k: KitSection }) {
   );
 }
 
+// Durum başına strateji: her durum açılır kapanır satır; aynı anda biri açık (varsayılan: sıradaki odak)
+function StateFolds({ groups, general, focus }: { groups: KitState[]; general: number | null; focus: string | null }) {
+  const [open, setOpen] = useState<string | null>(focus && groups.some((g) => g.label === focus) ? focus : null);
+  return (
+    <View>
+      {groups.map((g) => {
+        const on = open === g.label;
+        const best = g.rows.filter((r) => !r.rest && r.pct !== null).sort((a, b) => (b.pct as number) - (a.pct as number))[0];
+        const sum = `${g.events} olay${best ? ` · en iyi: ${best.label} ${pctS(best.pct)}` : ''}`;
+        return (
+          <View key={g.label} style={st.stateRow}>
+            <Pressable onPress={() => setOpen(on ? null : g.label)} accessibilityRole="button" accessibilityState={{ expanded: on }}
+              accessibilityLabel={`${g.label}, ${sum}`} style={st.stateHead}>
+              <View style={{ flexShrink: 1, minWidth: 0, gap: 2 }}>
+                <Text style={st.stateName}>{g.label}</Text>
+                {g.label === focus && <Text style={st.stateFocus}>Sıradaki odak</Text>}
+              </View>
+              <Text style={st.stateSum} numberOfLines={2}>{sum}</Text>
+              <Ionicons name={on ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
+            </Pressable>
+            {on && (
+              <View style={{ paddingBottom: 10 }}>
+                <KitBars head={['Strateji', 'Olumlu tepki payı', 'Olay']} refPct={general}
+                  rows={[
+                    { key: `g:${g.label}`, label: 'Bütün olaylar', pct: g.pct, cells: [pctS(g.pct), String(g.events)] as [string, string], bold: true },
+                    ...g.rows.map((r) => ({ key: `${g.label}:${r.label}`, label: r.label, pct: r.pct, cells: [pctS(r.pct), String(r.events)] as [string, string], indent: true, dim: !!r.rest, tag: r.tag })),
+                  ]} />
+              </View>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEF1FA', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, maxWidth: '100%' },
-  warn: { backgroundColor: '#FFF3D6' },
-  badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
-  summary: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.line },
-  summaryTitle: { fontSize: 15, fontWeight: '800', color: colors.navy },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.inset, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, maxWidth: '100%' },
+  warn: { backgroundColor: colors.amberBg },
+  badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  summary: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 8, ...shadow.card },
+  summaryTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   summarySub: { fontSize: 12.5, fontWeight: '500', color: colors.muted },
   dgRow: { flexDirection: 'row', gap: 10, paddingVertical: 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   dgLabel: { width: 76, fontSize: 12, fontWeight: '800', color: colors.muted, lineHeight: 20, letterSpacing: 0.2 },
   dgText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
-  dgName: { fontWeight: '600', color: colors.navy },
+  dgName: { fontWeight: '600', color: colors.text },
   bulletRow: { flexDirection: 'row', gap: 8 },
-  bullet: { fontSize: 14, color: colors.navy, lineHeight: 21 },
+  bullet: { fontSize: 14, color: colors.ink, lineHeight: 21 },
   summaryText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 21 },
-  link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline' },
-  itemDot: { fontSize: 14, color: colors.navy, lineHeight: 20 },
+  link: { color: colors.ink, fontWeight: '700', textDecorationLine: 'underline' },
+  itemDot: { fontSize: 14, color: colors.ink, lineHeight: 20 },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  secNumText: { color: '#fff', fontSize: 13, fontWeight: '800' },
-  secTitle: { fontSize: 17, fontWeight: '800', color: colors.navy, flexShrink: 1 },
-  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.line },
+  secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  secNumText: { color: colors.onInk, fontSize: 13, fontWeight: '800' },
+  secTitle: { fontSize: 17, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 12, ...shadow.card },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
+  cardTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   cardSub: { fontSize: 12.5, color: colors.muted },
   kind: { fontSize: 12.5, fontWeight: '700' },
   tag: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   tagText: { fontSize: 12, fontWeight: '700' },
   key: { fontSize: 11.5, color: colors.muted, lineHeight: 16 },
-  kicker: { fontSize: 12, fontWeight: '800', color: colors.navy, letterSpacing: 0.3 },
+  kicker: { fontSize: 12, fontWeight: '700', color: colors.text, letterSpacing: 0.3 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   muted: { fontSize: 13.5, color: colors.muted, lineHeight: 19 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
   footer: { fontSize: 12, color: colors.muted, lineHeight: 17 },
+  stateRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  stateHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 6 },
+  stateName: { fontSize: 14, fontWeight: '700', color: colors.text },
+  stateFocus: { fontSize: 11.5, fontWeight: '700', color: colors.muted },
+  stateSum: { flex: 1, flexShrink: 1, fontSize: 12.5, color: colors.muted, textAlign: 'right' },
   fold: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
   foldHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
-  foldTitle: { fontSize: 13.5, fontWeight: '700', color: colors.navy },
+  foldTitle: { fontSize: 13.5, fontWeight: '700', color: colors.text },
   detailTitle: { fontSize: 13, fontWeight: '700', color: colors.text },
   tr: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, minHeight: 30 },
   trHead: { minHeight: 28 },
@@ -574,27 +624,29 @@ const st = StyleSheet.create({
   dbRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 38 },
   dbName: { fontSize: 13.5, color: colors.text, fontWeight: '600' },
   track: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: colors.line, borderRadius: 1 },
-  dbLine: { position: 'absolute', height: 3, backgroundColor: '#C9C7DA', borderRadius: 2 },
-  dot: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: NEUTRAL },
-  dotHollow: { backgroundColor: '#fff', borderWidth: 2, borderColor: NEUTRAL },
+  dbLine: { position: 'absolute', height: 3, backgroundColor: colors.faint, borderRadius: 2 },
+  dot: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: colors.ink },
+  dotHollow: { backgroundColor: colors.card, borderWidth: 2, borderColor: colors.ink },
   heatRow: { flexDirection: 'row', gap: 4, alignItems: 'center' },
   heatDay: { width: 34 },
   heatCellHead: { flex: 1, textAlign: 'center' },
-  heatCell: { flex: 1, height: 30, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  heatText: { fontSize: 12.5, color: INK, fontVariant: ['tabular-nums'] } as object,
+  heatCell: { flex: 1, height: 30, borderRadius: 6, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.card },
+  heatFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.ink },
+  heatKey: { width: 12, height: 12, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  heatText: { fontSize: 12.5, color: colors.text, fontVariant: ['tabular-nums'] } as object,
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' },
-  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  chip: { borderRadius: radius.pill, backgroundColor: colors.inset, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' },
+  chipOn: { backgroundColor: colors.ink },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
   barHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   barRow: { gap: 4, paddingVertical: 4 },
   barTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   barTag: { fontSize: 12, color: colors.muted, fontWeight: '600' },
   colPct: { width: 88 },
   colN: { width: 44 },
-  barTrack: { height: 8, borderRadius: 4, backgroundColor: '#F1F1F6', overflow: 'visible' },
-  barFill: { height: 8, borderRadius: 4, backgroundColor: NEUTRAL },
-  barSoft: { backgroundColor: '#C9C7DA' },
+  barTrack: { height: 8, borderRadius: 4, backgroundColor: colors.inset, overflow: 'visible' },
+  barFill: { height: 8, borderRadius: 4, backgroundColor: colors.ink },
+  barSoft: { backgroundColor: colors.faint },
   kitGroup: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, marginTop: 4, paddingTop: 8 },
-  ref: { position: 'absolute', top: -3, width: 0, height: 14, borderLeftWidth: 1.5, borderLeftColor: INK, borderStyle: 'dashed' },
+  ref: { position: 'absolute', top: -3, width: 0, height: 14, borderLeftWidth: 1.5, borderLeftColor: colors.ink, borderStyle: 'dashed' },
 });

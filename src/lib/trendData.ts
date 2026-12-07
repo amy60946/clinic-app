@@ -47,7 +47,7 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
     completions: (comps.data ?? []) as unknown as Completion[],
     events: events.error ? null : ((events.data ?? []) as TEvent[]),
     sessions: (sessions as TSession[]).map((s) => ({ id: s.id, starts_at: s.starts_at, status: s.status })),
-    phases: phases ? phases.map((p) => ({ behavior_id: p.behavior_id, starts_on: p.starts_on, label: p.label, kind: p.kind, task_id: p.task_id })) : null,
+    phases: phases ? phases.map((p) => ({ behavior_id: p.behavior_id, starts_on: p.starts_on, label: p.label, kind: p.kind, task_id: p.task_id, task_ids: p.task_ids })) : null,
     noneDays,
   };
 }

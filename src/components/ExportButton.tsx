@@ -23,13 +23,13 @@ export default function ExportButton({ name, header, rows, event }: {
   };
   return (
     <Pressable onPress={go} hitSlop={6} accessibilityRole="button" style={({ pressed }) => [styles.btn, pressed && { opacity: 0.7 }]}>
-      <Ionicons name={Platform.OS === 'web' ? 'download-outline' : 'share-outline'} size={16} color={colors.navy} />
+      <Ionicons name={Platform.OS === 'web' ? 'download-outline' : 'share-outline'} size={16} color={colors.ink} />
       <Text style={styles.text}>{Platform.OS === 'web' ? 'İndir (CSV)' : 'Paylaş (CSV)'}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
-  text: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  text: { fontSize: 13, fontWeight: '600', color: colors.text },
 });

@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import { Label, Notice } from '../components/ui';
 import Bell from '../components/Bell';
 import { Client, ClinicianMe, Member, loadAttention } from '../lib/clinic';
-import { PRO, type PlanStatus } from '../lib/billing';
+import { PRO, type PlanStatus, FAMILY_LOCKED_INFO } from '../lib/billing';
 import { Attention, BoardRow, Section, TrainingStat, buildBoard } from '../lib/attention';
 import { loadSeen, markSeen as storeSeen, peekSeen } from '../lib/boardSeen';
 import { useNotifications } from '../lib/notificationsContext';
@@ -21,6 +21,8 @@ import { track } from '../lib/track';
 // Zil (24 Kasım 2026): yeni bir şeyi olan satırda dolu zil + sarı sayı (okunmamış bildirim) ya da sarı nokta (bildirimi okunmuş
 // ama Ebeveynden yeni'de); öteki satırlarda soluk çizgi zil. Renk tek başına değil: sayı ve erişilebilirlik etiketi var.
 // Sahip için uzman süzgeci (uzmanlar karşılaştırılmaz, sayı gösterilmez). Sunucuda işlev yoksa düz liste (eski davranış).
+// Avatar: ad ve soyadın baş harfleri (tek ad varsa bir harf)
+const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w.slice(0, 1).toLocaleUpperCase('tr-TR')).join('') || '?';
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Takip Planı kapalıyken (lansman odağı "A") "Senin sıran" açıklaması
@@ -34,7 +36,7 @@ const SECTIONS: { id: Section; title: string; info: string }[] = [
 
 export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, training: trainingOn = true, onTraining, onTrainings, locked = [], onLocked, headerAction, belowHeader }: {
   clients: Client[]; unread: Record<string, number>; me: ClinicianMe; team: Member[]; onOpen: (c: Client) => void;
-  locked?: PlanStatus['locked'];                                    // ücretsiz planda 5'i aşan aileler (Moyo Mercek 17; clinic_plan_status)
+  locked?: PlanStatus['locked'];                                    // ücretsiz planın sınırını aşan aileler (Moyo Mercek 17; clinic_plan_status)
   onLocked?: () => void;                                            // kilitli satıra dokununca üyelik ekranı
   headerAction?: React.ReactNode;   // Moyo Mercek: 8 (30112026): başlığın sağında yuvarlak davet düğmesi
   belowHeader?: React.ReactNode;    // başlığın altında ince satır (bekleyen davetler)
@@ -103,9 +105,9 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
     const c = r.client;
     return (
       <Pressable key={c.link_id} onPress={() => onOpen(c)} accessibilityRole="button"
-        style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: '#F7F8FA' }]}>
+        style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: colors.inset }]}>
         <View style={styles.initial}>
-          <Text style={{ fontSize: 16, fontWeight: '700', color: colors.navy }}>{(c.child_name || '?').slice(0, 1).toLocaleUpperCase('tr-TR')}</Text>
+          <Text style={styles.initialText}>{initials(c.child_name)}</Text>
         </View>
         <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -116,7 +118,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
             <View style={styles.reasons}>
               {r.reasons.map((x) => (
                 <View key={x.key} style={styles.reason}>
-                  <Ionicons name={x.icon as keyof typeof Ionicons.glyphMap} size={12} color={colors.navy} />
+                  <Ionicons name={x.icon as keyof typeof Ionicons.glyphMap} size={12} color={colors.muted} />
                   <Text style={styles.reasonText}>{x.text}</Text>
                 </View>
               ))}
@@ -135,19 +137,20 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
           </Text>
         </View>
         <Bell count={unread[c.child_id] ?? 0} small dot={r.fresh} />
-        <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </Pressable>
     );
   };
 
   return (
     <>
+      {/* Sayfa başlığı ("Danışanlar") HomeScreen'de; burada yalnız sayı ve sağda davet düğmesi */}
       {headerAction ? (
         <View style={styles.head}>
-          <Text style={styles.headText}>{`Danışanlar (${clients.length})`}</Text>
+          <Text style={styles.headText}>{`${clients.length} danışan`}</Text>
           {headerAction}
         </View>
-      ) : <Label>{`Danışanlar (${clients.length})`}</Label>}
+      ) : null}
       {belowHeader}
       {clients.length === 0 ? (
         <Notice icon="people-outline" text={me.role === 'member'
@@ -159,7 +162,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
             <View style={styles.search}>
               <Ionicons name="search" size={18} color={colors.muted} />
               <TextInput value={q} onChangeText={setQ} placeholder="Çocuk ya da ebeveyn adı ara" placeholderTextColor={colors.muted}
-                style={{ flex: 1, fontSize: 15, color: colors.navy }} autoCorrect={false} />
+                style={{ flex: 1, fontSize: 15, color: colors.text }} autoCorrect={false} />
             </View>
           )}
           {ownerFilter && (
@@ -167,7 +170,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
               {[{ id: 'all', name: 'Hepsi' }, { id: me.id, name: 'Benim' }, ...team.filter((m) => m.id !== me.id)].map((m) => (
                 <Pressable key={m.id} onPress={() => { setWho(m.id); track('board.filter', { all: m.id === 'all' }); }} accessibilityRole="radio"
                   accessibilityState={{ selected: who === m.id }} style={[styles.fchip, who === m.id && styles.fchipOn]}>
-                  <Text style={[styles.fchipText, who === m.id && { color: '#fff' }]} numberOfLines={1}>{m.name || 'Uzman'}</Text>
+                  <Text style={[styles.fchipText, who === m.id && { color: colors.onInk }]} numberOfLines={1}>{m.name || 'Uzman'}</Text>
                 </Pressable>
               ))}
             </View>
@@ -189,21 +192,21 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
           )}
         </>
       )}
-      {/* Kilitli aileler (Moyo Mercek 17; ortak akislar 5.8a): ücretsiz planda 5'i aşanlar listenin en altında; verileri görünmez */}
+      {/* Kilitli aileler (Moyo Mercek 17; ortak akislar 5.8a): ücretsiz planın sınırını aşanlar listenin en altında; verileri görünmez */}
       {locked.length > 0 && !query && (
         <View style={{ gap: 6, marginTop: 12 }}>
-          <SectionHead title="Kilitli" count={locked.length} info={`Ücretsiz planda 5 aileye kadar çalışabilirsin. Sonra bağlanan aileler ${PRO.ins} açılır; verileri silinmez, o zamana kadar görünmez.`} />
+          <SectionHead title="Kilitli" count={locked.length} info={`${FAMILY_LOCKED_INFO} Sonra bağlanan aileler ${PRO.ins} açılır; verileri silinmez, o zamana kadar görünmez.`} />
           <View style={styles.list}>
             {locked.map((l, i) => (
               <Pressable key={l.link_id} onPress={() => { track('plan.locked_open'); onLocked?.(); }} accessibilityRole="button"
                 accessibilityLabel={`${l.child}: kilitli. ${PRO.ins} açılır`}
-                style={({ pressed }) => [styles.lockRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }, pressed && { backgroundColor: '#F7F8FA' }]}>
+                style={({ pressed }) => [styles.lockRow, i > 0 && styles.rowLine, pressed && { backgroundColor: colors.inset }]}>
                 <View style={[styles.lockIcon]}><Ionicons name="lock-closed" size={15} color={colors.muted} /></View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={{ fontSize: 15, color: colors.muted, fontWeight: '600' }} numberOfLines={1}>{l.child || 'Adsız'}</Text>
                   <Text style={styles.small}>{`${PRO.ins} açılır`}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+                <Ionicons name="chevron-forward" size={16} color={colors.muted} />
               </Pressable>
             ))}
           </View>
@@ -220,34 +223,36 @@ function SectionHead({ title, count, info }: { title: string; count: number; inf
       <Pressable onPress={() => setOpen((v) => !v)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`${title}: açıklama`}
         accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
         <Text style={styles.secTitle}>{title} · {count}</Text>
-        <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={17} color={colors.navy} />
+        <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={16} color={colors.muted} />
       </Pressable>
       {open && <Text style={styles.info}>{info}</Text>}
     </View>
   );
 }
 
+// Yeni görünüm (7 Aralık 2026): her bölüm beyaz kart + dar gölge (çerçeve yok), satırlar ince çizgiyle ayrılır; vurgu siyah
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 24, marginBottom: 12 },
   headText: { flex: 1, fontSize: 13, fontWeight: '600', color: colors.muted },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
-  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  lockIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F2F6', alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 64 },
+  lockIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 64 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  initial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  clientName: { fontSize: 15, fontWeight: '600', color: colors.text },
-  parents: { fontSize: 13, color: colors.text },
+  initial: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  initialText: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  clientName: { fontSize: 16, fontWeight: '600', color: colors.text },
+  parents: { fontSize: 13, color: colors.muted },
   small: { fontSize: 12, color: colors.muted },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, height: 44, marginBottom: 8 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 12, paddingHorizontal: 14, height: 44, marginBottom: 8, ...shadow.card },
   reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 2 },
-  reason: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1F3F7', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
-  reasonText: { fontSize: 11.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
-  seen: { fontSize: 12, fontWeight: '700', color: colors.navy, textDecorationLine: 'underline' },
-  secTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: '#6B7387' },
-  info: { fontSize: 12, color: colors.text, lineHeight: 17, backgroundColor: '#F3F5FA', borderRadius: radius.sm, padding: 10 },
+  reason: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
+  reasonText: { fontSize: 12, fontWeight: '500', color: colors.muted, flexShrink: 1 },
+  seen: { fontSize: 12, fontWeight: '600', color: colors.ink, textDecorationLine: 'underline' },
+  secTitle: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  info: { fontSize: 12, color: colors.text, lineHeight: 17, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
   filter: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
-  fchip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, maxWidth: 180 },
-  fchipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  fchipText: { fontSize: 12.5, fontWeight: '600', color: colors.navy },
+  fchip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, maxWidth: 180, ...shadow.card },
+  fchipOn: { backgroundColor: colors.ink },
+  fchipText: { fontSize: 13, fontWeight: '600', color: colors.text },
 });

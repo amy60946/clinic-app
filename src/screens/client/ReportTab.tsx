@@ -4,7 +4,7 @@ import { CoachTarget, useCoachEmit } from '../../lib/coach';
 import { View, Text, TextInput, Alert, Platform, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { Card, Label, Cta, SmallButton, Empty, Segmented, Toggle } from '../../components/ui';
 import { ConfirmDialog } from '../training/parts';
 import { progressNote } from '../../lib/progressNote';
@@ -18,6 +18,7 @@ import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare'
 import { parseDate } from '../../lib/metrics';
 import { ageText, type ClientCtx } from './ClientScreen';
 import TrendView from './report/TrendView';
+import SampleDataWindow, { SampleDataButton, SampleReport } from './SampleDataWindow';
 import { track } from '../../lib/track';
 import { useClientConfig, REPORT_AI_FLAG, REPORT_V2_FLAG } from '../../lib/clientConfig';
 import { errorText } from '../../lib/errors';
@@ -26,6 +27,9 @@ import { printReport } from '../../lib/printHtml';
 // Danışan › Rapor: Rapor 1 · Davranış trendi (ortak sozlesme/rapor.md §3, Aşama 1). Bugünkü "Ev rutini gözlem raporu"nun
 // yerine geçer (rapor.md §10.1 önerisi); ilerleme notu altta "Not oluştur" olarak kalır. Hesap cihazda (trendCore.ts),
 // yazdırma statik HTML (trendHtml.ts; web'de betiksiz iframe, iPad'de expo-print), aileye içerik biçimi v1, grafiksiz (§6.2).
+
+// Uzman | Aile görünümü seçimi şimdilik gizli (kullanıcı kararı 7 Aralık 2026); true yapınca geri gelir
+const FAMILY_VIEW = false;
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const dayText = (iso: string, year = true) => {
@@ -52,6 +56,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const [view, setView] = useState<'u' | 'a'>('u');
   const [pick, setPick] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [example, setExample] = useState(false);
   const emit = useCoachEmit();
 
   const load = useCallback(async (fresh = false) => {
@@ -171,7 +176,10 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           <Text style={styles.title} accessibilityRole="header">Davranış trendi</Text>
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
-        <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy} /></CoachTarget>
+        <View style={styles.headButtons}>
+          <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy} /></CoachTarget>
+          {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
+        </View>
       </View>
 
       <View style={styles.controls}>
@@ -180,12 +188,12 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           {WEEK_OPTIONS.map((w) => (
             <Pressable key={w} onPress={() => { setWeeks(w); track('report.trend_weeks', { weeks: w }); }} accessibilityRole="radio" accessibilityState={{ selected: w === weeks }}
               style={[styles.week, w === weeks && styles.weekOn]}>
-              <Text style={[styles.weekText, w === weeks && { color: '#fff' }]}>{w}</Text>
+              <Text style={[styles.weekText, w === weeks && { color: colors.onInk }]}>{w}</Text>
             </Pressable>
           ))}
           <Text style={styles.small}>hafta</Text>
         </View>
-        <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />
+        {FAMILY_VIEW && <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />}
       </View>
 
       {src.state === 'loading' ? <Card><Text style={styles.body}>Rapor hazırlanıyor…</Text></Card>
@@ -231,12 +239,12 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
               <Card style={{ gap: 12 }}>
                 <Text style={styles.body}>
                   {v2
-                    ? 'Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
-                    : 'Ailenin Moyo uygulamasına aile görünümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
+                    ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
+                    : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
                 <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed} />
                 {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
-                  : !previewed ? <Text style={styles.small}>Göndermeden önce aile görünümüne bak ya da raporu aç.</Text> : null}
+                  : !previewed ? <Text style={styles.small}>Göndermeden önce raporu aç.</Text> : null}
                 {result && (
                   <View style={styles.result} accessibilityLiveRegion="polite">
                     <Ionicons name={result.ok ? 'checkmark-circle' : 'alert-circle'} size={18} color={result.ok ? colors.ok : colors.danger} />
@@ -286,9 +294,15 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
         )}
       </Card>
 
+      {!data.sample && (
+        <SampleDataWindow visible={example} onClose={() => setExample(false)} what="rapor">
+          <SampleReport today={today} />
+        </SampleDataWindow>
+      )}
+
       {confirm && (
         <ConfirmDialog title="Rapor aileye gönderilsin mi?" confirm="Gönder" onCancel={() => setConfirm(false)} onConfirm={send}
-          body="Aile görünümü ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
+          body="Raporun aile için yazılmış sürümü ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
       )}
     </View>
   );
@@ -296,18 +310,19 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 10 },
-  title: { fontSize: 20, fontWeight: '800', color: colors.navy },
+  headButtons: { alignItems: 'flex-end', gap: 8 },
+  title: { fontSize: 20, fontWeight: '800', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 },
   controls: { gap: 10, marginBottom: 16 },
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  week: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', minWidth: 44, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
-  weekOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  weekText: { fontSize: 13, fontWeight: '700', color: colors.navy },
+  week: { borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card, minWidth: 44, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  weekOn: { backgroundColor: colors.ink },
+  weekText: { fontSize: 13, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18, flexShrink: 1 },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, backgroundColor: '#FAFBFC', paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: colors.navy },
-  checkBox: { backgroundColor: '#FFF3D6', borderRadius: radius.sm, padding: 10, gap: 4 },
-  checkText: { fontSize: 13, color: '#5A4300', lineHeight: 18 },
+  input: { borderRadius: radius.sm, backgroundColor: colors.inset, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: colors.text },
+  checkBox: { backgroundColor: colors.amberBg, borderRadius: radius.sm, padding: 10, gap: 4 },
+  checkText: { fontSize: 13, color: colors.amber, lineHeight: 18 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   result: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   resultText: { fontSize: 13.5, fontWeight: '600', flexShrink: 1 },
@@ -316,6 +331,6 @@ const styles = StyleSheet.create({
   sentTitle: { fontSize: 14, fontWeight: '600', color: colors.text, flexShrink: 1 },
   seen: { backgroundColor: colors.easy.bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   seenText: { fontSize: 12, fontWeight: '700', color: colors.easy.fg },
-  note: { backgroundColor: '#F7F8FA', borderRadius: radius.sm, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  note: { backgroundColor: colors.inset, borderRadius: radius.sm, padding: 14 },
   noteText: { fontSize: 13, color: colors.text, lineHeight: 20 },
 });

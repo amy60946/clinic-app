@@ -11,7 +11,7 @@ export const BEHAVIOR_DEFAULTS: Record<string, Row> = {
     created_by: 'demo-clinician', updated_at: null, direction: 'decrease', antecedent_options: [], consequence_options: [] },
   behavior_incidents: { behavior_id: null, log_type: null, log_types: null, other_behavior: '', count: null, duration_min: null, antecedent: '', consequence: '',
     strategy: '', response: null, reporter_name: '', antecedent_choice: null, consequence_choice: null },
-  clinic_behavior_phases: { kind: 'intervention', task_id: null, created_by: 'demo-clinician' },
+  clinic_behavior_phases: { kind: 'intervention', task_id: null, task_ids: [], created_by: 'demo-clinician' },
 };
 
 const uid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 3) | 8).toString(16); });
@@ -98,6 +98,18 @@ export function seedPhase2(x: Row) {
     label: 'Önceden uyarı ve zamanlayıcı', kind: 'intervention', task_id: null, created_by: 'demo-clinician', created_at: ago(8 * 1440) });
   if (b2) [6, 5, 3].forEach((n) => x.behavior_none_days.push({ id: uid(), link_id: link.id, family_id: link.family_id, child_id: link.child_id,
     behavior_id: b2.id, day: day(n), created_by: 'demo-parent', created_at: at(n, 21, 0) }));
+}
+
+// Birden çok adımlı dönem (7 Aralık 2026, üçüncü tur; ortak proposed/20261207100000_phase_task_ids): Nazlı'nın "Önceden uyarı ve
+// zamanlayıcı" dönemi "Sabah rutini"nin iki adımına bağlı. Bir kez; Sabah rutini kurulduktan sonra çağrılır (demo-supabase seedNazliRoutine).
+export function seedPhaseSteps(x: Row) {
+  if (x.phaseStepsSeeded) return;
+  const ids = ['k-r-yuz', 'k-r-giyin'];
+  const ph = (x.clinic_behavior_phases ?? []).find((r: Row) => r.link_id === 'demo-link' && r.label === 'Önceden uyarı ve zamanlayıcı');
+  if (!ph || !ids.every((id) => (x.tasks ?? []).some((t: Row) => t.id === id))) return;
+  x.phaseStepsSeeded = true;
+  (x.clinic_behavior_phases as Row[]).forEach((r) => { r.task_ids = r.task_ids ?? (r.task_id ? [r.task_id] : []); });
+  if (!ph.task_ids.length) { ph.task_ids = ids; ph.task_id = ids[0]; }
 }
 
 // Seans öncesi hazırlığın "Sor" bloğu önizlemede dolu gelsin (2 Aralık 2026, "H1" + gündeme ekle): "Kardeşine vurma" dün dört

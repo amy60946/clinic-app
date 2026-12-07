@@ -3,10 +3,11 @@
 // Eğitim sayfası: durum (Taslak → Etkin onayla gönderilir → Ustalaştı), Not oluştur (tarih aralığı), ayarlar; sekmeler Özet · Öğrenme modülleri ·
 // Uygulama görevleri · Hızlı yapılacaklar. Ebeveynin tamamladığı modül ve yapılacak "incelemeye hazır"; açınca incelenmiş sayılır.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, useWindowDimensions, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
+import { useLayout } from '../../lib/layout';
 import { Card, Cta, Input, Notice, SmallButton, IconButton, Segmented, Empty } from '../../components/ui';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
 import DateField from '../../components/DateField';
@@ -14,12 +15,12 @@ import { saveTextFile } from '../../lib/saveFile';
 import { toCsv } from '../../lib/csv';
 import type { ClientCtx } from '../client/ClientScreen';
 import {
-  Training, Detail, TModule, TTask, TTodo, TrainingStatus, STATUS_META, SECTION_TONE, MEASURES, Measure, measureLabel, itemByKey, Parent,
+  Training, Detail, TModule, TTask, TTodo, TrainingStatus, STATUS_META, MEASURES, Measure, measureLabel, itemByKey, Parent,
   loadTrainings, loadDetail, loadParents, createTraining, updateTraining, deleteTraining, addModules, moveModule, archiveModule, saveTask, archiveTask,
-  saveTodo, archiveTodo, addData, deleteData, isNew, logValue, logRows, trainingNote, markReviewed, remindTraining, RATING_LABELS, RATING_COLORS,
+  saveTodo, archiveTodo, addData, deleteData, isNew, logValue, logRows, trainingNote, markReviewed, remindTraining, RATING_LABELS,
   TrainingNotInstalled, ITEMS,
 } from '../../lib/training';
-import { TypeTile, StatusChip, NewDot, SheetFrame, PercentArea, ItemContent, shortDate, GhostButton, ConfirmDialog, useToast } from './parts';
+import { TypeTile, StatusChip, NewDot, SheetFrame, PercentArea, ItemContent, shortDate, GhostButton, ConfirmDialog, useToast, TRAINING_TONE, RATING_TONE } from './parts';
 import { LibraryBrowser } from './Library';
 import ParentPreview from './ParentPreview';
 import { ExplainCard, ExampleChips, TASK_EXAMPLES, TODO_EXAMPLES, TaskExample, TodoExample } from './Explain';
@@ -75,7 +76,7 @@ export default function TrainingTab({ client, me, sample, onDetail }: ClientCtx 
   }, [client.link_id, client.parents]);
 
   if (missing) return <Notice icon="cloud-offline-outline" text="Ebeveyn eğitimi için veritabanı güncellemesi bekleniyor." />;
-  if (!list) return <ActivityIndicator color={colors.navy} style={{ marginTop: 30 }} />;
+  if (!list) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
   const open = list.find((t) => t.id === openId);
   if (open) {
@@ -90,8 +91,8 @@ export default function TrainingTab({ client, me, sample, onDetail }: ClientCtx 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, flexShrink: 1 }}>
           {parents.map((p) => (
             <Pressable key={p.name} onPress={() => setParent(p.name)} style={[styles.pchip, p.name === parent && styles.pchipOn]} accessibilityRole="radio" accessibilityState={{ selected: p.name === parent }}>
-              <Ionicons name="person-outline" size={13} color={p.name === parent ? '#fff' : colors.navy} />
-              <Text style={[styles.pchipText, p.name === parent && { color: '#fff' }]}>{p.name}</Text>
+              <Ionicons name="person-outline" size={13} color={p.name === parent ? colors.onInk : colors.ink} />
+              <Text style={[styles.pchipText, p.name === parent && { color: colors.onInk }]}>{p.name}</Text>
             </Pressable>
           ))}
         </View>
@@ -108,7 +109,7 @@ export default function TrainingTab({ client, me, sample, onDetail }: ClientCtx 
             {rows.map((t) => {
               const fresh = pendingOf(t, detail).any;
               const card = (
-                <Pressable key={t.id} onPress={() => { setOpenId(t.id); emit('training_open'); }} style={({ pressed }) => [styles.tcard, { borderLeftWidth: 5, borderLeftColor: SECTION_TONE[st].bar }, pressed && { opacity: 0.85 }]}
+                <Pressable key={t.id} onPress={() => { setOpenId(t.id); emit('training_open'); }} style={({ pressed }) => [styles.tcard, { borderLeftWidth: 5, borderLeftColor: TRAINING_TONE[st].bar }, pressed && { opacity: 0.85 }]}
                   accessibilityRole="button" accessibilityLabel={t.title}>
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Text style={styles.tTitle}>{t.title}</Text>
@@ -150,13 +151,13 @@ function CreateSheet({ parents, initial, onClose, onCreate }: { parents: Parent[
     <SheetFrame title="Yeni eğitim oluştur" onClose={onClose}
       footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="İleri" onPress={next} busy={busy} disabled={!who || !goal.trim()} style={FOOT} /></>}>
       <Pressable onPress={() => setPreview(true)} accessibilityRole="button" style={styles.linkRow}>
-        <Text style={styles.link}>Ebeveyn deneyimini önizle</Text><Ionicons name="open-outline" size={14} color={colors.navy} />
+        <Text style={styles.link}>Ebeveyn deneyimini önizle</Text><Ionicons name="open-outline" size={14} color={colors.ink} />
       </Pressable>
       <Text style={styles.body}>Oluşturduktan sonra ebeveynlere doğrudan uygulama görevleri ve öğrenme modülleri atayabilirsin.</Text>
       <Text style={styles.label}>Bu eğitim kimin için?</Text>
       {parents.map((p) => (
         <Pressable key={p.name} onPress={() => setWho(p)} style={[styles.opt, { flexDirection: 'row', alignItems: 'center', gap: 10 }, who?.name === p.name && styles.optOn]} accessibilityRole="radio" accessibilityState={{ selected: who?.name === p.name }}>
-          <Ionicons name={who?.name === p.name ? 'radio-button-on' : 'radio-button-off'} size={20} color={who?.name === p.name ? colors.navy : colors.faint} />
+          <Ionicons name={who?.name === p.name ? 'radio-button-on' : 'radio-button-off'} size={20} color={who?.name === p.name ? colors.ink : colors.faint} />
           <Text style={styles.optTitle}>{p.name}</Text>
         </Pressable>
       ))}
@@ -173,7 +174,7 @@ type Sheet = null | 'note' | 'edit' | 'criterion' | 'data' | 'pick' | 'preview' 
 
 function TrainingDetail({ training: t, detail, me, onBack, onChanged }: { training: Training; detail: Detail; me: ClientCtx['me']; onBack: () => void; onChanged: () => Promise<void> }) {
   const [tab, setTab] = useState<TabId>('summary');
-  const { width } = useWindowDimensions();
+  const { width } = useLayout();
   const narrow = width < 640;
   const emit = useCoachEmit();
   const [menu, openMenu] = useActionMenu();
@@ -217,7 +218,7 @@ function TrainingDetail({ training: t, detail, me, onBack, onChanged }: { traini
   return (
     <View style={{ gap: 12 }}>
       {menu}
-      <Pressable onPress={onBack} style={styles.back} accessibilityRole="button"><Ionicons name="chevron-back" size={16} color={colors.navy} /><Text style={styles.backText}>Tüm eğitimler</Text></Pressable>
+      <Pressable onPress={onBack} style={styles.back} accessibilityRole="button"><Ionicons name="chevron-back" size={16} color={colors.ink} /><Text style={styles.backText}>Tüm eğitimler</Text></Pressable>
       <View style={styles.headRow}>
         <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 200, gap: 2 }}>
           <Text style={styles.title}>{t.title}</Text>
@@ -229,7 +230,7 @@ function TrainingDetail({ training: t, detail, me, onBack, onChanged }: { traini
       </View>
       {t.status === 'draft' && (
         <View style={styles.draft}>
-          <Ionicons name="eye-off-outline" size={16} color="#7A5A00" />
+          <Ionicons name="eye-off-outline" size={16} color={colors.amber} />
           <Text style={styles.draftText}>
             Bu eğitim taslak; {t.parent_name} henüz göremez. Görünmesi için{' '}
             <Text style={{ fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => setSheet('activate')} accessibilityRole="link">durumu Etkin yap</Text>.
@@ -400,7 +401,7 @@ function SumCard({ title, line, action, onAction, dot }: { title: string; line: 
 function AddCard({ title, text, onPress }: { title: string; text: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={styles.prompt} accessibilityRole="button">
-      <Text style={[styles.h, { color: colors.navy }]}>{title}</Text>
+      <Text style={[styles.h, { color: colors.text }]}>{title}</Text>
       <Text style={styles.small}>{text}</Text>
     </Pressable>
   );
@@ -433,7 +434,7 @@ function DataView({ data, onDelete, target }: { data: { id: string; day: string;
 function TaskRow({ task, logs, fresh, onMenu }: { task: TTask; logs: Detail['logs']; fresh: boolean; onMenu: (e: any) => void }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<'table' | 'chart'>('table');
-  const narrow = useWindowDimensions().width < 640;
+  const narrow = useLayout().width < 640;
   const viewButtons = task.measure !== 'none' && (
     <>
       <IconButton name="list-outline" label="Tablo" size={18} onPress={() => { setView('table'); setOpen(true); }} />
@@ -463,7 +464,7 @@ function TaskRow({ task, logs, fresh, onMenu }: { task: TTask; logs: Detail['log
               {[...logs].reverse().map((l) => (
                 <View key={l.id} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
                   <Text style={styles.tiny}>{task.measure === 'accuracy' ? `%${val(l)}` : val(l)}</Text>
-                  <View style={{ width: '70%', maxWidth: 26, height: Math.max(4, (val(l) / max) * 70), backgroundColor: colors.navy, borderRadius: 4 }} />
+                  <View style={{ width: '70%', maxWidth: 26, height: Math.max(4, (val(l) / max) * 70), backgroundColor: colors.ink, borderRadius: 4 }} />
                   <Text style={styles.tiny}>{shortDate(l.day)}</Text>
                 </View>
               ))}
@@ -513,7 +514,7 @@ function TodoReview({ todo, onClose, onEdit, onArchive }: { todo: TTodo; onClose
       {todo.done_at ? (
         <View style={styles.timeline}>
           <Text style={[styles.small, { width: 56 }]}>{shortDate(todo.done_at)}</Text>
-          <View style={[styles.tlDot, { backgroundColor: RATING_COLORS[todo.rating ?? 0] || colors.ok }]} />
+          <View style={[styles.tlDot, { backgroundColor: RATING_TONE[todo.rating ?? 0] || colors.ok }]} />
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={[styles.body, { fontWeight: '700' }]}>{todo.rating ? RATING_LABELS[todo.rating] : 'Tamamlandı'}</Text>
             {!!todo.reflection && <Text style={styles.body}>{todo.reflection}</Text>}
@@ -561,7 +562,7 @@ function TaskSheet({ task, example, onClose, onSave }: { task: TTask | null; exa
       {MEASURES.map((m) => (
         <Pressable key={m.key} onPress={() => setMeasure(m.key)} style={[styles.opt, { flexDirection: 'row', alignItems: 'center', gap: 10 }, measure === m.key && styles.optOn]} accessibilityRole="radio" accessibilityState={{ selected: measure === m.key }}>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}><Text style={styles.optTitle}>{m.label}</Text><Text style={styles.small}>{m.hint}</Text></View>
-          <Ionicons name={measure === m.key ? 'radio-button-on' : 'radio-button-off'} size={22} color={measure === m.key ? colors.navy : colors.faint} />
+          <Ionicons name={measure === m.key ? 'radio-button-on' : 'radio-button-off'} size={22} color={measure === m.key ? colors.ink : colors.faint} />
         </Pressable>
       ))}
     </SheetFrame>
@@ -640,45 +641,45 @@ function NoteSheet({ training, detail, onClose }: { training: Training; detail: 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
   listHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 20, fontWeight: '700', color: colors.navy, flexShrink: 1 },
+  title: { fontSize: 20, fontWeight: '700', color: colors.text, flexShrink: 1 },
   h: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, flexShrink: 1 },
   small: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
   tiny: { fontSize: 11, color: colors.muted },
-  upper: { fontSize: 14.5, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  label: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 6 },
-  link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline', marginTop: 4 },
+  upper: { fontSize: 14.5, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
+  link: { color: colors.text, fontWeight: '700', textDecorationLine: 'underline', marginTop: 4 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
-  backText: { color: colors.navy, fontWeight: '600' },
-  pchip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 6 },
-  pchipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  pchipText: { fontSize: 13, color: colors.navy, fontWeight: '600' },
+  backText: { color: colors.text, fontWeight: '600' },
+  pchip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.card, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 6 },
+  pchipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  pchipText: { fontSize: 13, color: colors.text, fontWeight: '600' },
   secHead: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 4 },
-  tcard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14 },
-  tTitle: { fontSize: 15, fontWeight: '700', color: colors.navy, flexShrink: 1 },
+  tcard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 16, padding: 14, ...shadow.card },
+  tTitle: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   newText: { fontSize: 12, color: colors.danger, fontWeight: '600' },
-  draft: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF6DD', borderRadius: 10, padding: 10 },
-  draftText: { fontSize: 13, color: '#7A5A00', flex: 1 },
+  draft: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.amberBg, borderRadius: 10, padding: 10 },
+  draftText: { fontSize: 13, color: colors.amber, flex: 1 },
   tabs: { borderBottomWidth: 1, borderBottomColor: colors.line, flexGrow: 0 },
   tab: { alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabDot: { position: 'absolute', top: -3, right: -10 },
-  tabOn: { borderBottomColor: colors.navy },
+  tabOn: { borderBottomColor: colors.ink },
   tabText: { fontSize: 13.5, color: colors.muted, fontWeight: '600', textAlign: 'center' },
-  tabTextOn: { color: colors.navy, fontWeight: '700' },
+  tabTextOn: { color: colors.text, fontWeight: '700' },
   cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  sum: { flexGrow: 1, flexBasis: 200, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, gap: 2 },
-  prompt: { flexGrow: 1, flexBasis: 200, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 12, padding: 14, gap: 4, backgroundColor: '#fff' },
-  placeholder: { alignItems: 'center', gap: 6, paddingVertical: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, borderRadius: 12 },
-  smallBtn: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  smallBtnText: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  mrow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10 },
+  sum: { flexGrow: 1, flexBasis: 200, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2, ...shadow.card },
+  prompt: { flexGrow: 1, flexBasis: 200, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 16, padding: 14, gap: 4, backgroundColor: colors.card },
+  placeholder: { alignItems: 'center', gap: 6, paddingVertical: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 16 },
+  smallBtn: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  smallBtnText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  mrow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 16, ...shadow.card, paddingVertical: 8, paddingHorizontal: 10 },
   arrowSlot: { height: 32, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   trow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line },
-  result: { backgroundColor: '#F2F5FA', borderRadius: 10, padding: 12, gap: 4 },
-  timeline: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#F7F8FB', borderRadius: 10, padding: 12 },
+  result: { backgroundColor: colors.inset, borderRadius: 10, padding: 12, gap: 4 },
+  timeline: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.inset, borderRadius: 10, padding: 12 },
   tlDot: { width: 10, height: 10, borderRadius: 5, marginTop: 5 },
-  opt: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, gap: 2, backgroundColor: '#fff' },
-  optOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
-  optTitle: { fontSize: 14, fontWeight: '700', color: colors.navy, flexShrink: 1 },
+  opt: { borderWidth: 1.5, borderColor: colors.inset, borderRadius: 10, padding: 12, gap: 2, backgroundColor: colors.inset },
+  optOn: { borderColor: colors.ink, backgroundColor: colors.card },
+  optTitle: { fontSize: 14, fontWeight: '700', color: colors.text, flexShrink: 1 },
 });

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { IconButton, SmallButton } from '../../components/ui';
 import { shiftTime, normalizeTime } from '../../lib/routines';
 import { errorText } from '../../lib/errors';
@@ -94,7 +94,7 @@ function Body({ target, onClose, onSubmit, onWithdraw }: {
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.note}>
-            <Ionicons name="information-circle-outline" size={18} color={colors.navy} />
+            <Ionicons name="information-circle-outline" size={18} color={colors.ink} />
             <Text style={[styles.body, { flex: 1 }]}>{t.note}</Text>
           </View>
           {target.items.length > 1 && (
@@ -122,7 +122,7 @@ function Body({ target, onClose, onSubmit, onWithdraw }: {
                     placeholder="07:30" keyboardType="numbers-and-punctuation" accessibilityLabel={`${r.item.title} saati`} style={styles.time} />
                   <Pressable onPress={() => set(i, { remove: !r.remove })} hitSlop={6} accessibilityRole="button"
                     accessibilityLabel={r.remove ? 'Çıkarmaktan vazgeç' : 'Adımı çıkar'} style={styles.remove}>
-                    <Ionicons name={r.remove ? 'arrow-undo-outline' : 'remove-circle-outline'} size={20} color={r.remove ? colors.navy : colors.danger} />
+                    <Ionicons name={r.remove ? 'arrow-undo-outline' : 'remove-circle-outline'} size={20} color={r.remove ? colors.ink : colors.danger} />
                   </Pressable>
                 </View>
               );
@@ -132,7 +132,7 @@ function Body({ target, onClose, onSubmit, onWithdraw }: {
             <Text style={styles.small}>Rutine yeni adım eklemek için davranış hedefi satırındaki "+ Rutin ya da adım bağla"yı kullan; o da öneri olarak gider.</Text>
           )}
           <Pressable onPress={save} disabled={busy} style={[styles.cta, busy && { opacity: 0.6 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#fff" />
+            {busy ? <ActivityIndicator color={colors.onInk} />
               : <Text style={styles.ctaText}>{t.cta}{target.mode === 'change' && changed.length ? ` (${changed.length} adım)` : ''}</Text>}
           </Pressable>
           {target.mode === 'change' && <Text style={[styles.small, { textAlign: 'center' }]}>Takip Planındaki "Aileye gönder" ile aileye gider.</Text>}
@@ -151,15 +151,15 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  note: { flexDirection: 'row', gap: 8, backgroundColor: '#EEF3FC', borderRadius: radius.sm, padding: 12 },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  note: { flexDirection: 'row', gap: 8, backgroundColor: colors.card, borderRadius: radius.sm, padding: 12 },
+  list: { backgroundColor: colors.card, borderRadius: 16, overflow: 'hidden', ...shadow.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  time: { width: 64, borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, fontSize: 14, color: colors.navy, textAlign: 'center' },
+  time: { width: 64, backgroundColor: colors.inset, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, fontSize: 14, color: colors.text, textAlign: 'center' },
   remove: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  cta: { height: 50, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

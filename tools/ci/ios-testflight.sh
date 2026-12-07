@@ -6,12 +6,14 @@
 set -euo pipefail
 BUNDLE_ID="${BUNDLE_ID:-com.clinicapp.uzman}"
 here="$(cd "$(dirname "$0")" && pwd)"
-# App Store yüklemesi iOS 26 SDK (Xcode 26+) ister: kurulu en yeni kararlı Xcode seçilir
+# App Store yüklemesi iOS 26 SDK (Xcode 26+) ister; Nisan 2027'den itibaren iOS 27 SDK (Xcode 27+; Apple uyarısı ITMS-90725, 7 Aralık 2026).
+# Kurulu en yeni kararlı Xcode seçilir: çalıştırıcı xcode-27 ise Xcode 27.x, macos-15 ise Xcode 26.x.
 ls -d /Applications/Xcode*.app
 xc=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1 || true)
 [ -n "$xc" ] && sudo xcode-select -s "$xc/Contents/Developer"
 v=$(xcodebuild -version | awk 'NR==1{split($2,a,"."); print a[1]}')
 [ "${v:-0}" -ge 26 ] || { echo "::error::Xcode $v kurulu; App Store Xcode 26+ istiyor (çalıştırıcı imajında Xcode 26 yok)"; exit 1; }
+[ "${v:-0}" -ge 27 ] || echo "::warning::Xcode $v ile derleniyor (iOS 26 SDK). Nisan 2027'den sonra App Store iOS 27 SDK ister: çalıştırıcı olarak xcode-27 seç."
 xcodebuild -version
 
 jq --arg b "$BUILD_NUMBER" '.expo.ios.buildNumber = $b' app.json > app.tmp && mv app.tmp app.json
@@ -42,7 +44,10 @@ trap 'python3 "$here/asc_sign.py" cleanup "$key" "$sign/info.json" || true; secu
 python3 "$here/asc_sign.py" create "$key" "$BUNDLE_ID" "$sign"
 openssl x509 -inform DER -in "$sign/cert.der" -out "$sign/cert.pem"
 p12pw=$(openssl rand -hex 12)
+# Anahtarlık eski (legacy) p12 biçimini ister. Xcode 27 imajında varsayılan OpenSSL 4'tür; -legacy orada yoksa yandaki OpenSSL 3 denenir.
+ossl3=/opt/homebrew/opt/openssl@3/bin/openssl
 openssl pkcs12 -export -legacy -inkey "$sign/key.pem" -in "$sign/cert.pem" -out "$sign/dist.p12" -passout "pass:$p12pw" 2>/dev/null \
+  || { [ -x "$ossl3" ] && "$ossl3" pkcs12 -export -legacy -inkey "$sign/key.pem" -in "$sign/cert.pem" -out "$sign/dist.p12" -passout "pass:$p12pw" 2>/dev/null; } \
   || openssl pkcs12 -export -inkey "$sign/key.pem" -in "$sign/cert.pem" -out "$sign/dist.p12" -passout "pass:$p12pw"
 security create-keychain -p "$kcpw" "$kc"
 security set-keychain-settings -lut 21600 "$kc"

@@ -2,10 +2,11 @@
 // süzgeçleri; ortada kartlar (tür simgesi, başlık, tek satır açıklama, kalp); öğeye dokununca sağda (dar ekranda pencere) önizleme,
 // "Ebeveyn eğitimi olarak ata", ilgili etiketler ve açıklama. İki kullanım: ana ekrandan sayfa (ata) ya da eğitimden seçici (ekle).
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet, useWindowDimensions, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
+import { useLayout } from '../../lib/layout';
 import { Input, Cta, SmallButton, IconButton, Empty } from '../../components/ui';
 import { ClinicianMe, Client } from '../../lib/clinic';
 import { useTabBarScroll } from '../../lib/tabBar';
@@ -34,7 +35,7 @@ export function useLibraryFilter(f: Filters, favs: string[], exclude: string[] =
 function Check({ on, label, onPress, icon }: { on: boolean; label: string; onPress: () => void; icon?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={styles.check}>
-      <View style={[styles.radio, on && styles.radioOn]}>{on && <Ionicons name="checkmark" size={11} color="#fff" />}</View>
+      <View style={[styles.radio, on && styles.radioOn]}>{on && <Ionicons name="checkmark" size={11} color={colors.onInk} />}</View>
       {icon}
       <Text style={styles.checkText}>{label}</Text>
     </Pressable>
@@ -57,7 +58,7 @@ function FilterPanel({ f, set }: { f: Filters; set: (f: Filters) => void }) {
 function ItemCard({ it, on, fav, onPress, onFav, picked, onPick }: { it: LibItem; on: boolean; fav: boolean; onPress: () => void; onFav: () => void; picked?: boolean; onPick?: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={it.title}
-      style={({ pressed }) => [styles.card, on && { borderColor: colors.navy }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [styles.card, on && { borderColor: colors.ink }, pressed && { opacity: 0.85 }]}>
       <TypeTile type={it.type} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.cardTitle} numberOfLines={2}>{it.title}</Text>
@@ -107,7 +108,7 @@ export function LibraryBrowser({ me, mode, exclude, onAssign, picked, onTogglePi
   onAssign?: (it: LibItem) => void;
   picked?: string[]; onTogglePick?: (key: string) => void;
 }) {
-  const { width } = useWindowDimensions();
+  const { width } = useLayout();
   const wide = width >= 980;
   const [f, setF] = useState<Filters>(EMPTY);
   const [favs, setFavs] = useState<string[]>([]);
@@ -128,9 +129,9 @@ export function LibraryBrowser({ me, mode, exclude, onAssign, picked, onTogglePi
       <Input placeholder="Kaynaklarda ara" value={f.q} onChangeText={(q) => setF({ ...f, q })} accessibilityLabel="Kaynaklarda ara" />
       {!wide && (
         <Pressable onPress={() => setFiltersOpen((o) => !o)} style={styles.filterBtn} accessibilityRole="button">
-          <Ionicons name="options-outline" size={16} color={colors.navy} />
-          <Text style={{ color: colors.navy, fontWeight: '600' }}>Süzgeçler{any ? ` (${f.types.length + f.topics.length + (f.fav ? 1 : 0)})` : ''}</Text>
-          <Ionicons name={filtersOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.navy} />
+          <Ionicons name="options-outline" size={16} color={colors.ink} />
+          <Text style={{ color: colors.text, fontWeight: '600' }}>Süzgeçler{any ? ` (${f.types.length + f.topics.length + (f.fav ? 1 : 0)})` : ''}</Text>
+          <Ionicons name={filtersOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.ink} />
         </Pressable>
       )}
       {!wide && filtersOpen && <View style={styles.filterBox}><FilterPanel f={f} set={setF} /></View>}
@@ -180,8 +181,8 @@ export default function LibraryScreen({ me, clients, onBack, onOpenTraining }: {
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 + bottomPad }} keyboardShouldPersistTaps="handled" {...scrollProps}>
         <View style={{ width: '100%', maxWidth: 1240, alignSelf: 'center', gap: 14 }}>
           <Pressable onPress={onBack} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }} accessibilityRole="button">
-            <Ionicons name="chevron-back" size={16} color={colors.navy} />
-            <Text style={{ color: colors.navy, fontWeight: '600' }}>Ana ekran</Text>
+            <Ionicons name="chevron-back" size={16} color={colors.ink} />
+            <Text style={{ color: colors.text, fontWeight: '600' }}>Ana ekran</Text>
           </Pressable>
           <View style={{ gap: 4 }}>
             <Text style={styles.pageTitle}>Ebeveyn eğitimi kaynak kütüphanesi</Text>
@@ -240,7 +241,7 @@ export function AssignSheet({ me, item, clients, onClose, onDone }: {
       footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Eğitimi kur" onPress={setUp} busy={busy} disabled={!client || !parent || !target} style={{ height: 48, marginTop: 0, paddingHorizontal: 18 }} /></>}>
       <View style={styles.assignItem}><TypeTile type={item.type} /><Text style={[styles.cardTitle, { flex: 1 }]}>{item.title}</Text></View>
       <Pressable onPress={() => setPreview(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
-        <Text style={styles.link}>Ebeveyn deneyimini önizle</Text><Ionicons name="open-outline" size={14} color={colors.navy} />
+        <Text style={styles.link}>Ebeveyn deneyimini önizle</Text><Ionicons name="open-outline" size={14} color={colors.ink} />
       </Pressable>
       <Text style={styles.fhead}>Danışan seç</Text>
       {clients.length === 0 && <Text style={styles.body}>Henüz danışanın yok.</Text>}
@@ -258,7 +259,7 @@ export function AssignSheet({ me, item, clients, onClose, onDone }: {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {parents.map((p) => (
               <Pressable key={p} onPress={() => { setParent(p); setTarget(null); }} style={[styles.pchip, parent === p && styles.pchipOn]} accessibilityRole="radio" accessibilityState={{ selected: parent === p }}>
-                <Text style={[styles.pchipText, parent === p && { color: '#fff' }]}>{p}</Text>
+                <Text style={[styles.pchipText, parent === p && { color: colors.onInk }]}>{p}</Text>
               </Pressable>
             ))}
           </View>
@@ -267,7 +268,7 @@ export function AssignSheet({ me, item, clients, onClose, onDone }: {
       {client && parent && (
         <>
           <Text style={styles.fhead}>Eğitim seç</Text>
-          {trainings === null ? <ActivityIndicator color={colors.navy} /> : (
+          {trainings === null ? <ActivityIndicator color={colors.ink} /> : (
             <View style={{ gap: 6 }}>
               {options.map((t) => (
                 <Pressable key={t.id} onPress={() => setTarget(t.id)} style={[styles.opt, target === t.id && styles.optOn, { flexDirection: 'row', alignItems: 'center', gap: 8 }]} accessibilityRole="radio" accessibilityState={{ selected: target === t.id }}>
@@ -288,32 +289,32 @@ export function AssignSheet({ me, item, clients, onClose, onDone }: {
 }
 
 const styles = StyleSheet.create({
-  pageTitle: { fontSize: 24, fontWeight: '700', color: colors.navy },
+  pageTitle: { fontSize: 24, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   fhead: { fontSize: 12, fontWeight: '700', color: colors.muted, marginTop: 10, marginBottom: 2 },
   footNote: { fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 8 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5 },
   radio: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { backgroundColor: colors.navy, borderColor: colors.navy },
+  radioOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   checkText: { fontSize: 14, color: colors.text, flexShrink: 1 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: colors.navy, flexShrink: 1 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow.card },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   cardDesc: { fontSize: 13, color: colors.muted, flexShrink: 1 },
-  drawer: { width: 380, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 16 },
-  preview: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, backgroundColor: '#FAFBFC' },
-  tag: { backgroundColor: '#ECEEF3', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  tagText: { fontSize: 12, color: colors.navy, fontWeight: '600' },
+  drawer: { width: 380, backgroundColor: colors.card, borderRadius: 16, padding: 16, ...shadow.card },
+  preview: { borderRadius: 12, padding: 14, backgroundColor: colors.inset },
+  tag: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  tagText: { fontSize: 12, color: colors.text, fontWeight: '600' },
   count: { fontSize: 13, color: colors.text, fontWeight: '600' },
-  pick: { fontSize: 14, fontWeight: '700', color: colors.navy, textDecorationLine: 'underline' },
-  reset: { fontSize: 13, color: colors.navy, textDecorationLine: 'underline' },
+  pick: { fontSize: 14, fontWeight: '700', color: colors.text, textDecorationLine: 'underline' },
+  reset: { fontSize: 13, color: colors.text, textDecorationLine: 'underline' },
   filterBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6 },
-  filterBox: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
-  assignItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: colors.line, padding: 12 },
-  link: { color: colors.navy, fontWeight: '600', textDecorationLine: 'underline' },
-  opt: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
-  optOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
-  optText: { fontSize: 14, fontWeight: '600', color: colors.navy, flexShrink: 1 },
-  pchip: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
-  pchipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  pchipText: { fontSize: 14, color: colors.navy, fontWeight: '600' },
+  filterBox: { backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow.card },
+  assignItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inset, borderRadius: 12, padding: 12 },
+  link: { color: colors.text, fontWeight: '600', textDecorationLine: 'underline' },
+  opt: { backgroundColor: colors.inset, borderWidth: 1.5, borderColor: colors.inset, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
+  optOn: { borderColor: colors.ink, backgroundColor: colors.card },
+  optText: { fontSize: 14, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  pchip: { borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  pchipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  pchipText: { fontSize: 14, color: colors.text, fontWeight: '600' },
 });

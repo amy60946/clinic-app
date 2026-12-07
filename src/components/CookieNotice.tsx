@@ -38,7 +38,7 @@ export default function CookieNotice() {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingHorizontal: 16, paddingVertical: 10 },
+  bar: { backgroundColor: colors.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingHorizontal: 16, paddingVertical: 10 },
   inner: { width: '100%', maxWidth: 760, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
   text: { flex: 1, minWidth: 220, fontSize: 12, color: colors.text, lineHeight: 18 },
 });

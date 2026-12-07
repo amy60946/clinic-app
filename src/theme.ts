@@ -1,24 +1,96 @@
-// ParentApp'in tasarım dili (src/theme.ts) ile aynı renkler; ClinicApp'te oyunun 3B görselleri kullanılmaz.
-export const colors = {
-  navy: '#0F1B3D',
-  navySoft: '#1B2A55',
-  bg: '#F5F6F8',
-  card: '#FFFFFF',
-  line: '#E8EAEF',
-  text: '#0F1B3D',
-  muted: '#8A91A3',
-  faint: '#C5C9D3',
-  today: '#E6EAF5',
-  ok: '#2F7D4A',
-  gold: '#E9B22B',
-  // oyun parası İnci (GameApp kararı 3 Kasım 2026: sedef, sarı/altın simge yok)
-  pearl: '#ECE9F4',
-  pearlEdge: '#C9C6DD',
-  danger: '#B3263E',
-  easy: { bg: '#E6F4EA', fg: '#2F7D4A' },
-  medium: { bg: '#FFF3D6', fg: '#9A6B00' },
-  hard: { bg: '#FDE7EA', fg: '#B3263E' },
+import { Platform, DynamicColorIOS } from 'react-native';
+
+/* Yeni görünüm (7 Aralık 2026): çok açık gri zemin + beyaz kart + dar gölge; arayüzde lacivert yok, vurgu siyah; renk yalnız veride.
+ * Açık / koyu görünüm: her renk bir çift (açık, koyu). Değerler çalışma anında değişir, stil dosyaları yeniden kurulmaz:
+ *   - web: CSS değişkeni (`var(--mm-…)`); seçim <html data-theme>, yoksa tarayıcının tercihi (src/lib/appearance.web.ts)
+ *   - iOS: DynamicColorIOS; seçim Appearance.setColorScheme (src/lib/appearance.ts)
+ * Bu yüzden `colors.*` bir METİN DEĞİLDİR: birleştirme (`colors.ink + '20'`), karşılaştırma ya da HTML / baskı metnine yazma yapılmaz.
+ * Baskı ve aileye giden içerik hep açık görünümdedir; orada `PALETTE.x[0]` kullanılır. */
+
+export const PALETTE = {
+  // yüzeyler
+  bg: ['#F4F4F5', '#0E0E10'],          // sayfa zemini
+  card: ['#FFFFFF', '#1B1B1E'],        // kart, pencere, alan
+  inset: ['#EFEFF0', '#27272B'],       // kartın içindeki gri dolgu, seçili satır, iz
+  line: ['#EBEBEC', '#2E2E33'],        // ince çizgi
+  // yazı ve vurgu
+  ink: ['#171717', '#F2F2F3'],         // ana düğme, seçili öğe, vurgulu yazı
+  onInk: ['#FFFFFF', '#171717'],       // ink dolgunun üstündeki yazı ve simge
+  text: ['#171717', '#F2F2F3'],
+  muted: ['#5C5C5C', '#A6A6AC'],       // ikincil yazı (zeminle en az 4,5:1)
+  faint: ['#C9C9CC', '#4C4C52'],       // pasif simge, kesikli çerçeve, yer tutucu çizgi
+  // veri renkleri (yalnız veride: seans durumu, etiket, grafik)
+  ok: ['#2F7D4A', '#6CC790'],
+  okBg: ['#E6F4EA', '#15301F'],
+  amber: ['#9A6B00', '#E5B64A'],
+  amberBg: ['#FFF3D6', '#372B0E'],
+  danger: ['#B3263E', '#F27E90'],
+  dangerBg: ['#FDE7EA', '#3A1820'],
+  gold: ['#E9B22B', '#E9B22B'],
+  blue: ['#2C4A9A', '#93B1FF'],        // grafik: sıklık
+  blueBg: ['#E8EEFB', '#1A2440'],
+  orange: ['#C26A12', '#F0A45A'],      // grafik: ABC
+  orangeBg: ['#FDEEDD', '#3A2612'],
+  purple: ['#6B4FC0', '#B7A4F5'],      // grafik: süre
+  purpleBg: ['#EEE9FB', '#2A2344'],
+  // "yalnız sen görürsün" (aileye gitmeyen): bej
+  privateFg: ['#7A5A1E', '#D9BB7E'],
+  privateBg: ['#FBF7EF', '#2A2519'],
+  privateEdge: ['#EADFC9', '#4B4029'],
+  // örnek aile: kolay ayırt edilsin diye mor ton
+  sampleFg: ['#5B45C2', '#B9AAFF'],
+  sampleBg: ['#EFEBFF', '#272145'],
+  sampleEdge: ['#D8CFFF', '#453A7A'],
+  // oyun parası İnci (sedef; sarı / altın simge yok)
+  pearl: ['#ECE9F4', '#34323F'],
+  pearlEdge: ['#C9C6DD', '#5A5870'],
+  // sabitler
+  white: ['#FFFFFF', '#FFFFFF'],       // renkli dolgunun (kırmızı, yeşil, perde) üstündeki yazı
+  black: ['#000000', '#000000'],
+  scrim: ['rgba(0,0,0,0.42)', 'rgba(0,0,0,0.62)'],   // pencere arkasındaki perde
+} as const;
+
+export type ColorName = keyof typeof PALETTE;
+
+const dyn = (name: ColorName): string => {
+  const [light, dark] = PALETTE[name];
+  if (Platform.OS === 'web') return `var(--mm-${name})`;
+  if (Platform.OS === 'ios') return DynamicColorIOS({ light, dark }) as unknown as string;
+  return light;
 };
+
+// Web: değişkenler sayfaya bir kez yazılır (renkler kullanılmadan önce hazır olsun diye burada)
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('mm-theme')) {
+  const vars = (i: 0 | 1) => (Object.keys(PALETTE) as ColorName[]).map((k) => `--mm-${k}:${PALETTE[k][i]}`).join(';');
+  const el = document.createElement('style');
+  el.id = 'mm-theme';
+  el.textContent =
+    `:root{color-scheme:light;${vars(0)}}` +
+    `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;${vars(1)}}}` +
+    `:root[data-theme="dark"]{color-scheme:dark;${vars(1)}}` +
+    'html,body{background-color:var(--mm-bg)}';
+  document.head.appendChild(el);
+}
+
+const c = Object.fromEntries((Object.keys(PALETTE) as ColorName[]).map((k) => [k, dyn(k)])) as Record<ColorName, string>;
+
+export const colors = {
+  ...c,
+  // Eski adlar (ParentApp'in tasarım dilinden); yeni kodda yukarıdakileri kullan.
+  navy: c.ink,
+  navySoft: c.ink,
+  today: c.inset,
+  easy: { bg: c.okBg, fg: c.ok },
+  medium: { bg: c.amberBg, fg: c.amber },
+  hard: { bg: c.dangerBg, fg: c.danger },
+};
+
+/* Gölge: renk değişkeni taşımaz (web'de var() ile saydamlık hesaplanamaz). Koyu görünümde gölge görünmez; yüzeyler tonla ayrışır. */
+export const shadow = {
+  card: { boxShadow: '0 1px 2px rgba(0,0,0,0.06)' },
+  float: { boxShadow: '0 8px 28px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06)' },
+  sheet: { boxShadow: '0 18px 48px rgba(0,0,0,0.16)' },
+} as const;
 
 export const radius = { sm: 10, md: 16, lg: 22, pill: 999 };
 

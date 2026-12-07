@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Client, ClinicianMe } from './clinic';
-import { billingStatus, hasAccess } from './billing';
+import { hasAccess } from './billing';
 import { listInvites, type FamilyInvite } from './invites';
 import { loadTrainingsFor, type Training } from './training';
 import { planNudges, NUDGE_PREFIX, type FiredNudge, type NudgeInput, type PlannedNudge } from './nudgeCore';
@@ -77,7 +77,6 @@ export type NudgeContext = NudgeBase & { invites?: FamilyInvite[] | null; traini
 export function buildNudgeInput(ctx: NudgeBase, invites: FamilyInvite[] | null, trainings: Training[] | null,
   extra: Pick<NudgeInput, 'now' | 'history' | 'enabled' | 'pausedUntil'>): NudgeInput {
   const uid = ctx.me.id;
-  const status = billingStatus(ctx.me);
   const byLink: Record<string, Training[]> = {};
   (trainings ?? []).forEach((t) => { (byLink[t.link_id] = byLink[t.link_id] ?? []).push(t); });
   return {
@@ -97,9 +96,6 @@ export function buildNudgeInput(ctx: NudgeBase, invites: FamilyInvite[] | null, 
         drafts: ts.filter((t) => t.status === 'draft').map((t) => ({ id: t.id, since: t.updated_at && t.updated_at > t.created_at ? t.updated_at : t.created_at })),
       };
     }),
-    // deneme kalktı (Moyo Mercek 17, 20; ortak akislar 5.8a): "deneme bitiyor" hatırlatması planlanmaz (kural nudgeCore'da durur)
-    trialEndsAt: null,
-    purchased: status === 'active',
   };
 }
 
@@ -235,7 +231,7 @@ export function useNudges(on: boolean | null, base: NudgeBase | null, invites?: 
     if (!nudgeDeviceOn || !uid || on === null) return;
     if (!on) { clearNudges(uid); return; }
     kick(false);
-  }, [on, uid, base?.clients, base?.noTraining, me?.clinic_id, me?.status, me?.plan, me?.trial_ends_at, me?.access, invites, trainings, kick]);
+  }, [on, uid, base?.clients, base?.noTraining, me?.clinic_id, me?.status, me?.plan, me?.access, invites, trainings, kick]);
   useEffect(() => {
     if (!nudgeDeviceOn || !on || !uid) return;
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') kick(true); });

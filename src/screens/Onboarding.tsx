@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors } from '../theme';
+import { colors, shadow } from '../theme';
 import { track } from '../lib/track';
 import { useLayout } from '../lib/layout';
 import { FamilySeesPage } from './HelpSheet';
@@ -15,7 +15,7 @@ import { FamilySeesPage } from './HelpSheet';
 // kullanarak gösteren görsel tur: adım adım, az ve net yazı, "n / N"). Her adım uygulamanın bugünkü ekranının sade kopyasıdır;
 // ekran karartılır, dokunulacak tek yer altın çerçeveyle aydınlık kalır; kartta birkaç kelimelik başlık + tek kısa cümle,
 // "n / N", Geri / İleri, Atla. Dokunmatik ekranda yana kaydırılır; web'de ok tuşları da çalışır.
-// Altı özellik, sırayla: davet · ana ekrandaki pano · Ev Rutinleri (rutin önerme) · Davranışlar ve Olaylar (hedef davranış) ·
+// Altı özellik, sırayla: davet · Danışanlar panosu · Ev Rutinleri (rutin önerme) · Davranışlar ve Olaylar (hedef davranış) ·
 // seans / takvim · rapor ("Aileye gönder"); yedinci adım kapanış: "Örnek aileyle dene" (yaptırarak öğreten tur, SampleTour.tsx),
 // "Bitir" ve "Aile neyi görür?". Takip Planı ve ebeveyn eğitimi (uzaktan ayar bayrakları) açık olsa da tur aynıdır.
 // 26 Ekim ve 3 Kasım 2026'nın 4 ekranlık "Kısa tanıtım"ı bu turla birleşti (ayrı giriş yok).
@@ -33,28 +33,24 @@ type StepId = 'invite' | 'board' | 'routine' | 'behavior' | 'session' | 'report'
 // hedef kartın altında kalmaz.
 type Step = { id: StepId; title: string; line: string; need: number };
 const STEPS: Step[] = [
-  { id: 'invite', title: 'Aileyi davet et', line: 'Ana ekranda "Aileyi davet et"e dokun, ebeveynin e-postasını yaz.', need: 330 },
+  { id: 'invite', title: 'Aileyi davet et', line: 'Danışanlar\'da sağ üstteki yuvarlak düğmeye dokun, ebeveynin adını ve e-postasını yaz.', need: 200 },
   { id: 'board', title: 'Kimde ne var?', line: 'Yeni kayıt giren aileler üstte, 7 gündür sessiz kalanlar altta durur.', need: 480 },
-  { id: 'routine', title: 'Rutin öner', line: 'Ev Rutinleri\'nde "Aileye öner"e dokun, hazır bir rutin seç.', need: 320 },
-  { id: 'behavior', title: 'Hedef davranış ekle', line: 'Davranışı ve stratejileri yaz, ebeveyn olayları Moyo\'dan bildirsin.', need: 280 },
-  { id: 'session', title: 'Seans planla', line: 'Takvim\'de "+ Seans"a dokun, saati ve istersen ücreti yaz.', need: 60 },
+  { id: 'routine', title: 'Rutin öner', line: 'Ev Rutinleri\'nde "Aileye öner"e dokun, hazır bir rutin seç.', need: 230 },
+  { id: 'behavior', title: 'Hedef davranış ekle', line: 'Davranışı ve stratejileri yaz, ebeveyn olayları Moyo\'dan bildirsin.', need: 330 },
+  { id: 'session', title: 'Seans planla', line: 'Takvim\'de "+ Seans"a dokun, saati ve istersen ücreti yaz.', need: 300 },
   { id: 'report', title: 'Raporu aileye gönder', line: 'Önce raporu aç ve gözden geçir, sonra "Aileye gönder"e dokun.', need: 520 },
   { id: 'done', title: 'Hazırsın', line: 'Örnek aile Deniz\'le hepsini kendin dene.', need: 310 },
 ];
 const N = STEPS.length;
 
-// Karartma: rengi %60 lacivertle karıştırır (katman yerine; aydınlık kalan hedef ölçüm gerektirmez, yerinden kaymaz)
-const DIM = 0.6;
-const NAVY = [15, 27, 61];
-function dim(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * (1 - DIM) + NAVY[i] * DIM));
-  return `rgb(${c.join(',')})`;
-}
-const BG = dim(colors.bg);
-const WHITE = '#FFFFFF';
+// Karartma: renkler artık açık / koyu görünüme göre değişen değerler (hex değil, karıştırılamaz). Bu yüzden karartılan her kutu
+// kendi zemininin üstüne perde (scrim) çizer, yazı ve simge soluklaşır; aydınlık kalan hedef perdesiz çizilir, iç içe kutularda
+// perde katlanmaz (iç kutu dışındakinin perdesini kendi zeminiyle örter).
+const DIM_TEXT = 0.45;
 
 // plan / training: yalnız "Aile neyi görür?" sayfasının içeriği için (tur adımları bayraklara bakmaz)
+const WideScene = createContext(false);   // çizim geniş düzende mi (HelpTour belirler)
+
 export default function HelpTour({ visible, plan = true, training = true, onClose, onSample }: {
   visible: boolean; plan?: boolean; training?: boolean; onClose: () => void; onSample: () => void;
 }) {
@@ -78,6 +74,8 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
   const pw = box.w || width;
   const last = index === N - 1;
   const twoPane = width >= 1000;                        // geniş ekran: kart solda, ekran kopyası sağda (üst üste gelmez)
+  // Geniş çizim (yan panel + bölüm menüsü + içerik) dar pencereye sığmaz: 1280 pt altında telefon çizimi gösterilir.
+  const wideScene = desktop && width >= 1280;
 
   useEffect(() => { if (visible) { setIndex(0); setSees(false); } }, [visible]);
   // alan değişince (döndürme, pencere boyu) açık adım yerinde kalsın
@@ -161,7 +159,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
           ) : (
             <Pressable onPress={() => go(index + 1)} style={styles.next} accessibilityRole="button">
               <Text style={styles.nextText}>İleri</Text>
-              <Ionicons name="arrow-forward" size={16} color="#fff" />
+              <Ionicons name="arrow-forward" size={16} color={colors.onInk} />
             </Pressable>
           )}
         </View>
@@ -176,8 +174,8 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
       <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32} style={{ flex: 1 }}>
         {STEPS.map((s) => (
           <View key={s.id} style={{ width: pw, overflow: 'hidden' }}>
-            <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && styles.pageHome]}>
-              <Scene id={s.id} sidebar={desktop} single={width >= 1000} />
+            <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (wideScene ? styles.pageHomeWide : styles.pageHome), twoPane && styles.pageWide]}>
+              <WideScene.Provider value={wideScene}><Scene id={s.id} sidebar={wideScene} /></WideScene.Provider>
             </View>
           </View>
         ))}
@@ -188,7 +186,8 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
   return (
     <Modal visible={shown !== null} animationType={anim.current} onRequestClose={back} statusBarTranslucent>
       <Pulse.Provider value={pulse}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: BG }} edges={['top', 'bottom']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} />
           {twoPane ? (
             <View style={{ flex: 1, flexDirection: 'row' }}>
               <View style={styles.rail}>{card}</View>
@@ -207,7 +206,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
   );
 }
 
-// ana ekranın kopyaları (tek sütun, ortada); ötekiler danışan / takvim ekranı
+// Danışanlar sayfasının kopyaları (tek sütun, ortada); ötekiler danışan / takvim ekranı
 const home = (id: StepId) => id === 'invite' || id === 'board' || id === 'done';
 
 // null: henüz okunmadı
@@ -244,26 +243,36 @@ function usePulse(on: boolean) {
 const Lit = createContext(false);
 const Pulse = createContext<Animated.Value | null>(null);
 type Icon = keyof typeof Ionicons.glyphMap;
-function useTone() {
-  const lit = useContext(Lit);
-  return (hex: string) => (lit ? hex : dim(hex));
-}
+type Ink = typeof colors.ink;
 
-function T({ children, s = 14, w = '500', c = colors.navy, n, style }: {
-  children: React.ReactNode; s?: number; w?: '400' | '500' | '600' | '700' | '800'; c?: string; n?: number; style?: StyleProp<TextStyle>;
+function T({ children, s = 14, w = '500', c = colors.text, n, style }: {
+  children: React.ReactNode; s?: number; w?: '400' | '500' | '600' | '700' | '800'; c?: Ink; n?: number; style?: StyleProp<TextStyle>;
 }) {
-  const tone = useTone();
-  return <Text numberOfLines={n} style={[{ fontSize: s, fontWeight: w, color: tone(c) }, style]}>{children}</Text>;
+  const lit = useContext(Lit);
+  return <Text numberOfLines={n} style={[{ fontSize: s, fontWeight: w, color: c }, !lit && { opacity: DIM_TEXT }, style]}>{children}</Text>;
 }
-function Ico({ name, size = 18, c = colors.navy }: { name: Icon; size?: number; c?: string }) {
-  const tone = useTone();
-  return <Ionicons name={name} size={size} color={tone(c)} />;
+function Ico({ name, size = 18, c = colors.ink }: { name: Icon; size?: number; c?: Ink }) {
+  const lit = useContext(Lit);
+  return <Ionicons name={name} size={size} color={c} style={lit ? undefined : { opacity: DIM_TEXT }} />;
 }
-function Box({ bg = WHITE, line, style, children }: { bg?: string; line?: string; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
-  const tone = useTone();
-  return <View style={[{ backgroundColor: tone(bg) }, !!line && { borderWidth: 1, borderColor: tone(line) }, style]}>{children}</View>;
+// bg verilmezse beyaz kart; null: zeminsiz (perde de yok)
+function Box({ bg = colors.card, line, style, children }: { bg?: Ink | null; line?: Ink; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
+  const lit = useContext(Lit);
+  const f = StyleSheet.flatten(style) ?? {};
+  const radii = {
+    borderRadius: f.borderRadius, borderTopLeftRadius: f.borderTopLeftRadius, borderTopRightRadius: f.borderTopRightRadius,
+    borderBottomLeftRadius: f.borderBottomLeftRadius, borderBottomRightRadius: f.borderBottomRightRadius,
+  };
+  return (
+    <View style={[bg ? { backgroundColor: bg } : null, !!line && { borderWidth: 1, borderColor: line }, style]}>
+      {!lit && !!bg && <View pointerEvents="none" style={[StyleSheet.absoluteFill, radii, { backgroundColor: colors.scrim }]} />}
+      {children}
+    </View>
+  );
 }
-const Round = ({ icon, bg }: { icon: Icon; bg?: string }) => <Box bg={bg} style={styles.round}><Ico name={icon} /></Box>;
+const Round = ({ icon, bg }: { icon: Icon; bg?: Ink }) => <Box bg={bg} style={styles.round}><Ico name={icon} /></Box>;
+// telefon düzeninde sol üstteki menü düğmesi (çekmeceyi açar; eski geri okunun yerinde)
+const MenuButton = () => <Box style={[styles.round, styles.menuBtn]}><Ico name="menu" size={22} /></Box>;
 const Glow = ({ children }: { children: React.ReactNode }) => <Lit.Provider value>{children}</Lit.Provider>;
 
 // Hedef: aydınlık kalır; arkasında altın çerçeve ve nabız atan hale. r = içindeki öğenin köşe yarıçapı
@@ -271,7 +280,9 @@ function Spot({ r = 14, style, children }: { r?: number; style?: StyleProp<ViewS
   const pulse = useContext(Pulse);
   return (
     <View style={style}>
-      <Animated.View pointerEvents="none" style={[styles.halo, { borderRadius: r + 11, opacity: pulse ?? 1 }]} />
+      <Animated.View pointerEvents="none" style={[styles.halo, { borderRadius: r + 11, opacity: pulse ?? 1 }]}>
+        <View style={[StyleSheet.absoluteFill, { borderRadius: r + 11, backgroundColor: colors.gold, opacity: 0.38 }]} />
+      </Animated.View>
       <View pointerEvents="none" style={[styles.ring, { borderRadius: r + 4 }]} />
       <Glow>{children}</Glow>
     </View>
@@ -279,75 +290,138 @@ function Spot({ r = 14, style, children }: { r?: number; style?: StyleProp<ViewS
 }
 
 const Cta = ({ label, icon }: { label: string; icon?: Icon }) => (
-  <Box bg={colors.navy} style={styles.cta}>
-    {!!icon && <Ico name={icon} c={WHITE} />}
-    <T s={15} w="700" c={WHITE}>{label}</T>
+  <Box bg={colors.ink} style={styles.cta}>
+    {!!icon && <Ico name={icon} c={colors.onInk} />}
+    <T s={15} w="700" c={colors.onInk}>{label}</T>
   </Box>
 );
 const Field = ({ children }: { children: string }) => <T s={13} w="600" style={{ marginTop: 4 }}>{children}</T>;
 const Input = ({ value, ghost, style }: { value: string; ghost?: boolean; style?: StyleProp<ViewStyle> }) => (
-  <Box line={colors.line} style={[styles.input, style]}><T s={15} c={ghost ? colors.muted : colors.navy} n={1}>{value}</T></Box>
+  <Box bg={colors.inset} style={[styles.input, style]}><T s={15} c={ghost ? colors.muted : colors.text} n={1}>{value}</T></Box>
 );
-const Sec = ({ children }: { children: string }) => <T s={11} w="700" c="#6B7387" style={styles.sec}>{children}</T>;
 const Label = ({ children }: { children: string }) => <T s={13} w="600" c={colors.muted} style={{ marginTop: 6 }}>{children}</T>;
 
-function Scene({ id, sidebar, single }: { id: StepId; sidebar: boolean; single: boolean }) {
-  if (id === 'invite') return <InviteScene />;
-  if (id === 'board') return <BoardScene />;
-  if (id === 'session') return <SessionScene />;
-  if (id === 'done') return <DoneScene />;
-  const active = id === 'routine' ? 'Ev Rutinleri' : id === 'behavior' ? 'Davranışlar ve Olaylar' : 'Rapor';
+function Scene({ id, sidebar }: { id: StepId; sidebar: boolean }) {
+  const body = (() => {
+    if (id === 'invite') return <InviteScene sidebar={sidebar} />;
+    if (id === 'board') return <BoardScene sidebar={sidebar} />;
+    if (id === 'session') return <SessionScene sidebar={sidebar} />;
+    if (id === 'done') return <DoneScene sidebar={sidebar} />;
+    const active = id === 'routine' ? 'Ev Rutinleri' : id === 'behavior' ? 'Davranışlar ve Olaylar' : 'Rapor';
+    return (
+      <ClientFrame active={active} sidebar={sidebar}>
+        {id === 'routine' ? <RoutineScene /> : id === 'behavior' ? <BehaviorScene /> : <ReportScene narrow={!sidebar} />}
+      </ClientFrame>
+    );
+  })();
+  if (!sidebar) return body;
+  // geniş düzen: solda uygulamanın dar yan paneli (yazı işareti, Danışanlar · Takvim · Hesap)
   return (
-    <ClientFrame active={active} sidebar={sidebar} single={single}>
-      {id === 'routine' ? <RoutineScene /> : id === 'behavior' ? <BehaviorScene /> : <ReportScene />}
-    </ClientFrame>
+    <View style={{ flexDirection: 'row', gap: 16 }}>
+      <AppPanel active={id === 'session' ? 'Takvim' : 'Danışanlar'} />
+      <View style={{ flex: 1, minWidth: 0 }}>{body}</View>
+    </View>
   );
 }
 
-/* ---------- 1 · Davet: ana ekran › "Aileyi davet et" penceresi ---------- */
+// Uygulamanın yan paneli (SidePanel, 7 Aralık 2026): "moyo Mercek", Danışanlar · Takvim · Hesap, altında "Hızlı erişim"
+const APP_NAV: [string, Icon, string][] = [['Danışanlar', 'people-outline', '3'], ['Takvim', 'calendar-outline', 'Bugün 1'], ['Hesap', 'person-circle-outline', '']];
+function AppPanel({ active }: { active: string }) {
+  return (
+    <Box bg={null} style={styles.appPanel}>
+      <View style={[styles.inline, { paddingHorizontal: 8, marginBottom: 10 }]}>
+        <T s={18} w="800" style={{ letterSpacing: -0.3 }}>moyo</T>
+        <T s={18} w="400">Mercek</T>
+      </View>
+      {APP_NAV.map(([label, icon, note]) => {
+        const on = label === active;
+        return (
+          <Box key={label} bg={on ? colors.card : null} style={styles.nav}>
+            <Ico name={icon} size={16} c={on ? colors.ink : colors.muted} />
+            <T s={13} w={on ? '700' : '500'} n={1} style={{ flexShrink: 1, flexGrow: 1 }}>{label}</T>
+            {!!note && <T s={11} c={colors.muted} n={1}>{note}</T>}
+          </Box>
+        );
+      })}
+      <View style={[styles.inline, { paddingHorizontal: 10, marginTop: 14, marginBottom: 2 }]}>
+        <T s={11.5} w="600" c={colors.muted} style={{ flexGrow: 1 }}>Hızlı erişim</T>
+        <Ico name="chevron-up" size={12} c={colors.muted} />
+      </View>
+      {['Nazlı', 'Arda'].map((n) => (
+        <View key={n} style={styles.nav}>
+          <T s={11} w="600" c={colors.muted} style={{ width: 16 }}>{n[0]}</T>
+          <T s={13} n={1} style={{ flexShrink: 1 }}>{n}</T>
+        </View>
+      ))}
+    </Box>
+  );
+}
 
-function InviteScene() {
+/* ---------- Danışanlar sayfasının başı: menü düğmesi (telefon), zil, başlık; altında "n danışan" + yuvarlak davet düğmesi ---------- */
+
+function PageHead({ sidebar }: { sidebar: boolean }) {
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={styles.head}>
+        {!sidebar && <MenuButton />}
+        <View style={{ flex: 1 }} />
+        <Box style={[styles.round, styles.menuBtn]}><Ico name="notifications-outline" size={20} /></Box>
+      </View>
+      <T s={28} w="700" style={{ letterSpacing: -0.5 }}>Danışanlar</T>
+    </View>
+  );
+}
+
+// "Aileyi davet et" (yalnız simge, ClientBoard headerAction)
+const InviteButton = () => <Box bg={colors.ink} style={styles.inviteBtn}><Ico name="person-add" size={20} c={colors.onInk} /></Box>;
+
+function CountHead({ spot }: { spot?: boolean }) {
+  return (
+    <View style={[styles.head, { marginTop: 6 }]}>
+      <T s={13} w="600" c={colors.muted} style={{ flex: 1 }}>3 danışan</T>
+      {spot ? <Spot r={22}><InviteButton /></Spot> : <InviteButton />}
+    </View>
+  );
+}
+
+/* ---------- 1 · Davet: Danışanlar › yuvarlak davet düğmesi → "Aileyi davet et" penceresi ---------- */
+
+function InviteScene({ sidebar }: { sidebar: boolean }) {
   return (
     <View style={{ gap: 8 }}>
-      <View style={styles.sheetHead}>
-        <Round icon="close" />
-        <T s={17} w="700">Aileyi davet et</T>
-      </View>
-      <T s={13} c={colors.muted}>Davet senin adınla e-postayla gider. Davet 3 gün geçerli.</T>
-      <Label>Ebeveynin e-postası</Label>
-      <Input value="ayse@ornek.com" />
-      <Label>Çocuğun adı (isteğe bağlı)</Label>
-      <Input value="Ör. Efe" ghost />
-      <Spot r={14} style={{ marginTop: 14 }}><Cta label="E-posta gönder" /></Spot>
+      <PageHead sidebar={sidebar} />
+      <CountHead spot />
+      {/* düğmeye dokununca açılan pencere */}
+      <Box style={[styles.sheet, { gap: 8, marginTop: 12 }]}>
+        <View style={styles.sheetHead}>
+          <Round icon="close" bg={colors.inset} />
+          <T s={17} w="700">Aileyi davet et</T>
+        </View>
+        <T s={13} c={colors.muted}>Davet senin adınla e-postayla gider. Davet 3 gün geçerli.</T>
+        <Label>Ebeveynin adı soyadı</Label>
+        <Input value="Ayşe Yılmaz" />
+        <Label>Ebeveynin e-postası</Label>
+        <Input value="ayse@ornek.com" />
+        <Label>Çocuğun adı (isteğe bağlı)</Label>
+        <Input value="Ör. Efe" ghost />
+        <View style={{ marginTop: 14 }}><Cta label="E-posta gönder" /></View>
+      </Box>
     </View>
   );
 }
 
-/* ---------- 2 · Ana ekrandaki pano: Ebeveynden yeni · Sessiz kalanlar ---------- */
-
-function HomeHead() {
-  return (
-    <View style={styles.head}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <T s={12} w="700" c={colors.muted} style={{ letterSpacing: 1 }}>Moyo Mercek</T>
-        <T s={21} w="700">Mavi Çocuk ve Aile Merkezi</T>
-      </View>
-      <Round icon="notifications-outline" />
-      <Box bg={colors.navy} style={styles.avatar}><T s={12} w="700" c={WHITE}>DE</T></Box>
-    </View>
-  );
-}
+/* ---------- 2 · Danışanlar panosu: Ebeveynden yeni · Sessiz kalanlar ---------- */
 
 function ClientRow({ name, parent, chip, seen, small }: { name: string; parent: string; chip?: [Icon, string]; seen?: boolean; small?: string }) {
   return (
     <Box style={styles.row}>
-      <Box bg={colors.today} style={styles.initial}><T s={16} w="700">{name[0]}</T></Box>
+      <Box bg={colors.inset} style={styles.initial}><T s={16} w="700">{name[0]}</T></Box>
       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
         <T s={15} w="600">{name}</T>
         <T s={13} n={1}>Ebeveyn: {parent}</T>
         {!!chip && (
           <View style={[styles.inline, { gap: 8, rowGap: 4, flexWrap: 'wrap' }]}>
-            <Box bg="#F1F3F7" style={styles.reason}>
+            <Box bg={colors.inset} style={styles.reason}>
               <Ico name={chip[0]} size={12} />
               <T s={11.5} w="600" style={{ flexShrink: 1 }}>{chip[1]}</T>
             </Box>
@@ -361,19 +435,19 @@ function ClientRow({ name, parent, chip, seen, small }: { name: string; parent: 
   );
 }
 
-function BoardScene() {
+// Bölüm başlığı: "Ebeveynden yeni · 1" + (i) (ClientBoard SectionHead)
+const Sec = ({ children }: { children: string }) => (
+  <View style={[styles.inline, { marginTop: 4 }]}>
+    <T s={13} w="600" c={colors.muted}>{children}</T>
+    <Ico name="information-circle-outline" size={15} c={colors.muted} />
+  </View>
+);
+
+function BoardScene({ sidebar }: { sidebar: boolean }) {
   return (
     <View style={{ gap: 8 }}>
-      <HomeHead />
-      <Box bg={colors.today} style={styles.member}>
-        <Ico name="calendar-outline" size={20} />
-        <View style={{ flex: 1 }}>
-          <T s={15} w="700">Takvim</T>
-          <T s={12} c={colors.muted}>Bugün 2 seans</T>
-        </View>
-        <Ico name="chevron-forward" c={colors.muted} />
-      </Box>
-      <Label>Danışanlar (3)</Label>
+      <PageHead sidebar={sidebar} />
+      <CountHead />
       <Spot r={16} style={{ marginTop: 4 }}>
         <Box bg={colors.bg} style={styles.board}>
           <Sec>Ebeveynden yeni · 1</Sec>
@@ -390,7 +464,7 @@ function BoardScene() {
   );
 }
 
-/* ---------- Danışan ekranı: geniş düzende sol menü (Planla · Takip), dar düzende bölüm seçici ---------- */
+/* ---------- Danışan ekranı: geniş düzende bölüm menüsü tek kart (Planla · Takip), dar düzende altta yüzen çubuk ---------- */
 
 const PLAN = ['Seanslar', 'Notlar', 'Rapor', 'Danışan Bilgileri'];
 const WATCH = ['Davranışlar ve Olaylar', 'Ev Rutinleri', 'Gelişim'];
@@ -399,69 +473,80 @@ const NAV_ICON: Record<string, Icon> = {
   'Davranışlar ve Olaylar': 'locate-outline', 'Ev Rutinleri': 'repeat-outline', Gelişim: 'grid-outline',
 };
 
-function ClientFrame({ active, sidebar, single, children }: { active: string; sidebar: boolean; single: boolean; children: React.ReactNode }) {
-  const head = (
-    <View style={styles.head}>
-      <Round icon="menu" />
-      {!sidebar && <Round icon="chevron-back" />}
-      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-        <T s={19} w="700">Nazlı</T>
-        <T s={12} c={colors.muted} n={1}>8 yaş · Ebeveyn: Ayşe</T>
-      </View>
-      <Round icon="notifications-outline" />
-    </View>
-  );
-  // açık bölüm aydınlık (çerçevesiz): nerede olduğun görünür
-  const item = (label: string, cell: boolean) => {
-    const on = label === active;
-    const body = cell ? (
-      <Box key={label} bg={on ? WHITE : '#ECEEF3'} style={styles.gridItem}>
-        <T s={12} w={on ? '700' : '500'} c={on ? colors.navy : colors.muted} n={2} style={{ textAlign: 'center', flexShrink: 1 }}>{label}</T>
-      </Box>
-    ) : (
-      <Box key={label} bg={on ? colors.today : '#FAFBFC'} style={styles.nav}>
-        <Ico name={NAV_ICON[label]} size={16} c={on ? colors.navy : colors.muted} />
-        <T s={13} w={on ? '700' : '500'} style={{ flexShrink: 1 }}>{label}</T>
-      </Box>
-    );
-    return on ? <Glow key={label}>{body}</Glow> : body;
-  };
+// Dar düzendeki alt çubuk (1 Aralık 2026): Rapor Gelişim'in içinde
+const BAR: [string, Icon, Icon][] = [
+  ['Rutin', 'repeat-outline', 'repeat'], ['Davranış', 'locate-outline', 'locate'], ['Gelişim', 'grid-outline', 'grid'], ['Notlar', 'create-outline', 'create'],
+];
+const BAR_OF: Record<string, string> = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', Rapor: 'Gelişim' };
+
+function ClientFrame({ active, sidebar, children }: { active: string; sidebar: boolean; children: React.ReactNode }) {
   if (sidebar) {
+    // açık bölüm aydınlık (çerçevesiz): nerede olduğun görünür
+    const item = (label: string) => {
+      const on = label === active;
+      const body = (
+        <Box key={label} bg={on ? colors.inset : null} style={styles.nav}>
+          <Ico name={NAV_ICON[label]} size={16} c={on ? colors.ink : colors.muted} />
+          <T s={13} w={on ? '700' : '500'} style={{ flexShrink: 1 }}>{label}</T>
+        </Box>
+      );
+      return on ? <Glow key={label}>{body}</Glow> : body;
+    };
     return (
       <View style={{ flexDirection: 'row', gap: 16 }}>
-        <Box bg="#FAFBFC" style={styles.side}>
+        <Box style={styles.side}>
           <View style={[styles.inline, { paddingHorizontal: 6 }]}>
-            <Ico name="chevron-back" size={14} />
-            <T s={12} w="600">Tüm Danışanlar</T>
+            <Ico name="chevron-back" size={14} c={colors.muted} />
+            <T s={12} w="500" c={colors.muted} style={{ flexGrow: 1 }}>Tüm danışanlar</T>
+            <Ico name="menu" size={15} c={colors.muted} />
           </View>
-          <Box line={colors.line} style={styles.switch}>
-            <T s={14} w="700">Nazlı</T>
-            <Ico name="chevron-down" size={14} c={colors.muted} />
-          </Box>
+          <View style={{ paddingHorizontal: 6, marginTop: 8, gap: 4 }}>
+            <T s={16} w="700">Nazlı</T>
+            <T s={11.5} c={colors.muted}>8 yaş · Ebeveyn: Ayşe</T>
+          </View>
           {([['Planla', PLAN], ['Takip', WATCH]] as [string, string[]][]).map(([g, items]) => (
             <View key={g} style={{ gap: 2 }}>
-              <T s={10.5} w="700" c={colors.muted} style={styles.group}>{g}</T>
-              {items.map((x) => item(x, false))}
+              <T s={12} w="600" c={colors.muted} style={styles.group}>{g}</T>
+              {items.map(item)}
             </View>
           ))}
         </Box>
-        <View style={{ flex: 1, minWidth: 0, gap: 10 }}>{head}{children}</View>
+        <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
+          <View style={[styles.head, { justifyContent: 'flex-end' }]}><Round icon="notifications-outline" /></View>
+          {children}
+        </View>
       </View>
     );
   }
-  const rows = single ? [[...PLAN, ...WATCH]] : [PLAN, WATCH];
+  const on = BAR_OF[active];
   return (
     <View style={{ gap: 10 }}>
-      {head}
-      <Box bg="#ECEEF3" style={styles.grid}>
-        {rows.map((row, i) => <View key={i} style={styles.gridRow}>{row.map((x) => item(x, true))}</View>)}
-      </Box>
+      {/* telefon: menü düğmesi · ad + küçük ok (Danışan Bilgileri) · zil */}
+      <View style={styles.head}>
+        <MenuButton />
+        <View style={[styles.inline, { flex: 1, minWidth: 0, justifyContent: 'center' }]}>
+          <T s={17} w="700" n={1} style={{ flexShrink: 1 }}>Nazlı</T>
+          <Ico name="chevron-down" size={14} c={colors.muted} />
+        </View>
+        <Box style={[styles.round, styles.menuBtn]}><Ico name="notifications-outline" size={20} /></Box>
+      </View>
       {children}
+      <Box style={styles.bar}>
+        {BAR.map(([label, icon, iconOn]) => {
+          const cell = (
+            <Box key={label} bg={label === on ? colors.inset : null} style={styles.barItem}>
+              <Ico name={label === on ? iconOn : icon} size={19} c={label === on ? colors.ink : colors.muted} />
+              <T s={10.5} w={label === on ? '700' : '500'} c={label === on ? colors.ink : colors.muted} n={1}>{label}</T>
+            </Box>
+          );
+          return label === on ? <Glow key={label}>{cell}</Glow> : cell;
+        })}
+      </Box>
     </View>
   );
 }
 
-/* ---------- 3 · Ev Rutinleri: "+ Aileye öner" ---------- */
+/* ---------- 3 · Ev Rutinleri: "Önerdiklerin" · "+ Aileye öner", rutin kartları ---------- */
 
 // Rutin kartı (Ev Rutinleri, 2 Aralık 2026): son 7 günün kutuları (v onaylandı, n işaretlenmedi) ve son 4 haftanın oranı
 const WEEK: { title: string; rate: string; cells: string }[] = [
@@ -472,22 +557,19 @@ const WEEK: { title: string; rate: string; cells: string }[] = [
 function RoutineScene() {
   return (
     <>
-      <View style={[styles.inline, { gap: 10, rowGap: 14, flexWrap: 'wrap', marginTop: 2 }]}>
-        <Box line={colors.line} style={styles.add}>
-          <Ico name="download-outline" size={15} />
-          <T s={13} w="600">İndir (CSV)</T>
-        </Box>
-        <Box line={colors.line} style={styles.add}>
+      <View style={[styles.inline, { gap: 10, justifyContent: 'flex-end', marginTop: 2 }]}>
+        <Box style={styles.add}>
           <Ico name="paper-plane-outline" size={15} />
-          <T s={13} w="600">Gönderilenler (1)</T>
+          <T s={13} w="600" n={1}>Önerdiklerin (1)</T>
         </Box>
         <Spot r={20}>
-          <Box bg={colors.navy} style={styles.add}>
-            <Ico name="add" c={WHITE} />
-            <T s={14} w="700" c={WHITE}>Aileye öner</T>
+          <Box bg={colors.ink} style={styles.add}>
+            <Ico name="add" c={colors.onInk} />
+            <T s={14} w="700" c={colors.onInk} n={1}>Aileye öner</T>
           </Box>
         </Spot>
       </View>
+      <T s={12} c={colors.muted} style={{ marginTop: 4 }}>1 rutin · 2 adım</T>
       <Box style={styles.cardBox}>
         <View style={[styles.weekRow, { gap: 10 }]}>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -504,8 +586,8 @@ function RoutineScene() {
             <T s={13} w="600" n={1} style={{ flex: 1, minWidth: 0 }}>{r.title}</T>
             <View style={{ flexDirection: 'row', gap: 3 }}>
               {r.cells.split('').map((k, i) => (k === 'v'
-                ? <Box key={i} bg="#4A4670" style={styles.day} />
-                : <Box key={i} line="#A9AEBB" style={[styles.day, { borderStyle: 'dashed' }]} />))}
+                ? <Box key={i} bg={colors.ok} style={styles.day} />
+                : <Box key={i} bg={null} line={colors.faint} style={[styles.day, { borderStyle: 'dashed' }]} />))}
             </View>
             <T s={12} w="700" style={{ width: 36, textAlign: 'right' }}>{r.rate}</T>
           </View>
@@ -515,68 +597,128 @@ function RoutineScene() {
   );
 }
 
-/* ---------- 4 · Davranışlar ve Olaylar: "+ Hedef davranış ekle" ---------- */
+/* ---------- 4 · Davranışlar ve Olaylar: hedef davranış ekle ---------- */
 
-function BehaviorCard({ title, sub, right }: { title: string; sub: string; right?: string }) {
+function BehaviorCard({ title, sub, value }: { title: string; sub: string; value: string }) {
   return (
-    <Box line={colors.line} style={styles.bcard}>
-      <Ico name="chevron-forward" />
+    <Box style={styles.bcard}>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <T s={15} w="700">{title}</T>
+        <T s={15} w="700" style={{ flexShrink: 1 }}>{title}</T>
         <T s={12} c={colors.muted}>{sub}</T>
       </View>
-      {right ? <T s={12} c={colors.muted}>{right}</T> : <Ico name="settings-outline" />}
+      <View style={{ alignItems: 'flex-end' }}>
+        <T s={17} w="800">{value}</T>
+        <T s={11} c={colors.muted}>son hafta</T>
+      </View>
+      <Ico name="chevron-forward" c={colors.faint} />
     </Box>
   );
 }
 
+// 3 Aralık 2026 düzeni: hap sekmeler (telefonda Arşiv sağ kenardan taşar), satırlar; ekleme telefonda yüzen "+", geniş ekranda sekme satırındaki düğme
 function BehaviorScene() {
+  const desktop = useContext(WideScene);
+  const pill = (label: string, n: number, on?: boolean) => (
+    <Box bg={on ? colors.ink : colors.card} style={styles.bpill}>
+      <T s={13} w={on ? '700' : '600'} c={on ? colors.onInk : colors.text} n={1}>{label}</T>
+      <T s={12} w="700" c={on ? colors.onInk : colors.muted}>{n}</T>
+    </Box>
+  );
   return (
     <>
-      <View style={[styles.inline, { gap: 10 }]}>
-        <Round icon="locate-outline" />
-        <T s={17} w="700" style={{ flex: 1 }}>Hedef davranışlar ve bildirilen olaylar</T>
+      <View style={[styles.inline, { gap: 8 }, desktop ? { paddingRight: 12, marginVertical: 4 } : { overflow: 'hidden', marginRight: -20 }]}>
+        {pill('Hedef davranışlar', 2, true)}
+        {pill('Diğer olaylar', 9)}
+        {pill('Arşiv', 1)}
+        {desktop && <View style={{ flex: 1 }} />}
+        {desktop && <Spot r={14}><Box bg={colors.ink} style={[styles.cta, { height: 40, paddingHorizontal: 16 }]}><T s={14} w="700" c={colors.onInk}>+ Hedef davranış ekle</T></Box></Spot>}
       </View>
-      <View style={{ flexDirection: 'row', marginTop: 2 }}>
-        <Spot r={14}><Box bg={colors.navy} style={[styles.cta, { paddingHorizontal: 18 }]}><T s={15} w="700" c={WHITE}>+ Hedef davranış ekle</T></Box></Spot>
-      </View>
-      <BehaviorCard title="Ekranı kapatırken ağlama" sub="Başlangıç: 3 Kas · 4 olay" />
-      <BehaviorCard title="Diğer bildirilen olaylar" sub="Hedefe bağlı olmayan olaylar ve davranış kayıtları" right="9 kayıt" />
+      <BehaviorCard title="Ekranı kapatırken ağlama" sub="ABC · Süre · azaltılacak" value="6,5 dk" />
+      <BehaviorCard title="Kardeşine vurma" sub="Sıklık · azaltılacak" value="7 olay" />
+      {!desktop && (
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 }}>
+          <Spot r={28}><Box bg={colors.ink} style={styles.bfab}><Ico name="add" size={30} c={colors.onInk} /></Box></Spot>
+        </View>
+      )}
     </>
   );
 }
 
 /* ---------- 5 · Takvim: "+ Seans" → "Yeni seans" penceresi (ücret) ---------- */
 
-function SessionScene() {
+const NewSession = () => (
+  <Box bg={colors.ink} style={styles.pill}>
+    <View style={styles.inline}><Ico name="add" size={17} c={colors.onInk} /><T s={14} w="700" c={colors.onInk}>Seans</T></View>
+  </Box>
+);
+
+function SessionScene({ sidebar }: { sidebar: boolean }) {
   return (
     <View style={{ gap: 12 }}>
-      <View style={styles.head}>
-        <Round icon="chevron-back" />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T s={19} w="700">Takvim</T>
-          <T s={12} c={colors.muted} n={1}>26 Kasım 2026, Perşembe</T>
+      {sidebar ? (
+        // geniş düzen: başlık · görünüm seçici (Gün · Hafta · Ay · Liste) · "+ Seans"
+        <View style={styles.head}>
+          <T s={22} w="700" n={1} style={{ flexShrink: 1 }}>7–13 Aralık</T>
+          <View style={{ flex: 1 }} />
+          <Box bg={colors.inset} style={styles.seg}>
+            {['Gün', 'Hafta', 'Ay', 'Liste'].map((v) => (
+              <Box key={v} bg={v === 'Hafta' ? colors.card : null} style={styles.segItem}>
+                <T s={13} w={v === 'Hafta' ? '600' : '500'} c={v === 'Hafta' ? colors.ink : colors.muted}>{v}</T>
+              </Box>
+            ))}
+          </Box>
+          <Spot r={18}><NewSession /></Spot>
         </View>
-        <Round icon="settings-outline" />
-        <Spot r={18}><Box bg={colors.navy} style={styles.pill}><T s={13} w="700" c={WHITE}>+ Seans</T></Box></Spot>
-      </View>
+      ) : (
+        // telefon: menü düğmesi · görünüm düğmesi; altta yüzen "+ Seans"
+        <>
+          <View style={styles.head}>
+            <MenuButton />
+            <View style={{ flex: 1 }} />
+            <Box style={[styles.pill, styles.inline, shadow.card]}>
+              <Ico name="list-outline" size={16} />
+              <T s={14} w="700">Liste</T>
+              <Ico name="chevron-down" size={13} c={colors.muted} />
+            </Box>
+          </View>
+          <View style={{ gap: 2 }}>
+            <T s={26} w="700" style={{ letterSpacing: -0.5 }}>7–13 Aralık</T>
+            <T s={13} c={colors.muted}>Bu hafta 1 seans</T>
+          </View>
+          <Box style={styles.cardBox}>
+            <View style={styles.head}>
+              <T s={14} w="700" style={{ flex: 1 }}>Çar 9 Ara</T>
+              <T s={13} w="700">+ ekle</T>
+            </View>
+            <View style={[styles.head, { gap: 12 }]}>
+              <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colors.ink }} />
+              <T s={14} w="700">15:00</T>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T s={14} w="700" n={1}>Nazlı</T>
+                <T s={12} c={colors.muted} n={1}>Bireysel seans</T>
+              </View>
+            </View>
+          </Box>
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <Spot r={18}><NewSession /></Spot>
+          </View>
+        </>
+      )}
       {/* "+ Seans"a dokununca açılan pencere */}
       <Box style={styles.sheet}>
         <View style={styles.sheetHead}>
-          <Round icon="close" bg={colors.bg} />
+          <Round icon="close" bg={colors.inset} />
           <T s={17} w="700">Yeni seans</T>
         </View>
         <Field>Danışan</Field>
-        <Box line={colors.line} style={[styles.input, styles.inline, { gap: 8 }]}>
+        <Box bg={colors.inset} style={[styles.input, styles.inline, { gap: 8 }]}>
           <Ico name="person-outline" size={16} />
           <T s={15} style={{ flex: 1 }}>Nazlı</T>
           <T s={13} w="700" style={{ textDecorationLine: 'underline' }}>Değiştir</T>
         </Box>
         <Field>Tarih ve saat</Field>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Input value="26.11.2026" style={{ flex: 1 }} />
-          <Input value="15:00" style={{ width: 86 }} />
-        </View>
+        <Input value="9 Aralık 2026, Çarşamba" />
+        <Input value="15:00" />
         <Field>Ücret (TL)</Field>
         <Input value="450" />
         <T s={12} c={colors.muted}>Aile de Moyo'da görür.</T>
@@ -585,45 +727,65 @@ function SessionScene() {
   );
 }
 
-/* ---------- 6 · Rapor: "Raporu aç", sonra "Aileye gönder" ---------- */
+/* ---------- 6 · Rapor: "Yazdır / PDF" ile aç, sonra "Aileye gönder" ---------- */
 
-function ReportScene() {
+function ReportScene({ narrow }: { narrow: boolean }) {
   return (
     <>
-      <Label>Ev rutini gözlem raporu (4 hafta)</Label>
+      {narrow && (
+        <View style={[styles.inline, { gap: 8 }]}>
+          <Box style={styles.bpill}><T s={13} w="600" n={1}>Özet</T></Box>
+          <Glow><Box bg={colors.ink} style={styles.bpill}><T s={13} w="700" c={colors.onInk} n={1}>Rapor</T></Box></Glow>
+        </View>
+      )}
+      <View style={[styles.head, { alignItems: 'flex-start' }]}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <T s={20} w="700">Davranış trendi</T>
+          <T s={12} c={colors.muted}>Nazlı · 8 yaş · 12 hafta</T>
+        </View>
+        <Box style={[styles.add, { paddingHorizontal: 16 }]}>
+          <T s={13} w="700" n={1}>{Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'}</T>
+        </Box>
+      </View>
       <Box style={styles.cardBox}>
-        <T s={13} n={2}>Haftalık rutin kartı, adım tabloları ve davranış kaydı özeti.</T>
-        <Cta label="Raporu aç" />
+        <T s={14} w="700">Özet ve öneriler</T>
+        <View style={[styles.weekRow, { gap: 12 }]}>
+          <T s={12} w="600" c={colors.muted} style={{ width: 56 }}>Olumlu</T>
+          <T s={13} style={{ flex: 1, minWidth: 0, textDecorationLine: 'underline' }}>Sabah rutini</T>
+        </View>
+        <View style={[styles.weekRow, { gap: 12 }]}>
+          <T s={12} w="600" c={colors.muted} style={{ width: 56 }}>Seansta</T>
+          <T s={13} style={{ flex: 1, minWidth: 0 }}>Kayıtları aileyle birlikte gözden geçirin.</T>
+        </View>
       </Box>
       <Label>Raporu aileye gönder</Label>
       <Box style={styles.cardBox}>
-        <T s={13} n={2}>Rapor ailenin Moyo uygulamasına gider.</T>
-        <Input value="Ev rutini gözlem raporu" />
+        <T s={13} n={2}>Ailenin Moyo uygulamasına raporun aile sürümü gider.</T>
         <Spot r={14}><Cta label="Aileye gönder" /></Spot>
       </Box>
     </>
   );
 }
 
-/* ---------- 7 · Kapanış: örnek aile Deniz ---------- */
+/* ---------- 7 · Kapanış: örnek aile Deniz (mor: örnek aileye ait) ---------- */
 
-function DoneScene() {
+function DoneScene({ sidebar }: { sidebar: boolean }) {
   return (
     <View style={{ gap: 8 }}>
-      <HomeHead />
-      <Label>Danışanlar (3)</Label>
+      <PageHead sidebar={sidebar} />
+      <CountHead />
       <ClientRow name="Nazlı" parent="Ayşe" chip={['pulse-outline', '2 davranış kaydı · bugün']} seen />
       <Spot r={16} style={{ marginTop: 8 }}>
-        <Box line={colors.faint} style={[styles.row, { borderStyle: 'dashed' }]}>
-          <Box bg={colors.today} style={styles.initial}><T s={16} w="700">D</T></Box>
+        <Box bg={colors.sampleBg} line={colors.sampleEdge} style={[styles.row, styles.flat]}>
+          <Box bg={colors.card} style={styles.initial}><T s={16} w="700" c={colors.sampleFg}>D</T></Box>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <View style={[styles.inline, { gap: 8 }]}>
               <T s={15} w="600">Deniz</T>
-              <Box bg={colors.today} style={styles.tag}><T s={11} w="700">Örnek aile</T></Box>
+              <Box bg={colors.card} style={styles.tag}><T s={11} w="700" c={colors.sampleFg}>Örnek</T></Box>
             </View>
-            <T s={12} c={colors.muted}>Gerçek değil; ekranların nasıl görüneceğini gösterir</T>
+            <T s={12} c={colors.muted} style={{ flexShrink: 1 }}>Gerçek değil; ekranların nasıl görüneceğini gösterir</T>
           </View>
-          <Ico name="chevron-forward" c={colors.faint} />
+          <Ico name="chevron-forward" c={colors.sampleFg} />
         </Box>
       </Spot>
     </View>
@@ -633,55 +795,60 @@ function DoneScene() {
 const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 1040, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 },
   pageHome: { maxWidth: 600 },
+  pageHomeWide: { maxWidth: 820 },   // yan panel + 600'lük Danışanlar sayfası
+  pageWide: { paddingRight: 36 },     // geniş ekran: sağ kenardaki hedefin halesi pencere kenarına değmesin
   rail: { width: 420, paddingLeft: 32, paddingRight: 8, justifyContent: 'center' },
   cardWrap: { paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4, alignItems: 'center' },
-  card: { width: '100%', maxWidth: 520, backgroundColor: '#fff', borderRadius: 22, padding: 18, gap: 10, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  card: { width: '100%', maxWidth: 520, backgroundColor: colors.card, borderRadius: 22, padding: 18, gap: 10, ...shadow.sheet },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  count: { fontSize: 12, fontWeight: '700', color: '#6B5300', backgroundColor: '#FFF6DE', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3, overflow: 'hidden' },
+  count: { fontSize: 12, fontWeight: '700', color: colors.amber, backgroundColor: colors.amberBg, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3, overflow: 'hidden' },
   skip: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
-  skipText: { fontSize: 14, fontWeight: '600', color: '#5B6274' },
-  seesText: { fontSize: 14, fontWeight: '700', color: colors.navy, textDecorationLine: 'underline' },
-  title: { fontSize: 24, fontWeight: '800', color: colors.navy },
-  line: { fontSize: 15, lineHeight: 21, color: '#4A5165' },
+  skipText: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  seesText: { fontSize: 14, fontWeight: '700', color: colors.text, textDecorationLine: 'underline' },
+  title: { fontSize: 24, fontWeight: '800', color: colors.text },
+  line: { fontSize: 15, lineHeight: 21, color: colors.muted },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   buttons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, flexGrow: 1, flexShrink: 1 },
-  next: { height: 46, paddingHorizontal: 16, borderRadius: 23, backgroundColor: colors.navy, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  nextText: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  ghost: { height: 46, paddingHorizontal: 14, borderRadius: 23, borderWidth: 1.5, borderColor: colors.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  ghostText: { color: colors.navy, fontSize: 14, fontWeight: '700' },
+  next: { height: 46, paddingHorizontal: 16, borderRadius: 23, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  nextText: { color: colors.onInk, fontSize: 14, fontWeight: '700' },
+  ghost: { height: 46, paddingHorizontal: 14, borderRadius: 23, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  ghostText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   dots: { flexDirection: 'row', gap: 5 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#D5D9E2' },
-  dotOn: { width: 18, backgroundColor: colors.navy },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.faint },
+  dotOn: { width: 18, backgroundColor: colors.ink },
 
-  halo: { position: 'absolute', left: -11, top: -11, right: -11, bottom: -11, backgroundColor: 'rgba(233,178,43,0.38)' },
+  halo: { position: 'absolute', left: -11, top: -11, right: -11, bottom: -11 },
   ring: { position: 'absolute', left: -4, top: -4, right: -4, bottom: -4, backgroundColor: colors.gold },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   round: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  cta: { height: 50, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  menuBtn: { width: 44, height: 44, borderRadius: 22, ...shadow.card },
+  appPanel: { width: 184, paddingHorizontal: 4, paddingVertical: 10, gap: 2, alignSelf: 'flex-start' },
+  inviteBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  seg: { flexDirection: 'row', borderRadius: 12, padding: 3, gap: 2 },
+  segItem: { borderRadius: 9, paddingHorizontal: 12, paddingVertical: 6 },
+  cta: { height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   input: { height: 46, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center' },
-  sec: { letterSpacing: 0.8, textTransform: 'uppercase' },
-  member: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 14 },
   board: { borderRadius: 16, padding: 10, gap: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, ...shadow.card },
+  flat: { boxShadow: 'none' } as object,
   initial: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   reason: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, flexShrink: 1 },
   tag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  side: { width: 196, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 14, gap: 4, alignSelf: 'flex-start' },
-  switch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginVertical: 6 },
-  group: { textTransform: 'uppercase', letterSpacing: 0.6, paddingHorizontal: 10, marginTop: 8, marginBottom: 2 },
+  side: { width: 196, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 14, gap: 4, alignSelf: 'flex-start', ...shadow.card },
+  group: { paddingHorizontal: 10, marginTop: 10, marginBottom: 2 },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10 },
-  grid: { borderRadius: 10, padding: 3, gap: 3 },
-  gridRow: { flexDirection: 'row', gap: 3 },
-  gridItem: { flex: 1, minWidth: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 4, borderRadius: 8 },
-  add: { height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  pill: { height: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
-  cardBox: { borderRadius: 16, padding: 14, gap: 10 },
+  bar: { alignSelf: 'center', width: '88%', maxWidth: 420, height: 60, borderRadius: 30, padding: 5, flexDirection: 'row', gap: 2, marginTop: 4, ...shadow.float },
+  barItem: { flex: 1, minWidth: 0, borderRadius: 25, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  add: { height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, ...shadow.card },
+  pill: { height: 40, borderRadius: 20, paddingHorizontal: 14, gap: 6, alignItems: 'center', justifyContent: 'center' },
+  cardBox: { borderRadius: 16, padding: 14, gap: 10, ...shadow.card },
   weekRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cell: { width: 26, alignItems: 'center' },
   day: { width: 13, height: 13, borderRadius: 4 },
-  bcard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 14 },
-  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, padding: 16, gap: 8 },
+  bcard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 14, ...shadow.card },
+  bpill: { height: 36, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, flexShrink: 0 },
+  bfab: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, padding: 16, gap: 8, ...shadow.sheet },
 });

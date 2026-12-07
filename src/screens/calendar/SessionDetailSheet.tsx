@@ -3,7 +3,9 @@ import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, ActivityInd
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
-import { Segmented, SmallButton, IconButton } from '../../components/ui';
+import { SmallButton, IconButton } from '../../components/ui';
+import PillTabs from '../../components/PillTabs';
+import { SwipeTabs } from '../../lib/tabSwipe';
 import { useActionMenu } from '../../components/ActionMenu';
 import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member } from '../../lib/clinic';
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
@@ -16,6 +18,9 @@ import { loadLinkSessions, loadRecords, saveRecord, setSessionStatus, deleteSess
   type RequestAction, type Conflict } from '../../lib/sessions';
 import RequestCard from './RequestCard';
 import PrepView from './PrepView';
+import { useTopics, TopicInline, TopicPill } from '../client/Topics';
+import { usePin } from '../../lib/pins';
+import { pinnedTopic } from '../../lib/topics';
 import { loadHomework, sendHomework, type Homework } from '../../lib/homework';
 import PublishSheet from '../plan/PublishSheet';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
@@ -29,6 +34,8 @@ import { errorText } from '../../lib/errors';
 // 30 Kasım 2026 (Moyo Mercek: 2.b.ii–iv, 10): "Kayıt" sekmesinin adı "Seans notları"; sayfanın üstünde tek "yalnız sen görürsün"
 // bandı (alan alan tekrar yok); yazılanlar kendiliğinden kaydedilir ("Kaydet" düğmesi ve kapatırken soru yok; yalnız kayıt
 // başarısız olursa sorulur); gündem maddesi düzenlenir ve silinir, "Ekle"den sonra klavye kapanır.
+const VIEWS = ['prep', 'record'] as const;
+
 export default function SessionDetailSheet(p: {
   session: Session | null; client: Client | null; me: ClinicianMe; team: Member[]; rooms: Room[];
   onClose: () => void; onChanged: () => void; onEdit: (s: Session) => void;
@@ -73,6 +80,12 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   const [pub, setPub] = useState(false);
   const now = new Date();
   const today = trDay(now.toISOString());
+  // Konular (6. tur T2, kullanıcı kararı 7 Aralık 2026): danışanda iğnelenen konu seans penceresinde de hap olarak durur; hap ya da
+  // Bak satırı konunun 12 haftalık bölümünü bu pencerenin içinde tam alanda açar (ikinci pencere açılmaz, yazılan not kaybolmaz)
+  const topics = useTopics(client && data?.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc } : null, data);
+  const [pin, setPin] = usePin(client?.link_id);
+  const [topicOpen, setTopicOpen] = useState<string | null>(null);
+  const pinned = pinnedTopic(topics?.all ?? [], pin);
   const room = rooms.find((r) => r.id === session.room_id);
   const who = team.find((m) => m.id === session.clinician_id);
   const clientName = client?.child_name ?? session.title ?? 'Danışansız blok';
@@ -244,30 +257,35 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               ] }, e)} />
             )}
           </View>} />
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: pinned ? 84 : 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={[s.row, { flexWrap: 'wrap' }]}>
             {/* durum çipi başlıktan buraya (denetim 30112026: başlıkta alt satırı sıkıştırıyordu) */}
             <StatusChip status={status} by={session.cancelled_by} />
-            {session.visible_to_family ? <Tag icon="eye-outline" text="Ailede görünür" /> : client ? <Tag icon="eye-off-outline" text="Aileye gösterilmiyor" /> : null}
-            {session.series_id && <Tag icon="repeat-outline" text="Tekrarlayan" />}
+            {/* "Ailede görünür" ve "Tekrarlayan" kalktı (kullanıcı geri bildirimi 7 Aralık 2026): ekranın tamamı aileye gidiyor sanılıyordu;
+                aileye giden tek yazı "Aileye not". Seyrek olan karşıtı kalır. */}
+            {!session.visible_to_family && client ? <Tag icon="eye-off-outline" text="Aileye gösterilmiyor" /> : null}
             {session.booked_by === 'family' && <Tag icon="phone-portrait-outline" text="Aile aldı" />}
             {session.family_response && !request && status === 'planned' && <Tag icon={session.family_response === 'ok' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
               text={RESPONSE_LABEL[session.family_response]} warn={session.family_response === 'unavailable'} />}
           </View>
-          {!!session.family_note && <View style={[s.card, { backgroundColor: '#FFF3D6', borderColor: '#F1DFAE' }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
+          {!!session.family_note && <View style={[s.card, { backgroundColor: colors.amberBg }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
           {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>{session.cancelled_by === 'family' ? 'Ailenin notu' : 'Neden'}: {session.cancel_reason}</Text>}
           {!!request && status === 'planned' && <RequestCard session={session} request={request} onDone={afterAnswer} />}
 
-          {client && <Segmented options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} />}
+          {client && <PillTabs scroll bleed={0} options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} label="Seans" />}
           {!!loadErr && <Text style={[s.small, { color: colors.danger }]}>{loadErr}</Text>}
 
+          {/* Hazırlık ↔ Seans notları: parmakla sağa sola kaydırınca sekme değişir (yazı yazılırken değişmez) */}
+          <SwipeTabs ids={VIEWS} value={view} onChange={setView} enabled={!!client} name="session" style={{ gap: 16, minHeight: 260 }}>
+
           {client && view === 'prep' && (
-            !prep ? <ActivityIndicator color={colors.navy} style={{ marginTop: 20 }} /> : (
+            !prep ? <ActivityIndicator color={colors.ink} style={{ marginTop: 20 }} /> : (
               <>
                 {/* Rapor 2 · Seans öncesi hazırlık (ortak rapor.md §4; karar 6: Hazırlık'ın yerine) */}
                 <PrepView linkId={client.link_id} childId={client.child_id} child={data?.child?.name ?? client.child_name} session={session}
                   sessions={linkSessions} abc={data?.abc ?? []} today={today} onOpenReport={() => onOpenClient(client, 'report')}
-                  agenda={agenda.map((a) => a.text)} onAddAgenda={(text) => touch(setAgenda)([...agenda, { text, done: false }])} />
+                  agenda={agenda.map((a) => a.text)} onAddAgenda={(text) => touch(setAgenda)([...agenda, { text, done: false }])}
+                  onTopic={topics ? setTopicOpen : undefined} />
                 <Fold open={fold === 'agenda'} onToggle={() => setFold(fold === 'agenda' ? null : 'agenda')} title="Seans gündemi"
                   value={String(agenda.length)} sub={agenda.length ? `${agenda.filter((a) => a.done).length} konuşuldu` : 'madde yok'}>
                   <AgendaBox bare agenda={agenda} setAgenda={touch(setAgenda)} own={own} setOwn={setOwn} />
@@ -285,10 +303,10 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               {client && (
                 <>
                   {/* tek "yalnız sen" alanı: bant bir kez yazar, içindeki her şey aileye kapalı */}
-                  <View style={{ backgroundColor: '#FBF7EF', borderColor: '#EADFC9', borderWidth: 1, borderRadius: 14, overflow: 'hidden', marginTop: 6 }}>
-                    <View style={[s.row, { gap: 6, backgroundColor: '#F6EFE3', paddingHorizontal: 12, paddingVertical: 8 }]} accessibilityRole="text">
-                      <Ionicons name="eye-off-outline" size={14} color="#7A5A1E" />
-                      <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', color: '#7A5A1E' }}>{`Seans notları · ${soloNote}`}</Text>
+                  <View style={{ backgroundColor: colors.privateBg, borderColor: colors.privateEdge, borderWidth: 1, borderRadius: 14, overflow: 'hidden', marginTop: 6 }}>
+                    <View style={[s.row, { gap: 6, backgroundColor: colors.privateBg, borderBottomWidth: 1, borderBottomColor: colors.privateEdge, paddingHorizontal: 12, paddingVertical: 8 }]} accessibilityRole="text">
+                      <Ionicons name="eye-off-outline" size={14} color={colors.privateFg} />
+                      <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', color: colors.privateFg }}>{`Seans notları · ${soloNote}`}</Text>
                       <SaveLine compact state={saveState} onRetry={() => { flush(); }} />
                     </View>
                     <View style={{ padding: 12, gap: 4 }}>
@@ -309,7 +327,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                   {changesOn && (
                     <View style={s.card}>
                       <View style={s.row}>
-                        <Ionicons name="paper-plane-outline" size={16} color={colors.navy} />
+                        <Ionicons name="paper-plane-outline" size={16} color={colors.ink} />
                         <Text style={[s.label, { flex: 1 }]}>Aileye not</Text>
                         {!!familyNoteSent && <Text style={s.small}>{familyNoteSent.at ? `Gönderildi · ${new Date(familyNoteSent.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : 'Gönderildi'}</Text>}
                       </View>
@@ -364,9 +382,18 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               )}
             </>
           )}
+          </SwipeTabs>
 
         </ScrollView>
+        {!!pinned && !topicOpen && (
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 12, alignItems: 'center' }}>
+            <TopicPill topic={pinned} onPress={() => { Keyboard.dismiss(); setTopicOpen(pinned.id); }} />
+          </View>
+        )}
         {menu}
+        {!!topics && !!topicOpen && (
+          <TopicInline d={topics} id={topicOpen} onChange={setTopicOpen} onClose={() => setTopicOpen(null)} pin={pin} onPin={setPin} />
+        )}
       </View>
       {client && hw?.items && (
         <PublishSheet items={pub ? hw.items : null} groups={hw.groups} onClose={() => setPub(false)}
@@ -390,9 +417,9 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
 
 function Tag({ icon, text, warn }: { icon: keyof typeof Ionicons.glyphMap; text: string; warn?: boolean }) {
   return (
-    <View style={[s.row, { gap: 4, backgroundColor: warn ? '#FFF3D6' : '#ECEEF3', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 }]}>
-      <Ionicons name={icon} size={13} color={warn ? '#9A6B00' : colors.muted} />
-      <Text style={{ fontSize: 12, fontWeight: '600', color: warn ? '#9A6B00' : '#5D6680' }}>{text}</Text>
+    <View style={[s.row, { gap: 4, backgroundColor: warn ? colors.amberBg : colors.inset, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 }]}>
+      <Ionicons name={icon} size={13} color={warn ? colors.amber : colors.muted} />
+      <Text style={{ fontSize: 12, fontWeight: '600', color: warn ? colors.amber : colors.muted }}>{text}</Text>
     </View>
   );
 }
@@ -404,7 +431,7 @@ function Fold({ open, onToggle, title, value, sub, children }: { open: boolean; 
         style={({ pressed }) => [s.row, { paddingHorizontal: 16, paddingVertical: 14, gap: 10 }, pressed && { opacity: 0.8 }]}>
         <Text style={[s.label, { flex: 1 }]}>{title}</Text>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.navy }}>{value}</Text>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.ink }}>{value}</Text>
           {!!sub && <Text style={s.small}>{sub}</Text>}
         </View>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
@@ -422,7 +449,7 @@ function Note({ label, value, onChange, placeholder }: { label: string; value: s
     <View style={{ marginTop: 6 }}>
       <Text style={[s.small, { fontWeight: '700', marginBottom: 4 }]}>{label}</Text>
       <TextInput value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
-        style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: '#fff', borderColor: '#EADFC9' }]} />
+        style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: colors.card, borderColor: colors.privateEdge }]} />
     </View>
   );
 }
@@ -470,7 +497,7 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
         <View key={i} style={[s.row, { alignItems: 'flex-start' }]}>
           <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start' }]}
             accessibilityRole="checkbox" accessibilityState={{ checked: a.done }}>
-            <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.navy} />
+            <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.ink} />
             <View style={{ flex: 1 }}>
               <Text style={[s.body, a.done && { color: colors.muted, textDecorationLine: 'line-through' }]}>{a.text}</Text>
               {!!a.source && <Text style={s.small}>{a.source}</Text>}

@@ -279,7 +279,7 @@ test('R2a eşiği karta yansır: fark 1 ama %10 → değişmedi; fark 1 ve %20 �
   assert.equal(up.r4, null);
 });
 
-test('§8.5 pencere 1 Aralık 2026\'dan önce: "Durum izi …" uyarısı, "Geri aldı" —', () => {
+test('§8.5 pencere 1 Aralık 2026\'dan önce: "Geri alma kaydı …" uyarısı, "Geri aldı" —', () => {
   const t = buildTrend(input({
     tasks: [T('Diş fırçalama')],
     completions: [...busy(), ...approvals('Diş fırçalama', Array(12).fill(5))],
@@ -290,7 +290,7 @@ test('§8.5 pencere 1 Aralık 2026\'dan önce: "Durum izi …" uyarısı, "Geri 
   assert.equal(t.routines.steps[0].undo, null);
   const table = t.routines.details.find((d) => d.title === 'Son 4 hafta, adım başına');
   assert.equal(table.table.rows[0].at(-1), '—');
-  assert.ok(table.lines.includes('Geri aldı: durum izi 1 Aralık 2026\'dan beri; önceki günler için "—".'));
+  assert.ok(table.lines.includes('Geri aldı: kayıt 1 Aralık 2026\'dan beri tutuluyor; önceki günler için "—".'));
 });
 
 test('R9 geri alma: pencere izden sonra başlıyorsa sayılır (undo + old_status pending)', () => {
@@ -302,7 +302,7 @@ test('R9 geri alma: pencere izden sonra başlıyorsa sayılır (undo + old_statu
   const events = [ev('2027-01-05'), ev('2027-01-12'), ev('2027-01-13', 'approved'), ev('2027-01-14', 'pending', 'done'), ev('2026-12-20')];
   const t = buildTrend(input({ today, weeks: 4, tasks, completions, events }));
   assert.equal(t.start, start);
-  assert.ok(!t.adequacy.warnings.some((w) => w.startsWith('Durum izi')));
+  assert.ok(!t.adequacy.warnings.some((w) => w.startsWith('Geri alma kaydı')));
   assert.equal(t.routines.steps[0].undo, 2);
   // tablo yoksa (eski sunucu) "—"
   assert.equal(buildTrend(input({ today, weeks: 4, tasks, completions, events: null })).routines.steps[0].undo, null);

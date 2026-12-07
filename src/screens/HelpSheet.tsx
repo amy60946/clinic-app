@@ -44,10 +44,10 @@ export function FamilySees({ compact, plan = true, training = true }: { compact?
         {(plan ? SEES : training ? SEES_TRAINING : SEES_BASIC).map((c) => (
           <View key={c.title} style={[styles.seeCol, c.tone === 'family' ? styles.seeFamily : c.tone === 'private' ? styles.seePrivate : styles.seeNone]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name={c.icon} size={14} color={c.tone === 'private' ? '#7A5A1E' : colors.navy} />
-              <Text style={[styles.seeTitle, c.tone === 'private' && { color: '#7A5A1E' }]}>{c.title}</Text>
+              <Ionicons name={c.icon} size={14} color={c.tone === 'private' ? colors.privateFg : colors.ink} />
+              <Text style={[styles.seeTitle, c.tone === 'private' && { color: colors.privateFg }]}>{c.title}</Text>
             </View>
-            {c.items.map((t) => <Text key={t} style={[styles.seeItem, c.tone === 'private' && { color: '#5A4A2A' }]}>• {t}</Text>)}
+            {c.items.map((t) => <Text key={t} style={[styles.seeItem, c.tone === 'private' && { color: colors.privateFg }]}>• {t}</Text>)}
           </View>
         ))}
       </View>
@@ -78,14 +78,14 @@ const styles = StyleSheet.create({
   safe: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   aText: { fontSize: 14, color: colors.text, lineHeight: 20 },
   sees: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   seeCol: { flexGrow: 1, flexBasis: 190, borderRadius: radius.sm, padding: 10, gap: 4 },
-  seeFamily: { backgroundColor: '#E9F0FB' },
-  seePrivate: { backgroundColor: '#F7F1E6', borderWidth: 1, borderColor: '#E7D9BD' },
-  seeNone: { backgroundColor: '#EEF0F4' },
-  seeTitle: { fontSize: 13, fontWeight: '700', color: colors.navy },
+  seeFamily: { backgroundColor: colors.inset },
+  seePrivate: { backgroundColor: colors.privateBg, borderWidth: 1, borderColor: colors.privateEdge },
+  seeNone: { backgroundColor: colors.inset },
+  seeTitle: { fontSize: 13, fontWeight: '700', color: colors.ink },
   seeItem: { fontSize: 13, color: colors.text, lineHeight: 18 },
 });

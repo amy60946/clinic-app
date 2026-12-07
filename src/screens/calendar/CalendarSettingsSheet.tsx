@@ -178,7 +178,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
           {CALENDAR_EXTRAS && <View style={s.card}>
             <Text style={s.label}>Kendi takvimime aktar</Text>
             <Text style={s.small}>Seansların Google, Apple ya da Outlook takviminde görünür (tek yönlü, 30 dakikada bir yenilenir). Çocuk adı gitmez; yalnız tür, saat ve yer.</Text>
-            {feed === undefined ? <ActivityIndicator color={colors.navy} /> : feed ? (
+            {feed === undefined ? <ActivityIndicator color={colors.ink} /> : feed ? (
               <>
                 <Text selectable style={[s.small, { color: colors.text }]} numberOfLines={2}>{feedUrl(feed.token)}</Text>
                 <View style={[s.row, { flexWrap: 'wrap' }]}>
@@ -197,9 +197,9 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
           {CALENDAR_EXTRAS && <View style={s.card}>
             <Text style={s.label}>Dış takvimimi göster</Text>
             <Text style={s.small}>Google Takvim › Ayarlar › takvim › "iCal biçiminde gizli adres"; Apple Takvim › paylaş › Herkese açık takvim; Outlook › Ayarlar › Takvimler › Takvim yayımla. Adres yalnız sende kalır; etkinlikler takvimde gri görünür, istersen seansa çevirirsin.</Text>
-            {sources === null ? <ActivityIndicator color={colors.navy} /> : sources.map((x) => (
+            {sources === null ? <ActivityIndicator color={colors.ink} /> : sources.map((x) => (
               <View key={x.id} style={[s.row, { paddingVertical: 3 }]}>
-                <Ionicons name="calendar-outline" size={16} color={colors.navy} />
+                <Ionicons name="calendar-outline" size={16} color={colors.ink} />
                 <View style={{ flex: 1 }}>
                   <Text style={s.body}>{x.label || hostOf(x.url)}</Text>
                   <Text style={[s.small, x.last_error ? { color: colors.danger } : null]}>{x.last_error ? `Okunamadı (${x.last_error})` : x.last_synced_at ? `Son eşitleme ${new Date(x.last_synced_at).toLocaleString('tr-TR')}` : 'Henüz eşitlenmedi'}</Text>

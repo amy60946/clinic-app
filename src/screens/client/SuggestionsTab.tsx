@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
+import { useLayout } from '../../lib/layout';
 import { Label, Empty, Notice, DifficultyBadge } from '../../components/ui';
 import {
   Suggestion, SuggestionInput, SuggestionSchemaMissing, listSuggestions, addSuggestions, updateSuggestion, withdrawSuggestion,
@@ -25,13 +26,19 @@ const STATUS: Record<Suggestion['status'], { label: string; fg: string; bg: stri
   draft: { label: 'Taslak · Takip Planı\'ndan "Aileye gönder" ile gider', fg: colors.medium.fg, bg: colors.medium.bg, icon: 'document-text-outline' },
   pending: { label: 'Ebeveyn kararı bekleniyor', fg: colors.medium.fg, bg: colors.medium.bg, icon: 'time-outline' },
   accepted: { label: 'Ebeveyn rutinlere ekledi', fg: colors.easy.fg, bg: colors.easy.bg, icon: 'checkmark-circle' },
-  declined: { label: 'Ebeveyn eklemedi', fg: colors.muted, bg: '#ECEEF3', icon: 'close-circle-outline' },
+  declined: { label: 'Ebeveyn eklemedi', fg: colors.muted, bg: colors.inset, icon: 'close-circle-outline' },
 };
 
 // Uzman yalnız önerir; görevi ekleyip eklememek ebeveynin kararıdır (ParentApp › Uzmanım › <uzman> › Görev önerileri).
 // Bekleyen öneri güncellenebilir ya da geri çekilebilir; karar verilmiş öneri değişmez.
-// section: Ev rutinleri'ndeki pencere "Öner" ve "Gönderilenler" bölümlerini ayrı gösterir (yoksa ikisi alt alta)
-export default function SuggestionsTab({ client, me, data, section, onCount }: ClientCtx & { section?: 'suggest' | 'sent'; onCount?: (n: number) => void }) {
+// section: Ev rutinleri'ndeki pencere "Öner" ve "Önerdiklerin" bölümlerini ayrı gösterir (yoksa ikisi alt alta)
+// preset: pencere bu rutinin önerisiyle açılır (hedef davranış formundaki alışkanlık önerisi); kapanınca standart öneri sayfası kalır.
+// onSent: standart gönderimden sonra (adım sayısı).
+type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
+  section?: 'suggest' | 'sent'; onCount?: (n: number) => void;
+  preset?: Routine | null; onSent?: (n: number) => void;
+};
+export default function SuggestionsTab({ client, me, data, section, onCount, preset = null, onSent }: Props) {
   const [items, setItems] = useState<Suggestion[] | null>(null);
   const [editor, setEditor] = useState<{ open: boolean; editing: Suggestion | null }>({ open: false, editing: null });
   const [schemaMissing, setSchemaMissing] = useState(false);
@@ -43,7 +50,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
   const planOn = useClientConfig().flag(CARE_PLAN_FLAG);
   const [teamSize, setTeamSize] = useState(1);
   const [allAges, setAllAges] = useState(false);
-  const { width } = useWindowDimensions();
+  const { width } = useLayout();
   // Rutinler çocuğun yaş grubuna göre (ortak hazir_rutinler.json sürüm 2); yaş bilinmiyorsa hepsi
   const band = childBand(data.child);
   const catalog = useMemo(() => routinesFor(allAges ? null : band), [band, allAges]);
@@ -78,16 +85,27 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
     Alert.alert('Rutin önerildi', grouped
       ? `${list.length} adım tek rutin olarak ebeveynin onayına gönderildi.`
       : `${list.length} adım ebeveynin onayına gönderildi. (Rutin ve davranış hedefi bağı için veritabanı güncellemesi bekleniyor; adımlar ayrı öneri olarak gitti.)`);
+    onSent?.(list.length);
   };
 
+  const [loaded, setLoaded] = useState(false);
   const load = useCallback(() => {
-    listSuggestions(client.link_id).then((x) => { setItems(x); onCount?.(x.length); }).catch((e) => Alert.alert('Öneriler yüklenemedi', errorText(e)));
+    listSuggestions(client.link_id).then((x) => { setItems(x); onCount?.(x.length); }).catch((e) => Alert.alert('Öneriler yüklenemedi', errorText(e)))
+      .finally(() => setLoaded(true));
   }, [client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load]);
+  // preset: önerilen rutin, bekleyen öneriler okunduktan SONRA açılır (ailede bekleyen adım seçili gelmesin: aynı adım iki kez gitmez)
+  const presetShown = useRef(false);
+  useEffect(() => {
+    if (!preset || !loaded || presetShown.current) return;
+    presetShown.current = true;
+    setRoutine(preset);
+  }, [preset, loaded]);
 
   const close = () => setEditor({ open: false, editing: null });
 
   const submit = async (list: SuggestionInput[]) => {
+    let sent = 0;
     try {
       if (editor.editing) {
         await updateSuggestion(editor.editing.id, list[0]);
@@ -95,6 +113,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
       } else {
         await addSuggestions(client, me.id, list);
         track('suggestion.send', { n: list.length });
+        sent = list.length;
       }
     } catch (e) {
       if (e instanceof SuggestionSchemaMissing) setSchemaMissing(true);
@@ -102,6 +121,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
     }
     close();
     load();
+    if (sent) onSent?.(sent);
   };
 
   const withdraw = (s: Suggestion) => Alert.alert('Öneri geri çekilsin mi?', 'Ebeveyn bu öneriyi artık görmez.', [
@@ -118,7 +138,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
     <View>
       {showSuggest && (<>
       <Pressable style={styles.cta} onPress={() => setEditor({ open: true, editing: null })}>
-        <Ionicons name="add" size={22} color="#fff" />
+        <Ionicons name="add" size={22} color={colors.onInk} />
         <Text style={styles.ctaText}>Aileye adım öner</Text>
       </Pressable>
       <Text style={styles.sub}>
@@ -138,13 +158,13 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
       <View style={styles.routines}>
         {(routineTab === 'own' && own !== null ? ownRoutines : catalog).map((r) => (
           <Pressable key={r.id} onPress={() => setRoutine(r)} accessibilityRole="button"
-            style={({ pressed }) => [styles.routine, { width: width >= 720 ? '32%' : '48.5%', backgroundColor: r.tint }, pressed && { opacity: 0.85 }]}>
+            style={({ pressed }) => [styles.routine, styles.routineFill, { width: width >= 720 ? '32%' : '48.5%' }, pressed && { opacity: 0.85 }]}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-              <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.navy} /></View>
+              <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.ink} /></View>
               {r.source === 'own' && (
                 <Pressable onPress={() => setOwnEditor({ open: true, editing: own!.find((o) => o.id === r.id) ?? null })} hitSlop={8}
                   accessibilityLabel={`${r.title} rutinini düzenle`}>
-                  <Ionicons name="create-outline" size={18} color={colors.navy} />
+                  <Ionicons name="create-outline" size={18} color={colors.ink} />
                 </Pressable>
               )}
             </View>
@@ -156,7 +176,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
         {routineTab === 'own' && own !== null && (
           <Pressable onPress={() => setOwnEditor({ open: true, editing: null })} accessibilityRole="button"
             style={({ pressed }) => [styles.routine, styles.newRoutine, { width: width >= 720 ? '32%' : '48.5%' }, pressed && { opacity: 0.85 }]}>
-            <Ionicons name="add-circle-outline" size={26} color={colors.navy} />
+            <Ionicons name="add-circle-outline" size={26} color={colors.ink} />
             <Text style={styles.routineTitle}>Yeni rutin</Text>
             <Text style={styles.meta}>Kendi rutinini kur, bütün danışanlarında kullan</Text>
           </Pressable>
@@ -174,8 +194,9 @@ export default function SuggestionsTab({ client, me, data, section, onCount }: C
       )}
 
       {showSent && (<>
-      <Label>{`Gönderilen öneriler (${items?.length ?? 0})`}</Label>
-      {!items ? <ActivityIndicator color={colors.navy} /> : items.length === 0 ? <Empty text="Henüz öneri gönderilmedi." /> : (
+      {/* pencerede sekme adı zaten "Önerdiklerin (n)": başlık yalnız iki bölüm alt alta gösterilirken */}
+      {section !== 'sent' && <Label>{`Önerdiklerin (${items?.length ?? 0})`}</Label>}
+      {!items ? <ActivityIndicator color={colors.ink} /> : items.length === 0 ? <Empty text="Henüz öneri gönderilmedi." /> : (
         <View style={{ gap: 10 }}>
           {groupSent(items).map((entry) => entry.kind === 'routine' ? (
             <RoutinePackage key={entry.group} items={entry.items} goals={goals} onEdit={(s) => setEditor({ open: true, editing: s })} />
@@ -221,7 +242,7 @@ function SuggestionCard({ s, onEdit }: { s: Suggestion; onEdit: () => void }) {
                 accessibilityHint={pending ? 'Öneriyi düzenle' : undefined} style={styles.card}>
                 <Text style={{ fontSize: 22 }}>{s.emoji}</Text>
                 <View style={{ flex: 1, gap: 5 }}>
-                  {s.kind === 'change' && <Text style={[styles.meta, { fontWeight: '700', color: colors.navy }]}>{s.change_remove ? 'Değişiklik önerisi · adımı bitir' : 'Değişiklik önerisi'}</Text>}
+                  {s.kind === 'change' && <Text style={[styles.meta, { fontWeight: '700', color: colors.text }]}>{s.change_remove ? 'Değişiklik önerisi · adımı bitir' : 'Değişiklik önerisi'}</Text>}
                   <Text style={styles.cardTitle}>{s.title}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <DifficultyBadge d={s.difficulty} coins={s.coins} />
@@ -246,12 +267,12 @@ function SuggestionCard({ s, onEdit }: { s: Suggestion; onEdit: () => void }) {
                     {s.updated_at ? ` · güncellendi ${new Date(s.updated_at).toLocaleDateString('tr-TR')}` : ''}
                   </Text>
                 </View>
-                {pending && <Ionicons name="create-outline" size={20} color={colors.navy} />}
+                {pending && <Ionicons name="create-outline" size={20} color={colors.ink} />}
               </Pressable>
             );
 }
 
-// Gönderilenler: aynı paketteki öneriler tek kartta (en yeni üstte); paketsiz öneriler tek tek
+// Önerdiklerin: aynı paketteki öneriler tek kartta (en yeni üstte); paketsiz öneriler tek tek
 type SentEntry = { kind: 'routine'; group: string; items: Suggestion[] } | { kind: 'single'; item: Suggestion };
 function groupSent(items: Suggestion[]): SentEntry[] {
   const out: SentEntry[] = [];
@@ -278,7 +299,7 @@ function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: 
   return (
     <View style={styles.pkg}>
       <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.pkgHead}>
-        <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.navy} /></View>
+        <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.ink} /></View>
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={styles.cardTitle}>{r.title} · {items.length} adım</Text>
           <Text style={styles.meta}>
@@ -305,24 +326,26 @@ function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: 
 }
 
 const styles = StyleSheet.create({
-  cta: { flexDirection: 'row', gap: 6, height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  cta: { flexDirection: 'row', gap: 6, height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   sub: { fontSize: 12, color: colors.muted, lineHeight: 17, marginTop: 8 },
-  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14 },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: colors.navy },
+  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow.card },
+  cardTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   meta: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, marginTop: 2 },
   date: { fontSize: 11, color: colors.faint },
   routines: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+  // hazır rutin kartı: kataloğun renk tonu (tint) kullanılmaz, beyaz kart (yeni görünüm: renk yalnız veride)
   routine: { borderRadius: radius.md, padding: 14, gap: 4, minHeight: 112 },
-  routineIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  newRoutine: { backgroundColor: '#fff', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, justifyContent: 'center' },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  pkg: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  routineFill: { backgroundColor: colors.card, ...shadow.card },
+  routineIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  newRoutine: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, justifyContent: 'center' },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  pkg: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
   pkgHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  pkgBar: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', marginTop: 4 },
+  pkgBar: { height: 6, borderRadius: 3, backgroundColor: colors.inset, overflow: 'hidden', marginTop: 4 },
   pkgFill: { height: 6, backgroundColor: colors.ok },
   pkgRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  pkgTime: { width: 40, fontSize: 12, fontWeight: '700', color: colors.navy },
-  routineTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  pkgTime: { width: 40, fontSize: 12, fontWeight: '700', color: colors.text },
+  routineTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
 });

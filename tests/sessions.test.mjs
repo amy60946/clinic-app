@@ -1,7 +1,7 @@
 // Seans planlama yardımcıları (src/lib/sessionCore.ts). Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepTasks, stripSummary, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
+import { prepTasks, stripSummary, splitThisMonth, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
          freeStarts, seriesDates, matchClient, weekdayOf, mondayOfDay, sessionWhen } from '../src/lib/sessionCore.ts';
 
 const S = (p = {}) => ({ id: 's', clinic_id: 'k', clinician_id: 'd1', link_id: 'L', title: null, series_id: null, starts_at: '2026-11-11T12:00:00.000Z',
@@ -178,4 +178,73 @@ test('stripSummary: sıradaki planlı seans, yapılan sayısı, notu bekleyen', 
   assert.equal(r.past, 2);
   assert.equal(r.due, 1);
   assert.equal(stripSummary([], {}, now).next, null);
+});
+
+test('Yaklaşan seanslar: bu ay görünür, kalanı "Dahasını göster"de', () => {
+  const at = (iso) => S({ id: iso, starts_at: iso });
+  const now = new Date('2026-12-07T09:00:00Z');
+  const up = [at('2026-12-10T12:00:00Z'), at('2026-12-31T20:30:00Z'), at('2026-12-31T21:30:00Z'), at('2027-01-07T12:00:00Z')];
+  const r = splitThisMonth(up, (x) => x.starts_at, now);
+  // 31 Aralık 21:30 UTC Türkiye'de 1 Ocak'tır
+  assert.deepEqual(r.shown.map((x) => x.id), ['2026-12-10T12:00:00Z', '2026-12-31T20:30:00Z']);
+  assert.deepEqual(r.more.map((x) => x.id), ['2026-12-31T21:30:00Z', '2027-01-07T12:00:00Z']);
+  // bu ay seans yoksa en yakın tek seans
+  const r2 = splitThisMonth(up.slice(3).concat(at('2027-02-01T12:00:00Z')), (x) => x.starts_at, now);
+  assert.deepEqual(r2.shown.map((x) => x.id), ['2027-01-07T12:00:00Z']);
+  assert.equal(r2.more.length, 1);
+  // hepsi bu ay
+  assert.equal(splitThisMonth(up.slice(0, 2), (x) => x.starts_at, now).more.length, 0);
+  assert.deepEqual(splitThisMonth([], (x) => x.starts_at, now), { shown: [], more: [] });
+  // ay sonu gecesi: Türkiye'de artık Ocak
+  const r3 = splitThisMonth(up.slice(2), (x) => x.starts_at, new Date('2026-12-31T21:10:00Z'));
+  assert.equal(r3.shown.length, 2);
+  assert.equal(r3.more.length, 0);
+});
+
+test('takvim görünümleri: ay ızgarası pazartesiyle başlar, ayı kapsar', async () => {
+  const { monthGrid, monthRange, addMonths, monthStart, multiDays, dayTitle, monthTitle, rangeTitle, firstName, weekDaysOf } = await import('../src/lib/sessionCore.ts');
+  const dec = monthGrid('2026-12-07');
+  assert.equal(dec.length, 5);
+  assert.equal(dec[0][0].day, '2026-11-30');
+  assert.equal(dec[0][0].inMonth, false);
+  assert.equal(dec[0][1].day, '2026-12-01');
+  assert.equal(dec[4][6].day, '2027-01-03');
+  assert.deepEqual(monthRange('2026-12-31'), { first: '2026-11-30', last: '2027-01-03' });
+  // her hafta günüyle başlayan bir ay: ilk hücre pazartesi, ayın 1'i doğru sütunda, her satır 7 gün
+  for (const m of ['2026-06', '2026-09', '2026-04', '2027-01', '2026-05', '2026-08', '2026-03']) {
+    const g = monthGrid(`${m}-15`);
+    const flat = g.flat();
+    assert.ok(g.every((w) => w.length === 7));
+    assert.equal(new Date(`${g[0][0].day}T12:00:00Z`).getUTCDay(), 1);
+    assert.equal(flat.filter((c) => c.inMonth).length, new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)), 0)).getUTCDate());
+    assert.ok(flat.find((c) => c.day === `${m}-01`).inMonth);
+  }
+  assert.equal(monthGrid('2027-02-10').length, 4);          // Şubat 2027 pazartesi başlar, 28 gün: 4 satır
+  assert.equal(monthGrid('2026-03-10').length, 6);          // Mart 2026 pazar başlar: 6 satır
+  assert.equal(addMonths('2026-12-07', 1), '2027-01-01');
+  assert.equal(addMonths('2027-01-31', -1), '2026-12-01');
+  assert.equal(addMonths('2026-01-15', -13), '2024-12-01');
+  assert.equal(monthStart('2026-12-31'), '2026-12-01');
+  assert.deepEqual(multiDays('2026-12-31', 2), ['2026-12-31', '2027-01-01']);
+  assert.equal(weekDaysOf('2026-12-09')[0], '2026-12-07');
+  assert.equal(dayTitle('2026-12-07'), '7 Aralık Pazartesi');
+  assert.equal(monthTitle('2026-12-07'), 'Aralık 2026');
+  assert.equal(rangeTitle('2026-12-07', '2026-12-13'), '7–13 Aralık');
+  assert.equal(rangeTitle('2026-12-07', '2026-12-13', true), '7–13 Aralık 2026');
+  assert.equal(rangeTitle('2026-11-30', '2026-12-06'), '30 Kasım – 6 Aralık');
+  assert.equal(rangeTitle('2026-12-28', '2027-01-03'), '28 Aralık 2026 – 3 Ocak 2027');
+  assert.equal(firstName('Ege Kaya'), 'Ege');
+  const { dayHead, countable } = await import('../src/lib/sessionCore.ts');
+  assert.equal(dayHead('2026-12-07'), 'Pzt 7 Ara');
+  assert.equal(countable({ link_id: null, status: 'planned' }), false);
+  assert.equal(countable({ link_id: 'L', status: 'postponed' }), false);
+  assert.equal(countable({ link_id: 'L', status: 'done' }), true);
+});
+
+test('takvim görünümleri: Türkiye saatiyle gün sınırı (gece yarısından sonraki seans ertesi güne düşer)', async () => {
+  const { monthRange, trToIso, trDay } = await import('../src/lib/sessionCore.ts');
+  const { first, last } = monthRange('2026-12-01');
+  assert.equal(trToIso(first, '00:00'), '2026-11-29T21:00:00.000Z');
+  assert.equal(trDay('2027-01-03T21:30:00Z'), '2027-01-04');   // ızgaranın dışı
+  assert.equal(trDay(trToIso(last, '23:30')), '2027-01-03');
 });

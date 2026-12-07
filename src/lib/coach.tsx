@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform, Animated, AccessibilityInfo } from 'react-native';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 
 // Yaptırarak öğreten tur (kullanıcı istekleri 3 Kasım 2026: "yazılar kısa, hangi tuşla yapılacağı akışta, ekranın geri kalanına
 // hafif siyah perde, önemli kısımları örnek çocuk üzerinden yaptır"; "insanlar yazı okumuyor, gösterimi önceliklendir — Plana ekle,
@@ -87,7 +87,7 @@ function Rich({ text, style, bold }: { text: string; style: object; bold: object
 
 type Rect = { x: number; y: number; w: number; h: number };
 const PAD = 6;
-const DIM = 'rgba(8, 12, 24, 0.5)';
+const DIM = colors.scrim;   // perde iki görünümde de koyu
 
 // Hedefin yeri: kaydırma ve yerleşim değişebildiği için tur açıkken kısa aralıkla ölçülür; web'de ekran dışındaysa bir kez kaydırılır
 function useTargetRect(c: Ctx | null, root: React.RefObject<View | null>, target: string | undefined) {
@@ -195,7 +195,7 @@ function Spot({ c, target, card }: { c: Ctx; target?: string; card: Card }) {
             <Pressable onPress={card.onSkip} hitSlop={8} accessibilityRole="button"><Text style={styles.skip}>Atla</Text></Pressable>
           )}
         </View>
-        {!!text && <Rich text={text} style={styles.text} bold={{ fontWeight: '800', color: colors.gold }} />}
+        {!!text && <Rich text={text} style={styles.text} bold={{ fontWeight: '800', color: colors.ink }} />}
         {lost && <Text style={styles.text}>↕ Kaydır</Text>}
         {(!!card.button || !!card.second) && (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 2 }}>
@@ -247,14 +247,14 @@ export function CoachSheetOverlay({ sheet }: { sheet: string }) {
 const styles = StyleSheet.create({
   dim: { position: 'absolute', backgroundColor: DIM },
   ring: { position: 'absolute', borderWidth: 4, borderColor: colors.gold, borderRadius: 4 },
-  card: { position: 'absolute', backgroundColor: colors.navy, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, gap: 6,
-    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
-  count: { fontSize: 11, fontWeight: '800', color: colors.gold },
-  title: { fontSize: 16, fontWeight: '800', color: '#fff' },
-  skip: { fontSize: 13, fontWeight: '600', color: '#C9CFE0' },
-  text: { fontSize: 14, color: '#E4E8F2', lineHeight: 20 },
-  next: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 9 },
-  nextText: { fontSize: 13, fontWeight: '800', color: colors.navy },
+  card: { position: 'absolute', backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, gap: 6,
+    ...shadow.sheet },
+  count: { fontSize: 11, fontWeight: '800', color: colors.amber },
+  title: { fontSize: 16, fontWeight: '800', color: colors.text },
+  skip: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  text: { fontSize: 14, color: colors.text, lineHeight: 20 },
+  next: { backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 9 },
+  nextText: { fontSize: 13, fontWeight: '800', color: colors.onInk },
   ghost: { paddingHorizontal: 8, paddingVertical: 9 },
-  ghostText: { fontSize: 13, fontWeight: '600', color: '#C9CFE0' },
+  ghostText: { fontSize: 13, fontWeight: '600', color: colors.muted },
 });

@@ -151,7 +151,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
             </View>
           ) : (
             <Pressable onPress={() => setPicking(true)} style={[s.card, s.row, { paddingVertical: 12 }]} accessibilityRole="button">
-              <Ionicons name={client ? 'person-outline' : 'calendar-clear-outline'} size={18} color={colors.navy} />
+              <Ionicons name={client ? 'person-outline' : 'calendar-clear-outline'} size={18} color={colors.ink} />
               <Text style={[s.body, { flex: 1 }]}>{client ? client.child_name : 'Danışansız blok'}</Text>
               <Text style={s.link}>Değiştir</Text>
             </Pressable>
@@ -184,7 +184,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
             </View>
           </View>
           {past && <Text style={[s.small, { color: colors.danger, marginTop: 6 }]} accessibilityRole="alert">Geçmiş bir tarih ya da saat seçilemez.</Text>}
-          {!CALENDAR_EXTRAS ? null : busy === null ? <ActivityIndicator style={{ marginTop: 8, alignSelf: 'flex-start' }} color={colors.navy} />
+          {!CALENDAR_EXTRAS ? null : busy === null ? <ActivityIndicator style={{ marginTop: 8, alignSelf: 'flex-start' }} color={colors.ink} />
             : free.length > 0 && (
               <View style={{ marginTop: 8 }}>
                 <Text style={[s.small, { marginBottom: 6 }]}>Uygun saatler · {shortDay(day)}</Text>

@@ -54,11 +54,11 @@ export default function RequestCard({ session, request, onDone }: {
   ]);
 
   return (
-    <View style={[s.card, { backgroundColor: '#FFF8E6', borderColor: '#F1DFAE', gap: 14 }]} accessibilityLabel="Ailenin saat önerisi">
+    <View style={[s.card, { backgroundColor: colors.amberBg, gap: 14 }]} accessibilityLabel="Ailenin saat önerisi">
       <View style={[s.row, { gap: 6 }]}>
-        <Ionicons name="time-outline" size={18} color="#7A5600" />
-        <Text style={[s.label, { flex: 1, color: '#7A5600' }]}>Aile yeni saat öneriyor</Text>
-        <Text style={[s.small, { color: '#7A5600' }]}>{leftText(request.expires_at, now)}</Text>
+        <Ionicons name="time-outline" size={18} color={colors.amber} />
+        <Text style={[s.label, { flex: 1, color: colors.amber }]}>Aile yeni saat öneriyor</Text>
+        <Text style={[s.small, { color: colors.amber }]}>{leftText(request.expires_at, now)}</Text>
       </View>
       <Text style={s.small}>{`Şu an: ${sessionWhen(session)}. Yanıt verene kadar eski saat geçerli.`}</Text>
 
@@ -68,8 +68,8 @@ export default function RequestCard({ session, request, onDone }: {
             const on = pick === i;
             return (
               <Pressable key={`${o.date}-${i}`} onPress={() => { setPick(i); setTime(optionStart(o)); }} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                style={({ pressed }) => [s.row, { paddingVertical: 10, borderTopWidth: i > 0 ? 1 : 0, borderTopColor: '#F1DFAE' }, pressed && { opacity: 0.7 }]}>
-                <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.navy} />
+                style={({ pressed }) => [s.row, { paddingVertical: 10, borderTopWidth: i > 0 ? 1 : 0, borderTopColor: colors.line }, pressed && { opacity: 0.7 }]}>
+                <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.ink} />
                 <Text style={[s.body, { flex: 1, fontWeight: on ? '700' : '500' }]}>{optionText(o)}</Text>
               </Pressable>
             );
@@ -128,4 +128,4 @@ export default function RequestCard({ session, request, onDone }: {
 }
 
 // web'de tarih / saat alanı çerçevesiz geldiği için çerçeveyi sarmalayan verir; telefonda alanın kendi çerçevesi var
-const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const, backgroundColor: '#fff' } : null;
+const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const, backgroundColor: colors.card } : null;

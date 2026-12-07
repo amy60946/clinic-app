@@ -24,7 +24,7 @@ export function NudgePrimer({ visible, userId, onClose }: { visible: boolean; us
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => answer(false)}>
       <View style={styles.scrim}>
         <View style={styles.dialog} accessibilityRole="alert">
-          <View style={styles.icon}><Ionicons name="notifications-outline" size={24} color={colors.navy} /></View>
+          <View style={styles.icon}><Ionicons name="notifications-outline" size={24} color={colors.ink} /></View>
           <Text style={styles.title}>Bildirimler</Text>
           <Text style={styles.text}>{PRIMER_TEXT}</Text>
           <Pressable onPress={() => answer(true)} accessibilityRole="button" style={({ pressed }) => [styles.primary, pressed && { opacity: 0.85 }]}>
@@ -80,18 +80,18 @@ export function NudgeSettings({ userId }: { userId: string }) {
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  dialog: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: radius.md, padding: 20, alignItems: 'stretch' },
-  icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
-  title: { fontSize: 18, fontWeight: '700', color: colors.navy, textAlign: 'center', marginTop: 12 },
+  scrim: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  dialog: { width: '100%', maxWidth: 400, backgroundColor: colors.card, borderRadius: radius.md, padding: 20, alignItems: 'stretch' },
+  icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  title: { fontSize: 18, fontWeight: '700', color: colors.ink, textAlign: 'center', marginTop: 12 },
   text: { fontSize: 14.5, lineHeight: 21, color: colors.text, textAlign: 'center', marginTop: 8 },
-  primary: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
-  primaryText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primary: { height: 50, borderRadius: radius.md, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
+  primaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   later: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  laterText: { fontSize: 15, fontWeight: '600', color: colors.navy },
-  section: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 28, marginBottom: 4 },
+  laterText: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  section: { fontSize: 16, fontWeight: '700', color: colors.ink, marginTop: 28, marginBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  label: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.navy },
+  label: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.ink },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   perm: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 10 },
 });

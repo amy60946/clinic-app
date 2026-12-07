@@ -141,6 +141,16 @@ export function attendance(sessions: Session[], now: Date) {
   return { done: past.filter((s) => s.status === 'done').length, missed: past.filter((s) => isMissed(s.status)).length, next };
 }
 
+// Danışan › Seanslar › Yaklaşan seanslar (kullanıcı geri bildirimi 7 Aralık 2026): önce yalnız bu ayın (Türkiye saati) seansları,
+// kalanı "Dahasını göster" ile. Bu ay seans yoksa en yakın tek seans görünür. Liste başlangıç saatine göre artan sıralı verilir.
+export function splitThisMonth<T>(upcoming: T[], startOf: (x: T) => string, now: Date): { shown: T[]; more: T[] } {
+  const month = trDay(now.toISOString()).slice(0, 7);
+  let n = upcoming.findIndex((x) => trDay(startOf(x)).slice(0, 7) > month);
+  if (n === -1) n = upcoming.length;
+  if (n === 0 && upcoming.length) n = 1;
+  return { shown: upcoming.slice(0, n), more: upcoming.slice(n) };
+}
+
 // Takvimin ek ayarları (çalışma saatleri, odalar, ailenin uygulamadan randevu alması, takvim aktarımı, dış takvim) ilk sürümde
 // gizli (kullanıcı kararı 30 Kasım 2026, Moyo Mercek: 13): kod ve veri durur, Takvim ayarları'nda yalnız aileye hatırlatma görünür.
 export const CALENDAR_EXTRAS = false;
@@ -287,3 +297,52 @@ export const feeInput = (fee: number | string | null | undefined) => {
   const t = feeText(fee);
   return t ? t.replace(/\sTL$/, '').replace(/\./g, '') : '';
 };
+
+/* ---------- Takvim görünümleri (yeni görünüm, 7 Aralık 2026): Liste · Gün · Çoklu gün · Ay; web'de Gün · Hafta · Ay · Liste ---------- */
+export const MONTH_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+export const WEEKDAY_TWO = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+export const WEEKDAY_SHORT = DOW;
+// Ayın ilk günü ("2026-12-07" → "2026-12-01"); n ay ileri / geri
+export const monthStart = (day: string) => `${day.slice(0, 7)}-01`;
+export function addMonths(day: string, n: number): string {
+  const [y, m] = day.split('-').map(Number);
+  const k = y * 12 + (m - 1) + n;
+  return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}-01`;
+}
+// Ay ızgarası: pazartesiyle başlayan haftalar, ayın bütün günlerini kapsar (önceki / sonraki ayın günleri inMonth: false)
+export type MonthCell = { day: string; inMonth: boolean };
+export function monthGrid(day: string): MonthCell[][] {
+  const first = monthStart(day), month = first.slice(0, 7);
+  const last = addDay(addMonths(first, 1), -1);
+  const weeks: MonthCell[][] = [];
+  for (let d = mondayOfDay(first); d <= last; d = addDay(d, 7)) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => { const x = addDay(d, i); return { day: x, inMonth: x.slice(0, 7) === month }; }));
+  }
+  return weeks;
+}
+// Ay ızgarasının ilk ve son günü (ikisi dahil): yükleme aralığı
+export function monthRange(day: string): { first: string; last: string } {
+  const g = monthGrid(day);
+  return { first: g[0][0].day, last: g[g.length - 1][6].day };
+}
+// Çoklu gün: day'den başlayan n gün
+export const multiDays = (day: string, n: number) => Array.from({ length: n }, (_, i) => addDay(day, i));
+export const weekDaysOf = (day: string) => multiDays(mondayOfDay(day), 7);
+
+// Başlıklar: "7 Aralık Pazartesi", "Aralık 2026", "7–13 Aralık", "30 Kasım – 6 Aralık", "29 Aralık 2026 – 4 Ocak 2027"
+const dmy = (day: string) => day.split('-').map(Number);
+export const dayTitle = (day: string) => { const [, m, d] = dmy(day); return `${d} ${MONTH_LONG[m - 1]} ${WEEKDAY_LONG[weekdayOf(day) - 1]}`; };
+export const monthTitle = (day: string) => { const [y, m] = dmy(day); return `${MONTH_LONG[m - 1]} ${y}`; };
+export function rangeTitle(from: string, to: string, withYear = false): string {
+  const [y1, m1, d1] = dmy(from), [y2, m2, d2] = dmy(to);
+  if (from === to) return `${d1} ${MONTH_LONG[m1 - 1]}${withYear ? ` ${y1}` : ''}`;
+  if (y1 !== y2) return `${d1} ${MONTH_LONG[m1 - 1]} ${y1} – ${d2} ${MONTH_LONG[m2 - 1]} ${y2}`;
+  if (m1 !== m2) return `${d1} ${MONTH_LONG[m1 - 1]} – ${d2} ${MONTH_LONG[m2 - 1]}${withYear ? ` ${y2}` : ''}`;
+  return `${d1}–${d2} ${MONTH_LONG[m2 - 1]}${withYear ? ` ${y2}` : ''}`;
+}
+// "Ege Kaya" → "Ege" (ay hücresindeki çip)
+export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+// Gün kartı başlığı: "Pzt 7 Ara"
+export const dayHead = (day: string) => { const [, m, d] = dmy(day); return `${DOW[weekdayOf(day) - 1]} ${d} ${MON[m - 1]}`; };
+// Görünümün sayılan seansları: danışanlı ve ertelenmemiş (danışansız blok seans sayılmaz)
+export const countable = (x: Pick<Session, 'link_id' | 'status'>) => !!x.link_id && x.status !== 'postponed';

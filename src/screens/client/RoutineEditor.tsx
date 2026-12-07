@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, Difficulty } from '../../theme';
+import { colors, radius, shadow, Difficulty } from '../../theme';
 import { Input, IconButton, DifficultyBadge, Segmented, Toggle } from '../../components/ui';
 import { ClinicianMe, saveOwnRoutine, deleteOwnRoutine } from '../../lib/clinic';
 import { OwnRoutine, OwnItem, RoutineRepeat, AGE_LABEL, normalizeTime, shiftTime } from '../../lib/routines';
@@ -120,7 +120,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
             {ICONS.map((n) => (
               <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" accessibilityState={{ selected: icon === n }}
                 style={[styles.icon, icon === n && styles.iconOn]}>
-                <Ionicons name={n} size={20} color={icon === n ? '#fff' : colors.navy} />
+                <Ionicons name={n} size={20} color={icon === n ? colors.onInk : colors.text} />
               </Pressable>
             ))}
           </View>
@@ -134,7 +134,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               return (
                 <Pressable key={a} disabled={!mine} onPress={() => setAges((l) => (on ? l.filter((x) => x !== a) : [...l, a]))}
                   accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.age, on && styles.iconOn]}>
-                  <Text style={[styles.ageText, on && { color: '#fff' }]}>{AGE_LABEL[a]}</Text>
+                  <Text style={[styles.ageText, on && { color: colors.onInk }]}>{AGE_LABEL[a]}</Text>
                 </Pressable>
               );
             })}
@@ -163,7 +163,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                           const on = (x.days ?? []).includes(k + 1);
                           return (
                             <Pressable key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
-                              <Text style={[styles.dayMiniText, on && { color: '#fff' }]}>{d}</Text>
+                              <Text style={[styles.dayMiniText, on && { color: colors.onInk }]}>{d}</Text>
                             </Pressable>
                           );
                         })}
@@ -192,11 +192,11 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                   <View style={styles.list}>
                     {results.map((t, i) => (
                       <Pressable key={t.id} onPress={() => add({ key: t.id, title: t.title, emoji: t.emoji, skill: t.skill, category: t.category, difficulty: t.difficulty, coins: t.coins })}
-                        style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: '#F7F8FA' }]} accessibilityRole="button">
+                        style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: colors.inset }]} accessibilityRole="button">
                         <Text style={{ fontSize: 18 }}>{t.emoji}</Text>
                         <Text style={[styles.task, { flex: 1, fontWeight: '500' }]}>{t.title}</Text>
                         <DifficultyBadge d={t.difficulty} coins={t.coins} />
-                        <Ionicons name="add-circle-outline" size={20} color={colors.navy} />
+                        <Ionicons name="add-circle-outline" size={20} color={colors.ink} />
                       </Pressable>
                     ))}
                     {!results.length && <Text style={[styles.small, { padding: 14 }]}>Sonuç yok.</Text>}
@@ -213,7 +213,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                     value={own.difficulty} onChange={(d) => setOwn({ ...own, difficulty: d })} />
                   <Pressable onPress={() => { if (!own.title.trim()) return; add({ title: own.title.trim(), emoji: own.emoji || '⭐', difficulty: own.difficulty }); setOwn({ title: '', emoji: '⭐', difficulty: 'easy' }); }}
                     style={styles.addBtn} accessibilityRole="button">
-                    <Ionicons name="add" size={18} color={colors.navy} />
+                    <Ionicons name="add" size={18} color={colors.ink} />
                     <Text style={styles.addText}>Adımı ekle</Text>
                   </Pressable>
                 </View>
@@ -233,7 +233,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
 
           {mine && (
             <Pressable onPress={save} disabled={busy} style={[styles.cta, busy && { opacity: 0.5 }]} accessibilityRole="button">
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>Rutini kaydet</Text>}
+              {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Rutini kaydet</Text>}
             </Pressable>
           )}
           {editing && mine && (
@@ -251,27 +251,27 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.text },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   icons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  iconOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  age: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line },
-  ageText: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
+  iconOn: { backgroundColor: colors.ink },
+  age: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card },
+  ageText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  timeBtn: { borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: '#FAFBFC' },
-  time: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
-  timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.navy, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.navy },
-  task: { fontSize: 14, fontWeight: '600', color: colors.navy },
+  timeBtn: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: colors.inset },
+  time: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
+  timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.text },
+  task: { fontSize: 14, fontWeight: '600', color: colors.text },
   daysMini: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  dayMini: { paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
-  dayMiniText: { fontSize: 11, fontWeight: '600', color: colors.navy },
-  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: '#fff' },
-  addText: { fontSize: 14, fontWeight: '700', color: colors.navy },
-  shareRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, marginTop: 6 },
-  cta: { height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  dayMini: { paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.inset },
+  dayMiniText: { fontSize: 11, fontWeight: '600', color: colors.text },
+  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card },
+  addText: { fontSize: 14, fontWeight: '700', color: colors.text },
+  shareRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 6, ...shadow.card },
+  cta: { height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors } from '../../theme';
 import { Card, Label, Empty } from '../../components/ui';
 import { WeeklyRateBars, RateBar, Stat } from '../../components/charts';
@@ -10,43 +10,69 @@ import {
 } from '../../lib/metrics';
 import type { ClientCtx } from './ClientScreen';
 import { skillName } from '../../skills';
-import { buildTrend, shortDigest, DEFAULT_WEEKS, type DigestRow } from '../../lib/trendCore';
-import { getTrendSource, loadSampleSource } from '../../lib/trendData';
-import { DigestRows } from './report/TrendView';
+import { digestText } from '../../lib/trendCore';
+import type { Topic } from '../../lib/topics';
+import TopicCard from '../../components/TopicCard';
+import { TopicBody } from './Topics';
+import { useLayout } from '../../lib/layout';
 import { track } from '../../lib/track';
 
 const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 
-/* ---------- Gelişim (eski adı Özet) ---------- */
+/* ---------- Gelişim › Özet ---------- */
 
-// Davranış trendinin kısa özeti (Moyo Mercek 2; ortak rapor.md §3.1): raporun "Özet ve öneriler"inden yön satırları ve seans önerisi
-function TrendBrief({ client, data, today, openReport }: ClientCtx) {
-  const [lines, setLines] = useState<DigestRow[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    const child = data.child?.name ?? client.child_name;
-    (data.sample ? loadSampleSource(today) : getTrendSource(client.link_id, client.child_id, today, data.abc))
-      .then((src) => { if (live) setLines(shortDigest(buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child }))); })
-      .catch(() => { if (live) setLines(null); });
-    return () => { live = false; };
-  }, [client.link_id, client.child_id, today, data]);
-  if (!lines?.length) return null;
+// Gelişim'in ilk sekmesi "Özet" (kullanıcı kararı 7 Aralık 2026): en üstte raporun "Seansta" satırı, altında izleme listesi
+// (hedef davranışlar ve rutinler; her biri aynı kapalı kart: ad, son dönemin değeri, 12 haftalık çizgi, ilk → son, etiket).
+// Olumlu / Olumsuz / Değişmedi satırları kalktı: yön her kartın etiketinde. Telefonda karta dokununca konunun rapordaki bölümü
+// alttan pencerede açılır (ClientScreen `openTopic`); geniş düzende liste solda, seçilen konu sağda.
+function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
+  const { desktop: web, width } = useLayout();
+  const desktop = web && width >= 1040;   // liste 360 + seçilen konu: dar web penceresinde sığmaz, konu alttan pencerede açılır
+  const [sel, setSel] = useState<string | null>(null);
+  if (!topics) return <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />;
+  const session = topics.trend.digest.find((r) => r.key === 'session');
+  const picked = topics.all.find((x) => x.id === sel) ?? topics.all[0] ?? null;
+  const open = (id: string) => { if (desktop) { setSel(id); track('topic.open', { kind: id.startsWith('b:') ? 'behavior' : 'routine', wide: true }); } else openTopic?.(id); };
+  const group = (title: string, list: Topic[], empty: string) => (
+    <View style={{ gap: 10 }}>
+      <Text style={styles.groupTitle}>{title}</Text>
+      {list.length === 0 && <Text style={styles.small}>{empty}</Text>}
+      {list.map((t) => <TopicCard key={t.id} topic={t} onPress={() => open(t.id)} selected={desktop && picked?.id === t.id} testID={`topic-${t.kind}`} />)}
+    </View>
+  );
+  const list = (
+    <View style={{ gap: 18 }}>
+      {group(`Hedef davranışlar · son ${topics.trend.n} hafta`, topics.behaviors, "Hedef davranış yok; Davranış bölümünden ekleyebilirsin.")}
+      {group('Rutinler', topics.routines, data.sample ? 'Rutin yok.' : "Son 4 haftada planlı adım yok.")}
+      {!!openReport && (
+        <Pressable onPress={() => { track('summary.trend_open'); openReport(); }} accessibilityRole="link" hitSlop={6} style={{ alignSelf: 'flex-start' }}>
+          <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.ink }}>Raporun tamamı ›</Text>
+        </Pressable>
+      )}
+    </View>
+  );
   return (
-    <>
-      <Label>{`Davranış trendi · son ${DEFAULT_WEEKS} hafta`}</Label>
-      <Card style={{ gap: 0, paddingBottom: openReport ? undefined : 0, overflow: 'hidden' }}>
-        <DigestRows rows={lines} bleed={20} />
-        {openReport && (
-          <Pressable onPress={() => { track('summary.trend_open'); openReport(); }} accessibilityRole="button" hitSlop={6} style={{ alignSelf: 'flex-start', paddingTop: 12 }}>
-            <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.navy }}>Raporun tamamı ›</Text>
-          </Pressable>
-        )}
-      </Card>
-    </>
+    <View style={{ gap: 16 }}>
+      {!!session && (
+        <View style={styles.session} accessible accessibilityLabel={`Seansta: ${digestText(session)}`}>
+          <Text style={styles.sessionLabel}>Seansta</Text>
+          <Text style={styles.sessionText}>{digestText(session)}</Text>
+        </View>
+      )}
+      {desktop && picked ? (
+        <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
+          <View style={{ width: 360 }}>{list}</View>
+          <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+            <Text style={styles.pickedTitle}>{picked.title}</Text>
+            <TopicBody topic={picked} d={topics} />
+          </View>
+        </View>
+      ) : list}
+    </View>
   );
 }
 
-// Sıra: raporun kısa özeti (12 hafta) en üstte, sonra Dönem seçici (period) ve onun göstergeleri
+// Sıra: Seansta + izleme listesi (12 hafta) en üstte, sonra Dönem seçici (period) ve onun göstergeleri
 export function SummaryTab({ period, ...ctx }: ClientCtx & { period?: React.ReactNode }) {
   const { data, today, weeks } = ctx;
   const from = windowStarts(today, weeks)[0];
@@ -56,7 +82,7 @@ export function SummaryTab({ period, ...ctx }: ClientCtx & { period?: React.Reac
   if (!o.planned) {
     return (
       <View>
-        <TrendBrief {...ctx} />
+        <Watchlist {...ctx} />
         {period}
         <Empty text="Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo'da rutin ekledikçe göstergeler burada oluşur." />
       </View>
@@ -64,7 +90,7 @@ export function SummaryTab({ period, ...ctx }: ClientCtx & { period?: React.Reac
   }
   return (
     <View>
-      <TrendBrief {...ctx} />
+      <Watchlist {...ctx} />
       {period}
       <Label>{`Son ${weeks} hafta (dünkü güne kadar)`}</Label>
       <View style={styles.stats}>
@@ -198,6 +224,11 @@ function TaskMotivation({ comps, from, to, taskId }: { comps: Completion[]; from
 // src/screens/behaviors). Eski kayıtların sayısı rapor, ilerleme notu ve seans hazırlığında görünmeye devam eder.
 
 const styles = StyleSheet.create({
+  groupTitle: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  session: { backgroundColor: colors.inset, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
+  sessionLabel: { fontSize: 12, fontWeight: '800', color: colors.text, letterSpacing: 0.3 },
+  sessionText: { fontSize: 14, color: colors.text, lineHeight: 20 },
+  pickedTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted },

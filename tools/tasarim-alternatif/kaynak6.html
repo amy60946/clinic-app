@@ -1,0 +1,502 @@
+<title>Moyo Mercek Seçenekler 6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
+<!--STIL-->
+<style>
+/* 6. tur (3 Aralık isteği): TradingView'deki "küçülen grafik" örneğinin Moyo Mercek'e uyarlanması. Hisse = hedef davranış / rutin,
+   grafik ekranı = raporun o karta ait bölümü. Çizimler uygulamanın açık renkleriyle ve dokunulabilir; veriler örnek. */
+.mk *{min-width:0}
+.mk [hidden]{display:none!important}
+.ph.mk{position:relative}
+.ph.mk .scr{overflow-y:auto;scrollbar-width:none;gap:7px}
+.ph.mk .scr::-webkit-scrollbar{display:none}
+.ph.mk .scr>*{flex:none}
+.mk svg.i{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mk .m{color:var(--m-muted);font-size:9px}
+.ph.mk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:84px;background:linear-gradient(to bottom,transparent,var(--m-bg) 42%);pointer-events:none}
+.ph.mk .dockbar,.ph.mk .mini,.ph.mk .fabm{z-index:1}
+.mk .dockbar.ctx span.on{background:rgba(15,27,61,.1);color:var(--m-navy)}
+.mk .strip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--m-line);border-radius:9px;padding:5px 8px;font-size:9px;color:var(--m-muted)}
+.mk .strip b{color:var(--m-navy)}
+.mk button{font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.mk button:focus-visible{outline:2px solid #C99A2E;outline-offset:1px;border-radius:8px}
+.mk .cap{font-size:8px;font-weight:700;letter-spacing:.05em;color:var(--m-muted);padding:4px 2px 0}
+.mk .sp{height:96px}
+/* hap sekmeler (3 Aralık kararı) */
+.mk .pills{display:flex;gap:5px}
+.mk .pills span{border:1px solid var(--m-line);background:#fff;border-radius:99px;padding:5px 11px;font-size:9.5px;font-weight:600;color:var(--m-navy)}
+.mk .pills span.on{background:var(--m-navy);border-color:var(--m-navy);color:#fff;font-weight:700}
+/* izleme listesi satırı: ad · mini çizgi · son değer · etiket */
+.mk .wl{background:#fff;border:1px solid var(--m-line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.mk .wl>*+*{border-top:1px solid var(--m-line)}
+.mk .wl button{display:grid;grid-template-columns:minmax(0,1fr) 44px 46px;align-items:center;gap:6px;padding:8px 9px;width:100%}
+.mk .wl b{display:block;font-size:10px;color:var(--m-navy);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .wl .v{text-align:right;font-size:10px;font-weight:700;color:var(--m-navy);font-variant-numeric:tabular-nums;line-height:1.2}
+.mk .wl .v i{display:block;font-style:normal;font-weight:600;font-size:8px}
+.mk svg.sk{width:44px;height:18px;fill:none;stroke:var(--m-navy);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mk .up{color:#B3263E}.mk .dn{color:#2F7D4A}.mk .eq{color:#565D70}
+.mk .tg{display:inline-flex;align-items:center;gap:3px;border-radius:99px;padding:1px 7px;font-size:8.5px;font-weight:700;line-height:15px;white-space:nowrap}
+.mk .tg.bad{background:#FDE7EA;color:#B3263E}.mk .tg.good{background:#E6F4EA;color:#2F7D4A}.mk .tg.flat{background:#ECEEF3;color:#565D70}
+/* küçük hap (mini): alt çubuğun üstünde */
+.mk .mini{position:absolute;left:14px;right:14px;bottom:56px;height:36px;border-radius:18px;background:#fff;border:1px solid rgba(15,27,61,.14);box-shadow:0 5px 16px rgba(15,27,61,.18);display:flex;align-items:center;gap:7px;padding:0 10px 0 12px}
+.mk .mini .nm{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.mk .mini .nm b{font-size:9.5px;color:var(--m-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .mini .nm span{font-size:8.5px;font-weight:600}
+.mk .mini .chev{width:20px;height:20px;border-radius:10px;background:var(--m-today);display:grid;place-items:center;color:var(--m-navy);flex:none}
+.mk .mini .chev svg.i{width:10px;height:10px;stroke-width:2.4;transform:rotate(180deg)}
+.mk .mini.withfab{right:58px}
+.mk .fabm{position:absolute;right:14px;bottom:56px;width:36px;height:36px;border-radius:18px;background:var(--m-navy);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,27,61,.32)}
+.mk .fabm svg.i{width:15px;height:15px;stroke-width:2.4}
+.ph.mk.pinless .mini{display:none}
+/* tam ekran grafik sayfası ve alttan pencere */
+.mk .full{position:absolute;inset:0;z-index:3;background:var(--m-bg);display:flex;flex-direction:column;border-radius:inherit;overflow:hidden}
+.mk .full .top{display:flex;align-items:center;gap:7px;padding:26px 12px 8px;background:#fff;border-bottom:1px solid var(--m-line)}
+.mk .full .top .ttl{flex:1;font-size:11.5px;font-weight:700;color:var(--m-navy);line-height:1.25}
+.mk .rb{width:24px;height:24px;border-radius:12px;background:var(--m-today);display:grid;place-items:center;color:var(--m-navy);flex:none}
+.mk .rb svg.i{width:11px;height:11px;stroke-width:2.4}
+.mk .full .bd,.mk .sheet .bd{flex:1;overflow-y:auto;scrollbar-width:none;padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.mk .scrim{position:absolute;inset:0;z-index:2;background:rgba(10,14,28,.42);border-radius:inherit}
+.mk .sheet{position:absolute;left:0;right:0;bottom:0;top:13%;z-index:3;background:var(--m-bg);border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -6px 20px rgba(15,27,61,.2)}
+.mk .sheet .hdl{width:30px;height:4px;border-radius:2px;background:#C5C9D3;margin:6px auto 0}
+.mk .sheet .top{display:flex;align-items:flex-start;gap:7px;padding:8px 10px 9px 12px;background:#fff;border-bottom:1px solid var(--m-line)}
+.mk .sheet .top .ttl{flex:1;font-size:11.5px;font-weight:700;color:var(--m-navy);line-height:1.25}
+.mk .sheet .head{background:#fff}
+.mk .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mk .kpi>div{background:#fff;border:1px solid var(--m-line);border-radius:9px;padding:6px 6px;display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-height:40px}
+.mk .kpi .m{font-size:8.5px;white-space:nowrap}
+.mk .kpi .tg{padding:1px 5px;font-size:8px;align-self:flex-start}
+.mk .kpi b{font-size:12px;color:var(--m-navy);font-variant-numeric:tabular-nums}
+.mk .ch{background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:8px 8px 4px}
+.mk .ch svg{display:block;width:100%;height:auto}
+.mk .ch .cn{font-size:8.5px;color:var(--m-muted);display:flex;justify-content:space-between;padding:0 2px 3px}
+.mk .tx{background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:2px;font-size:9.5px;line-height:1.4}
+.mk .tx b{font-size:9px;color:var(--m-navy)}
+.mk .rowf{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:8px 9px;font-size:9.5px;font-weight:700;color:var(--m-navy)}
+.mk .rowf .m{margin-left:auto;font-weight:500}
+.mk .dots{display:flex;justify-content:center;gap:4px;padding:2px 0}
+.mk .dots i{width:5px;height:5px;border-radius:3px;background:#C5C9D3;display:block}
+.mk .dots i.on{background:var(--m-navy);width:12px}
+.mk .pin{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--m-line);background:#fff;border-radius:99px;padding:4px 10px;font-size:9px;font-weight:700;color:var(--m-navy);flex:none}
+.mk .pin.on{background:var(--m-navy);border-color:var(--m-navy);color:#fff}
+.mk .note{background:#FBF6EA;border:1px solid #EADFC4;border-radius:10px;padding:8px 9px;font-size:9.5px;line-height:1.45;color:#4A4433;display:flex;flex-direction:column;gap:4px}
+.mk .note b{font-size:9px;color:#6B5A1E}
+.mk .ln{height:6px;border-radius:3px;background:#E9E1CC}
+/* web çizimi */
+.wbwrap{margin-top:14px;overflow-x:auto;max-width:870px}
+.wb{border:5px solid var(--bezel);border-radius:14px;overflow:hidden;min-width:660px;background:var(--m-bg);font:500 10.5px/1.35 var(--body);color:var(--m-text);display:grid;grid-template-columns:148px 1fr;max-width:860px}
+.wb .wbtop{grid-column:1/-1;display:flex;align-items:center;gap:5px;background:#E4E7EE;border-bottom:1px solid var(--m-line);padding:5px 9px;font-size:9px;color:#565D70}
+.wb .wbtop i{width:7px;height:7px;border-radius:4px;background:#B4BAC8;display:block}
+.wb .wbtop span{margin-left:8px;background:#fff;border-radius:6px;padding:1px 10px}
+.wb .side{background:#fff;border-right:1px solid var(--m-line);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.wb .side .who{font-size:12px;font-weight:700;color:var(--m-navy);padding:2px 6px 4px}
+.wb .side .g{font-size:8px;font-weight:700;letter-spacing:.05em;color:var(--m-muted);padding:8px 6px 3px}
+.wb .side span{padding:5px 6px;border-radius:7px;font-weight:600}
+.wb .side span.on{background:var(--m-today);color:var(--m-navy);font-weight:700}
+.wb .main{padding:12px 14px 16px;display:flex;flex-direction:column;gap:9px}
+.wb .split{display:grid;grid-template-columns:232px 1fr;gap:10px;align-items:start}
+.wb .pane{background:#fff;border:1px solid var(--m-line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.wb .pane{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+.wb .pane>.pt,.wb .pane>.kpi{grid-column:1/-1}
+.wb .pane>.pt{font-size:12.5px;font-weight:700;color:var(--m-navy)}
+.wb .pane>.ch{grid-column:1;grid-row:3/span 3}
+.wb .pane>.tx,.wb .pane>.rowf{grid-column:2}
+.wb .pane .kpi{max-width:330px}
+.wb .wl button.on{background:#EEF1F8;box-shadow:inset 2px 0 0 var(--m-navy)}
+.wbhint{display:none;font-size:12px;font-weight:700;color:var(--ink);margin-top:8px}
+@media (max-width:700px){.wbhint{display:block}}
+/* sayfa */
+.inv{margin-top:18px;display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr);gap:22px;align-items:start;max-width:900px}
+@media (max-width:640px){.inv{grid-template-columns:1fr}.inv .ph{justify-self:center}}
+ol.cont{margin:0;padding-left:20px;display:grid;gap:7px;font-size:14px}
+ol.cont b{color:var(--ink)}
+.touch{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--soft);border-radius:10px;padding:5px 11px;margin-top:10px}
+.why,.qs,.note2,.same,.topic>.sub{max-width:860px}
+.q fieldset legend{padding-bottom:6px}
+.note2{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.same{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.same b{color:var(--ink)}
+ul.pc li{display:block;position:relative;padding-left:22px}
+ul.pc li::before{position:absolute;left:0;top:0}
+label.pick input,.q input[type=radio]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;margin:0;border:2px solid var(--muted);border-radius:50%;background:transparent;cursor:pointer}
+label.pick input:checked,.q input[type=radio]:checked{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 42%,transparent 46%)}
+.q input[type=radio]{width:15px;height:15px}
+table.feat{max-width:860px}
+table.feat td:first-child{font-weight:600;color:var(--ink)}
+@media (max-width:600px){table.feat td,table.feat th{padding:6px 5px}
+  .dock-in{flex-wrap:nowrap}.dock-in:has(#yedek:not([hidden])){flex-wrap:wrap}#ozet{flex:1 1 auto}
+  .q fieldset label{width:100%;border-radius:12px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!--TANIMLAR-->
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3H7l3-3-1-6zM12 12v9"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></symbol>
+  </defs>
+</svg>
+
+<!-- ortak parçalar -->
+<template id="t-head"><div class="sb"></div><div class="hd"><span class="rnd"><svg class="i"><use href="#i-back"/></svg></span><div class="g"><div class="t">Nazlı <svg class="i" style="width:9px;height:9px"><use href="#i-down"/></svg></div></div><span class="rnd"><svg class="i"><use href="#i-bell"/></svg></span></div></template>
+<template id="t-strip"><div class="strip"><svg class="i"><use href="#i-cal"/></svg><span><b>Sıradaki seans</b> · Çar 9 Ara · 15:00</span><svg class="i" style="margin-left:auto;width:10px;height:10px"><use href="#i-fwd"/></svg></div></template>
+<template id="t-dock-n"><div class="dockbar ctx"><span><svg class="i"><use href="#i-list"/></svg>Rutin</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranış</span><span><svg class="i"><use href="#i-chart"/></svg>Gelişim</span><span class="on"><svg class="i"><use href="#i-note"/></svg>Notlar</span></div></template>
+<template id="t-dock-g"><div class="dockbar ctx"><span><svg class="i"><use href="#i-list"/></svg>Rutin</span><span><svg class="i"><use href="#i-pulse"/></svg>Davranış</span><span class="on"><svg class="i"><use href="#i-chart"/></svg>Gelişim</span><span><svg class="i"><use href="#i-note"/></svg>Notlar</span></div></template>
+<template id="t-sk-up"><svg class="sk" viewBox="0 0 44 18" aria-hidden="true"><path d="M1 13 L7 12 L13 13 L19 11 L25 12 L31 8 L37 6 L43 4"/></svg></template>
+<template id="t-sk-dn"><svg class="sk" viewBox="0 0 44 18" aria-hidden="true"><path d="M1 4 L7 5 L13 4 L19 7 L25 9 L31 11 L37 12 L43 14"/></svg></template>
+<template id="t-sk-eq"><svg class="sk" viewBox="0 0 44 18" aria-hidden="true"><path d="M1 9 L7 10 L13 8 L19 9 L25 10 L31 9 L37 8 L43 9"/></svg></template>
+<template id="t-sk-rt"><svg class="sk" viewBox="0 0 44 18" aria-hidden="true"><path d="M1 13 L7 12 L13 12 L19 10 L25 9 L31 7 L37 6 L43 5"/></svg></template>
+<!-- izleme listesi: hedef davranışlar ve rutinler (örnek veri) -->
+<template id="t-wl">
+  <div class="cap">HEDEF DAVRANIŞLAR · haftada olay</div>
+  <div class="wl">
+    <button type="button" data-go="c"><span><b>Kardeşine vurma</b><span class="tg bad">↑ Olumsuz</span></span><span data-tpl="t-sk-up"></span><span class="v">5<i class="up">3'ten</i></span></button>
+    <button type="button" data-go="c"><span><b>Ekranı kapatırken ağlama</b><span class="tg good">↓ Olumlu</span></span><span data-tpl="t-sk-dn"></span><span class="v">2<i class="dn">6'dan</i></span></button>
+    <button type="button" data-go="c"><span><b>Yatma saati direnci</b><span class="tg flat">Değişmedi</span></span><span data-tpl="t-sk-eq"></span><span class="v">3<i class="eq">3'ten</i></span></button>
+  </div>
+  <div class="cap">RUTİNLER · tamamlama</div>
+  <div class="wl">
+    <button type="button" data-go="c"><span><b>Sabah rutini</b><span class="tg good">↑ Olumlu</span></span><span data-tpl="t-sk-rt"></span><span class="v">%78<i class="dn">%62'den</i></span></button>
+    <button type="button" data-go="c"><span><b>Sakin bir akşam</b><span class="tg flat">Değişmedi</span></span><span data-tpl="t-sk-eq"></span><span class="v">%54<i class="eq">%55'ten</i></span></button>
+  </div>
+</template>
+<!-- grafik sayfasının içi: raporun "Kardeşine vurma" kartı (örnek veri) -->
+<template id="t-chart">
+  <div class="kpi">
+    <div><span class="m">Son 4 hafta</span><b>5 <span class="m">/ hafta</span></b></div>
+    <div><span class="m">Önceki dönem</span><b>3 <span class="m">/ hafta</span></b></div>
+    <div><span class="m">Durum</span><span class="tg bad">↑ Olumsuz</span></div>
+  </div>
+  <div class="ch">
+    <div class="cn"><span>Haftada olay · son 12 hafta</span><span>Örnek veri</span></div>
+    <svg viewBox="0 0 236 106" role="img" aria-label="Çizgi grafik: Kardeşine vurma, haftada olay sayısı; 8. haftada müdahale işareti, son haftalarda artış">
+      <g stroke="#E8EAEF" stroke-width="1"><path d="M22 14H230M22 44H230M22 74H230"/></g>
+      <path d="M22 88H230" stroke="#C5C9D3" stroke-width="1"/>
+      <g font-size="9" fill="#6B7285" font-family="Inter,system-ui,sans-serif"><text x="16" y="17" text-anchor="end">6</text><text x="16" y="47" text-anchor="end">4</text><text x="16" y="77" text-anchor="end">2</text><text x="24" y="100">8 Eyl</text><text x="228" y="100" text-anchor="end">30 Kas</text></g>
+      <path d="M155 10V88" stroke="#8A91A3" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="151" y="9" font-size="9" fill="#565D70" text-anchor="end" font-family="Inter,system-ui,sans-serif">Müdahale: 3 Kas</text>
+      <path d="M26 59 L44.5 44 L63 59 L81.5 44 L100 59 L118.5 44 L137 59 L155.5 59 L174 44 L192.5 29 L211 29 L229.5 14" fill="none" stroke="#0F1B3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="229.5" cy="14" r="4" fill="#0F1B3D" stroke="#fff" stroke-width="2"/>
+      <text x="221" y="11" font-size="9.5" font-weight="700" fill="#0F1B3D" text-anchor="end" font-family="Inter,system-ui,sans-serif">6</text>
+    </svg>
+  </div>
+  <div class="tx"><b>Bulgu</b><span>Son 4 haftada haftada ortalama 5 olay; önceki dönemde 3. Müdahaleden sonra azalma görülmedi.</span></div>
+  <div class="tx"><b>Öneri</b><span>Seansta aileyle stratejinin evde nasıl uygulandığını konuşun.</span></div>
+  <div class="rowf"><svg class="i" style="width:10px;height:10px"><use href="#i-fwd"/></svg>Ayrıntı<span class="m">tetikleyiciler, saatler, stratejiler</span></div>
+</template>
+<template id="t-notes">
+  <div class="note"><b>30 Kas · Seans notu</b><span>Anne, zamanlayıcıyı akşam yemeğinden sonra kullanmaya başladıklarını söyledi. Kardeşle oyun sırasında…</span><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div></div>
+  <div class="note"><b>23 Kas · Not</b><div class="ln" style="width:88%"></div><div class="ln" style="width:95%"></div><div class="ln" style="width:52%"></div></div>
+  <div class="note"><b>16 Kas · Not</b><div class="ln" style="width:80%"></div><div class="ln" style="width:64%"></div></div>
+</template>
+
+<div class="wrap">
+  <header>
+    <span class="ref">3 Aralık isteği · TradingView örneği</span>
+    <h1>Moyo Mercek seçenekleri, 6. tur</h1>
+    <p class="lead">Paylaştığınız kayıtta TradingView'in grafiği küçük bir hapa indirip her ekrandan tek dokunuşla geri açtığını gördüm. Aşağıda bu fikrin Moyo Mercek'te üç ayrı kuruluşu var: hisse yerine hedef davranış ve rutin, grafik ekranı yerine raporun o konuya ait bölümü. Hiçbiri ürüne girmedi; seçtiğinizi önce önizlemeye işlerim, siz bakıp onaylayınca ürüne alırım.</p>
+    <div class="how"><span><b>1</b> Her konuda bir seçeneği işaretleyin.</span><span><b>2</b> Alttaki <b>Seçimlerimi kopyala</b> düğmesine basın.</span><span><b>3</b> Kopyalanan satırı sohbete yapıştırın.</span></div>
+    <span class="touch">Çizimler dokunulabilir: hapa, satırlara ve oklara dokunun. Sayılar örnek veridir.</span>
+    <nav class="toc" aria-label="Konular">
+      <a href="#video">Kayıtta ne var</a><a href="#model">T1 · Hangi kuruluş</a><a href="#seans">T2 · Seans penceresi</a><a href="#web">Web'de</a><a href="#moyo">T3 · Moyo</a><a href="#ozetim">Önerimin özeti</a>
+    </nav>
+  </header>
+
+  <!-- ================= kayıt ================= -->
+  <section class="topic" id="video">
+    <h2>Kayıtta ne var</h2>
+    <p class="sub">60 saniyelik kaydı kare kare inceledim. Gördüğüm şey bir "alttan pencere" değil, müzik uygulamalarındaki küçük oynatıcıya benzeyen iki durumlu bir düzen.</p>
+    <div class="inv">
+      <div class="ph mk" style="height:480px" data-panes aria-label="Çizim: kayıttaki düzenin sade şeması. Altta hap, dokununca tam ekran grafik">
+        <div data-tpl="t-head"></div>
+        <div class="scr">
+          <div class="cap">İZLEME LİSTESİ</div>
+          <div data-tpl="t-wl"></div>
+          <div class="sp"></div>
+        </div>
+        <button type="button" class="mini" data-go="c" aria-label="Kardeşine vurma: grafiği aç"><span class="nm"><b>Kardeşine vurma</b><span class="up">5 / hafta · ↑ 3'ten</span></span><span data-tpl="t-sk-up"></span><span class="chev"><svg class="i"><use href="#i-down"/></svg></span></button>
+        <div data-tpl="t-dock-g"></div>
+        <div class="full" data-pane="c" hidden>
+          <div class="top"><span class="ttl">Kardeşine vurma</span><button type="button" class="rb" data-go="x" aria-label="Grafiği küçült"><svg class="i"><use href="#i-down"/></svg></button></div>
+          <div class="bd"><div data-tpl="t-chart"></div></div>
+        </div>
+      </div>
+      <div>
+        <ol class="cont">
+          <li><b>İki durum var.</b> Grafik ya alt menünün üstünde küçük bir hap ya da tam ekran. Yarım açık bir ara durum yok.</li>
+          <li><b>Hap özet taşıyor.</b> Sembolün adı, son fiyat, günlük değişim (yeşil / kırmızı), minik bir çizgi ve yukarı ok.</li>
+          <li><b>Tek dokunuşla açılıp kapanıyor.</b> Hapa dokununca grafik ekranı kaplıyor; sağ üstteki aşağı okla küçülüyor ve kaldığınız ekrana, kaldığınız satıra dönüyorsunuz.</li>
+          <li><b>Hap her ekranda duruyor.</b> Dört alt sekme arasında gezerken ve liste kayarken yerinde kalıyor; grafikte başka sembole geçilirse hap da onu gösteriyor.</li>
+          <li><b>Liste kayınca alt menü küçülüyor.</b> Alt menü tek yuvarlak düğmeye iniyor, hap onun yanına geçiyor. Bizim alt menümüz de kayarken küçülüyor; aynı satırı paylaşabilirler.</li>
+        </ol>
+        <p class="note2">Emin olamadıklarım: kayıtta parmak izi görünmüyor, bu yüzden hapın sürüklenip sürüklenmediğini ve semboller arasında yana kaydırma olup olmadığını söyleyemem. Gördüğüm bütün açma ve kapamalar dokunuşla.</p>
+      </div>
+    </div>
+    <div class="tblwrap" style="margin-top:20px">
+      <table class="feat">
+        <thead><tr><th>TradingView'de</th><th>Moyo Mercek'te karşılığı</th></tr></thead>
+        <tbody>
+          <tr><td>Hisse (sembol)</td><td>Bir hedef davranış ya da bir rutin</td></tr>
+          <tr><td>Son fiyat</td><td>Son dönemin değeri: haftada olay sayısı ya da rutinin tamamlanma yüzdesi</td></tr>
+          <tr><td>Günlük değişim</td><td>Önceki döneme göre değişim ve rapordaki etiketi (Olumlu · Olumsuz · Değişmedi)</td></tr>
+          <tr><td>Grafik ekranı</td><td>Raporun o konuya ait bölümü: grafik, Bulgu, Öneri, Ayrıntı</td></tr>
+          <tr><td>İzleme listesi</td><td>Hedef davranışların ve rutinlerin tek listesi (bugün Rapor'da alt alta, Gelişim'de kısa özet olarak duruyor)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= T1 ================= -->
+  <section class="topic" id="model">
+    <h2>Moyo Mercek: T1 · Hangi kuruluş</h2>
+    <p class="sub">Üçünde de içerik aynı: bugünkü raporun sayıları, grafiği ve cümleleri. Fark, grafiğe nereden girildiği ve ekranda kalıcı bir parça olup olmadığı.</p>
+    <div class="opts">
+      <article class="opt">
+        <div class="opt-h"><span class="tag">A</span><h3>Sabit hap</h3></div>
+        <div class="ph mk" style="height:548px" data-panes aria-label="Çizim A: Notlar ekranında alt menünün üstünde sabit hap; dokununca tam ekran grafik">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div data-tpl="t-strip"></div>
+            <div data-tpl="t-notes"></div>
+            <div class="sp"></div>
+          </div>
+          <button type="button" class="mini" data-go="c" aria-label="Kardeşine vurma: grafiği aç"><span class="nm"><b>Kardeşine vurma</b><span class="up">5 / hafta · ↑ 3'ten</span></span><span data-tpl="t-sk-up"></span><span class="chev"><svg class="i"><use href="#i-down"/></svg></span></button>
+          <div data-tpl="t-dock-n"></div>
+          <div class="full" data-pane="c" hidden>
+            <div class="top"><span class="ttl">Kardeşine vurma</span><button type="button" class="rb" data-go="x" aria-label="Grafiği küçült"><svg class="i"><use href="#i-down"/></svg></button></div>
+            <div class="bd"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><div data-tpl="t-chart"></div></div>
+          </div>
+        </div>
+        <ul class="pc"><li>Kayıttakinin aynısı: her bölümde tek dokunuşla grafik, tek dokunuşla geri.</li><li>Not yazarken ya da rutine bakarken yerinizi kaybetmezsiniz.</li><li class="con">Ekranın altında üç yüzen parça olur: alt menü, hap ve Davranış'taki "+" düğmesi.</li><li class="con">Hapta hangi konunun durduğu öğrenilmesi gereken yeni bir kavram (son baktığınız konu).</li><li class="con">Hiç kullanmayan uzmanın ekranında da hep yer tutar.</li></ul>
+        <label class="pick"><input type="radio" name="t1" value="A"> A'yı seç</label>
+      </article>
+
+      <article class="opt">
+        <div class="opt-h"><span class="tag">B</span><h3>Liste ve alttan grafik penceresi</h3></div>
+        <div class="ph mk pinless" style="height:548px" data-panes aria-label="Çizim B: Gelişim'de izleme listesi; satıra dokununca grafik alttan pencerede açılır">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div data-tpl="t-strip"></div>
+            <div class="pills"><span class="on">Gelişim</span><span>Rapor</span></div>
+            <div data-tpl="t-wl"></div>
+            <div class="sp"></div>
+          </div>
+          <div data-tpl="t-dock-g"></div>
+          <div class="scrim" data-pane="c" hidden data-go="x"></div>
+          <div class="sheet" data-pane="c" hidden>
+            <div class="head"><div class="hdl"></div><div class="top"><span class="ttl">Kardeşine vurma</span><button type="button" class="rb" data-go="x" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+            <div class="bd"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><div data-tpl="t-chart"></div></div>
+          </div>
+        </div>
+        <ul class="pc"><li>Yeni kalıcı parça yok; ekran bugünkü kadar sade.</li><li>Davranış bölümünde seçtiğiniz alttan pencereyle aynı dil: dokun, bak, aşağı çekip kapat.</li><li>Pencerede sağa sola kaydırınca sıradaki konuya geçilir; uzun raporu aşağı kaydırmak gerekmez.</li><li class="con">Notlar'dayken grafiğe bakmak iki dokunuş: önce Gelişim, sonra satır.</li></ul>
+        <label class="pick"><input type="radio" name="t1" value="B"> B'yi seç</label>
+      </article>
+
+      <article class="opt rec">
+        <div class="opt-h"><span class="tag">C</span><h3>B ve isteyene iğne</h3><span class="badge">Önerim</span></div>
+        <div class="ph mk pinless" style="height:548px" data-panes data-pinroot aria-label="Çizim C: B'nin aynısı; pencerede İğnele düğmesi var, iğnelenince hap çıkar">
+          <div data-tpl="t-head"></div>
+          <div class="scr">
+            <div data-tpl="t-strip"></div>
+            <div class="pills"><span class="on">Gelişim</span><span>Rapor</span></div>
+            <div data-tpl="t-wl"></div>
+            <div class="sp"></div>
+          </div>
+          <button type="button" class="mini" data-go="c" aria-label="İğnelenen konu, Kardeşine vurma: grafiği aç"><svg class="i" style="width:11px;height:11px;color:var(--m-navy)"><use href="#i-pin"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="up">5 / hafta · ↑ 3'ten</span></span><span data-tpl="t-sk-up"></span><span class="chev"><svg class="i"><use href="#i-down"/></svg></span></button>
+          <div data-tpl="t-dock-g"></div>
+          <div class="scrim" data-pane="c" hidden data-go="x"></div>
+          <div class="sheet" data-pane="c" hidden>
+            <div class="head"><div class="hdl"></div><div class="top"><span class="ttl">Kardeşine vurma</span><button type="button" class="pin" data-pin aria-pressed="false"><svg class="i" style="width:10px;height:10px"><use href="#i-pin"/></svg><span>İğnele</span></button><button type="button" class="rb" data-go="x" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+            <div class="bd"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><div data-tpl="t-chart"></div></div>
+          </div>
+        </div>
+        <ul class="pc"><li>B'nin aynısı ve bütün artıları: liste, alttan pencere, sade ekran.</li><li>Bir konuyu iğnelerseniz hap çıkar ve o danışanın bütün bölümlerinde durur; iğneyi kaldırınca kaybolur.</li><li>Hapta ne durduğu belli: sizin seçtiğiniz konu.</li><li class="con">İğnenin varlığı keşfedilmeli; ilk açılışta tek satırlık ipucu gerekir.</li><li class="con">İki adımda kurulur: önce liste ve pencere, sonra iğne.</li></ul>
+        <label class="pick"><input type="radio" name="t1" value="C"> C'yi seç</label>
+      </article>
+    </div>
+    <p class="note2">C çiziminde deneyin: bir satıra dokunun, pencerede <b>İğnele</b>'ye basın, pencereyi kapatın. Hap alt menünün üstünde belirir.</p>
+    <div class="why"><p><b>Neden C:</b> hapın asıl kazancı başka bir bölümdeyken (not yazarken, rutine bakarken) grafiğe gidip geri gelebilmek. Bu, her danışanda değil, üstünde çalıştığınız bir konu varken işe yarıyor. Sabit hap ise ekranın altını kalabalıklaştırıyor: Apple'ın kılavuzu alt menüye eklenen bu tür bir parçanın yer kapladığını ve menüyle birlikte küçültülmesi gerektiğini söylüyor; Spotify'ın tasarım ekibi de kullanıcıların bir kısmının çubuğa dokununca büyük görünümün açıldığını fark etmediğini yazmış (bu sonuncusunu yalnız arama özetinden biliyorum). Bu yüzden hapı isteyene bırakıyorum, varsayılanı sade tutuyorum.</p></div>
+  </section>
+
+  <!-- ================= T2 ================= -->
+  <section class="topic" id="seans">
+    <h2>Moyo Mercek: T2 · Seans penceresinde de olsun mu</h2>
+    <p class="sub">"Rutin ekranıyla seans hazırlığı yan yana" dediğiniz kullanım. Seans notu yazarken veriye bakma ihtiyacı en çok burada doğuyor. Bu soru A ya da C seçilirse anlamlı.</p>
+    <div class="inv">
+      <div class="ph mk" style="height:470px" data-panes aria-label="Çizim: seans penceresinde Seans notları açıkken altta hap; dokununca grafik">
+        <div class="sb"></div>
+        <div class="hd"><span class="rnd"><svg class="i"><use href="#i-x"/></svg></span><div class="g"><div class="t">Nazlı</div><div class="m">Çar 9 Ara · 15:00 · Bireysel</div></div><span class="rnd"><svg class="i"><use href="#i-dots"/></svg></span></div>
+        <div class="scr">
+          <div class="pills"><span>Hazırlık</span><span class="on">Seans notları</span></div>
+          <div class="note"><b>Seans notları · Yalnız sen görürsün</b><span>Gözlem: oyun sırasında kardeşine iki kez vurdu, ikisinde de…</span><div class="ln" style="width:90%"></div><div class="ln" style="width:76%"></div><div class="ln" style="width:84%"></div></div>
+          <div class="note"><b>Sonraki adım</b><div class="ln" style="width:70%"></div><div class="ln" style="width:48%"></div></div>
+          <div class="sp"></div>
+        </div>
+        <button type="button" class="mini" style="bottom:14px" data-go="c" aria-label="Kardeşine vurma: grafiği aç"><svg class="i" style="width:11px;height:11px;color:var(--m-navy)"><use href="#i-pin"/></svg><span class="nm"><b>Kardeşine vurma</b><span class="up">5 / hafta · ↑ 3'ten</span></span><span data-tpl="t-sk-up"></span><span class="chev"><svg class="i"><use href="#i-down"/></svg></span></button>
+        <div class="full" data-pane="c" hidden>
+          <div class="top"><span class="ttl">Kardeşine vurma</span><button type="button" class="rb" data-go="x" aria-label="Grafiği küçült"><svg class="i"><use href="#i-down"/></svg></button></div>
+          <div class="bd"><div data-tpl="t-chart"></div></div>
+        </div>
+      </div>
+      <div>
+        <ol class="cont">
+          <li><b>Not yazarken veri bir dokunuş uzakta.</b> Hap seans penceresinin altında durur; grafik açılır, aşağı okla notunuza dönersiniz. Yazdığınız not kaybolmaz (notlar zaten kendiliğinden kaydediliyor).</li>
+          <li><b>İkinci bir pencere açılmaz.</b> Grafik, seans penceresinin içinde tam alan olarak açılır. Kılavuzlar pencere üstüne pencere açmamayı söylüyor; bu yüzden böyle çizdim.</li>
+          <li><b>Hazırlık sekmesiyle çakışmaz.</b> Hazırlık "bugün neye bakmalıyım" sorusunu yanıtlar; hap ise sizin seçtiğiniz tek konuyu not yazarken elinizin altında tutar. Bu sürümde Hazırlık ile Seans notları arasında parmakla kaydırarak da geçiliyor.</li>
+        </ol>
+        <div class="qs" style="margin-top:14px">
+          <div class="q"><fieldset><legend>T2 · Hap seans penceresinde de görünsün mü?</legend>
+            <label><input type="radio" name="t2" value="Evet"> <span>Evet, seans penceresinde de <b>(önerim)</b></span></label>
+            <label><input type="radio" name="t2" value="Hayır"> Hayır, yalnız danışan sayfasında</label>
+          </fieldset></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= web ================= -->
+  <section class="topic" id="web">
+    <h2>Web'de nasıl olur</h2>
+    <p class="sub">Geniş ekranda hapa gerek yok: liste ve grafik aynı anda sığıyor. Davranışlar ve Olaylar'ın yeni web düzeniyle aynı kalıp: solda liste, sağda seçilen konunun grafiği. Burada soru yok; B ya da C seçilirse web böyle kurulur.</p>
+    <p class="wbhint">Çizim geniş: yana kaydırarak bakın.</p>
+    <div class="wbwrap">
+      <div class="wb mk" aria-label="Çizim: web'de Gelişim. Solda izleme listesi, sağda seçilen konunun grafiği">
+        <div class="wbtop"><i></i><i></i><i></i><span>uzman.moyoapp.com.tr</span></div>
+        <div class="side"><div class="who">Nazlı</div><div class="g">PLANLA</div><span>Seanslar</span><span>Notlar</span><span>Rapor</span><div class="g">TAKİP</div><span>Davranışlar ve Olaylar</span><span>Ev Rutinleri</span><span class="on">Gelişim</span></div>
+        <div class="main">
+          <div class="split">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div class="cap" style="padding-top:0">HEDEF DAVRANIŞLAR · haftada olay</div>
+              <div class="wl">
+                <button type="button" class="on"><span><b>Kardeşine vurma</b><span class="tg bad">↑ Olumsuz</span></span><span data-tpl="t-sk-up"></span><span class="v">5<i class="up">3'ten</i></span></button>
+                <button type="button"><span><b>Ekranı kapatırken ağlama</b><span class="tg good">↓ Olumlu</span></span><span data-tpl="t-sk-dn"></span><span class="v">2<i class="dn">6'dan</i></span></button>
+                <button type="button"><span><b>Yatma saati direnci</b><span class="tg flat">Değişmedi</span></span><span data-tpl="t-sk-eq"></span><span class="v">3<i class="eq">3'ten</i></span></button>
+              </div>
+              <div class="cap">RUTİNLER · tamamlama</div>
+              <div class="wl">
+                <button type="button"><span><b>Sabah rutini</b><span class="tg good">↑ Olumlu</span></span><span data-tpl="t-sk-rt"></span><span class="v">%78<i class="dn">%62'den</i></span></button>
+                <button type="button"><span><b>Sakin bir akşam</b><span class="tg flat">Değişmedi</span></span><span data-tpl="t-sk-eq"></span><span class="v">%54<i class="eq">%55'ten</i></span></button>
+              </div>
+            </div>
+            <div class="pane"><div class="pt">Kardeşine vurma</div><div data-tpl="t-chart"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= T3 ================= -->
+  <section class="topic" id="moyo">
+    <h2>Moyo Mercek: T3 · Moyo (ebeveyn uygulaması)</h2>
+    <p class="sub">Aynı kalıbın ebeveyn tarafındaki karşılığı. O uygulamanın kodunu Moyo penceresi yazar; ben yalnız öneriyi iletirim.</p>
+    <div class="same">
+      <b>Değerlendirmem:</b> ebeveynde konu sayısı az (bir çocuk, birkaç rutin) ve ebeveyn not yazarken grafiğe bakmıyor; kalıcı hapın oradaki kazancı küçük. Buna karşılık "satıra dokun, alttan pencerede ayrıntıyı gör, aşağı çekip kapat" kalıbı Moyo'nun Gelişim sekmesine uyar ve iki uygulamayı aynı dile getirir. Önerim, Moyo'ya yalnız bunu iletmek.
+    </div>
+    <div class="qs" style="margin-top:14px">
+      <div class="q"><fieldset><legend>T3 · Moyo penceresine ne iletilsin?</legend>
+        <label><input type="radio" name="t3" value="Pencere"> <span>Yalnız liste ve pencere kalıbı <b>(önerim)</b></span></label>
+        <label><input type="radio" name="t3" value="Hap"> Hap da dahil, aynısı</label>
+        <label><input type="radio" name="t3" value="Hiç"> Şimdilik hiçbir şey</label>
+      </fieldset></div>
+    </div>
+  </section>
+
+  <!-- ================= özet ================= -->
+  <section class="topic" id="ozetim">
+    <h2>Önerimin özeti</h2>
+    <div class="tblwrap">
+      <table class="feat">
+        <thead><tr><th>Konu</th><th>Önerim</th><th>Gerekçe</th></tr></thead>
+        <tbody>
+          <tr><td>T1 · Kuruluş</td><td>C</td><td>Varsayılan ekran sade kalır; hapın kazancı isteyen uzmana, üstünde çalıştığı konuda açılır.</td></tr>
+          <tr><td>T2 · Seans penceresi</td><td>Evet</td><td>Not yazarken veriye bakma anı en çok seans penceresinde.</td></tr>
+          <tr><td>T3 · Moyo</td><td>Yalnız pencere</td><td>Ebeveynde konu az; kalıcı hap gereksiz, pencere kalıbı iki uygulamayı aynı dile getirir.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note2">Kurulum sırası (C seçilirse): 1) Gelişim'de izleme listesi ve alttan grafik penceresi, web'de liste ve grafik yan yana; 2) iğne ve hap, danışan sayfasında; 3) hap seans penceresinde. Her adım önce önizlemede. Veritabanı değişmez; iğne cihazda saklanır.</p>
+  </section>
+
+  <footer class="srcs">
+    <b>Kaynaklar.</b> Kayıt 3 Aralık 2026'da kare kare incelendi. "Açıldı" denenleri okudum; "arama özeti" denenlerin sayfası bu ortamdan açılamadı, yalnız arama sonucundaki özetine bakıldı. TradingView, Robinhood ve Webull'un bu düzeni anlatan kendi yazısı bulunamadı. Bu sayfadaki bütün sayılar örnek veridir.
+    <ul>
+      <li>Açıldı · Apple Human Interface Guidelines, Tab bars (alt menüye eklenen parça, kayarken küçülme): <a href="https://developer.apple.com/design/human-interface-guidelines/tab-bars">developer.apple.com</a></li>
+      <li>Açıldı · Apple Human Interface Guidelines, Sheets (tutamaç, aşağı çekerek kapatma, tek pencere): <a href="https://developer.apple.com/design/human-interface-guidelines/sheets">developer.apple.com</a></li>
+      <li>Açıldı · Bottom Sheets: Definition and UX Guidelines, Nielsen Norman Group (görünür kapatma düğmesi, üst üste pencere açmama): <a href="https://www.nngroup.com/articles/bottom-sheet/">nngroup.com</a></li>
+      <li>Arama özeti · Small but mighty: changes to the Now Playing bar, Spotify Design: <a href="https://spotify.design/article/small-but-mighty-weve-rolled-out-changes-to-the-now-playing-bar">spotify.design</a></li>
+      <li>Arama özeti · Sheets: bottom, Material Design: <a href="https://material.io/components/sheets-bottom">material.io</a></li>
+      <li>Arama özeti · iPhone User Guide, Stocks (listeden sembole, grafik ve ayrıntı): <a href="https://support.apple.com/en-gb/guide/iphone/iph1ac0b1bc/14.0/ios">support.apple.com</a></li>
+      <li>Arama özeti · Google Maps iPhone sheet redesign, 9to5Google: <a href="https://9to5google.com/2025/03/07/google-maps-iphone-sheet-redesign/">9to5google.com</a></li>
+    </ul>
+  </footer>
+</div>
+
+<div class="dock" role="region" aria-label="Seçimlerim">
+  <div class="dock-in">
+    <div id="ozet" aria-live="polite"></div>
+    <button class="copy" id="kopya" type="button">Seçimlerimi kopyala</button>
+    <textarea id="yedek" hidden readonly aria-label="Kopyalanacak metin"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ortak parçalar: <div data-tpl="kimlik"> yerine şablonun kopyası (iç içe şablon için birkaç geçiş)
+  for (var pass = 0; pass < 4; pass++) {
+    var hs = document.querySelectorAll('[data-tpl]');
+    if (!hs.length) break;
+    for (var i = 0; i < hs.length; i++) {
+      var t = document.getElementById(hs[i].getAttribute('data-tpl'));
+      if (t && t.content) hs[i].replaceWith(t.content.cloneNode(true)); else hs[i].removeAttribute('data-tpl');
+    }
+  }
+  // çizimlerde açma / kapama: [data-panes] içinde data-go="c" grafiği açar, başka değer kapatır
+  document.addEventListener('click', function (e) {
+    var pin = e.target.closest('[data-pin]');
+    if (pin) {
+      var host = pin.closest('[data-pinroot]');
+      var on = host.classList.toggle('pinless') === false;
+      pin.classList.toggle('on', on);
+      pin.setAttribute('aria-pressed', on ? 'true' : 'false');
+      pin.querySelector('span').textContent = on ? 'İğnelendi' : 'İğnele';
+      return;
+    }
+    var go = e.target.closest('[data-go]');
+    if (!go) return;
+    var root = go.closest('[data-panes]');
+    if (!root) return;
+    var key = go.getAttribute('data-go');
+    var panes = root.querySelectorAll('[data-pane]');
+    for (var i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute('data-pane') !== key;
+  });
+
+  var TOPICS = [['t1', 'T1 (kuruluş)'], ['t2', 'T2 (seans penceresi)'], ['t3', 'T3 (Moyo)']];
+  var KEY = 'mercek.secenek.v6';
+  var ozet = document.getElementById('ozet'), yedek = document.getElementById('yedek'), btn = document.getElementById('kopya');
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function state() { var s = {}; TOPICS.forEach(function (t) { s[t[0]] = val(t[0]); }); return s; }
+  function text() { var s = state(); return 'Açılır kapanır grafik · 6. tur · ' + TOPICS.map(function (t) { return 'Moyo Mercek: ' + t[1] + ' → ' + (s[t[0]] || 'seçmedim'); }).join('; '); }
+  function render() {
+    var s = state();
+    var n = TOPICS.filter(function (t) { return s[t[0]]; }).length;
+    ozet.innerHTML = window.matchMedia('(max-width: 600px)').matches
+      ? 'Seçildi: <b>' + n + ' / ' + TOPICS.length + '</b>'
+      : 'Seçimlerim: ' + TOPICS.map(function (t) { return t[1].replace(/ \(.*\)$/, '') + ' <b>' + (s[t[0]] || '–') + '</b>'; }).join(' · ');
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    Object.keys(saved).forEach(function (k) {
+      var els = document.querySelectorAll('input[name="' + k + '"]');
+      for (var i = 0; i < els.length; i++) if (els[i].value === saved[k]) els[i].checked = true;
+    });
+  } catch (e) {}
+  document.addEventListener('change', render);
+  window.addEventListener('resize', render);
+  btn.addEventListener('click', function () {
+    var t = text();
+    function shown(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Metni seçip kopyalayın'; setTimeout(function () { btn.textContent = 'Seçimlerimi kopyala'; }, 2400); }
+    function manual() { yedek.hidden = false; yedek.value = t; yedek.focus(); yedek.select(); shown(false); }
+    try { navigator.clipboard.writeText(t).then(function () { shown(true); }, manual); } catch (e) { manual(); }
+  });
+  render();
+})();
+</script>

@@ -19,7 +19,9 @@ export type PrepRow = { n: number | null; label: string; now: string; prev: stri
 export type PrepCard = { kind: 'behavior' | 'step' | 'strategy' | 'state' | 'silence'; title: string; sub: string; tag: Tag; rows: number[]; link: string | null; question: string; after: string };
 // Bak satırı: ad · son dönemin değeri ("8 olay", "%86", "11 dk") · yön ("↓ %93'ten, olumsuz"). open = açık görünür
 // (bakılacak konular ve yönü değişen öteki ölçüler, en çok 5); kalanı "+ n konu" altında.
-export type PrepLook = { name: string; value: string; change: string; good: boolean | null; open: boolean; topic: boolean };
+// ref: satır bir hedef davranışın ya da rutinin bütünüyse konu kimliği ('b:<id>' | 'r:<id>', lib/topics.ts): ortak konu kartı
+// 12 haftalık çizgiyi çizer ve dokununca konunun penceresi açılır. Adım, durum, strateji ve kayıt satırlarında yok.
+export type PrepLook = { name: string; value: string; change: string; good: boolean | null; open: boolean; topic: boolean; ref?: string };
 export type PrepAsk = { text: string; after: string; title: string };
 export type PrepReport = {
   title: string; start: string; end: string; days: number; prevStart: string; prevEnd: string;
@@ -57,7 +59,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const comp = new Map(r.completions.map((c) => [`${c.task_id}|${c.date}`, c]));
 
   // H1 ölçüleri
-  type M = { label: string; now: string; prev: string; tag: Tag; dir: Dir; key: string; name: string; value: string; from: string | null };
+  type M = { label: string; now: string; prev: string; tag: Tag; dir: Dir; key: string; name: string; value: string; from: string | null; ref?: string };
   // Bak satırının yön metni: "↓ %93'ten, olumsuz" · "= değişmedi" · "az veri"
   const changeOf = (m: M) => (m.dir === 'few' ? 'az veri' : m.dir === 'same' ? (m.tag.text.includes('yüksek') ? '= değişmedi, yüksek' : '= değişmedi')
     : `${m.dir === 'up' ? '↑' : '↓'}${m.from ? ` ${m.from}` : ''}${m.tag.good === null ? '' : m.tag.good ? ', olumlu' : ', olumsuz'}`);
@@ -71,14 +73,14 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
       const ok = da.length >= 3 && dz.length >= 3;
       const ma = da.length ? median(da) : null, mz = dz.length ? median(dz) : null;
       const dir: Dir = ok && ma !== null && mz !== null ? (Math.abs(ma - mz) < 1 || Math.abs(ma - mz) / mz < 0.2 ? 'same' : ma < mz ? 'down' : 'up') : 'few';
-      return { key: b.id, label: `${b.title}\u00a0· süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, downGood(b)),
+      return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, downGood(b)),
         name: b.title, value: ma === null ? '—' : `${half(ma)} dk`, from: mz === null ? null : `${half(mz)} dakikadan` };
     }
     const sum = (xs: typeof a) => (mainKind(b) === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length);
     const na = sum(a), nz = sum(z);
     let dir: Dir = na + nz < 10 ? 'few' : countDir(nz, na);
     if (dir !== 'few' && nz > 0 && Math.abs(na - nz) / nz < 0.2) dir = 'same';
-    return { key: b.id, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: numCase(String(nz), 'abl') };
+    return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: numCase(String(nz), 'abl') };
   };
   const stepCounts = (id: string, from: string, to: string) => {
     let p = 0, a = 0, dec = 0;
@@ -125,7 +127,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
       link: `12 haftalık seyir: Rapor 1, bölüm 1`,
       question: `Son haftalarda ${q(b.title)} öncesinde evde ne değişti?`,
       after: b.log_types.includes('abc') ? 'tetikleyiciyi aileyle birlikte yazın.' : 'bu davranış için ABC kaydını açın.' });
-    look.push({ name: m.name, value: m.value, good: false, open: true, topic: true,
+    look.push({ name: m.name, value: m.value, good: false, open: true, topic: true, ref: m.ref,
       change: m.dir === bad ? changeOf(m) : `${downGood(b) ? '↑ aralığın üstünde' : '↓ aralığın altında'}, olumsuz` });
   }
   for (const s of r.tasks) {
@@ -190,14 +192,14 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     if (!groups.has(id)) groups.set(id, { title: s.routine_id ? routineNom(s.routine_title || 'Rutin') : 'Rutin dışı adımlar', ids: [] });
     groups.get(id)!.ids.push(s.id);
   }
-  for (const [id, g] of groups) otherMs.push(rateM(id, `${g.title}\u00a0· onay oranı`, g.ids, g.title));
+  for (const [id, g] of groups) otherMs.push({ ...rateM(id, `${g.title}\u00a0· onay oranı`, g.ids, g.title), ref: `r:${id}` });
   for (const m of otherMs) others.push({ n: null, label: m.label, now: m.now, prev: m.prev, tag: m.tag });
 
   const empty = !incP.length && !r.completions.some((c) => inP(c.date) && c.status !== 'pending');
   // Bak: bakılacak konulardan sonra öteki ölçüler; yönü değişenler açık (olumsuz önce), toplam en çok 5 açık satır
   const moved = (m: M) => m.dir === 'up' || m.dir === 'down';
   for (const m of [...otherMs].sort((x, y) => Number(moved(y)) - Number(moved(x)) || Number(x.tag.good === true) - Number(y.tag.good === true))) {
-    look.push({ name: m.name, value: m.value, change: changeOf(m), good: moved(m) ? m.tag.good : null, topic: false,
+    look.push({ name: m.name, value: m.value, change: changeOf(m), good: moved(m) ? m.tag.good : null, topic: false, ref: m.ref,
       open: moved(m) && look.filter((l) => l.open).length < 5 });
   }
 

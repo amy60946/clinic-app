@@ -4,7 +4,7 @@ import { View, Text, Pressable, ScrollView, Modal, StyleSheet } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Line, Polyline, Polygon, Circle, Text as SvgText } from 'react-native-svg';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { IconButton } from '../../components/ui';
 import { Sized } from '../../components/charts';
 import { Platform } from 'react-native';
@@ -17,8 +17,22 @@ export function shortDate(iso: string): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
+// Renkler lib/training.ts'te sabit metin; ekranda açık / koyu görünüme uyan jetonlar (tür ve durum yalnız veriyi kodlar)
+const TYPE_TONE: Record<ItemType, { bg: string; fg: string }> = {
+  pdf: { bg: colors.okBg, fg: colors.ok }, video: { bg: colors.dangerBg, fg: colors.danger }, reading: { bg: colors.blueBg, fg: colors.blue },
+  short: { bg: colors.amberBg, fg: colors.amber }, quiz: { bg: colors.orangeBg, fg: colors.orange },
+};
+// Taslak sarı · Etkin yeşil · Ustalaştı mor (iki olumlu durum ayrışsın); bar: listede kartın sol çizgisi
+export const TRAINING_TONE: Record<TrainingStatus, { bg: string; fg: string; bar: string }> = {
+  draft: { bg: colors.amberBg, fg: colors.amber, bar: colors.gold },
+  active: { bg: colors.okBg, fg: colors.ok, bar: colors.ok },
+  mastered: { bg: colors.purpleBg, fg: colors.purple, bar: colors.purple },
+};
+// Ebeveynin "Nasıl geçti?" puanı (1 kötü … 5 çok iyi): zaman çizelgesindeki nokta
+export const RATING_TONE = ['', colors.danger, colors.orange, colors.muted, colors.ok, colors.blue];
+
 export function TypeTile({ type, size = 34 }: { type: ItemType; size?: number }) {
-  const t = typeMeta(type);
+  const t = { ...typeMeta(type), ...(TYPE_TONE[type] ?? TYPE_TONE.reading) };
   return (
     <View style={{ width: size, height: size, borderRadius: 9, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Ionicons name={t.icon as any} size={size * 0.52} color={t.fg} />
@@ -27,7 +41,7 @@ export function TypeTile({ type, size = 34 }: { type: ItemType; size?: number })
 }
 
 export function StatusChip({ status, onPress }: { status: TrainingStatus; onPress?: (e: any) => void }) {
-  const s = STATUS_META[status];
+  const s = { ...STATUS_META[status], ...TRAINING_TONE[status] };
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={`Durum: ${s.label}${onPress ? '. Değiştir' : ''}`}
       style={[styles.chip, { backgroundColor: s.bg }]}>
@@ -42,7 +56,7 @@ export const NewDot = () => <View style={styles.dot} accessibilityLabel="Yeni et
 export function SheetFrame({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }} edges={['top', 'bottom']}>
         <View style={[styles.column, wide && { maxWidth: 1100 }]}>
           <View style={styles.sheetHeader}>
             <IconButton name="close" label="Kapat" onPress={onClose} />
@@ -76,17 +90,17 @@ export function PercentArea({ points, height = 170, target }: { points: { day: s
             {[0, 25, 50, 75, 100].map((v) => (
               <React.Fragment key={v}>
                 <Line x1={left} x2={left + iw} y1={y(v)} y2={y(v)} stroke={colors.line} strokeWidth={1} />
-                <SvgText x={left - 6} y={y(v) + 4} fontSize={11} fontFamily={SVG_FONT} fill="#5F6884" textAnchor="end">{`%${v}`}</SvgText>
+                <SvgText x={left - 6} y={y(v) + 4} fontSize={11} fontFamily={SVG_FONT} fill={colors.muted} textAnchor="end">{`%${v}`}</SvgText>
               </React.Fragment>
             ))}
-            {n > 1 && <Polygon points={area} fill="#DCE4F5" />}
+            {n > 1 && <Polygon points={area} fill={colors.ink} fillOpacity={0.08} />}
             {target != null && <Line x1={left} x2={left + iw} y1={y(target)} y2={y(target)} stroke={colors.ok} strokeWidth={1.5} strokeDasharray="5,4" />}
             {target != null && <SvgText x={left + iw} y={y(target) - 4} fontSize={11} fontFamily={SVG_FONT} fill={colors.ok} textAnchor="end">{`Ölçüt %${target}`}</SvgText>}
-            {n > 1 && <Polyline points={line} fill="none" stroke={colors.navy} strokeWidth={2} />}
+            {n > 1 && <Polyline points={line} fill="none" stroke={colors.ink} strokeWidth={2} />}
             {points.map((p, i) => (
               <React.Fragment key={i}>
-                <Circle cx={x(i)} cy={y(p.value)} r={3.5} fill={colors.navy} />
-                <SvgText x={x(i)} y={height - 7} fontSize={11} fontFamily={SVG_FONT} fill="#5F6884" textAnchor={n > 1 && i === n - 1 ? 'end' : n > 1 && i === 0 ? 'start' : 'middle'}>{shortDate(p.day)}</SvgText>
+                <Circle cx={x(i)} cy={y(p.value)} r={3.5} fill={colors.ink} />
+                <SvgText x={x(i)} y={height - 7} fontSize={11} fontFamily={SVG_FONT} fill={colors.muted} textAnchor={n > 1 && i === n - 1 ? 'end' : n > 1 && i === 0 ? 'start' : 'middle'}>{shortDate(p.day)}</SvgText>
               </React.Fragment>
             ))}
           </Svg>
@@ -130,7 +144,7 @@ export function ItemContent({ item, answers, completed }: { item: LibItem; answe
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             <Legend color={colors.ok} label="Ebeveynin doğru yanıtı" />
             <Legend color={colors.danger} label="Ebeveynin yanlış yanıtı" />
-            <Legend color="#2C4A9A" label="Doğru yanıt" />
+            <Legend color={colors.ink} label="Doğru yanıt" />
           </View>
         )}
         {(item.questions ?? []).map((q, i) => {
@@ -141,12 +155,12 @@ export function ItemContent({ item, answers, completed }: { item: LibItem; answe
               <Text style={styles.h}>{q.q}</Text>
               {q.options.map((o, j) => {
                 const right = j === q.answer, chosen = pick === j;
-                const bg = chosen && right ? '#E1F1E6' : chosen ? '#FDE7EA' : right ? '#E3EBFA' : '#fff';
-                const border = chosen && right ? colors.ok : chosen ? colors.danger : right ? '#2C4A9A' : colors.line;
+                const bg = chosen && right ? colors.okBg : chosen ? colors.dangerBg : right ? colors.inset : colors.card;
+                const border = chosen && right ? colors.ok : chosen ? colors.danger : right ? colors.ink : colors.line;
                 return (
                   <View key={j} style={[styles.opt, { backgroundColor: bg, borderColor: border }]}>
                     <Text style={[styles.p, { flex: 1 }]}>{o}</Text>
-                    {right && <Ionicons name="checkmark-circle" size={18} color={chosen ? colors.ok : '#2C4A9A'} />}
+                    {right && <Ionicons name="checkmark-circle" size={18} color={chosen ? colors.ok : colors.ink} />}
                     {chosen && !right && <Ionicons name="close-circle" size={18} color={colors.danger} />}
                   </View>
                 );
@@ -184,16 +198,16 @@ export const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger },
   column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: '#fff' },
-  sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
-  sheetFooter: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: '#fff' },
-  ghost: { height: 48, paddingHorizontal: 18, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  ghostText: { fontSize: 15, fontWeight: '600', color: colors.navy },
-  h: { fontSize: 15, fontWeight: '700', color: colors.navy },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.card },
+  sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },
+  sheetFooter: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.card },
+  ghost: { height: 48, paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  ghostText: { fontSize: 15, fontWeight: '600', color: colors.text },
+  h: { fontSize: 15, fontWeight: '700', color: colors.text },
   p: { fontSize: 14, lineHeight: 21, color: colors.text, flexShrink: 1 },
   qn: { fontSize: 12, color: colors.muted, fontWeight: '600' },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
-  answer: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: '#FAFBFC', minHeight: 48 },
+  answer: { borderRadius: 10, padding: 12, backgroundColor: colors.inset, minHeight: 48 },
 });
 
 // Ortada onay penceresi (rakipteki "Mark training as Active?"): başlık, kalın ilk cümle + açıklama, Vazgeç / onay
@@ -228,18 +242,18 @@ export function useToast(): [React.ReactNode, (text: string) => void] {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setText(''), 2200);
   }, []);
-  const node = text ? <View pointerEvents="none" style={dialog.toast}><Ionicons name="checkmark-circle" size={18} color="#fff" /><Text style={dialog.toastText}>{text}</Text></View> : null;
+  const node = text ? <View pointerEvents="none" style={dialog.toast}><Ionicons name="checkmark-circle" size={18} color={colors.onInk} /><Text style={dialog.toastText}>{text}</Text></View> : null;
   return [node, show];
 }
 
 const dialog = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 440, backgroundColor: '#fff', borderRadius: 16, padding: 20, gap: 12 },
-  title: { fontSize: 18, fontWeight: '700', color: colors.navy },
+  scrim: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  card: { width: '100%', maxWidth: 440, backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12, ...shadow.sheet },
+  title: { fontSize: 18, fontWeight: '700', color: colors.text },
   body: { fontSize: 14.5, lineHeight: 21, color: colors.text },
   row: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, marginTop: 4 },
-  primary: { height: 48, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primary: { height: 48, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 30, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ok, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
-  toastText: { color: '#fff', fontWeight: '700' },
+  toastText: { color: colors.onInk, fontWeight: '700' },   // yeşil dolgu koyu görünümde açık; yazı onInk (açıkta beyaz, koyuda siyah)
 });

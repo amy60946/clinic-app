@@ -18,9 +18,10 @@ type Props = {
   format?: (v: string) => string;      // kapalı alandaki yazı (ör. gün adıyla tarih)
 };
 
+// Alan çoğunlukla beyaz pencere / kartın içinde: gri dolgu, çerçeve dolguyla aynı renk (açılınca siyah çerçeve, ölçü değişmesin)
 const box = {
-  backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
-  borderWidth: 1.5, borderColor: colors.line,
+  backgroundColor: colors.inset, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
+  borderWidth: 1.5, borderColor: colors.inset,
   flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const,
 };
 
@@ -63,9 +64,9 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
 
   return (
     <View>
-      <View style={[box, open && { borderWidth: 1.5, borderColor: colors.navy }]}>
+      <View style={[box, open && { borderWidth: 1.5, borderColor: colors.ink }]}>
         <Pressable style={{ flex: 1, paddingVertical: 14 }} onPress={open ? () => setOpen(false) : show}>
-          <Text style={{ fontSize: 15, color: value ? colors.navy : colors.muted }}>{label}</Text>
+          <Text style={{ fontSize: 15, color: value ? colors.text : colors.muted }}>{label}</Text>
         </Pressable>
         {clearable && !!value && !open && (
           <Pressable onPress={() => onChange(undefined)} hitSlop={10} accessibilityLabel="Temizle">
@@ -91,7 +92,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
       )}
 
       {open && Platform.OS !== 'android' && (
-        <View style={{ backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line, marginTop: 8, paddingTop: 4, overflow: 'hidden' }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line, marginTop: 8, paddingTop: 4, overflow: 'hidden' }}>
           <DateTimePicker
             value={draft}
             mode={mode}
@@ -99,7 +100,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             locale="tr-TR"
             display="spinner"
             themeVariant="light"
-            textColor={colors.navy}
+            textColor={colors.text}
             maximumDate={maximumDate}
             minimumDate={minimumDate}
             minuteInterval={minuteInterval}
@@ -109,23 +110,23 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
           {live ? (
             <View style={{ padding: 12 }}>
               <Pressable onPress={() => setOpen(false)} accessibilityRole="button"
-                style={{ height: 44, borderRadius: radius.sm, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>Tamam</Text>
+                style={{ height: 44, borderRadius: radius.sm, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Tamam</Text>
               </Pressable>
             </View>
           ) : (
           <View style={{ flexDirection: 'row', gap: 10, padding: 12 }}>
             <Pressable
               onPress={() => setOpen(false)}
-              style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: '#F1F2F6', alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.navy }}>Vazgeç</Text>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>Vazgeç</Text>
             </Pressable>
             <Pressable
               onPress={() => { onChange(fromDate(mode, draft)); setOpen(false); }}
-              style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>Kaydet</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Kaydet</Text>
             </Pressable>
           </View>
           )}

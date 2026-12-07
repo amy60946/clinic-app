@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator, TextInputProps, ViewStyle, GestureResponderEvent } from 'react-native';
+import { Platform, View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator, TextInputProps, ViewStyle, GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, Difficulty, difficultyMeta } from '../theme';
+import { hScrollGuard } from '../lib/tabSwipe';
+import { tap, tick } from '../lib/haptics';
+import { colors, radius, shadow, Difficulty, difficultyMeta } from '../theme';
 
 // ParentApp'in bileşenleriyle aynı görünüm (src/components/ui.tsx, src/screens/AuthScreens.tsx)
 
@@ -14,15 +16,22 @@ export const Label = ({ children }: { children: string }) => (
   <Text style={styles.label}>{children}</Text>
 );
 
-export function Input({ secure, ...props }: TextInputProps & { secure?: boolean }) {
+const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
+
+// `inset`: beyaz kartın içindeki alan (gri dolgu); verilmezse gri sayfanın üstündeki beyaz alan.
+export function Input({ secure, inset, ...props }: TextInputProps & { secure?: boolean; inset?: boolean }) {
   const [hidden, setHidden] = useState(true);
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.inputWrap}>
+    // Odak: tarayıcının köşeli çerçevesi yerine alanın kendi çerçevesi koyulaşır (yuvarlak köşeyle uyumlu)
+    <View style={[styles.inputWrap, inset && { backgroundColor: colors.inset }, focused && { borderColor: colors.ink }]}>
       <TextInput
         {...props}
+        onFocus={(e) => { setFocused(true); props.onFocus?.(e); }}
+        onBlur={(e) => { setFocused(false); props.onBlur?.(e); }}
         secureTextEntry={secure && hidden}
         placeholderTextColor={colors.muted}
-        style={styles.input}
+        style={[styles.input, WEB_NO_OUTLINE]}
       />
       {secure && (
         <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
@@ -33,13 +42,13 @@ export function Input({ secure, ...props }: TextInputProps & { secure?: boolean 
   );
 }
 
-export function Cta({ label, onPress, busy, disabled, style }: {
-  label: string; onPress: () => void; busy?: boolean; disabled?: boolean; style?: ViewStyle;
+export function Cta({ label, onPress, busy, disabled, style, testID }: {
+  label: string; onPress: () => void; busy?: boolean; disabled?: boolean; style?: ViewStyle; testID?: string;
 }) {
   return (
-    <Pressable style={[styles.cta, busy && { opacity: 0.7 }, disabled && { opacity: 0.4 }, style]} onPress={onPress}
-      disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }}>
-      {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{label}</Text>}
+    <Pressable style={[styles.cta, busy && { opacity: 0.7 }, disabled && { opacity: 0.4 }, style]} onPress={() => { tap(); onPress(); }}
+      disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }} testID={testID}>
+      {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>{label}</Text>}
     </Pressable>
   );
 }
@@ -47,7 +56,7 @@ export function Cta({ label, onPress, busy, disabled, style }: {
 // İkincil düğme: ana düğmeyle aynı yükseklik, beyaz zemin, lacivert çerçeve (yan yana iki düğme eşit genişlikte)
 export function Second({ label, onPress, busy, disabled }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean }) {
   return (
-    <Pressable onPress={onPress} disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }}
+    <Pressable onPress={() => { tap(); onPress(); }} disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }}
       style={({ pressed }) => [styles.second, (disabled && !busy) && { opacity: 0.45 }, pressed && { opacity: 0.8 }]}>
       {busy ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.secondText} numberOfLines={1}>{label}</Text>}
     </Pressable>
@@ -77,7 +86,7 @@ export function Segmented<T extends string>({
   return (
     <View style={styles.seg}>
       {options.map((o) => (
-        <Pressable key={o.id} onPress={() => onChange(o.id)} style={[styles.segItem, value === o.id && styles.segActive]}>
+        <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} style={[styles.segItem, value === o.id && styles.segActive]}>
           <Text style={{ fontSize: 13, fontWeight: value === o.id ? '700' : '500', color: value === o.id ? colors.navy : colors.muted }}>
             {o.label}
           </Text>
@@ -91,12 +100,12 @@ export function Segmented<T extends string>({
 export function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
     <Pressable
-      onPress={() => onChange(!value)}
+      onPress={() => { tick(); onChange(!value); }}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
-      style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: value ? colors.navy : '#D7DAE2', padding: 3, justifyContent: 'center' }}
+      style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: value ? colors.ink : colors.faint, padding: 3, justifyContent: 'center' }}
     >
-      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff', alignSelf: value ? 'flex-end' : 'flex-start' }} />
+      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: value ? colors.onInk : colors.white, alignSelf: value ? 'flex-end' : 'flex-start' }} />
     </Pressable>
   );
 }
@@ -115,7 +124,7 @@ export function IconButton({ name, onPress, label, size = 20 }: {
   name: keyof typeof Ionicons.glyphMap; onPress?: (e: GestureResponderEvent) => void; label: string; size?: number;
 }) {
   return (
-    <Pressable onPress={onPress} accessibilityLabel={label} hitSlop={8} style={styles.iconBtn}>
+    <Pressable onPress={onPress && ((e) => { tap(); onPress(e); })} accessibilityLabel={label} hitSlop={8} style={styles.iconBtn}>
       <Ionicons name={name} size={size} color={colors.navy} />
     </Pressable>
   );
@@ -127,15 +136,15 @@ export function ChipBar<T extends string>({ options, value, onChange, inset = 0 
   inset?: number; // kaydırma alanı ekran kenarına kadar uzanırken ilk/son çipin kenardan boşluğu
 }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" {...hScrollGuard}
       contentContainerStyle={{ gap: 8, paddingVertical: 4, paddingHorizontal: inset, alignItems: 'center' }}>
       {options.map((o) => {
         const on = o.id === value;
         return (
-          <Pressable key={o.id} onPress={() => onChange(o.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+          <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
             style={[styles.chip, on && { backgroundColor: colors.navy, borderColor: colors.navy }]}>
-            {o.icon && <Ionicons name={o.icon} size={16} color={on ? '#fff' : colors.navy} />}
-            <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', color: on ? '#fff' : colors.navy }}>{o.label}</Text>
+            {o.icon && <Ionicons name={o.icon} size={16} color={on ? colors.onInk : colors.navy} />}
+            <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', color: on ? colors.onInk : colors.navy }}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -146,7 +155,7 @@ export function ChipBar<T extends string>({ options, value, onChange, inset = 0 
 // Küçük düğme (ikincil eylem)
 export function SmallButton({ label, onPress, danger, busy }: { label: string; onPress: (e: GestureResponderEvent) => void; danger?: boolean; busy?: boolean }) {
   return (
-    <Pressable onPress={onPress} disabled={busy} hitSlop={6}
+    <Pressable onPress={(e) => { tap(); onPress(e); }} disabled={busy} hitSlop={6} accessibilityRole="button"
       style={[styles.small, danger && { borderColor: colors.danger }, busy && { opacity: 0.6 }]}>
       <Text style={{ fontSize: 13, fontWeight: '600', color: danger ? colors.danger : colors.navy }}>{label}</Text>
     </Pressable>
@@ -202,32 +211,33 @@ export function Empty({ text }: { text: string }) {
 }
 
 // Ölçüler 30112026 listesinde (Moyo Mercek: 7, "daha ferah") büyüdü: kart içi 20, bölüm başlığı üstte 28, küçük düğme 18 × 10,
-// çip 44, simge düğmesi 40, ana düğme 54.
+// çip 44, simge düğmesi 40, ana düğme 52 (yeni görünüm, 7 Aralık 2026: hap biçiminde, siyah; kartlarda dar gölge).
 const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
   coin: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.pearl, borderWidth: 1, borderColor: colors.pearlEdge },
-  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 18,
-    borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line,
+    borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line,
   },
-  seg: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#ECEEF3', borderRadius: radius.sm, padding: 3 },
+  seg: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.inset, borderRadius: radius.sm, padding: 3 },
   segItem: { flexGrow: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8 },
-  segActive: { backgroundColor: '#fff' },
-  small: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 10 },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 20 },
+  segActive: { backgroundColor: colors.card, ...shadow.card },
+  small: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 20, ...shadow.card },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 28, marginBottom: 12 },
   inputWrap: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.sm,
+    // ince çerçeve: beyaz pencerelerde (SheetFrame) alan zeminden ayrılsın
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line,
     paddingHorizontal: 14,
   },
   input: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.navy },
-  cta: { height: 54, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  second: { height: 48, borderRadius: radius.md, backgroundColor: '#fff', borderWidth: 1, borderColor: '#D5D9E2', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  cta: { height: 52, borderRadius: 26, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
+  second: { height: 48, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   secondText: { color: colors.navy, fontSize: 15, fontWeight: '700' },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  notice: { flexDirection: 'row', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 20, alignItems: 'center' },
+  notice: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 20, alignItems: 'center', ...shadow.card },
   infoText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
   infoSmall: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   infoBox: { backgroundColor: colors.bg, borderRadius: radius.sm, padding: 14, gap: 8 },

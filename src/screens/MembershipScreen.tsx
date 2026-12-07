@@ -2,12 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, familyUsage, PRO, packageName, packageOfProduct, periodOfProduct,
-} from '../lib/billing';
+  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
 import { track } from '../lib/track';
@@ -212,7 +211,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
             </View>
             {!blocking && onClose && (
               <Pressable onPress={onClose} accessibilityLabel="Kapat" hitSlop={8} style={styles.iconBtn}>
-                <Ionicons name="close" size={20} color={colors.navy} />
+                <Ionicons name="close" size={20} color={colors.ink} />
               </Pressable>
             )}
           </View>
@@ -224,9 +223,9 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
             <CancelledCard until={sub.expiresAt} onResume={() => { track('membership.resume'); openApple(); }} />
           )}
           {!!reason && (
-            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FFF3D6', borderRadius: 12, padding: 12, marginBottom: 10 }}>
-              <Ionicons name="people-outline" size={18} color="#7A5600" />
-              <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: '#5A4300' }}>{reason}</Text>
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.amberBg, borderRadius: 12, padding: 12, marginBottom: 10 }}>
+              <Ionicons name="people-outline" size={18} color={colors.amber} />
+              <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: colors.text }}>{reason}</Text>
             </View>
           )}
           {/* Ücretsiz planda durum, Ücretsiz kutusunun içinde (aile sayısı ve çubuk); öteki durumlar (yenileme tarihi, bitti) üstte kart */}
@@ -250,7 +249,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                 {/* web'de satış yok: nereden alınacağı fiyatların hemen üstünde (kullanıcı isteği 24 Kasım 2026) */}
                 {!ios && (
                   <View style={styles.buyNote}>
-                    <Ionicons name="phone-portrait-outline" size={20} color={colors.navy} />
+                    <Ionicons name="phone-portrait-outline" size={20} color={colors.ink} />
                     <Text style={styles.buyNoteText}>{WEB_BUY_NOTE}</Text>
                   </View>
                 )}
@@ -344,13 +343,15 @@ function StatusCard({ me, status, owner, store: st }: {
   if (status === 'free') {
     // Ücretsiz plan (Moyo Mercek 17; ortak akislar 5.8a, metin önerisi 7)
     icon = 'ribbon-outline';
-    title = 'Ücretsiz plan · 5 aileye kadar';
+    title = `Ücretsiz plan · ${FREE_FAMILIES} aileye kadar`;
     const locked = me.locked_count ?? 0;
-    text = `${familyUsage(me) || '5 aileye kadar'} bağlı; bütün özellikler açık. ${PRO.name} · sınırsız aile.${locked ? ` ${locked} aile kilitli; ${PRO.ins} açılır.` : ''}`;
+    text = `${familyUsage(me) || `${FREE_FAMILIES} aileye kadar`} bağlı; bütün özellikler açık. ${PRO.name} · sınırsız aile.${locked ? ` ${locked} aile kilitli; ${PRO.ins} açılır.` : ''}`;
   } else if (status === 'trial') {
-    const n = daysLeft(me.trial_ends_at);
-    title = `Ücretsiz deneme · ${n} gün kaldı`;
-    text = `${dateText(me.trial_ends_at)} tarihine kadar her şey açık. ${owner ? 'Sonra devam etmek için bir paket seç.' : 'Sonrası için paketi klinik sahibi seçer.'}`;
+    // Deneme kalktı (kullanıcı kararı 7 Aralık 2026). Sunucu yine 'trial' dönerse (free_plans SQL'i uygulanmamış sunucu ya da
+    // yönetimin verdiği süre) sayaçsız, sade bir bilgi: gün sayısı, aciliyet yok
+    icon = 'lock-open-outline';
+    title = 'Sınırsız erişim açık';
+    text = `${me.trial_ends_at ? `${dateText(me.trial_ends_at)} tarihine kadar bütün aileler açık.` : 'Bütün aileler açık.'} Sonra ücretsiz planla devam edersin: ${FREE_FAMILIES} aile, bütün özellikler.${owner ? '' : ' Paketi klinik sahibi seçer.'}`;
   } else if (status === 'active' && !hasAccess(me)) {
     icon = 'lock-closed-outline';
     title = 'Ekip erişimi kapalı';
@@ -367,12 +368,12 @@ function StatusCard({ me, status, owner, store: st }: {
     if (me.billing_source) text += `\u00a0· ${(SOURCE[me.billing_source] ?? me.billing_source).replace(/ /g, '\u00a0')}`;
   } else {
     icon = 'lock-closed-outline';
-    title = me.plan === 'trial' ? 'Deneme süren bitti' : 'Üyeliğin sona erdi';
+    title = 'Üyeliğin sona erdi';
     text = 'Danışanların, notların ve davranış hedeflerin silinmedi. Bir paket seçince kaldığın yerden devam edersin; o zamana kadar çocuk verileri görünmez.';
   }
   return (
-    <View style={[styles.status, status === 'expired' && { backgroundColor: '#FDE7EA' }]}>
-      <Ionicons name={icon} size={22} color={status === 'expired' ? colors.danger : colors.navy} />
+    <View style={[styles.status, status === 'expired' && { backgroundColor: colors.dangerBg }]}>
+      <Ionicons name={icon} size={22} color={status === 'expired' ? colors.danger : colors.ink} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={styles.statusTitle}>{title}</Text>
         <Text style={styles.body}>{text}</Text>
@@ -391,7 +392,7 @@ function CompareTable({ rows }: { rows: { label: string; free?: string; pro?: st
       <View style={[styles.tr, styles.trHead]}>
         <Text style={[styles.th, { flex: 1, textAlign: 'left' }]}>Neler var</Text>
         <View style={styles.col}><Text style={styles.th}>Ücretsiz</Text></View>
-        <View style={[styles.col, styles.colPro, styles.colProTop]}><Text style={[styles.th, { color: colors.navy }]}>{PRO.name}</Text></View>
+        <View style={[styles.col, styles.colPro, styles.colProTop]}><Text style={[styles.th, { color: colors.ink }]}>{PRO.name}</Text></View>
       </View>
       {rows.map((r, i) => (
         <View key={r.label} style={[styles.tr, i === rows.length - 1 && { borderBottomWidth: 0 }]}>
@@ -408,18 +409,18 @@ function CompareTable({ rows }: { rows: { label: string; free?: string; pro?: st
 const TeamRow = ({ open, onPress }: { open: boolean; onPress: () => void }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Ekibin mi var? Klinik paketi: 10 uzmana kadar"
     style={({ pressed }) => [styles.team, pressed && { opacity: 0.85 }]}>
-    <View style={styles.teamIcon}><Ionicons name="people-outline" size={18} color={colors.navy} /></View>
+    <View style={styles.teamIcon}><Ionicons name="people-outline" size={18} color={colors.ink} /></View>
     <View style={{ flex: 1, minWidth: 0 }}>
       <Text style={styles.teamTitle}>Ekibin mi var?</Text>
       <Text style={styles.teamSub}>{open ? 'Klinik: 10 uzmana kadar · fiyatı aşağıda' : 'Klinik: 10 uzmana kadar'}</Text>
     </View>
-    <Ionicons name={open ? 'arrow-down' : 'chevron-forward'} size={18} color={open ? colors.navy : colors.faint} />
+    <Ionicons name={open ? 'arrow-down' : 'chevron-forward'} size={18} color={open ? colors.ink : colors.faint} />
   </Pressable>
 );
 
 // Ücretsiz: fiyat yerine planın değeri ("0 TL" kalktı, kullanıcı kararı 1 Aralık 2026); bugünkü plansa aile sayısı ve çubuk
 function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
-  const limit = me.family_limit ?? 5;
+  const limit = me.family_limit ?? FREE_FAMILIES;
   const count = me.family_count ?? 0;
   const locked = me.locked_count ?? 0;
   return (
@@ -428,7 +429,7 @@ function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
         <Text style={styles.boxName}>Ücretsiz</Text>
         <View style={[styles.lead, styles.leadFree]}>
           <Ionicons name="people" size={16} color={colors.ok} />
-          <Text style={[styles.leadText, { color: colors.ok }]} numberOfLines={1}>5 aile</Text>
+          <Text style={[styles.leadText, { color: colors.ok }]} numberOfLines={1}>{`${limit} aile`}</Text>
         </View>
         <Text style={styles.freeBig}>Her özellik açık</Text>
         {current && !!me.family_limit && (
@@ -454,8 +455,8 @@ function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, 
       <View style={styles.boxBody}>
         <Text style={styles.boxName}>{title}</Text>
         <View style={[styles.lead, styles.leadPro]}>
-          <Ionicons name={icon} size={16} color="#fff" />
-          <Text style={[styles.leadText, { color: '#fff' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{lead}</Text>
+          <Ionicons name={icon} size={16} color={colors.onInk} />
+          <Text style={[styles.leadText, { color: colors.onInk }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{lead}</Text>
         </View>
         {price ? (
           <>
@@ -472,11 +473,11 @@ function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, 
       ) : canBuy ? (
         <Pressable onPress={onChoose} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={`${cta}: ${title}${price ? `, ${price}` : ''}`}
           style={({ pressed }) => [styles.footCta, (disabled || pressed) && { opacity: disabled ? 0.5 : 0.85 }]}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.footCtaText}>{cta}</Text>}
+          {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.footCtaText}>{cta}</Text>}
         </Pressable>
       ) : web ? (
         // web'de satış yok: düğmenin yerinde dokunulmayan soluk bant (alttaki boşluk yarım görünmesin)
-        <View style={styles.footWeb}><Ionicons name="phone-portrait-outline" size={15} color={colors.navy} /><Text style={styles.footWebText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Uygulamada</Text></View>
+        <View style={styles.footWeb}><Ionicons name="phone-portrait-outline" size={15} color={colors.ink} /><Text style={styles.footWebText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Uygulamada</Text></View>
       ) : null}
     </View>
   );
@@ -488,54 +489,54 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.navy, marginTop: 6 },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 6 },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
-  status: { flexDirection: 'row', gap: 12, backgroundColor: colors.today, borderRadius: radius.md, padding: 16, marginTop: 8 },
-  statusTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  table: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16 },
+  status: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 16, marginTop: 8, ...shadow.card },
+  statusTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  table: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16, ...shadow.card },
   tr: { flexDirection: 'row', alignItems: 'center', minHeight: 46, borderBottomWidth: 1, borderBottomColor: colors.line },
   trHead: { minHeight: 40 },
   th: { fontSize: 12, fontWeight: '700', color: colors.muted, textAlign: 'center' },
   td: { flex: 1, minWidth: 0, fontSize: 14.5, color: colors.text, paddingRight: 8 },
   col: { width: 92, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  colPro: { backgroundColor: '#EEF1FA' },
+  colPro: { backgroundColor: colors.inset },
   colProTop: { borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   colProBottom: { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
   cellText: { fontSize: 14.5, fontWeight: '700', color: colors.text },
-  cellPro: { color: colors.navy, fontWeight: '800' },
-  team: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 },
-  teamIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  teamTitle: { fontSize: 14.5, fontWeight: '700', color: colors.navy },
+  cellPro: { color: colors.ink, fontWeight: '800' },
+  team: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12, ...shadow.card },
+  teamIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  teamTitle: { fontSize: 14.5, fontWeight: '700', color: colors.text },
   teamSub: { fontSize: 12.5, color: colors.muted, marginTop: 2 },
   twin: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  box: { flex: 1, minWidth: 0, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
-  boxFree: { borderColor: '#BFE3CB', borderWidth: 2 },
-  boxPro: { borderColor: colors.navy, borderWidth: 2 },
+  box: { flex: 1, minWidth: 0, backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  boxFree: { borderColor: colors.ok, borderWidth: 2 },
+  boxPro: { borderColor: colors.ink, borderWidth: 2 },
   boxBody: { flex: 1, padding: 14, gap: 4 },
-  boxName: { fontSize: 22, fontWeight: '800', color: colors.navy },
+  boxName: { fontSize: 22, fontWeight: '800', color: colors.text },
   lead: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6, marginTop: 6, maxWidth: '100%' },
-  leadFree: { backgroundColor: colors.easy.bg },
-  leadPro: { backgroundColor: colors.navy },
+  leadFree: { backgroundColor: colors.okBg },
+  leadPro: { backgroundColor: colors.ink },
   leadText: { fontSize: 14, fontWeight: '800', flexShrink: 1 },
   freeBig: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 10 },
-  price: { fontSize: 21, fontWeight: '800', color: colors.navy, marginTop: 10 },
-  per: { fontSize: 13, color: '#5B6275', lineHeight: 18 },
+  price: { fontSize: 21, fontWeight: '800', color: colors.ink, marginTop: 10 },
+  per: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.ok },
   // üç alt bant aynı boyda (kutular yan yana dururken bantların üst çizgisi aynı hizada)
-  footNow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.easy.bg, minHeight: 50, paddingHorizontal: 8 },
+  footNow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.okBg, minHeight: 50, paddingHorizontal: 8 },
   footNowText: { fontSize: 14, fontWeight: '700', color: colors.ok },
-  footCta: { backgroundColor: colors.navy, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
-  footWeb: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.today, minHeight: 50, paddingHorizontal: 8 },
-  footWebText: { fontSize: 13.5, fontWeight: '700', color: colors.navy, textAlign: 'center', flexShrink: 1 },
-  footCtaText: { fontSize: 15, fontWeight: '700', color: '#fff', textAlign: 'center' },
+  footCta: { backgroundColor: colors.ink, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
+  footWeb: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.inset, minHeight: 50, paddingHorizontal: 8 },
+  footWebText: { fontSize: 13.5, fontWeight: '700', color: colors.ink, textAlign: 'center', flexShrink: 1 },
+  footCtaText: { fontSize: 15, fontWeight: '700', color: colors.onInk, textAlign: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginTop: 16 },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
   smallLink: { fontSize: 12, color: colors.muted, textDecorationLine: 'underline' },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF3D6', borderRadius: radius.md, padding: 12, marginTop: 12 },
-  buyNote: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, marginBottom: 12 },
-  buyNoteText: { flex: 1, fontSize: 13, color: colors.navy, lineHeight: 19 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.amberBg, borderRadius: radius.md, padding: 12, marginTop: 12 },
+  buyNote: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 12, ...shadow.card },
+  buyNoteText: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 19 },
   legal: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 20 },
 });

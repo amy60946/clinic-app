@@ -95,12 +95,12 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
 
           {Platform.OS !== 'web' && (
             <View style={styles.setting}>
-              <Ionicons name="notifications-outline" size={20} color={colors.navy} />
+              <Ionicons name="notifications-outline" size={20} color={colors.ink} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.h}>Cihaza bildirim gönder</Text>
                 <Text style={styles.cap}>Kapalıyken bildirimler yalnız burada görünür.</Text>
               </View>
-              <Switch value={push} onValueChange={togglePush} trackColor={{ true: colors.navy }} />
+              <Switch value={push} onValueChange={togglePush} trackColor={{ true: colors.ink }} />
             </View>
           )}
 
@@ -116,7 +116,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
             renderItem={({ item: n }) => (
               <Pressable onPress={() => open(n)} onLongPress={() => remove(n.id)} style={[styles.row, !n.readAt && styles.unread]}
                 accessibilityHint="Dokununca ilgili sayfa açılır, uzun basınca silinir">
-                <Ionicons name={ICON[n.kind] ?? 'notifications-outline'} size={20} color={colors.navy} />
+                <Ionicons name={ICON[n.kind] ?? 'notifications-outline'} size={20} color={colors.ink} />
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.h, !n.readAt && { fontWeight: '700' }]}>{titleFor(n, childId, childName)}</Text>
                   {!!n.body && <Text style={styles.cap}>{n.body}</Text>}
@@ -137,12 +137,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: radius.md, backgroundColor: '#fff' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: '#fff' },
-  unread: { backgroundColor: '#EEF1F9' },
-  h: { fontSize: 14, fontWeight: '600', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
+  unread: { backgroundColor: colors.inset },
+  h: { fontSize: 14, fontWeight: '600', color: colors.ink },
   cap: { fontSize: 12, color: colors.muted, marginTop: 2 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40, lineHeight: 20, paddingHorizontal: 20 },

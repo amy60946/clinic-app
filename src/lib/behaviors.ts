@@ -22,7 +22,12 @@ export const DIRECTIONS: { key: Direction; label: string; hint: string }[] = [
 export type PhaseKind = 'intervention' | 'change';
 export type BehaviorPhase = {
   id: string; behavior_id: string; link_id: string; starts_on: string; label: string; kind: PhaseKind; task_id: string | null; created_at: string;
+  task_ids: string[];   // bağlı rutin adımları (sıra korunur); sunucu listeyi tutmuyorsa tek adım (task_id)
 };
+// Bir döneme en çok kaç adım bağlanır (sunucu: clinic_behavior_phases_guard; en büyük rutin 12 adım)
+export const PHASE_TASK_MAX = 12;
+export const phaseTaskIds = (p: { task_id: string | null; task_ids?: string[] | null }): string[] =>
+  (p.task_ids?.length ? p.task_ids : p.task_id ? [p.task_id] : []);
 export type NoneDay = { behavior_id: string | null; day: string };
 
 export const LOG_TYPES: { key: LogType; label: string; hint: string }[] = [
@@ -148,21 +153,42 @@ export async function restoreBehavior(id: string) {
 // ---------------------------------------------------------------- müdahale işareti ve "bugün olmadı" (Aşama 2)
 // Müdahale işareti uzmanın kaydıdır (aile görmez; adı aileye yalnız gönderilen raporla gider). Tablo yoksa null.
 export async function loadPhases(linkId: string): Promise<BehaviorPhase[] | null> {
-  const { data, error } = await supabase.from('clinic_behavior_phases').select('id, behavior_id, link_id, starts_on, label, kind, task_id, created_at')
-    .eq('link_id', linkId).order('starts_on', { ascending: true });
+  const read = (cols: string) => supabase.from('clinic_behavior_phases').select(cols).eq('link_id', linkId).order('starts_on', { ascending: true });
+  const base = 'id, behavior_id, link_id, starts_on, label, kind, task_id, created_at';
+  let { data, error } = await read(`${base}, task_ids`);
+  if (noColumn(error)) ({ data, error } = await read(base));   // 20261207100000_phase_task_ids uygulanmadı: tek adım
   if (absent(error)) return null;
-  return check((data ?? []) as BehaviorPhase[], error);
+  const rows = check((data ?? []) as unknown as (Omit<BehaviorPhase, 'task_ids'> & { task_ids?: string[] | null })[], error);
+  return rows.map((p) => ({ ...p, task_ids: phaseTaskIds(p) }));
 }
 
-// Sunucu link_id / clinic_id'yi hedef davranıştan doldurur ve günü (bugün − 730 … + 30), adımı ve sayıyı (≤ 20) denetler
-export async function savePhase(p: { id?: string; clinic_id: string; link_id: string; behavior_id: string; starts_on: string; label: string; kind: PhaseKind; task_id: string | null }) {
-  const body = { starts_on: p.starts_on, label: p.label.trim().slice(0, 60), kind: p.kind, task_id: p.task_id };
+// Dönem birden çok adım tutabiliyor mu (clinic_behavior_phases.task_ids; ortak 20261207100000_phase_task_ids). Bir kez yoklanır.
+let phaseMulti: Promise<boolean> | null = null;
+export function phaseMultiSupported(): Promise<boolean> {
+  if (!phaseMulti) {
+    phaseMulti = Promise.resolve(supabase.from('clinic_behavior_phases').select('task_ids').limit(1)).then(({ error }) => {
+      if (error && !noColumn(error) && !absent(error)) throw new Error(error.message);
+      return !error;
+    });
+    phaseMulti.catch(() => { phaseMulti = null; });
+  }
+  return phaseMulti;
+}
+
+// Sunucu link_id / clinic_id'yi hedef davranıştan doldurur ve günü (bugün − 730 … + 30), adımları (çocuğa atanmış, ≤ 12) ve
+// sayıyı (≤ 20) denetler. task_id = ilk adım (eski sürümler onu okur). Sunucu listeyi tutmuyorsa yalnız tek adım yazılır;
+// birden çok adım sessizce düşürülmez, hata verilir (ekran o durumda tek seçim sunar).
+export async function savePhase(p: { id?: string; clinic_id: string; link_id: string; behavior_id: string; starts_on: string; label: string; kind: PhaseKind; task_ids: string[] }) {
+  const ids = [...new Set(p.task_ids)].slice(0, PHASE_TASK_MAX);
+  const multi = await phaseMultiSupported();
+  if (!multi && ids.length > 1) throw new Error('Birden çok adım bağlamak için veritabanı güncellemesi bekleniyor. Şimdilik tek adım seç.');
+  const body = { starts_on: p.starts_on, label: p.label.trim().slice(0, 60), kind: p.kind, task_id: ids[0] ?? null, ...(multi ? { task_ids: ids } : {}) };
   const { error } = p.id
     ? await supabase.from('clinic_behavior_phases').update(body).eq('id', p.id)
     : await supabase.from('clinic_behavior_phases').insert({ ...body, behavior_id: p.behavior_id, clinic_id: p.clinic_id, link_id: p.link_id });
   if (error?.code === '23505') throw new Error('Bu hedef davranışta o gün zaten bir işaret var; adını düzeltebilirsin.');
   check(null, error);
-  track(p.id ? 'behavior.phase_update' : 'behavior.phase', { kind: p.kind, task: !!p.task_id });
+  track(p.id ? 'behavior.phase_update' : 'behavior.phase', { kind: p.kind, task: ids.length > 0, tasks: ids.length });
 }
 
 export async function deletePhase(id: string) {

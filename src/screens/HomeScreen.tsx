@@ -1,24 +1,30 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, RefreshControl, Platform, AppState, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator, RefreshControl, Platform, AppState, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { LayoutToggle, useLayout } from '../lib/layout';
-import { TabBarProvider, TabBarScrollView, type TabId } from '../lib/tabBar';
-import LiquidTabBar from '../components/LiquidTabBar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLayout, PanelInsetProvider } from '../lib/layout';
+import { ShellProvider, MenuButton, type ShellValue } from '../lib/shell';
+import AppDrawer, { type NavKey, type NavModel } from '../components/AppDrawer';
+import SidePanel, { PANEL_OPEN, PANEL_RAIL } from '../components/SidePanel';
+import { pickLaunch, quickOrder, initialsOf, readLast, readRecent, saveOpened } from '../lib/lastClient';
+import { reasonsFor } from '../lib/attention';
+import { loadSeen, peekSeen } from '../lib/boardSeen';
+import { listInvites } from '../lib/invites';
 import { colors, radius } from '../theme';
-import { Label, Notice } from '../components/ui';
+import { Notice } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import {
-  clinicianMe, listClients, listTeam, deleteAccount, familyKeepsRecords, ClinicNotInstalled, ClinicianMe, Client, Member,
+  clinicianMe, listClients, listTeam, deleteAccount, familyKeepsRecords, loadAttention, ClinicNotInstalled, ClinicianMe, Client, Member,
 } from '../lib/clinic';
-import SettingsScreen from './SettingsScreen';
-import { WorkspaceSheet, TeamRequestsCard, PERSONAL_LABEL, TEAM_LABEL } from './WorkspaceSheet';
+import SettingsScreen, { type AccountPage } from './SettingsScreen';
+import { WorkspaceSheet, TeamRequestsCard, PERSONAL_LABEL } from './WorkspaceSheet';
 import { useWorkspace } from '../lib/workspace';
 import CalendarScreen from './calendar/CalendarScreen';
 import LibraryScreen from './training/Library';
 import { loadSessions } from '../lib/sessions';
-import { trDay, trToIso, timeRange, isClosed, type Session } from '../lib/sessionCore';
+import { trDay, trToIso, isClosed, type Session } from '../lib/sessionCore';
 import { CoachProvider, CoachOverlay } from '../lib/coach';
 import { StartCard, SampleRow, TOUR, TRAINING_TOUR, BASIC_TOUR, StartFlags, StartMode, StartProgress, startFlags, startDone, startTotal, markSampleSeen, hideStart, hideSample } from './SampleTour';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../lib/clientConfig';
@@ -39,7 +45,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { billingStatus, hasAccess, daysLeft, packageName, packageOfProduct, familyUsage, loadPlanStatus, FAMILY_LIMIT_TEXT, PRO, type PlanStatus } from '../lib/billing';
+import { hasAccess, packageOfProduct, loadPlanStatus, billingStatus, packageName, FAMILY_LIMIT_TEXT, PRO, type PlanStatus, FAMILY_LIMIT_TITLE } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -65,16 +71,11 @@ type State =
   | { kind: 'error'; message: string }
   | { kind: 'ready'; me: ClinicianMe; clients: Client[]; team: Member[] };
 
-const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR') || '?';
-const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+// Çekmece ve panel seçimleri cihazda (yeni görünüm, 7 Aralık 2026)
+const QUICK_KEY = 'clinic.drawer.quick.v1';
+const PANEL_KEY = 'clinic.sidepanel.v1';
+const PANEL_AUTO_RAIL = 1180;   // pencere bundan darsa yan panel simge şeridi olarak gelir
 
-function planText(me: ClinicianMe) {
-  const st = billingStatus(me);
-  if (st === 'free') return `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`;
-  if (st === 'trial') return `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`;
-  if (st === 'expired') return me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi';
-  return `${packageName(me)} paket${me.period_end ? ` · ${dateText(me.period_end)}` : ''}`;
-}
 
 // Bireysel uzman (kayıtta "Bireysel uzman" seçildi, auth meta `practice`): ana ekranda ekip bölümü yok.
 // Klinik paketine geçince ya da ekipte başka uzman varsa görünür. Seçimi kaydı olmayan eski hesapta kliniğin adı uzmanın adıysa bireysel sayılır.
@@ -119,8 +120,10 @@ export default function HomeScreen() {
   const [inviteOpenKey, setInviteOpenKey] = useState(0);
   const [inviteOpenCode, setInviteOpenCode] = useState<string | null>(null);   // "süresi doluyor" hatırlatması: o davetin penceresi
   const skipGuide = useRef(false);
-  // Ayarlar (sağ üstteki ad), örnek aile + tur, "Başlarken" kartı
-  const [settings, setSettings] = useState(false);
+  // Hesap (alt menüde; 7 Aralık 2026'ya kadar "Ayarlar"), örnek aile + tur, "Başlarken" kartı. `page`: açılacak alt sayfa,
+  // `key`: her açılışta yeni (ekran baştan kurulur, ör. davet bildirimi Davetlerim'i açar).
+  const [settings, setSettings] = useState<false | { page: AccountPage | null; key: number }>(false);
+  const openAccount = (page: AccountPage | null = null) => setSettings({ page, key: Date.now() });
   // Takvim (ortak akislar.md 20): ana ekrandan; seans bildirimi o seansı açar
   const [calendar, setCalendar] = useState<{ sessionId?: string | null } | null>(null);
   const calendarOpen = useRef(false);
@@ -153,8 +156,23 @@ export default function HomeScreen() {
   const [trainStat, setTrainStat] = useState<{ any: boolean; active: boolean }>({ any: false, active: false });
   const [start, setStart] = useState<StartFlags | null>(null);
   const [inviteCount, setInviteCount] = useState(0);
-  const { width } = useWindowDimensions();
-  const { desktop } = useLayout();
+  const { desktop, windowWidth } = useLayout();
+  // Kabuk (yeni görünüm, 7 Aralık 2026): dar düzende soldan çekmece, geniş düzende sol panel; alt ana menü kalktı
+  const [drawer, setDrawer] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelPeek, setPanelPeek] = useState(false);   // dar pencerede kullanıcı paneli kendisi açtıysa (saklanmaz)
+  useEffect(() => {
+    AsyncStorage.getItem(QUICK_KEY).then((v) => { if (v === '0') setQuickOpen(false); }).catch(() => {});
+    AsyncStorage.getItem(PANEL_KEY).then((v) => { if (v === '0') setPanelOpen(false); }).catch(() => {});
+  }, []);
+  // örnek aile açılıştan (danışan yokken) açıldıysa sayfanın başında "Bu bir örnek aile" kartı (ClientScreen `starter`)
+  const [sampleStarter, setSampleStarter] = useState(false);
+  // son açılanlar (Hızlı erişim sırası) ve açılış kararı: uzman + çalışma alanı başına, cihazda (lib/lastClient.ts)
+  const [recent, setRecent] = useState<string[]>([]);
+  const recentRef = useRef<string[]>([]);
+  const requested = useRef(false);      // bir bildirim, ödeme dönüşü ya da kullanıcı başka bir ekran istedi: açılış kararı uygulanmaz
+  const launched = useRef(false);
   // Yasal metinler (ortak akislar.md 17): onay bekleyen varsa panel yerine yeniden onay ekranı. null: sunucuda yok
   const [legal, setLegal] = useState<'unknown' | LegalDoc[] | null>('unknown');
   // Yasal ve gizlilik (tek sayfa; KVKK başvurusu içinde): false ya da açılacak görünüm
@@ -203,6 +221,7 @@ export default function HomeScreen() {
     track('screen.home');
     const onReturn = () => {
       const r = billingReturn();
+      if (r) requested.current = true;
       if (r === 'ok') { Alert.alert('Ödeme alındı', 'Üyeliğin başladı. Teşekkürler!'); setPlans(false); load(); }
       if (r === 'fail') Alert.alert('Ödeme tamamlanmadı', 'Kartından ücret alınmadı. Tekrar deneyebilirsin.');
     };
@@ -215,7 +234,19 @@ export default function HomeScreen() {
   useEffect(() => { stateRef.current = state; }, [state]);
   // İlk kullanım rehberi: henüz danışanı olmayan hesapta bir kez (görüldü bilgisi cihazda)
   const meId = state.kind === 'ready' ? state.me.id : null;
-  const noClients = state.kind === 'ready' && state.clients.length === 0;
+  // Çekmece / panel noktaları ve "n bekliyor" Danışanlar sayfası hiç açılmadan da (açılış danışanla) bilinsin: pano ve davet kartı
+  // yüklenince kendi sonuçlarını yine buraya yazar
+  const clientsKey = state.kind === 'ready' ? state.clients.map((c) => c.link_id).join(',') : '';
+  const [, setSeenTick] = useState(0);
+  useEffect(() => {
+    if (!meId) return;
+    loadAttention().then((a) => setAttention((cur) => a ?? cur)).catch(() => {});
+    loadSeen(meId).then(() => setSeenTick((n) => n + 1));
+  }, [meId, clientsKey]);
+  useEffect(() => {
+    if (!meId) return;
+    listInvites(90).then((list) => setNudgeInvites((cur) => (cur === undefined ? list : cur))).catch(() => {});
+  }, [meId]);
   // Belge incelemesi durumu (sunucu kurulmadıysa null → satır görünmez)
   const loadVerify = useCallback(() => { loadVerification().then(setVerification).catch(() => setVerification(null)); }, []);
   useEffect(() => { if (meId) loadVerify(); }, [meId, loadVerify]);
@@ -229,10 +260,23 @@ export default function HomeScreen() {
   const sample = useMemo(() => (sampleOpen ? sampleClient(isoDate(new Date())) : null), [sampleOpen]);
   const openSample = (tab?: Tab) => {
     setSettings(false);
+    setSampleStarter(false);
     resetSampleTraining();
     setSampleOpen(true);
     setSampleTab(tab ?? homeTab);
     setTourStep(tab ? null : 0);
+    track('sample.open');
+    if (meId) markSampleSeen(meId);
+    setStart((s) => (s ? { ...s, sampleSeen: true } : s));
+  };
+  // Örnek aile turu olmadan, başında "Bu bir örnek aile" kartıyla (açılışta ve çekmeceden; danışan yokken)
+  const openSampleQuiet = () => {
+    setSettings(false); setCalendar(null); setLibrary(false); setSelected(null); setPlans(false);
+    resetSampleTraining();
+    setSampleOpen(true);
+    setSampleTab(homeTab);
+    setTourStep(null);
+    setSampleStarter(true);
     track('sample.open');
     if (meId) markSampleSeen(meId);
     setStart((s) => (s ? { ...s, sampleSeen: true } : s));
@@ -257,6 +301,8 @@ export default function HomeScreen() {
   // "Nasıl kullanılır?" turunun sonu › "Örnek aileyle dene": tur kapanır, örnek aile turu açılır (iOS'ta pencere kapanınca)
   const afterTour = (f: () => void) => { setHelp(false); if (Platform.OS === 'ios') setTimeout(f, 450); else f(); };
   const inviteFirst = () => {
+    requested.current = true;
+    setSampleStarter(false);
     setSampleOpen(false);
     setTourStep(null);
     setSettings(false);
@@ -280,15 +326,39 @@ export default function HomeScreen() {
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active' && Date.now() - legalAt.current > 10 * 60e3) check(); });
     return () => sub.remove();
   }, [meId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Açılış (kullanıcı kararları 7 Aralık 2026, K1 → A, K2 → E1): kapılar (yasal onay, ödeme duvarı, anket) geçilince bir kez;
+  // çalışma alanı değişince HomeScreen baştan kurulduğu için yeniden. Bildirim, ödeme dönüşü ya da kullanıcı başka bir ekran
+  // istediyse uygulanmaz. Telefonda / iPad görünümünde: son açılan danışan → tek danışan → liste → örnek aile (turu olmadan).
+  // Web Danışanlar'la açılır. İlk girişte danışan yoksa örnek aile turu eskisi gibi kendiliğinden başlar (her düzende).
+  const gatesOk = state.kind === 'ready' && hasAccess(state.me) && survey === 'hidden' && legal !== 'unknown' && !(Array.isArray(legal) && legal.length > 0);
   useEffect(() => {
-    if (!meId || survey !== 'hidden' || skipGuide.current) return;
-    onboardingSeen(meId).then((seen) => {
-      if (seen) return;
-      // İlk giriş (kullanıcı isteği 3 Kasım 2026): bilgilendirme örnek aile üzerinde, yaptırarak (tur); ekran ekran tanıtım "Nasıl kullanılır?" turunda
-      markOnboardingSeen(meId);
-      if (noClients) openSample();
-    });
-  }, [meId, survey]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!gatesOk || launched.current || state.kind !== 'ready' || !meId) return;
+    launched.current = true;
+    const { me, clients } = state;
+    (async () => {
+      const [seen, last, rec] = await Promise.all([
+        onboardingSeen(meId), readLast(AsyncStorage, meId, me.clinic_id), readRecent(AsyncStorage, meId, me.clinic_id),
+      ]);
+      recentRef.current = rec;
+      setRecent(rec);
+      if (skipGuide.current || requested.current) return;     // anketten davet / paket seçildi ya da başka ekran istendi
+      if (!seen) {
+        // İlk giriş (kullanıcı isteği 3 Kasım 2026): bilgilendirme örnek aile üzerinde, yaptırarak (tur)
+        markOnboardingSeen(meId);
+        if (clients.length === 0) { openSample(); track('launch.open', { to: 'sample' }); return; }
+      }
+      if (desktop) return;
+      const l = pickLaunch(clients, last);
+      track('launch.open', { to: l.to });
+      if (l.to === 'client') setSelected({ client: l.client, tab: homeTab, key: Date.now() });
+      else if (l.to === 'sample') openSampleQuiet();
+    })();
+  }, [gatesOk]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Gerçek bir danışanın sayfası açıldı (pano, bildirim, takvim, çekmece): son açılan + Hızlı erişim sırası
+  useEffect(() => {
+    if (!selected || !meId || state.kind !== 'ready') return;
+    saveOpened(AsyncStorage, meId, state.me.clinic_id, selected.client.link_id, recentRef.current).then((r) => { recentRef.current = r; setRecent(r); });
+  }, [selected?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   // Anket bitti: davet ya da paket seçildiyse rehber bu açılışta gösterilmez (danışan yoksa sonraki açılışta gelir)
   const finishSurvey = (action: SurveyAction) => {
     if (action === 'invite' || action === 'plans') skipGuide.current = true;
@@ -302,7 +372,10 @@ export default function HomeScreen() {
 
   // Bildirime dokununca ilgili danışan ve sekme. Danışan listede yoksa (yeni paylaşım) liste yenilenip tekrar aranır.
   const openTarget = useCallback(async (n: Pick<AppNotification, 'kind' | 'data' | 'childId'>) => {
+    requested.current = true;
     setBell(false);
+    setDrawer(false);
+    setSampleStarter(false);
     // hangi sekme ya da ekran açıksa (Takvim, Kütüphane, Ayarlar, Üyelik) kapanır: hedef her yerden açılır
     setSettings(false);
     setLibrary(false);
@@ -340,7 +413,7 @@ export default function HomeScreen() {
       return;
     }
     // davet bildirimleri: ana ekrandaki davet listesi yenilenir
-    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); setSettings(true); setInvitesKey((k) => k + 1); return; }   // Davetlerim Ayarlar'da (Moyo Mercek: 16)
+    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); openAccount('invites'); setInvitesKey((k) => k + 1); return; }   // Davetlerim Hesap'ta (Moyo Mercek: 16)
     // invite_child_updated: ebeveynin düzelttiği çocuk, danışan olarak açılır (aşağıda)
     const ids = notificationChildren(n);
     if (!ids.length) return;
@@ -440,10 +513,9 @@ export default function HomeScreen() {
     </>
   );
 
-  // Alt ana menü (kullanıcı isteği 17 Kasım 2026): dört ana ekranda (Danışanlar, Takvim, Kütüphane, Ayarlar) ve yalnız dar
-  // düzende. Ekran seçimi bir işlevde toplandı: çubuk hepsinin üstünde, ağaçta aynı yerde durur; sekme değişince yeniden
-  // kurulmaz, kapsül kayar. `tab` çizilen ekranın sekmesi (danışan, üyelik, yasal onay, anket ve yüklemede null: çubuk yok).
-  let tab = null as TabId | null;
+  // Kabuk (yeni görünüm, 7 Aralık 2026): ekran seçimi bir işlevde; çekmece / panel hepsinin çevresinde, ağaçta aynı yerde durur.
+  // `nav` çizilen üst düzey ekran ('client': danışan ya da örnek aile sayfası). Üyelik, yasal onay, anket ve yüklemede null: kabuk yok.
+  let nav = null as NavKey | 'client' | null;
   const renderScreen = () => {
   if (state.kind === 'ready' && Array.isArray(legal) && legal.length > 0) {
     return <><LegalUpdateScreen docs={legal} onDone={setLegal} footer={accountLinks} />{legalSheets}</>;
@@ -468,12 +540,17 @@ export default function HomeScreen() {
   }
 
   if (sample && state.kind === 'ready') {
+    nav = 'client';
     const screen = (
       <ClientScreen
         client={sample.client} me={state.me} sample={sample.data} initialTab={tourStep !== null ? tour[tourStep].tab : sampleTab}
         focusTab={tourStep !== null ? tour[tourStep].tab : undefined}
-        onBack={() => { setSampleOpen(false); setTourStep(null); }}
+        onBack={() => { setSampleOpen(false); setTourStep(null); setSampleStarter(false); }}
         onRevoked={() => setSampleOpen(false)}
+        starter={sampleStarter && tourStep === null ? {
+          onInvite: inviteFirst,
+          onTour: () => { setSampleStarter(false); setTourStep(0); },
+        } : undefined}
         onOpenNotification={openTarget}
         overlay={tourStep !== null ? <CoachOverlay finalLabel="İlk aileni davet et" /> : undefined}
       />
@@ -490,7 +567,7 @@ export default function HomeScreen() {
   }
 
   if (library && trainingOn && state.kind === 'ready') {
-    tab = 'library';
+    nav = 'library';
     return (
       <LibraryScreen me={state.me} clients={state.clients} onBack={() => setLibrary(false)}
         onOpenTraining={(c) => { setLibrary(false); setSelected({ client: c, tab: 'training', key: Date.now() }); }} />
@@ -498,7 +575,7 @@ export default function HomeScreen() {
   }
 
   if (calendar && state.kind === 'ready') {
-    tab = 'calendar';
+    nav = 'calendar';
     return (
       <CalendarScreen me={state.me} team={state.team} clients={state.clients} initialSessionId={calendar.sessionId}
         onBack={() => { setCalendar(null); refreshToday(); }}
@@ -507,10 +584,11 @@ export default function HomeScreen() {
   }
 
   if (settings && state.kind === 'ready') {
-    tab = 'settings';
+    nav = 'settings';
     return (
       <>
         <SettingsScreen
+          key={settings.key} initialPage={settings.page} invites={nudgeInvites} onInvites={setNudgeInvites}
           me={state.me} team={state.team} clients={state.clients} email={session?.user.email ?? ''}
           solo={state.me.personal ?? isSolo(state.me, state.team, session?.user.user_metadata?.practice)}
           onLeft={() => { setSettings(false); ws.switchTo(null); }}
@@ -529,6 +607,7 @@ export default function HomeScreen() {
   }
 
   if (selected && state.kind === 'ready') {
+    nav = 'client';
     return (
       <ClientScreen
         key={selected.key}
@@ -548,75 +627,51 @@ export default function HomeScreen() {
     );
   }
 
-  const solo = state.kind === 'ready' && (state.me.personal ?? isSolo(state.me, state.team, session?.user.user_metadata?.practice));
-  const canSwitch = state.kind === 'ready' && state.me.workspaces !== undefined;
-  if (state.kind === 'ready' && survey !== 'unknown' && legal !== 'unknown') tab = 'clients';
+  const pageReady = state.kind === 'ready' && survey !== 'unknown' && legal !== 'unknown';
+  if (pageReady) nav = 'clients';
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
-      <TabBarScrollView
-        contentContainerStyle={styles.scroll}
+      <StatusBar style="auto" />
+      <ScrollView
+        contentContainerStyle={[styles.scroll, desktop && styles.scrollWide]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.navy} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}
       >
-        <View style={styles.column}>
-          <View style={styles.headerWrap}>
-          <View style={styles.header}>
-            <View style={{ flex: 1 }}>
-              {/* hesap seçimi bir hesap ayarı: köşede küçük düğme (kullanıcı kararı 5 Kasım 2026); başlık hesabın adı, ok yok */}
-              <View style={styles.brandRow}>
-                <Text style={styles.brand}>Moyo Mercek</Text>
-                {canSwitch && state.kind === 'ready' && (
-                  <Pressable onPress={() => setWsOpen(true)} accessibilityRole="button" hitSlop={8}
-                    accessibilityLabel={`Hesap: ${state.me.personal ? PERSONAL_LABEL : TEAM_LABEL}. Değiştir`}
-                    style={({ pressed }) => [styles.account, pressed && { opacity: 0.7 }]}>
-                    <Text style={styles.accountText} numberOfLines={1}>{state.me.personal ? PERSONAL_LABEL : TEAM_LABEL}</Text>
-                    <Ionicons name="chevron-down" size={12} color={colors.muted} />
-                  </Pressable>
-                )}
-              </View>
-              <Text style={styles.title}>{state.kind === 'ready' ? (state.me.personal ? state.me.name : state.me.clinic) : 'Uzman paneli'}</Text>
+        <View style={[styles.column, desktop && styles.columnWide]}>
+          {/* Üst çubuk (yeni görünüm): solda menü düğmesi (yalnız dar düzende), sağda zil; altında sayfa başlığı.
+              Hesap, hesap seçici, Takvim / Kütüphane / Ekip satırları ve alt bağlantılar çekmecede, panelde ve Hesap'ta. */}
+          {!desktop && (
+            <View style={styles.topBar}>
+              <MenuButton />
+              <View style={{ flex: 1 }} />
+              {state.kind === 'ready' ? <Bell count={unread} onPress={() => setBell(true)} /> : (
+                <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel="Çıkış yap" hitSlop={8} style={styles.iconBtn}>
+                  <Ionicons name="log-out-outline" size={20} color={colors.ink} />
+                </Pressable>
+              )}
             </View>
-            {state.kind === 'ready' && <LayoutToggle />}
-            {state.kind === 'ready' && <Bell count={unread} onPress={() => setBell(true)} />}
-            {state.kind === 'ready' ? (
-              <Pressable onPress={() => setSettings(true)} accessibilityRole="button" accessibilityLabel="Ayarlar" hitSlop={6}
-                style={({ pressed }) => [styles.profile, pressed && { opacity: 0.8 }]}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{initials(state.me.name)}</Text>
-                </View>
-                {width >= 720 && <Text style={styles.profileName} numberOfLines={1}>{state.me.name}</Text>}
-                <Ionicons name="settings-outline" size={16} color={colors.muted} />
-              </Pressable>
-            ) : (
-              <Pressable onPress={logout} accessibilityLabel="Çıkış yap" hitSlop={8} style={styles.iconBtn}>
-                <Ionicons name="log-out-outline" size={20} color={colors.navy} />
+          )}
+          <View style={[styles.titleRow, desktop && { marginTop: 0 }]}>
+            <Text style={[styles.title, desktop && styles.titleWide]} accessibilityRole="header">Danışanlar</Text>
+            {desktop && state.kind === 'ready' && <Bell count={unread} onPress={() => setBell(true)} />}
+            {desktop && state.kind !== 'ready' && (
+              <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel="Çıkış yap" hitSlop={8} style={styles.iconBtn}>
+                <Ionicons name="log-out-outline" size={20} color={colors.ink} />
               </Pressable>
             )}
           </View>
-          {/* alt satır düğmelerin altında tam genişlikte: telefonda dar sütunda kırılmasın */}
-          {state.kind === 'ready' && (
-            <Text style={styles.subtitle}>
-              {[[!state.me.personal && state.me.name !== state.me.clinic && state.me.name, state.me.title,
-                  !state.me.personal && state.me.workspaces !== undefined && (state.me.role === 'owner' ? 'Sahip' : 'Ekip üyesi')].filter(Boolean).join(' · '),
-                  billingStatus(state.me) !== 'free' && planText(state.me)]
-                .filter(Boolean).join('\n')}
-            </Text>
-          )}
-          </View>
 
-          {(state.kind === 'loading' || state.kind === 'not_clinician' || (state.kind === 'ready' && (survey === 'unknown' || legal === 'unknown'))) && <ActivityIndicator color={colors.navy} style={{ marginTop: 40 }} />}
+          {(state.kind === 'loading' || state.kind === 'not_clinician' || (state.kind === 'ready' && (survey === 'unknown' || legal === 'unknown'))) && <ActivityIndicator color={colors.ink} style={{ marginTop: 40 }} />}
           {state.kind === 'not_installed' && (
             <Notice icon="construct-outline" text="Klinik veritabanı henüz kurulmadı. Klinik SQL'i Supabase'e uygulanınca bu panel açılır." />
           )}
           {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${state.message}`} />}
 
           <ConfigBanner />
-          {state.kind === 'ready' && survey !== 'unknown' && legal !== 'unknown' && (
+          {state.kind === 'ready' && pageReady && (
             <>
               <TeamRequestsCard me={state.me} reloadKey={reqKey} onAccepted={afterAccept} />
-              <MembershipRow me={state.me} onOpen={() => setPlans(true)} />
               {cancelFlow && state.me.role === 'owner' && !!storeSub?.billingIssueAt && (
                 <BillingBanner compact solo={(packageOfProduct(storeSub.productId) ?? state.me.plan) === 'solo'}
                   onFix={async () => { track('membership.billing_fix'); await openAppleSubscriptions(state.me.id); refreshStoreSub(true); load(); }} />
@@ -627,31 +682,21 @@ export default function HomeScreen() {
                   onPlan={() => openFirst('plan')} onPublish={() => openFirst('publish')} onReport={() => openFirst('report')}
                   onHide={() => { if (meId) hideStart(meId); setStart((s) => (s ? { ...s, hidden: true } : s)); track('start.hide', { done: startDone(progressOf(start), startMode) }); }} />
               )}
-              <CalendarRow sessions={todaySessions} clients={state.clients} onOpen={() => setCalendar({})} />
-              {/* dar düzende kütüphane alt menüde; satır yalnız geniş (sol menülü) düzende */}
-              {desktop && trainingOn && <LibraryRow onOpen={() => setLibrary(true)} />}
               <ClientBoard clients={state.clients} unread={unreadByChild} me={state.me} team={state.team} onAttention={setAttention}
                 headerAction={state.clients.length > 0 ? (
-                  <Pressable onPress={() => {
-                    // Moyo Mercek: 8 (30112026, seçenek A, yazısız): yuvarlak düğme; 5 aile doluysa üyelik
-                    if (planStatus?.can_invite === false) {
-                      track('plan.family_limit', { from: 'header' });
-                      return Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
-                    }
-                    setInviteOpenCode(null); setInviteOpenKey(Date.now()); track('invite.header');
-                  }} accessibilityRole="button" accessibilityLabel="Aileyi davet et" hitSlop={6}
+                  <Pressable onPress={() => requestInvite('header')} accessibilityRole="button" accessibilityLabel="Aileyi davet et" hitSlop={6}
                     style={({ pressed }) => [styles.inviteBtn, pressed && { opacity: 0.8 }]}>
-                    <Ionicons name="person-add" size={18} color="#fff" />
+                    <Ionicons name="person-add" size={18} color={colors.onInk} />
                   </Pressable>
                 ) : undefined}
                 belowHeader={state.clients.length > 0 ? (
-                  <InvitesCard part="invite" compact onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+                  <InvitesCard part="invite" compact onOpenList={() => openAccount('invites')} me={state.me} team={state.team} reloadKey={invitesKey}
                     canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                     onItems={setNudgeInvites} onInviteSent={afterInvite} />
                 ) : undefined}
                 locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
                 plan={planOn} training={trainingOn} onTraining={setTrainStat} onTrainings={setNudgeTrainings}
-                onOpen={(c) => setSelected({ client: c, tab: homeTab, key: Date.now() })} />
+                onOpen={(c) => openClient(c)} />
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
               {(state.clients.length === 0 || !!start?.sampleRow) && (
                 <SampleRow onOpen={() => openSample()} onHide={state.clients.length === 0 ? undefined : () => {
@@ -662,123 +707,135 @@ export default function HomeScreen() {
               )}
               {/* danışanı olmayan hesapta büyük davet kartı kalır; danışan varsa davet başlıktaki yuvarlak düğmeden */}
               {state.clients.length === 0 && (
-              <InvitesCard part="invite" onOpenList={() => setSettings(true)} me={state.me} team={state.team} reloadKey={invitesKey}
+              <InvitesCard part="invite" onOpenList={() => openAccount('invites')} me={state.me} team={state.team} reloadKey={invitesKey}
                 canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
                 onItems={setNudgeInvites} onInviteSent={afterInvite} />
               )}
-              {!solo && (
-                <Pressable onPress={() => setSettings(true)} accessibilityRole="button"
-                  style={({ pressed }) => [styles.member, { marginTop: 16 }, pressed && { opacity: 0.8 }]}>
-                  <Ionicons name="people-outline" size={20} color={colors.navy} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.memberTitle}>{`Ekip · ${state.team.length} uzman`}</Text>
-                    <Text style={styles.small}>{state.me.role === 'owner' ? 'Uzman ekleme ve ekip üyeleri Ayarlar\'da' : 'Ekip üyeleri Ayarlar\'da'}</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-                </Pressable>
-              )}
-              <View style={styles.accountLinks}>
-                <Pressable onPress={() => setHelp(true)} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Nasıl kullanılır?</Text></Pressable>
-                <Pressable onPress={() => setSettings(true)} hitSlop={8}><Text style={styles.link}>Ayarlar</Text></Pressable>
-              </View>
             </>
           )}
         </View>
-      </TabBarScrollView>
-      <NotificationsSheet visible={bell} onClose={() => setBell(false)} onOpen={openTarget} />
+      </ScrollView>
       <VerificationSheet visible={verify} onClose={() => { setVerify(false); loadVerify(); }} />
-      {state.kind === 'ready' && (
-        <HelpTour visible={help} plan={planOn} training={trainingOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
-      )}
       {legalSheets}
       {wsSheet}
       {!!userId && <NudgePrimer visible={primer} userId={userId} onClose={() => setPrimer(false)} />}
     </SafeAreaView>
   );
   };
-  const screen = renderScreen();
-  const barOn = !desktop && tab !== null;
-  const selectTab = (to: TabId) => {
-    if (to === tab) return;
-    track('tabbar.switch', { to });
-    if (calendar) refreshToday();      // takvimden çıkarken ana ekrandaki "bugün" satırı yenilenir (Geri düğmesi gibi)
+
+  // ---- Kabuk: gezinme işlevleri (çekmece, panel) ----
+  // Üst düzey ekrana geç; danışan / örnek aile / üyelik ekranı kapanır
+  const goTo = (to: NavKey) => {
+    requested.current = true;
+    setDrawer(false);
+    if (calendar && to !== 'calendar') refreshToday();     // takvimden çıkarken "bugün" notu yenilenir
     setSelected(null);
+    setSampleOpen(false); setTourStep(null); setSampleStarter(false);
+    setPlans(false);
     setLibrary(to === 'library');
-    setCalendar(to === 'calendar' ? {} : null);
-    setSettings(to === 'settings');
+    setCalendar(to === 'calendar' ? (calendar ?? {}) : null);
+    // Hesap'ın alt sayfasındayken yeniden Hesap seçilirse Hesap'ın başına dönülür
+    setSettings(to === 'settings' ? { page: null, key: Date.now() } : false);
   };
+  function openClient(c: Client, tab: Tab = homeTab) {
+    requested.current = true;
+    setDrawer(false);
+    if (calendar) refreshToday();
+    setSettings(false); setCalendar(null); setLibrary(false); setPlans(false);
+    setSampleOpen(false); setTourStep(null); setSampleStarter(false);
+    setSelected({ client: c, tab, key: Date.now() });
+  }
+  // "Aileyi davet et" (çekmece, Danışanlar başlığı): Danışanlar'a geçilir, davet penceresi var olan yolla açılır.
+  // Ücretsiz planın aile sınırı doluysa önce sınır uyarısı (Moyo Mercek: 8).
+  function requestInvite(from: 'header' | 'drawer') {
+    if (from === 'drawer') goTo('clients');
+    if (planStatus?.can_invite === false) {
+      track('plan.family_limit', { from });
+      Alert.alert(FAMILY_LIMIT_TITLE, FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
+      return;
+    }
+    setInviteOpenCode(null); setInviteOpenKey(Date.now()); track(from === 'header' ? 'invite.header' : 'invite.drawer');
+  }
+
+  const screen = renderScreen();
+  const ready2 = state.kind === 'ready' ? state : null;
+  const currentLink = nav === 'client' && selected ? selected.client.link_id : null;
+  // "Ebeveynden yeni" (pano) + okunmamış bildirim: çekmecede / panelde nokta, menü düğmesinde başka danışan için nokta
+  const seenMap = meId ? peekSeen(meId) : {};
+  const now = new Date();
+  const isNew = (c: Client) => (unreadByChild[c.child_id] ?? 0) > 0
+    || (!!attention?.[c.link_id] && reasonsFor(attention[c.link_id], seenMap[c.link_id], c.consent_at, now).some((r) => r.family));
+  const liveToday = (todaySessions ?? []).filter((x) => !isClosed(x.status) && x.status !== 'offered').length;
+  const pendingInvites = nudgeInvites ? nudgeInvites.filter((i) => ['sent', 'opened', 'claimed'].includes(i.status)).length : null;
+  const solo = !!ready2 && (ready2.me.personal ?? isSolo(ready2.me, ready2.team, session?.user.user_metadata?.practice));
+  const menu: NavModel | null = ready2 ? {
+    current: nav === 'client' ? null : nav,
+    clientCount: ready2.clients.length,
+    todayNote: liveToday > 0 ? `Bugün ${liveToday} seans` : 'Bugün yok',
+    training: trainingOn,
+    quick: quickOrder(ready2.clients, recent).map((c) => ({
+      id: c.link_id, name: c.child_name, initials: initialsOf(c.child_name), current: c.link_id === currentLink, dot: isNew(c),
+      onPress: () => { track('drawer.go', { to: 'client' }); openClient(c); },
+    })),
+    quickOpen,
+    toggleQuick: () => {
+      const next = !quickOpen;
+      setQuickOpen(next);
+      AsyncStorage.setItem(QUICK_KEY, next ? '1' : '0').catch(() => {});
+      track('drawer.quick', { open: next });
+    },
+    sample: ready2.clients.length === 0 ? {
+      current: nav === 'client' && !!sample,
+      onPress: () => { track('drawer.go', { to: 'sample' }); setDrawer(false); openSampleQuiet(); },
+    } : null,
+    inviteNote: pendingInvites ? `${pendingInvites} bekliyor` : null,
+    name: ready2.me.name,
+    initials: initialsOf(ready2.me.name),
+    accountLine: `${ready2.me.personal || solo ? PERSONAL_LABEL : ready2.me.clinic} · ${billingStatus(ready2.me) === 'free' ? 'Ücretsiz' : packageName(ready2.me)}`,
+    go: (to) => { track('drawer.go', { to }); goTo(to); },
+    search: () => { track('drawer.go', { to: 'search' }); goTo('clients'); },
+    invite: () => { track('drawer.go', { to: 'invite' }); requestInvite('drawer'); },
+    invites: () => { track('drawer.go', { to: 'invites' }); goTo('settings'); openAccount('invites'); },
+    help: () => { track('drawer.go', { to: 'help' }); setDrawer(false); setHelp(true); },
+  } : null;
+  const shellOn = nav !== null && !!menu;
+  const shell: ShellValue = {
+    phone: !desktop,
+    openMenu: () => { setDrawer(true); track('drawer.open'); },
+    dot: !!ready2 && ready2.clients.some((c) => c.link_id !== currentLink && isNew(c)),
+  };
+  // Dar pencerede (iPad dikey "Web görünümü", yan yana pencere) panel simge şeridi olarak gelir: içerik sıkışmasın.
+  // Kullanıcı yine açabilir; bu seçim saklanmaz, geniş penceredeki tercih (PANEL_KEY) değişmez.
+  const panelNarrow = windowWidth < PANEL_AUTO_RAIL;
+  const panelShown = panelNarrow ? panelPeek : panelOpen;
+  const panelW = panelShown ? PANEL_OPEN : PANEL_RAIL;
+  const togglePanel = () => {
+    const next = !panelShown;
+    if (panelNarrow) setPanelPeek(next);
+    else { setPanelOpen(next); AsyncStorage.setItem(PANEL_KEY, next ? '1' : '0').catch(() => {}); }
+    track('panel.toggle', { open: next });
+  };
+  const body = !shellOn ? screen : desktop ? (
+    <View style={styles.split}>
+      <SidePanel menu={menu!} open={panelShown} onToggle={togglePanel} />
+      <PanelInsetProvider value={panelW}>
+        <View style={styles.main}>{screen}</View>
+      </PanelInsetProvider>
+    </View>
+  ) : (
+    <AppDrawer open={drawer} onClose={() => setDrawer(false)} menu={menu!}>{screen}</AppDrawer>
+  );
   return (
-    <TabBarProvider visible={barOn}>
+    <ShellProvider value={shellOn ? shell : null}>
       <View style={styles.root}>
-        {screen}
-        {barOn && tab !== null && <LiquidTabBar active={tab} onSelect={selectTab} hide={trainingOn ? [] : ['library']} />}
+        {body}
+        <NotificationsSheet visible={bell} onClose={() => setBell(false)} onOpen={openTarget} />
+        {state.kind === 'ready' && (
+          <HelpTour visible={help} plan={planOn} training={trainingOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
+        )}
         <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />
       </View>
-    </TabBarProvider>
-  );
-}
-
-// Üyelik özeti: denemede kalan gün, pakette yenileme tarihi; sahip dokununca üyelik ekranı.
-// Ekip üyesi üyeliği yönetemez: satır yalnız bilgi (ok yok, dokunulmaz).
-function MembershipRow({ me, onOpen }: { me: ClinicianMe; onOpen: () => void }) {
-  const st = billingStatus(me);
-  const left = daysLeft(me.trial_ends_at);
-  const urgent = st === 'trial' && left <= 2;
-  const owner = me.role === 'owner';
-  const body = (
-    <>
-      <Ionicons name={st === 'trial' ? 'time-outline' : 'ribbon-outline'} size={20} color={colors.navy} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.memberTitle}>{st === 'free' ? planText(me) : st === 'trial' ? `Ücretsiz deneme: ${left} gün kaldı` : `Üyelik: ${packageName(me)}`}</Text>
-        <Text style={styles.small}>{owner
-          ? (st === 'free' ? `${PRO.name} · sınırsız aile${me.locked_count ? ` · ${me.locked_count} aile kilitli` : ''}` : st === 'trial' ? 'Paketleri ve fiyatları gör' : planText(me))
-          : `${st === 'trial' || st === 'free' ? '' : `${planText(me)} · `}Üyeliği klinik sahibi${me.owner_name ? ` (${me.owner_name})` : ''} yönetir`}</Text>
-      </View>
-      {owner && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
-    </>
-  );
-  if (!owner) return <View style={[styles.member, urgent && { backgroundColor: '#FFF3D6' }]}>{body}</View>;
-  return (
-    <Pressable onPress={onOpen} accessibilityRole="button"
-      style={({ pressed }) => [styles.member, urgent && { backgroundColor: '#FFF3D6' }, pressed && { opacity: 0.8 }]}>
-      {body}
-    </Pressable>
-  );
-}
-
-// Belge incelemesi (ortak akislar.md 14): rozet varsa kısa satır, yoksa ailelere görünen rozete çağrı
-// Ana ekranda takvim satırı: bugünün seansları ve sıradaki; seans tablosu yoksa da görünür (takvim kurulum notunu gösterir)
-function CalendarRow({ sessions, clients, onOpen }: { sessions: Session[] | null; clients: Client[]; onOpen: () => void }) {
-  const live = (sessions ?? []).filter((x) => !isClosed(x.status) && x.status !== 'offered');
-  const next = live.find((x) => Date.parse(x.starts_at) + x.duration_min * 60e3 > Date.now());
-  const name = next ? clients.find((c) => c.link_id === next.link_id)?.child_name ?? next.title ?? 'Blok' : '';
-  return (
-    <Pressable onPress={onOpen} accessibilityRole="button" style={({ pressed }) => [styles.member, { marginTop: 12 }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name="calendar-outline" size={20} color={colors.navy} />
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 15, fontWeight: '700', color: colors.navy }}>Takvim</Text>
-        <Text style={{ fontSize: 12, color: colors.muted }}>
-          {sessions === null ? 'Seanslar, aileye randevu ve hatırlatma'
-            : live.length === 0 ? 'Bugün seans yok'
-            : `Bugün ${live.length} seans${next ? ` · sıradaki ${timeRange(next).slice(0, 5)} ${name}` : ''}`}
-        </Text>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-    </Pressable>
-  );
-}
-
-// Ana ekranda kütüphane satırı (rakipteki üst menüdeki "Module library"nin karşılığı)
-function LibraryRow({ onOpen }: { onOpen: () => void }) {
-  return (
-    <Pressable onPress={onOpen} accessibilityRole="button" style={({ pressed }) => [styles.member, { marginTop: 8 }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name="library-outline" size={20} color={colors.navy} />
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 15, fontWeight: '700', color: colors.navy }}>Kaynak kütüphanesi</Text>
-        <Text style={{ fontSize: 12, color: colors.muted }}>Ebeveyn eğitimi: okuma, test ve açık uçlu sorular</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-    </Pressable>
+    </ShellProvider>
   );
 }
 
@@ -793,8 +850,8 @@ function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => vo
     : 'Ailelere "Uzman diploma belgesini yükledi" yazısı görünsün';
   return (
     <Pressable onPress={onOpen} accessibilityRole="button"
-      style={({ pressed }) => [styles.member, v.verified_at && { backgroundColor: '#E6F4EA' }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name={icon} size={20} color={v.verified_at ? colors.ok : colors.navy} />
+      style={({ pressed }) => [styles.member, v.verified_at && { backgroundColor: colors.okBg }, pressed && { opacity: 0.8 }]}>
+      <Ionicons name={icon} size={20} color={v.verified_at ? colors.ok : colors.ink} />
       <View style={{ flex: 1 }}>
         <Text style={styles.memberTitle}>{title}</Text>
         <Text style={styles.small}>{sub}</Text>
@@ -805,35 +862,24 @@ function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => vo
 }
 
 const styles = StyleSheet.create({
-  inviteBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  root: { flex: 1 },
+  inviteBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  root: { flex: 1, backgroundColor: colors.bg },
+  split: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
+  main: { flex: 1, minWidth: 0 },
   safe: { flex: 1, backgroundColor: colors.bg },
-  scroll: { padding: 24, paddingTop: 16, flexGrow: 1 },
+  scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, flexGrow: 1 },
+  scrollWide: { padding: 24 },
   column: { width: '100%', maxWidth: 760, alignSelf: 'center' },
-  headerWrap: { marginBottom: 8 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 6, rowGap: 4 },
-  account: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 200 },
-  accountText: { fontSize: 11.5, fontWeight: '600', color: colors.muted, flexShrink: 1 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.navy, marginTop: 6 },
-  subtitle: { fontSize: 13, color: colors.muted, marginTop: 6, lineHeight: 19 },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.pill, paddingLeft: 3, paddingRight: 10, height: 36, maxWidth: 240 },
-  avatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 12, fontWeight: '700', color: '#fff' },
-  profileName: { fontSize: 13, fontWeight: '600', color: colors.navy, flexShrink: 1 },
+  columnWide: { maxWidth: 960, alignSelf: 'flex-start' },
+  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, marginBottom: 8 },
+  title: { flex: 1, fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: colors.text },
+  titleWide: { fontSize: 22, letterSpacing: -0.4 },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   small: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  initial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-  rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  parents: { fontSize: 13, color: colors.text, flexShrink: 1 },
-  tag: { fontSize: 11, fontWeight: '600', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', maxWidth: 180 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, height: 44, marginBottom: 8 },
-  clientName: { fontSize: 15, fontWeight: '600', color: colors.text },
+  member: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 8 },
+  memberTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
+  // ödeme duvarı ve yasal onay ekranlarının altındaki hesap bağlantıları
   accountLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 12, marginTop: 20 },
-  member: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.today, borderRadius: radius.md, padding: 14, marginTop: 8 },
-  memberTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
 });
