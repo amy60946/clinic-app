@@ -13,7 +13,7 @@ import { reasonsFor } from '../lib/attention';
 import { loadSeen, peekSeen } from '../lib/boardSeen';
 import { loadInviteList } from '../lib/invites';
 import { claimCache, fetchCached } from '../lib/cached';
-import { prefetchClient } from '../lib/clientCache';
+import { prefetchClient, dropClient } from '../lib/clientCache';
 import { colors, radius } from '../theme';
 import { Notice } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -246,6 +246,14 @@ export default function HomeScreen() {
   // yüklenince kendi sonuçlarını yine buraya yazar
   const clientsKey = state.kind === 'ready' ? state.clients.map((c) => c.link_id).join(',') : '';
   const [, setSeenTick] = useState(0);
+  // Listeden çıkan danışanın (aile paylaşımı durdurdu, ekip erişimi kapandı) bellekteki verisi silinir: bir an bile görünmesin
+  const knownLinks = useRef<string[]>([]);
+  useEffect(() => {
+    if (state.kind !== 'ready') return;
+    const now = state.clients.map((c) => c.link_id);
+    knownLinks.current.filter((id) => !now.includes(id)).forEach(dropClient);
+    knownLinks.current = now;
+  }, [clientsKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!meId) return;
     // pano (ClientBoard) aynı okumayı yapar: bellekteki yanıt 10 sn içindeyse yeniden istenmez

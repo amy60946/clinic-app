@@ -114,7 +114,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     ]);
     return { list: bs, incidents: is, abc: ab, goals: gs, parents: ps, p2: sup, phases: sup.phases ? ph : null };
   }, [client.link_id, client.child_id, client.parents]);
-  const loaded = useCached<Loaded>(sample ? null : `behaviors:${client.link_id}`, loadAll);
+  const loaded = useCached<Loaded>(sample ? null : `client:${client.link_id}|behaviors`, loadAll);
   const got = loaded.data;
   const missing = !got && loaded.error instanceof BehaviorsNotInstalled;
   const error = loaded.error && !(loaded.error instanceof BehaviorsNotInstalled) ? errorText(loaded.error) : null;

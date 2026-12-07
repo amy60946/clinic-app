@@ -31,6 +31,7 @@ import { ViewSwitcher, type PhoneView } from './ViewMenu';
 import { WeekStrip, DayCard, TimeGrid, MonthGrid, Legend, type ViewCommon } from './views';
 import { errorText } from '../../lib/errors';
 import { useCached } from '../../lib/cached';
+import { SESSION_STATIC_KEY, loadSessionStatic, type SessionStatic } from '../../lib/clientCache';
 
 // Takvim (ortak akislar.md 20). Yeni görünüm (kullanıcı kararları 7 Aralık 2026; çizimler R3-Takvim*, R3-WebTakvim*):
 // telefon / iPad görünümünde tek görünüm menüsü Liste · Gün · Çoklu gün (2 gün) · Ay, Liste ile açılır; web'de üstte dörtlü seçici
@@ -39,6 +40,8 @@ import { useCached } from '../../lib/cached';
 type WebView = 'day' | 'week' | 'month' | 'list';
 type Kind = PhoneView | 'week';
 const NO_EXTERNAL: ExternalEvent[] = [];
+const NO_ROOMS: Room[] = [];
+const NO_AVAIL: Availability[] = [];
 const NO_RECORDS: Record<string, SessionRecord> = {};
 const PHONE_KEY = 'clinic.calendar.view.v1';
 const WEB_KEY = 'clinic.calendar.view.web.v1';
@@ -61,9 +64,11 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const kind: Kind = wide ? (webView === 'week' ? 'week' : webView) : phoneView;
   const [anchor, setAnchor] = useState(today);
   const [who, setWho] = useState<string>('all');
-  const [rooms, setRooms] = useState<Room[]>([]);
-  const [avail, setAvail] = useState<Availability[]>([]);
-  const [settings, setSettings] = useState<SessionSettings>(DEFAULT_SETTINGS);
+  // ayarlar, odalar, çalışma saatleri: danışan › Seanslar ile ortak bellek ("Moyo Mercek: G2")
+  const fixed = useCached<SessionStatic>(SESSION_STATIC_KEY, loadSessionStatic);
+  const rooms: Room[] = fixed.data?.rooms ?? NO_ROOMS;
+  const avail: Availability[] = fixed.data?.avail ?? NO_AVAIL;
+  const settings: SessionSettings = fixed.data?.settings ?? DEFAULT_SETTINGS;
   const [staticMissing, setMissing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [detail, setDetail] = useState<Session | null>(null);
@@ -105,10 +110,8 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const firstDay = visible[0], lastDay = visible[visible.length - 1];
   const rangeFrom = trToIso(firstDay, '00:00'), rangeTo = trToIso(addDays(lastDay, 1), '00:00');
 
-  const loadStatic = useCallback(async () => {
-    const [st, r, a] = await Promise.all([loadSettings(), listRooms(), listAvailability()]);
-    setSettings(st); setRooms(r); setAvail(a);
-  }, []);
+  const reloadStatic = fixed.reload;
+  const loadStatic = useCallback(async () => { await reloadStatic(); }, [reloadStatic]);
   // Görünen aralığın seansları bellekte ("Moyo Mercek: G2"): Takvim yeniden açılınca ve daha önce bakılan hafta / aya dönünce
   // beklemeden görünür, yenisi arkada okunur; yeni aralık okunurken eldeki görünüm ekranda kalır.
   const rangeKey = `cal:${rangeFrom}|${rangeTo}`;
@@ -144,7 +147,8 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   }, [main.data]);
   const reloadMain = main.reload, reloadRec = rec.reload;
   const load = useCallback(async () => { await Promise.all([reloadMain(), reloadRec()]); }, [reloadMain, reloadRec]);
-  useEffect(() => { loadStatic().catch((e) => { if (e instanceof SessionsNotInstalled) setMissing(true); }); track('screen.calendar'); }, [loadStatic]);
+  useEffect(() => { track('screen.calendar'); }, []);
+  useEffect(() => { if (fixed.error instanceof SessionsNotInstalled) setMissing(true); }, [fixed.error]);
   // bildirimden: seansı aç (gerekirse o güne git)
   useEffect(() => {
     if (!initialSessionId) return;

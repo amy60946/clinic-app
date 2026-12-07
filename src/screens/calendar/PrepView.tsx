@@ -31,7 +31,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
 }) {
   // Rapor kaynağı ve hatırlatıcılar birlikte okunur (seanslar elimizdeyse), sonuç bellekte ("Moyo Mercek: G2"): Hazırlık'a yeniden
   // dönünce beklemeden görünür, yenisi arkada hesaplanır
-  const key = `prep:${sample ? 'sample' : linkId}|${session?.id ?? ''}|${session?.starts_at ?? ''}|${today}|${sessions.length}`;
+  const key = `${sample ? 'prep:sample' : `client:${linkId}`}|prep|${session?.id ?? ''}|${session?.starts_at ?? ''}|${today}|${sessions.length}`;
   const built = useCached<{ p: PrepReport; topics: Map<string, Topic> }>(key, async () => {
     const srcP = sample ? loadSampleSource(today) : getTrendSource(linkId, childId, today, abc);
     const extraP = sample ? null : sessions.length ? loadPrepExtra(linkId, sessions, session) : srcP.then((src) => loadPrepExtra(linkId, src.sessions, session));
