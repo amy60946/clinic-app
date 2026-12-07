@@ -85,7 +85,7 @@ Kalan sabitleri anlamına göre çevir:
 Kart: `backgroundColor: colors.card, borderRadius: 16, ...shadow.card`; **çerçeve yok** (eski 1 px `line` çerçeveli kartlarda çerçeveyi
 kaldır, gölge ekle). Kartın içindeki alt kutu: `inset` dolgu, gölgesiz. Giriş alanı beyaz kartın içindeyse `inset` dolgu ya da
 1 px `line` çerçeve. Ana düğme hap biçiminde (yükseklik 48–52, yarıçap yarısı), `ink` dolgu + `onInk` yazı. Seçili çip / sekme `ink`
-dolgu + `onInk` yazı; seçili olmayan `card` dolgu + `text`. Yüzen yuvarlak düğme: `card` dolgu + `shadow.float`.
+dolgu + `onInk` yazı; seçili olmayan `card` dolgu + `text`. Yüzen yuvarlak düğme: ekranın ana işlemiyse (danışan sayfasındaki "+", takvimdeki "+ Seans", çekmecedeki "+") `ink` dolgu + `onInk` simge + `shadow.float`; ikincilse (takvimdeki "Bugün", menü düğmesi) `card` dolgu + `shadow.float`.
 Yazı boyutları ve akışlar değişmez; bu iş görünüm işidir.
 
 ### Dokunulmayacak renkler
