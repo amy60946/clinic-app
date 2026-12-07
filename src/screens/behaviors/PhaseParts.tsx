@@ -171,7 +171,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
             <View key={g.id} style={st.group}>
               {many ? (
                 <Pressable onPress={() => toggleAll(g)} style={st.groupHead} accessibilityRole="checkbox" accessibilityState={{ checked: all }}
-                  accessibilityLabel={`${g.title}: bütün adımlar`} testID="phase-step-all">
+                  aria-checked={all} accessibilityLabel={`${g.title}: bütün adımlar`} testID="phase-step-all">
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={st.optTitle}>{g.title}</Text>
                     <Text style={st.small}>{g.steps.length} adım</Text>
@@ -192,7 +192,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
                 return (
                   <Pressable key={t.id} onPress={() => toggle(t.id)} disabled={off} style={[st.stepRow, off && { opacity: 0.45 }]}
                     accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={many ? { checked: on, disabled: off } : { selected: on }}
-                    accessibilityLabel={t.title} testID="phase-step">
+                    aria-checked={on} accessibilityLabel={t.title} testID="phase-step">
                     {!!t.emoji && <Text style={{ fontSize: 18 }}>{t.emoji}</Text>}
                     <Text style={[st.body, { flex: 1 }]}>{t.title}</Text>
                     <Ionicons name={many ? (on ? 'checkbox' : 'square-outline') : (on ? 'radio-button-on' : 'radio-button-off')} size={22}
