@@ -27,7 +27,7 @@ import { SheetFrame, GhostButton } from '../training/parts';
 import { track } from '../../lib/track';
 import { useLayout } from '../../lib/layout';
 import { SwipeTabs, hScrollGuard } from '../../lib/tabSwipe';
-import { loadAbcEvents, listGoals, addSuggestions } from '../../lib/clinic';
+import { loadAbcEvents, listGoals } from '../../lib/clinic';
 import { loadParents } from '../../lib/training';
 import { longDate } from '../../lib/trendText';
 import type { AbcEvent } from '../../lib/metrics';
@@ -182,32 +182,18 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     await saveBehavior({ ...d, id: edit?.id, clinic_id: client.clinic_id, link_id: client.link_id });
     if (period && edit) {
       try {
-        await savePhase({ clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: edit.id, starts_on: today, label: period, kind: 'change', task_id: null });
+        await savePhase({ clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: edit.id, starts_on: today, label: period, kind: 'change', task_ids: [] });
       } catch (e) { Alert.alert('Yeni dönem işaretlenemedi', errorText(e)); }
     }
     if (!edit) setTab('targets');
   });
-  // Yeni dönem › "Rutin adımına bağla" (7 Aralık 2026): standart öneri sayfasından seçilen yeni rutin / adım paketleri dönemle birlikte kaydedilir.
-  // Sıra: önce dönem (gün çakışması gibi bir ret olursa aileye hiçbir şey gitmez), sonra seçilen paketler TEK istekte
-  // standart yoldan (addSuggestions; her paket kendi rutin grubunu taşır). Öneri gönderilemezse dönem kayıtlı kalır, uzmana söylenir
-  // (yeniden denemede çift dönem / çift öneri olmasın). Sunucu bir dönemi yalnız ailede olan TEK adıma bağlar (task_id);
-  // henüz kabul edilmemiş öneriye kalıcı bağ için sunucuda sütun gerekir (Koordinatör'e not).
+  // Yeni dönem › "Adım bağla" (kullanıcı kararı 7 Aralık 2026, üçüncü tur): dönem ailede olan bir ya da birkaç adıma bağlanır
+  // (task_ids; ortak proposed/20261207100000_phase_task_ids.sql). Sunucu listeyi tutmuyorsa savePhase tek adımdan fazlasını reddeder.
+  // Bu pencereden yeni rutin önerilmez (Ev Rutinleri › Aileye öner ve hedef davranış formundaki alışkanlık önerisi).
   const savePhaseOf = (b: TargetBehavior, edit: BehaviorPhase | null, kind: PhaseKind) => async (d: PhaseDraft) => {
-    const { suggest, ...phase } = d;
-    const packages = suggest.filter((list) => list.length);
-    const all = packages.flat();
-    await savePhase({ ...phase, id: edit?.id, kind: edit?.kind ?? kind, clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: b.id });
-    // "behavior.phase" savePhase'in içinde yazılır (kind, task); bağ ayrıntısı ayrı olayla (çift sayım olmasın)
-    if (packages.length || phase.task_id) track('behavior.phase_link', { routines: packages.length, linked: !!phase.task_id });
-    if (all.length) {
-      try {
-        await addSuggestions(client, me.id, all);
-        packages.forEach((list) => track('suggestion.routine', { n: list.length, from: 'phase' }));
-        Alert.alert('Dönem kaydedildi', `${all.length} adım aileye önerildi.`);
-      } catch (e) {
-        Alert.alert('Dönem kaydedildi, öneri gönderilemedi', `${errorText(e)} Ev Rutinleri › Aileye öner'den yeniden gönderebilirsin.`);
-      }
-    }
+    await savePhase({ ...d, id: edit?.id, kind: edit?.kind ?? kind, clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: b.id });
+    // "behavior.phase" savePhase'in içinde yazılır; bağ ayrıntısı ayrı olayla (çift sayım olmasın)
+    if (d.task_ids.length) track('behavior.phase_link', { steps: d.task_ids.length });
     await reload();
   };
   const removePhase = (p: BehaviorPhase, e?: any) => openMenu(confirmSpec('Dönem silinsin mi?',
@@ -312,7 +298,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
       )}
       {phaseSheet && (
         <PhaseSheet behaviorTitle={phaseSheet.behavior.title} edit={phaseSheet.edit} kind={phaseSheet.kind} defaultLabel={phaseSheet.label}
-          tasks={data.tasks} today={today} ctx={{ client, me, data }}
+          tasks={data.tasks} today={today} source={{ linkId: client.link_id, childId: client.child_id, abc: data.abc }}
           taken={phasesOf(phaseSheet.behavior.id).filter((p) => p.id !== phaseSheet.edit?.id).map((p) => p.starts_on)}
           onClose={() => setPhaseSheet(null)} onSave={savePhaseOf(phaseSheet.behavior, phaseSheet.edit, phaseSheet.kind)} />
       )}

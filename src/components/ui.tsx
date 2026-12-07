@@ -35,12 +35,12 @@ export function Input({ secure, ...props }: TextInputProps & { secure?: boolean 
   );
 }
 
-export function Cta({ label, onPress, busy, disabled, style }: {
-  label: string; onPress: () => void; busy?: boolean; disabled?: boolean; style?: ViewStyle;
+export function Cta({ label, onPress, busy, disabled, style, testID }: {
+  label: string; onPress: () => void; busy?: boolean; disabled?: boolean; style?: ViewStyle; testID?: string;
 }) {
   return (
     <Pressable style={[styles.cta, busy && { opacity: 0.7 }, disabled && { opacity: 0.4 }, style]} onPress={() => { tap(); onPress(); }}
-      disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }}>
+      disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }} testID={testID}>
       {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{label}</Text>}
     </Pressable>
   );

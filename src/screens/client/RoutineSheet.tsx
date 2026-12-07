@@ -25,7 +25,6 @@ export type RoutineGoal = { id: string; title: string; meta?: string };   // met
 type SheetProps = {
   childName: string; band: AgeGroup | null; taken: string[]; goals: RoutineGoal[];
   onClose: () => void; onSubmit: (list: SuggestionInput[]) => Promise<void>; initialGoal?: string | null; asDraft?: boolean;
-  submitLabel?: string;   // seçme kipi (dönem penceresi): "Seç" (adım sayısı eklenir)
 };
 export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: Routine | null }) {
   return (
@@ -35,7 +34,7 @@ export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: 
   );
 }
 
-function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initialGoal = null, asDraft = false, submitLabel }: SheetProps & { routine: Routine }) {
+function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initialGoal = null, asDraft = false }: SheetProps & { routine: Routine }) {
   const [draft, setDraft] = useState<RoutineDraft>(() => draftOf(routine, taken));
   const [note, setNote] = useState('');
   const [goalId, setGoalId] = useState<string | null>(initialGoal);
@@ -178,7 +177,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
           <Text style={styles.label}>Aileye notun (isteğe bağlı)</Text>
           <Input value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
           <CoachTarget id="sheet.routine.add" style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{submitLabel ? `${submitLabel} (${picked} adım)` : asDraft ? `Plana ekle (${picked} adım)` : `Rutini öner (${picked} adım)`}</Text>}
+            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{asDraft ? `Plana ekle (${picked} adım)` : `Rutini öner (${picked} adım)`}</Text>}
           </Pressable></CoachTarget>
         </ScrollView>
       </View>

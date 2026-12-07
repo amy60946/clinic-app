@@ -10,7 +10,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SESSION_TABLES, seedSessions, sessionVisible, sessionRpc } from './demo-sessions';
 import { TRAINING_TABLES, TRAINING_DEFAULTS, seedTraining, trainingVisible, trainingRpc } from './demo-training';
-import { BEHAVIOR_TABLES, BEHAVIOR_DEFAULTS, seedBehaviors, seedParentRecords, behaviorNotifications, behaviorVisible } from './demo-behaviors';
+import { BEHAVIOR_TABLES, BEHAVIOR_DEFAULTS, seedBehaviors, seedParentRecords, seedPhaseSteps, behaviorNotifications, behaviorVisible } from './demo-behaviors';
 import { getWorkspace } from './workspace';
 
 type Row = Record<string, any>;
@@ -308,6 +308,8 @@ function upgrade(x: Db): Db {
   seedParentRecords(x);
   // Ev Rutinleri'nde rutin kartı (7 Aralık 2026, kullanıcı: "rutin örneği göremedim"): Nazlı'ya "Sabah rutini" (4 adım, 12 hafta)
   seedNazliRoutine(x);
+  // Dönem birden çok adıma bağlı (7 Aralık 2026, üçüncü tur): Sabah rutininin iki adımı
+  seedPhaseSteps(x);
   // Motive etmek (ortak 20261027130000): örnek ailenin onaylı görevlerine ebeveyn gözlemi (eskiler zor, yeniler kolay; bazıları yanıtsız)
   if (!x.motivationSeeded) {
     x.completions.filter((c: Row) => c.child_id === 'c-nazli' && c.status === 'approved' && c.motivation == null).forEach((c: Row, i: number) => {

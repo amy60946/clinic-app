@@ -25,7 +25,10 @@ export type TIncident = {
   antecedent_choice?: string | null; consequence_choice?: string | null;   // Aşama 2: listeden seçim ya da "Diğer"
 };
 // Aşama 2 müdahale işareti (clinic_behavior_phases): başladığı gün, uzmanın verdiği ad, isteğe bağlı rutin adımı (R15)
-export type TPhase = { behavior_id: string; starts_on: string; label: string; kind: 'intervention' | 'change'; task_id: string | null };
+export type TPhase = { behavior_id: string; starts_on: string; label: string; kind: 'intervention' | 'change'; task_id: string | null; task_ids?: string[] | null };
+// Döneme bağlı adımlar: sunucu listeyi tutuyorsa (task_ids) o, tutmuyorsa tek adım (task_id)
+export const phaseTaskIds = (p: { task_id: string | null; task_ids?: string[] | null }): string[] =>
+  (p.task_ids?.length ? p.task_ids : p.task_id ? [p.task_id] : []);
 export type TNoneDay = { behavior_id: string | null; day: string };
 export type TTask = Task & { routine_id?: string | null; routine_title?: string | null };
 export type TEvent = { task_id: string | null; day: string; event: string; actor: string; old_status: string | null; at: string };
@@ -70,9 +73,9 @@ export type BehaviorCard = {
   incidents: number;
   downGood: boolean;                   // Aşama 2 yön: false = artırılacak davranış (artış olumlu)
   // Aşama 2 müdahale işaretleri (pencere içinde, haftaya göre birleşik) ve dönem ortancaları (grafikte gri çizgi)
-  phases: { index: number; label: string; starts_on: string; kind: 'intervention' | 'change'; task_id: string | null }[];
+  phases: { index: number; label: string; starts_on: string; kind: 'intervention' | 'change'; task_id: string | null; task_ids: string[] }[];
   periods: { from: number; to: number; m: number }[];
-  r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; kind: 'intervention' | 'change' } | null;
+  r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; task_ids: string[]; kind: 'intervention' | 'change' } | null;
 };
 export type RoutineLine = { id: string; title: string; rates: (number | null)[]; planned: number; style: 'solid' | 'dash' | 'dot' | 'dashdot'; adds: { week: number; step: string }[] };
 export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Değişmedi';
@@ -282,8 +285,12 @@ export function buildTrend(r: TrendInput): TrendReport {
     for (const p of inPh) {
       const k = weekOf(p.starts_on);
       const last = merged[merged.length - 1];
-      if (last && last.index === k) last.label = `${last.label} · ${p.label}`.slice(0, 60);
-      else merged.push({ index: k, label: p.label, starts_on: p.starts_on, kind: p.kind, task_id: p.task_id });
+      const ids = phaseTaskIds(p);
+      if (last && last.index === k) {
+        last.label = `${last.label} · ${p.label}`.slice(0, 60);
+        last.task_ids = [...new Set([...last.task_ids, ...ids])];
+        last.task_id = last.task_ids[0] ?? null;
+      } else merged.push({ index: k, label: p.label, starts_on: p.starts_on, kind: p.kind, task_id: ids[0] ?? null, task_ids: ids });
     }
     // Dönemler: işaret haftalarıyla bölünür (işaretin haftası sonraki döneme girer)
     const bounds = [0, ...merged.map((p) => p.index), N];
@@ -296,7 +303,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       if (a.length >= 3 && z.length >= 5) {
         const m0 = median(a), m1 = median(z);
         r2 = { label: merged[i].label, index: merged[i].index, a: a.length, b: z.length, m0, m1, p: m0 >= 2 ? (Math.abs(m1 - m0) / m0) * 100 : null,
-          dir: countDir(m0, m1), task_id: merged[i].task_id, kind: merged[i].kind };
+          dir: countDir(m0, m1), task_id: merged[i].task_id, task_ids: merged[i].task_ids, kind: merged[i].kind };
         before = a; after = z;
         break;
       }
@@ -397,12 +404,15 @@ export function buildTrend(r: TrendInput): TrendReport {
     }
     if (result === 'same') advice.push('Bu davranışın tanımını ve kaydını seansta aileyle gözden geçirin.');
 
-    // R15 aynı gün eşleştirme (Aşama 2): müdahale bir rutin adımıysa son 4 haftada olayın günü ile adımın o günkü durumu.
-    // En az 10 olay ve 20 planlı gün; birlikte görülme, neden-sonuç değil.
-    let r15: Detail | null = null;
-    const r15Phase = r2?.task_id ? r2 : [...allPh].reverse().find((p) => p.task_id) ?? null;
-    const step = r15Phase?.task_id ? r.tasks.find((t) => t.id === r15Phase.task_id) : undefined;
-    if (step) {
+    // R15 aynı gün eşleştirme (Aşama 2): müdahale rutin adım(lar)ına bağlıysa son 4 haftada olayın günü ile adımın o günkü durumu.
+    // Her bağlı adım ayrı hesaplanır (bağlama sırasıyla, Ayrıntı'da en çok 3 tablo); adım başına en az 10 olay ve 20 planlı gün;
+    // birlikte görülme, neden-sonuç değil. Öneri cümlesi eşleşen ilk adım için yazılır.
+    const r15s: Detail[] = [];
+    const r15Ids = r2?.task_ids.length ? r2.task_ids : phaseTaskIds([...allPh].reverse().find((p) => phaseTaskIds(p).length) ?? { task_id: null });
+    const steps = r15Ids.map((id) => r.tasks.find((t) => t.id === id)).filter((t): t is (typeof r.tasks)[number] => !!t);
+    let advised = false;
+    for (const step of steps) {
+      if (r15s.length >= 3) break;
       const from = w.cols[Math.max(0, N - 4)].start;
       const status = new Map(r.completions.filter((c) => c.task_id === step.id).map((c) => [c.date, c.status]));
       const planned: string[] = [];
@@ -416,7 +426,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       if (planned.length >= 20 && all >= 10) {
         const part: Part | 'gün' = step.reminder ? partOfMinutes(Number(step.reminder.slice(0, 2)) * 60 + Number(step.reminder.slice(3, 5))) : 'gün';
         const P = cap(PART_NOM[part]);
-        r15 = { title: 'Rutinle aynı gün', lines: [], table: {
+        r15s.push({ title: steps.length > 1 ? `Rutinle aynı gün · ${step.title}` : 'Rutinle aynı gün', lines: [], table: {
           columns: ['Rutinle aynı gün · son 4 hafta', P, 'Olay', `${P} başına olay`],
           rows: [
             [`${q(step.title)} onaylandı`, String(okDays.length), String(ok), rate2(ok, okDays.length)],
@@ -424,10 +434,11 @@ export function buildTrend(r: TrendInput): TrendReport {
             [`Bütün ${PART_PLN[part]}`, String(planned.length), String(all), rate2(all, planned.length)],
           ],
           note: `${P} sayıları adım tablosuyla aynı payda (bölüm 2). Birlikte görülme; neden-sonuç değil.`,
-        } };
+        } });
         // Eşleşme: olayların çoğu adımın onaylanmadığı günlerde ve o günlerde gün başına olay daha çok
         const match = okDays.length > 0 && no > all / 2 && no / noDays.length > ok / okDays.length;
-        if (match && result === 'good' && r2) {
+        if (match && result === 'good' && r2 && !advised) {
+          advised = true;
           advice[0] = `${q(step.title)} adımını sürdürün. Son 4 haftada olayların çoğu adımın onaylanmadığı ${PART_PLLOC[part]} (Ayrıntı); adımın uygulanmadığı ${PART_PLACC[part]} aileyle konuşun.`;
         }
       }
@@ -488,7 +499,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       lines.push(`${p.kind === 'change' ? 'Değişiklik' : 'Müdahale'}: ${q(p.label)}, ${longDate(p.starts_on)}${inWin(p.starts_on) ? ` (${weekOf(p.starts_on) + 1}. hafta)` : p.starts_on < w.start ? ' (dönemden önce)' : ' (dönemden sonra)'}.`);
     }
     details.push({ lines });
-    if (r15) details.push(r15);
+    details.push(...r15s);
 
     // Aile "Bu dönemde" (yön uygulanmış; artırılacak davranışta artış olumlu)
     let family = 'Karşılaştırma için kayıt henüz az.';

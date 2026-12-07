@@ -32,24 +32,16 @@ const STATUS: Record<Suggestion['status'], { label: string; fg: string; bg: stri
 // Bekleyen öneri güncellenebilir ya da geri çekilebilir; karar verilmiş öneri değişmez.
 // section: Ev rutinleri'ndeki pencere "Öner" ve "Önerdiklerin" bölümlerini ayrı gösterir (yoksa ikisi alt alta)
 // preset: pencere bu rutinin önerisiyle açılır (hedef davranış formundaki alışkanlık önerisi); kapanınca standart öneri sayfası kalır.
-// onSent: standart gönderimden sonra (adım sayısı). pick: seçme kipi (Yeni dönem › "Rutin adımına bağla"): hiçbir şey gönderilmez,
-// seçilen rutin / adımlar ya da ailede olan bir adım onPick'e verilir; gönderim dönem kaydedilince standart yoldan (addSuggestions).
-export type Picked = { kind: 'routine' | 'steps'; title: string; list: SuggestionInput[] } | { kind: 'existing'; taskId: string; title: string };
-export type PickHandler = {
-  onPick: (p: Picked) => void;
-  existing?: { id: string; title: string; emoji?: string | null }[];   // ailede olan etkin adımlar (en çok biri bağlanır)
-  existingId?: string | null;
-};
+// onSent: standart gönderimden sonra (adım sayısı).
 type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
   section?: 'suggest' | 'sent'; onCount?: (n: number) => void;
-  preset?: Routine | null; onSent?: (n: number) => void; pick?: PickHandler;
+  preset?: Routine | null; onSent?: (n: number) => void;
 };
-export default function SuggestionsTab({ client, me, data, section, onCount, preset = null, onSent, pick }: Props) {
+export default function SuggestionsTab({ client, me, data, section, onCount, preset = null, onSent }: Props) {
   const [items, setItems] = useState<Suggestion[] | null>(null);
   const [editor, setEditor] = useState<{ open: boolean; editing: Suggestion | null }>({ open: false, editing: null });
   const [schemaMissing, setSchemaMissing] = useState(false);
   const [routine, setRoutine] = useState<Routine | null>(null);
-  const [existingOpen, setExistingOpen] = useState(false);
   const [routineTab, setRoutineTab] = useState<'catalog' | 'own'>('catalog');
   const [own, setOwn] = useState<OwnRoutine[] | null>(null);       // null: sunucuda yok (Rutinlerim görünmez)
   const [ownEditor, setOwnEditor] = useState<{ open: boolean; editing: OwnRoutine | null }>({ open: false, editing: null });
@@ -79,11 +71,6 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   }, [loadOwn, client.link_id, client.clinic_id, planOn]);
 
   const sendRoutine = async (list: SuggestionInput[]) => {
-    if (pick) {
-      pick.onPick({ kind: 'routine', title: list[0]?.routine?.title ?? routine?.title ?? `${list.length} adım`, list });
-      setRoutine(null);
-      return;
-    }
     let grouped = true;
     try {
       ({ grouped } = await addSuggestions(client, me.id, list));
@@ -118,11 +105,6 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
 
   const submit = async (list: SuggestionInput[]) => {
     let sent = 0;
-    if (pick && !editor.editing) {
-      pick.onPick({ kind: 'steps', title: list.length === 1 ? list[0].title : `${list.length} adım`, list });
-      close();
-      return;
-    }
     try {
       if (editor.editing) {
         await updateSuggestion(editor.editing.id, list[0]);
@@ -154,34 +136,12 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   return (
     <View>
       {showSuggest && (<>
-      {!!pick?.existing?.length && (
-        <View style={styles.pkg}>
-          <Pressable onPress={() => setExistingOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: existingOpen }}
-            style={styles.pkgHead} testID="pick-existing">
-            <Ionicons name="link-outline" size={18} color={colors.navy} />
-            <Text style={[styles.cardTitle, { flex: 1, flexShrink: 1 }]}>Ailede olan bir adımı bağla ({pick.existing.length})</Text>
-            <Ionicons name={existingOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
-          </Pressable>
-          {existingOpen && pick.existing.map((t) => {
-            const on = pick.existingId === t.id;
-            return (
-              <Pressable key={t.id} onPress={() => pick.onPick({ kind: 'existing', taskId: t.id, title: t.title })} style={styles.pkgRow}
-                accessibilityRole="radio" accessibilityState={{ selected: on }} testID="pick-existing-step">
-                {!!t.emoji && <Text style={{ fontSize: 18 }}>{t.emoji}</Text>}
-                <Text style={[styles.meta, { flex: 1, flexShrink: 1, color: colors.text, fontSize: 14 }]}>{t.title}</Text>
-                <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.navy : colors.faint} />
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
       <Pressable style={styles.cta} onPress={() => setEditor({ open: true, editing: null })}>
         <Ionicons name="add" size={22} color="#fff" />
         <Text style={styles.ctaText}>Aileye adım öner</Text>
       </Pressable>
       <Text style={styles.sub}>
-        {pick ? 'Seçtiklerin dönem kaydedilince aileye önerilir.'
-          : "Ebeveyn öneriyi Moyo'da görür; eklerse adım buradaki ayarlarla çocuğun listesine düşer. Bekleyen bir öneriye dokunarak güncelleyebilirsin."}
+        Ebeveyn öneriyi Moyo'da görür; eklerse adım buradaki ayarlarla çocuğun listesine düşer. Bekleyen bir öneriye dokunarak güncelleyebilirsin.
       </Text>
       <Label>Günlük rutin önerisi</Label>
       <Text style={[styles.sub, { marginTop: 0, marginBottom: 10 }]}>
@@ -226,7 +186,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
           <Text style={styles.link}>{allAges ? `Yalnız ${AGE_LABEL[band]} yaş rutinlerini göster` : 'Bütün yaş gruplarını göster'}</Text>
         </Pressable>
       )}
-      {planOn && !pick && <Text style={[styles.sub, { marginTop: 14 }]}>Bir davranış hedefine bağlı, plandaki diğer değişikliklerle birlikte göndermek için Takip Planı'nda davranış hedefinin satırındaki "+ Rutin ya da adım bağla"yı kullan.</Text>}
+      {planOn && <Text style={[styles.sub, { marginTop: 14 }]}>Bir davranış hedefine bağlı, plandaki diğer değişikliklerle birlikte göndermek için Takip Planı'nda davranış hedefinin satırındaki "+ Rutin ya da adım bağla"yı kullan.</Text>}
       </>)}
       {schemaMissing && (
         <Notice icon="construct-outline" text="Öneri ayrıntıları (tekrar günleri, hatırlatma, ödül…) için veritabanı güncellemesi bekleniyor. Güncelleme uygulanınca bu özellik açılır." />
@@ -247,8 +207,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       <InheritedSuggestions linkId={client.link_id} />
       </>)}
 
-      <RoutineSheet routine={routine} childName={client.child_name} band={band} taken={taken} goals={goals} onClose={() => setRoutine(null)} onSubmit={sendRoutine}
-        submitLabel={pick ? 'Seç' : undefined} />
+      <RoutineSheet routine={routine} childName={client.child_name} band={band} taken={taken} goals={goals} onClose={() => setRoutine(null)} onSubmit={sendRoutine} />
       <RoutineEditor visible={ownEditor.open} me={me} editing={ownEditor.editing} teamSize={teamSize}
         onClose={() => setOwnEditor({ open: false, editing: null })}
         onSaved={() => { setOwnEditor({ open: false, editing: null }); setRoutineTab('own'); loadOwn(); }} />
@@ -258,7 +217,6 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         editing={editor.editing}
         onClose={close}
         onSubmit={submit}
-        submitLabel={pick && !editor.editing ? 'Seç' : undefined}
         onWithdraw={editor.editing ? () => withdraw(editor.editing!) : undefined}
       />
     </View>

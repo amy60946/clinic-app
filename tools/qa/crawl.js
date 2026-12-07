@@ -268,13 +268,17 @@ async function login(b, who) {
   // Rapor Aşama 2 (önizleme şemasız: yön, listeler ve müdahale işaretleri hep açık): işaret listesi, "Müdahale başlat" penceresi
   await step(p, 'behavior-phases', async () => {}, 'Önceden uyarı ve zamanlayıcı');
   await step(p, 'behavior-phase-new', async () => { await tap(p, '+ Yeni dönem', { last: true }); }, 'Rapor bu günün öncesini ve sonrasını karşılaştırır.');
-  // "Rutin adımına bağla" standart öneri sayfasını seçme kipinde açar (7 Aralık 2026): hiçbir şey gönderilmez, seçim dönem penceresinde listelenir
-  const sugWin = () => p.locator('[data-testid="suggest-window"]').filter({ visible: true });
-  await step(p, 'behavior-phase-link', async () => { await tap(p, '+ Rutin ya da adım bağla', { last: true }); if (!(await sugWin().count())) throw new Error('öneri penceresi yok'); }, 'Seçtiklerin dönem kaydedilince aileye önerilir.');
-  await step(p, 'behavior-phase-existing', async () => { await tap(p, p.locator('[data-testid="pick-existing"]').filter({ visible: true })); if (!(await p.locator('[data-testid="pick-existing-step"]').filter({ visible: true }).count())) throw new Error('ailedeki adımlar yok'); });
-  await step(p, 'behavior-phase-routine', async () => { await tap(p, sugWin().getByRole('button', { name: /adım$/ }).first(), { wait: 1500 }); }, 'Günlük rutin önerisi');
-  await step(p, 'behavior-phase-picked', async () => { await tap(p, p.getByText(/^Seç \(/).filter({ visible: true }), { last: true, wait: 1500 }); if (await sugWin().count()) throw new Error('öneri penceresi kapanmadı'); }, 'kaydedince aileye önerilir');
-  await closeTop(p);
+  // "Adım bağla" (7 Aralık 2026, üçüncü tur): ailede olan adımlardan birkaçı aynı pencerenin içindeki seçim görünümünde seçilir
+  const ptid = (id) => p.locator(`[data-testid="${id}"]`).filter({ visible: true });
+  await step(p, 'behavior-phase-steps', async () => { await tap(p, ptid('phase-steps-open'), { last: true, wait: 1500 }); if (!(await ptid('phase-step').count())) throw new Error('ailedeki adımlar yok'); }, 'Adım bağla');
+  await step(p, 'behavior-phase-steps-picked', async () => {
+    await tap(p, ptid('phase-step').nth(0)); await tap(p, ptid('phase-step').nth(1));
+    if ((await p.locator('[data-testid="phase-step"][aria-checked="true"]').filter({ visible: true }).count()) < 2) throw new Error('iki adım seçilmedi');
+  }, 'Bağla (2)');
+  await step(p, 'behavior-phase-linked', async () => { await tap(p, ptid('phase-steps-done'), { wait: 800 }); if ((await ptid('phase-step-remove').count()) !== 2) throw new Error('formda iki adım yok'); }, 'Adımları değiştir');
+  // Dün: bugün işaretlenirse aşağıdaki "Yeni bir dönem mi başlıyor?" sorusu çıkmaz (bir günde tek dönem)
+  await step(p, 'behavior-phase-saved', async () => { await tap(p, 'Dün', { last: true }); await tap(p, 'Kaydet', { last: true, wait: 1500 }); }, 'Adımlar:');
+  if (await ptid('phase-steps-open').count()) await closeTop(p);
   await step(p, 'behavior-gear', async () => { await tap(p, p.locator('[aria-label="Hedef davranış ayarları"]').filter({ visible: true }), { last: true }); }, 'Arşivle');
   await step(p, 'behavior-edit', async () => { await tap(p, 'Düzenle', { last: true }); }, 'Tetikleyiciler');
   await step(p, 'behavior-edit-period', async () => { await p.getByPlaceholder('Strateji 1').filter({ visible: true }).last().fill('Zamanlayıcıyı birlikte kur'); }, 'Yeni bir dönem mi başlıyor?');
@@ -358,12 +362,12 @@ async function login(b, who) {
       const tid = (id) => p.locator(`[data-testid="${id}"]`).filter({ visible: true });
       await step(p, 'summary-watch', async () => { if (!(await tid('topic-behavior').count())) throw new Error('konu kartı yok'); }, 'Hedef davranışlar');
       if (BAR) {
-        await step(p, 'topic-sheet', async () => { await tap(p, tid('topic-behavior').first(), { wait: 1500 }); }, 'Raporun tamamı');
+        await step(p, 'topic-sheet', async () => { await tap(p, tid('topic-behavior').first(), { wait: 1500 }); }, 'İğnele');
         await step(p, 'topic-pin', async () => { await tap(p, tid('topic-pin'), { last: true }); if (!(await p.locator('[aria-label="İğneyi kaldır"]').filter({ visible: true }).count())) throw new Error('iğne açılmadı'); });
         await closeTop(p); await ensureClosed(p);
         await step(p, 'topic-pill', async () => { if (!(await tid('topic-pill').count())) throw new Error('hap yok'); });
         await step(p, 'topic-pill-routines', async () => { await sec(p, 'Ev Rutinleri', { wait: 1500 }); if (!(await tid('topic-pill').count())) throw new Error('hap Ev Rutinleri\'nde yok'); });
-        await step(p, 'topic-pill-open', async () => { await tap(p, tid('topic-pill'), { wait: 1500 }); }, 'Raporun tamamı');
+        await step(p, 'topic-pill-open', async () => { await tap(p, tid('topic-pill'), { wait: 1500 }); }, 'İğneli');
         await closeTop(p); await ensureClosed(p);
         // T2: iğnelenen konu seans penceresinde de altta; dokununca grafik pencerenin içinde açılır ("Seansa dön")
         await step(p, 'session-pill', async () => { await sec(p, 'Seanslar', { wait: 2000 }); await tap(p, p.getByText('Bireysel seans', { exact: true }).filter({ visible: true }).first(), { wait: 2500 }); if (!(await tid('topic-pill').count())) throw new Error('seans penceresinde hap yok'); });

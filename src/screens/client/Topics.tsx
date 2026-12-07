@@ -134,9 +134,9 @@ function PinButton({ on, onPress }: { on: boolean; onPress: () => void }) {
 
 /* ---------- Alttan pencere (danışan sayfası) ---------- */
 
-export function TopicSheet({ d, id, onChange, onClose, pin, onPin, onOpenReport }: {
+export function TopicSheet({ d, id, onChange, onClose, pin, onPin }: {
   d: TopicData; id: string; onChange: (id: string) => void; onClose: () => void;
-  pin?: string | null; onPin?: (id: string | null) => void; onOpenReport?: () => void;
+  pin?: string | null; onPin?: (id: string | null) => void;
 }) {
   const topic = d.all.find((x) => x.id === id);
   useEffect(() => { if (topic) track('topic.open', { kind: topic.kind }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,11 +149,6 @@ export function TopicSheet({ d, id, onChange, onClose, pin, onPin, onOpenReport 
         <TopicBody topic={topic} d={d} />
       </SwipeTabs>
       <Pager d={d} id={id} onChange={onChange} />
-      {!!onOpenReport && (
-        <Pressable onPress={onOpenReport} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-          <Text style={st.link}>Raporun tamamı ›</Text>
-        </Pressable>
-      )}
     </BottomSheet>
   );
 }
@@ -218,7 +213,6 @@ const st = StyleSheet.create({
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   card: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 12 },
-  link: { fontSize: 13.5, fontWeight: '700', color: colors.navy },
   pager: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pagerBtn: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
   pagerText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.navy },
