@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { Card, Label, Input, Cta, IconButton, Segmented, InfoText, Notice } from '../../components/ui';
 import PlanEditor from '../plan/PlanEditor';
 import { track } from '../../lib/track';
@@ -128,7 +128,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
           {!inv ? (
             <>
               {blocked && <Notice icon="lock-closed-outline" text="Bu klinikte aile davetini klinik sahibi gönderir. Bireysel hesabından davet edebilirsin." />}
-              {!!workspaceName && !blocked && <Text style={styles.scope}><Ionicons name="business-outline" size={13} color={colors.navy} />{`  Bu davet ${workspaceName} adına gider.`}</Text>}
+              {!!workspaceName && !blocked && <Text style={styles.scope}><Ionicons name="business-outline" size={13} color={colors.ink} />{`  Bu davet ${workspaceName} adına gider.`}</Text>}
               <InfoText text="Ebeveynin e-postasını yaz; davet senin adınla e-postayla gider. Davet 3 gün geçerli." detail={INVITE_HELP} />
               <Label>Ebeveynin adı soyadı</Label>
               <Input value={parent} onChangeText={setParent} placeholder="Ör. Ayşe Yılmaz" maxLength={60} autoCapitalize="words" autoCorrect={false} />
@@ -148,8 +148,8 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
           ) : (
             <>
               {mail?.sent && (
-                <View style={[styles.status, { backgroundColor: colors.easy.bg }]}>
-                  <Ionicons name="checkmark-circle" size={22} color={colors.easy.fg} />
+                <View style={[styles.status, { backgroundColor: colors.okBg }]}>
+                  <Ionicons name="checkmark-circle" size={22} color={colors.ok} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.statusTitle}>Davet e-postası gönderildi</Text>
                     <Text style={styles.statusText}>{inv.parent_email} · Gelmezse ebeveyn gereksiz (spam) klasörüne baksın.</Text>
@@ -157,8 +157,8 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                 </View>
               )}
               {!!mail?.text && (
-                <View style={[styles.status, { backgroundColor: colors.medium.bg }]}>
-                  <Ionicons name="alert-circle" size={22} color={colors.medium.fg} />
+                <View style={[styles.status, { backgroundColor: colors.amberBg }]}>
+                  <Ionicons name="alert-circle" size={22} color={colors.amber} />
                   <Text style={[styles.statusText, { flex: 1 }]}>{mail.text}</Text>
                 </View>
               )}
@@ -174,7 +174,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                     <Text style={styles.small}>Yedek davet kodu</Text>
                     <Text style={styles.code}>{inv.code}</Text>
                     <Pressable onPress={copyCode} hitSlop={8} accessibilityLabel="Kodu kopyala" style={styles.round}>
-                      <Ionicons name="copy-outline" size={16} color={colors.navy} />
+                      <Ionicons name="copy-outline" size={16} color={colors.ink} />
                     </Pressable>
                   </View>
                 )}
@@ -182,7 +182,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
               {!!inv.parent_email && (
                 <Pressable onPress={resend} disabled={busy} accessibilityRole="button"
                   style={({ pressed }) => [styles.secondary, (busy || pressed) && { opacity: 0.6 }]}>
-                  <Ionicons name="send-outline" size={18} color={colors.navy} />
+                  <Ionicons name="send-outline" size={18} color={colors.ink} />
                   <Text style={styles.secondaryText}>{busy ? 'Gönderiliyor…' : mail ? 'E-postayı yeniden gönder' : 'E-posta gönder'}</Text>
                 </Pressable>
               )}
@@ -190,7 +190,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
               {PLAN_IN_INVITE && <Label>Takip Planı (isteğe bağlı)</Label>}
               {!PLAN_IN_INVITE ? null : !plan ? (
                 <Pressable style={styles.planBox} onPress={() => setPlan(true)} accessibilityRole="button">
-                  <Ionicons name="clipboard-outline" size={20} color={colors.navy} />
+                  <Ionicons name="clipboard-outline" size={20} color={colors.ink} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.planTitle}>Davranış hedeflerini ve aile programını şimdi hazırla</Text>
                     <Text style={styles.small}>Aile çocuğunu paylaşınca plan o çocuğa (önerdiğin çocuk varsa yalnız ona) taşınır ve Moyo'da hazır bulunur.</Text>
@@ -213,20 +213,20 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  to: { fontSize: 15, fontWeight: '700', color: colors.navy },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  to: { fontSize: 15, fontWeight: '700', color: colors.ink },
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  code: { fontSize: 18, fontWeight: '800', letterSpacing: 3, color: colors.navy },
+  code: { fontSize: 18, fontWeight: '800', letterSpacing: 3, color: colors.ink },
   round: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   secondary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: radius.md,
-    borderWidth: 1.5, borderColor: colors.navy, backgroundColor: colors.card, marginTop: 12 },
-  secondaryText: { fontSize: 15, fontWeight: '700', color: colors.navy },
+    borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.card, marginTop: 12 },
+  secondaryText: { fontSize: 15, fontWeight: '700', color: colors.ink },
   status: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, padding: 14, marginBottom: 8 },
   statusTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   statusText: { fontSize: 13, color: colors.text, lineHeight: 18 },
-  planBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line },
-  planTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
-  scope: { fontSize: 13, fontWeight: '600', color: colors.navy, marginBottom: 6 },
+  planBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow.card },
+  planTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  scope: { fontSize: 13, fontWeight: '600', color: colors.ink, marginBottom: 6 },
 });

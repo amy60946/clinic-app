@@ -6,9 +6,9 @@
 // ("Diğer" seçilince serbest metin); liste boşsa bugünkü serbest metin.
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
-import ParentPhone from '../../components/ParentPhone';
+import ParentPhone, { MOYO } from '../../components/ParentPhone';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { radius } from '../../theme';
 import { LogType, RESPONSES, missingFields, OTHER_CHOICE } from '../../lib/behaviors';
 import { normLogTypes } from '../../lib/behaviorRows';
 
@@ -53,9 +53,9 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
           <Text style={s.big}>Ben</Text>
           <Text style={s.sec}>Görevlerin</Text>
           <Pressable onPress={() => { reset(); setStep('pick'); }} style={s.row} accessibilityRole="button">
-            <Ionicons name="pulse-outline" size={18} color={colors.navy} />
+            <Ionicons name="pulse-outline" size={18} color={MOYO.navy} />
             <Text style={s.rowText}>Çocuğunun davranış olayını bildir</Text>
-            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+            <Ionicons name="chevron-forward" size={16} color={MOYO.muted} />
           </Pressable>
         </ScrollView>
       );
@@ -64,7 +64,7 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
       return (
         <ScrollView contentContainerStyle={[s.pad, { flexGrow: 1, justifyContent: 'center' }]}>
           <View style={s.intro}>
-            <Ionicons name="checkmark-circle-outline" size={34} color={colors.ok} />
+            <Ionicons name="checkmark-circle-outline" size={34} color={MOYO.ok} />
             <Text style={[s.big, { textAlign: 'center' }]}>Bu olayı kaydettiğin için teşekkürler</Text>
             <Text style={[s.p, { textAlign: 'center' }]}>Düzenli kayıt, uzmanının davranışın ne zaman ve neden olduğunu görmesine ve birlikte en işe yarayan stratejiyi bulmanıza yardım eder.</Text>
           </View>
@@ -131,7 +131,7 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
               return (
                 <Pressable key={r.value} onPress={() => setResponse(r.value)} style={[s.scaleItem, on && s.scaleOn]} accessibilityRole="radio"
                   accessibilityState={{ selected: on }} accessibilityLabel={`${r.value}: ${r.label}`}>
-                  <Text style={[s.scaleText, on && { color: '#fff' }]}>{r.value}</Text>
+                  <Text style={[s.scaleText, on && { color: MOYO.white }]}>{r.value}</Text>
                 </Pressable>
               );
             })}
@@ -172,7 +172,7 @@ function Chips({ label, options, value, onChange }: { label: string; options: st
           const on = value === o;
           return (
             <Pressable key={o} onPress={() => onChange(o)} style={[s.chip, on && s.chipOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-              <Text style={[s.chipText, on && { color: '#fff' }]}>{o}</Text>
+              <Text style={[s.chipText, on && { color: MOYO.white }]}>{o}</Text>
             </Pressable>
           );
         })}
@@ -185,7 +185,7 @@ function Radio({ label, on, onPress }: { label: string; on: boolean; onPress: ()
   return (
     <Pressable onPress={onPress} style={[s.opt, on && s.optOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
       <Text style={[s.p, { flex: 1 }]}>{label}</Text>
-      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.navy : colors.faint} />
+      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? MOYO.navy : MOYO.faint} />
     </Pressable>
   );
 }
@@ -197,11 +197,11 @@ function Field({ label, value, onChange, placeholder, numeric, multiline, icon }
     <View style={{ gap: 4 }}>
       <Text style={s.label}>{label}</Text>
       {onChange ? (
-        <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={colors.muted} accessibilityLabel={label}
+        <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={MOYO.muted} accessibilityLabel={label}
           keyboardType={numeric ? 'number-pad' : 'default'} multiline={multiline} style={[s.input, multiline && { minHeight: 72, textAlignVertical: 'top' }]} />
       ) : (
         <View style={[s.input, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
-          {icon && <Ionicons name={icon} size={16} color={colors.navy} />}
+          {icon && <Ionicons name={icon} size={16} color={MOYO.navy} />}
           <Text style={[s.p, { flexShrink: 1 }]}>{value}</Text>
         </View>
       )}
@@ -220,41 +220,41 @@ function Footer({ back, onBack, next, onNext, nextDisabled }: { back: string; on
 }
 
 const s = StyleSheet.create({
-  scrim: { backgroundColor: 'rgba(10,14,28,0.78)' },
+  scrim: { backgroundColor: MOYO.scrim },
   topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
-  topTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  phoneBase: { backgroundColor: '#fff', overflow: 'hidden' },
-  framed: { width: 390, borderRadius: 34, borderWidth: 8, borderColor: '#0F1B3D' },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#F3E9D6', paddingHorizontal: 12, paddingVertical: 6 },
-  noteText: { fontSize: 11.5, color: '#7A5A22', flexShrink: 1 },
+  topTitle: { fontSize: 16, fontWeight: '700', color: MOYO.navy },
+  phoneBase: { backgroundColor: MOYO.card, overflow: 'hidden' },
+  framed: { width: 390, borderRadius: 34, borderWidth: 8, borderColor: MOYO.navy },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: MOYO.tan, paddingHorizontal: 12, paddingVertical: 6 },
+  noteText: { fontSize: 11.5, color: MOYO.tanFg, flexShrink: 1 },
   pad: { padding: 16, gap: 10 },
-  big: { fontSize: 20, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  title: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  sec: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
-  rowText: { fontSize: 14, color: colors.navy, flex: 1, flexShrink: 1 },
-  tiny: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
-  h: { fontSize: 16, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  p: { fontSize: 14.5, lineHeight: 21, color: colors.text, flexShrink: 1 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, minHeight: 44, fontSize: 14.5, color: colors.text },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 11 },
-  optOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
-  bar: { height: 6, borderRadius: 3, backgroundColor: '#ECEEF3', overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.navy, borderRadius: 3 },
+  big: { fontSize: 20, fontWeight: '700', color: MOYO.navy, flexShrink: 1 },
+  title: { fontSize: 16, fontWeight: '700', color: MOYO.navy },
+  sec: { fontSize: 13, fontWeight: '700', color: MOYO.muted, marginTop: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: MOYO.line, borderRadius: 12, padding: 12 },
+  rowText: { fontSize: 14, color: MOYO.navy, flex: 1, flexShrink: 1 },
+  tiny: { fontSize: 11.5, color: MOYO.muted, fontWeight: '600' },
+  h: { fontSize: 16, fontWeight: '700', color: MOYO.navy, flexShrink: 1 },
+  p: { fontSize: 14.5, lineHeight: 21, color: MOYO.text, flexShrink: 1 },
+  label: { fontSize: 13, fontWeight: '600', color: MOYO.navy },
+  input: { borderWidth: 1, borderColor: MOYO.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, minHeight: 44, fontSize: 14.5, color: MOYO.text },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: MOYO.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 11 },
+  optOn: { borderColor: MOYO.navy, backgroundColor: MOYO.linkBg },
+  bar: { height: 6, borderRadius: 3, backgroundColor: MOYO.soft, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: MOYO.navy, borderRadius: 3 },
   scale: { flexDirection: 'row', gap: 8 },
-  scaleItem: { flex: 1, minWidth: 0, height: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  scaleText: { fontSize: 15, fontWeight: '700', color: colors.navy },
+  scaleItem: { flex: 1, minWidth: 0, height: 44, borderRadius: 10, borderWidth: 1, borderColor: MOYO.line, alignItems: 'center', justifyContent: 'center' },
+  scaleOn: { backgroundColor: MOYO.navy, borderColor: MOYO.navy },
+  scaleText: { fontSize: 15, fontWeight: '700', color: MOYO.navy },
   scaleEnds: { flexDirection: 'row', justifyContent: 'space-between' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8, minHeight: 38, justifyContent: 'center', maxWidth: '100%' },
-  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { fontSize: 13.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
-  primary: { backgroundColor: colors.navy, borderRadius: radius.pill, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  ghost: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center' },
-  ghostText: { color: colors.navy, fontWeight: '600' },
-  footer: { flexDirection: 'row', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: colors.line },
-  intro: { alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 24 },
+  chip: { borderWidth: 1, borderColor: MOYO.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8, minHeight: 38, justifyContent: 'center', maxWidth: '100%' },
+  chipOn: { backgroundColor: MOYO.navy, borderColor: MOYO.navy },
+  chipText: { fontSize: 13.5, fontWeight: '600', color: MOYO.navy, flexShrink: 1 },
+  primary: { backgroundColor: MOYO.navy, borderRadius: radius.pill, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
+  primaryText: { color: MOYO.white, fontWeight: '700', fontSize: 15 },
+  ghost: { borderWidth: 1, borderColor: MOYO.line, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center' },
+  ghostText: { color: MOYO.navy, fontWeight: '600' },
+  footer: { flexDirection: 'row', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: MOYO.line },
+  intro: { alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: MOYO.line, borderRadius: 16, padding: 24 },
 });

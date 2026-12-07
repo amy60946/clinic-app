@@ -40,11 +40,11 @@ export function PersonalCodeCard({ compact }: { compact?: boolean }) {
       <View style={styles.codeRow}>
         <Text style={styles.code} selectable>{code ?? '········'}</Text>
         <Pressable onPress={copy} accessibilityLabel="Kodu kopyala" hitSlop={8} style={styles.iconBtn}>
-          <Ionicons name="copy-outline" size={18} color={colors.navy} />
+          <Ionicons name="copy-outline" size={18} color={colors.ink} />
         </Pressable>
         {Platform.OS !== 'web' && (
           <Pressable onPress={share} accessibilityLabel="Kodu paylaş" hitSlop={8} style={styles.iconBtn}>
-            <Ionicons name="share-outline" size={18} color={colors.navy} />
+            <Ionicons name="share-outline" size={18} color={colors.ink} />
           </Pressable>
         )}
       </View>
@@ -198,15 +198,15 @@ const styles = StyleSheet.create({
   iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  code: { flex: 1, fontSize: 26, fontWeight: '800', letterSpacing: 4, color: colors.navy, fontVariant: ['tabular-nums'] },
+  code: { flex: 1, fontSize: 26, fontWeight: '800', letterSpacing: 4, color: colors.ink, fontVariant: ['tabular-nums'] },
   memberInfo: { gap: 4, paddingBottom: 10, marginBottom: 2, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  badge: { fontSize: 11, fontWeight: '700', color: colors.text, backgroundColor: '#E9ECF3', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  badge: { fontSize: 11, fontWeight: '700', color: colors.text, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   field: { flex: 1, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, overflow: 'hidden' },
-  badgeOwner: { color: colors.onInk, backgroundColor: colors.navy },
+  badgeOwner: { color: colors.onInk, backgroundColor: colors.ink },
   add: { gap: 6, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  addTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  addTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
   policy: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 });

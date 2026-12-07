@@ -4,9 +4,9 @@
 // seferlik görev ("Tamamlandı olarak işaretle" → "Nasıl geçti?" + düşünce → "Tamamlandı!"). Yerel; kaydedilmez. Gerçek ekranlar ParentApp penceresinin işi.
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
-import ParentPhone from '../../components/ParentPhone';
+import ParentPhone, { MOYO } from '../../components/ParentPhone';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { radius } from '../../theme';
 import { LibItem, itemByKey, Training, Detail, TTask, TTodo, measureLabel } from '../../lib/training';
 
 type Screen = { k: 'home' } | { k: 'training' } | { k: 'player'; i: number; page: number } | { k: 'task'; task: TTask } | { k: 'todo'; todo: TTodo };
@@ -41,7 +41,7 @@ export default function ParentPreview({ items: given, training, detail, onClose 
           <View style={s.card}>
             <Text style={s.cardHead}>Görevlerin</Text>
             <Pressable onPress={() => setScreen({ k: 'training' })} style={s.row} accessibilityRole="button">
-              <Ionicons name="clipboard-outline" size={18} color={colors.navy} /><Text style={s.rowText}>Uzmanından {tasks.length + todos.filter((t) => !todoDone.has(t.id)).length} görev</Text><Ionicons name="chevron-forward" size={16} color={colors.muted} />
+              <Ionicons name="clipboard-outline" size={18} color={MOYO.navy} /><Text style={s.rowText}>Uzmanından {tasks.length + todos.filter((t) => !todoDone.has(t.id)).length} görev</Text><Ionicons name="chevron-forward" size={16} color={MOYO.muted} />
             </Pressable>
           </View>
           <Text style={s.sec}>Derslere devam et</Text>
@@ -56,27 +56,27 @@ export default function ParentPreview({ items: given, training, detail, onClose 
       return (
         <View style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={[s.pad, { paddingBottom: 90 }]}>
-            <Pressable onPress={() => setScreen({ k: 'home' })} style={s.back} accessibilityRole="button"><Ionicons name="arrow-back" size={16} color={colors.navy} /><Text style={s.backText}>Tüm dersler</Text></Pressable>
+            <Pressable onPress={() => setScreen({ k: 'home' })} style={s.back} accessibilityRole="button"><Ionicons name="arrow-back" size={16} color={MOYO.navy} /><Text style={s.backText}>Tüm dersler</Text></Pressable>
             <View style={s.titleCard}><Text style={s.big}>{training!.title}</Text></View>
             <View style={s.secRow}><Text style={[s.sec, { marginTop: 0, flexShrink: 1 }]}>Öğrenme modülleri</Text><Text style={[s.pctText, { flexShrink: 0, minWidth: 40, textAlign: 'right' }]}>%{pct}</Text></View>
             <View style={s.bar}><View style={[s.fill, { width: `${pct}%` }]} /></View>
             {items.map((it, i) => (
               <Pressable key={it.key} onPress={() => setScreen({ k: 'player', i, page: 0 })} style={s.row} accessibilityRole="button">
                 <View style={{ flex: 1, minWidth: 0 }}><Text style={s.tiny}>{TYPE_WORD[it.type]}</Text><Text style={s.rowText}>{it.title}</Text></View>
-                <View style={[s.box, done.has(it.key) && s.boxOn]}>{done.has(it.key) && <Ionicons name="checkmark" size={13} color="#fff" />}</View>
+                <View style={[s.box, done.has(it.key) && s.boxOn]}>{done.has(it.key) && <Ionicons name="checkmark" size={13} color={MOYO.white} />}</View>
               </Pressable>
             ))}
             {tasks.length > 0 && <Text style={s.sec}>Uygulama görevleri</Text>}
             {tasks.map((t) => (
               <Pressable key={t.id} onPress={() => setScreen({ k: 'task', task: t })} style={s.row} accessibilityRole="button" accessibilityLabel={t.title}>
-                <Text style={[s.rowText, s.upper]}>{t.title}</Text><Ionicons name="chevron-forward" size={16} color={colors.muted} />
+                <Text style={[s.rowText, s.upper]}>{t.title}</Text><Ionicons name="chevron-forward" size={16} color={MOYO.muted} />
               </Pressable>
             ))}
             {todos.length > 0 && <Text style={s.sec}>Tek seferlik görevler</Text>}
             {todos.map((t) => (
               <Pressable key={t.id} onPress={() => setScreen({ k: 'todo', todo: t })} style={s.row} accessibilityRole="button" accessibilityLabel={t.title}>
                 <View style={{ flex: 1, minWidth: 0 }}><Text style={s.tiny}>Tek seferlik görev</Text><Text style={[s.rowText, s.upper]}>{t.title}</Text></View>
-                <View style={[s.box, todoDone.has(t.id) && s.boxOn]}>{todoDone.has(t.id) && <Ionicons name="checkmark" size={13} color="#fff" />}</View>
+                <View style={[s.box, todoDone.has(t.id) && s.boxOn]}>{todoDone.has(t.id) && <Ionicons name="checkmark" size={13} color={MOYO.white} />}</View>
               </Pressable>
             ))}
           </ScrollView>
@@ -126,7 +126,7 @@ export default function ParentPreview({ items: given, training, detail, onClose 
           {(sec?.bullets ?? []).map((b, j) => <Text key={`b${j}`} style={s.p}>{/^\d+[.)]\s/.test(b) ? b : `• ${b}`}</Text>)}
           {last && (
             <Pressable onPress={() => setReadOk((r) => ({ ...r, [it.key]: !r[it.key] }))} style={s.checkRow} accessibilityRole="checkbox" accessibilityState={{ checked: !!readOk[it.key] }}>
-              <View style={[s.box, readOk[it.key] && s.boxOn]}>{readOk[it.key] && <Ionicons name="checkmark" size={13} color="#fff" />}</View>
+              <View style={[s.box, readOk[it.key] && s.boxOn]}>{readOk[it.key] && <Ionicons name="checkmark" size={13} color={MOYO.white} />}</View>
               <Text style={s.p}>Bu metni okudum</Text>
             </Pressable>
           )}
@@ -149,12 +149,12 @@ export default function ParentPreview({ items: given, training, detail, onClose 
                 <Pressable key={j} disabled={shown} onPress={() => setPicks((p) => ({ ...p, [id]: j }))}
                   style={[s.opt, on && !shown && s.optOn, shown && right && s.rightOpt, shown && on && !right && s.wrongOpt]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
                   <Text style={[s.p, { flex: 1 }]}>{o}</Text>
-                  {shown && right && <Ionicons name="checkmark-circle" size={18} color="#2C4A9A" />}
-                  {shown && on && !right && <Ionicons name="close-circle" size={18} color={colors.danger} />}
+                  {shown && right && <Ionicons name="checkmark-circle" size={18} color={MOYO.link} />}
+                  {shown && on && !right && <Ionicons name="close-circle" size={18} color={MOYO.danger} />}
                 </Pressable>
               );
             })}
-            {shown && <Text style={[s.verdict, { color: pick === q.answer ? colors.ok : colors.danger }]}>{pick === q.answer ? '✓ Doğru' : '✗ Yanlış'}</Text>}
+            {shown && <Text style={[s.verdict, { color: pick === q.answer ? MOYO.ok : MOYO.danger }]}>{pick === q.answer ? '✓ Doğru' : '✗ Yanlış'}</Text>}
           </View>
         );
         next = shown
@@ -180,7 +180,7 @@ export default function ParentPreview({ items: given, training, detail, onClose 
         content = (
           <View style={{ gap: 8 }}>
             <Text style={s.h}>{q}</Text>
-            <TextInput value={texts[id] ?? ''} onChangeText={(v) => setTexts((x) => ({ ...x, [id]: v }))} placeholder="Yanıtını yaz..." placeholderTextColor={colors.muted}
+            <TextInput value={texts[id] ?? ''} onChangeText={(v) => setTexts((x) => ({ ...x, [id]: v }))} placeholder="Yanıtını yaz..." placeholderTextColor={MOYO.muted}
               multiline style={s.input} accessibilityLabel={q} />
           </View>
         );
@@ -214,7 +214,7 @@ function Player({ pct, remaining, content, onPrev, canPrev, next, onMenu }: {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={[s.pctText, { flexShrink: 0 }]}>%{pct}</Text>
           <View style={[s.bar, { flex: 1, marginTop: 0 }]}><View style={[s.fill, { width: `${pct}%` }]} /></View>
-          {onMenu && <Pressable onPress={onMenu} hitSlop={8} accessibilityRole="button" accessibilityLabel="Eğitime dön"><Ionicons name="ellipsis-horizontal" size={20} color={colors.navy} /></Pressable>}
+          {onMenu && <Pressable onPress={onMenu} hitSlop={8} accessibilityRole="button" accessibilityLabel="Eğitime dön"><Ionicons name="ellipsis-horizontal" size={20} color={MOYO.navy} /></Pressable>}
         </View>
         <Text style={s.tiny}>{remaining ? `${remaining} öğe kaldı` : 'Hepsi bitti!'}</Text>
       </View>
@@ -234,15 +234,15 @@ function PracticeSheet({ task, trainingTitle, onBack, onSubmit }: { task: TTask;
     <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={[s.tiny, { flex: 1 }]}>Parçası: {trainingTitle}</Text>
-        <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="Geri"><Ionicons name="close" size={20} color={colors.navy} /></Pressable>
+        <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="Geri"><Ionicons name="close" size={20} color={MOYO.navy} /></Pressable>
       </View>
-      <View style={s.yellow}><Text style={[s.h, s.upper, { color: '#5C4300' }]}>{task.title}</Text></View>
+      <View style={s.yellow}><Text style={[s.h, s.upper, { color: MOYO.tanInk }]}>{task.title}</Text></View>
       {!!task.description && <Text style={s.p}>{task.description}</Text>}
       {task.measure === 'frequency' && <Field label={measureLabel(task.measure) + ' sayısı'} value={a} onChange={(v) => setA(num(v))} />}
       {task.measure === 'accuracy' && <><Field label="Başarılı deneme sayısı" value={a} onChange={(v) => setA(num(v))} /><Field label="Toplam deneme sayısı" value={b} onChange={(v) => setB(num(v))} /></>}
       {task.measure === 'duration' && <Field label="Süre (dakika)" value={a} onChange={(v) => setA(num(v))} />}
       <Text style={s.label}>Paylaşmak istediğin bir düşünce var mı?</Text>
-      <TextInput value={r} onChangeText={(v) => setR(v.slice(0, 255))} placeholder="Ne iyi gitti? Ne daha iyi olabilirdi?" placeholderTextColor={colors.muted} multiline style={s.input} accessibilityLabel="Düşüncen" />
+      <TextInput value={r} onChangeText={(v) => setR(v.slice(0, 255))} placeholder="Ne iyi gitti? Ne daha iyi olabilirdi?" placeholderTextColor={MOYO.muted} multiline style={s.input} accessibilityLabel="Düşüncen" />
       <Text style={[s.tiny, { alignSelf: 'flex-end' }]}>{r.length}/255</Text>
       <Pressable onPress={onSubmit} style={s.primary} accessibilityRole="button"><Text style={s.primaryText}>Gönder</Text></Pressable>
     </ScrollView>
@@ -257,9 +257,9 @@ function TodoSheet({ todo, done, onBack, onDone }: { todo: TTodo; done: boolean;
   return (
     <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-        <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="Geri"><Ionicons name="close" size={20} color={colors.navy} /></Pressable>
+        <Pressable onPress={onBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="Geri"><Ionicons name="close" size={20} color={MOYO.navy} /></Pressable>
       </View>
-      <View style={s.yellow}><Text style={s.tiny}>Atandı: Bugün</Text><Text style={[s.h, s.upper, { color: '#5C4300' }]}>{todo.title}</Text></View>
+      <View style={s.yellow}><Text style={s.tiny}>Atandı: Bugün</Text><Text style={[s.h, s.upper, { color: MOYO.tanInk }]}>{todo.title}</Text></View>
       {!!todo.description && <Text style={s.p}>{todo.description}</Text>}
       <Text style={s.tiny}>{trToday()} · Atanma tarihi</Text>
       {done ? (
@@ -272,14 +272,14 @@ function TodoSheet({ todo, done, onBack, onDone }: { todo: TTodo; done: boolean;
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {RATE.map((l, k) => (
               <Pressable key={l} onPress={() => setRate(k)} style={[s.rate, rate === k && s.rateOn]} accessibilityRole="radio" accessibilityState={{ selected: rate === k }} accessibilityLabel={l}>
-                <Text style={[s.tiny, rate === k && { color: '#fff' }]}>{k + 1}</Text>
+                <Text style={[s.tiny, rate === k && { color: MOYO.white }]}>{k + 1}</Text>
               </Pressable>
             ))}
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={s.tiny}>Çok kötü</Text><Text style={s.tiny}>Harika</Text></View>
           <Text style={s.label}>Paylaşmak istediğin bir düşünce var mı?</Text>
           <Text style={s.tiny}>Bu yalnızca uzmanınla paylaşılır.</Text>
-          <TextInput value={r} onChangeText={(v) => setR(v.slice(0, 140))} multiline style={s.input} accessibilityLabel="Düşüncen" placeholderTextColor={colors.muted} />
+          <TextInput value={r} onChangeText={(v) => setR(v.slice(0, 140))} multiline style={s.input} accessibilityLabel="Düşüncen" placeholderTextColor={MOYO.muted} />
           <Text style={[s.tiny, { alignSelf: 'flex-end' }]}>{r.length}/140</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Pressable onPress={() => setStep('view')} style={s.ghost} accessibilityRole="button"><Text style={s.ghostText}>Vazgeç</Text></Pressable>
@@ -295,59 +295,59 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
   return (
     <View style={{ gap: 4 }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput value={value} onChangeText={onChange} keyboardType="number-pad" placeholder="#" placeholderTextColor={colors.muted} style={[s.input, { minHeight: 44 }]} accessibilityLabel={label} />
+      <TextInput value={value} onChangeText={onChange} keyboardType="number-pad" placeholder="#" placeholderTextColor={MOYO.muted} style={[s.input, { minHeight: 44 }]} accessibilityLabel={label} />
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  scrim: { backgroundColor: 'rgba(10,14,28,0.78)' },
+  scrim: { backgroundColor: MOYO.scrim },
   topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
-  topTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  phoneBase: { backgroundColor: '#fff', overflow: 'hidden' },
-  framed: { width: 390, borderRadius: 34, borderWidth: 8, borderColor: '#0F1B3D' },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#F3E9D6', paddingHorizontal: 12, paddingVertical: 6 },
-  noteText: { fontSize: 11.5, color: '#7A5A22', flexShrink: 1 },
+  topTitle: { fontSize: 16, fontWeight: '700', color: MOYO.navy },
+  phoneBase: { backgroundColor: MOYO.card, overflow: 'hidden' },
+  framed: { width: 390, borderRadius: 34, borderWidth: 8, borderColor: MOYO.navy },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: MOYO.tan, paddingHorizontal: 12, paddingVertical: 6 },
+  noteText: { fontSize: 11.5, color: MOYO.tanFg, flexShrink: 1 },
   pad: { padding: 16, gap: 10 },
-  big: { fontSize: 20, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  card: { borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 12, gap: 8 },
-  cardHead: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  titleCard: { backgroundColor: '#EEF1F8', borderRadius: 14, padding: 14 },
-  sec: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 10 },
+  big: { fontSize: 20, fontWeight: '700', color: MOYO.navy, flexShrink: 1 },
+  card: { borderWidth: 1, borderColor: MOYO.line, borderRadius: 14, padding: 12, gap: 8 },
+  cardHead: { fontSize: 15, fontWeight: '700', color: MOYO.navy },
+  titleCard: { backgroundColor: MOYO.linkBg, borderRadius: 14, padding: 14 },
+  sec: { fontSize: 13, fontWeight: '700', color: MOYO.muted, marginTop: 10 },
   secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
-  rowText: { fontSize: 14, color: colors.navy, flex: 1, flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: MOYO.line, borderRadius: 12, padding: 12 },
+  rowText: { fontSize: 14, color: MOYO.navy, flex: 1, flexShrink: 1 },
   upper: { textTransform: 'uppercase', fontWeight: '700', letterSpacing: 0.3 },
-  lesson: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, gap: 8 },
-  pctText: { fontSize: 13, fontWeight: '700', color: colors.navy },
-  bar: { height: 8, borderRadius: 4, backgroundColor: '#ECEEF3', overflow: 'hidden', marginTop: 2 },
-  fill: { height: '100%', backgroundColor: colors.ok, borderRadius: 4 },
-  tiny: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
-  box: { width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  boxOn: { backgroundColor: colors.ok, borderColor: colors.ok },
+  lesson: { borderWidth: 1, borderColor: MOYO.line, borderRadius: 12, padding: 12, gap: 8 },
+  pctText: { fontSize: 13, fontWeight: '700', color: MOYO.navy },
+  bar: { height: 8, borderRadius: 4, backgroundColor: MOYO.soft, overflow: 'hidden', marginTop: 2 },
+  fill: { height: '100%', backgroundColor: MOYO.ok, borderRadius: 4 },
+  tiny: { fontSize: 11.5, color: MOYO.muted, fontWeight: '600' },
+  box: { width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: MOYO.faint, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: MOYO.ok, borderColor: MOYO.ok },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
-  backText: { color: colors.navy, fontWeight: '600' },
-  sticky: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.line },
-  primary: { backgroundColor: colors.navy, borderRadius: radius.pill, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  ghost: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center' },
-  ghostText: { color: colors.navy, fontWeight: '600' },
-  footer: { flexDirection: 'row', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: colors.line },
-  intro: { alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 24, marginTop: 20 },
-  score: { fontSize: 36, fontWeight: '800', color: colors.navy },
-  h: { fontSize: 16, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  p: { fontSize: 14.5, lineHeight: 22, color: colors.text, flexShrink: 1 },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 11 },
-  optOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
-  rightOpt: { borderColor: '#2C4A9A', backgroundColor: '#E3EBFA' },
-  wrongOpt: { borderColor: colors.danger, backgroundColor: '#FDE7EA' },
+  backText: { color: MOYO.navy, fontWeight: '600' },
+  sticky: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12, backgroundColor: MOYO.card, borderTopWidth: 1, borderTopColor: MOYO.line },
+  primary: { backgroundColor: MOYO.navy, borderRadius: radius.pill, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
+  primaryText: { color: MOYO.white, fontWeight: '700', fontSize: 15 },
+  ghost: { borderWidth: 1, borderColor: MOYO.line, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center' },
+  ghostText: { color: MOYO.navy, fontWeight: '600' },
+  footer: { flexDirection: 'row', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: MOYO.line },
+  intro: { alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: MOYO.line, borderRadius: 16, padding: 24, marginTop: 20 },
+  score: { fontSize: 36, fontWeight: '800', color: MOYO.navy },
+  h: { fontSize: 16, fontWeight: '700', color: MOYO.navy, flexShrink: 1 },
+  p: { fontSize: 14.5, lineHeight: 22, color: MOYO.text, flexShrink: 1 },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: MOYO.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 11 },
+  optOn: { borderColor: MOYO.navy, backgroundColor: MOYO.linkBg },
+  rightOpt: { borderColor: MOYO.link, backgroundColor: MOYO.blueBg },
+  wrongOpt: { borderColor: MOYO.danger, backgroundColor: MOYO.dangerBg },
   verdict: { fontSize: 15, fontWeight: '700', textAlign: 'center', marginTop: 4 },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, minHeight: 90, fontSize: 14.5, color: colors.text, textAlignVertical: 'top' },
-  label: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  yellow: { backgroundColor: '#FFF1C9', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
-  rate: { flex: 1, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  rateOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  toast: { position: 'absolute', left: 16, right: 16, bottom: 20, backgroundColor: colors.navy, borderRadius: 12, padding: 12, alignItems: 'center' },
-  toastText: { color: '#fff', fontWeight: '600' },
+  input: { borderWidth: 1, borderColor: MOYO.line, borderRadius: 12, padding: 12, minHeight: 90, fontSize: 14.5, color: MOYO.text, textAlignVertical: 'top' },
+  label: { fontSize: 13, fontWeight: '600', color: MOYO.navy },
+  yellow: { backgroundColor: MOYO.yellowBg, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
+  rate: { flex: 1, height: 36, borderRadius: 10, borderWidth: 1, borderColor: MOYO.line, alignItems: 'center', justifyContent: 'center' },
+  rateOn: { backgroundColor: MOYO.navy, borderColor: MOYO.navy },
+  toast: { position: 'absolute', left: 16, right: 16, bottom: 20, backgroundColor: MOYO.navy, borderRadius: 12, padding: 12, alignItems: 'center' },
+  toastText: { color: MOYO.white, fontWeight: '600' },
 });

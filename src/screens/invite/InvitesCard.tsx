@@ -15,13 +15,13 @@ import { track } from '../../lib/track';
 // 30 Kasım 2026 (Moyo Mercek: 16): ana ekranda yalnız davet kartı (part="invite"); Davetlerim listesi ve ekip istatistiği Ayarlar'da (part="list").
 // Moyo Mercek: 3: satırda e-posta yerine uzmanın yazdığı ebeveyn adı; e-posta yalnız davetin kendi penceresinde.
 const TONE: Record<string, { bg: string; fg: string }> = {
-  sent: { bg: '#EEF0F5', fg: colors.navy },
-  opened: { bg: '#E6EAF5', fg: '#2C4A9A' },
-  claimed: { bg: '#FFF3D6', fg: '#7A5600' },
-  shared: { bg: '#E6F4EA', fg: colors.ok },
-  expired: { bg: '#F3F4F6', fg: '#6B7286' },
-  revoked: { bg: '#F3F4F6', fg: '#6B7286' },
-  declined: { bg: '#FDECEC', fg: '#A23B3B' },
+  sent: { bg: colors.inset, fg: colors.ink },
+  opened: { bg: colors.inset, fg: colors.ink },
+  claimed: { bg: colors.amberBg, fg: colors.amber },
+  shared: { bg: colors.okBg, fg: colors.ok },
+  expired: { bg: colors.inset, fg: colors.muted },
+  revoked: { bg: colors.inset, fg: colors.muted },
+  declined: { bg: colors.dangerBg, fg: colors.danger },
 };
 
 let lastOpenKey = 0;
@@ -214,10 +214,10 @@ const CH: Record<string, string> = { whatsapp: 'WhatsApp', email: 'e-posta', sms
 const styles = StyleSheet.create({
   waitRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 40, marginBottom: 10 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  section: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 28, marginBottom: 8 },
+  section: { fontSize: 16, fontWeight: '700', color: colors.ink, marginTop: 28, marginBottom: 8 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
   chip: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   chipText: { fontSize: 12, fontWeight: '700' },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },

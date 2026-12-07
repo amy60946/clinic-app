@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import { Input } from '../components/ui';
 import { ClinicianMe } from '../lib/clinic';
 import { PersonalCodeCard } from './TeamCard';
@@ -120,10 +120,10 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
                     style={({ pressed }) => [styles.card, { width: `${100 / cols - 2}%` }, on && styles.cardOn, pressed && { opacity: 0.85 }]}>
                     <View style={styles.cardTop}>
                       <View style={[styles.iconWrap, on && { backgroundColor: colors.card }]}>
-                        <Ionicons name={(o.icon ?? 'ellipse-outline') as keyof typeof Ionicons.glyphMap} size={22} color={colors.navy} />
+                        <Ionicons name={(o.icon ?? 'ellipse-outline') as keyof typeof Ionicons.glyphMap} size={22} color={colors.ink} />
                       </View>
                       <Ionicons name={on ? (multi ? 'checkbox' : 'radio-button-on') : (multi ? 'square-outline' : 'radio-button-off')}
-                        size={20} color={on ? colors.navy : colors.faint} />
+                        size={20} color={on ? colors.ink : colors.faint} />
                     </View>
                     <Text style={styles.cardText}>{o.label}</Text>
                   </Pressable>
@@ -135,7 +135,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
         <View style={styles.footer}>
           {i > 0 ? (
             <Pressable onPress={() => setI(i - 1)} hitSlop={8} style={styles.back} accessibilityRole="button">
-              <Ionicons name="arrow-back" size={18} color={colors.navy} />
+              <Ionicons name="arrow-back" size={18} color={colors.ink} />
               <Text style={styles.backText}>Geri</Text>
             </Pressable>
           ) : <View />}
@@ -171,9 +171,9 @@ function ProfessionList({ q, value, onChange, wide }: { q: SurveyQuestion; value
                   const on = value === o.key;
                   return (
                     <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                      style={({ pressed }) => [styles.listRow, oi > 0 && styles.listLine, on && { backgroundColor: colors.today }, pressed && !on && { backgroundColor: '#F7F8FA' }]}>
+                      style={({ pressed }) => [styles.listRow, oi > 0 && styles.listLine, on && { backgroundColor: colors.inset }, pressed && !on && { backgroundColor: colors.inset }]}>
                       <Text style={[styles.listText, on && { fontWeight: '700' }]}>{o.label}</Text>
-                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.navy : colors.faint} />
+                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.ink : colors.faint} />
                     </Pressable>
                   );
                 })}
@@ -202,7 +202,7 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={[styles.scroll, styles.readyWrap]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={styles.readyCard}>
-          <View style={styles.ring}><Ionicons name="checkmark" size={44} color={colors.navy} /></View>
+          <View style={styles.ring}><Ionicons name="checkmark" size={44} color={colors.ink} /></View>
           <Text style={[styles.hello, { textAlign: 'center' }]}>{name ? `Hazırsın, ${name}!` : 'Hazırsın!'}</Text>
           <Text style={[styles.lead, { textAlign: 'center' }]}>{text}</Text>
           {intent === 'team' && (
@@ -233,37 +233,37 @@ const styles = StyleSheet.create({
   // Geç: köşede, zeminsiz ve küçük yazı; dokunma alanı 44 × 44 pt (Apple HIG). Sağ kenar yazının hizasında kalsın diye iç boşluk dışa taşar.
   skip: { minWidth: 44, minHeight: 44, paddingHorizontal: 10, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   // ikincil: ilk adımda "İleri" pasifken (soluk) ekranın en koyu öğesi olmasın; lacivertin %72'si zeminde ~6:1 karşıtlık
-  skipText: { fontSize: 15, fontWeight: '600', color: colors.navy, opacity: 0.72 },
+  skipText: { fontSize: 15, fontWeight: '600', color: colors.ink, opacity: 0.72 },
   scroll: { padding: 24, paddingBottom: 32 },
-  hello: { fontSize: 26, fontWeight: '800', color: colors.navy },
+  hello: { fontSize: 26, fontWeight: '800', color: colors.ink },
   lead: { fontSize: 15, color: colors.text, lineHeight: 22, marginTop: 8 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 },
   seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.line },
-  segOn: { backgroundColor: colors.navy },
+  segOn: { backgroundColor: colors.ink },
   count: { fontSize: 12, fontWeight: '700', color: colors.muted, marginLeft: 6 },
-  title: { fontSize: 20, fontWeight: '800', color: colors.navy, lineHeight: 27 },
+  title: { fontSize: 20, fontWeight: '800', color: colors.ink, lineHeight: 27 },
   hint: { fontSize: 13, color: colors.muted, marginTop: 4, marginBottom: 16 },
   profCols: { gap: 14 },
   groupLabel: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6, marginLeft: 4 },
-  listCard: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  listCard: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 13 },
   listLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  listText: { flex: 1, fontSize: 15, color: colors.navy },
+  listText: { flex: 1, fontSize: 15, color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
-  card: { minHeight: 128, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line, gap: 12 },
-  cardOn: { borderColor: colors.navy, borderWidth: 2, backgroundColor: colors.today, padding: 13 },
+  card: { minHeight: 128, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: 'transparent', ...shadow.card, gap: 12 },
+  cardOn: { borderColor: colors.ink, borderWidth: 2, backgroundColor: colors.inset, padding: 13 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  cardText: { fontSize: 14, fontWeight: '600', color: colors.navy, lineHeight: 20 },
+  iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  cardText: { fontSize: 14, fontWeight: '600', color: colors.ink, lineHeight: 20 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 14,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.bg },
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
-  backText: { fontSize: 15, fontWeight: '600', color: colors.navy },
-  next: { minWidth: 140, height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  backText: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  next: { minWidth: 140, height: 50, borderRadius: radius.md, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   nextText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   wide: { alignSelf: 'stretch', marginTop: 8 },
   plain: { alignSelf: 'center', paddingVertical: 12, marginTop: 4 },
   readyWrap: { flexGrow: 1, justifyContent: 'center' },
   readyCard: { width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'center', backgroundColor: colors.card, borderRadius: 22, padding: 28, gap: 10 },
-  ring: { width: 96, height: 96, borderRadius: 48, borderWidth: 6, borderColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  ring: { width: 96, height: 96, borderRadius: 48, borderWidth: 6, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
 });

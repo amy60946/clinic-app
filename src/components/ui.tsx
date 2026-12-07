@@ -16,10 +16,11 @@ export const Label = ({ children }: { children: string }) => (
   <Text style={styles.label}>{children}</Text>
 );
 
-export function Input({ secure, ...props }: TextInputProps & { secure?: boolean }) {
+// `inset`: beyaz kartın içindeki alan (gri dolgu); verilmezse gri sayfanın üstündeki beyaz alan.
+export function Input({ secure, inset, ...props }: TextInputProps & { secure?: boolean; inset?: boolean }) {
   const [hidden, setHidden] = useState(true);
   return (
-    <View style={styles.inputWrap}>
+    <View style={[styles.inputWrap, inset && { backgroundColor: colors.inset }]}>
       <TextInput
         {...props}
         secureTextEntry={secure && hidden}

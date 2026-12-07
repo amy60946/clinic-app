@@ -135,8 +135,8 @@ function Body({ summary, plan, web, onClose, onPackages, onRestore, onHelp, onEx
                   const on = reason === r.id;
                   return (
                     <Pressable key={r.id} onPress={() => setReason(r.id)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on}
-                      style={({ pressed }) => [styles.row, i > 0 && styles.line, pressed && { backgroundColor: '#F7F8FA' }]}>
-                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.navy : colors.muted} />
+                      style={({ pressed }) => [styles.row, i > 0 && styles.line, pressed && { backgroundColor: colors.inset }]}>
+                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.ink : colors.muted} />
                       <Text style={[styles.rowText, on && { fontWeight: '700' }]}>{r.label}</Text>
                     </Pressable>
                   );
@@ -181,8 +181,8 @@ function Body({ summary, plan, web, onClose, onPackages, onRestore, onHelp, onEx
 // Pencerenin bütün ikincil düğmeleri: seçenek de, "Aboneliği iptal et" de aynı bileşen (aynı boy, yazı, renk, dokunma alanı)
 function Second({ label, onPress, icon, link }: { label: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap; link?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole={link ? 'link' : 'button'} style={({ pressed }) => [styles.second, pressed && { backgroundColor: '#F1F3F8' }]}>
-      {icon && <Ionicons name={icon} size={17} color={colors.navy} />}
+    <Pressable onPress={onPress} accessibilityRole={link ? 'link' : 'button'} style={({ pressed }) => [styles.second, pressed && { backgroundColor: colors.inset }]}>
+      {icon && <Ionicons name={icon} size={17} color={colors.ink} />}
       <Text style={styles.secondText}>{label}</Text>
     </Pressable>
   );
@@ -192,10 +192,10 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy, paddingHorizontal: 4 },
+  title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.ink, paddingHorizontal: 4 },
   scroll: { padding: 16, paddingBottom: 24, gap: 14 },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 4 },
-  plan: { fontSize: 18, fontWeight: '700', color: colors.navy, marginBottom: 2 },
+  plan: { fontSize: 18, fontWeight: '700', color: colors.ink, marginBottom: 2 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   lead: { fontSize: 15, color: colors.text, lineHeight: 22 },
   small: { fontSize: 12, color: colors.muted, textAlign: 'center' },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   footer: { gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.bg },
   second: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: 16, paddingVertical: 12,
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: colors.card,
+    borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.card,
   },
-  secondText: { fontSize: 15, fontWeight: '700', color: colors.navy, textAlign: 'center', flexShrink: 1 },
+  secondText: { fontSize: 15, fontWeight: '700', color: colors.ink, textAlign: 'center', flexShrink: 1 },
 });

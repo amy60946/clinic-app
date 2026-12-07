@@ -20,7 +20,7 @@ import { WorkspaceProvider } from './src/lib/workspace';
 function Loading() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
-      <ActivityIndicator color={colors.navy} />
+      <ActivityIndicator color={colors.ink} />
     </View>
   );
 }

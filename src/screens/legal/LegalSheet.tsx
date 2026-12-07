@@ -38,13 +38,13 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
           {failed ? <Notice icon="alert-circle-outline" text="Yasal metinler yüklenemedi. İnternet bağlantını kontrol et." />
-            : docs === undefined ? <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />
+            : docs === undefined ? <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />
             : docs === null || docs.length === 0 ? <Notice icon="time-outline" text="Yasal metinler henüz yayında değil." />
             : (
               <View style={styles.list}>
                 {docs.map((d, i) => (
                   <Pressable key={d.key} onPress={() => openLegal(d.key, d.version)} accessibilityRole="link"
-                    style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: '#F7F8FA' }]}>
+                    style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: colors.inset }]}>
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={styles.docTitle}>{d.title}</Text>
                       <Text style={styles.small}>
@@ -60,8 +60,8 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
           <Text style={styles.small}>Metinler tarayıcıda açılır.</Text>
           <View style={[styles.list, { marginTop: 8 }]}>
             <Pressable onPress={() => setView('kvkk')} accessibilityRole="button"
-              style={({ pressed }) => [styles.row, pressed && { backgroundColor: '#F7F8FA' }]}>
-              <Ionicons name="shield-outline" size={18} color={colors.navy} />
+              style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.inset }]}>
+              <Ionicons name="shield-outline" size={18} color={colors.ink} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.docTitle}>KVKK başvurusu</Text>
                 <Text style={styles.small}>Kişisel verilerinle ilgili talep ve başvurularım</Text>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },

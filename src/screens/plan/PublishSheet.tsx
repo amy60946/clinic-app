@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { IconButton } from '../../components/ui';
 import type { PubItem } from '../../lib/planCore';
@@ -98,16 +98,16 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.text },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   group: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  groupText: { fontSize: 12, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  hidden: { fontSize: 11, color: '#7A5A1E' },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, padding: 10 },
+  groupText: { fontSize: 12, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  hidden: { fontSize: 11, color: colors.privateFg },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow.card },
   box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  boxOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  itemTitle: { fontSize: 14, fontWeight: '600', color: colors.navy },
-  cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  boxOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  itemTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
+  cta: { height: 50, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

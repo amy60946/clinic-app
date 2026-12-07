@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, KeyboardAvoidingV
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { colors, shadow } from '../theme';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
 import { useAuth, authErrorText } from '../lib/auth';
 import { WEAK_PASSWORD_RULE } from '../lib/authErrors';
@@ -27,10 +27,10 @@ function Layout({ title, subtitle, onBack, children }: {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.column}>
-            <View style={{ height: 36, justifyContent: 'center' }}>
+            <View style={{ height: 44, justifyContent: 'center' }}>
               {onBack && (
                 <Pressable onPress={onBack} accessibilityLabel="Geri" hitSlop={8} style={styles.back}>
-                  <Ionicons name="chevron-back" size={20} color={colors.navy} />
+                  <Ionicons name="chevron-back" size={20} color={colors.ink} />
                 </Pressable>
               )}
             </View>
@@ -93,7 +93,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
       <Cta label="Giriş yap" onPress={submit} busy={busy} />
       <LinkText onPress={() => go('signup')}>Hesabın yok mu? Kayıt ol</LinkText>
       <Pressable onPress={() => go('join')} style={styles.teamBox} accessibilityRole="button">
-        <Ionicons name="people-outline" size={22} color={colors.navy} />
+        <Ionicons name="people-outline" size={22} color={colors.ink} />
         <View style={{ flex: 1 }}>
           <Text style={styles.teamTitle}>Bir kliniğin ekibine mi katılıyorsun?</Text>
           <Text style={styles.small}>Kendi hesabını aç, Hesap sayfasındaki kişisel kodunu klinik sahibine ver. Seni eklediğinde onay sana gelir.</Text>
@@ -292,16 +292,16 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: 24, paddingTop: 8, flexGrow: 1 },
   column: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  back: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1, marginTop: 28 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.navy, marginTop: 6 },
+  title: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 6 },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 6, lineHeight: 19 },
   small: { fontSize: 12, color: colors.muted },
-  seg: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: 10, padding: 3 },
+  seg: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: 10, padding: 3 },
   segItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
   segActive: { backgroundColor: colors.card },
-  teamBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 14, padding: 14, marginTop: 8 },
-  teamTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  teamBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, marginTop: 8, ...shadow.card },
+  teamTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   // Klinik / bireysel geçişi: bilerek küçük ve soluk (uzmanların çoğu bireysel); dokunma alanı iç boşlukla büyür
   switch: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 8 },
   switchText: { fontSize: 12, color: colors.muted, textDecorationLine: 'underline' },

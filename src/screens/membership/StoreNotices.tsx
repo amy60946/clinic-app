@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 
 // App Store aboneliğinin iki durumu (bayrak `cancel_flow`; yalnız klinik sahibi görür; docs/arastirma/iptal-benchmark.md 4.3 M4, 4.4):
 // yenileme kapatıldı → bilgi kartı + "Aboneliği sürdür"; ödeme alınamadı → uyarı + "Ödeme yöntemini güncelle".
@@ -14,7 +14,7 @@ export const BILLING_TEXT = (solo: boolean) =>
 export function CancelledCard({ until, onResume }: { until: string; onResume: () => void }) {
   return (
     <View style={styles.card}>
-      <Ionicons name="information-circle-outline" size={22} color={colors.navy} />
+      <Ionicons name="information-circle-outline" size={22} color={colors.ink} />
       <View style={styles.col}>
         <Text style={styles.title}>Aboneliğin iptal edildi</Text>
         <Text style={styles.body}>{`Üyelik ${dateText(until)} tarihine kadar açık; yeniden ücret alınmaz.`}</Text>
@@ -28,7 +28,7 @@ export function CancelledCard({ until, onResume }: { until: string; onResume: ()
 export function BillingBanner({ solo, compact, onFix }: { solo: boolean; compact?: boolean; onFix: () => void }) {
   return (
     <View style={[styles.card, styles.warn]} accessibilityRole="alert">
-      <Ionicons name="alert-circle-outline" size={compact ? 20 : 22} color={colors.medium.fg} />
+      <Ionicons name="alert-circle-outline" size={compact ? 20 : 22} color={colors.amber} />
       <View style={styles.col}>
         <Text style={styles.body}>{BILLING_TEXT(solo)}</Text>
         <Action label="Ödeme yöntemini güncelle" onPress={onFix} />
@@ -46,11 +46,11 @@ function Action({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 8 },
-  warn: { backgroundColor: colors.medium.bg, borderColor: '#F0DFB0' },
+  card: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', padding: 14, marginTop: 8, ...shadow.card },
+  warn: { backgroundColor: colors.amberBg, borderColor: colors.amberBg },
   col: { flex: 1, gap: 6, alignItems: 'flex-start' },
-  title: { fontSize: 16, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 16, fontWeight: '700', color: colors.ink },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, alignSelf: 'stretch' },
-  btn: { minHeight: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: colors.card, paddingHorizontal: 16, marginTop: 4 },
-  btnText: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  btn: { minHeight: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.card, paddingHorizontal: 16, marginTop: 4 },
+  btnText: { fontSize: 14, fontWeight: '700', color: colors.ink },
 });

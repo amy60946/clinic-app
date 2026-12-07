@@ -49,7 +49,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
           <Text style={styles.title}>{DELETE_PASSWORD_TITLE}</Text>
           {!!email && <Text style={styles.email} numberOfLines={1}>{email}</Text>}
           {/* beyaz kartın üstünde alan çerçeveli (ortak Input beyaz zeminde görünmez); odakta çerçeve lacivert */}
-          <View style={[styles.field, focused && { borderColor: colors.navy }, note?.error && { borderColor: colors.danger }]}>
+          <View style={[styles.field, focused && { borderColor: colors.ink }, note?.error && { borderColor: colors.danger }]}>
             <TextInput key={round} value={password} onChangeText={(t) => { setPassword(t); if (note?.error) setNote(null); }}
               placeholder="Şifre" placeholderTextColor={colors.muted} secureTextEntry={hidden} autoFocus editable={!busy}
               autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password"
@@ -67,7 +67,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
             </Pressable>
             <Pressable onPress={submit} disabled={busy || !password} accessibilityRole="button" accessibilityState={{ disabled: busy || !password }}
               style={({ pressed }) => [styles.btn, styles.danger, !password && !busy && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}>
-              {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.dangerText}>Hesabı sil</Text>}
+              {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.dangerText}>Hesabı sil</Text>}
             </Pressable>
           </View>
         </View>
@@ -80,17 +80,17 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
 const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  scrim: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 20 },
   card: { width: '100%', maxWidth: 400, backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12 },
-  title: { fontSize: 18, fontWeight: '700', color: colors.navy, lineHeight: 24 },
+  title: { fontSize: 18, fontWeight: '700', color: colors.ink, lineHeight: 24 },
   email: { fontSize: 13, color: colors.muted, marginTop: -6 },
-  field: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: colors.line, borderRadius: 14, backgroundColor: '#FAFBFC', paddingHorizontal: 14 },
-  input: { flex: 1, paddingVertical: 13, fontSize: 15, color: colors.navy },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: colors.line, borderRadius: 14, backgroundColor: colors.inset, paddingHorizontal: 14 },
+  input: { flex: 1, paddingVertical: 13, fontSize: 15, color: colors.ink },
   note: { fontSize: 13, lineHeight: 18, color: colors.text },
   row: { flexDirection: 'row', gap: 10, marginTop: 4 },
   btn: { flex: 1, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   ghost: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  ghostText: { fontSize: 15, fontWeight: '600', color: colors.navy },
+  ghostText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   danger: { backgroundColor: colors.danger },
-  dangerText: { fontSize: 15, fontWeight: '700', color: colors.onInk },
+  dangerText: { fontSize: 15, fontWeight: '700', color: colors.white },
 });

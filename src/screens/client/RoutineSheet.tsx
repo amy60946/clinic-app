@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { Input, IconButton, DifficultyBadge, Segmented } from '../../components/ui';
 import { todayISO } from '../../dates';
@@ -81,8 +81,8 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
-          <View style={[styles.hero, { backgroundColor: routine.tint }]}>
-            <View style={styles.heroIcon}><Ionicons name={routine.icon as keyof typeof Ionicons.glyphMap} size={26} color={colors.navy} /></View>
+          <View style={styles.hero}>
+            <View style={styles.heroIcon}><Ionicons name={routine.icon as keyof typeof Ionicons.glyphMap} size={26} color={colors.ink} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.heroTitle}>{routine.title}</Text>
               <Text style={styles.heroSub}>{routine.subtitle} · {agesText(routine.ages)}</Text>
@@ -126,7 +126,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
               <View key={t.id} style={[styles.row, i > 0 && styles.rowLine]}>
                 <Pressable onPress={() => toggle(t.id)} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: t.on }}
                   accessibilityLabel={t.title}>
-                  <Ionicons name={t.on ? 'checkbox' : 'square-outline'} size={22} color={t.on ? colors.navy : colors.faint} />
+                  <Ionicons name={t.on ? 'checkbox' : 'square-outline'} size={22} color={t.on ? colors.ink : colors.faint} />
                 </Pressable>
                 {editing?.id === t.id ? (
                   <TextInput value={editing.text} onChangeText={(x) => setEditing({ id: t.id, text: x })} onBlur={saveTime} onSubmitEditing={saveTime}
@@ -161,7 +161,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
                   return (
                     <Pressable key={g.id || 'none'} onPress={() => setGoalId(g.id || null)} accessibilityRole="radio" accessibilityState={{ selected: on }}
                       style={[styles.goal, on && styles.goalOn]}>
-                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? colors.navy : colors.faint} />
+                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? colors.ink : colors.faint} />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={[styles.goalText, !g.id && { color: colors.muted }]}>{g.title}</Text>
                         {'meta' in g && !!g.meta && <Text style={styles.small}>{g.meta}</Text>}
@@ -190,32 +190,33 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 16 },
-  heroIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontSize: 18, fontWeight: '800', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.text },
+  // rutinin kataloğdaki renk tonu (tint) kullanılmaz: yeni görünümde renk yalnız veride; açık / koyu görünümde aynı beyaz kart
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 16, backgroundColor: colors.card, ...shadow.card },
+  heroIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
   heroSub: { fontSize: 13, color: colors.text, marginTop: 2 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   days: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  day: { minWidth: 44, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center' },
-  dayOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  dayText: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  day: { minWidth: 44, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', ...shadow.card },
+  dayOn: { backgroundColor: colors.ink },
+  dayText: { fontSize: 13, fontWeight: '600', color: colors.text },
   shiftRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  shift: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  shiftText: { fontSize: 12, fontWeight: '700', color: colors.navy },
-  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
+  shift: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card },
+  shiftText: { fontSize: 12, fontWeight: '700', color: colors.text },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  timeBtn: { borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: '#FAFBFC' },
-  time: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
+  timeBtn: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: colors.inset },
+  time: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   timeEmpty: { color: colors.muted, fontWeight: '600' },
-  timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.navy, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.navy },
-  task: { fontSize: 14, fontWeight: '600', color: colors.navy },
-  goals: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
+  timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.text },
+  task: { fontSize: 14, fontWeight: '600', color: colors.text },
+  goals: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
   goal: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  goalOn: { backgroundColor: colors.today },
-  goalText: { flex: 1, fontSize: 14, color: colors.navy },
-  cta: { height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  goalOn: { backgroundColor: colors.inset },
+  goalText: { flex: 1, fontSize: 14, color: colors.text },
+  cta: { height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 
 // iPad'de iki görünüm (kullanıcı kararları 2 Kasım 2026): "ipad" = dokunmaya göre (üstte bölüm seçici) VARSAYILAN,
 // "web" = web panelinin düzeni (sol menü, geniş takip planı). Uzman sağ üstteki iki seçenekli düğmeyle seçer; seçim cihazda saklanır.
@@ -13,6 +13,10 @@ const KEY = 'clinic.layout.v2';
 export const isPad = Platform.OS === 'ios' && (Platform as unknown as { isPad?: boolean }).isPad === true;
 
 const Ctx = createContext<{ mode: LayoutMode; setMode: (m: LayoutMode) => void }>({ mode: isPad ? 'ipad' : 'web', setMode: () => {} });
+// Geniş düzende sol panelin kapladığı genişlik (yeni görünüm, 7 Aralık 2026). Kabuk (HomeScreen) verir; sayfaların içindeki
+// yerleşim kararları pencereye değil içerik alanına göre olsun diye useLayout().width bunu düşer.
+const InsetCtx = createContext(0);
+export const PanelInsetProvider = InsetCtx.Provider;
 
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<LayoutMode>(isPad ? 'ipad' : 'web');
@@ -25,12 +29,13 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
 }
 
 // desktop: sol menülü web düzeni. Web'de 900 pikselden itibaren; iPad'de "web görünümü" seçiliyse 700'den itibaren (dikey iPad dahil),
-// "iPad görünümü" seçiliyse hiç.
+// "iPad görünümü" seçiliyse hiç. Karar pencere genişliğine göre; `width` ise içerik alanının genişliği (pencere − sol panel).
 export function useLayout() {
   const { mode, setMode } = useContext(Ctx);
-  const { width } = useWindowDimensions();
-  const desktop = isPad ? mode === 'web' && width >= 700 : width >= 900;
-  return { mode, setMode, desktop, width };
+  const inset = useContext(InsetCtx);
+  const { width: windowWidth } = useWindowDimensions();
+  const desktop = isPad ? mode === 'web' && windowWidth >= 700 : windowWidth >= 900;
+  return { mode, setMode, desktop, width: Math.max(0, windowWidth - inset), windowWidth };
 }
 
 // Sağ üstte: iPad'de görünüm seçimi (iki seçenek yan yana; seçili olan beyaz)
@@ -47,7 +52,7 @@ export function LayoutToggle() {
         return (
           <Pressable key={o.id} onPress={() => !on && setMode(o.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
             accessibilityLabel={`${o.label} görünümü`} hitSlop={4} style={[styles.opt, on && styles.optOn]}>
-            <Ionicons name={o.icon} size={14} color={on ? colors.navy : colors.muted} />
+            <Ionicons name={o.icon} size={14} color={on ? colors.ink : colors.muted} />
             <Text style={[styles.text, !on && { color: colors.muted, fontWeight: '500' }]}>{o.label}</Text>
           </Pressable>
         );
@@ -57,8 +62,8 @@ export function LayoutToggle() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: radius.pill, padding: 3, gap: 2 },
+  wrap: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: radius.pill, padding: 3, gap: 2 },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 10, height: 28 },
-  optOn: { backgroundColor: colors.card },
-  text: { fontSize: 12, fontWeight: '700', color: colors.navy },
+  optOn: { backgroundColor: colors.card, ...shadow.card },
+  text: { fontSize: 12, fontWeight: '700', color: colors.ink },
 });

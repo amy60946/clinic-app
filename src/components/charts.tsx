@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Platform } from 'react-native';
 import Svg, { Rect, Line, Text as SvgText, Circle, Polyline } from 'react-native-svg';
-import { colors } from '../theme';
+import { colors, shadow } from '../theme';
 
 // SVG metni web'de varsayılan olarak tırnaklı yazı tipine düşer; arayüzle aynı sistem yazı tipi
 const FONT = Platform.OS === 'web' ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : undefined;
@@ -31,7 +31,7 @@ function WeeklyRateBarsDraw({ data, height = 150, width = 520 }: {
         const bh = (h * v) / 100;
         return (
           <React.Fragment key={d.start}>
-            {d.rate !== null && <Rect x={x} y={top + h - bh} width={bar} height={Math.max(bh, 1)} rx={4} fill={colors.navy} />}
+            {d.rate !== null && <Rect x={x} y={top + h - bh} width={bar} height={Math.max(bh, 1)} rx={4} fill={colors.ink} />}
             <SvgText fontFamily={FONT} x={x + bar / 2} y={top + h - bh - 5} fontSize={11} fill={colors.text} textAnchor="middle">
               {d.rate === null ? '–' : `%${d.rate}`}
             </SvgText>
@@ -44,7 +44,7 @@ function WeeklyRateBarsDraw({ data, height = 150, width = 520 }: {
 }
 
 // Haftalık sayı (ör. davranış kaydı): hafta başına sütun, ölçek en büyük değere göre; 0 hafta ince çizgi
-function CountBarsDraw({ data, height = 140, width = 520, color = colors.navy }: {
+function CountBarsDraw({ data, height = 140, width = 520, color = colors.ink }: {
   data: { start: string; value: number }[]; height?: number; width?: number; color?: string;
 }) {
   const top = 18, bottom = 22, left = 4;
@@ -96,9 +96,9 @@ function GasLineDraw({ weeks, ratings, height = 110, width = 520 }: {
         </React.Fragment>
       ))}
       {runs.filter((r) => r.length > 1).map((r, i) => (
-        <Polyline key={i} points={r.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={colors.navy} strokeWidth={2} />
+        <Polyline key={i} points={r.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={colors.ink} strokeWidth={2} />
       ))}
-      {pts.map((p, i) => p && <Circle key={i} cx={p.x} cy={p.y} r={4} fill={colors.navy} />)}
+      {pts.map((p, i) => p && <Circle key={i} cx={p.x} cy={p.y} r={4} fill={colors.ink} />)}
       {weeks.map((w, i) => (
         <SvgText fontFamily={FONT} key={w} x={left + slot * i + slot / 2} y={height - 5} fontSize={10} fill={colors.muted} textAnchor="middle">{short(w)}</SvgText>
       ))}
@@ -106,8 +106,8 @@ function GasLineDraw({ weeks, ratings, height = 110, width = 520 }: {
   );
 }
 
-// Çizgi renkleri (çoklu görev): lacivert dışında ayırt edilebilir, renk körlüğünde de farklı tonlar
-export const SERIES_COLORS = ['#2C4A9A', '#D9822B', '#2F8F6B', '#C2417A', '#7A5BC8', '#8A6D1F'];
+// Çizgi renkleri (çoklu görev): veri jetonlarından, açık / koyu görünümde ayırt edilebilir tonlar
+export const SERIES_COLORS = [colors.blue, colors.orange, colors.ok, colors.danger, colors.purple, colors.amber];
 
 // Zaman içinde: hafta başına sayı, görev başına bir çizgi; isteğe bağlı kesikli "planlı" çizgisi (ilk seçili görev için)
 function MultiLineDraw({ starts, series, target, height = 200, width = 640 }: {
@@ -167,16 +167,16 @@ export const MultiLine = (p: Without<Parameters<typeof MultiLineDraw>[0]>) => <S
 
 export function RateBar({ rate }: { rate: number | null }) {
   return (
-    <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', flex: 1 }}>
-      <View style={{ width: `${rate ?? 0}%`, height: 6, backgroundColor: colors.navy }} />
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.inset, overflow: 'hidden', flex: 1 }}>
+      <View style={{ width: `${rate ?? 0}%`, height: 6, backgroundColor: colors.ink }} />
     </View>
   );
 }
 
 export function Stat({ value, label, hint }: { value: string; label: string; hint?: string }) {
   return (
-    <View style={{ flexGrow: 1, flexBasis: 150, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2 }}>
-      <Text style={{ fontSize: 22, fontWeight: '700', color: colors.navy }}>{value}</Text>
+    <View style={{ flexGrow: 1, flexBasis: 150, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2, ...shadow.card }}>
+      <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{value}</Text>
       <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>{label}</Text>
       {hint ? <Text style={{ fontSize: 11, color: colors.muted, lineHeight: 15 }}>{hint}</Text> : null}
     </View>

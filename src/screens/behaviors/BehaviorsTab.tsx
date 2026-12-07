@@ -16,7 +16,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { Cta, Input, Notice, IconButton, Toggle } from '../../components/ui';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
 import AbcVoice from '../../components/AbcVoice';
@@ -173,7 +173,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
 
   if (sample) return <Notice icon="locate-outline" text="Davranışlar ve olaylar gerçek danışanlarda: aileyi davet et, sonra buradan hedef davranış tanımla; ebeveyn olayları aile uygulamasından bildirir." />;
   if (missing) return <Notice icon="cloud-offline-outline" text="Davranışlar ve olaylar için veritabanı güncellemesi bekleniyor." />;
-  if (!list) return <ActivityIndicator color={colors.navy} style={{ marginTop: 30 }} />;
+  if (!list) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
   const run = async (fn: () => Promise<unknown>) => { try { await fn(); await reload(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } };
   const phasesOf = (id: string) => (phases ?? []).filter((p) => p.behavior_id === id);
@@ -223,7 +223,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const restoreBtn = (b: TargetBehavior) => (
     <Pressable onPress={() => leave(() => restoreBehavior(b.id))} style={({ pressed }) => [styles.outline, pressed && { opacity: 0.7 }]} accessibilityRole="button"
       accessibilityLabel={`${b.title}: arşivden geri al`} hitSlop={4}>
-      <Ionicons name="arrow-undo-outline" size={15} color={colors.navy} />
+      <Ionicons name="arrow-undo-outline" size={15} color={colors.ink} />
       <Text style={styles.outlineText}>Geri al</Text>
     </Pressable>
   );
@@ -253,7 +253,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   };
   const previewLink = (
     <Pressable onPress={() => { setSheet('preview'); track('behavior.preview', { from: 'tab' }); }} style={styles.previewLink} accessibilityRole="button" hitSlop={6}>
-      <Ionicons name="phone-portrait-outline" size={15} color={colors.navy} />
+      <Ionicons name="phone-portrait-outline" size={15} color={colors.ink} />
       <Text style={styles.link}>Ebeveyn deneyimini önizle</Text>
     </Pressable>
   );
@@ -451,7 +451,7 @@ function Fold({ title, count, preview, open, onToggle, children }: {
   return (
     <View style={styles.fold}>
       <Pressable onPress={onToggle} style={styles.foldHead} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}, ${count}`}>
-        <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.navy} />
+        <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.ink} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={styles.foldTitle}>{title}</Text>
@@ -678,7 +678,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
                   </View>
                   <Text style={styles.small}>{d.hint}</Text>
                 </View>
-                <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? colors.navy : colors.faint} />
+                <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? colors.ink : colors.faint} />
               </Pressable>
             );
           })}
@@ -746,7 +746,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
                   </View>
                   <Text style={styles.small}>{t.hint}</Text>
                 </View>
-                <Ionicons name={icon} size={22} color={on ? colors.navy : colors.faint} />
+                <Ionicons name={icon} size={22} color={on ? colors.ink : colors.faint} />
               </Pressable>
             );
           })}
@@ -772,7 +772,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
       {preview && <IncidentPreview behaviors={[...others, draft]} childName={childName} onClose={() => setPreview(false)} />}
       {/* Ad değişince önceki öneriden eklenenler: bu pencerenin içinde küçük onay (iOS'ta açık pencerenin dışındaki pencere açılmaz) */}
       <Modal visible={realign} transparent animationType="fade" onRequestClose={() => realignDone('keep')}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+        <View style={{ flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <View style={{ width: '100%', maxWidth: 400, backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12 }} accessibilityRole="alert" testID="realign-dialog">
             <Text style={[styles.optTitle, { fontSize: 17 }]}>Hedef davranış değişti</Text>
             <Text style={styles.body}>Önceki öneriden eklenenler duruyor: {appliedSummary(leftovers(appliedSug, sugForm))}. Kaldırılsın mı?</Text>
@@ -793,42 +793,43 @@ const styles = StyleSheet.create({
   listCol: { width: 264, flexShrink: 0, gap: 10 },
   detailCol: { flex: 1, minWidth: 0, gap: 14 },
   detailHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  detailTitle: { fontSize: 17, fontWeight: '700', color: colors.navy, lineHeight: 22, flexShrink: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingRight: 12 },
+  detailTitle: { fontSize: 17, fontWeight: '700', color: colors.text, lineHeight: 22, flexShrink: 1 },
+  // satır beyaz kart + dar gölge (çerçeve yok); seçili satır siyah ince kenarla (görünmez kenar ölçü kaymasın diye hep var)
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 16, paddingRight: 12, ...shadow.card },
   rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingLeft: 14, minHeight: 64 },
-  rowOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
-  fold: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12 },
-  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, minHeight: 48 },
-  foldTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  rowOn: { borderColor: colors.ink },
+  fold: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2, paddingVertical: 12, minHeight: 48 },
+  foldTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   foldCount: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
-  foldBody: { paddingHorizontal: 12, paddingBottom: 12, gap: 6 },
-  outline: { height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 12, flexShrink: 0 },
-  outlineText: { fontSize: 13.5, fontWeight: '600', color: colors.navy },
+  foldBody: { paddingHorizontal: 2, paddingBottom: 12, gap: 6 },
+  outline: { height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, ...shadow.card, borderRadius: radius.md, paddingHorizontal: 12, flexShrink: 0 },
+  outlineText: { fontSize: 13.5, fontWeight: '600', color: colors.text },
   previewLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
-  link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline', fontSize: 13.5 },
+  link: { color: colors.text, fontWeight: '700', textDecorationLine: 'underline', fontSize: 13.5 },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 24, paddingHorizontal: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 12, backgroundColor: colors.card },
-  emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, gap: 10 },
-  cardArchived: { backgroundColor: '#FAFBFC' },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: colors.navy, flexShrink: 1 },
+  emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 10, ...shadow.card },
+  cardArchived: { backgroundColor: colors.inset },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, flexShrink: 1 },
   small: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
-  label: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 6 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   error: { fontSize: 13, color: colors.danger, fontWeight: '600' },
   table: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.card },
   trow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line },
-  trowHl: { backgroundColor: colors.medium.bg },
-  thead: { backgroundColor: '#F7F8FA' },
+  trowHl: { backgroundColor: colors.amberBg },
+  thead: { backgroundColor: colors.inset },
   cell: { flexShrink: 0, paddingHorizontal: 10, paddingVertical: 9 },
   th: { fontSize: 12, fontWeight: '700', color: colors.muted },
   td: { fontSize: 13.5, color: colors.text, lineHeight: 19, flexShrink: 1 },
   tdSmall: { fontSize: 12, color: colors.muted },
-  tag: { backgroundColor: colors.today, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  tagText: { fontSize: 11.5, fontWeight: '700', color: '#2C4A9A' },
-  goal: { fontSize: 12, fontWeight: '600', color: '#2C4A9A', flexShrink: 1 },
+  tag: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  tagText: { fontSize: 11.5, fontWeight: '700', color: colors.ink },
+  goal: { fontSize: 12, fontWeight: '600', color: colors.ink, flexShrink: 1 },
   stratRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: colors.card },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: colors.card },
-  optOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
-  optTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, borderRadius: 10, padding: 12, backgroundColor: colors.inset },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: colors.inset, borderRadius: 10, padding: 12, backgroundColor: colors.inset },
+  optOn: { borderColor: colors.ink, backgroundColor: colors.card },
+  optTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
 });

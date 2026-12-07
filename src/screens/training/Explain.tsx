@@ -3,10 +3,11 @@
 // "Anladım" ile tek satıra iner (bu cihazda hatırlanır); satıra dokununca yeniden açılır. Liste boşken hep açıktır.
 // Örnekler özgün; tanı, tedavi iddiası ya da ceza içermez.
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useLayout } from '../../lib/layout';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../../theme';
+import { colors, shadow } from '../../theme';
 import { Measure, measureLabel } from '../../lib/training';
 
 export type TaskExample = { title: string; description: string; measure: Measure; entry: string };
@@ -45,7 +46,7 @@ export function ExplainCard<K extends 'tasks' | 'todos'>({ kind, empty, onExampl
   kind: K; empty: boolean; onExample: (e: K extends 'tasks' ? TaskExample : TodoExample) => void;
 }) {
   const c = COPY[kind];
-  const narrow = useWindowDimensions().width < 640;   // dar ekranda üç adım yan yana küçük kutular (kart kısa kalsın)
+  const narrow = useLayout().width < 640;   // dar ekranda üç adım yan yana küçük kutular (kart kısa kalsın)
   const [seen, setSeen] = useState(false);
   const [open, setOpen] = useState(true);
   useEffect(() => { AsyncStorage.getItem(KEY(kind)).then((v) => { if (v === '1') { setSeen(true); setOpen(false); } }).catch(() => {}); }, [kind]);
@@ -54,9 +55,9 @@ export function ExplainCard<K extends 'tasks' | 'todos'>({ kind, empty, onExampl
   if (!shown) {
     return (
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={({ pressed }) => [s.closed, pressed && { opacity: 0.8 }]}>
-        <Ionicons name="bulb-outline" size={16} color={colors.navy} />
+        <Ionicons name="bulb-outline" size={16} color={colors.ink} />
         <Text style={s.closedText}>{c.title} Örnekleri gör</Text>
-        <Ionicons name="chevron-down" size={15} color={colors.navy} />
+        <Ionicons name="chevron-down" size={15} color={colors.ink} />
       </Pressable>
     );
   }
@@ -64,7 +65,7 @@ export function ExplainCard<K extends 'tasks' | 'todos'>({ kind, empty, onExampl
   return (
     <View style={s.card}>
       <View style={s.head}>
-        <Ionicons name="bulb-outline" size={18} color={colors.navy} />
+        <Ionicons name="bulb-outline" size={18} color={colors.ink} />
         <Text style={s.title}>{c.title}</Text>
         {!empty && (
           <Pressable onPress={close} hitSlop={8} accessibilityRole="button" style={s.gotIt}><Text style={s.gotItText}>{seen ? 'Kapat' : 'Anladım'}</Text></Pressable>
@@ -93,7 +94,7 @@ export function ExplainCard<K extends 'tasks' | 'todos'>({ kind, empty, onExampl
             </View>
             {'entry' in e && <Text style={s.exSub}>Ebeveyn girer: {e.entry}</Text>}
           </View>
-          <Ionicons name="add-circle-outline" size={20} color={colors.navy} />
+          <Ionicons name="add-circle-outline" size={20} color={colors.ink} />
         </Pressable>
       ))}
       <Text style={s.other}>{c.other}</Text>
@@ -118,31 +119,31 @@ export function ExampleChips<T extends { title: string }>({ items, onPick }: { i
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: '#F4F6FB', borderWidth: 1, borderColor: '#DCE2F0', borderRadius: 12, padding: 14, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 10, ...shadow.card },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 15, fontWeight: '700', color: colors.navy, flexGrow: 1, flexShrink: 1 },
-  gotIt: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
-  gotItText: { fontSize: 12.5, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 15, fontWeight: '700', color: colors.text, flexGrow: 1, flexShrink: 1 },
+  gotIt: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.inset },
+  gotItText: { fontSize: 12.5, fontWeight: '700', color: colors.text },
   lead: { fontSize: 14, color: colors.text, lineHeight: 20 },
   steps: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'stretch' },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 8, flexGrow: 1, flexBasis: 190, minWidth: 0, backgroundColor: colors.card, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 8, flexGrow: 1, flexBasis: 190, minWidth: 0, backgroundColor: colors.inset, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 },
   stepNarrow: { flexDirection: 'column', alignItems: 'flex-start', gap: 5, flexBasis: 0, paddingHorizontal: 8 },
-  num: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  num: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   numText: { color: colors.onInk, fontSize: 12, fontWeight: '700' },
   stepText: { fontSize: 13, color: colors.text, flexShrink: 1, lineHeight: 18 },
   stepTextNarrow: { fontSize: 12, lineHeight: 16, alignSelf: 'stretch' },
   secRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   secHint: { fontSize: 12, color: colors.muted, flexShrink: 1 },
   sec: { fontSize: 11.5, fontWeight: '700', color: colors.muted, letterSpacing: 0.4, textTransform: 'uppercase' },
-  ex: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
+  ex: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inset, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
   exTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 },
-  exTitle: { fontSize: 14, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  chip: { fontSize: 11.5, fontWeight: '700', color: colors.navy, backgroundColor: '#E6EAF5', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  exTitle: { fontSize: 14, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  chip: { fontSize: 11.5, fontWeight: '700', color: colors.text, backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   exSub: { fontSize: 12.5, color: colors.muted, lineHeight: 17, flexShrink: 1 },
   other: { fontSize: 12.5, color: colors.muted },
-  closed: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#F4F6FB', borderWidth: 1, borderColor: '#DCE2F0' },
-  closedText: { fontSize: 13, fontWeight: '600', color: colors.navy, flexShrink: 1 },
+  closed: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.card, ...shadow.card },
+  closedText: { fontSize: 13, fontWeight: '600', color: colors.text, flexShrink: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  pick: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: '#F4F6FB', borderWidth: 1, borderColor: '#DCE2F0' },
-  pickText: { fontSize: 12.5, fontWeight: '600', color: colors.navy },
+  pick: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: colors.inset },
+  pickText: { fontSize: 12.5, fontWeight: '600', color: colors.text },
 });

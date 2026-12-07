@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import BottomSheet from '../../components/BottomSheet';
 import { Spark } from '../../components/TopicCard';
 import { Sized } from '../../components/charts';
@@ -12,7 +12,7 @@ import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '..
 import { getTrendSource, loadSampleSource } from '../../lib/trendData';
 import { routineBoard, type RoutineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
-import { routineChart, TAG_FG } from '../../lib/trendCharts';
+import { routineChart } from '../../lib/trendCharts';
 import { BehaviorView, EvalAdvice, Dumbbells } from './report/TrendView';
 import ChartView from './report/ChartView';
 import { track } from '../../lib/track';
@@ -44,7 +44,8 @@ export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | nu
   return v;
 }
 
-const toneOf = (good: boolean | null) => (good === true ? TAG_FG.good : good === false ? TAG_FG.bad : TAG_FG.same);
+// yön etiketi veri rengi: olumlu yeşil, olumsuz kırmızı, değişmedi gri (TopicCard ile aynı)
+const toneOf = (good: boolean | null) => (good === true ? colors.ok : good === false ? colors.danger : colors.muted);
 const arrow = (t: Topic) => (t.tag && t.tag.dir !== 'few' ? t.tag.text.charAt(0) : '');
 
 /* ---------- Pencerenin içeriği: konunun rapordaki bölümü ---------- */
@@ -108,9 +109,9 @@ function Pager({ d, id, onChange }: { d: TopicData; id: string; onChange: (id: s
     <Pressable onPress={t ? () => { tick(); onChange(t.id); } : undefined} disabled={!t} accessibilityRole="button"
       accessibilityLabel={t ? `${dir < 0 ? 'Önceki' : 'Sonraki'} konu: ${t.title}` : undefined}
       style={[st.pagerBtn, dir > 0 && { justifyContent: 'flex-end' }, !t && { opacity: 0 }]}>
-      {dir < 0 && <Ionicons name="chevron-back" size={16} color={colors.navy} />}
+      {dir < 0 && <Ionicons name="chevron-back" size={16} color={colors.ink} />}
       <Text style={st.pagerText} numberOfLines={1}>{t?.title ?? ''}</Text>
-      {dir > 0 && <Ionicons name="chevron-forward" size={16} color={colors.navy} />}
+      {dir > 0 && <Ionicons name="chevron-forward" size={16} color={colors.ink} />}
     </Pressable>
   );
   return (
@@ -126,7 +127,7 @@ function PinButton({ on, onPress }: { on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }}
       accessibilityLabel={on ? 'İğneyi kaldır' : 'İğnele: bu konu her bölümde altta durur'} hitSlop={6} style={[st.pinBtn, on && st.pinOn]} testID="topic-pin">
-      <Ionicons name={on ? 'pin' : 'pin-outline'} size={15} color={on ? colors.onInk : colors.navy} />
+      <Ionicons name={on ? 'pin' : 'pin-outline'} size={15} color={on ? colors.onInk : colors.ink} />
       <Text style={[st.pinText, on && { color: colors.onInk }]}>{on ? 'İğneli' : 'İğnele'}</Text>
     </Pressable>
   );
@@ -168,7 +169,7 @@ export function TopicInline({ d, id, onChange, onClose, pin, onPin, back = 'Sean
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} accessibilityViewIsModal testID="topic-inline">
       <View style={[st.inlineHead, { paddingTop: 10 }]}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={back} hitSlop={8} style={st.back}>
-          <Ionicons name="chevron-back" size={18} color={colors.navy} />
+          <Ionicons name="chevron-back" size={18} color={colors.ink} />
           <Text style={st.backText}>{back}</Text>
         </Pressable>
         <View style={{ flex: 1 }} />
@@ -195,7 +196,7 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
   return (
     <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" accessibilityLabel={`İğnelenen konu: ${topic.label}. Aç`} testID="topic-pill"
       style={({ pressed }) => [st.pill, pressed && { transform: [{ scale: 0.98 }] }]}>
-      <Ionicons name="pin" size={13} color={colors.navy} />
+      <Ionicons name="pin" size={13} color={colors.ink} />
       <Text style={st.pillTitle} numberOfLines={1}>{topic.title}</Text>
       <Text style={st.pillVal}>{topic.value}</Text>
       {!!a && <Text style={[st.pillVal, { color: toneOf(topic.good) }]}>{a}</Text>}
@@ -206,28 +207,27 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
 }
 
 const st = StyleSheet.create({
-  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 12 },
-  big: { fontSize: 22, fontWeight: '800', color: colors.navy, lineHeight: 26, fontVariant: ['tabular-nums'] },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...shadow.card },
+  big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  change: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
+  change: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12, ...shadow.card },
   pager: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pagerBtn: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
-  pagerText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.navy },
-  pinBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  pinOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  pinText: { fontSize: 13, fontWeight: '700', color: colors.navy },
-  inlineHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 10, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.line },
+  pagerText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.text },
+  pinBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.inset },
+  pinOn: { backgroundColor: colors.ink },
+  pinText: { fontSize: 13, fontWeight: '700', color: colors.text },
+  inlineHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 10, backgroundColor: colors.bg, borderBottomWidth: 1, borderBottomColor: colors.line },
   back: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, paddingRight: 8 },
-  backText: { fontSize: 14, fontWeight: '700', color: colors.navy },
-  inlineTitle: { fontSize: 18, fontWeight: '700', color: colors.navy, lineHeight: 23 },
+  backText: { fontSize: 14, fontWeight: '700', color: colors.text },
+  inlineTitle: { fontSize: 18, fontWeight: '700', color: colors.text, lineHeight: 23 },
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: 7, height: 44, paddingHorizontal: 14, borderRadius: 22, maxWidth: '100%',
-    backgroundColor: 'rgba(255,255,255,0.96)', borderWidth: 1, borderColor: 'rgba(15,27,61,0.10)',
-    shadowColor: '#0F1B3D', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6,
+    backgroundColor: colors.card, ...shadow.float,   // yüzen hap: beyaz + yüzen gölge (yeni görünüm)
   },
-  pillTitle: { flexShrink: 1, fontSize: 13.5, fontWeight: '700', color: colors.navy },
-  pillVal: { fontSize: 13.5, fontWeight: '800', color: colors.navy, fontVariant: ['tabular-nums'] },
+  pillTitle: { flexShrink: 1, fontSize: 13.5, fontWeight: '700', color: colors.text },
+  pillVal: { fontSize: 13.5, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },
 });

@@ -11,7 +11,7 @@ const USER = pick(false), HOLD = pick(true);
 // 18 Kasım 2026 Çarşamba 12:00 (Türkiye saati); uygulama o an açık
 const NOW = tr('2026-11-18', '12:00');
 const base = (p = {}) => ({
-  now: NOW, userId: USER, isOwner: true, signedUpAt: null, invites: [], clients: [], trialEndsAt: null, purchased: true,
+  now: NOW, userId: USER, isOwner: true, signedUpAt: null, invites: [], clients: [],
   history: [], enabled: true, appOpenedAt: p.now ?? NOW, pausedUntil: null, ...p,
 });
 const when = (plan) => plan.nudges.map((n) => `${n.type} ${trDay(n.fireAt)} ${trTime(n.fireAt)}`);
@@ -36,15 +36,15 @@ function assertLimits(plan, history = []) {
   }
 }
 
-test('karşılaştırma grubu: sabit, yaklaşık %10; yalnız deneme bitişi hatırlatması alır', () => {
+test('karşılaştırma grubu: sabit, yaklaşık %10; hiç hatırlatma almaz', () => {
   assert.equal(inHoldout(HOLD), true);
   assert.equal(inHoldout(HOLD), inHoldout(HOLD), 'aynı kimlik hep aynı grupta');
   const n = Array.from({ length: 4000 }, (_, i) => `3f2a${i.toString(16).padStart(4, '0')}-9c1b-4d7e-8a11-0000${i}`).filter(inHoldout).length;
   assert.ok(n > 280 && n < 520, `%10 civarı bekleniyor: ${n} / 4000`);
-  const p = planNudges(base({ userId: HOLD, signedUpAt: tr('2026-11-16', '09:00'), trialEndsAt: tr('2026-11-30', '09:00'), purchased: false,
+  const p = planNudges(base({ userId: HOLD, signedUpAt: tr('2026-11-16', '09:00'),
     clients: [client('c1', '2026-11-14')], invites: [invite('i1', '2026-11-20', '14:00')] }));
   assert.equal(p.holdout, true);
-  assert.deepEqual(when(p), ['trial_ending 2026-11-27 10:00']);
+  assert.deepEqual(when(p), []);
   assert.equal(planNudges(base()).holdout, false);
 });
 
@@ -151,8 +151,8 @@ test('sınırlar: günde en çok 1, kayan 7 günde en çok 2, aynı tür 7 gün 
 test('durma kuralı: son üç hatırlatma açılmadı ve amacı gerçekleşmediyse 14 gün hiçbir şey planlanmaz', () => {
   const ignored = [fired('training_none', '2026-11-03'), fired('training_draft', '2026-11-05'), fired('training_none', '2026-11-10')];
   const clients = [client('L1', '2026-11-16')];
-  let p = planNudges(base({ clients, history: ignored, trialEndsAt: tr('2026-12-04', '09:00'), purchased: false }));
-  assert.deepEqual(when(p), ['trial_ending 2026-12-01 10:00'], 'deneme bitişi durma kuralına bağlı değil');
+  let p = planNudges(base({ clients, history: ignored }));
+  assert.deepEqual(when(p), []);
   assert.equal(p.pauseStarted, true);
   assert.equal(p.pauseUntil, tr('2026-11-24', '10:00'));
   // ara sürerken yeniden hesap: hâlâ yok, "yeni başladı" denmez
@@ -178,30 +178,11 @@ test('durma kuralı: son üç hatırlatma açılmadı ve amacı gerçekleşmediy
   assert.equal(p.pauseStarted, false);
 });
 
-test('deneme bitişi: bitişten 3 gün önce 10:00, hafta sonuysa önceki cuma; sınırlara, anahtara ve "bugün açıldı"ya bağlı değil', () => {
-  const trial = (endDay, p = {}) => planNudges(base({ trialEndsAt: tr(endDay, '14:00'), purchased: false, ...p }));
-  // Cuma bitiyor → Salı; Salı bitiyor → 3 gün öncesi Cumartesi → Cuma (4 gün önce, metin de öyle der); Pazartesi → Cuma
-  let p = trial('2026-12-04');
-  assert.deepEqual(when(p), ['trial_ending 2026-12-01 10:00']);
-  assert.equal(p.nudges[0].body, 'Denemen 3 gün sonra bitiyor. Paketleri iPhone ya da iPad\'deki uygulamadan görebilirsin.');
-  assert.equal(p.nudges[0].id, 'nudge.trial_ending');
-  p = trial('2026-12-01');
-  assert.deepEqual(when(p), ['trial_ending 2026-11-27 10:00']);
-  assert.match(p.nudges[0].body, /^Denemen 4 gün sonra bitiyor\./);
-  assert.deepEqual(when(trial('2026-11-30')), ['trial_ending 2026-11-27 10:00']);
-  // anahtar kapalı, son 7 günde iki hatırlatma var ve uygulama bugün (Cuma 08:00) açıldı: yine de bugün 10:00
-  const now = tr('2026-11-27', '08:00');
-  const history = [fired('training_none', '2026-11-25', { opened: true }), fired('training_draft', '2026-11-26', { opened: true })];
-  p = trial('2026-12-01', { now, enabled: false, history, clients: [client('L1', '2026-11-24')] });
-  assert.deepEqual(when(p), ['trial_ending 2026-11-27 10:00']);
-  // öteki hatırlatma deneme hatırlatmasının gününe konmaz ve o günü sınırdan düşmez
-  p = planNudges(base({ now: tr('2026-11-26', '12:00'), trialEndsAt: tr('2026-12-01', '14:00'), purchased: false, clients: [client('L1', '2026-11-24')] }));
-  assert.deepEqual(when(p), ['trial_ending 2026-11-27 10:00', 'training_none 2026-11-30 10:00']);
-  // tam olarak bir kez; sahip değilse, satın aldıysa, zamanı geçtiyse yok
-  assert.deepEqual(when(trial('2026-12-04', { history: [{ id: 'nudge.trial_ending', type: 'trial_ending', firedAt: tr('2026-11-17', '10:00'), opened: false, achieved: false }] })), []);
-  assert.deepEqual(when(trial('2026-12-04', { isOwner: false })), []);
-  assert.deepEqual(when(trial('2026-12-04', { purchased: true })), []);
-  assert.deepEqual(when(trial('2026-11-20')), [], '3 gün öncesi geçtiyse "3 gün sonra" denmez');
+test('deneme bitişi hatırlatması artık cihazda planlanmaz (deneme kalktı, 7 Aralık 2026)', () => {
+  const p = planNudges(base({ trialEndsAt: tr('2026-12-04', '14:00'), purchased: false }));
+  assert.deepEqual(when(p), []);
+  assert.equal('trial_ending' in NUDGE_TEXT, false);
+  assert.ok(!Object.values(NUDGE_TEXT).some((t) => /[Dd]eneme/.test(String(t))), 'metinlerde deneme yok');
 });
 
 test('uygulama o gün açıldıysa o güne hatırlatma kalmaz (açılışta yeniden hesaplanır)', () => {
@@ -216,10 +197,10 @@ test('uygulama o gün açıldıysa o güne hatırlatma kalmaz (açılışta yeni
   assert.ok(p.nudges.every((n) => trDay(n.fireAt) > trDay(open)));
 });
 
-test('anahtar kapalıysa yalnız deneme bitişi; metinlerde ad yok, başlık Moyo Mercek, kimlikler "nudge." ile başlar', () => {
-  const full = { signedUpAt: tr('2026-11-16', '09:00'), trialEndsAt: tr('2026-12-04', '09:00'), purchased: false,
+test('anahtar kapalıysa hiç hatırlatma yok; metinlerde ad yok, başlık Moyo Mercek, kimlikler "nudge." ile başlar', () => {
+  const full = { signedUpAt: tr('2026-11-16', '09:00'),
     clients: [client('Deniz-L1', '2026-11-14', { drafts: [{ id: 'T1', since: tr('2026-11-14', '10:00') }] })], invites: [invite('i1', '2026-11-20', '14:00')] };
-  assert.deepEqual(when(planNudges(base({ ...full, enabled: false }))), ['trial_ending 2026-12-01 10:00']);
+  assert.deepEqual(when(planNudges(base({ ...full, enabled: false }))), []);
   const p = planNudges(base(full));
   assert.ok(p.nudges.length >= 3);
   for (const n of p.nudges) {

@@ -1,12 +1,13 @@
 // Hesap seçici ve ekibe katılma istekleri (ortak akislar.md 21). Kullanıcıya görünen ad "hesap" (kullanıcı kararı 5 Kasım 2026):
 // "Bireysel hesap" (kendi danışanları) + "Ekip hesabı" (kliniğin ekibine kabul edilince sistem açar; klinik adı klinikten gelir,
-// altında uzmanın adı). Burada klinik kurulmaz ve ad verilmez (kendi kliniği: Ayarlar › "Kendi kliniğini kur"). Ana ekranda köşedeki küçük düğmeden açılır.
+// altında uzmanın adı). Burada klinik kurulmaz ve ad verilmez (kendi kliniği: Hesap › Klinik ve ekip › "Kendi kliniğini kur").
+// 7 Aralık 2026'dan beri Hesap › profil kartındaki düğmeden açılır (çekmece ve web paneli yalnız gösterir).
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, Modal, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
-import { Card, SmallButton, IconButton, InfoText } from '../components/ui';
+import { Card, SmallButton, InfoText } from '../components/ui';
+import BottomSheet from '../components/BottomSheet';
 import {
   ClinicianMe, Workspace, MyRequest, listWorkspaces, openPersonalWorkspace, myTeamRequests, respondTeamRequest,
 } from '../lib/clinic';
@@ -20,11 +21,21 @@ export const TEAM_LABEL = 'Ekip hesabı';
 
 const roleText = (w: Workspace) => (w.role === 'owner' ? `Sahip · ${w.members} uzman` : `Ekip üyesi · ${w.members} uzman`);
 
+const initialsOf = (name: string) =>
+  name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR') || '?';
+
+// Hesap seçici (yeni görünüm, 7 Aralık 2026): Hesap › profil kartındaki düğmeden alttan açılır. Seçili hesapta onay işareti.
+// visible false iken hiçbir şey çizilmez (BottomSheet açıkken bağlanır, kapanınca çıkar).
 export function WorkspaceSheet({ visible, me, onClose }: { visible: boolean; me: ClinicianMe; onClose: () => void }) {
+  if (!visible) return null;
+  return <WorkspaceSheetBody me={me} onClose={onClose} />;
+}
+
+function WorkspaceSheetBody({ me, onClose }: { me: ClinicianMe; onClose: () => void }) {
   const { switchTo } = useWorkspace();
   const [list, setList] = useState<Workspace[] | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (visible) listWorkspaces().then(setList).catch(() => setList([])); }, [visible]);
+  useEffect(() => { listWorkspaces().then(setList).catch(() => setList([])); }, []);
   const go = (w: Workspace) => {
     onClose();
     if (w.clinic_id === me.clinic_id) return;
@@ -44,56 +55,58 @@ export function WorkspaceSheet({ visible, me, onClose }: { visible: boolean; me:
   const teams = list?.filter((w) => !w.personal) ?? [];
   const item = (w: Workspace) => {
     const on = w.clinic_id === me.clinic_id;
+    const title = w.personal ? me.name : w.name;
+    const sub = [w.personal ? 'Kendi danışanların' : roleText(w), !w.access && 'üyelik etkin değil'].filter(Boolean).join(' · ');
     return (
       <Pressable key={w.clinic_id} onPress={() => go(w)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-        style={({ pressed }) => [styles.item, on && styles.itemOn, pressed && { opacity: 0.85 }]}>
-        <Ionicons name={w.personal ? 'person-outline' : 'business-outline'} size={20} color={colors.navy} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.itemTitle} numberOfLines={2}>{w.personal ? PERSONAL_LABEL : w.name}</Text>
-          <Text style={styles.small}>{[me.name, w.personal ? 'kendi danışanların' : roleText(w), !w.access && 'üyelik etkin değil'].filter(Boolean).join(' · ')}</Text>
+        accessibilityLabel={`${w.personal ? PERSONAL_LABEL : TEAM_LABEL}: ${title}. ${sub}`}
+        style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.inset }]}>
+        {w.personal
+          ? <View style={[styles.avatar, { borderRadius: 20 }]}><Text style={styles.avatarText}>{initialsOf(me.name)}</Text></View>
+          : <View style={styles.avatar}><Ionicons name="business-outline" size={20} color={colors.ink} /></View>}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.itemTitle} numberOfLines={2}>{title}</Text>
+          <Text style={styles.itemSub} numberOfLines={2}>{sub}</Text>
         </View>
-        {on && <Ionicons name="checkmark-circle" size={20} color={colors.navy} />}
+        {on && <Ionicons name="checkmark" size={24} color={colors.ink} />}
       </Pressable>
     );
   };
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} transparent={false}>
-      <SafeAreaView style={styles.safe}>
-        <View style={[styles.head, styles.col]}>
-          <Text style={styles.title}>Hesap</Text>
-          <IconButton name="close" onPress={onClose} label="Kapat" />
-        </View>
-        <ScrollView contentContainerStyle={[{ padding: 16, gap: 10 }, styles.col]}>
-          <Text style={styles.small}>Danışanlar, davetler, notlar ve seanslar seçili hesaba aittir; hesaplar birbirini görmez.</Text>
-          {list === null ? <ActivityIndicator color={colors.navy} /> : (
-            <>
-              <Text style={styles.label}>{PERSONAL_LABEL}</Text>
-              {personal.map(item)}
-              {!personal.length && (
-                <Pressable onPress={openPersonal} disabled={busy} style={({ pressed }) => [styles.item, styles.dashed, pressed && { opacity: 0.85 }]}>
-                  <Ionicons name="add-circle-outline" size={20} color={colors.navy} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.itemTitle}>Bireysel hesabını aç</Text>
-                    <Text style={styles.small}>Kendi adına çalıştığın aileler için; kliniklerden ayrı.</Text>
-                  </View>
-                </Pressable>
-              )}
-              <Text style={[styles.label, { marginTop: 8 }]}>{TEAM_LABEL}</Text>
-              {teams.map(item)}
-              {!teams.length && (
-                <View style={[styles.item, styles.dashed, { backgroundColor: colors.card, alignItems: 'flex-start' }]}>
-                  <Ionicons name="business-outline" size={20} color={colors.muted} style={{ marginTop: -1 }} />
-                  <View style={{ flex: 1 }}>
-                    <InfoText small text="Henüz klinik daveti yok"
-                      detail={['Bir kliniğin davetini kabul ettiğinde hesap burada görünür; o kliniğin danışanlarıyla buradan çalışırsın. Klinik seni Hesap sayfasındaki kişisel kodunla davet eder.']} />
-                  </View>
+    <BottomSheet title="Hesap" onClose={onClose} maxWidth={640} testID="account-sheet">
+      <View style={{ paddingBottom: 8 }}>
+        {list === null ? <ActivityIndicator color={colors.ink} style={{ marginVertical: 24 }} /> : (
+          <>
+            <Text style={styles.label}>{PERSONAL_LABEL}</Text>
+            {personal.map(item)}
+            {!personal.length && (
+              <Pressable onPress={openPersonal} disabled={busy} accessibilityRole="button"
+                style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.inset }]}>
+                <View style={[styles.avatar, { borderRadius: 20 }]}>
+                  {busy ? <ActivityIndicator color={colors.ink} size="small" /> : <Ionicons name="add" size={22} color={colors.ink} />}
                 </View>
-              )}
-            </>
-          )}
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.itemTitle}>Bireysel hesabını aç</Text>
+                  <Text style={styles.itemSub}>Kendi adına çalıştığın aileler için; kliniklerden ayrı.</Text>
+                </View>
+              </Pressable>
+            )}
+            <Text style={[styles.label, { marginTop: 16 }]}>{TEAM_LABEL}</Text>
+            {teams.map(item)}
+            {!teams.length && (
+              <View style={[styles.item, { alignItems: 'flex-start' }]}>
+                <View style={[styles.avatar, styles.avatarEmpty]}><Ionicons name="business-outline" size={20} color={colors.muted} /></View>
+                <View style={{ flex: 1, minWidth: 0, paddingTop: 10 }}>
+                  <InfoText small text="Henüz klinik daveti yok"
+                    detail={['Bir kliniğin davetini kabul ettiğinde hesap burada görünür; o kliniğin danışanlarıyla buradan çalışırsın. Klinik seni Hesap sayfasındaki kişisel kodunla davet eder.']} />
+                </View>
+              </View>
+            )}
+            <Text style={[styles.itemSub, { marginTop: 12, fontSize: 13 }]}>Danışanlar, davetler, notlar ve seanslar seçili hesaba aittir; hesaplar birbirini görmez.</Text>
+          </>
+        )}
+      </View>
+    </BottomSheet>
   );
 }
 
@@ -122,7 +135,7 @@ export function TeamRequestsCard({ me, reloadKey, onAccepted }: { me: ClinicianM
       {list.map((r) => (
         <Card key={r.id} style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-            <Ionicons name="people-outline" size={20} color={colors.navy} />
+            <Ionicons name="people-outline" size={20} color={colors.ink} />
             <View style={{ flex: 1 }}>
               <Text style={styles.itemTitle}>{`${r.clinic} seni ekibine eklemek istiyor`}</Text>
               {!!r.by && <Text style={styles.small}>{`Gönderen: ${r.by}${r.by_title ? ` (${r.by_title})` : ''}`}</Text>}
@@ -144,16 +157,14 @@ export function TeamRequestsCard({ me, reloadKey, onAccepted }: { me: ClinicianM
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
-  title: { fontSize: 18, fontWeight: '700', color: colors.navy },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 4, marginBottom: 4 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12 },
+  avatar: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  avatarEmpty: { backgroundColor: 'transparent', borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
+  avatarText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  itemTitle: { fontSize: 16, fontWeight: '600', color: colors.text, lineHeight: 22 },
+  itemSub: { fontSize: 14, color: colors.muted, lineHeight: 18 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14 },
-  itemOn: { borderColor: colors.navy, borderWidth: 1.5 },
-  dashed: { borderStyle: 'dashed', backgroundColor: 'transparent' },
-  itemTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: '#6B7387' },
-  col: { width: '100%', maxWidth: 640, alignSelf: 'center' },
-  primary: { backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 8, minWidth: 96, alignItems: 'center', justifyContent: 'center' },
+  primary: { backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 8, minWidth: 96, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: colors.onInk, fontSize: 13, fontWeight: '700' },
 });

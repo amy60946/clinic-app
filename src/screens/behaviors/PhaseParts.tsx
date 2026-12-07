@@ -40,7 +40,7 @@ export function PhaseList({ phases, tasks, readOnly, bare, onAdd, onEdit, onDele
     <View style={bare ? st.bare : st.box}>
       {!bare && (
         <View style={st.head}>
-          <Ionicons name="flag-outline" size={15} color={colors.navy} />
+          <Ionicons name="flag-outline" size={15} color={colors.ink} />
           <Text style={st.label}>Dönemler</Text>
         </View>
       )}
@@ -168,7 +168,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
         <Text style={st.small}>{behaviorTitle}</Text>
         {multi === false && <Text style={st.small}>Birden çok adım için veritabanı güncellemesi bekleniyor; şimdilik tek adım.</Text>}
         {full && <Text style={st.small}>En çok {PHASE_TASK_MAX} adım bağlanabilir.</Text>}
-        {!info ? <ActivityIndicator color={colors.navy} style={{ marginTop: 20 }} /> : !groups.length ? (
+        {!info ? <ActivityIndicator color={colors.ink} style={{ marginTop: 20 }} /> : !groups.length ? (
           <Text style={st.body}>Ailede henüz adım yok. Ev Rutinleri › Aileye öner ile rutin önerebilirsin; aile ekleyince buradan bağlarsın.</Text>
         ) : groups.map((g) => {
           const all = g.steps.every((t) => picking.includes(t.id));
@@ -177,7 +177,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
               {many ? (
                 <Pressable onPress={() => toggleAll(g)} style={st.groupHead} accessibilityRole="checkbox" accessibilityState={{ checked: all }}
                   aria-checked={all} accessibilityLabel={`${g.title}: bütün adımlar`} testID="phase-step-all">
-                  <Ionicons name={all ? 'checkbox' : 'square-outline'} size={22} color={all ? colors.navy : colors.muted} />
+                  <Ionicons name={all ? 'checkbox' : 'square-outline'} size={22} color={all ? colors.ink : colors.muted} />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={st.optTitle}>{g.title}</Text>
                     <Text style={st.small}>{g.steps.length} adım · {all ? 'hepsi seçili' : 'hepsini seç'}</Text>
@@ -199,7 +199,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
                     accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={many ? { checked: on, disabled: off } : { selected: on }}
                     aria-checked={on} accessibilityLabel={t.title} testID="phase-step">
                     <Ionicons name={many ? (on ? 'checkbox' : 'square-outline') : (on ? 'radio-button-on' : 'radio-button-off')} size={22}
-                      color={on ? colors.navy : colors.muted} />
+                      color={on ? colors.ink : colors.muted} />
                     {!!t.emoji && <Text style={{ fontSize: 18 }}>{t.emoji}</Text>}
                     <Text style={[st.body, { flex: 1 }]}>{t.title}</Text>
                   </Pressable>
@@ -258,7 +258,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
               </View>
               <Pressable onPress={() => setIds((x) => x.filter((y) => y !== t.id))} hitSlop={6} style={st.remove} accessibilityRole="button"
                 accessibilityLabel={`${t.title}: bağı kaldır`} testID="phase-step-remove">
-                <Ionicons name="close" size={20} color={colors.navy} />
+                <Ionicons name="close" size={20} color={colors.ink} />
               </Pressable>
             </View>
           );
@@ -303,27 +303,27 @@ export function OptionList({ label, hint, add, item, values, onChange }: {
 const st = StyleSheet.create({
   bare: { gap: 8 },
   rowFirst: { borderTopWidth: 0, paddingTop: 0 },
-  box: { gap: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: '#FAFBFC' },
+  box: { gap: 8, borderRadius: 10, padding: 12, backgroundColor: colors.inset },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  label: { fontSize: 13, fontWeight: '700', color: colors.navy },
-  formLabel: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 6 },
+  label: { fontSize: 13, fontWeight: '700', color: colors.text },
+  formLabel: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
-  title: { fontSize: 14, fontWeight: '700', color: colors.navy, flexShrink: 1 },
+  title: { fontSize: 14, fontWeight: '700', color: colors.text, flexShrink: 1 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, flexShrink: 1 },
   small: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
   error: { fontSize: 13, color: colors.danger, fontWeight: '600', flexShrink: 1 },
   linkRow: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   dayRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  dayChip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  dayChipOn: { borderColor: colors.navy, backgroundColor: colors.navy },
-  dayText: { fontSize: 14, fontWeight: '600', color: colors.navy },
+  dayChip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset },
+  dayChipOn: { borderColor: colors.ink, backgroundColor: colors.ink },
+  dayText: { fontSize: 14, fontWeight: '600', color: colors.text },
   dayTextOn: { color: colors.onInk },
-  link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline', fontSize: 13.5 },
+  link: { color: colors.text, fontWeight: '700', textDecorationLine: 'underline', fontSize: 13.5 },
   optRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: 12, backgroundColor: colors.card },
-  optTitle: { fontSize: 14, fontWeight: '600', color: colors.navy, flexShrink: 1 },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, padding: 12, backgroundColor: colors.inset },
+  optTitle: { fontSize: 14, fontWeight: '600', color: colors.text, flexShrink: 1 },
   remove: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   group: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, backgroundColor: colors.card, overflow: 'hidden' },
-  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: 52, backgroundColor: '#FAFBFC' },
+  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: 52, backgroundColor: colors.inset },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 });

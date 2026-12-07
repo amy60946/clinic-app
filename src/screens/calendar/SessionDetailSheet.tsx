@@ -268,7 +268,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
             {session.family_response && !request && status === 'planned' && <Tag icon={session.family_response === 'ok' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
               text={RESPONSE_LABEL[session.family_response]} warn={session.family_response === 'unavailable'} />}
           </View>
-          {!!session.family_note && <View style={[s.card, { backgroundColor: '#FFF3D6', borderColor: '#F1DFAE' }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
+          {!!session.family_note && <View style={[s.card, { backgroundColor: colors.amberBg }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
           {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>{session.cancelled_by === 'family' ? 'Ailenin notu' : 'Neden'}: {session.cancel_reason}</Text>}
           {!!request && status === 'planned' && <RequestCard session={session} request={request} onDone={afterAnswer} />}
 
@@ -279,7 +279,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
           <SwipeTabs ids={VIEWS} value={view} onChange={setView} enabled={!!client} name="session" style={{ gap: 16, minHeight: 260 }}>
 
           {client && view === 'prep' && (
-            !prep ? <ActivityIndicator color={colors.navy} style={{ marginTop: 20 }} /> : (
+            !prep ? <ActivityIndicator color={colors.ink} style={{ marginTop: 20 }} /> : (
               <>
                 {/* Rapor 2 · Seans öncesi hazırlık (ortak rapor.md §4; karar 6: Hazırlık'ın yerine) */}
                 <PrepView linkId={client.link_id} childId={client.child_id} child={data?.child?.name ?? client.child_name} session={session}
@@ -303,10 +303,10 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
               {client && (
                 <>
                   {/* tek "yalnız sen" alanı: bant bir kez yazar, içindeki her şey aileye kapalı */}
-                  <View style={{ backgroundColor: '#FBF7EF', borderColor: '#EADFC9', borderWidth: 1, borderRadius: 14, overflow: 'hidden', marginTop: 6 }}>
-                    <View style={[s.row, { gap: 6, backgroundColor: '#F6EFE3', paddingHorizontal: 12, paddingVertical: 8 }]} accessibilityRole="text">
-                      <Ionicons name="eye-off-outline" size={14} color="#7A5A1E" />
-                      <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', color: '#7A5A1E' }}>{`Seans notları · ${soloNote}`}</Text>
+                  <View style={{ backgroundColor: colors.privateBg, borderColor: colors.privateEdge, borderWidth: 1, borderRadius: 14, overflow: 'hidden', marginTop: 6 }}>
+                    <View style={[s.row, { gap: 6, backgroundColor: colors.privateBg, borderBottomWidth: 1, borderBottomColor: colors.privateEdge, paddingHorizontal: 12, paddingVertical: 8 }]} accessibilityRole="text">
+                      <Ionicons name="eye-off-outline" size={14} color={colors.privateFg} />
+                      <Text style={{ flex: 1, fontSize: 12, fontWeight: '700', color: colors.privateFg }}>{`Seans notları · ${soloNote}`}</Text>
                       <SaveLine compact state={saveState} onRetry={() => { flush(); }} />
                     </View>
                     <View style={{ padding: 12, gap: 4 }}>
@@ -327,7 +327,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                   {changesOn && (
                     <View style={s.card}>
                       <View style={s.row}>
-                        <Ionicons name="paper-plane-outline" size={16} color={colors.navy} />
+                        <Ionicons name="paper-plane-outline" size={16} color={colors.ink} />
                         <Text style={[s.label, { flex: 1 }]}>Aileye not</Text>
                         {!!familyNoteSent && <Text style={s.small}>{familyNoteSent.at ? `Gönderildi · ${new Date(familyNoteSent.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : 'Gönderildi'}</Text>}
                       </View>
@@ -417,9 +417,9 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
 
 function Tag({ icon, text, warn }: { icon: keyof typeof Ionicons.glyphMap; text: string; warn?: boolean }) {
   return (
-    <View style={[s.row, { gap: 4, backgroundColor: warn ? '#FFF3D6' : '#ECEEF3', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 }]}>
-      <Ionicons name={icon} size={13} color={warn ? '#9A6B00' : colors.muted} />
-      <Text style={{ fontSize: 12, fontWeight: '600', color: warn ? '#9A6B00' : '#5D6680' }}>{text}</Text>
+    <View style={[s.row, { gap: 4, backgroundColor: warn ? colors.amberBg : colors.inset, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 }]}>
+      <Ionicons name={icon} size={13} color={warn ? colors.amber : colors.muted} />
+      <Text style={{ fontSize: 12, fontWeight: '600', color: warn ? colors.amber : colors.muted }}>{text}</Text>
     </View>
   );
 }
@@ -431,7 +431,7 @@ function Fold({ open, onToggle, title, value, sub, children }: { open: boolean; 
         style={({ pressed }) => [s.row, { paddingHorizontal: 16, paddingVertical: 14, gap: 10 }, pressed && { opacity: 0.8 }]}>
         <Text style={[s.label, { flex: 1 }]}>{title}</Text>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.navy }}>{value}</Text>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.ink }}>{value}</Text>
           {!!sub && <Text style={s.small}>{sub}</Text>}
         </View>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
@@ -449,7 +449,7 @@ function Note({ label, value, onChange, placeholder }: { label: string; value: s
     <View style={{ marginTop: 6 }}>
       <Text style={[s.small, { fontWeight: '700', marginBottom: 4 }]}>{label}</Text>
       <TextInput value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
-        style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: colors.card, borderColor: '#EADFC9' }]} />
+        style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: colors.card, borderColor: colors.privateEdge }]} />
     </View>
   );
 }
@@ -497,7 +497,7 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
         <View key={i} style={[s.row, { alignItems: 'flex-start' }]}>
           <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start' }]}
             accessibilityRole="checkbox" accessibilityState={{ checked: a.done }}>
-            <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.navy} />
+            <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.ink} />
             <View style={{ flex: 1 }}>
               <Text style={[s.body, a.done && { color: colors.muted, textDecorationLine: 'line-through' }]}>{a.text}</Text>
               {!!a.source && <Text style={s.small}>{a.source}</Text>}

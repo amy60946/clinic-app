@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Switch, Alert, StyleSheet, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { IconButton } from '../../components/ui';
 import { Client, ClinicianMe, Member, assignClient, setResponsible } from '../../lib/clinic';
 import { track } from '../../lib/track';
@@ -86,7 +86,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
                     )}
                   </View>
                   <Switch value={on} disabled={responsible || busy === m.id} onValueChange={(v) => toggle(m, v)}
-                    trackColor={{ true: colors.navy }} accessibilityLabel={`${m.name} bu danışanı görsün`} />
+                    trackColor={{ true: colors.ink, false: colors.faint }} accessibilityLabel={`${m.name} bu danışanı görsün`} />
                 </View>
               );
             })}
@@ -101,11 +101,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '600', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
-  h: { fontSize: 14, fontWeight: '600', color: colors.navy },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card, ...shadow.card },
+  h: { fontSize: 15, fontWeight: '600', color: colors.text },
   cap: { fontSize: 12, color: colors.muted },
   badge: { fontSize: 12, color: colors.ok, fontWeight: '600' },
-  link: { fontSize: 12, fontWeight: '700', color: colors.navy },
+  link: { fontSize: 13, fontWeight: '600', color: colors.ink },
 });

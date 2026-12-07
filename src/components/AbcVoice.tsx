@@ -77,13 +77,13 @@ export default function AbcVoice({ path, durationMs, compact }: { path: string; 
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.today, borderRadius: radius.sm, padding: 10, marginTop: 4 },
-  btn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 12, fontWeight: '600', color: colors.navy },
-  track: { height: 4, borderRadius: 2, backgroundColor: '#C9CFDD' },
-  fill: { height: 4, borderRadius: 2, backgroundColor: colors.navy },
-  time: { fontSize: 12, color: colors.navy, fontVariant: ['tabular-nums'] },
+  wrap: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10, marginTop: 4 },
+  btn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  label: { fontSize: 12, fontWeight: '600', color: colors.text },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.faint },
+  fill: { height: 4, borderRadius: 2, backgroundColor: colors.ink },
+  time: { fontSize: 12, color: colors.text, fontVariant: ['tabular-nums'] },
   err: { fontSize: 12, color: colors.muted, marginTop: 4 },
-  compact: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.today, borderRadius: radius.pill, paddingVertical: 3, paddingLeft: 3, paddingRight: 10 },
-  btnSmall: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  compact: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.inset, borderRadius: radius.pill, paddingVertical: 3, paddingLeft: 3, paddingRight: 10 },
+  btnSmall: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });

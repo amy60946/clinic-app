@@ -42,5 +42,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },
 });

@@ -39,7 +39,7 @@ export function InheritedNotes({ linkId }: { linkId: string }) {
           <HistoryHeader h={h} />
           {h.notes.length === 0 && <Text style={styles.small}>Not yok.</Text>}
           {h.notes.map((n, i) => (
-            <Card key={i} style={{ gap: 4, backgroundColor: '#FAFAFB' }}>
+            <Card key={i} style={{ gap: 4, backgroundColor: colors.inset }}>
               <Text style={styles.small}>{new Date(n.created_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
               <Text style={styles.body}>{n.body}</Text>
             </Card>
@@ -63,7 +63,7 @@ export function InheritedSuggestions({ linkId }: { linkId: string }) {
           <HistoryHeader h={h} />
           {h.suggestions.length === 0 && <Text style={styles.small}>Öneri yok.</Text>}
           {h.suggestions.map((s, i) => (
-            <Card key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: '#FAFAFB' }}>
+            <Card key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.inset }}>
               <Text style={{ fontSize: 18 }}>{s.emoji}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.body}>{s.title}</Text>
@@ -78,8 +78,8 @@ export function InheritedSuggestions({ linkId }: { linkId: string }) {
 }
 
 const styles = StyleSheet.create({
-  head: { backgroundColor: '#EEF0F5', borderRadius: radius.sm, padding: 10, gap: 2 },
-  headTitle: { fontSize: 13, fontWeight: '700', color: colors.navy },
+  head: { backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10, gap: 2 },
+  headTitle: { fontSize: 13, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted },
 });

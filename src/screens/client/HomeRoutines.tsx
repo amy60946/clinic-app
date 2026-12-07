@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { Card, Label, Empty, IconButton, Segmented, SmallButton } from '../../components/ui';
 import TopicCard from '../../components/TopicCard';
 import { routineTopics, type Topic } from '../../lib/topics';
@@ -48,10 +48,9 @@ const CELL: Record<CellState, { label: string }> = {
   off: { label: 'Planlı değil' },
 };
 
-// Son 7 gün kutusu: dolu = onaylandı, açık dolu = onay bekliyor, kesikli = işaretlenmedi, kırmızı çerçeve = "Yapamam" / ret,
-// alt çizgi = planlı değil. Ayrım yalnız renkle değil, biçimle de (dolu / kesikli / çerçeve / çizgi).
-// Açıklama yalnız açık kartın altında, kısa tek satır; sonunda "Bugün sayılmaz" (kullanıcı geri bildirimi 7 Aralık 2026).
-const INK = '#4A4670';
+// Son 7 gün kutusu (yeni görünüm 7 Aralık 2026, renk veride): yeşil dolu = onaylandı, sarı dolu = onay bekliyor, gri dolu =
+// kayıt yok, kırmızı çerçeve = "Yapamam" / ret, kesikli soluk çerçeve = planlı değil. Ayrım yalnız renkle değil, biçimle de
+// (dolu / çerçeve / kesikli). Açıklama yalnız açık kartın altında, kısa tek satır; sonunda "Bugün sayılmaz".
 type BoxKind = 'done' | 'wait' | 'none' | 'no' | 'off';
 const BOX: Record<CellState, BoxKind> = { approved: 'done', waiting: 'wait', declined: 'no', rejected: 'no', retry: 'no', missed: 'none', today: 'off', off: 'off' };
 const LEGEND: { kind: BoxKind; label: string }[] = [
@@ -60,19 +59,19 @@ const LEGEND: { kind: BoxKind; label: string }[] = [
 ];
 function Box({ kind, size }: { kind: BoxKind; size: number }) {
   const base = { width: size, height: size, borderRadius: 4 };
-  if (kind === 'done') return <View style={[base, { backgroundColor: INK }]} />;
-  if (kind === 'wait') return <View style={[base, { backgroundColor: '#C9C7DB' }]} />;
-  if (kind === 'none') return <View style={[base, { backgroundColor: colors.card, borderWidth: 1.5, borderColor: '#A9AEBB', borderStyle: 'dashed' }]} />;
-  if (kind === 'no') return <View style={[base, { backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.danger }]} />;
-  return <View style={[base, { justifyContent: 'flex-end' }]}><View style={{ height: 1.5, backgroundColor: '#D5D9E2' }} /></View>;
+  if (kind === 'done') return <View style={[base, { backgroundColor: colors.ok }]} />;
+  if (kind === 'wait') return <View style={[base, { backgroundColor: colors.amber }]} />;
+  if (kind === 'none') return <View style={[base, { backgroundColor: colors.inset }]} />;
+  if (kind === 'no') return <View style={[base, { borderWidth: 1.5, borderColor: colors.danger }]} />;
+  return <View style={[base, { borderWidth: 1.5, borderColor: colors.faint, borderStyle: 'dashed' }]} />;
 }
 
 // Her adımda bir etiket (satırlar eşit yükseklikte): sınıf renkli, "Değişmedi" ve "Az veri" nötr gri
-const FEW = { bg: '#EEF0F4', fg: '#565D70' };   // gri zeminde okunur koyulukta (colors.muted burada soluk kalıyor)
+const FEW = { bg: colors.inset, fg: colors.muted };
 const CLS: Record<StepClass, { bg: string; fg: string }> = {
-  'Yerleşen': { bg: colors.easy.bg, fg: colors.easy.fg },
-  'Gelişen': { bg: '#DCE7FB', fg: '#1F3F8F' },
-  'Desteğe ihtiyaç duyan': { bg: '#FFF3D6', fg: '#7A5600' },
+  'Yerleşen': { bg: colors.okBg, fg: colors.ok },
+  'Gelişen': { bg: colors.okBg, fg: colors.ok },
+  'Desteğe ihtiyaç duyan': { bg: colors.amberBg, fg: colors.amber },
   'Değişmedi': FEW,
 };
 const pc = (v: number | null) => (v === null ? '–' : `%${v}`);
@@ -139,7 +138,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
         <View style={styles.head}>
           <Pressable onPress={() => setSheet('sent')} style={styles.ghost} accessibilityRole="button"
             accessibilityLabel={`Önerdiklerin${sent ? `, ${sent}` : ''}`}>
-            <Ionicons name="paper-plane-outline" size={16} color={colors.navy} />
+            <Ionicons name="paper-plane-outline" size={16} color={colors.text} />
             <Text style={styles.ghostText} numberOfLines={1}>Önerdiklerin{sent ? ` (${sent})` : ''}</Text>
           </Pressable>
           <Pressable onPress={() => setSheet('suggest')} style={styles.add} accessibilityRole="button">
@@ -154,7 +153,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
           <Text style={styles.body}>{err}</Text>
           <SmallButton label="Yeniden dene" onPress={() => setTurn((n) => n + 1)} />
         </View>
-      ) : !board ? <ActivityIndicator color={colors.navy} style={{ marginTop: 28 }} /> : !cards.length ? (
+      ) : !board ? <ActivityIndicator color={colors.ink} style={{ marginTop: 28 }} /> : !cards.length ? (
         <>
           <Empty text="Son 4 haftada planlı adım yok. Adımlar, ebeveynin Moyo'da eklediği ya da önerini onayladığı rutinlerden gelir." />
           {!!sampleBtn && <View style={{ alignItems: 'flex-start', marginTop: 10 }}>{sampleBtn}</View>}
@@ -257,7 +256,7 @@ function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, on
             const row = (
               <Pressable onPress={onStep && (() => onStep(s))} disabled={!onStep} accessibilityRole={onStep ? 'button' : undefined}
                 accessibilityLabel={`${s.task.title}, ${clsName}, son 4 hafta ${s.rate4 === null ? 'kayıt yok' : `yüzde ${s.rate4}`}${onStep ? '. Ayrıntıyı aç' : ''}`}
-                style={({ pressed }) => [styles.stepRow, styles.rowLine, pressed && !!onStep && { backgroundColor: '#F7F8FA' }]}>
+                style={({ pressed }) => [styles.stepRow, styles.rowLine, pressed && !!onStep && { backgroundColor: colors.inset }]}>
                 <View style={{ flex: 1, minWidth: 0, gap: 4, alignItems: 'flex-start' }}>
                   <Text style={styles.step} numberOfLines={2}>{s.task.emoji ? `${s.task.emoji} ` : ''}{s.task.title}</Text>
                   <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]} numberOfLines={1}>{clsName}</Text>
@@ -274,7 +273,7 @@ function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, on
               ? <CoachTarget key={s.task.id} id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>{row}</CoachTarget>
               : <React.Fragment key={s.task.id}>{row}</React.Fragment>;
           })}
-          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: dolu onaylandı, açık dolu bekliyor, kesikli kayıt yok, kırmızı çerçeve yapamam ya da ret, alt çizgi planlı değil; bugün sayılmaz">
+          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: yeşil dolu onaylandı, sarı dolu bekliyor, gri dolu kayıt yok, kırmızı çerçeve yapamam ya da ret, kesikli çerçeve planlı değil; bugün sayılmaz">
             {LEGEND.map((l) => (
               <View key={l.kind} style={styles.legendItem}><Box kind={l.kind} size={10} /><Text style={styles.legendText}>{l.label}</Text></View>
             ))}
@@ -374,23 +373,23 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
+  sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 4 },
   countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 },
   count: { flexShrink: 1, fontSize: 12.5, color: colors.muted },
-  add: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
+  add: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
   addText: { color: colors.onInk, fontSize: 13, fontWeight: '700' },
-  ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
-  ghostText: { color: colors.navy, fontSize: 13, fontWeight: '600' },
-  support: { marginTop: 14, backgroundColor: '#FFF3D6', borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13.5, lineHeight: 20, color: '#5C4200' },
-  supportLink: { fontWeight: '700', textDecorationLine: 'underline', color: '#5C4200' },
+  ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8, ...shadow.card },
+  ghostText: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  support: { marginTop: 14, backgroundColor: colors.amberBg, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13.5, lineHeight: 20, color: colors.amber },
+  supportLink: { fontWeight: '700', textDecorationLine: 'underline', color: colors.amber },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
-  stepHead: { backgroundColor: '#F7F8FA', paddingVertical: 7 },
+  stepHead: { paddingVertical: 7 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  th: { fontSize: 10.5, fontWeight: '700', color: colors.muted, letterSpacing: 0.4 },
+  th: { fontSize: 12, fontWeight: '600', color: colors.muted, letterSpacing: 0.4 },
   step: { fontSize: 14, fontWeight: '600', color: colors.text, lineHeight: 19 },
   pill: { fontSize: 11, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  rate: { width: 54, textAlign: 'right', fontSize: 14, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
+  rate: { width: 54, textAlign: 'right', fontSize: 14, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, paddingHorizontal: 16, paddingVertical: 10 },

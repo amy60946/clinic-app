@@ -9,7 +9,7 @@ import {
   type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../theme';
+import { colors, shadow } from '../theme';
 import { IconButton } from './ui';
 
 const NATIVE = Platform.OS !== 'web';
@@ -114,15 +114,15 @@ export default function BottomSheet({ title, sub, right, onClose, children, foot
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
-  scrim: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(10,14,28,0.42)' },
+  scrim: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors.scrim },
   panel: {
-    width: '100%', alignSelf: 'center', backgroundColor: colors.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden',
-    shadowColor: '#0F1B3D', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 12,
+    width: '100%', alignSelf: 'center', backgroundColor: colors.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden',
+    ...shadow.sheet,
   },
   head: { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.line, paddingBottom: 12 },
   grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.faint, marginTop: 8, marginBottom: 10 },
   headRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingLeft: 16, paddingRight: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy, lineHeight: 22 },
+  title: { fontSize: 17, fontWeight: '700', color: colors.text, lineHeight: 22 },
   sub: { fontSize: 12.5, color: colors.muted },
   body: { flexShrink: 1 },
 });

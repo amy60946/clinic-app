@@ -2,18 +2,17 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import { Sized } from './charts';
 import { sparkPath } from '../lib/routineCards';
 import { hasLine, sparkValues, type Topic } from '../lib/topics';
-import { TAG_FG } from '../lib/trendCharts';
 
 // Konu kartı: uygulamadaki tek "kapalı kart" biçimi (kullanıcı kararı 7 Aralık 2026). Ev Rutinleri'ndeki kapalı rutin kartı
 // örnek alındı: solda ad + alt satır, sağda son dönemin değeri; altında 12 haftalık küçük çizgi, "ilk → son" ve yön etiketi.
 // Aynı kart: Gelişim › Özet (hedef davranış ve rutin), Ev Rutinleri (rutin; açılınca adımlar `children`), seans › Hazırlık › Bak,
 // Davranış › Hedef davranışlar (çizgisiz: `line={false}`).
-const INK = '#4A4670';
-const toneOf = (good: boolean | null) => (good === true ? TAG_FG.good : good === false ? TAG_FG.bad : TAG_FG.same);
+// Yön etiketi veri rengidir: olumlu yeşil, olumsuz kırmızı, değişmedi gri (baskıdaki TAG_FG'nin ekran karşılığı)
+const toneOf = (good: boolean | null) => (good === true ? colors.ok : good === false ? colors.danger : colors.muted);
 
 export default function TopicCard({ topic, onPress, accessory = 'forward', line = true, selected, flat, expanded, children, right, style, testID }: {
   topic: Topic; onPress?: () => void;
@@ -29,7 +28,7 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
 }) {
   const drawn = line && hasLine(topic);
   const showTag = !!topic.tag && topic.tag.dir !== 'few';
-  const press = ({ pressed }: { pressed: boolean }) => [st.head, pressed && !!onPress && { backgroundColor: '#F7F8FA' }];
+  const press = ({ pressed }: { pressed: boolean }) => [st.head, pressed && !!onPress && { backgroundColor: colors.inset }];
   return (
     <View style={[flat ? null : st.card, selected && st.selected, style]} testID={testID}>
       <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={topic.label}
@@ -83,22 +82,23 @@ export function Spark({ topic, width, height }: { topic: Pick<Topic, 'series' | 
   const guide = topic.scale === 'pct' ? s.mid : height - 4;
   return (
     <Svg width={width} height={height}>
-      <Line x1={4} x2={width - 4} y1={guide} y2={guide} stroke="#E1E0EB" strokeWidth={1} strokeDasharray="1 3" />
-      {!!s.d && <Path d={s.d} fill="none" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" />}
-      {s.dots.map((p) => <Circle key={p.x} cx={p.x} cy={p.y} r={1.6} fill={INK} />)}
-      {s.last && <Circle cx={s.last.x} cy={s.last.y} r={3} fill={colors.navy} />}
+      <Line x1={4} x2={width - 4} y1={guide} y2={guide} stroke={colors.faint} strokeWidth={1} strokeDasharray="1 3" />
+      {!!s.d && <Path d={s.d} fill="none" stroke={colors.ink} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" />}
+      {s.dots.map((p) => <Circle key={p.x} cx={p.x} cy={p.y} r={1.6} fill={colors.ink} />)}
+      {s.last && <Circle cx={s.last.x} cy={s.last.y} r={3} fill={colors.ink} />}
     </Svg>
   );
 }
 
 const st = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', overflow: 'hidden' },
-  selected: { borderColor: colors.navy },
+  // çerçeve görünmez; yalnız geniş düzende seçili satırda siyah çizgi olur (yer kaymasın diye hep 1,5)
+  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', overflow: 'hidden', ...shadow.card },
+  selected: { borderColor: colors.ink },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, minHeight: 60 },
-  title: { fontSize: 16, fontWeight: '700', color: colors.navy, lineHeight: 21 },
+  title: { fontSize: 16, fontWeight: '600', color: colors.text, lineHeight: 21 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  big: { fontSize: 22, fontWeight: '800', color: colors.navy, lineHeight: 26, fontVariant: ['tabular-nums'] },
+  big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
   sparkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-  change: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
+  change: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
 });

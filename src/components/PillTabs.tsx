@@ -1,11 +1,12 @@
-// Hap sekmeler (kullanıcı isteği 3 Aralık 2026): sağ ve sol kenarı oval, birbirine bitişik olmayan düğmeler. Seçili sekme lacivert.
+// Hap sekmeler (kullanıcı isteği 3 Aralık 2026): sağ ve sol kenarı oval, birbirine bitişik olmayan düğmeler. Seçili sekme siyah
+// (yeni görünüm 7 Aralık 2026); seçili olmayan beyaz + dar gölge (gri sayfa zemininde).
 // Telefonda (`scroll`) şerit yana kayar ve ekranın iki kenarına kadar uzanır (kayınca sekmeler sayfa boşluğunda kesilmez); ikiden çok
 // sekme varsa son sekme sağ kenardan yarım görünür
 // ("kaydırılabileceği anlaşılsın"): öndeki sekmeler, sonuncudan PEEK kadar yer kalacak biçimde genişler. Seçilen sekme görünür alana
 // kaydırılır. Geniş ekranda (web) sekmeler yan yana durur, kaydırma yok; `right` aynı satırın sağına konur (ör. ekleme düğmesi).
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, type LayoutChangeEvent } from 'react-native';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import { hScrollGuard } from '../lib/tabSwipe';
 import { tick } from '../lib/haptics';
 
@@ -46,7 +47,7 @@ export default function PillTabs<T extends string>({ options, value, onChange, s
       <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
         accessibilityLabel={o.count != null ? `${o.label}, ${o.count}` : o.label} hitSlop={{ top: 4, bottom: 4 }}
         onLayout={(e: LayoutChangeEvent) => { spots.current.set(o.id, { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }); }}
-        style={({ pressed }) => [styles.pill, on && styles.pillOn, grow && { flexGrow: 1 }, pressed && !on && { backgroundColor: '#F1F3F8' }]}>
+        style={({ pressed }) => [styles.pill, on && styles.pillOn, grow && { flexGrow: 1 }, pressed && !on && { backgroundColor: colors.inset }]}>
         <Text numberOfLines={1} style={[styles.text, on && styles.textOn]}>{o.label}</Text>
         {o.count != null && <Text style={[styles.count, on && styles.countOn]}>{o.count}</Text>}
         {o.dot && <View style={styles.dot} />}
@@ -80,12 +81,16 @@ const styles = StyleSheet.create({
   lead: { flexDirection: 'row', gap: GAP },
   pill: {
     height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 16, flexShrink: 0,
-    borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card,
+    borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card,
   },
-  pillOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  text: { fontSize: 14, fontWeight: '600', color: colors.navy },
+  pillOn: { backgroundColor: colors.ink },
+  text: { fontSize: 14, fontWeight: '600', color: colors.text },
   textOn: { color: colors.onInk, fontWeight: '700' },
-  count: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
-  countOn: { color: 'rgba(255,255,255,0.78)' },
+  // sayı küçük gri rozet; seçili hapta ink üstünde aynı ton (onInk), soluk dursun diye opaklık
+  count: {
+    fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'],
+    backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 1, overflow: 'hidden', minWidth: 22, textAlign: 'center',
+  },
+  countOn: { color: colors.onInk, backgroundColor: 'transparent', opacity: 0.78 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger },
 });

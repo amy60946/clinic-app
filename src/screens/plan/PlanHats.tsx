@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, Platform, GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { Input, Notice, SmallButton, IconButton, Segmented } from '../../components/ui';
 import { weekStarts, taskSetRate, Task, goalAbcWeeks } from '../../lib/metrics';
 import { track } from '../../lib/track';
@@ -48,7 +48,7 @@ import { errorText } from '../../lib/errors';
 // Ailede ekli rutin değiştirilmez, DEĞİŞİKLİK ÖNERİLİR. Kitaplık: paketler, hazır hedefler, programlar, rutinler, Şablonlarım;
 // web'de sürükle-bırak, her yerde "Ekle". Uzmanın kendi programı bu sürümde yok (sistem içerikleri).
 
-const GOAL_COLORS = ['#2C4A9A', '#2F7D4A', '#9A6B00', '#7A3E9D', '#B3263E', '#1F7A8C'];
+const GOAL_COLORS = [colors.ink, colors.ok, colors.amber, colors.purple, colors.danger, colors.blue];
 // hedef alanına göre önerilen rutin konuları (ortak hazir_rutinler.json "theme")
 const DOMAIN_THEMES: Record<string, string[]> = {
   routine: ['morning', 'evening'], school: ['afterschool'], sleep: ['evening'], rules: ['evening', 'chores'],
@@ -172,7 +172,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <Notice icon="construct-outline" text={error} />;
-  if (!plan) return <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />;
+  if (!plan) return <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />;
   // eski sunucu (aile programı yok): eski düzenleyici
   if (plan.legacy) return <PlanEditor target={target} today={today} onChanged={() => setLocalDirty(true)} />;
 
@@ -571,17 +571,17 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     const times = r.items.map((s) => s.reminder).filter((x): x is string => !!x).sort();
     const draftChange = r.changes.some((c) => c.status === 'draft');
     const pendingChange = r.changes.some((c) => c.status === 'pending');
-    const pill = r.state === 'draft' ? { t: 'Taslak · gönderilmedi', fg: colors.medium.fg, bg: colors.medium.bg }
-      : r.state === 'pending' ? { t: 'Ebeveyn kararı bekleniyor', fg: '#2C4A9A', bg: '#E6EAF5' }
-        : r.state === 'added' ? { t: r.single ? 'Ailede ekli' : `${r.added} / ${r.items.length} adım ailede`, fg: colors.easy.fg, bg: colors.easy.bg }
-          : { t: 'Aile eklemedi', fg: colors.muted, bg: '#ECEEF3' };
+    const pill = r.state === 'draft' ? { t: 'Taslak · gönderilmedi', fg: colors.amber, bg: colors.amberBg }
+      : r.state === 'pending' ? { t: 'Ebeveyn kararı bekleniyor', fg: colors.ink, bg: colors.inset }
+        : r.state === 'added' ? { t: r.single ? 'Ailede ekli' : `${r.added} / ${r.items.length} adım ailede`, fg: colors.ok, bg: colors.okBg }
+          : { t: 'Aile eklemedi', fg: colors.muted, bg: colors.inset };
     return (
       <DragView key={r.key} payload={isWeb && !ro ? `routine:${r.key}` : null}
         style={[styles.mini, (r.state === 'draft' || draftChange) && styles.miniPrivate]}>
         <View style={styles.miniHead}>
           {(r.state === 'draft' || draftChange) && <View style={styles.dot} accessibilityLabel="Aileye gönderilmedi" />}
           {r.single ? <Text style={{ fontSize: 16 }}>{r.emoji}</Text>
-            : <Ionicons name={(r.icon || 'repeat-outline') as keyof typeof Ionicons.glyphMap} size={16} color={colors.navy} />}
+            : <Ionicons name={(r.icon || 'repeat-outline') as keyof typeof Ionicons.glyphMap} size={16} color={colors.ink} />}
           <Text style={styles.miniTitle} numberOfLines={2}>{r.title}</Text>
           {r.goalId && !ro && <IconButton name="unlink-outline" label="Davranış hedefinden ayır" size={16} onPress={() => setRoutineGoal(r, null).catch(fail('Bağ kaldırılamadı'))} />}
         </View>
@@ -596,7 +596,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
           </>
         )}
         {(draftChange || pendingChange) && (
-          <Text style={[styles.tiny, { color: colors.medium.fg }]}>{draftChange ? 'Değişiklik taslağı · gönderilmedi' : 'Değişiklik önerildi · ebeveyn kararı bekleniyor'}</Text>
+          <Text style={[styles.tiny, { color: colors.amber }]}>{draftChange ? 'Değişiklik taslağı · gönderilmedi' : 'Değişiklik önerildi · ebeveyn kararı bekleniyor'}</Text>
         )}
         {!ro && <View style={styles.miniActions}>
           {r.state === 'added' && r.tasks.length > 0 && (changeOn || r.changes.length > 0)
@@ -628,19 +628,19 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
             <View key={k} style={styles.kvItem}><Text style={styles.kvKey}>{k}</Text><Text style={styles.kvVal}>{v}</Text></View>
           ))}
         </View>
-        {!!g.description && <Text style={styles.small}><Text style={{ fontWeight: '700', color: colors.navy }}>{g.shared ? 'Aileye not: ' : 'Not: '}</Text>{g.description}</Text>}
+        {!!g.description && <Text style={styles.small}><Text style={{ fontWeight: '700', color: colors.text }}>{g.shared ? 'Aileye not: ' : 'Not: '}</Text>{g.description}</Text>}
         {/* ebeveynin bu hedefe bağladığı davranış kayıtları (ortak abc_goal): tek satır, dokununca Davranış Kayıtları bu hedefe süzülü */}
         {abcW.some((w) => w.count > 0) && (
           <Pressable onPress={() => openAbc?.(g.id)} disabled={!openAbc} accessibilityRole="button" style={styles.abcLine}
             accessibilityLabel="Bu hedefin davranış kayıtları">
             <Text style={[styles.small, { flex: 1 }]}>
-              <Text style={{ fontWeight: '700', color: colors.navy }}>Davranış kaydı</Text>{' · son 4 hafta: '}
+              <Text style={{ fontWeight: '700', color: colors.text }}>Davranış kaydı</Text>{' · son 4 hafta: '}
               {abcW.map((w) => w.count).join(' · ')}
             </Text>
             {!!openAbc && <Ionicons name="chevron-forward" size={14} color={colors.muted} />}
           </Pressable>
         )}
-        {!!g.home_support && <Text style={styles.small}><Text style={{ fontWeight: '700', color: colors.navy }}>Evde: </Text>{g.home_support}</Text>}
+        {!!g.home_support && <Text style={styles.small}><Text style={{ fontWeight: '700', color: colors.text }}>Evde: </Text>{g.home_support}</Text>}
         <View style={styles.private}>
           <View style={styles.privateHead}>
             <Ionicons name="eye-off-outline" size={13} color={PRIVATE.fg} />
@@ -893,10 +893,10 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
         <View style={{ flex: 1 }} />
         <CoachTarget id="plan.publish">
           <Pressable onPress={openPublish} disabled={busy} style={[styles.send, !unsent && styles.sendQuiet, busy && { opacity: 0.6 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color={unsent ? colors.onInk : colors.navy} /> : (
+            {busy ? <ActivityIndicator color={unsent ? colors.onInk : colors.ink} /> : (
               <>
-                <Ionicons name="paper-plane-outline" size={16} color={unsent ? colors.onInk : colors.navy} />
-                <Text style={[styles.sendText, !unsent && { color: colors.navy }]}>Aileye gönder{unsent ? ` (${unsent})` : ''}</Text>
+                <Ionicons name="paper-plane-outline" size={16} color={unsent ? colors.onInk : colors.ink} />
+                <Text style={[styles.sendText, !unsent && { color: colors.text }]}>Aileye gönder{unsent ? ` (${unsent})` : ''}</Text>
               </>
             )}
           </Pressable>
@@ -916,7 +916,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
             'Her davranış hedefi bir satır: davranış hedefi · ailenin evdeki programı · çocuğun rutini ve adımları. Satıra dokununca açılır.',
             'Eklediklerin taslaktır; aile, sen "Aileye gönder" deyince tek bildirimle görür.',
           ].map((t) => <Text key={t} style={styles.infoLine}>• {t}</Text>)}
-          <Text style={[styles.infoLine, { fontWeight: '700', color: colors.navy, marginTop: 6 }]}>Aile neyi görür?</Text>
+          <Text style={[styles.infoLine, { fontWeight: '700', color: colors.text, marginTop: 6 }]}>Aile neyi görür?</Text>
           <FamilySees compact />
         </View>
       )}
@@ -925,8 +925,8 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
           {attention.slice(0, 4).map((a, i) => {
             const chip = (
               <Pressable key={i} onPress={a.onPress} disabled={!a.onPress} style={[styles.att, a.tone === 'warn' && styles.attWarn]} accessibilityRole={a.onPress ? 'button' : undefined}>
-                <Ionicons name={a.icon} size={14} color={a.tone === 'warn' ? colors.medium.fg : colors.navy} />
-                <Text style={[styles.attText, a.tone === 'warn' && { color: colors.medium.fg }]}>{a.text}</Text>
+                <Ionicons name={a.icon} size={14} color={a.tone === 'warn' ? colors.amber : colors.ink} />
+                <Text style={[styles.attText, a.tone === 'warn' && { color: colors.amber }]}>{a.text}</Text>
               </Pressable>
             );
             return a.coach ? <CoachTarget key={i} id={a.coach}>{chip}</CoachTarget> : chip;
@@ -1247,8 +1247,8 @@ function LinkPicker({ visible, band, ownRoutines, goalTitle, loose, onClose, onR
               ...(loose.length ? [{ id: 'loose' as const, label: `Bağlı olmayan (${loose.length})` }] : []),
             ]} value={tab} onChange={setTab} />
             {tab !== 'loose' && list.map((r) => (
-              <Pressable key={r.key} onPress={() => onRoutine(r)} style={[styles.pickRow, { backgroundColor: r.tint }]} accessibilityRole="button">
-                <View style={styles.pickIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={18} color={colors.navy} /></View>
+              <Pressable key={r.key} onPress={() => onRoutine(r)} style={styles.pickRow} accessibilityRole="button">
+                <View style={styles.pickIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={18} color={colors.ink} /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.libTitle}>{r.title}</Text>
                   <Text style={styles.tiny}>{r.subtitle} · {r.tasks.length} adım · {agesText(r.ages)}</Text>
@@ -1273,7 +1273,7 @@ function LinkPicker({ visible, band, ownRoutines, goalTitle, loose, onClose, onR
               </Pressable>
             ))}
             <Pressable onPress={onTask} style={[styles.pickRow, styles.pickTask]} accessibilityRole="button">
-              <Ionicons name="add-circle-outline" size={20} color={colors.navy} />
+              <Ionicons name="add-circle-outline" size={20} color={colors.ink} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.libTitle}>Tek adım öner</Text>
                 <Text style={styles.tiny}>298 adımlık katalogdan ya da kendin yaz; taslak olarak bu davranış hedefine bağlanır</Text>
@@ -1329,41 +1329,41 @@ function TemplateSaveSheet({ goal, modules, routines, onClose, onSave }: {
 const styles = StyleSheet.create({
   intro: { fontSize: 13, color: colors.muted, lineHeight: 19, marginTop: 8 },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 12, marginBottom: 10 },
-  send: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.navy },
-  sendQuiet: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
+  send: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.ink },
+  sendQuiet: { backgroundColor: colors.card, ...shadow.card },
   sendText: { color: colors.onInk, fontSize: 14, fontWeight: '700' },
   attention: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
-  att: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
-  attWarn: { backgroundColor: colors.medium.bg, borderColor: colors.medium.bg },
-  attText: { fontSize: 12, fontWeight: '600', color: colors.navy },
-  hat: { backgroundColor: colors.card, borderRadius: radius.md, borderLeftWidth: 5, overflow: 'hidden' },
+  att: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card },
+  attWarn: { backgroundColor: colors.amberBg },
+  attText: { fontSize: 12, fontWeight: '600', color: colors.text },
+  hat: { backgroundColor: colors.card, borderRadius: 16, borderLeftWidth: 5, overflow: 'hidden', ...shadow.card },
   hatLine: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, flexWrap: 'wrap' },
-  hatTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
+  hatTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   cells: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  cell: { backgroundColor: colors.bg, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 6, minWidth: 96 },
-  cellB: { fontSize: 12, fontWeight: '700', color: colors.navy },
+  cell: { backgroundColor: colors.inset, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 6, minWidth: 96 },
+  cellB: { fontSize: 12, fontWeight: '700', color: colors.text },
   hatBody: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, padding: 12, gap: 12 },
   col: { gap: 6 },
   col3: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
-  colQ: { fontSize: 13, fontWeight: '700', color: colors.navy },
+  colQ: { fontSize: 13, fontWeight: '700', color: colors.text },
   colSub: { fontSize: 11, fontWeight: '600', color: colors.muted, textTransform: 'none' },
   kv: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  kvItem: { backgroundColor: colors.bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, minWidth: 80 },
+  kvItem: { backgroundColor: colors.inset, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, minWidth: 80 },
   kvKey: { fontSize: 10, color: colors.muted },
-  kvVal: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  kvVal: { fontSize: 13, fontWeight: '600', color: colors.text },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  seg: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: 8, padding: 2, alignSelf: 'flex-start', flexWrap: 'wrap' },
+  seg: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: 8, padding: 2, alignSelf: 'flex-start', flexWrap: 'wrap' },
   segItem: { paddingVertical: 5, paddingHorizontal: 8, borderRadius: 6 },
   segOn: { backgroundColor: colors.card },
   segText: { fontSize: 11, fontWeight: '600', color: colors.muted },
-  segTextOn: { color: colors.navy, fontWeight: '700' },
+  segTextOn: { color: colors.text, fontWeight: '700' },
   scale: { flexDirection: 'row', gap: 4 },
-  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  scaleNum: { fontSize: 13, fontWeight: '700', color: colors.navy },
-  mini: { backgroundColor: '#FAFBFC', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, padding: 10, gap: 6 },
+  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, backgroundColor: colors.inset },
+  scaleOn: { backgroundColor: colors.ink },
+  scaleNum: { fontSize: 13, fontWeight: '700', color: colors.text },
+  mini: { backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10, gap: 6 },
   miniHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  miniTitle: { flex: 1, fontSize: 13, fontWeight: '700', color: colors.navy },
+  miniTitle: { flex: 1, fontSize: 13, fontWeight: '700', color: colors.text },
   miniActions: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold },
   pill: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
@@ -1372,14 +1372,14 @@ const styles = StyleSheet.create({
   fill: { height: 5, backgroundColor: colors.ok },
   sugg: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
   suggLead: { fontSize: 11, color: colors.muted, marginRight: 2 },
-  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { fontSize: 12, fontWeight: '600', color: colors.navy },
-  add: { backgroundColor: '#EEF0F4', borderRadius: radius.sm, paddingVertical: 8, alignItems: 'center' },
-  addText: { fontSize: 12, fontWeight: '600', color: colors.navy },
-  infoBox: { backgroundColor: '#F3F5FA', borderRadius: radius.sm, padding: 10, gap: 4, marginTop: 4 },
+  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.inset },
+  chipOn: { backgroundColor: colors.ink },
+  chipText: { fontSize: 12, fontWeight: '600', color: colors.text },
+  add: { backgroundColor: colors.inset, borderRadius: radius.sm, paddingVertical: 8, alignItems: 'center' },
+  addText: { fontSize: 12, fontWeight: '600', color: colors.text },
+  infoBox: { backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10, gap: 4, marginTop: 4 },
   sampleBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: PRIVATE.bg, borderWidth: 1, borderColor: PRIVATE.line, borderRadius: radius.sm, padding: 10, marginTop: 4 },
-  colLabel: { fontSize: 10.5, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: '#6B7387' },
+  colLabel: { fontSize: 10.5, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipSt: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, borderRadius: radius.pill, paddingLeft: 7, paddingRight: 6, paddingVertical: 3 },
   chipDot: { width: 6, height: 6, borderRadius: 3 },
@@ -1396,38 +1396,39 @@ const styles = StyleSheet.create({
   lastNote: { fontSize: 12, color: PRIVATE.text, fontStyle: 'italic' },
   cellPrivate: { backgroundColor: PRIVATE.bg, borderWidth: 1, borderColor: PRIVATE.line },
   miniPrivate: { backgroundColor: PRIVATE.card, borderColor: PRIVATE.line },
-  tabs: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: 9, padding: 2, gap: 2 },
+  tabs: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: 9, padding: 2, gap: 2 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 7 },
   tabOn: { backgroundColor: colors.card },
   tabText: { fontSize: 12.5, fontWeight: '600', color: colors.muted },
-  tabTextOn: { color: colors.navy, fontWeight: '700' },
+  tabTextOn: { color: colors.text, fontWeight: '700' },
   tabCount: { fontWeight: '400', color: colors.muted },
   infoLine: { fontSize: 12, color: colors.text, lineHeight: 17 },
   empty: { fontSize: 12, color: colors.muted, fontStyle: 'italic' },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   tiny: { fontSize: 11, color: colors.muted, lineHeight: 15 },
-  link: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  link: { fontSize: 13, fontWeight: '600', color: colors.text },
   placeholder: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, padding: 18, gap: 6 },
-  unlinked: { marginTop: 14, backgroundColor: '#F1F3F7', borderRadius: radius.md, padding: 12, gap: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
+  unlinked: { marginTop: 14, backgroundColor: colors.inset, borderRadius: radius.md, padding: 12, gap: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
   looseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   looseItem: { width: 260, maxWidth: '100%', gap: 6 },
   archRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.sm, padding: 10 },
-  libPanel: { width: 300, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },
+  libPanel: { width: 300, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow.card },
   libTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  libTab: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#ECEEF3' },
-  libTabOn: { backgroundColor: colors.navy },
-  libTabText: { fontSize: 12, fontWeight: '600', color: colors.navy },
-  libRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  libTitle: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  libTab: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.inset },
+  libTabOn: { backgroundColor: colors.ink },
+  libTabText: { fontSize: 12, fontWeight: '600', color: colors.text },
+  libRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset },
+  libTitle: { fontSize: 13, fontWeight: '600', color: colors.text },
   grab: { cursor: 'grab' } as object,
-  dropOver: { borderColor: colors.navy, backgroundColor: '#EEF3FC' },
+  dropOver: { borderColor: colors.ink, backgroundColor: colors.inset },
   safe: { flex: 1, backgroundColor: colors.bg },
   sheetColumn: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.navy },
-  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: colors.card },
-  pickIcon: { width: 32, height: 32, borderRadius: 9, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  pickTask: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
-  cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  // katalogdaki açık pastel 'tint' koyu görünümde okunmuyor: satır beyaz kart, renk yok
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: colors.card, ...shadow.card },
+  pickIcon: { width: 32, height: 32, borderRadius: 9, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  pickTask: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, boxShadow: 'none' } as object,
+  cta: { height: 50, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

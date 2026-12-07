@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { Card, Label, Input, Cta, IconButton, Notice, InlineLink } from '../../components/ui';
 import {
   KvkkKind, KvkkRequest, KVKK_KINDS, KVKK_NEEDS_DETAIL, KVKK_STATUS, kvkkNo, myKvkkRequests, createKvkkRequest, openLegal,
@@ -51,7 +51,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
-          {list === undefined ? <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />
+          {list === undefined ? <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />
             : list === null ? <Notice icon="time-outline" text="Başvuru formu henüz açık değil." />
             : (
               <>
@@ -61,7 +61,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
                 </Text>
 
                 {done && (
-                  <Card style={{ ...styles.status, backgroundColor: '#E6F4EA' }}>
+                  <Card style={{ ...styles.status, backgroundColor: colors.okBg }}>
                     <Ionicons name="checkmark-circle" size={22} color={colors.ok} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={styles.statusTitle}>Başvurun alındı.</Text>
@@ -78,7 +78,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
                   {KVKK_KINDS.map((x) => (
                     <Pressable key={x.kind} onPress={() => setKind(x.kind)} accessibilityRole="radio" accessibilityState={{ selected: kind === x.kind }}
                       style={[styles.option, kind === x.kind && styles.optionOn]}>
-                      <Ionicons name={kind === x.kind ? 'radio-button-on' : 'radio-button-off'} size={20} color={kind === x.kind ? colors.navy : colors.faint} />
+                      <Ionicons name={kind === x.kind ? 'radio-button-on' : 'radio-button-off'} size={20} color={kind === x.kind ? colors.ink : colors.faint} />
                       <Text style={[styles.optionText, { flex: 1 }]}>{x.label}</Text>
                     </Pressable>
                   ))}
@@ -121,13 +121,13 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, marginBottom: 8 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   status: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 },
   statusTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingVertical: 11 },
-  optionOn: { borderColor: colors.navy, borderWidth: 1.5 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', ...shadow.card, paddingHorizontal: 12, paddingVertical: 11 },
+  optionOn: { borderColor: colors.ink, borderWidth: 1.5 },
   optionText: { fontSize: 14, fontWeight: '600', color: colors.text },
   list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { gap: 2, paddingHorizontal: 16, paddingVertical: 12 },

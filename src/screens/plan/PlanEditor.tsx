@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Switch, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { Card, Label, Input, Cta, Empty, SmallButton, IconButton, Notice } from '../../components/ui';
 import { GasLine } from '../../components/charts';
@@ -72,7 +72,7 @@ export default function PlanEditor({ target, today, onChanged, readOnly = false,
     : Alert.alert('Silinemedi', errorText(e)));
 
   if (error) return <Notice icon="construct-outline" text={error} />;
-  if (!plan) return <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />;
+  if (!plan) return <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />;
 
   const weeks = today ? weekStarts(today, 8) : [];
   const week = which === 'this' ? weeks[weeks.length - 1] : weeks[weeks.length - 2];
@@ -87,7 +87,7 @@ export default function PlanEditor({ target, today, onChanged, readOnly = false,
       )}
       {!readOnly && !plan.legacy && (
         <Pressable style={styles.pkg} onPress={() => setPkgOpen(true)} accessibilityRole="button">
-          <Ionicons name="albums-outline" size={20} color={colors.navy} />
+          <Ionicons name="albums-outline" size={20} color={colors.ink} />
           <View style={{ flex: 1 }}>
             <Text style={styles.pkgTitle}>{empty ? 'Hazır paketle başla' : 'Paketten ekle'}</Text>
             <Text style={styles.small}>Ör. uyku, rutin, duygu düzenleme. Davranış hedefi ve modüller gelir; hepsini düzenleyebilirsin.</Text>
@@ -212,7 +212,7 @@ function GoalCard({ g, isLink, readOnly, week, weeks, legacy, extra, onEdit, onT
         <View style={styles.rowWrap}>
           {!readOnly && (
             <View style={styles.inline}>
-              <Switch value={g.shared} onValueChange={onToggleShared} trackColor={{ true: colors.navy }}
+              <Switch value={g.shared} onValueChange={onToggleShared} trackColor={{ true: colors.ink }}
                 accessibilityLabel="Aile bu davranış hedefini görür" />
               <Text style={styles.small}>{g.shared ? 'Aile görür' : 'Yalnız klinik'}</Text>
             </View>
@@ -220,7 +220,7 @@ function GoalCard({ g, isLink, readOnly, week, weeks, legacy, extra, onEdit, onT
           <View style={styles.seg}>
             {GOAL_STATUS.map((s) => (
               <Pressable key={s.id} disabled={readOnly} onPress={() => onStatus(s.id)} style={[styles.segItem, g.status === s.id && styles.segOn]}>
-                <Text style={[styles.segText, g.status === s.id && { color: colors.navy, fontWeight: '700' }]}>{s.label}</Text>
+                <Text style={[styles.segText, g.status === s.id && { color: colors.text, fontWeight: '700' }]}>{s.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -277,7 +277,7 @@ function ModuleCard({ m, isLink, readOnly, logs, onEdit, onStatus, onDelete }: {
       <View style={styles.seg}>
         {MODULE_STATUS.map((x) => (
           <Pressable key={x.id} disabled={readOnly} onPress={() => onStatus(x.id)} style={[styles.segItem, m.status === x.id && styles.segOn]}>
-            <Text style={[styles.segText, m.status === x.id && { color: colors.navy, fontWeight: '700' }]}>{x.label}</Text>
+            <Text style={[styles.segText, m.status === x.id && { color: colors.text, fontWeight: '700' }]}>{x.label}</Text>
           </Pressable>
         ))}
       </View>
@@ -457,7 +457,7 @@ export function ModuleSheet({ editing, onClose, onSave }: { editing?: PlanModule
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.title}>{m.title}</Text>
                 <Text style={styles.small}>{m.aim}</Text>
-                {!!m.note && <Text style={[styles.small, { color: colors.medium.fg }]}>{m.note}</Text>}
+                {!!m.note && <Text style={[styles.small, { color: colors.amber }]}>{m.note}</Text>}
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.faint} />
             </Pressable>
@@ -524,9 +524,9 @@ export function PackageSheet({ onClose, onApply }: { onClose: () => void; onAppl
           const g = GOAL_TEMPLATES.find((x) => x.key === k)!;
           const on = goalKeys.includes(k);
           return (
-            <Pressable key={k} onPress={() => setGoalKeys((s) => (on ? s.filter((x) => x !== k) : [...s, k]))} style={[styles.tpl, on && { borderColor: colors.navy }]}
+            <Pressable key={k} onPress={() => setGoalKeys((s) => (on ? s.filter((x) => x !== k) : [...s, k]))} style={[styles.tpl, on && { borderColor: colors.ink }]}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-              <Ionicons name={on ? 'checkbox' : 'square-outline'} size={20} color={colors.navy} />
+              <Ionicons name={on ? 'checkbox' : 'square-outline'} size={20} color={colors.ink} />
               <Text style={[styles.body, { flex: 1 }]}>{g.title}</Text>
             </Pressable>
           );
@@ -546,30 +546,30 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.navy, flex: 1 },
+  sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.text, flex: 1 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   tiny: { fontSize: 11, color: colors.muted },
-  pkg: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 8, borderWidth: 1, borderColor: colors.line },
-  pkgTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  tpl: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText: { fontSize: 13, fontWeight: '600', color: colors.navy },
+  pkg: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 8, ...shadow.card },
+  pkgTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  tpl: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, ...shadow.card },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, justifyContent: 'space-between' },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  formLabel: { fontSize: 13, fontWeight: '700', color: colors.navy },
-  infoBox: { fontSize: 12, color: colors.text, lineHeight: 17, backgroundColor: '#F3F5FA', borderRadius: radius.sm, padding: 10 },
-  oldBox: { marginTop: 12, gap: 4, backgroundColor: '#F7F8FA', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, padding: 10 },
-  seg: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: radius.sm, padding: 3 },
+  formLabel: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  infoBox: { fontSize: 12, color: colors.text, lineHeight: 17, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
+  oldBox: { marginTop: 12, gap: 4, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
+  seg: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: radius.sm, padding: 3 },
   segItem: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8 },
   segOn: { backgroundColor: colors.card },
   segText: { fontSize: 12, fontWeight: '600', color: colors.muted },
-  logBox: { backgroundColor: colors.bg, borderRadius: radius.sm, padding: 10, gap: 3 },
+  logBox: { backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10, gap: 3 },
   scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  scaleBtn: { flexGrow: 1, flexBasis: 90, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  scaleNum: { fontSize: 15, fontWeight: '700', color: colors.navy },
+  scaleBtn: { flexGrow: 1, flexBasis: 90, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset },
+  scaleOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  scaleNum: { fontSize: 15, fontWeight: '700', color: colors.text },
   scaleLbl: { fontSize: 10, color: colors.muted, textAlign: 'center' },
 });

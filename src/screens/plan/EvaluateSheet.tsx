@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import { CoachSheetOverlay, CoachTarget, useCoachEmit } from '../../lib/coach';
 import { IconButton, Input } from '../../components/ui';
 import { formatTR } from '../../dates';
@@ -81,8 +81,8 @@ function Body({ goal, week, today, initialStatus, onClose, onSave }: {
             {last ? ` · son değerlendirme ${dayMonth(last.week)}` : ' · ilk değerlendirme'}
           </Text>
           {ended && goal.status === 'active' && (
-            <View style={styles.warn}><Ionicons name="time-outline" size={14} color={colors.medium.fg} />
-              <Text style={[styles.small, { color: colors.medium.fg, flex: 1 }]}>Süre doldu ({goal.weeks} hafta). Davranış hedefini sürdürmeyi, kapatmayı ya da ara vermeyi seç.</Text></View>
+            <View style={styles.warn}><Ionicons name="time-outline" size={14} color={colors.amber} />
+              <Text style={[styles.small, { color: colors.amber, flex: 1 }]}>Süre doldu ({goal.weeks} hafta). Davranış hedefini sürdürmeyi, kapatmayı ya da ara vermeyi seç.</Text></View>
           )}
           {!!goal.target && <Text style={styles.body}>Hedef düzey: <Text style={{ fontWeight: '700' }}>{goal.target}</Text></Text>}
 
@@ -130,23 +130,23 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  label: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 6 },
+  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: PRIVATE.bg, borderColor: PRIVATE.line, borderWidth: 1,
     borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 11, fontWeight: '700', color: PRIVATE.fg },
-  warn: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: colors.medium.bg, borderRadius: radius.sm, padding: 10 },
+  warn: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: colors.amberBg, borderRadius: radius.sm, padding: 10 },
   scale: { flexDirection: 'row', gap: 6 },
-  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  scaleNum: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  seg: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: 10, padding: 3, gap: 3 },
+  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.card, backgroundColor: colors.card, ...shadow.card },
+  scaleOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  scaleNum: { fontSize: 15, fontWeight: '700', color: colors.text },
+  seg: { flexDirection: 'row', backgroundColor: colors.line, borderRadius: 10, padding: 3, gap: 3 },
   segItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
   segOn: { backgroundColor: colors.card },
   segText: { fontSize: 13, fontWeight: '600', color: colors.muted },
-  segTextOn: { color: colors.navy, fontWeight: '700' },
-  cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  segTextOn: { color: colors.text, fontWeight: '700' },
+  cta: { height: 50, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

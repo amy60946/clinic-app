@@ -28,7 +28,7 @@ const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
   const { desktop } = useLayout();
   const [sel, setSel] = useState<string | null>(null);
-  if (!topics) return <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />;
+  if (!topics) return <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />;
   const session = topics.trend.digest.find((r) => r.key === 'session');
   const picked = topics.all.find((x) => x.id === sel) ?? topics.all[0] ?? null;
   const open = (id: string) => { if (desktop) { setSel(id); track('topic.open', { kind: id.startsWith('b:') ? 'behavior' : 'routine', wide: true }); } else openTopic?.(id); };
@@ -45,7 +45,7 @@ function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
       {group('Rutinler', topics.routines, data.sample ? 'Rutin yok.' : "Son 4 haftada planlı adım yok.")}
       {!!openReport && (
         <Pressable onPress={() => { track('summary.trend_open'); openReport(); }} accessibilityRole="link" hitSlop={6} style={{ alignSelf: 'flex-start' }}>
-          <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.navy }}>Raporun tamamı ›</Text>
+          <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.ink }}>Raporun tamamı ›</Text>
         </Pressable>
       )}
     </View>
@@ -223,11 +223,11 @@ function TaskMotivation({ comps, from, to, taskId }: { comps: Completion[]; from
 // src/screens/behaviors). Eski kayıtların sayısı rapor, ilerleme notu ve seans hazırlığında görünmeye devam eder.
 
 const styles = StyleSheet.create({
-  groupTitle: { fontSize: 13, fontWeight: '700', color: colors.muted },
-  session: { backgroundColor: '#EEF1FA', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
-  sessionLabel: { fontSize: 12, fontWeight: '800', color: colors.navy, letterSpacing: 0.3 },
+  groupTitle: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  session: { backgroundColor: colors.inset, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
+  sessionLabel: { fontSize: 12, fontWeight: '800', color: colors.text, letterSpacing: 0.3 },
   sessionText: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  pickedTitle: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  pickedTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted },

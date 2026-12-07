@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import { Card, Label, Input, Cta, IconButton, Notice, InlineLink } from '../components/ui';
 import { useLegalOn, openLegal } from '../lib/legal';
 import { pickPdf, PickedPdf } from '../lib/pickPdf';
@@ -86,7 +86,7 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
           <Text style={styles.title}>Belge incelemesi</Text>
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
-          {state === undefined && <ActivityIndicator color={colors.navy} style={{ marginTop: 24 }} />}
+          {state === undefined && <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />}
           {state === null && <Notice icon="construct-outline" text="Belge incelemesi için veritabanı güncellemesi bekleniyor." />}
           {!!state && state.enabled === false && <Notice icon="time-outline" text="Belge incelemesi şu an kapalı." />}
           {!!state && state.enabled !== false && (
@@ -101,7 +101,7 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
               </Text>
 
               {!!state.verified_at && (
-                <Card style={{ ...styles.status, backgroundColor: '#E6F4EA' }}>
+                <Card style={{ ...styles.status, backgroundColor: colors.okBg }}>
                   <Ionicons name="shield-checkmark" size={22} color={colors.ok} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.statusTitle}>Belge yüklendi: {state.verified_label}</Text>
@@ -110,8 +110,8 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
                 </Card>
               )}
               {!state.verified_at && last?.status === 'pending' && last.submitted && !result && (
-                <Card style={{ ...styles.status, backgroundColor: '#EEF0F5' }}>
-                  <Ionicons name="hourglass-outline" size={22} color={colors.navy} />
+                <Card style={{ ...styles.status, backgroundColor: colors.inset }}>
+                  <Ionicons name="hourglass-outline" size={22} color={colors.ink} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.statusTitle}>İncelemede: {professionLabel(last.profession)}</Text>
                     <Text style={styles.small}>Ekibimiz inceleyince bildirim gelir.</Text>
@@ -119,7 +119,7 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
                 </Card>
               )}
               {rejected && !result && (
-                <Card style={{ ...styles.status, backgroundColor: '#FDECEC' }}>
+                <Card style={{ ...styles.status, backgroundColor: colors.dangerBg }}>
                   <Ionicons name="alert-circle-outline" size={22} color={colors.danger} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.statusTitle}>{last!.status === 'suspended' ? 'Rozet askıya alındı' : 'Belge kabul edilmedi'}</Text>
@@ -129,12 +129,12 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
                 </Card>
               )}
               {!!result && (
-                <Card style={{ ...styles.status, backgroundColor: hardReject ? '#FDECEC' : '#EEF0F5' }}>
-                  <Ionicons name={hardReject ? 'alert-circle-outline' : 'paper-plane-outline'} size={22} color={hardReject ? colors.danger : colors.navy} />
+                <Card style={{ ...styles.status, backgroundColor: hardReject ? colors.dangerBg : colors.inset }}>
+                  <Ionicons name={hardReject ? 'alert-circle-outline' : 'paper-plane-outline'} size={22} color={hardReject ? colors.danger : colors.ink} />
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={styles.statusTitle}>{hardReject ? 'Belge kabul edilmedi' : 'Gönderildi, incelemede'}</Text>
                     <Text style={styles.small}>{hardReject ? REASONS[(result as CheckResult).status] : 'Ekibimiz inceleyince bildirim gelir.'}</Text>
-                    {warnings.map((w) => <Text key={w} style={[styles.small, { color: '#7A5600' }]}>• {w}</Text>)}
+                    {warnings.map((w) => <Text key={w} style={[styles.small, { color: colors.amber }]}>• {w}</Text>)}
                   </View>
                 </Card>
               )}
@@ -150,7 +150,7 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
                     {PROFESSIONS.map((x) => (
                       <Pressable key={x.key} onPress={() => setProfession(x.key)} accessibilityRole="radio" accessibilityState={{ checked: profession === x.key }}
                         style={[styles.option, profession === x.key && styles.optionOn]}>
-                        <Ionicons name={profession === x.key ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.navy} />
+                        <Ionicons name={profession === x.key ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.ink} />
                         <Text style={styles.optionText}>{x.label}</Text>
                       </Pressable>
                     ))}
@@ -172,7 +172,7 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
                     <Text style={styles.small}>3. PDF'i değiştirmeden burada seç. Fotoğraf ya da tarama kabul edilmez.</Text>
                     <Text style={styles.small}>Klinik psikologsan yüksek lisans ya da doktora derecen belgede görünmeli. Yurt dışı mezunsan YÖK denklik belgeni yükle.</Text>
                     <Pressable onPress={choose} style={styles.pick} accessibilityRole="button">
-                      <Ionicons name="document-attach-outline" size={20} color={colors.navy} />
+                      <Ionicons name="document-attach-outline" size={20} color={colors.ink} />
                       <Text style={[styles.optionText, { flex: 1 }]} numberOfLines={1}>{pdf ? pdf.name : 'PDF seç'}</Text>
                       {pdf && <Text style={styles.small}>{Math.max(1, Math.round(pdf.size / 1024))} KB</Text>}
                     </Pressable>
@@ -195,14 +195,14 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { fontSize: 17, fontWeight: '700', color: colors.navy },
+  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, marginBottom: 8 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  link: { fontSize: 14, fontWeight: '700', color: colors.navy },
+  link: { fontSize: 14, fontWeight: '700', color: colors.ink },
   status: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 },
   statusTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingVertical: 11 },
-  optionOn: { borderColor: colors.navy, borderWidth: 1.5 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', ...shadow.card, paddingHorizontal: 12, paddingVertical: 11 },
+  optionOn: { borderColor: colors.ink, borderWidth: 1.5 },
   optionText: { fontSize: 14, fontWeight: '600', color: colors.text },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.navy, paddingHorizontal: 12, paddingVertical: 12, marginTop: 6 },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.ink, paddingHorizontal: 12, paddingVertical: 12, marginTop: 6 },
 });

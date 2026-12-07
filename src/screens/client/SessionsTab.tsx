@@ -70,7 +70,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   ].filter((g) => g.list.length);
 
   if (missing) return <Notice icon="construct-outline" text="Seans planlama için veritabanı güncellemesi bekleniyor (ortak 20261105100000_sessions.sql)." />;
-  if (!sessions || !att) return <ActivityIndicator color={colors.navy} style={{ marginTop: 30 }} />;
+  if (!sessions || !att) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
   return (
     <View style={{ gap: 12, marginTop: 6 }}>
@@ -93,7 +93,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
             <Pressable onPress={() => setOpen((o) => ({ ...o, [g.key]: !isOpen }))} accessibilityRole="button" accessibilityState={{ expanded: isOpen }}
               accessibilityLabel={`${g.title}, ${g.list.length} seans`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[s.body, { fontWeight: '700', color: colors.navy }]}>{g.title} <Text style={{ fontWeight: '500', color: colors.muted }}>· {g.list.length}</Text></Text>
+                <Text style={[s.body, { fontWeight: '700', color: colors.text }]}>{g.title} <Text style={{ fontWeight: '500', color: colors.muted }}>· {g.list.length}</Text></Text>
                 {!isOpen && <Text style={s.small} numberOfLines={1}>{g.hint}</Text>}
               </View>
               <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
@@ -121,7 +121,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
             {isOpen && g.key === 'up' && !more && upSplit.more.length > 0 && (
               <Pressable onPress={() => setMore(true)} accessibilityRole="button" accessibilityLabel={`Dahasını göster, ${upSplit.more.length} seans`}
                 style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.line }, pressed && { opacity: 0.6 }]}>
-                <Text style={[s.body, { fontWeight: '600', color: colors.navy }]}>{`Dahasını göster (${upSplit.more.length})`}</Text>
+                <Text style={[s.body, { fontWeight: '600', color: colors.ink }]}>{`Dahasını göster (${upSplit.more.length})`}</Text>
               </Pressable>
             )}
           </View>

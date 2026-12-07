@@ -5,15 +5,15 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import type { ClientCtx } from './ClientScreen';
 import { EvalAdvice } from './report/TrendView';
 import { routineInsights, type Section, type InsightKey } from '../../lib/routineInsights';
-import { TAG_FG } from '../../lib/trendCharts';
 import { shortDate } from '../../lib/trendText';
 import { track } from '../../lib/track';
 
-const tagColor = (good: boolean | null) => (good === null ? TAG_FG.same : good ? TAG_FG.good : TAG_FG.bad);
+// yön etiketi veri rengi: olumlu yeşil, olumsuz kırmızı, değişmedi gri
+const tagColor = (good: boolean | null) => (good === null ? colors.muted : good ? colors.ok : colors.danger);
 
 function Body({ s }: { s: Section }) {
   return (
@@ -92,8 +92,8 @@ export default function RoutineInsights({ ctx }: { ctx: ClientCtx }) {
 
 const st = StyleSheet.create({
   wrap: { marginTop: 22, gap: 8 },
-  heading: { fontSize: 13, fontWeight: '700', color: colors.navy },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 16 },
+  heading: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 16, ...shadow.card },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 10 },
   title: { fontSize: 14, fontWeight: '600', color: colors.text },
@@ -107,7 +107,7 @@ const st = StyleSheet.create({
   rowLabel: { fontSize: 13, color: colors.text },
   rowNote: { fontSize: 11.5, color: colors.muted, marginTop: 1 },
   rowValue: { fontSize: 13, fontWeight: '700', color: colors.text },
-  kicker: { fontSize: 12, fontWeight: '800', color: colors.navy, letterSpacing: 0.3 },
+  kicker: { fontSize: 12, fontWeight: '800', color: colors.text, letterSpacing: 0.3 },
   note: { fontSize: 13, color: colors.text, lineHeight: 18 },
   noteMeta: { color: colors.muted },
   need: { fontSize: 12.5, color: colors.muted, lineHeight: 17 },

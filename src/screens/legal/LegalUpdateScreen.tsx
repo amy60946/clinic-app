@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   scroll: { padding: 24, flexGrow: 1, justifyContent: 'center' },
   card: { width: '100%', maxWidth: 440, alignSelf: 'center', backgroundColor: colors.card, borderRadius: radius.lg, padding: 22, gap: 14 },
   brand: { fontSize: 12, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
-  title: { fontSize: 18, fontWeight: '700', color: colors.navy, marginTop: -6 },
+  title: { fontSize: 18, fontWeight: '700', color: colors.ink, marginTop: -6 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   footer: { width: '100%', maxWidth: 440, alignSelf: 'center' },
 });

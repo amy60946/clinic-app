@@ -34,6 +34,7 @@ export const WORK_START = '08:30';
 export const WORK_END = '19:00';
 export const NUDGE_TIME = '10:00';
 
+// trial_ending: cihazda artık planlanmaz (deneme kalktı, kullanıcı kararı 7 Aralık 2026); sunucudan gelen eski bildirim yine üyeliği açsın diye türde durur
 export type NudgeType = 'invite_none' | 'invite_expiring' | 'training_none' | 'training_draft' | 'trial_ending';
 // ref: dokununca açılacak şey (davet kodu, danışan bağı); metne girmez
 export type PlannedNudge = { id: string; type: NudgeType; fireAt: string; title: string; body: string; ref: string | null };
@@ -49,8 +50,6 @@ export type NudgeInput = {
   invites: { id: string; sentAt: string; expiresAt: string; acceptedAt: string | null; open: boolean }[];
   // mine: false → eğitim hatırlatması bu uzmana düşmez (sorumlusu başkası); "danışanı var mı" sayımına yine girer
   clients: { id: string; linkedAt: string; hasTraining: boolean; drafts: { id: string; since: string }[]; mine?: boolean }[];
-  trialEndsAt: string | null;
-  purchased: boolean;
   history: FiredNudge[];
   enabled: boolean;                 // Ayarlar › "Hatırlatmalar ve ipuçları"
   appOpenedAt?: string | null;      // uygulamanın son açılışı (açıkken hesaplanıyorsa = now)
@@ -77,10 +76,9 @@ export const NUDGE_TEXT = {
   invite_expiring_today: 'Gönderdiğin davetin süresi bugün doluyor. İstersen yeniden gönderebilirsin.',
   training_none: 'Yeni bir aile bağlandı. İlk eğitimi oluşturmak ister misin?',
   training_draft: 'Taslakta bekleyen bir eğitimin var. Etkin yaptığında ebeveyn görmeye başlar.',
-  trial_ending: (days: number) => `Denemen ${days} gün sonra bitiyor. Paketleri iPhone ya da iPad'deki uygulamadan görebilirsin.`,
 };
 
-// Karşılaştırma grubu: kullanıcıların sabit %10'u (kimliğin FNV-1a özeti) deneme bitişi dışında hatırlatma almaz
+// Karşılaştırma grubu: kullanıcıların sabit %10'u (kimliğin FNV-1a özeti) hatırlatma almaz
 export function inHoldout(userId: string): boolean {
   let h = 0x811c9dc5;
   for (let i = 0; i < userId.length; i++) { h ^= userId.charCodeAt(i); h = Math.imul(h, 0x01000193); }
@@ -91,7 +89,6 @@ const isWorkday = (day: string) => weekdayOf(day) <= 5;
 const at = (day: string, hhmm: string) => Date.parse(trToIso(day, hhmm));
 const iso = (ms: number) => new Date(ms).toISOString();
 const dayOf = (ms: number) => trDay(iso(ms));
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 const isCapped = (t: NudgeType) => CAPPED.includes(t);
 
 export function planNudges(input: NudgeInput): NudgePlan {
@@ -102,22 +99,6 @@ export function planNudges(input: NudgeInput): NudgePlan {
   const has = (id: string) => firedAt(id) !== null;
   const holdout = inHoldout(input.userId);
   const out: PlannedNudge[] = [];
-
-  /* Deneme bitişi: hesap bilgisi. Tek hatırlatma, bitişten 3 gün önce 10:00; hafta sonuna denk gelirse önceki cuma.
-     Sınırlara, anahtara, karşılaştırma grubuna ve "bugün açıldı" kuralına bağlı değildir. Gün sayısı gerçek farktır
-     (cumaya çekilince 4 ya da 5), "3 gün" diye yanlış söylenmez. */
-  let trialDay: string | null = null;
-  if (input.isOwner && !input.purchased && input.trialEndsAt && !has(`${NUDGE_PREFIX}trial_ending`)) {
-    const endDay = trDay(input.trialEndsAt);
-    let day = addDays(endDay, -3);
-    const wd = weekdayOf(day);
-    if (wd > 5) day = addDays(day, 5 - wd);
-    const t = at(day, NUDGE_TIME);
-    if (t > now) {
-      trialDay = day;
-      out.push({ id: `${NUDGE_PREFIX}trial_ending`, type: 'trial_ending', fireAt: iso(t), title: NUDGE_TITLE, body: NUDGE_TEXT.trial_ending(daysBetween(day, endDay)), ref: null });
-    }
-  }
 
   /* Durma kuralı: son üç hatırlatmaya dokunulmadı ve 24 saat içinde amaçları da gerçekleşmediyse 14 gün hiçbir şey planlanmaz.
      Önceki aradan önce gönderilenler yeniden sayılmaz. */
@@ -134,7 +115,7 @@ export function planNudges(input: NudgeInput): NudgePlan {
   });
   if (!input.enabled || holdout || pausedUntil > now) return done();
 
-  /* Sınırlar (deneme bitişi dışındakilerin hepsi birlikte): yalnız hafta içi 08:30–19:00; günde en çok 1, kayan 7 günde en çok 2;
+  /* Sınırlar (hepsi birlikte): yalnız hafta içi 08:30–19:00; günde en çok 1, kayan 7 günde en çok 2;
      aynı tür 7 gün içinde yeniden yok (sınırlı diziler hariç); uygulamanın açıldığı gün hatırlatma yok. */
   const taken = fired.filter((h) => isCapped(h.type)).map((h) => ({ t: Date.parse(h.firedAt), type: h.type }));
   const START = hhmmToMin(WORK_START), END = hhmmToMin(WORK_END);
@@ -146,7 +127,6 @@ export function planNudges(input: NudgeInput): NudgePlan {
     const day = dayOf(t), min = trMinutes(iso(t));
     if (t <= now || !isWorkday(day) || min < START || min > END) return false;
     if (openDay && day <= openDay) return false;
-    if (day === trialDay) return false;                       // deneme hatırlatmasının günü ona kalır
     if (taken.some((x) => dayOf(x.t) === day)) return false;
     if (!sequence && taken.some((x) => x.type === type && Math.abs(x.t - t) < 7 * DAY)) return false;
     return weeklyOk(t);

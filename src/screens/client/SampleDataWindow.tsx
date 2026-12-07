@@ -19,8 +19,8 @@ export type SampleWhere = 'report' | 'routines';
 export function SampleDataButton({ where, onPress, testID }: { where: SampleWhere; onPress: () => void; testID?: string }) {
   return (
     <Pressable onPress={() => { track('sample.data_open', { where }); onPress(); }} accessibilityRole="button" accessibilityLabel="Örnek veri" hitSlop={6}
-      testID={testID} style={({ pressed }) => [st.btn, pressed && { backgroundColor: '#F2F3F7' }]}>
-      <Ionicons name="eye-outline" size={15} color={colors.navy} />
+      testID={testID} style={({ pressed }) => [st.btn, pressed && { opacity: 0.7 }]}>
+      <Ionicons name="eye-outline" size={15} color={colors.sampleFg} />
       <Text style={st.btnText} numberOfLines={1}>Örnek veri</Text>
     </Pressable>
   );
@@ -41,7 +41,7 @@ export default function SampleDataWindow({ visible, onClose, what, children }: {
           </View>
           <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 48 }}>
             <View style={st.banner}>
-              <Ionicons name="eye-outline" size={16} color={colors.navy} style={{ marginTop: 2 }} />
+              <Ionicons name="eye-outline" size={16} color={colors.sampleFg} style={{ marginTop: 2 }} />
               <Text style={st.bannerText}>{`Örnek danışan ${SAMPLE_CHILD.name}'in verisi; sayılar örnektir. Yeterli kayıt toplanınca ${what} böyle görünür.`}</Text>
             </View>
             {visible && children}
@@ -86,15 +86,16 @@ export function SampleReport({ today }: { today: string }) {
 }
 
 const st = StyleSheet.create({
-  btn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  btnText: { fontSize: 12.5, fontWeight: '600', color: colors.navy },
+  // örnek veriye götüren her şey mor tonla (kullanıcı kararı 7 Aralık 2026: örnek içerik bir bakışta ayırt edilsin)
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.sampleEdge, backgroundColor: colors.sampleBg },
+  btnText: { fontSize: 12.5, fontWeight: '600', color: colors.sampleFg },
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 960, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
-  banner: { flexDirection: 'row', gap: 8, backgroundColor: '#EEF1FA', borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 16 },
-  bannerText: { flex: 1, minWidth: 0, fontSize: 13, color: colors.navy, lineHeight: 18 },
-  reportTitle: { fontSize: 20, fontWeight: '800', color: colors.navy },
+  title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.sampleFg },
+  banner: { flexDirection: 'row', gap: 8, backgroundColor: colors.sampleBg, borderWidth: 1, borderColor: colors.sampleEdge, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 16 },
+  bannerText: { flex: 1, minWidth: 0, fontSize: 13, color: colors.sampleFg, lineHeight: 18 },
+  reportTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
 });

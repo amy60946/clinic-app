@@ -39,7 +39,7 @@ export const PACKAGES: Record<PackageId, { title: string; who: string }> = {
 // öteki satırlar iki planda da açık. "Klinik notları" → "Notlar" (aynı karar). Ebeveyn eğitimi satırı yalnız bayrak açıkken.
 export type CompareRow = { label: string; free?: string; pro?: string };
 export const compareRows = (training: boolean): CompareRow[] => [
-  { label: 'Aile', free: '5', pro: 'Sınırsız' },
+  { label: 'Aile', free: String(FREE_FAMILIES), pro: 'Sınırsız' },
   { label: 'Ev rutinleri' },
   { label: 'Davranış kaydı' },
   { label: 'Seans ve takvim' },
@@ -80,13 +80,10 @@ export function billingStatus(me: ClinicianMe): Status {
 }
 export const hasAccess = (me: ClinicianMe) => me.access ?? me.active;
 
-export function daysLeft(iso: string | null | undefined): number {
-  if (!iso) return 0;
-  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400e3));
-}
-
+// plan 'trial': deneme kalktı (kullanıcı kararı 7 Aralık 2026); sunucu yine dönerse (free_plans SQL'i uygulanmamış sunucu ya da yönetimin
+// verdiği süre) sayaçsız "Sınırsız erişim" denir
 export const packageName = (me: ClinicianMe) =>
-  me.plan === 'solo' ? PRO.name : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Deneme' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
+  me.plan === 'solo' ? PRO.name : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Sınırsız erişim' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
 // Ücretsiz plan özeti: "2 / 3 aile" (sunucu alanları yoksa boş)
 export const familyUsage = (me: ClinicianMe) => (me.family_limit ? `${me.family_count ?? 0} / ${me.family_limit} aile` : '');
 

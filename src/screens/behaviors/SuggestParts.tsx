@@ -1,6 +1,6 @@
 // Hedef davranış formu › öneriler (7 Aralık 2026, kullanıcı isteği "öneri sistemi"; ortak akislar.md 24.1).
 // Uzman "Hedef davranış" alanına yazınca ad cihazda kütüphaneyle eşleşir (src/lib/behaviorSuggest.ts; yapay zekâ ve ağ yok).
-// Öneriler ilgili alanın hemen altında, tek bir görünümle (açık leylak kutu, "Öneri" etiketi); hiçbiri kendiliğinden uygulanmaz,
+// Öneriler ilgili alanın hemen altında, tek bir görünümle (gri kutu, "Öneri" etiketi); hiçbiri kendiliğinden uygulanmaz,
 // "Kullan" / "Ekle" ile gelir, uygulanan kaybolur, elle yazmak her zaman açık.
 // Alışkanlık gibi görünen adda rutin önerisi: hazır adım kataloğundan uyan en çok 4 adım, standart rutin önerisi sayfasında
 // (SuggestWindow, alttan; bu formun penceresinin içinde) seçili gelir; gönderim standart adımlarla.
@@ -25,9 +25,8 @@ export const DEBOUNCE_MS = 350;
 // Bir adın kütüphane kaydı (düzenlemede formdaki değerlerin hangi öneriden geldiğini bulmak için; suggestApplied.derive)
 export const entryFor = (title: string): LibraryEntry | null => suggest(title, LIBRARY)?.entry ?? null;
 
-const LILAC = '#F1EEFB';
-const LILAC_LINE = '#DDD6F5';
-const LILAC_INK = '#4B3FA8';
+// Öneri kutusu: kartın içindeki gri dolgu + siyah "Öneri" etiketi (yeni görünüm 7 Aralık 2026; önce açık leylak)
+const BOX = colors.inset;
 
 // Yazıyı 350 ms bekleyip eşleştirir. Pencere her açılışta yeni bir kanca: "behavior.suggest" aynı anahtar için bir kez.
 export function useBehaviorSuggest(text: string) {
@@ -113,7 +112,7 @@ function offerRoutine(entry: LibraryEntry | null, text: string, steps: (StepTemp
   const name = (!base ? 'Önerilen rutin' : /rutini$/i.test(base) ? base : `${base} rutini`).slice(0, 60).trim();
   const key = `suggest:${entry?.key ?? 'habit'}`;
   return {
-    id: key, key, source: 'catalog', title: name, subtitle: 'Öneriden', icon: 'sparkles-outline', tint: LILAC, repeat: 'daily', ages: [],
+    id: key, key, source: 'catalog', title: name, subtitle: 'Öneriden', icon: 'sparkles-outline', tint: BOX, repeat: 'daily', ages: [],
     tasks: steps.map((t) => ({
       id: t.key, title: t.title, emoji: t.emoji, skill: t.skill, category: (t.category as Category) ?? null, template_key: t.key,
       difficulty: t.difficulty, coins: t.coins, time: '',
@@ -215,23 +214,23 @@ export function OptionSuggest({ items, current, full, field, onAdd }: {
 }
 
 const st = StyleSheet.create({
-  box: { marginTop: -6, backgroundColor: LILAC, borderWidth: 1, borderColor: LILAC_LINE, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, gap: 4 },
-  label: { fontSize: 12.5, fontWeight: '700', color: LILAC_INK },
+  box: { marginTop: -6, backgroundColor: BOX, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, gap: 4 },
+  label: { fontSize: 12.5, fontWeight: '700', color: colors.ink },
   text: { fontSize: 13.5, color: colors.text, lineHeight: 19, flex: 1, minWidth: 0 },
   small: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
   why: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
   error: { fontSize: 13, color: colors.danger, fontWeight: '600', flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   btn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4, alignSelf: 'flex-start', flexShrink: 0 },
-  btnText: { fontSize: 13.5, fontWeight: '700', color: LILAC_INK, textDecorationLine: 'underline' },
-  badge: { backgroundColor: LILAC, borderWidth: 1, borderColor: LILAC_LINE, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 1, alignSelf: 'center' },
-  badgeText: { fontSize: 11, fontWeight: '700', color: LILAC_INK },
+  btnText: { fontSize: 13.5, fontWeight: '700', color: colors.ink, textDecorationLine: 'underline' },
+  badge: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 1, alignSelf: 'center' },
+  badgeText: { fontSize: 11, fontWeight: '700', color: colors.muted },
   panel: { gap: 6, paddingTop: 2 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: LILAC_LINE },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: colors.line },
   emoji: { fontSize: 16, flexShrink: 0 },
   stepTitle: { fontSize: 13.5, color: colors.text, flex: 1, minWidth: 0 },
   cta: { height: 44, marginTop: 4, alignSelf: 'flex-start', paddingHorizontal: 18 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 4 },
-  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: LILAC_LINE, backgroundColor: colors.card },
-  chipText: { fontSize: 13, fontWeight: '600', color: LILAC_INK },
+  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
 });

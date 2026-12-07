@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, Modal, StyleSheet, ActivityIndicator, RefreshControl, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, Modal, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
+import { MenuButton, useShell } from '../../lib/shell';
 import { Notice, Segmented, IconButton } from '../../components/ui';
 import PillTabs from '../../components/PillTabs';
 import { SwipeTabs } from '../../lib/tabSwipe';
@@ -102,7 +103,7 @@ const PILL_GAP = 10;
 const PROGRESS: readonly Section[] = ['summary', 'report'];
 
 export default function ClientScreen({
-  client, me, team = [], clients = [], initialTab = 'summary', initialFocus = null, sample, focusTab, onBack, onRevoked, onOpenNotification, onTeamChanged, onSwitch, footer, overlay,
+  client, me, team = [], clients = [], initialTab = 'summary', initialFocus = null, sample, focusTab, onBack, onRevoked, onOpenNotification, onTeamChanged, onSwitch, footer, overlay, starter,
 }: {
   client: Client; me: ClinicianMe; team?: Member[]; initialTab?: Tab; onBack: () => void; onRevoked: () => void;
   onOpenNotification: (n: AppNotification) => void;
@@ -114,6 +115,8 @@ export default function ClientScreen({
   overlay?: React.ReactNode;                       // örnek ailede yaptırarak öğreten tur: perde + kart, her şeyin üstünde
   focusTab?: Tab;                                  // tur adımı değişince o bölüm açılır
   initialFocus?: BehaviorFocus | null;             // bildirimden: Davranışlar ve Olaylar'da o kayıt açılır
+  // Danışanı olmayan hesapta örnek aile açılış sayfası olunca (K2 → E1, 7 Aralık 2026): her bölümün başında "Bu bir örnek aile" kartı
+  starter?: { onInvite: () => void; onTour: () => void };
 }) {
   const config = useClientConfig();
   const trainingOn = config.flag(PARENT_TRAINING_FLAG);
@@ -140,6 +143,8 @@ export default function ClientScreen({
   const [fab, setFab] = useState<FabSpec | null>(null);
   const insets = useSafeAreaInsets();
   const { desktop } = useLayout();
+  const shell = useShell();
+  const hasMenu = !!shell?.phone;   // kabuk çekmecesi varsa sol üstte menü düğmesi; yoksa (sağlayıcı yok) geri oku kalır
   const planOn = config.flag(CARE_PLAN_FLAG);
   const sections = useMemo(() => SECTIONS.filter((x) => (x.id !== 'goals' || planOn) && (x.id !== 'training' || trainingOn)), [planOn, trainingOn]);
   // Bölüm menüsü hep açık gelir; hamburger düğmesiyle kapatılıp açılır (kullanıcı kararı 11 Kasım 2026)
@@ -255,63 +260,104 @@ export default function ClientScreen({
     else if (!trainingOn && tab === 'training') go('routine');
   }, [planOn, trainingOn, tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const header = (
-    <View style={styles.header}>
-      {!bar && (
-        <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
-          accessibilityState={{ expanded: menuOpen }} hitSlop={8} style={styles.iconBtn}>
-          <Ionicons name="menu" size={20} color={colors.navy} />
+  const name = client.child_name || 'Adsız';
+  const meta = [ageText(data?.child?.birthday ?? null), client.parents ? `Ebeveyn: ${client.parents}` : '', `Onay\u00a0${new Date(client.consent_at).toLocaleDateString('tr-TR')}`]
+    .filter(Boolean).join('\u00a0· ');
+  const sampleTag = sample ? <Text style={styles.sampleTag}>Örnek</Text> : null;
+  // Telefon ve iPad görünümü: sabit üst çubuk (44): solda menü (ya da geri), ortada ad + ok (Danışan Bilgileri), sağda zil
+  const topBar = (
+    <View style={styles.topBar}>
+      {hasMenu ? <MenuButton /> : (
+        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Danışanlar" hitSlop={6} style={styles.roundBtn}>
+          <Ionicons name="chevron-back" size={20} color={colors.ink} />
         </Pressable>
       )}
-      {!sidebar && (
-        <Pressable onPress={onBack} accessibilityLabel="Danışanlar" hitSlop={8} style={styles.iconBtn}>
-          <Ionicons name="chevron-back" size={20} color={colors.navy} />
+      <View style={styles.topCenter}>
+        <Pressable onPress={() => { setInfoOpen(true); track('client.info'); }} accessibilityRole="button" accessibilityLabel={`${name}: Danışan Bilgileri`} hitSlop={6}
+          style={({ pressed }) => [styles.topName, pressed && { opacity: 0.7 }]}>
+          <Text style={styles.topNameText} numberOfLines={1}>{name}</Text>
+          <Ionicons name="chevron-down" size={14} color={colors.muted} />
         </Pressable>
-      )}
-      <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          {bar ? (
-            <Pressable onPress={() => { setInfoOpen(true); track('client.info'); }} accessibilityRole="button" accessibilityLabel={`${client.child_name || 'Adsız'}: Danışan Bilgileri`} hitSlop={6}
-              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4 }, pressed && { opacity: 0.7 }]}>
-              <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>
-              <Ionicons name="chevron-down" size={16} color={colors.muted} />
-            </Pressable>
-          ) : <Text style={styles.title}>{client.child_name || 'Adsız'}</Text>}
-          {sample && <Text style={styles.sampleTag}>Örnek aile</Text>}
-        </View>
-        <Text style={styles.subtitle}>
-          {[ageText(data?.child?.birthday ?? null), client.parents ? `Ebeveyn: ${client.parents}` : '', `Onay\u00a0${new Date(client.consent_at).toLocaleDateString('tr-TR')}`]
-            .filter(Boolean).join('\u00a0· ')}
-        </Text>
-        {!!teamLine && <Text style={styles.subtitle}>{teamLine}</Text>}
+        {sampleTag}
       </View>
+      <LayoutToggle />
+      {sample ? <View style={{ width: 44 }} /> : <Bell count={unreadByChild[client.child_id] ?? 0} onPress={() => setBell(true)} />}
+    </View>
+  );
+  // Geniş düzen: ad ve bilgiler soldaki bölüm kartında; menü kapalıyken başlıkta
+  const stripOn = !!ctx && !sample && (bar || tab !== 'sessions');
+  const strip = (inline: boolean) => (
+    <SessionStrip linkId={client.link_id} reloadKey={stripKey} style={inline ? { marginBottom: 0, flex: 1, minHeight: 56 } : undefined}
+      onOpen={() => { if (bar) setSessionsOpen(true); else go('sessions'); track('client.sessions_strip', { wide: !bar }); }} />
+  );
+  const header = bar ? null : (
+    <View style={styles.header}>
+      {!sidebar && (
+        <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü aç"
+          accessibilityState={{ expanded: false }} hitSlop={6} style={styles.squareBtn}>
+          <Ionicons name="menu" size={20} color={colors.ink} />
+        </Pressable>
+      )}
+      {sidebar ? (
+        <View style={{ flex: 1, minWidth: 0 }}>{stripOn && strip(true)}</View>
+      ) : (
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Tüm danışanlar" hitSlop={6}>
+              <Ionicons name="chevron-back" size={18} color={colors.muted} />
+            </Pressable>
+            <Text style={styles.title} numberOfLines={1}>{name}</Text>
+            {sampleTag}
+          </View>
+          <Text style={styles.subtitle}>{meta}</Text>
+          {!!teamLine && <Text style={styles.subtitle}>{teamLine}</Text>}
+        </View>
+      )}
       <LayoutToggle />
       {!sample && (
         <>
-          {!bar && (
-            <Pressable onPress={refresh} accessibilityLabel="Yenile" hitSlop={8} style={styles.iconBtn}>
-              <Ionicons name="refresh" size={18} color={colors.navy} />
-            </Pressable>
-          )}
+          <Pressable onPress={refresh} accessibilityRole="button" accessibilityLabel="Yenile" hitSlop={6} style={styles.squareBtn}>
+            <Ionicons name="refresh" size={18} color={colors.ink} />
+          </Pressable>
           <Bell count={unreadByChild[client.child_id] ?? 0} onPress={() => setBell(true)} />
         </>
       )}
     </View>
   );
 
+  // Örnek aile açılış sayfası olunca üstte kart (R4-BosOrnek; örnek aile mor tonla)
+  const starterCard = starter && !overlay ? (
+    <View style={styles.starter}>
+      <Text style={styles.starterTitle}>Bu bir örnek aile</Text>
+      <Text style={styles.starterText}>Sayılar örnektir. İlk aileni davet edince burada onun sayfası açılır.</Text>
+      <Pressable onPress={() => { track('starter.invite'); starter.onInvite(); }} accessibilityRole="button" testID="starter-invite"
+        style={({ pressed }) => [styles.starterCta, pressed && { opacity: 0.85 }]}>
+        <Ionicons name="mail-outline" size={18} color={colors.onInk} />
+        <Text style={styles.starterCtaText}>İlk aileni davet et</Text>
+      </Pressable>
+      <Pressable onPress={() => { track('starter.tour'); starter.onTour(); }} accessibilityRole="button" testID="starter-tour"
+        style={({ pressed }) => [styles.starterLink, pressed && { opacity: 0.6 }]}>
+        <Text style={styles.starterLinkText}>Kısa turu başlat</Text>
+      </Pressable>
+    </View>
+  ) : null;
+
   const body = (
     <>
       {header}
-      {!data && !error && <ActivityIndicator color={colors.navy} style={{ marginTop: 40 }} />}
+      {starterCard}
+      {!data && !error && <ActivityIndicator color={colors.ink} style={{ marginTop: 40 }} />}
       {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
       {revoked && <Notice icon="lock-closed-outline" text="Ebeveyn paylaşımı durdurmuş. Bu çocuğun verisine artık erişilemez." />}
-      {sample && <Notice icon="sparkles-outline" text="Örnek aile: gerçek bir aile bağlandığında göreceğin verinin örneği. Hiçbir şey kaydedilmez." />}
+      {sample && !starterCard && (
+        <View style={styles.sampleNote}>
+          <Ionicons name="sparkles-outline" size={18} color={colors.sampleFg} />
+          <Text style={styles.sampleNoteText}>Örnek aile: gerçek bir aile bağlandığında göreceğin verinin örneği. Hiçbir şey kaydedilmez.</Text>
+        </View>
+      )}
       {/* "Sıradaki seans" şeridi: telefonda seans penceresini, geniş ekranda (web) Seanslar bölümünü açar (geri bildirim 9: uygulamadaki
           şerit web'de yoktu). Seanslar bölümünün kendisinde gösterilmez. */}
-      {ctx && !sample && (bar || tab !== 'sessions') && (
-        <SessionStrip linkId={client.link_id} reloadKey={stripKey}
-          onOpen={() => { if (bar) setSessionsOpen(true); else go('sessions'); track('client.sessions_strip', { wide: !bar }); }} />
-      )}
+      {stripOn && !sidebar && strip(false)}
 
       {ctx && (
         <>
@@ -325,7 +371,7 @@ export default function ClientScreen({
             <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel={`Bölüm: ${sections.find((x) => x.id === tab)?.label ?? ''}. Menüyü aç`} style={styles.closedMenu}>
               <Text style={styles.closedMenuText} numberOfLines={1}>{sections.find((x) => x.id === tab)?.label ?? ''}</Text>
               {Object.keys(dots).some((k) => k !== tab) && <View style={styles.tabDot} />}
-              <Ionicons name="chevron-down" size={16} color={colors.navy} />
+              <Ionicons name="chevron-down" size={16} color={colors.ink} />
             </Pressable>
           )}
           {/* Rapor'un kendi pencere seçimi var (4–26 hafta, Davranış trendi): bu seçici orada yok. Ev Rutinleri'nin dönemleri sabit
@@ -371,34 +417,49 @@ export default function ClientScreen({
   return (
     <TabBarProvider visible={bar && !!ctx}>
     <SafeAreaView style={styles.safe}>
+      {bar && topBar}
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {sidebar && (
-          <View style={styles.sidebar}>
-            <Pressable onPress={onBack} style={styles.back} accessibilityRole="button">
-              <Ionicons name="chevron-back" size={16} color={colors.navy} />
-              <Text style={styles.backText}>Tüm Danışanlar</Text>
-            </Pressable>
-            <Pressable onPress={() => clients.length > 1 && !sample && setSwitcher(true)} style={styles.switch} accessibilityRole="button"
-              accessibilityLabel="Danışan değiştir">
-              <Text style={styles.switchText} numberOfLines={1}>{client.child_name || 'Adsız'}</Text>
-              {clients.length > 1 && !sample && <Ionicons name="chevron-down" size={16} color={colors.muted} />}
-            </Pressable>
-            {GROUPS.map((g) => (
-              <View key={g.id} style={{ gap: 2 }}>
-                <Text style={styles.group}>{g.label}</Text>
-                {sections.filter((s) => s.group === g.id).map((s) => {
-                  const on = s.id === tab;
-                  return (
-                    <Pressable key={s.id} onPress={() => go(s.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                      style={({ pressed }) => [styles.nav, on && styles.navOn, pressed && !on && { backgroundColor: '#ECEEF3' }]}>
-                      <Ionicons name={s.icon} size={17} color={on ? colors.navy : colors.muted} />
-                      <Text style={[styles.navText, on && { color: colors.navy, fontWeight: '700' }]}>{s.label}</Text>
-                      {dots[s.id] && <View style={styles.tabDot} />}
-                    </Pressable>
-                  );
-                })}
+          <View style={styles.sideWrap}>
+            {/* Bölüm menüsü tek kart (R3-WebDanisan): Tüm danışanlar · danışan değiştirici · bilgiler · Planla / Takip */}
+            <View style={styles.menuCard}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Pressable onPress={onBack} style={styles.back} accessibilityRole="button">
+                  <Ionicons name="chevron-back" size={16} color={colors.muted} />
+                  <Text style={styles.backText}>Tüm danışanlar</Text>
+                </Pressable>
+                <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü kapat" accessibilityState={{ expanded: true }}
+                  hitSlop={6} style={styles.menuClose}>
+                  <Ionicons name="menu" size={18} color={colors.muted} />
+                </Pressable>
               </View>
-            ))}
+              <Pressable onPress={() => clients.length > 1 && !sample && setSwitcher(true)} style={styles.switch} accessibilityRole="button"
+                accessibilityLabel="Danışan değiştir">
+                <Text style={styles.switchText} numberOfLines={1}>{name}</Text>
+                {sampleTag}
+                {clients.length > 1 && !sample && <Ionicons name="chevron-down" size={16} color={colors.muted} />}
+              </Pressable>
+              <View style={styles.metaBox}>
+                <Text style={styles.metaText}>{meta}</Text>
+                {!!teamLine && <Text style={styles.metaText}>{teamLine}</Text>}
+              </View>
+              {GROUPS.map((g) => (
+                <View key={g.id} style={{ gap: 2 }}>
+                  <Text style={styles.group}>{g.label}</Text>
+                  {sections.filter((x) => x.group === g.id).map((x) => {
+                    const on = x.id === tab;
+                    return (
+                      <Pressable key={x.id} onPress={() => go(x.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+                        style={({ pressed }) => [styles.nav, on && styles.navOn, pressed && !on && { backgroundColor: colors.inset }]}>
+                        <Ionicons name={x.icon} size={18} color={on ? colors.ink : colors.muted} />
+                        <Text style={[styles.navText, on && { fontWeight: '600' }]} numberOfLines={1}>{x.label}</Text>
+                        {dots[x.id] && <View style={styles.navDot} />}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ))}
+            </View>
           </View>
         )}
         <TabBarScrollView
@@ -407,9 +468,9 @@ export default function ClientScreen({
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.navy} />}
+          refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.muted} />}
         >
-          <View ref={contentRef} collapsable={false} style={[styles.column, sidebar && tab === 'goals' && { maxWidth: 1320 }, desktop && tab === 'behaviors' && { maxWidth: 1200 },
+          <View ref={contentRef} collapsable={false} style={[styles.column, sidebar && { maxWidth: 1040 }, sidebar && tab === 'goals' && { maxWidth: 1320 }, desktop && tab === 'behaviors' && { maxWidth: 1200 },
             !!footer && { paddingBottom: 170 }, pillOn && { paddingBottom: PILL_H + PILL_GAP + 8 }, fabOn && { paddingBottom: FAB_SIZE + FAB_GAP + 8 }]}>{body}</View>
         </TabBarScrollView>
       </View>
@@ -435,7 +496,7 @@ export default function ClientScreen({
       {!!ctx && !!topics && !!topicOpen && (
         <TopicSheet d={topics} id={topicOpen} onChange={setTopicOpen} onClose={() => setTopicOpen(null)} pin={pin} onPin={setPin} />
       )}
-      {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: 232 }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
+      {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: SIDE_W }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
       {owner && !sample && (
         <TeamAccessSheet visible={access} onClose={() => setAccess(false)} client={client} me={me} team={team}
@@ -515,8 +576,8 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
           </View>
           <ScrollView style={{ maxHeight: 420 }}>
             {clients.map((c) => (
-              <Pressable key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, pressed && { backgroundColor: '#F7F8FA' }]}>
-                <Text style={[styles.navText, c.link_id === current && { color: colors.navy, fontWeight: '700' }]} numberOfLines={1}>
+              <Pressable key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, (pressed || c.link_id === current) && { backgroundColor: colors.inset }]}>
+                <Text style={[styles.navText, c.link_id === current && { fontWeight: '600' }]} numberOfLines={1}>
                   {c.child_name || 'Adsız'}
                 </Text>
                 {!!c.parents && <Text style={styles.small} numberOfLines={1}>{c.parents}</Text>}
@@ -530,39 +591,63 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
 }
 
 
+// Geniş düzende bölüm kartı ve solundaki boşluk (alt bilgi bu kadar sağdan başlar)
+const MENU_W = 232;
+const SIDE_PAD = 20;
+const SIDE_W = MENU_W + SIDE_PAD;
+
+// Yeni görünüm (7 Aralık 2026): zemin `bg`, kart beyaz + dar gölge (çerçeve yok), vurgu siyah; örnek aile mor (`sample*`)
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40, flexGrow: 1 },
-  grid: { backgroundColor: '#ECEEF3', borderRadius: 10, padding: 3, gap: 3 },
-  gridRow: { flexDirection: 'row', gap: 3 },
-  gridItem: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 6, borderRadius: 8 },
-  gridActive: { backgroundColor: colors.card },
-  tabDot: { position: 'absolute', top: 5, right: 5, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.danger },
   column: { width: '100%', maxWidth: 960, alignSelf: 'center' },
+  // telefon / iPad görünümü üst çubuğu
+  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 4, backgroundColor: colors.bg },
+  topCenter: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  topName: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingHorizontal: 8, flexShrink: 1 },
+  topNameText: { fontSize: 17, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  // geniş düzen başlığı
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  closedMenu: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#ECEEF3', borderRadius: 10, paddingVertical: 11, paddingHorizontal: 14 },
-  closedMenuText: { fontSize: 14, fontWeight: '700', color: colors.navy, flexShrink: 1 },
-  title: { fontSize: 20, fontWeight: '700', color: colors.navy },
+  squareBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
+  title: { fontSize: 20, fontWeight: '700', color: colors.text, flexShrink: 1 },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  closedMenu: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: colors.card, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14, ...shadow.card },
+  closedMenuText: { fontSize: 14, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  tabDot: { position: 'absolute', top: 5, right: 5, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.ink },
   small: { fontSize: 12, color: colors.muted },
-  sampleTag: { fontSize: 11, fontWeight: '700', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
+  sampleTag: { fontSize: 12, fontWeight: '600', color: colors.sampleFg, backgroundColor: colors.sampleBg, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
+  sampleNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.sampleBg, borderWidth: 1, borderColor: colors.sampleEdge, borderRadius: radius.md, padding: 14, marginBottom: 12 },
+  sampleNoteText: { flex: 1, fontSize: 13, lineHeight: 18, color: colors.text },
+  starter: { backgroundColor: colors.sampleBg, borderWidth: 1, borderColor: colors.sampleEdge, borderRadius: radius.md, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8, marginBottom: 16 },
+  starterTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
+  starterText: { fontSize: 13, lineHeight: 18, color: colors.muted, marginTop: 4 },
+  starterCta: { marginTop: 12, height: 48, borderRadius: 24, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  starterCtaText: { fontSize: 15, fontWeight: '600', color: colors.onInk },
+  starterLink: { marginTop: 4, height: 40, alignItems: 'center', justifyContent: 'center' },
+  starterLinkText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   pillWrap: { position: 'absolute', alignItems: 'center' },
   fab: {
-    position: 'absolute', width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#0F1B3D', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+    position: 'absolute', width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center',
+    ...shadow.float,
   },
-  sidebar: { width: 232, paddingHorizontal: 12, paddingTop: 16, gap: 4, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.line, backgroundColor: '#FAFBFC' },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 6 },
-  backText: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  switch: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, marginVertical: 8 },
-  switchText: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.navy },
-  nav: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 10, borderRadius: radius.sm },
-  navOn: { backgroundColor: colors.today },
+  // geniş düzen: bölüm menüsü tek beyaz kart
+  sideWrap: { width: SIDE_W, paddingLeft: SIDE_PAD, paddingTop: 12 },
+  menuCard: { width: MENU_W, padding: 12, gap: 2, borderRadius: 12, backgroundColor: colors.card, ...shadow.card },
+  back: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 6 },
+  backText: { fontSize: 14, color: colors.muted },
+  menuClose: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  switch: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 10, borderRadius: 8 },
+  switchText: { flexShrink: 1, fontSize: 17, fontWeight: '600', color: colors.text },
+  metaBox: { paddingHorizontal: 10, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: 2 },
+  metaText: { fontSize: 13, lineHeight: 18, color: colors.muted },
+  group: { fontSize: 13, fontWeight: '600', color: colors.muted, height: 24, lineHeight: 24, paddingHorizontal: 10, marginTop: 12 },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 36, paddingHorizontal: 10, borderRadius: 8 },
+  navOn: { backgroundColor: colors.inset },
   navText: { flex: 1, fontSize: 14, color: colors.text },
-  group: { fontSize: 11, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6, paddingHorizontal: 10, marginTop: 10, marginBottom: 2 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(15,27,61,0.25)', alignItems: 'flex-start', paddingTop: 110, paddingLeft: 16 },
-  pop: { width: 300, backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
+  navDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.ink },
+  backdrop: { flex: 1, backgroundColor: colors.scrim, alignItems: 'flex-start', paddingTop: 110, paddingLeft: 16 },
+  pop: { width: 300, backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.sheet },
   popRow: { paddingHorizontal: 14, paddingVertical: 10, gap: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 });

@@ -69,7 +69,7 @@ function LiveNotes({ client, me }: Pick<ClientCtx, 'client' | 'me'>) {
         <Cta label="Notu kaydet" onPress={save} busy={busy} />
       </Card>
       <Label>{`Notlar (${notes?.length ?? 0})`}</Label>
-      {!notes ? <ActivityIndicator color={colors.navy} /> : notes.length === 0 ? <Empty text="Henüz not yok." /> : (
+      {!notes ? <ActivityIndicator color={colors.ink} /> : notes.length === 0 ? <Empty text="Henüz not yok." /> : (
         <View style={{ gap: 8 }}>
           {notes.map((n) => (
             <Card key={n.id} style={{ gap: 6 }}>

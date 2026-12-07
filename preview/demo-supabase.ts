@@ -526,7 +526,7 @@ function demoMembership(): Row | null {
 }
 
 // Ücretsiz plan (ortak proposed/20261201120000_free_plans.sql; Moyo Mercek 17): 5 aile, deneme yok. Önizlemede sınırı denemek için
-// tarayıcı deposunda demo.family_limit (kabuktaki "5 aile sınırını dene" 1 yapar ve örnek bir kilitli aile gösterir)
+// tarayıcı deposunda demo.family_limit (kabuktaki "Aile sınırını dene" 1 yapar ve örnek bir kilitli aile gösterir)
 const demoFamilyLimit = () => { try { return Number(localStorage.getItem('demo.family_limit')) || 3; } catch { return 3; } };
 function familyIds(clinicId: string): string[] {
   const seen: string[] = [];

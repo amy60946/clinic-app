@@ -24,7 +24,7 @@ export default function DateField({ mode, value, onChange, clearable, maximumDat
   const min = minimumDate ? ymd(minimumDate) : undefined;
   return (
     <View style={{
-      backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
+      backgroundColor: colors.inset, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
       flexDirection: 'row', alignItems: 'center', gap: 8,
     }}>
       {React.createElement('input', {
@@ -37,7 +37,7 @@ export default function DateField({ mode, value, onChange, clearable, maximumDat
         onChange: (e: { target: { value: string } }) => onChange(e.target.value || undefined),
         style: {
           flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', padding: '14px 0',
-          fontSize: 15, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', color: value ? colors.navy : colors.muted,
+          fontSize: 15, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', color: value ? colors.text : colors.muted,
         },
       })}
       {clearable && !!value && (

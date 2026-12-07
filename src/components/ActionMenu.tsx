@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Modal, StyleSheet, Platform, useWindowDimensions, GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, shadow } from '../theme';
 import { tick } from '../lib/haptics';
 
 // Uygulamanın kendi menüsü (kullanıcı isteği 3 Kasım 2026: "üç nokta, Sürüyor/Ulaşıldı gibi düğmelerin açılan pencereleri
@@ -60,9 +60,9 @@ function ActionMenu({ spec, onClose }: { spec: Open | null; onClose: () => void 
     <Pressable key={it.label} onPress={() => pick(it.checked ? undefined : it.onPress)} accessibilityRole="menuitem"
       accessibilityState={{ selected: !!it.checked }}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.item, (pressed || hovered) && styles.itemOn]}>
-      {!!it.icon && <Ionicons name={it.icon} size={18} color={it.destructive ? colors.hard.fg : colors.navy} />}
+      {!!it.icon && <Ionicons name={it.icon} size={18} color={it.destructive ? colors.danger : colors.ink} />}
       <View style={{ flex: 1, gap: 1 }}>
-        <Text style={[styles.label, it.destructive && { color: colors.hard.fg }, it.checked && { fontWeight: '800' }]}>{it.label}</Text>
+        <Text style={[styles.label, it.destructive && { color: colors.danger }, it.checked && { fontWeight: '800' }]}>{it.label}</Text>
         {!!it.hint && <Text style={styles.hint}>{it.hint}</Text>}
         {!!it.info && infoOf === it.label && <Text style={styles.info}>{it.info}</Text>}
       </View>
@@ -72,7 +72,7 @@ function ActionMenu({ spec, onClose }: { spec: Open | null; onClose: () => void 
           <Ionicons name={infoOf === it.label ? 'information-circle' : 'information-circle-outline'} size={20} color={colors.muted} />
         </Pressable>
       )}
-      {it.checked && <Ionicons name="checkmark" size={18} color={colors.navy} />}
+      {it.checked && <Ionicons name="checkmark" size={18} color={colors.ink} />}
     </Pressable>
   ));
   const head = (!!spec?.title || !!spec?.message) && (
@@ -110,19 +110,18 @@ function ActionMenu({ spec, onClose }: { spec: Open | null; onClose: () => void 
 }
 
 const styles = StyleSheet.create({
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8, 12, 24, 0.28)' },
-  pop: { position: 'absolute', backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: 6, borderWidth: 1, borderColor: colors.line,
-    shadowColor: '#0F1B3D', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.scrim },
+  pop: { position: 'absolute', backgroundColor: colors.card, borderRadius: 16, paddingVertical: 6, ...shadow.sheet },
   sheetWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingBottom: 18, gap: 8 },
-  sheet: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 6, overflow: 'hidden' },
+  sheet: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 6, overflow: 'hidden', ...shadow.sheet },
   cancel: { paddingVertical: 16, alignItems: 'center' },
   head: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 3, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, marginBottom: 4 },
-  title: { fontSize: 14, fontWeight: '800', color: colors.navy },
+  title: { fontSize: 14, fontWeight: '800', color: colors.text },
   message: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 48 },
-  itemOn: { backgroundColor: '#F1F4FA' },
+  itemOn: { backgroundColor: colors.inset },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, marginTop: 4 },
-  label: { fontSize: 15, fontWeight: '600', color: colors.navy },
+  label: { fontSize: 15, fontWeight: '600', color: colors.text },
   hint: { fontSize: 12, color: colors.muted },
-  info: { fontSize: 12.5, color: colors.text, lineHeight: 17, marginTop: 4, backgroundColor: '#F3F5FA', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  info: { fontSize: 12.5, color: colors.text, lineHeight: 17, marginTop: 4, backgroundColor: colors.inset, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
 });

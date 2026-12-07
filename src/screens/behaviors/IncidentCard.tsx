@@ -5,7 +5,7 @@
 // Son satır küçük çipler: uygulanan strateji ve çocuğun tepkisi (davranış kaydında şiddet). Ses ve davranış hedefi varsa kartın içinde.
 import React, { forwardRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors, radius } from '../../theme';
+import { colors, radius, shadow } from '../../theme';
 import AbcVoice from '../../components/AbcVoice';
 import { Incident, responseLabel, dayLabel, timeLabel } from '../../lib/behaviors';
 import type { AbcEvent } from '../../lib/metrics';
@@ -104,26 +104,26 @@ export function ChoiceChip({ text }: { text: string }) {
 }
 
 const st = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 10 },
-  hl: { backgroundColor: colors.medium.bg, borderColor: colors.navy },
+  card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent', ...shadow.card },
+  hl: { backgroundColor: colors.amberBg, borderColor: colors.amber },
   inner: { paddingHorizontal: 12, paddingVertical: 10, gap: 4, minHeight: 44 },
   audio: { paddingHorizontal: 12, paddingBottom: 10, marginTop: -4 },
   top: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   head: { flex: 1, minWidth: 0, fontSize: 12.5, color: colors.muted },
-  day: { fontWeight: '700', color: colors.navy },
-  measure: { flexShrink: 0, fontSize: 14, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
+  day: { fontWeight: '700', color: colors.text },
+  measure: { flexShrink: 0, fontSize: 14, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tagRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tag: { backgroundColor: colors.today, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, flexShrink: 0 },
-  tagText: { fontSize: 11.5, fontWeight: '700', color: '#2C4A9A' },
-  goal: { fontSize: 12, fontWeight: '600', color: '#2C4A9A', flexShrink: 1 },
+  tag: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, flexShrink: 0 },
+  tagText: { fontSize: 11.5, fontWeight: '700', color: colors.ink },
+  goal: { fontSize: 12, fontWeight: '600', color: colors.ink, flexShrink: 1 },
   behavior: { fontSize: 14, fontWeight: '600', color: colors.text, lineHeight: 19, flexShrink: 1 },
   line: { fontSize: 13.5, color: colors.text, lineHeight: 19, flexShrink: 1 },
   lineLabel: { color: colors.muted },
   part: { gap: 3 },
   partHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  choiceChip: { alignSelf: 'flex-start', flexShrink: 1, maxWidth: '100%', borderWidth: 1, borderColor: '#C9CEDA', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-  choiceText: { fontSize: 12.5, color: colors.navy, lineHeight: 17 },
+  choiceChip: { alignSelf: 'flex-start', flexShrink: 1, maxWidth: '100%', backgroundColor: colors.inset, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  choiceText: { fontSize: 12.5, color: colors.text, lineHeight: 17 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
-  chip: { backgroundColor: '#F2F4F7', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
+  chip: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
   chipText: { fontSize: 12, color: colors.text, fontWeight: '600', flexShrink: 1 },
 });
