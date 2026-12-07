@@ -13,6 +13,8 @@ import { skillName } from '../../skills';
 import { repeatSummary } from './SuggestionEditor';
 import type { ClientCtx } from './ClientScreen';
 import RoutineInsights from './RoutineInsights';
+import SampleDataWindow, { SampleDataButton } from './SampleDataWindow';
+import { sampleClient } from '../../lib/sample';
 import SuggestionsTab from './SuggestionsTab';
 import { listSuggestions } from '../../lib/clinic';
 import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
@@ -33,7 +35,6 @@ const DAY_FULL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cuma
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 // ekran okuyucu için tam gün adı ("Salı, 1 Aralık")
 const dayName = (d: string) => `${DAY_FULL[isoDow(d) - 1]}, ${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
-const shortDay = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1].slice(0, 3)}`;
 
 // Ekran okuyucu metni. Gün simgesi hem haftalık kutularda hem adım ayrıntısının gün gün listesinde aynı (Box, BOX).
 const CELL: Record<CellState, { label: string }> = {
@@ -49,7 +50,7 @@ const CELL: Record<CellState, { label: string }> = {
 
 // Son 7 gün kutusu: dolu = onaylandı, açık dolu = onay bekliyor, kesikli = işaretlenmedi, kırmızı çerçeve = "Yapamam" / ret,
 // alt çizgi = planlı değil. Ayrım yalnız renkle değil, biçimle de (dolu / kesikli / çerçeve / çizgi).
-// Açıklama yalnız açık kartın altında, kısa tek satır (kullanıcı geri bildirimi 7 Aralık 2026).
+// Açıklama yalnız açık kartın altında, kısa tek satır; sonunda "Bugün sayılmaz" (kullanıcı geri bildirimi 7 Aralık 2026).
 const INK = '#4A4670';
 type BoxKind = 'done' | 'wait' | 'none' | 'no' | 'off';
 const BOX: Record<CellState, BoxKind> = { approved: 'done', waiting: 'wait', declined: 'no', rejected: 'no', retry: 'no', missed: 'none', today: 'off', off: 'off' };
@@ -76,8 +77,11 @@ const CLS: Record<StepClass, { bg: string; fg: string }> = {
 };
 const pc = (v: number | null) => (v === null ? '–' : `%${v}`);
 
-export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onView: (v: RoutineView) => void }) {
-  const { view, onView, data, client, today } = ctx;
+// example: "Örnek veri" penceresinde örnek danışanın salt okunur hâli (öneri, adım ayrıntısı, tur hedefi yok)
+export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onView: (v: RoutineView) => void; example?: boolean }) {
+  const { view, onView, data, client, today, example } = ctx;
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const sampleBtn = !data.sample && <SampleDataButton where="routines" onPress={() => setSampleOpen(true)} testID="sample-data-routines" />;
   // Öneriler bir sekme değil, bir eylem (kullanıcı isteği 30 Ekim 2026): "+ Aileye öner" ve "Önerdiklerin" aynı pencereyi açar.
   // 'suggest' görünümü eski bildirim bağlantıları için pencereyi "Önerdiklerin"de açar; arkada rutin kartları kalır.
   const [sheet, setSheet] = useState<'suggest' | 'sent' | null>(view === 'suggest' ? 'sent' : null);
@@ -126,7 +130,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   const realCards = cards.filter((c) => c.id !== NO_ROUTINE).length;
   const card = (c: RoutineCard, i: number) => (
     <RoutineCardView key={c.id} card={c} topic={built!.topics.get(c.id)!} open={isOpen(c, i)} onToggle={() => toggle(c, i)} first={i === 0}
-      narrow={!two && width < 420} tight={!two && width > 0 && width < 352} onStep={(s) => setOpen(s.task)} />
+      narrow={!two && width < 420} tight={!two && width > 0 && width < 352} onStep={example ? undefined : (s) => setOpen(s.task)} coach={!example} />
   );
   return (
     <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== width) setWidth(w); }}>
@@ -151,7 +155,10 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
           <SmallButton label="Yeniden dene" onPress={() => setTurn((n) => n + 1)} />
         </View>
       ) : !board ? <ActivityIndicator color={colors.navy} style={{ marginTop: 28 }} /> : !cards.length ? (
-        <Empty text="Son 4 haftada planlı adım yok. Adımlar, ebeveynin Moyo'da eklediği ya da önerini onayladığı rutinlerden gelir." />
+        <>
+          <Empty text="Son 4 haftada planlı adım yok. Adımlar, ebeveynin Moyo'da eklediği ya da önerini onayladığı rutinlerden gelir." />
+          {!!sampleBtn && <View style={{ alignItems: 'flex-start', marginTop: 10 }}>{sampleBtn}</View>}
+        </>
       ) : (
         <>
           {board.support.length > 0 && (
@@ -160,13 +167,17 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
               {board.support.map((s, i) => (
                 <Text key={s.task.id}>
                   {i > 0 ? ', ' : ''}
-                  <Text onPress={() => { track('routine.support'); setOpen(s.task); }} accessibilityRole="link" style={styles.supportLink}>{s.task.title}</Text>
+                  {example ? <Text style={{ fontWeight: '700' }}>{s.task.title}</Text>
+                    : <Text onPress={() => { track('routine.support'); setOpen(s.task); }} accessibilityRole="link" style={styles.supportLink}>{s.task.title}</Text>}
                   {` (${s.routine})`}
                 </Text>
               ))}
             </Text>
           )}
-          <Text style={styles.count}>{realCards > 0 ? `${realCards} rutin · ${steps} adım` : `${steps} adım`}</Text>
+          <View style={styles.countRow}>
+            <Text style={styles.count}>{realCards > 0 ? `${realCards} rutin · ${steps} adım` : `${steps} adım`}</Text>
+            {sampleBtn}
+          </View>
           {two ? (
             <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', marginTop: 8 }}>
               {[0, 1].map((col) => (
@@ -175,23 +186,20 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
             </View>
           ) : <View style={{ gap: 14, marginTop: 8 }}>{cards.map(card)}</View>}
 
-          <Text style={styles.note}>
-            {`Kutular ${shortDay(board.dates[0])} – ${shortDay(board.dates[6])} (bugün sayılmaz). ${board.weeks} hafta: ilk 4 haftanın onay oranı → son 4 haftanın onay oranı; rapordaki dönemle aynı. Adıma dokununca gün gün geçmişi açılır.`}
-          </Text>
-          {!!ctx.openReport && (
-            <Pressable onPress={ctx.openReport} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'flex-start', marginTop: 12 }}>
-              <Text style={styles.link}>Raporda aç ›</Text>
-            </Pressable>
-          )}
 
           {/* Eski "Oranlar" sekmesinin yerinde rutin analizi (beceri alanı, motive etme, "Yapamam", ebeveynin onaylamadıkları; rapor.md §3.3b) */}
           <RoutineInsights ctx={inner} />
         </>
       )}
 
-      <TaskDetail task={open} ctx={inner} onClose={() => { setOpen(null); emit('routine_row'); }} />
+      {!example && <TaskDetail task={open} ctx={inner} onClose={() => { setOpen(null); emit('routine_row'); }} />}
       {!data.sample && <SentCount ctx={ctx} onCount={setSent} />}
-      <Modal visible={!!sheet} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
+      {!data.sample && (
+        <SampleDataWindow visible={sampleOpen} onClose={() => setSampleOpen(false)} what="rutinler">
+          <SampleRoutines ctx={ctx} />
+        </SampleDataWindow>
+      )}
+      {!example && <Modal visible={!!sheet} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
         <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
           <View style={styles.column}>
             <View style={styles.sheetHead}>
@@ -207,9 +215,15 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
             </ScrollView>
           </View>
         </SafeAreaView>
-      </Modal>
+      </Modal>}
     </View>
   );
+}
+
+// "Örnek veri" penceresinin içeriği: örnek danışan Deniz'in Ev Rutinleri'si (salt okunur)
+function SampleRoutines({ ctx }: { ctx: ClientCtx }) {
+  const s = useMemo(() => sampleClient(ctx.today), [ctx.today]);
+  return <HomeRoutines {...ctx} client={s.client} data={s.data} view="week" onView={() => {}} example />;
 }
 
 // "Önerdiklerin (n)" sayısı pencere açılmadan da görünsün
@@ -220,8 +234,10 @@ function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => v
 
 /* ---------- Rutin kartı ---------- */
 
-function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, onStep }: {
-  card: RoutineCard; topic: Topic; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; tight: boolean; onStep: (s: StepLine) => void;
+function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, onStep, coach }: {
+  card: RoutineCard; topic: Topic; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; tight: boolean;
+  onStep?: (s: StepLine) => void;   // yoksa (örnek veri penceresi) adım satırı dokunulmaz
+  coach: boolean;                   // yardım turunun hedefi (örnek veri penceresinde yok)
 }) {
   // Küçük telefonda (≤ 390 px) kutular biraz küçülür: "Desteğe ihtiyaç duyan" etiketi ad sütununa tek satır sığsın
   const size = tight ? 11 : narrow ? 13 : 16, gap = tight ? 2 : 3;
@@ -238,29 +254,31 @@ function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, on
           {card.steps.map((s, i) => {
             const cls = s.cls ? CLS[s.cls] : FEW;   // sınıf için kayıt yetmiyorsa rapordaki gibi "az veri"
             const clsName = s.cls ?? 'Az veri';
-            return (
-              <CoachTarget key={s.task.id} id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>
-                <Pressable onPress={() => onStep(s)} accessibilityRole="button"
-                  accessibilityLabel={`${s.task.title}, ${clsName}, son 4 hafta ${s.rate4 === null ? 'kayıt yok' : `yüzde ${s.rate4}`}. Ayrıntıyı aç`}
-                  style={({ pressed }) => [styles.stepRow, styles.rowLine, pressed && { backgroundColor: '#F7F8FA' }]}>
-                  <View style={{ flex: 1, minWidth: 0, gap: 4, alignItems: 'flex-start' }}>
-                    <Text style={styles.step} numberOfLines={2}>{s.task.emoji ? `${s.task.emoji} ` : ''}{s.task.title}</Text>
-                    <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]} numberOfLines={1}>{clsName}</Text>
-                  </View>
-                  <View style={{ width: cellsW, flexDirection: 'row', gap }}>
-                    {s.cells.map((c) => (
-                      <View key={c.date} accessibilityLabel={`${dayName(c.date)}: ${CELL[c.state].label}`}><Box kind={BOX[c.state]} size={size} /></View>
-                    ))}
-                  </View>
-                  <Text style={styles.rate}>{pc(s.rate4)}</Text>
-                </Pressable>
-              </CoachTarget>
+            const row = (
+              <Pressable onPress={onStep && (() => onStep(s))} disabled={!onStep} accessibilityRole={onStep ? 'button' : undefined}
+                accessibilityLabel={`${s.task.title}, ${clsName}, son 4 hafta ${s.rate4 === null ? 'kayıt yok' : `yüzde ${s.rate4}`}${onStep ? '. Ayrıntıyı aç' : ''}`}
+                style={({ pressed }) => [styles.stepRow, styles.rowLine, pressed && !!onStep && { backgroundColor: '#F7F8FA' }]}>
+                <View style={{ flex: 1, minWidth: 0, gap: 4, alignItems: 'flex-start' }}>
+                  <Text style={styles.step} numberOfLines={2}>{s.task.emoji ? `${s.task.emoji} ` : ''}{s.task.title}</Text>
+                  <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]} numberOfLines={1}>{clsName}</Text>
+                </View>
+                <View style={{ width: cellsW, flexDirection: 'row', gap }}>
+                  {s.cells.map((c) => (
+                    <View key={c.date} accessibilityLabel={`${dayName(c.date)}: ${CELL[c.state].label}`}><Box kind={BOX[c.state]} size={size} /></View>
+                  ))}
+                </View>
+                <Text style={styles.rate}>{pc(s.rate4)}</Text>
+              </Pressable>
             );
+            return coach
+              ? <CoachTarget key={s.task.id} id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>{row}</CoachTarget>
+              : <React.Fragment key={s.task.id}>{row}</React.Fragment>;
           })}
-          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: dolu onaylandı, açık dolu bekliyor, kesikli kayıt yok, kırmızı çerçeve yapamam ya da ret, alt çizgi planlı değil">
+          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: dolu onaylandı, açık dolu bekliyor, kesikli kayıt yok, kırmızı çerçeve yapamam ya da ret, alt çizgi planlı değil; bugün sayılmaz">
             {LEGEND.map((l) => (
               <View key={l.kind} style={styles.legendItem}><Box kind={l.kind} size={10} /><Text style={styles.legendText}>{l.label}</Text></View>
             ))}
+            <View style={styles.legendItem}><Text style={styles.legendText}>Bugün sayılmaz</Text></View>
           </View>
         </View>
       )}
@@ -358,7 +376,8 @@ const styles = StyleSheet.create({
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 4 },
-  count: { fontSize: 12.5, color: colors.muted, marginTop: 14 },
+  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 },
+  count: { flexShrink: 1, fontSize: 12.5, color: colors.muted },
   add: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
   addText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
@@ -374,8 +393,6 @@ const styles = StyleSheet.create({
   rate: { width: 54, textAlign: 'right', fontSize: 14, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  note: { fontSize: 11.5, color: colors.muted, marginTop: 8, lineHeight: 17 },
-  link: { fontSize: 13.5, fontWeight: '700', color: colors.navy },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, paddingHorizontal: 16, paddingVertical: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendText: { fontSize: 11, color: colors.muted, lineHeight: 15 },

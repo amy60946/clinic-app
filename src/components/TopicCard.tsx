@@ -4,19 +4,18 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { colors, radius } from '../theme';
 import { Sized } from './charts';
-import SampleFold from './SampleFold';
 import { sparkPath } from '../lib/routineCards';
-import { hasLine, sparkValues, SAMPLE_TOPIC, type Topic } from '../lib/topics';
+import { hasLine, sparkValues, type Topic } from '../lib/topics';
 import { TAG_FG } from '../lib/trendCharts';
 
 // Konu kartı: uygulamadaki tek "kapalı kart" biçimi (kullanıcı kararı 7 Aralık 2026). Ev Rutinleri'ndeki kapalı rutin kartı
 // örnek alındı: solda ad + alt satır, sağda son dönemin değeri; altında 12 haftalık küçük çizgi, "ilk → son" ve yön etiketi.
 // Aynı kart: Gelişim › Özet (hedef davranış ve rutin), Ev Rutinleri (rutin; açılınca adımlar `children`), seans › Hazırlık › Bak,
-// Davranış › Hedef davranışlar (çizgisiz: `line={false}`). Çizgi için kayıt azsa yerinde açılır "Örnek gösterim" durur.
+// Davranış › Hedef davranışlar (çizgisiz: `line={false}`).
 const INK = '#4A4670';
 const toneOf = (good: boolean | null) => (good === true ? TAG_FG.good : good === false ? TAG_FG.bad : TAG_FG.same);
 
-export default function TopicCard({ topic, onPress, accessory = 'forward', line = true, selected, flat, expanded, children, right, style, testID, sample = true }: {
+export default function TopicCard({ topic, onPress, accessory = 'forward', line = true, selected, flat, expanded, children, right, style, testID }: {
   topic: Topic; onPress?: () => void;
   accessory?: 'forward' | 'down' | 'up' | 'none';
   line?: boolean;               // false: küçük çizgi satırı yok (etiket adın altında)
@@ -26,7 +25,7 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
   children?: React.ReactNode;   // kartın açık içeriği
   right?: React.ReactNode;      // değer sütununun yerine (ör. "Geri al")
   style?: StyleProp<ViewStyle>; testID?: string;
-  sample?: boolean;             // kayıt azken "Örnek gösterim" (kartın içinde kart olmasın diye kapatılabilir)
+  sample?: boolean;             // eski ("Örnek gösterim" kalktı); kullanılmıyor, PrepView hâlâ geçiriyor
 }) {
   const drawn = line && hasLine(topic);
   const showTag = !!topic.tag && topic.tag.dir !== 'few';
@@ -54,13 +53,6 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
         <Pressable onPress={onPress} disabled={!onPress} accessible={false} importantForAccessibility="no" style={st.sparkRow}>
           <SparkRow topic={topic} showTag={showTag} />
         </Pressable>
-      )}
-      {line && !drawn && sample && (
-        <View style={st.sampleWrap}>
-          <SampleFold bare where={`topic_${topic.kind}`} note="Çizgi için en az 2 haftalık kayıt gerekir.">
-            <View style={[st.sparkRow, { paddingHorizontal: 0, paddingBottom: 0 }]}><SparkRow topic={SAMPLE_TOPIC[topic.kind]} showTag /></View>
-          </SampleFold>
-        </View>
       )}
       {children}
     </View>
@@ -109,5 +101,4 @@ const st = StyleSheet.create({
   sparkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   change: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
-  sampleWrap: { paddingHorizontal: 16, paddingBottom: 10 },
 });

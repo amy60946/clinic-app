@@ -5,7 +5,7 @@ import { buildTrend } from '../src/lib/trendCore.ts';
 import { sampleTrendInput } from '../src/lib/trendSample.ts';
 import { routineBoard } from '../src/lib/routineCards.ts';
 import { buildPrep } from '../src/lib/prepCore.ts';
-import { trendTopics, sparkValues, hasLine, pinnedTopic, neighbor, SAMPLE_TOPIC } from '../src/lib/topics.ts';
+import { trendTopics, sparkValues, hasLine, pinnedTopic, neighbor } from '../src/lib/topics.ts';
 
 const TODAY = '2026-12-02';
 const input = sampleTrendInput(TODAY);
@@ -54,7 +54,6 @@ test('küçük çizgi: oran olduğu gibi, sayı en büyüğe göre; tek hafta ç
   assert.equal(hasLine({ series: [null, 3, null] }), false);
   assert.equal(hasLine({ series: [1, null, 3] }), false);
   assert.equal(hasLine({ series: [1, null, 3, 2] }), true);
-  assert.ok(hasLine(SAMPLE_TOPIC.routine) && hasLine(SAMPLE_TOPIC.behavior));
 });
 
 test('iğne ve komşu konu', () => {

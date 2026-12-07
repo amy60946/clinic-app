@@ -13,14 +13,11 @@ import { skillName } from '../../skills';
 import { digestText } from '../../lib/trendCore';
 import type { Topic } from '../../lib/topics';
 import TopicCard from '../../components/TopicCard';
-import SampleFold from '../../components/SampleFold';
 import { TopicBody } from './Topics';
 import { useLayout } from '../../lib/layout';
 import { track } from '../../lib/track';
 
 const p = (v: number | null) => (v === null ? '–' : `%${v}`);
-// Örnek gösterim (kayıt yokken): sayılar örnektir
-const SAMPLE_WEEKS = [{ start: '2026-01-05', rate: 58 }, { start: '2026-01-12', rate: 64 }, { start: '2026-01-19', rate: 70 }, { start: '2026-01-26', rate: 76 }];
 
 /* ---------- Gelişim › Özet ---------- */
 
@@ -87,13 +84,6 @@ export function SummaryTab({ period, ...ctx }: ClientCtx & { period?: React.Reac
         <Watchlist {...ctx} />
         {period}
         <Empty text="Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo'da rutin ekledikçe göstergeler burada oluşur." />
-        <SampleFold where="summary_stats" note="Göstergeler için planlı adım gerekir.">
-          <View style={styles.stats}>
-            <Stat value="%72" label="Tamamlama" hint="46 / 64 planlanan adım onaylandı" />
-            <Stat value="%50" label="Tam gün" hint="14 / 28 günde planlanan her şey yapıldı" />
-          </View>
-          <WeeklyRateBars data={SAMPLE_WEEKS} />
-        </SampleFold>
       </View>
     );
   }

@@ -25,6 +25,7 @@ export type RoutineGoal = { id: string; title: string; meta?: string };   // met
 type SheetProps = {
   childName: string; band: AgeGroup | null; taken: string[]; goals: RoutineGoal[];
   onClose: () => void; onSubmit: (list: SuggestionInput[]) => Promise<void>; initialGoal?: string | null; asDraft?: boolean;
+  submitLabel?: string;   // seçme kipi (dönem penceresi): "Seç" (adım sayısı eklenir)
 };
 export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: Routine | null }) {
   return (
@@ -34,7 +35,7 @@ export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: 
   );
 }
 
-function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initialGoal = null, asDraft = false }: SheetProps & { routine: Routine }) {
+function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initialGoal = null, asDraft = false, submitLabel }: SheetProps & { routine: Routine }) {
   const [draft, setDraft] = useState<RoutineDraft>(() => draftOf(routine, taken));
   const [note, setNote] = useState('');
   const [goalId, setGoalId] = useState<string | null>(initialGoal);
@@ -134,7 +135,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
                 ) : (
                   <Pressable onPress={() => setEditing({ id: t.id, text: t.time })} accessibilityRole="button" accessibilityLabel={`${t.title} saati`}
                     style={styles.timeBtn}>
-                    <Text style={styles.time}>{t.time || '––:––'}</Text>
+                    <Text style={[styles.time, !t.time && styles.timeEmpty]}>{t.time || 'Saat'}</Text>
                   </Pressable>
                 )}
                 <Text style={{ fontSize: 20 }}>{t.emoji}</Text>
@@ -177,7 +178,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
           <Text style={styles.label}>Aileye notun (isteğe bağlı)</Text>
           <Input value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
           <CoachTarget id="sheet.routine.add" style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{asDraft ? `Plana ekle (${picked} adım)` : `Rutini öner (${picked} adım)`}</Text>}
+            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{submitLabel ? `${submitLabel} (${picked} adım)` : asDraft ? `Plana ekle (${picked} adım)` : `Rutini öner (${picked} adım)`}</Text>}
           </Pressable></CoachTarget>
         </ScrollView>
       </View>
@@ -209,6 +210,7 @@ const styles = StyleSheet.create({
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   timeBtn: { borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: '#FAFBFC' },
   time: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
+  timeEmpty: { color: colors.muted, fontWeight: '600' },
   timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.navy, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.navy },
   task: { fontSize: 14, fontWeight: '600', color: colors.navy },
   goals: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },

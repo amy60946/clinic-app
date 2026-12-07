@@ -7,9 +7,6 @@ import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, K
 import { behaviorChart, routineChart, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import ChartView from './ChartView';
-import SampleFold from '../../../components/SampleFold';
-import { addDays } from '../../../lib/metrics';
-import { sampleTrend, sampleBehavior, routineChartable } from '../../../lib/trendSampleReport';
 
 // Rapor 1 · Davranış trendi, ekran (ortak sozlesme/rapor.md §3). Uzman (u) ve aile (a) görünümü aynı modelden;
 // aile görünümünde sayı yorumu, öneri, Ayrıntı, ısı haritası ve "genelin üzerinde/altında" etiketleri yok (§6.1).
@@ -68,12 +65,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
 
       {/* 2 Rutin adımları */}
       <Section n={2} onSection={onSection}>
-        {!t.routines ? (
-          <>
-            <Text style={st.body}>Rutin yok.</Text>
-            {u && <RoutineSample t={t} />}
-          </>
-        ) : (
+        {!t.routines ? <Text style={st.body}>Rutin yok.</Text> : (
           <View style={st.card}>
             <View style={st.legend}>
               {t.routines.lines.map((l) => (
@@ -84,7 +76,6 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
               ))}
             </View>
             <ChartView make={(w) => routineChart(t.routines!.lines, t.weeks, w)} />
-            {u && !routineChartable(t.routines) && <RoutineSample t={t} />}
             {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
               : t.routines.family.length > 0 && <Family lines={t.routines.family} />}
             <Dumbbells steps={t.routines.steps} view={view} />
@@ -98,7 +89,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
       {!t.noBehaviors && t.time && (
         <Section n={3} onSection={onSection}>
           <View style={st.card}>
-            {!t.time.enough ? (u ? <TimeSample t={t} note={t.time.line} /> : <Text style={st.body}>{t.time.line}</Text>) : u ? (
+            {!t.time.enough ? <Text style={st.body}>{t.time.line}</Text> : u ? (
               <>
                 <Heat grid={t.time.grid} level={t.time.level} hot={t.time.hot} />
                 <EvalAdvice evaluation={t.time.evaluation} advice={t.time.advice} />
@@ -123,7 +114,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
                 ))}
               </View>
             )}
-            {t.strategy.line ? (u ? <StrategySample t={t} note={t.strategy.line} /> : <Text style={st.body}>{t.strategy.line}</Text>) : (
+            {t.strategy.line ? <Text style={st.body}>{t.strategy.line}</Text> : (
               <>
                 {!(u && t.strategy.choices.length > 1 && strategyPick) && <Text style={st.cardSub}>{t.strategy.behaviorTitle}</Text>}
                 <Bars rows={t.strategy.rows} general={t.strategy.general} view={view} />
@@ -216,69 +207,8 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
       {chart && <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
       {u ? <EvalAdvice evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
         : <Family lines={[c.family]} />}
-      {u && !chart && <BehaviorSample t={t} />}
       {u && <Details details={c.details} />}
     </View>
-  );
-}
-
-// "Örnek gösterim" (kullanıcı isteği 7 Aralık 2026, madde 15): kayıt azken açılan örnek; yalnız uzman görünümünde ve ekranda
-// (baskı ve aileye giden içerik değişmez). Örnek aile verisinden (trendSampleReport.ts); örnekte o parça yoksa hiç görünmez.
-const sampleOf = (t: TrendReport) => sampleTrend(addDays(t.end, 1));
-
-function BehaviorSample({ t }: { t: TrendReport }) {
-  const s = sampleOf(t);
-  const c = sampleBehavior(s);
-  if (!c) return null;
-  return (
-    <SampleFold where="behavior_chart" note="Grafik için en az 2 haftalık kayıt gerekir.">
-      <Text style={st.cardSub} numberOfLines={1}>{c.title}</Text>
-      <Kinds kinds={c.kinds} />
-      <ChartView make={(w) => behaviorChart(c, s.weeks, 'u', w)} />
-      <ChartKey c={c} u />
-    </SampleFold>
-  );
-}
-
-function RoutineSample({ t }: { t: TrendReport }) {
-  const s = sampleOf(t);
-  const r = s.routines;
-  if (!r || !routineChartable(r)) return null;
-  return (
-    <SampleFold where="routine_chart" note="Çizgi için en az 2 haftalık rutin kaydı gerekir.">
-      <View style={st.legend}>
-        {r.lines.map((l) => (
-          <View key={l.id} style={st.legendItem}>
-            <DashSample dash={routineDash(l.style)} />
-            <Text style={st.legendText} numberOfLines={1}>{l.title}</Text>
-          </View>
-        ))}
-      </View>
-      <ChartView make={(w) => routineChart(r.lines, s.weeks, w)} />
-      <Dumbbells steps={r.steps} view="u" />
-    </SampleFold>
-  );
-}
-
-// Zaman ve strateji: gerçek bölümün tek cümlesi örneğin notu olur (iki kez yazılmaz); örnekte parça yoksa cümle düz kalır
-function TimeSample({ t, note }: { t: TrendReport; note?: string | null }) {
-  const x = sampleOf(t).time;
-  if (!x?.enough) return note ? <Text style={st.body}>{note}</Text> : null;
-  return (
-    <SampleFold bare where="time_heat" note={note ?? undefined}>
-      <Heat grid={x.grid} level={x.level} hot={x.hot} />
-    </SampleFold>
-  );
-}
-
-function StrategySample({ t, note }: { t: TrendReport; note: string }) {
-  const x = sampleOf(t).strategy;
-  if (!x || x.line || !x.rows.length) return <Text style={st.body}>{note}</Text>;
-  return (
-    <SampleFold bare where="strategy_bars" note={note}>
-      <Text style={st.cardSub} numberOfLines={1}>{x.behaviorTitle}</Text>
-      <Bars rows={x.rows} general={x.general} view="u" />
-    </SampleFold>
   );
 }
 

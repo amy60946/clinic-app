@@ -1,0 +1,47 @@
+// Standart öneri sayfası alttan pencerede (7 Aralık 2026, kullanıcı isteği: "standart adımlarımızı farklılaştırma").
+// Ev Rutinleri › Aileye öneriler penceresiyle aynı kabuk ve aynı içerik (SuggestionsTab, "Öner" bölümü).
+// İki yerden açılır: hedef davranış formundaki rutin önerisi (preset: önerilen rutin seçili gelir, gönderim standart) ve
+// Yeni dönem › "Rutin adımına bağla" (pick: hiçbir şey gönderilmez, seçim dönem penceresine döner).
+// iOS pencere kuralı: açık pencerenin (SheetFrame) içinde, onun çocuğu olarak çizilir.
+import React from 'react';
+import { View, Text, ScrollView, Modal, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../../theme';
+import { IconButton } from '../../components/ui';
+import SuggestionsTab, { PickHandler } from './SuggestionsTab';
+import type { ClientCtx } from './ClientScreen';
+import type { Routine } from '../../lib/routineCore';
+
+type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
+  visible: boolean; onClose: () => void; title?: string;
+  preset?: Routine | null; pick?: PickHandler; onSent?: (n: number) => void;
+};
+
+export default function SuggestWindow({ visible, client, me, data, onClose, title, preset = null, pick, onSent }: Props) {
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      {visible && (
+        <SafeAreaView style={styles.safe} edges={['top', 'bottom']} testID="suggest-window">
+          <View style={styles.column}>
+            <View style={styles.head}>
+              <IconButton name="close" label="Kapat" onPress={onClose} />
+              <Text style={styles.title} numberOfLines={2}>
+                {title ?? `${client.child_name ? `${client.child_name} · ` : ''}Aileye öneriler`}
+              </Text>
+            </View>
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+              <SuggestionsTab client={client} me={me} data={data} section="suggest" preset={preset} pick={pick} onSent={onSent} />
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+      )}
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
+});

@@ -18,6 +18,7 @@ import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare'
 import { parseDate } from '../../lib/metrics';
 import { ageText, type ClientCtx } from './ClientScreen';
 import TrendView from './report/TrendView';
+import SampleDataWindow, { SampleDataButton, SampleReport } from './SampleDataWindow';
 import { track } from '../../lib/track';
 import { useClientConfig, REPORT_AI_FLAG, REPORT_V2_FLAG } from '../../lib/clientConfig';
 import { errorText } from '../../lib/errors';
@@ -55,6 +56,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const [view, setView] = useState<'u' | 'a'>('u');
   const [pick, setPick] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [example, setExample] = useState(false);
   const emit = useCoachEmit();
 
   const load = useCallback(async (fresh = false) => {
@@ -174,7 +176,10 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           <Text style={styles.title} accessibilityRole="header">Davranış trendi</Text>
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
-        <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy} /></CoachTarget>
+        <View style={styles.headButtons}>
+          <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy} /></CoachTarget>
+          {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
+        </View>
       </View>
 
       <View style={styles.controls}>
@@ -289,6 +294,12 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
         )}
       </Card>
 
+      {!data.sample && (
+        <SampleDataWindow visible={example} onClose={() => setExample(false)} what="rapor">
+          <SampleReport today={today} />
+        </SampleDataWindow>
+      )}
+
       {confirm && (
         <ConfirmDialog title="Rapor aileye gönderilsin mi?" confirm="Gönder" onCancel={() => setConfirm(false)} onConfirm={send}
           body="Raporun aile için yazılmış sürümü ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
@@ -299,6 +310,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 10 },
+  headButtons: { alignItems: 'flex-end', gap: 8 },
   title: { fontSize: 20, fontWeight: '800', color: colors.navy },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 },
   controls: { gap: 10, marginBottom: 16 },

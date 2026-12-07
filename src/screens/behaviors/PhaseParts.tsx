@@ -1,7 +1,7 @@
 // Rapor Aşama 2 (ortak akislar.md 24 "Rapor Aşama 2" 4–5, rapor.md §7): hedef davranış kartındaki müdahale işaretleri
 // (kullanıcıya "Dönemler", 7 Aralık 2026) ve "Yeni dönem" penceresi; hedef davranış formundaki tetikleyici / sonuç listesi düzenleyicisi.
 // İşaret uzmanın kaydıdır, aile görmez; adı aileye yalnız gönderilen raporda görünür. Tablo yoksa (SQL uygulanmadı) bu parçalar hiç çizilmez.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
@@ -12,6 +12,11 @@ import { toISO, fromISO, addDays } from '../../dates';
 import { longDate } from '../../lib/trendText';
 import type { Task } from '../../lib/metrics';
 import { BehaviorPhase, PhaseKind, MAX_OPTIONS, OPTION_MAX, OTHER_CHOICE } from '../../lib/behaviors';
+import type { SuggestionInput } from '../../lib/clinic';
+import { errorText } from '../../lib/errors';
+import SuggestWindow from '../client/SuggestWindow';
+import type { Picked } from '../client/SuggestionsTab';
+import type { ClientCtx } from '../client/ClientScreen';
 
 const FOOT = { height: 48, marginTop: 0, paddingHorizontal: 18 };
 const LABEL_MAX = 60;
@@ -59,41 +64,69 @@ export function PhaseList({ phases, tasks, readOnly, bare, onAdd, onEdit, onDele
   );
 }
 
-export type PhaseDraft = { starts_on: string; label: string; task_id: string | null };
+// suggest: dönem kaydedilince standart yoldan (addSuggestions) aileye önerilecek yeni rutin / adım paketleri.
+// Sunucu bir dönemi yalnız ailede olan TEK adıma bağlar (task_id); henüz kabul edilmemiş öneriye bağ için sunucuda sütun gerekir.
+export type PhaseDraft = { starts_on: string; label: string; task_id: string | null; suggest: SuggestionInput[][] };
 
 export const DEFAULT_PHASE_LABEL = 'Yeni dönem';   // ad boş bırakılırsa (sunucu 1–60 karakter ister)
 type DayPick = 'today' | 'yesterday' | 'other';
+const MAX_PACKAGES = 5;
+type Pkg = { key: number; title: string; list: SuggestionInput[] };
 
 // Yeni dönem (kind: intervention; strateji değişikliğinden gelince change) ya da düzeltme (7 Aralık 2026, C3: kısa ve az adımlı).
 // Varsayılan pencere: gün (Bugün · Dün · Başka gün; tarih alanı yalnız "Başka gün"de) + isteğe bağlı ad + Kaydet.
-// Bağlı rutin adımı "Rutin adımına bağla" bağlantısının arkasında (düzeltilen dönemde adım bağlıysa açık gelir).
-export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, today, taken, onClose, onSave }: {
+// "Rutin adımına bağla" standart öneri sayfasını alttan açar (SuggestWindow, seçme kipi; kullanıcı isteği 7 Aralık 2026):
+// seçilenler bu pencerede listelenir, Kaydet'te yeni paketler aileye önerilir, ailede olan adım (en çok bir) döneme bağlanır.
+export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, today, taken, ctx, onClose, onSave }: {
   behaviorTitle: string; edit: BehaviorPhase | null; kind: PhaseKind; defaultLabel?: string; tasks: Task[]; today: string;
   taken: string[];   // bu davranışta dönemi olan öteki günler (bir günde tek dönem)
-  onClose: () => void; onSave: (d: PhaseDraft) => void;
+  ctx: Pick<ClientCtx, 'client' | 'me' | 'data'>;
+  onClose: () => void; onSave: (d: PhaseDraft) => Promise<void>;
 }) {
   const yesterday = toISO(addDays(fromISO(today), -1));
   const [day, setDay] = useState(edit?.starts_on ?? today);
   const [pick, setPick] = useState<DayPick>(day === today ? 'today' : day === yesterday ? 'yesterday' : 'other');
   const [label, setLabel] = useState(edit?.label ?? defaultLabel ?? '');
   const [task, setTask] = useState<string | null>(edit?.task_id ?? null);
-  const [showSteps, setShowSteps] = useState(!!edit?.task_id);
+  const [pkgs, setPkgs] = useState<Pkg[]>([]);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const nextKey = useRef(1);
   const { min, max } = phaseRange(today);
   // Bitmiş adımlar listede yok (döneme bağlı olan kalır); adına göre sıralı
   const steps = useMemo(() => tasks.filter((t) => t.id === task || !t.end_date || t.end_date >= today)
     .sort((a, b) => a.title.localeCompare(b.title, 'tr')), [tasks, task, today]);
+  const linkedTask = task ? tasks.find((t) => t.id === task) ?? null : null;
+  const linked = !!task || pkgs.length > 0;
   const clash = taken.includes(day);
   const ok = day >= min && day <= max && !clash;
   const choose = (k: DayPick) => { setPick(k); if (k === 'today') setDay(today); if (k === 'yesterday') setDay(yesterday); };
-  const save = () => {
-    if (!ok) return;
-    onSave({ starts_on: day, label: label.trim().slice(0, LABEL_MAX) || DEFAULT_PHASE_LABEL, task_id: task });
-    onClose();
+  const onPick = (p: Picked) => {
+    setLinkOpen(false);
+    setError(null);
+    if (p.kind === 'existing') { setTask(p.taskId); return; }
+    if (pkgs.length >= MAX_PACKAGES) { setError(`En çok ${MAX_PACKAGES} rutin bağlanır.`); return; }
+    setPkgs((x) => [...x, { key: nextKey.current++, title: p.title, list: p.list }]);
+  };
+  const save = async () => {
+    if (!ok || busy) return;
+    const first = task ? (linkedTask?.title ?? '') : pkgs[0]?.title ?? '';
+    const name = label.trim() || first.trim() || DEFAULT_PHASE_LABEL;
+    setBusy(true); setError(null);
+    try {
+      await onSave({ starts_on: day, label: name.slice(0, LABEL_MAX), task_id: task, suggest: pkgs.map((p) => p.list) });
+      onClose();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
   };
   const days: { k: DayPick; label: string }[] = [{ k: 'today', label: 'Bugün' }, { k: 'yesterday', label: 'Dün' }, { k: 'other', label: 'Başka gün' }];
   return (
     <SheetFrame title={edit ? 'Dönemi düzelt' : 'Yeni dönem'} onClose={onClose}
-      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" onPress={save} disabled={!ok} style={FOOT} /></>}>
+      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" onPress={save} busy={busy} disabled={!ok} style={FOOT} /></>}>
       <Text style={st.small}>{behaviorTitle}</Text>
 
       <View>
@@ -121,24 +154,41 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
         <Input value={label} onChangeText={setLabel} maxLength={LABEL_MAX} placeholder={DEFAULT_PHASE_LABEL} accessibilityLabel="Dönemin adı" />
       </View>
 
-      {!showSteps ? (
-        <Pressable onPress={() => setShowSteps(true)} style={st.linkRow} accessibilityRole="button" hitSlop={6}>
-          <Text style={st.link}>Rutin adımına bağla</Text>
+      {!linked ? (
+        <Pressable onPress={() => setLinkOpen(true)} style={st.linkRow} accessibilityRole="button" hitSlop={6}>
+          <Text style={st.link}>+ Rutin ya da adım bağla</Text>
         </Pressable>
       ) : (
-        <>
-          <Text style={st.formLabel}>Bağlı rutin adımı</Text>
-          {[{ id: null as string | null, title: 'Yok', emoji: '' }, ...steps].map((t) => {
-            const on = task === t.id;
-            return (
-              <Pressable key={t.id ?? '-'} onPress={() => setTask(t.id)} style={[st.opt, on && st.optOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                <Text style={[st.optTitle, { flex: 1 }]}>{t.emoji ? `${t.emoji} ` : ''}{t.title}</Text>
-                <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.navy : colors.faint} />
-              </Pressable>
-            );
-          })}
-        </>
+        <View style={{ gap: 8 }}>
+          <Text style={st.formLabel}>Bağlı rutin ve adımlar</Text>
+          {task && (
+            <View style={st.opt}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={st.optTitle}>{linkedTask?.emoji ? `${linkedTask.emoji} ` : ''}{linkedTask?.title ?? 'Adım'}</Text>
+                <Text style={st.small}>ailede var</Text>
+              </View>
+              <IconButton name="close" label={`${linkedTask?.title ?? 'Adım'}: bağı kaldır`} onPress={() => setTask(null)} />
+            </View>
+          )}
+          {pkgs.map((p) => (
+            <View key={p.key} style={st.opt}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={st.optTitle}>{p.title}</Text>
+                <Text style={st.small}>{p.list.length} adım · kaydedince aileye önerilir</Text>
+              </View>
+              <IconButton name="close" label={`${p.title}: kaldır`} onPress={() => setPkgs((x) => x.filter((y) => y.key !== p.key))} />
+            </View>
+          ))}
+          <Pressable onPress={() => setLinkOpen(true)} style={st.linkRow} accessibilityRole="button" hitSlop={6}>
+            <Text style={st.link}>+ Rutin ya da adım bağla</Text>
+          </Pressable>
+        </View>
       )}
+      {error && <Text style={st.error}>{error}</Text>}
+
+      <SuggestWindow visible={linkOpen} client={ctx.client} me={ctx.me} data={ctx.data} title="Rutin ya da adım bağla"
+        onClose={() => setLinkOpen(false)}
+        pick={{ onPick, existingId: task, existing: steps.map((t) => ({ id: t.id, title: t.title, emoji: t.emoji })) }} />
     </SheetFrame>
   );
 }

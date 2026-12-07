@@ -153,7 +153,7 @@ export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>
   summary: { title: 'Gelişim', text: 'Hedef davranışlar ve rutinler tek listede. Birine dokun: grafiği açılır; iğnelersen her bölümde altta durur.' },
   routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+\u00a0Aileye\u00a0öner".' },
   goals: { title: 'Takip Planı', text: 'Eklediğin her şey taslak (bej), aile görmez. Göndermek için "Aileye gönder".' },
-  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır\u00a0/\u00a0PDF"; aileye "Aile\u00a0görünümü" gider; kısa not için en altta "Not\u00a0oluştur".' },
+  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır\u00a0/\u00a0PDF"; aileye göndermek için "Aileye\u00a0gönder"; kısa not için en altta "Not\u00a0oluştur".' },
   details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },
 };
 

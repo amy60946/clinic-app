@@ -151,6 +151,55 @@ function load(): Db {
   return upgrade(seed());
 }
 
+// Nazlı'nın "Sabah rutini" (routines v2: tasks.routine_id / routine_title / routine_icon / routine_position). Bir kez kurulur
+// (x.nazliRoutineSeeded); eski adımlar (yatak, kitap, diş) rutin dışı kalır. 12 haftalık tamamlama sözde rastgele ama sabit:
+// ilk haftalarda %40 civarı, son haftalarda %85 civarı; arada "Yapamam" ve ebeveyn reddi.
+const NAZLI_ROUTINE = 'b7c1e2d4-5a6f-4b8c-9d0e-1f2a3b4c5d6e';
+function seedNazliRoutine(x: Db) {
+  if (x.nazliRoutineSeeded) return;
+  x.nazliRoutineSeeded = true;
+  const F = 'demo-family', C = 'c-nazli';
+  if (!x.children.some((c: Row) => c.id === C) || x.tasks.some((t: Row) => t.routine_id === NAZLI_ROUTINE)) return;
+  const steps: [string, string, string, string, string][] = [
+    ['k-r-yuz', 'Yüzünü yıka', '🧼', 'Öz Bakım', '07:15'],
+    ['k-r-kahvalti', 'Kahvaltını bitir', '🥣', 'Öz Bakım', '07:30'],
+    ['k-r-giyin', 'Giyin', '👕', 'Öz Bakım', '07:40'],
+    ['k-r-canta', 'Çantanı hazırla', '🎒', 'Sorumluluk', '07:50'],
+  ];
+  const at = (d: number, hhmm: string, jitterMin: number) => {
+    const [h, m] = hhmm.split(':').map(Number);
+    const t = new Date(); t.setDate(t.getDate() + d); t.setHours(h, m + jitterMin, 0, 0);
+    return t.toISOString();
+  };
+  steps.forEach(([id, title, emoji, skill, reminder], pos) => {
+    if (x.tasks.some((t: Row) => t.id === id)) return;
+    x.tasks.push({
+      id, family_id: F, title, emoji, skill, description: '', start_date: day(-90), recurring: true, end_date: null, reminder,
+      requires_review: true, created_at: ago(90 * 1440 - pos), repeat_kind: 'daily', repeat_days: [], sort_order: x.tasks.length,
+      routine_id: NAZLI_ROUTINE, routine_title: 'Sabah rutini', routine_icon: 'sunny-outline', routine_position: pos,
+    });
+    x.task_assignments.push({ task_id: id, child_id: C, family_id: F, difficulty: 'easy', coins: 5 });
+    for (let n = 1; n <= 84; n++) {
+      const r = (n * 37 + pos * 53) % 100;                       // tekrarlanabilir sözde rastgele
+      const p = 40 + Math.round((84 - n) * 45 / 83) - pos * 4;    // 84 gün önce ≈ %40, dün ≈ %85 (çanta biraz daha zor)
+      const jitter = (r % 30) - 10;
+      let status: string | null = null, decline: string | null = null;
+      if (r < p) status = 'approved';
+      else if (r < p + 6) { status = 'declined'; decline = pos === 3 ? 'no_time' : 'hard'; }
+      else if (r < p + 10) status = 'rejected';
+      if (!status) continue;
+      x.completions.push({
+        id: uuid(), family_id: F, task_id: id, child_id: C, date: day(-n), status, created_at: now(),
+        child_done_at: at(-n, reminder, jitter), decline_reason: decline,
+        reviewed_at: status === 'approved' || status === 'rejected' ? at(-n, reminder, jitter + 45 + (r % 60)) : null,
+        parent_note: status === 'rejected' && n % 3 === 0 ? 'Yarım bıraktı.' : null,
+      });
+    }
+    if (pos < 2) x.completions.push({ id: uuid(), family_id: F, task_id: id, child_id: C, date: day(0), status: 'pending', created_at: now(),
+      child_done_at: at(0, reminder, 5), decline_reason: null, reviewed_at: null });
+  });
+}
+
 /* ---------- ClinicApp eklemeleri: ekip üyesi deneme hesabı, uzman bildirimleri ---------- */
 
 const MEMBER = 'demo-clinician-2';
@@ -257,6 +306,8 @@ function upgrade(x: Db): Db {
   seedBehaviors(x);
   // Ebeveynin davranış kayıtları bu bölümde (23 Kasım 2026): gün bölümü, hedef bağı, sesli kayıt, arşivlenmiş hedef davranış
   seedParentRecords(x);
+  // Ev Rutinleri'nde rutin kartı (7 Aralık 2026, kullanıcı: "rutin örneği göremedim"): Nazlı'ya "Sabah rutini" (4 adım, 12 hafta)
+  seedNazliRoutine(x);
   // Motive etmek (ortak 20261027130000): örnek ailenin onaylı görevlerine ebeveyn gözlemi (eskiler zor, yeniler kolay; bazıları yanıtsız)
   if (!x.motivationSeeded) {
     x.completions.filter((c: Row) => c.child_id === 'c-nazli' && c.status === 'approved' && c.motivation == null).forEach((c: Row, i: number) => {

@@ -1,15 +1,14 @@
 // Ev Rutinleri › "Rutin analizi · son 12 hafta" (kullanıcı isteği 7 Aralık 2026, madde 16; ortak sozlesme/rapor.md §3.3b).
 // Eski "Oranlar"ın ham listelerinin yerinde dört kapalı satır (Beceri alanı · Motive etme zorluğu · "Yapamam" nedenleri ·
 // Ebeveynin onaylamadıkları): kapalıyken başlık, etiket ve tek sayı; açılınca Bulgu / Öneri, kısa satırlar ve (ret bölümünde)
-// ebeveynin son notları. Aynı anda biri açık. Kayıt azken yerinde "Örnek gösterim". Hesap src/lib/routineInsights.ts.
+// ebeveynin son notları. Aynı anda biri açık. Kayıt azken yerinde kısa not (`need`). Hesap src/lib/routineInsights.ts.
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import type { ClientCtx } from './ClientScreen';
 import { EvalAdvice } from './report/TrendView';
-import SampleFold from '../../components/SampleFold';
-import { routineInsights, sampleInsights, type Section, type InsightKey } from '../../lib/routineInsights';
+import { routineInsights, type Section, type InsightKey } from '../../lib/routineInsights';
 import { TAG_FG } from '../../lib/trendCharts';
 import { shortDate } from '../../lib/trendText';
 import { track } from '../../lib/track';
@@ -50,7 +49,6 @@ function Body({ s }: { s: Section }) {
 export default function RoutineInsights({ ctx }: { ctx: ClientCtx }) {
   const { data, today } = ctx;
   const res = useMemo(() => routineInsights(data.tasks, data.completions, today), [data.tasks, data.completions, today]);
-  const sample = useMemo(() => sampleInsights(), []);
   const [open, setOpen] = useState<InsightKey | null>(null);
   const toggle = (k: InsightKey) => {
     const v = open !== k;
@@ -82,11 +80,7 @@ export default function RoutineInsights({ ctx }: { ctx: ClientCtx }) {
                 <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
               </Pressable>
               {isOpen && (s.enough ? <Body s={s} /> : (
-                <View style={st.body}>
-                  <SampleFold where="routine_insights" note={s.need} bare>
-                    <Body s={sample.sections.find((x) => x.key === s.key)!} />
-                  </SampleFold>
-                </View>
+                <View style={st.body}><Text style={st.need}>{s.need || 'Kayıt az.'}</Text></View>
               ))}
             </View>
           );
@@ -116,4 +110,5 @@ const st = StyleSheet.create({
   kicker: { fontSize: 12, fontWeight: '800', color: colors.navy, letterSpacing: 0.3 },
   note: { fontSize: 13, color: colors.text, lineHeight: 18 },
   noteMeta: { color: colors.muted },
+  need: { fontSize: 12.5, color: colors.muted, lineHeight: 17 },
 });

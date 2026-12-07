@@ -2,26 +2,28 @@
 // Uzman "Hedef davranış" alanına yazınca ad cihazda kütüphaneyle eşleşir (src/lib/behaviorSuggest.ts; yapay zekâ ve ağ yok).
 // Öneriler ilgili alanın hemen altında, tek bir görünümle (açık leylak kutu, "Öneri" etiketi); hiçbiri kendiliğinden uygulanmaz,
 // "Kullan" / "Ekle" ile gelir, uygulanan kaybolur, elle yazmak her zaman açık.
-// Alışkanlık gibi görünen adda rutin önerisi: hazır adım kataloğundan uyan en çok 4 adım, aynı pencerenin içinde (iOS'ta açık
-// pencerenin üstüne ikinci pencere açılmaz) işaretli satırlar + "Aileye öner (n)" → tek adım önerileri (addSuggestions).
+// Alışkanlık gibi görünen adda rutin önerisi: hazır adım kataloğundan uyan en çok 4 adım, standart rutin önerisi sayfasında
+// (SuggestWindow, alttan; bu formun penceresinin içinde) seçili gelir; gönderim standart adımlarla.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, Difficulty } from '../../theme';
-import { Cta } from '../../components/ui';
 import { track } from '../../lib/track';
-import { todayISO } from '../../dates';
-import { addSuggestions, listSuggestions, Client, SuggestionInput, Category } from '../../lib/clinic';
-import { errorText } from '../../lib/errors';
+import type { Category } from '../../lib/clinic';
 import {
   suggest, cleanName, findSteps, stemsFromText, missingFrom, Library, LibraryEntry, Suggestion, StepTemplate,
 } from '../../lib/behaviorSuggest';
+import { childBand, type Routine } from '../../lib/routineCore';
+import SuggestWindow from '../client/SuggestWindow';
+import type { ClientCtx } from '../client/ClientScreen';
 import libraryJson from '../../data/behaviorLibrary.json';
 import catalogJson from '../../data/taskTemplates.json';
 
 const LIBRARY = libraryJson as unknown as Library;
 const TEMPLATES = (catalogJson as { templates: unknown[] }).templates as (StepTemplate & { difficulty: Difficulty; coins: number })[];
 export const DEBOUNCE_MS = 350;
+// Bir adın kütüphane kaydı (düzenlemede formdaki değerlerin hangi öneriden geldiğini bulmak için; suggestApplied.derive)
+export const entryFor = (title: string): LibraryEntry | null => suggest(title, LIBRARY)?.entry ?? null;
 
 const LILAC = '#F1EEFB';
 const LILAC_LINE = '#DDD6F5';
@@ -61,9 +63,9 @@ function Box({ children, label }: { children: React.ReactNode; label?: string })
   );
 }
 
-function TextBtn({ label, onPress, a11y }: { label: string; onPress: () => void; a11y?: string }) {
+function TextBtn({ label, onPress, a11y, testID }: { label: string; onPress: () => void; a11y?: string; testID?: string }) {
   return (
-    <Pressable onPress={onPress} style={st.btn} accessibilityRole="button" accessibilityLabel={a11y ?? label} hitSlop={4}>
+    <Pressable onPress={onPress} style={st.btn} accessibilityRole="button" accessibilityLabel={a11y ?? label} hitSlop={4} testID={testID}>
       <Text style={st.btnText}>{label}</Text>
     </Pressable>
   );
@@ -100,51 +102,35 @@ export function NameSuggest({ sug, clean, current, onUse }: {
 
 // ---------------------------------------------------------------- 1b. alışkanlık → rutin önerisi
 
-export type RoutineCtx = { client: Client; by: string; band: string | null; sample: boolean; taken: string[] };
+export type RoutineCtx = Pick<ClientCtx, 'client' | 'me' | 'data'>;
 
-// Hazır adımdan tek adım önerisi: her gün, kategori / beceri / zorluk / inci şablondan, ebeveyn onayıyla
-const stepInput = (t: StepTemplate & { difficulty: Difficulty; coins: number }): SuggestionInput => ({
-  title: t.title, emoji: t.emoji, skill: t.skill, description: '', category: t.category as Category, template_key: t.key,
-  difficulty: t.difficulty, coins: t.coins, start_date: todayISO(), recurring: true, repeat_kind: 'daily', repeat_days: [],
-  end_date: null, reminder: null, requires_review: true, note: '',
-});
+// Önerilen adımlardan geçici rutin (standart rutin önerisi penceresinde seçili gelir; çocukta olan ya da bekleyen adımları
+// RoutineSheet'in draftOf'u kendisi çıkarır). Şablonun beceri, kategori, zorluk ve incisi katalogdaki gibi taşınır.
+function offerRoutine(entry: LibraryEntry | null, text: string, steps: (StepTemplate & { difficulty: Difficulty; coins: number })[]): Routine {
+  // Ad: kütüphane kaydının adı (yoksa yazılan metnin sadeleşmişi) + "rutini". "-ma / -me" ile biten ad tek başına olumsuz emir gibi
+  // okunabiliyor ("Spor yapma"); "rutini" eki bunu giderir. Sunucu sınırı 60 karakter.
+  const base = (entry?.title ?? cleanName(text) ?? text).trim().replace(/[\s.]+$/, '');
+  const name = (!base ? 'Önerilen rutin' : /rutini$/i.test(base) ? base : `${base} rutini`).slice(0, 60).trim();
+  const key = `suggest:${entry?.key ?? 'habit'}`;
+  return {
+    id: key, key, source: 'catalog', title: name, subtitle: 'Öneriden', icon: 'sparkles-outline', tint: LILAC, repeat: 'daily', ages: [],
+    tasks: steps.map((t) => ({
+      id: t.key, title: t.title, emoji: t.emoji, skill: t.skill, category: (t.category as Category) ?? null, template_key: t.key,
+      difficulty: t.difficulty, coins: t.coins, time: '',
+    })),
+  };
+}
 
+// "Rutin önerisi hazırla" standart rutin önerisi sayfasını alttan açar (kullanıcı isteği 7 Aralık 2026: hızlı gönderim yok,
+// standart adımlar farklılaşmaz); gönderim orada, standart yoldan. Pencere bu formun penceresinin içinde çizilir (iOS kuralı).
 export function RoutineOffer({ entry, text, ctx }: { entry: LibraryEntry | null; text: string; ctx: RoutineCtx }) {
   const [open, setOpen] = useState(false);
-  // Ailede karar bekleyen ya da taslaktaki öneriler de "var" sayılır (Ev Rutinleri › Aileye öner'deki kuralla aynı): aynı adım iki kez gitmez
-  const [pending, setPending] = useState<string[]>([]);
-  useEffect(() => {
-    if (!open || ctx.sample) return;
-    let live = true;
-    listSuggestions(ctx.client.link_id)
-      .then((x) => { if (live) setPending(x.filter((y) => y.status === 'pending' || y.status === 'draft').map((y) => y.title)); })
-      .catch(() => {});
-    return () => { live = false; };
-  }, [open, ctx.sample, ctx.client.link_id]);
-  const steps = useMemo(() => {
-    const taken = new Set([...ctx.taken, ...pending].map((x) => x.trim().toLocaleLowerCase('tr')));
-    return findSteps(entry?.routine?.find ?? stemsFromText(text), TEMPLATES, ctx.band)
-      .filter((t) => !taken.has(t.title.trim().toLocaleLowerCase('tr')));
-  }, [entry, text, ctx.band, ctx.taken, pending]);
-  const [off, setOff] = useState<Set<string>>(new Set());
-  const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const picked = steps.filter((t) => !off.has(t.key));
-  const toggle = (k: string) => setOff((x) => { const n = new Set(x); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const send = async () => {
-    if (!picked.length || busy) return;
-    setBusy(true); setError(null);
-    try {
-      await addSuggestions(ctx.client, ctx.by, picked.map(stepInput));
-      track('behavior.suggest_routine', { n: picked.length });
-      setSent(picked.length);
-    } catch (e) {
-      setError(errorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const band = childBand(ctx.data.child);
+  const routine = useMemo(() => {
+    const steps = findSteps(entry?.routine?.find ?? stemsFromText(text), TEMPLATES, band);
+    return steps.length ? offerRoutine(entry, text, steps) : null;
+  }, [entry, text, band]);
 
   return (
     <Box label="Öneri">
@@ -154,30 +140,12 @@ export function RoutineOffer({ entry, text, ctx }: { entry: LibraryEntry | null;
           <Ionicons name="checkmark-circle" size={18} color={colors.ok} />
           <Text style={st.text}>{sent} adım aileye önerildi. Ev Rutinleri › Önerdiklerin'de görünür.</Text>
         </View>
-      ) : !open ? (
-        <TextBtn label="Rutin önerisi hazırla" onPress={() => setOpen(true)} />
-      ) : !steps.length ? (
-        <Text style={st.text}>Hazır adım bulunamadı. Ev Rutinleri › Aileye öner'den kendi adımını yazabilirsin.</Text>
       ) : (
-        <View style={st.panel}>
-          <Text style={st.small}>{picked.length} / {steps.length} adım · her gün · ebeveyn onaylar</Text>
-          {steps.map((t) => {
-            const on = !off.has(t.key);
-            return (
-              <Pressable key={t.key} onPress={() => toggle(t.key)} style={st.step} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
-                aria-checked={on} accessibilityLabel={t.title}>
-                <Ionicons name={on ? 'checkbox' : 'square-outline'} size={20} color={on ? LILAC_INK : colors.faint} />
-                <Text style={st.emoji}>{t.emoji}</Text>
-                <Text style={st.stepTitle}>{t.title}</Text>
-              </Pressable>
-            );
-          })}
-          {ctx.sample
-            ? <Text style={st.small}>Örnek ailede gönderilmez.</Text>
-            : <Cta label={`Aileye öner (${picked.length})`} onPress={send} busy={busy} disabled={!picked.length} style={st.cta} />}
-          {error && <Text style={st.error}>{error}</Text>}
-        </View>
+        <TextBtn label={routine ? 'Rutin önerisi hazırla' : 'Rutin öner'} onPress={() => setOpen(true)} testID="routine-offer-open" />
       )}
+      <SuggestWindow visible={open} client={ctx.client} me={ctx.me} data={ctx.data} preset={routine}
+        onClose={() => setOpen(false)}
+        onSent={(n) => { setOpen(false); setSent(n); track('behavior.suggest_routine', { n }); }} />
     </Box>
   );
 }

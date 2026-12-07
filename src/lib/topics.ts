@@ -68,20 +68,6 @@ export function sparkValues(topic: Pick<Topic, 'series' | 'scale'>): (number | n
 // Çizgi en az üç haftalık değerle çizilir: iki noktalık kısa parça okunmuyor (ekran incelemesi 7 Aralık 2026)
 export const hasLine = (topic: Pick<Topic, 'series'>) => topic.series.filter((v) => v !== null).length >= 3;
 
-// Örnek gösterim (kayıt azken): yeterli kayıt olunca kartın nasıl görüneceği. Sayılar örnektir.
-export const SAMPLE_TOPIC: Record<Topic['kind'], Topic> = {
-  routine: {
-    id: 'sample:r', kind: 'routine', ref: 'sample', title: 'Sabah rutini', sub: '4 adım, her gün', value: '%78', valueNote: 'son 7 gün',
-    series: [48, 52, 50, 57, 61, 60, 66, 70, 68, 74, 77, 79], scale: 'pct', change: '%52 → %75', weeks: 12,
-    tag: { dir: 'up', good: true, text: '↑ Arttı · olumlu' }, good: true, label: 'Örnek rutin kartı',
-  },
-  behavior: {
-    id: 'sample:b', kind: 'behavior', ref: 'sample', title: 'Ekranı kapatırken ağlama', sub: 'Sıklık · azaltılacak', value: '2 olay', valueNote: 'son hafta',
-    series: [6, 5, 6, 4, 5, 4, 3, 4, 3, 2, 3, 2], scale: 'max', change: '5 → 3', weeks: 12,
-    tag: { dir: 'down', good: true, text: '↓ Azaldı · olumlu' }, good: true, label: 'Örnek hedef davranış kartı',
-  },
-};
-
 // İğnelenen konu (cihazda, danışan başına tek konu): kayıtlı kimlik hâlâ listede mi
 export const pinnedTopic = (all: Topic[], id: string | null): Topic | null => (id ? all.find((x) => x.id === id) ?? null : null);
 // Pencerede yana kaydırınca sıradaki konu (uçta durur)

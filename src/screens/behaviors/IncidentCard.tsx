@@ -1,6 +1,7 @@
 // Dar ekranda (telefon ve iPad görünümü) olay kartı: olay tablosunun yerine, yatay kaydırma yok (kullanıcı geri bildirimi 7 Aralık 2026, C1–C2).
-// 1. satır: gün + saat (davranış kaydında gün bölümü) · bildiren, sağda ölçüm ("3 kez", "12 dk"). Sonra yalnız değeri olan alanlar:
-// davranış (diğer olaylarda), "Önce:", "Sonra:" (ebeveynin seçimi kalın, yazdığı metin ardından; 2 satır, karta dokununca tamamı).
+// 1. satır: gün + saat (davranış kaydında gün bölümü) · bildiren, sağda ölçüm ("3 kez", "Süre: 12 dk"). Sonra yalnız değeri olan alanlar:
+// davranış (diğer olaylarda), "Önce:", "Sonra:" (ebeveynin uzmanın listesinden seçtiği, ince çerçeveli küçük çip; ebeveynin kendi
+// yazdığı metin ardından, ikisi de varsa alt satırda; metin 2 satır, karta dokununca tamamı).
 // Son satır küçük çipler: uygulanan strateji ve çocuğun tepkisi (davranış kaydında şiddet). Ses ve davranış hedefi varsa kartın içinde.
 import React, { forwardRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
@@ -8,7 +9,7 @@ import { colors, radius } from '../../theme';
 import AbcVoice from '../../components/AbcVoice';
 import { Incident, responseLabel, dayLabel, timeLabel } from '../../lib/behaviors';
 import type { AbcEvent } from '../../lib/metrics';
-import { abcWhen, measureText, choiceParts, ChoicePart } from '../../lib/behaviorRows';
+import { abcWhen, cardMeasureText, choiceParts, ChoicePart } from '../../lib/behaviorRows';
 
 type Props =
   | { kind: 'incident'; incident: Incident; showBehavior?: boolean; hl?: boolean }
@@ -22,7 +23,7 @@ const IncidentCard = forwardRef<View, Props>(function IncidentCard(p, ref) {
     const i = p.incident;
     head = `${dayLabel(i.occurred_at)} · ${timeLabel(i.occurred_at)}`;
     reporter = i.reporter_name?.trim() || 'Ebeveyn';
-    measure = measureText(i);
+    measure = cardMeasureText(i);
     if (p.showBehavior) behavior = (i.other_behavior || i.behavior_title || '').trim();
     before = choiceParts(i.antecedent_choice, i.antecedent);
     after = choiceParts(i.consequence_choice, i.consequence);
@@ -39,12 +40,20 @@ const IncidentCard = forwardRef<View, Props>(function IncidentCard(p, ref) {
   }
   const clamp = before || after ? (open ? undefined : 2) : undefined;
   const part = (label: string, v: ChoicePart | null) => v && (
-    <Text style={st.line} numberOfLines={clamp}>
-      <Text style={st.lineLabel}>{label} </Text>
-      {!!v.choice && <Text style={st.choice}>{v.choice}</Text>}
-      {!!v.choice && !!v.note && ' · '}
-      {v.note}
-    </Text>
+    v.choice ? (
+      <View style={st.part}>
+        <View style={st.partHead}>
+          <Text style={st.lineLabel}>{label}</Text>
+          <ChoiceChip text={v.choice} />
+        </View>
+        {!!v.note && <Text style={st.line} numberOfLines={clamp}>{v.note}</Text>}
+      </View>
+    ) : (
+      <Text style={st.line} numberOfLines={clamp}>
+        <Text style={st.lineLabel}>{label} </Text>
+        {v.note}
+      </Text>
+    )
   );
   const body = (
     <>
@@ -84,6 +93,16 @@ const IncidentCard = forwardRef<View, Props>(function IncidentCard(p, ref) {
 });
 export default IncidentCard;
 
+// Ebeveynin uzmanın listesinden (Tetikleyiciler / Sonuçlar) seçtiği seçenek: ince gri çerçeveli küçük çip. Olay kartında ve geniş tablodaki
+// Öncül / Sonuç hücresinde aynı; ebeveynin kendi yazdığı metin bunun ardından düz yazı.
+export function ChoiceChip({ text }: { text: string }) {
+  return (
+    <View style={st.choiceChip} accessible accessibilityLabel={`Listeden seçilen: ${text}`}>
+      <Text style={st.choiceText}>{text}</Text>
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
   card: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 10 },
   hl: { backgroundColor: colors.medium.bg, borderColor: colors.navy },
@@ -100,7 +119,10 @@ const st = StyleSheet.create({
   behavior: { fontSize: 14, fontWeight: '600', color: colors.text, lineHeight: 19, flexShrink: 1 },
   line: { fontSize: 13.5, color: colors.text, lineHeight: 19, flexShrink: 1 },
   lineLabel: { color: colors.muted },
-  choice: { fontWeight: '700' },
+  part: { gap: 3 },
+  partHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  choiceChip: { alignSelf: 'flex-start', flexShrink: 1, maxWidth: '100%', borderWidth: 1, borderColor: '#C9CEDA', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  choiceText: { fontSize: 12.5, color: colors.navy, lineHeight: 17 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   chip: { backgroundColor: '#F2F4F7', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
   chipText: { fontSize: 12, color: colors.text, fontWeight: '600', flexShrink: 1 },

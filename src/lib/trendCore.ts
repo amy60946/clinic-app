@@ -686,7 +686,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       table: { columns: ['Rutin', ...w.cols.map((_, k) => String(k + 1))], rows: all.map((l) => [l.title, ...l.rates.map((x, k) => `${x === null ? '' : roundHalfUp(x)}${l.adds.some((a) => a.week === k) ? '+' : ''}`)]) } });
     details.push({ title: 'Son 4 hafta, adım başına', lines: [
       'İşaretlenmedi: planlı günde kayıt yok (adım yapılmamış ya da kaydedilmemiş olabilir). Geri aldı: çocuğun "Yaptım"ı geri alması. Sınıflar: yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta < %60 ve artış < 10 puan).',
-      ...(traceOk ? [] : [`Geri aldı: durum izi ${numCase(longDate(TRACE_START), 'abl')} beri; önceki günler için "—".`]),
+      ...(traceOk ? [] : [`Geri aldı: kayıt ${numCase(longDate(TRACE_START), 'abl')} beri tutuluyor; önceki günler için "—".`]),
     ], table: { columns: ['Adım', 'Onay / planlı', '"Yapamam"', 'Ret, tekrar dene', 'Onay bekliyor', 'İşaretlenmedi', 'Geri aldı'],
       rows: rows.map((x) => [x.title, `${x.approved} / ${x.planned}`, String(x.declined), String(x.rejected), String(x.pending), String(x.unmarked), x.undo === null ? '—' : String(x.undo)]) } });
     const reasons: Record<DeclineReason, number> = { hard: 0, no_time: 0, did_not_want: 0, other: 0 };
@@ -1019,7 +1019,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   const warnings = active.some((b) => (b.antecedent_options ?? []).length) ? [] : ['Tetikleyici serbest metin'];
   if (!r.completions.some((c) => c.status === 'declined' && c.decline_reason && inWin(c.date))) warnings.push('"Yapamam" nedeni boş');
   if (w.end < TRACE_START) warnings.push(`Geri alma kaydı bu dönemde yok (${numCase(longDate(TRACE_START), 'abl')} beri tutuluyor)`);
-  else if (w.start < TRACE_START) warnings.push(`Durum izi ${numCase(longDate(TRACE_START), 'abl')} beri`);
+  else if (w.start < TRACE_START) warnings.push(`Geri alma kaydı ${numCase(longDate(TRACE_START), 'abl')} beri tutuluyor`);
   if (hollowCount >= N / 2) warnings.push('Haftaların yarısından çoğunda kayıt az');
 
   // Özet ve öneriler (rapor.md §3.1; kullanıcı seçimi 2 Aralık 2026 "B, etiketli özet"): cümle yerine etiketli satırlar.

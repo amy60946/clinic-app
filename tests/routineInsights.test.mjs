@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays } from '../src/lib/metrics.ts';
-import { routineInsights, sampleInsights } from '../src/lib/routineInsights.ts';
+import { routineInsights } from '../src/lib/routineInsights.ts';
 
 const TODAY = '2026-12-02';          // çarşamba; pencere 7 Eylül – 29 Kasım 2026
 const START = '2026-09-07';
@@ -202,17 +202,4 @@ test('onaylanmayanlar: sayım, en çok üç adım, notlar yeniden eskiye', () =>
   assert.deepEqual(plain.evaluation, ['Ebeveyn 3 kez onaylamadı; hiç not yazmadı.']);
   assert.deepEqual(plain.advice, ['Onaylanmayan adımlarda beklentiyi seansta netleştirin.']);
   assert.equal(sec(routineInsights(tasks, comps.slice(0, 2), TODAY), 'reject').enough, false);
-});
-
-test('örnek gösterim: dört bölüm, hepsi dolu', () => {
-  const r = sampleInsights();
-  assert.equal(r.weeks, 12);
-  assert.deepEqual(r.sections.map((s) => s.key), ['skill', 'motivation', 'decline', 'reject']);
-  for (const s of r.sections) {
-    assert.equal(s.enough, true);
-    assert.ok(s.evaluation.length > 0 && s.advice.length > 0 && s.rows.length > 0);
-    assert.ok(s.tag);
-  }
-  assert.ok(r.sections[3].notes.length > 0);
-  clean(r);
 });

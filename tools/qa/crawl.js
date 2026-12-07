@@ -268,6 +268,12 @@ async function login(b, who) {
   // Rapor Aşama 2 (önizleme şemasız: yön, listeler ve müdahale işaretleri hep açık): işaret listesi, "Müdahale başlat" penceresi
   await step(p, 'behavior-phases', async () => {}, 'Önceden uyarı ve zamanlayıcı');
   await step(p, 'behavior-phase-new', async () => { await tap(p, '+ Yeni dönem', { last: true }); }, 'Rapor bu günün öncesini ve sonrasını karşılaştırır.');
+  // "Rutin adımına bağla" standart öneri sayfasını seçme kipinde açar (7 Aralık 2026): hiçbir şey gönderilmez, seçim dönem penceresinde listelenir
+  const sugWin = () => p.locator('[data-testid="suggest-window"]').filter({ visible: true });
+  await step(p, 'behavior-phase-link', async () => { await tap(p, '+ Rutin ya da adım bağla', { last: true }); if (!(await sugWin().count())) throw new Error('öneri penceresi yok'); }, 'Seçtiklerin dönem kaydedilince aileye önerilir.');
+  await step(p, 'behavior-phase-existing', async () => { await tap(p, p.locator('[data-testid="pick-existing"]').filter({ visible: true })); if (!(await p.locator('[data-testid="pick-existing-step"]').filter({ visible: true }).count())) throw new Error('ailedeki adımlar yok'); });
+  await step(p, 'behavior-phase-routine', async () => { await tap(p, sugWin().getByRole('button', { name: /adım$/ }).first(), { wait: 1500 }); }, 'Günlük rutin önerisi');
+  await step(p, 'behavior-phase-picked', async () => { await tap(p, p.getByText(/^Seç \(/).filter({ visible: true }), { last: true, wait: 1500 }); if (await sugWin().count()) throw new Error('öneri penceresi kapanmadı'); }, 'kaydedince aileye önerilir');
   await closeTop(p);
   await step(p, 'behavior-gear', async () => { await tap(p, p.locator('[aria-label="Hedef davranış ayarları"]').filter({ visible: true }), { last: true }); }, 'Arşivle');
   await step(p, 'behavior-edit', async () => { await tap(p, 'Düzenle', { last: true }); }, 'Tetikleyiciler');
@@ -309,7 +315,14 @@ async function login(b, who) {
   await step(p, 'behavior-suggest', async () => { await nameField().fill('ekranı kapatınca ağlıyor'); await p.waitForTimeout(900); }, 'Önerilen ad');
   await step(p, 'behavior-suggest-use', async () => { await tap(p, 'Kullan', { last: true }); }, 'önerilen');
   await step(p, 'behavior-suggest-habit', async () => { await nameField().fill('spor yapma alışkanlığı kazandırmak'); await p.waitForTimeout(900); }, 'Rutin önerisi hazırla');
-  await step(p, 'behavior-suggest-routine', async () => { await tap(p, 'Rutin önerisi hazırla', { last: true }); }, 'Aileye öner');
+  // Alışkanlıkta öneri oradan gönderilmez: standart öneri sayfası alttan açılır, önerilen rutin seçili gelir (7 Aralık 2026)
+  await step(p, 'behavior-suggest-routine', async () => { await tap(p, p.locator('[data-testid="routine-offer-open"]').filter({ visible: true }), { last: true, wait: 2500 }); if (!(await p.locator('[data-testid="suggest-window"]').filter({ visible: true }).count())) throw new Error('öneri penceresi yok'); }, 'Rutini öner');
+  await step(p, 'behavior-suggest-standard', async () => { await closeTop(p); }, 'Aileye adım öner');
+  await closeTop(p);
+  // Ad başka bir konuya dönünce öneriden eklenenler için küçük onay penceresi
+  await step(p, 'behavior-realign-apply', async () => { await nameField().fill('ekranı kapatınca ağlıyor'); await p.waitForTimeout(900); await tap(p, 'Ekle', { last: true }); }, 'Kayıt türünü seç');
+  await step(p, 'behavior-realign', async () => { await nameField().fill('kardeşine vuruyor'); await p.waitForTimeout(900); await nameField().blur(); await p.waitForTimeout(700); if (!(await p.locator('[data-testid="realign-dialog"]').filter({ visible: true }).count())) throw new Error('onay penceresi yok'); }, 'Hedef davranış değişti');
+  await step(p, 'behavior-realign-remove', async () => { await tap(p, 'Kaldır', { last: true }); if (await p.locator('[data-testid="realign-dialog"]').filter({ visible: true }).count()) throw new Error('onay penceresi kapanmadı'); });
   await closeTop(p); await ensureClosed(p);
   await step(p, 'behavior-preview', async () => { await tap(p, 'Ebeveyn deneyimini önizle'); }, 'Çocuğunun davranış olayını bildir');
   await step(p, 'behavior-preview-pick', async () => { await tap(p, 'Çocuğunun davranış olayını bildir'); }, 'Hangi davranış oldu?');
@@ -327,6 +340,10 @@ async function login(b, who) {
   for (const [tab, name] of [['Seanslar', 'sessions'], ['Gelişim', 'summary'], ['Ev Rutinleri', 'routines'], ['Notlar', 'notes'], ['Rapor', 'report'], ['Danışan Bilgileri', 'details']]) {
     await ensureClosed(p);
     await step(p, name, async () => { await sec(p, tab, { wait: 2000 }); }, MARK[name]);
+    if (name === 'report') {
+      await step(p, 'report-sample-data', async () => { await tap(p, p.locator('[data-testid="sample-data-report"]').filter({ visible: true }), { wait: 3000 }); if (!(await p.locator('[data-testid="sample-data-window"]').filter({ visible: true }).count())) throw new Error('örnek veri penceresi yok'); }, 'Örnek veri · Deniz');
+      await closeTop(p);
+    }
     if (name === 'sessions') {
       // Seans ayrıntısı › Hazırlık (2 Aralık 2026, H1): Bak · Sor · Hatırla; "+ Gündem" soruyu seans gündemine ekler
       await step(p, 'session-prep', async () => { await tap(p, p.getByText('Bireysel seans', { exact: true }).filter({ visible: true }).first(), { wait: 2500 }); }, 'BAK');
@@ -361,7 +378,12 @@ async function login(b, who) {
       // Rutin kartları (2 Aralık 2026, R2): adıma dokununca gün gün geçmiş; altta kapalı gelen eski "Oranlar" içeriği
       await step(p, 'routines-step', async () => { await tap(p, p.getByRole('button', { name: /Ayrıntıyı aç$/ }).filter({ visible: true }).first()); }, 'gün gün');
       await closeTop(p);
-      // Rutin analizi (7 Aralık 2026): bulgu + öneri satırları; kayıt azsa "Örnek gösterim"
+      // Kart sadeleşti (7 Aralık 2026): "Kutular …" paragrafı ve "Raporda aç" yok; "Bugün sayılmaz" açık kartın göstergelerinde
+      await step(p, 'routines-legend', async () => { for (const t of [/Raporda aç/, /^Kutular /]) if (await p.getByText(t).filter({ visible: true }).count()) throw new Error(`duruyor: ${t}`); }, 'Bugün sayılmaz');
+      // "Örnek veri": örnek danışan Deniz'in rutinleri pencerede (örnek gösterim satırlarının yerine)
+      await step(p, 'routines-sample-data', async () => { await tap(p, p.locator('[data-testid="sample-data-routines"]').filter({ visible: true }), { wait: 2500 }); if (!(await p.locator('[data-testid="sample-data-window"]').filter({ visible: true }).count())) throw new Error('örnek veri penceresi yok'); }, 'Örnek veri · Deniz');
+      await closeTop(p);
+      // Rutin analizi (7 Aralık 2026): bulgu + öneri satırları
       await step(p, 'routines-insights', async () => { const r = p.locator('[data-testid="insight-row"]').filter({ visible: true }); if (await r.count()) await tap(p, r.first()); }, 'Rutin analizi');
       await step(p, 'routines-no-csv', async () => { if (await p.getByText(/İndir \(CSV\)/).filter({ visible: true }).count()) throw new Error('CSV düğmesi duruyor'); });
       await step(p, 'routines-sent', async () => { await tap(p, p.getByText(/^Önerdiklerin/).filter({ visible: true })); });

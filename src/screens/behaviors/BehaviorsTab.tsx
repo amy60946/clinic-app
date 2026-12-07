@@ -14,7 +14,7 @@
 // ayrıntıda müdahale işaretleri (kullanıcıya "Dönemler", "+ Yeni dönem"), strateji listesi değişince "Yeni bir dönem mi başlıyor?"
 // (7 Aralık 2026'dan beri açık gelir), tabloda ebeveynin seçimi.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { Cta, Input, Notice, IconButton, Toggle } from '../../components/ui';
@@ -27,7 +27,7 @@ import { SheetFrame, GhostButton } from '../training/parts';
 import { track } from '../../lib/track';
 import { useLayout } from '../../lib/layout';
 import { SwipeTabs, hScrollGuard } from '../../lib/tabSwipe';
-import { loadAbcEvents, listGoals } from '../../lib/clinic';
+import { loadAbcEvents, listGoals, addSuggestions } from '../../lib/clinic';
 import { loadParents } from '../../lib/training';
 import { longDate } from '../../lib/trendText';
 import type { AbcEvent } from '../../lib/metrics';
@@ -38,8 +38,9 @@ import {
 } from '../../lib/behaviors';
 import { PhaseList, PhaseSheet, PhaseDraft, OptionList } from './PhaseParts';
 import {
-  useBehaviorSuggest, NameSuggest, RoutineOffer, RoutineCtx, DescSuggest, StrategySuggest, OptionSuggest, LogWhy, SuggestedBadge,
+  useBehaviorSuggest, NameSuggest, RoutineOffer, RoutineCtx, DescSuggest, StrategySuggest, OptionSuggest, LogWhy, SuggestedBadge, entryFor,
 } from './SuggestParts';
+import { record, derive, leftovers, strip, isStale, summary as appliedSummary, type Applied, type AppliedForm } from '../../lib/suggestApplied';
 import { fillSlots } from '../../lib/behaviorSuggest';
 import { MAX_OPTIONS } from '../../lib/behaviors';
 import { childBand } from '../../lib/routineCore';
@@ -47,7 +48,7 @@ import TopicCard from '../../components/TopicCard';
 import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
-import IncidentCard from './IncidentCard';
+import IncidentCard, { ChoiceChip } from './IncidentCard';
 import { errorText } from '../../lib/errors';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
 
@@ -186,8 +187,29 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     }
     if (!edit) setTab('targets');
   });
-  const savePhaseOf = (b: TargetBehavior, edit: BehaviorPhase | null, kind: PhaseKind) => (d: PhaseDraft) =>
-    run(() => savePhase({ ...d, id: edit?.id, kind: edit?.kind ?? kind, clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: b.id }));
+  // Yeni dönem › "Rutin adımına bağla" (7 Aralık 2026): standart öneri sayfasından seçilen yeni rutin / adım paketleri dönemle birlikte kaydedilir.
+  // Sıra: önce dönem (gün çakışması gibi bir ret olursa aileye hiçbir şey gitmez), sonra seçilen paketler TEK istekte
+  // standart yoldan (addSuggestions; her paket kendi rutin grubunu taşır). Öneri gönderilemezse dönem kayıtlı kalır, uzmana söylenir
+  // (yeniden denemede çift dönem / çift öneri olmasın). Sunucu bir dönemi yalnız ailede olan TEK adıma bağlar (task_id);
+  // henüz kabul edilmemiş öneriye kalıcı bağ için sunucuda sütun gerekir (Koordinatör'e not).
+  const savePhaseOf = (b: TargetBehavior, edit: BehaviorPhase | null, kind: PhaseKind) => async (d: PhaseDraft) => {
+    const { suggest, ...phase } = d;
+    const packages = suggest.filter((list) => list.length);
+    const all = packages.flat();
+    await savePhase({ ...phase, id: edit?.id, kind: edit?.kind ?? kind, clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: b.id });
+    // "behavior.phase" savePhase'in içinde yazılır (kind, task); bağ ayrıntısı ayrı olayla (çift sayım olmasın)
+    if (packages.length || phase.task_id) track('behavior.phase_link', { routines: packages.length, linked: !!phase.task_id });
+    if (all.length) {
+      try {
+        await addSuggestions(client, me.id, all);
+        packages.forEach((list) => track('suggestion.routine', { n: list.length, from: 'phase' }));
+        Alert.alert('Dönem kaydedildi', `${all.length} adım aileye önerildi.`);
+      } catch (e) {
+        Alert.alert('Dönem kaydedildi, öneri gönderilemedi', `${errorText(e)} Ev Rutinleri › Aileye öner'den yeniden gönderebilirsin.`);
+      }
+    }
+    await reload();
+  };
   const removePhase = (p: BehaviorPhase, e?: any) => openMenu(confirmSpec('Dönem silinsin mi?',
     `"${p.label}" rapordan kalkar; karşılaştırma bir önceki döneme göre yapılır. Olaylar silinmez.`, 'Sil',
     () => run(() => deletePhase(p.id))), e);
@@ -285,12 +307,12 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
       {sheet && typeof sheet === 'object' && (
         <BehaviorSheet behavior={sheet.edit} others={previewOf(shown.filter((x) => x.id !== sheet.edit?.id))} childName={client.child_name}
           multi={multiType} p2={p2} periodOk={!!phases && !!sheet.edit && !phasesOf(sheet.edit.id).some((p) => p.starts_on === today)}
-          routine={{ client, by: me.id, band: childBand(data.child), sample: !!sample || !!data.sample, taken: data.tasks.map((t) => t.title) }}
+          routine={{ client, me, data }}
           onClose={() => setSheet(null)} onSave={saveSheet(sheet.edit)} />
       )}
       {phaseSheet && (
         <PhaseSheet behaviorTitle={phaseSheet.behavior.title} edit={phaseSheet.edit} kind={phaseSheet.kind} defaultLabel={phaseSheet.label}
-          tasks={data.tasks} today={today}
+          tasks={data.tasks} today={today} ctx={{ client, me, data }}
           taken={phasesOf(phaseSheet.behavior.id).filter((p) => p.id !== phaseSheet.edit?.id).map((p) => p.starts_on)}
           onClose={() => setPhaseSheet(null)} onSave={savePhaseOf(phaseSheet.behavior, phaseSheet.edit, phaseSheet.kind)} />
       )}
@@ -461,11 +483,12 @@ function Fold({ title, count, preview, open, onToggle, children }: {
 type Col<R> = { key: string; label: string; w: number; render: (r: R) => React.ReactNode };
 const muted = (t: string) => <Text style={[styles.td, { color: colors.muted }]}>{t}</Text>;
 const txt = (t: string | null | undefined, empty = '—') => (t && t.trim() ? <Text style={styles.td}>{t}</Text> : muted(empty));
-// Ebeveynin listeden seçtiği tetikleyici / sonuç (Aşama 2) kalın, altında yazdığı açıklama ("Diğer"de zorunlu); seçim yoksa yalnız metin
+// Ebeveynin listeden seçtiği tetikleyici / sonuç (Aşama 2) çip (ChoiceChip, olay kartıyla aynı), altında yazdığı açıklama ("Diğer"de zorunlu);
+// seçim yoksa yalnız metin
 const chosen = (choice: string | null | undefined, text: string) => {
   if (!choice) return txt(text);
   const note = text?.trim() && text.trim() !== choice ? text.trim() : '';
-  return <View style={{ gap: 2 }}><Text style={[styles.td, { fontWeight: '700' }]}>{choice}</Text>{!!note && <Text style={styles.td}>{note}</Text>}</View>;
+  return <View style={{ gap: 3, alignItems: 'flex-start' }}><ChoiceChip text={choice} />{!!note && <Text style={styles.td}>{note}</Text>}</View>;
 };
 const when = (day: string, sub: string) => <View><Text style={[styles.td, { fontWeight: '600' }]}>{day}</Text><Text style={styles.tdSmall}>{sub}</Text></View>;
 const C = {
@@ -569,7 +592,7 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
 // periodOk: düzenlemede müdahale işareti tablosu var ve bugün işaret yok → strateji listesi değişince "Yeni bir dönem mi başlıyor?"
 // Öneriler (7 Aralık 2026; SuggestParts.tsx, ortak akislar.md 24.4): ad yazıldıkça cihazda kütüphaneyle eşleşir; ilgili alanın altında
 // leylak kutu, "Kullan" / "Ekle" ile gelir, hiçbiri kendiliğinden uygulanmaz. Düzenlemede yalnız ad değiştirilince başlar.
-// routine: alışkanlık gibi görünen adda rutin önerisini aileye göndermek için (danışan, uzman, yaş grubu, örnek aile, çocuğun adımları).
+// routine: alışkanlık gibi görünen adda standart rutin önerisi penceresini açmak için (danışan, uzman, danışan verisi).
 function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, onClose, onSave }: {
   behavior: TargetBehavior | null; others: PreviewBehavior[]; childName: string; multi: boolean; p2: Phase2; periodOk: boolean;
   routine: RoutineCtx;
@@ -595,8 +618,40 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
   const chosenTypes = multi ? types : types.slice(0, 1);
   const lists = p2.behavior && logging && chosenTypes.includes('abc');
   const askPeriod = periodOk && !!behavior && strategiesChanged(behavior.strategies, strategies);
+  // Öneriler adla uyumlu (7 Aralık 2026, kullanıcı isteği; src/lib/suggestApplied.ts): öneriden eklenenler kaydedilir; ad başka bir
+  // kayda (ya da eşleşmeyen bir ada) dönünce, değiştirilmeden duranlar için küçük pencerede sorulur. Yazarken sorulmaz, aynı durum
+  // için bir kez sorulur; düzenlemede başlangıç kaydı formdaki değerlerin özgün adın önerisiyle aynı olanlarıdır.
+  // Aileye gönderilmiş rutin önerilerine dokunulmaz (Ev Rutinleri › Önerdiklerin'den geri çekilir).
+  const origKey = useMemo(() => (behavior ? entryFor(behavior.title)?.key ?? null : null), [behavior]);
+  const [appliedSug, setAppliedSug] = useState<Applied | null>(() => (behavior ? derive(entryFor(behavior.title), {
+    description: behavior.description ?? '', strategies: behavior.strategies, antecedents: behavior.antecedent_options ?? [], consequences: behavior.consequence_options ?? [],
+  }) : null));
+  const [nameFocus, setNameFocus] = useState(false);
+  const [realign, setRealign] = useState(false);
+  const asked = useRef<string | null>(null);
+  const sugForm: AppliedForm = { description: desc, strategies, antecedents: ants, consequences: cons };
+  const curKey = typed ? entry?.key ?? null : origKey;
+  const stale = (!typed || sugText === title) && isStale(appliedSug, curKey, sugForm);   // eşleme yazıya yetişmeden sorulmaz
+  const staleSig = stale && appliedSug ? `${appliedSug.key}>${curKey ?? ''}` : null;
+  useEffect(() => {
+    if (!staleSig || nameFocus || realign || asked.current === staleSig) return;
+    asked.current = staleSig;
+    setRealign(true);
+  }, [staleSig, nameFocus, realign]);
+  const noteApplied = (patch: Partial<Omit<Applied, 'key'>>) => { if (entry) setAppliedSug((a) => record(a, entry.key, patch)); };
+  const realignDone = (action: 'remove' | 'keep') => {
+    const n = leftovers(appliedSug, sugForm).count;
+    if (action === 'remove') {
+      const s = strip(sugForm, appliedSug);
+      setDesc(s.description); setStrategies(s.strategies.length ? s.strategies : ['', '']); setAnts(s.antecedents); setCons(s.consequences);
+    }
+    track('behavior.suggest_realign', { action, n });
+    setAppliedSug(null);
+    setRealign(false);
+  };
   const save = () => {
     if (missingTitle) { setTried(true); return; }
+    if (staleSig) { asked.current = staleSig; setRealign(true); return; }
     onSave({
       title, description: desc, strategies: cleanStrategies(strategies), parent_logging: logging, log_types: chosenTypes,
       ...(p2.behavior ? { direction } : {}),
@@ -616,7 +671,8 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
 
       <Text style={styles.label}>Hedef davranış</Text>
       <Text style={styles.small}>Odaklandığın davranış</Text>
-      <Input value={title} onChangeText={(t) => { setTitle(t); setTyped(true); }} maxLength={80} placeholder="ör. Ekranı kapatırken ağlama" accessibilityLabel="Hedef davranış" />
+      <Input value={title} onChangeText={(t) => { setTitle(t); setTyped(true); }} maxLength={80} placeholder="ör. Ekranı kapatırken ağlama" accessibilityLabel="Hedef davranış"
+        onFocus={() => setNameFocus(true)} onBlur={() => setNameFocus(false)} />
       {tried && missingTitle && <Text style={styles.error}>⚠ Lütfen bir başlık gir</Text>}
       {sug?.habit
         ? <RoutineOffer key={entry?.key ?? '_habit'} entry={entry} text={sugText} ctx={routine} />
@@ -646,7 +702,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
       <Text style={styles.label}>Açıklama</Text>
       <Text style={styles.small}>Bu davranış aile için ne anlama geliyor, aileden ne istiyorsun?</Text>
       <Input value={desc} onChangeText={setDesc} maxLength={1000} multiline numberOfLines={4} placeholder="Açıklama" accessibilityLabel="Açıklama" />
-      {entry && !desc.trim() && <DescSuggest entry={entry} onAdd={setDesc} />}
+      {entry && !desc.trim() && <DescSuggest entry={entry} onAdd={(t) => { setDesc(t); noteApplied({ description: t }); }} />}
 
       <Text style={styles.label}>Stratejiler</Text>
       {strategies.map((v, i) => (
@@ -665,7 +721,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
       )}
       {entry && (
         <StrategySuggest entry={entry} current={strategies} full={strategies.length >= MAX_STRATEGIES && strategies.every((v) => v.trim())}
-          onAdd={(list) => setStrategies((x) => fillSlots(x, list, MAX_STRATEGIES))} />
+          onAdd={(list) => { setStrategies((x) => fillSlots(x, list, MAX_STRATEGIES)); noteApplied({ strategies: list }); }} />
       )}
       {askPeriod && (
         <View style={[styles.toggleRow, period && { alignItems: 'flex-start' }]}>
@@ -715,19 +771,32 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
                 hint={'Ebeveyn olayın öncesini bu listeden seçer; listede yoksa "Diğer"i seçip yazar. Boş bırakırsan ebeveyn kendisi yazar.'} />
               {entry && (
                 <OptionSuggest items={entry.antecedents} current={ants} field="antecedents" full={ants.length >= MAX_OPTIONS && ants.every((v) => v.trim())}
-                  onAdd={(list) => setAnts((x) => fillSlots(x, list, MAX_OPTIONS))} />
+                  onAdd={(list) => { setAnts((x) => fillSlots(x, list, MAX_OPTIONS)); noteApplied({ antecedents: list }); }} />
               )}
               <OptionList label="Sonuçlar" item="Sonuç" add="Sonuç ekle" values={cons} onChange={setCons}
                 hint={'Olaydan sonra ne olduğu: ebeveyn bu listeden seçer ya da "Diğer"i seçip yazar.'} />
               {entry && (
                 <OptionSuggest items={entry.consequences} current={cons} field="consequences" full={cons.length >= MAX_OPTIONS && cons.every((v) => v.trim())}
-                  onAdd={(list) => setCons((x) => fillSlots(x, list, MAX_OPTIONS))} />
+                  onAdd={(list) => { setCons((x) => fillSlots(x, list, MAX_OPTIONS)); noteApplied({ consequences: list }); }} />
               )}
             </>
           )}
         </>
       )}
       {preview && <IncidentPreview behaviors={[...others, draft]} childName={childName} onClose={() => setPreview(false)} />}
+      {/* Ad değişince önceki öneriden eklenenler: bu pencerenin içinde küçük onay (iOS'ta açık pencerenin dışındaki pencere açılmaz) */}
+      <Modal visible={realign} transparent animationType="fade" onRequestClose={() => realignDone('keep')}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <View style={{ width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 20, gap: 12 }} accessibilityRole="alert" testID="realign-dialog">
+            <Text style={[styles.optTitle, { fontSize: 17 }]}>Hedef davranış değişti</Text>
+            <Text style={styles.body}>Önceki öneriden eklenenler duruyor: {appliedSummary(leftovers(appliedSug, sugForm))}. Kaldırılsın mı?</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 }}>
+              <GhostButton label="Kalsın" onPress={() => realignDone('keep')} />
+              <Cta label="Kaldır" onPress={() => realignDone('remove')} style={FOOT} />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SheetFrame>
   );
 }
