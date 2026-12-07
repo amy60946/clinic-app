@@ -123,7 +123,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
           {m.quickOpen && m.sample && (
             <Pressable onPress={m.sample.onPress} accessibilityRole="button" accessibilityLabel="Deniz, örnek aile" style={st(styles.quickRow, m.sample.current)}>
               <View style={[styles.avatar, { backgroundColor: colors.sampleBg }]}><Text style={[styles.avatarText, { color: colors.sampleFg }]}>D</Text></View>
-              <Text style={[styles.label, { flex: 0, flexShrink: 1 }, m.sample.current && styles.bold]} numberOfLines={1}>Deniz</Text>
+              <Text style={[styles.label, { flex: undefined, flexGrow: 0, flexShrink: 1 }, m.sample.current && styles.bold]} numberOfLines={1}>Deniz</Text>
               <Text style={styles.sampleTag}>Örnek</Text>
             </Pressable>
           )}

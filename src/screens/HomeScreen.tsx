@@ -74,6 +74,7 @@ type State =
 // Çekmece ve panel seçimleri cihazda (yeni görünüm, 7 Aralık 2026)
 const QUICK_KEY = 'clinic.drawer.quick.v1';
 const PANEL_KEY = 'clinic.sidepanel.v1';
+const PANEL_AUTO_RAIL = 1180;   // pencere bundan darsa yan panel simge şeridi olarak gelir
 
 
 // Bireysel uzman (kayıtta "Bireysel uzman" seçildi, auth meta `practice`): ana ekranda ekip bölümü yok.
@@ -155,11 +156,12 @@ export default function HomeScreen() {
   const [trainStat, setTrainStat] = useState<{ any: boolean; active: boolean }>({ any: false, active: false });
   const [start, setStart] = useState<StartFlags | null>(null);
   const [inviteCount, setInviteCount] = useState(0);
-  const { desktop } = useLayout();
+  const { desktop, windowWidth } = useLayout();
   // Kabuk (yeni görünüm, 7 Aralık 2026): dar düzende soldan çekmece, geniş düzende sol panel; alt ana menü kalktı
   const [drawer, setDrawer] = useState(false);
   const [quickOpen, setQuickOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [panelPeek, setPanelPeek] = useState(false);   // dar pencerede kullanıcı paneli kendisi açtıysa (saklanmaz)
   useEffect(() => {
     AsyncStorage.getItem(QUICK_KEY).then((v) => { if (v === '0') setQuickOpen(false); }).catch(() => {});
     AsyncStorage.getItem(PANEL_KEY).then((v) => { if (v === '0') setPanelOpen(false); }).catch(() => {});
@@ -802,16 +804,20 @@ export default function HomeScreen() {
     openMenu: () => { setDrawer(true); track('drawer.open'); },
     dot: !!ready2 && ready2.clients.some((c) => c.link_id !== currentLink && isNew(c)),
   };
-  const panelW = panelOpen ? PANEL_OPEN : PANEL_RAIL;
+  // Dar pencerede (iPad dikey "Web görünümü", yan yana pencere) panel simge şeridi olarak gelir: içerik sıkışmasın.
+  // Kullanıcı yine açabilir; bu seçim saklanmaz, geniş penceredeki tercih (PANEL_KEY) değişmez.
+  const panelNarrow = windowWidth < PANEL_AUTO_RAIL;
+  const panelShown = panelNarrow ? panelPeek : panelOpen;
+  const panelW = panelShown ? PANEL_OPEN : PANEL_RAIL;
   const togglePanel = () => {
-    const next = !panelOpen;
-    setPanelOpen(next);
-    AsyncStorage.setItem(PANEL_KEY, next ? '1' : '0').catch(() => {});
+    const next = !panelShown;
+    if (panelNarrow) setPanelPeek(next);
+    else { setPanelOpen(next); AsyncStorage.setItem(PANEL_KEY, next ? '1' : '0').catch(() => {}); }
     track('panel.toggle', { open: next });
   };
   const body = !shellOn ? screen : desktop ? (
     <View style={styles.split}>
-      <SidePanel menu={menu!} open={panelOpen} onToggle={togglePanel} />
+      <SidePanel menu={menu!} open={panelShown} onToggle={togglePanel} />
       <PanelInsetProvider value={panelW}>
         <View style={styles.main}>{screen}</View>
       </PanelInsetProvider>

@@ -26,7 +26,8 @@ const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 // Olumlu / Olumsuz / Değişmedi satırları kalktı: yön her kartın etiketinde. Telefonda karta dokununca konunun rapordaki bölümü
 // alttan pencerede açılır (ClientScreen `openTopic`); geniş düzende liste solda, seçilen konu sağda.
 function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
-  const { desktop } = useLayout();
+  const { desktop: web, width } = useLayout();
+  const desktop = web && width >= 1040;   // liste 360 + seçilen konu: dar web penceresinde sığmaz, konu alttan pencerede açılır
   const [sel, setSel] = useState<string | null>(null);
   if (!topics) return <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />;
   const session = topics.trend.digest.find((r) => r.key === 'session');

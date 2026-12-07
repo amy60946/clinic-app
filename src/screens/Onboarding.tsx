@@ -49,6 +49,8 @@ const N = STEPS.length;
 const DIM_TEXT = 0.45;
 
 // plan / training: yalnız "Aile neyi görür?" sayfasının içeriği için (tur adımları bayraklara bakmaz)
+const WideScene = createContext(false);   // çizim geniş düzende mi (HelpTour belirler)
+
 export default function HelpTour({ visible, plan = true, training = true, onClose, onSample }: {
   visible: boolean; plan?: boolean; training?: boolean; onClose: () => void; onSample: () => void;
 }) {
@@ -72,6 +74,8 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
   const pw = box.w || width;
   const last = index === N - 1;
   const twoPane = width >= 1000;                        // geniş ekran: kart solda, ekran kopyası sağda (üst üste gelmez)
+  // Geniş çizim (yan panel + bölüm menüsü + içerik) dar pencereye sığmaz: 1280 pt altında telefon çizimi gösterilir.
+  const wideScene = desktop && width >= 1280;
 
   useEffect(() => { if (visible) { setIndex(0); setSees(false); } }, [visible]);
   // alan değişince (döndürme, pencere boyu) açık adım yerinde kalsın
@@ -170,8 +174,8 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
       <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32} style={{ flex: 1 }}>
         {STEPS.map((s) => (
           <View key={s.id} style={{ width: pw, overflow: 'hidden' }}>
-            <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (desktop ? styles.pageHomeWide : styles.pageHome), twoPane && styles.pageWide]}>
-              <Scene id={s.id} sidebar={desktop} />
+            <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (wideScene ? styles.pageHomeWide : styles.pageHome), twoPane && styles.pageWide]}>
+              <WideScene.Provider value={wideScene}><Scene id={s.id} sidebar={wideScene} /></WideScene.Provider>
             </View>
           </View>
         ))}
@@ -613,7 +617,7 @@ function BehaviorCard({ title, sub, value }: { title: string; sub: string; value
 
 // 3 Aralık 2026 düzeni: hap sekmeler (telefonda Arşiv sağ kenardan taşar), satırlar; ekleme telefonda yüzen "+", geniş ekranda sekme satırındaki düğme
 function BehaviorScene() {
-  const { desktop } = useLayout();
+  const desktop = useContext(WideScene);
   const pill = (label: string, n: number, on?: boolean) => (
     <Box bg={on ? colors.ink : colors.card} style={styles.bpill}>
       <T s={13} w={on ? '700' : '600'} c={on ? colors.onInk : colors.text} n={1}>{label}</T>

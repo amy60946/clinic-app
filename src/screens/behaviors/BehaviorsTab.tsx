@@ -73,7 +73,8 @@ type TabId = 'targets' | 'other' | 'archive';
 const TABS: readonly TabId[] = ['targets', 'other', 'archive'];
 
 export default function BehaviorsTab({ client, me, data, today, sample,focus, onScrollTo, setFab, hint, topics }: Props) {
-  const { desktop } = useLayout();
+  const { desktop, width } = useLayout();
+  const stack = width < 900;   // dar web penceresi: liste ile ayrıntı yan yana sığmaz, alt alta
   const [list, setList] = useState<TargetBehavior[] | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [abc, setAbc] = useState<AbcEvent[]>([]);
@@ -327,14 +328,14 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         {tab === 'other' && <View style={{ gap: 10 }}>{otherBody}</View>}
         {tab !== 'other' && tabList.length === 0 && (tab === 'targets' ? emptyTargets : emptyArch)}
         {tab !== 'other' && tabList.length > 0 && (
-          <View style={styles.split}>
-            <View style={styles.listCol}>
+          <View style={[styles.split, stack && styles.splitStack]}>
+            <View style={[styles.listCol, stack && styles.listStack]}>
               {tab === 'archive' && archNote}
               {tabList.map(row)}
               {tab === 'targets' && <View style={{ marginTop: 4 }}>{previewLink}</View>}
             </View>
             {current && (
-              <View style={[styles.card, styles.detailCol, current.archived && styles.cardArchived]}>
+              <View style={[styles.card, styles.detailCol, stack && styles.detailStack, current.archived && styles.cardArchived]}>
                 <View style={styles.detailHead}>
                   <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
                     <Text style={styles.detailTitle} accessibilityRole="header">{current.title}</Text>
@@ -792,6 +793,9 @@ const styles = StyleSheet.create({
   split: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
   listCol: { width: 264, flexShrink: 0, gap: 10 },
   detailCol: { flex: 1, minWidth: 0, gap: 14 },
+  splitStack: { flexDirection: 'column', alignItems: 'stretch' },
+  listStack: { width: '100%' },
+  detailStack: { flex: undefined, flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },   // sütun yönünde flex: 1 Yoga'da yüksekliği sıfırlar
   detailHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   detailTitle: { fontSize: 17, fontWeight: '700', color: colors.text, lineHeight: 22, flexShrink: 1 },
   // satır beyaz kart + dar gölge (çerçeve yok); seçili satır siyah ince kenarla (görünmez kenar ölçü kaymasın diye hep var)
