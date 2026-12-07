@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../../theme';
@@ -14,6 +14,9 @@ import { Details } from '../client/report/TrendView';
 import { printReport } from '../../lib/printHtml';
 import { track } from '../../lib/track';
 import { errorText } from '../../lib/errors';
+import { useCached } from '../../lib/cached';
+
+const NO_TOPICS = new Map<string, Topic>();
 import type { AbcEvent } from '../../lib/metrics';
 
 // Rapor 2 · Seans öncesi hazırlık (ortak sozlesme/rapor.md §4): seans ayrıntısı › Hazırlık'ın yerine geçer (karar 6).
@@ -26,29 +29,30 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
   agenda?: string[]; onAddAgenda?: (text: string) => void;   // seans gündemi (yoksa "+ Gündem" görünmez)
   onTopic?: (id: string) => void;                            // Bak satırına dokununca konunun 12 haftalık bölümü (seans penceresinin içinde)
 }) {
-  const [p, setP] = useState<PrepReport | null>(null);
-  const [topics, setTopics] = useState<Map<string, Topic>>(new Map());
-  const [err, setErr] = useState<string | null>(null);
+  // Rapor kaynağı ve hatırlatıcılar birlikte okunur (seanslar elimizdeyse), sonuç bellekte ("Moyo Mercek: G2"): Hazırlık'a yeniden
+  // dönünce beklemeden görünür, yenisi arkada hesaplanır
+  const key = `prep:${sample ? 'sample' : linkId}|${session?.id ?? ''}|${session?.starts_at ?? ''}|${today}|${sessions.length}`;
+  const built = useCached<{ p: PrepReport; topics: Map<string, Topic> }>(key, async () => {
+    const srcP = sample ? loadSampleSource(today) : getTrendSource(linkId, childId, today, abc);
+    const extraP = sample ? null : sessions.length ? loadPrepExtra(linkId, sessions, session) : srcP.then((src) => loadPrepExtra(linkId, src.sessions, session));
+    extraP?.catch(() => {});   // hata aşağıda await ile gelir
+    const src = await srcP;
+    const all = sessions.length ? sessions : src.sessions;
+    const extra = extraP ? await extraP : { ...SAMPLE_PREP, now: new Date().toISOString(), session };
+    const input = { ...src, sessions: all, today, weeks: 12, child };
+    const trend = buildTrend(input);
+    const prep = buildPrep(input, extra, trend);
+    return { p: prep, topics: new Map(trendTopics(trend, routineBoard(src.tasks, src.completions, trend, today)).all.map((x) => [x.id, x])) };
+  });
+  const p = built.data?.p ?? null;
+  const topics = built.data?.topics ?? NO_TOPICS;
+  const err = !built.data && built.error ? errorText(built.error) : null;
+  const opened = useRef(false);
   useEffect(() => {
-    let live = true;
-    (async () => {
-      try {
-        const src = sample ? await loadSampleSource(today) : await getTrendSource(linkId, childId, today, abc);
-        const all = sessions.length ? sessions : src.sessions;
-        const extra = sample ? { ...SAMPLE_PREP, now: new Date().toISOString(), session } : await loadPrepExtra(linkId, all, session);
-        const input = { ...src, sessions: all, today, weeks: 12, child };
-        const trend = buildTrend(input);
-        const prep = buildPrep(input, extra, trend);
-        if (!live) return;
-        setP(prep);
-        setTopics(new Map(trendTopics(trend, routineBoard(src.tasks, src.completions, trend, today)).all.map((x) => [x.id, x])));
-        track('prep.open', { cards: prep.cards.length });
-      } catch (e) {
-        if (live) setErr(errorText(e));
-      }
-    })();
-    return () => { live = false; };
-  }, [linkId, childId, today, session?.starts_at, sessions.length, sample]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!p || opened.current) return;
+    opened.current = true;
+    track('prep.open', { cards: p.cards.length });
+  }, [p]);
 
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);

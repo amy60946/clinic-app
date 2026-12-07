@@ -4,6 +4,8 @@ import { dropCached, prefetch } from './cacheCore';
 import { loadClientData, type ClientData } from './clinic';
 import { isoDate, windowStarts } from './metrics';
 import { prefetchTrendSource } from './trendData';
+import { loadLinkSessions, loadRecords, loadSettings, listRooms, listAvailability } from './sessions';
+import { isOfferLeftover, type Session, type SessionRecord, type Room, type Availability, type SessionSettings } from './sessionCore';
 
 export const MAX_WEEKS = 8;   // danışan verisinin dönemi (Gelişim'in 4 / 8 haftası + önceki dönem)
 
@@ -21,4 +23,21 @@ export function prefetchClient(c: { link_id: string; child_id: string }, today =
 export function dropClient(linkId: string) {
   dropCached(`client:${linkId}|`);
   dropCached(`trend:${linkId}|`);
+}
+
+// Danışanın seansları ve yapılanların kayıtları: "Sıradaki seans" şeridi ve Seanslar aynı okumayı kullanır (tek istek)
+export type LinkSessions = { sessions: Session[]; records: Record<string, SessionRecord> };
+export const linkSessionsKey = (linkId: string) => `client:${linkId}|sessions`;
+export async function loadLinkSessionsFull(linkId: string): Promise<LinkSessions> {
+  const sessions = (await loadLinkSessions(linkId)).filter((x) => !isOfferLeftover(x));
+  const records = await loadRecords(sessions.filter((x) => x.status === 'done').map((x) => x.id)).catch(() => ({} as Record<string, SessionRecord>));
+  return { sessions, records };
+}
+
+// Takvim ayarları, odalar, çalışma saatleri: Takvim ve danışan › Seanslar aynı okumayı kullanır
+export type SessionStatic = { settings: SessionSettings; rooms: Room[]; avail: Availability[] };
+export const SESSION_STATIC_KEY = 'session-static';
+export async function loadSessionStatic(): Promise<SessionStatic> {
+  const [settings, rooms, avail] = await Promise.all([loadSettings(), listRooms(), listAvailability()]);
+  return { settings, rooms, avail };
 }

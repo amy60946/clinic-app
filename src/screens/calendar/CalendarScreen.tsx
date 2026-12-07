@@ -30,6 +30,7 @@ import { StatusChip, s } from './parts';
 import { ViewSwitcher, type PhoneView } from './ViewMenu';
 import { WeekStrip, DayCard, TimeGrid, MonthGrid, Legend, type ViewCommon } from './views';
 import { errorText } from '../../lib/errors';
+import { useCached } from '../../lib/cached';
 
 // Takvim (ortak akislar.md 20). Yeni görünüm (kullanıcı kararları 7 Aralık 2026; çizimler R3-Takvim*, R3-WebTakvim*):
 // telefon / iPad görünümünde tek görünüm menüsü Liste · Gün · Çoklu gün (2 gün) · Ay, Liste ile açılır; web'de üstte dörtlü seçici
@@ -37,6 +38,8 @@ import { errorText } from '../../lib/errors';
 // 30 Kasım 2026 kuralları sürer: her görünüm parmakla kendi birimi kadar kayar (gün / 2 gün / hafta / ay), geçmiş güne seans açılmaz.
 type WebView = 'day' | 'week' | 'month' | 'list';
 type Kind = PhoneView | 'week';
+const NO_EXTERNAL: ExternalEvent[] = [];
+const NO_RECORDS: Record<string, SessionRecord> = {};
 const PHONE_KEY = 'clinic.calendar.view.v1';
 const WEB_KEY = 'clinic.calendar.view.web.v1';
 const WEB_VIEWS: { id: WebView; label: string }[] = [{ id: 'day', label: 'Gün' }, { id: 'week', label: 'Hafta' }, { id: 'month', label: 'Ay' }, { id: 'list', label: 'Liste' }];
@@ -58,14 +61,10 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const kind: Kind = wide ? (webView === 'week' ? 'week' : webView) : phoneView;
   const [anchor, setAnchor] = useState(today);
   const [who, setWho] = useState<string>('all');
-  const [sessions, setSessions] = useState<Session[] | null>(null);
-  const [records, setRecords] = useState<Record<string, SessionRecord>>({});
-  const [external, setExternal] = useState<ExternalEvent[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [avail, setAvail] = useState<Availability[]>([]);
   const [settings, setSettings] = useState<SessionSettings>(DEFAULT_SETTINGS);
-  const [missing, setMissing] = useState(false);
-  const [error, setError] = useState('');
+  const [staticMissing, setMissing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [detail, setDetail] = useState<Session | null>(null);
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
@@ -110,29 +109,42 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
     const [st, r, a] = await Promise.all([loadSettings(), listRooms(), listAvailability()]);
     setSettings(st); setRooms(r); setAvail(a);
   }, []);
-  const load = useCallback(async () => {
-    try {
-      // yan kartlar (Bugün, Bu hafta, Notu bekleyen) için bu hafta ve son 15 gün de yüklenir
-      const wk = mondayOfDay(trDay(new Date().toISOString()));
-      const from = new Date(Math.min(Date.parse(rangeFrom), Date.now() - 15 * 864e5, Date.parse(trToIso(wk, '00:00')))).toISOString();
-      const to = new Date(Math.max(Date.parse(rangeTo), Date.parse(trToIso(addDays(wk, 7), '00:00')))).toISOString();
-      const [ss, ex, other] = await Promise.all([loadSessions(from, to), loadExternal(rangeFrom, rangeTo).catch(() => [] as ExternalEvent[]),
-        loadBusyElsewhere(rangeFrom, rangeTo)]);
-      // başka çalışma alanlarındaki kendi seansların gri blok (alanın adıyla; ayrıntı o alanda)
-      const mine: ExternalEvent[] = other.filter((b) => b.clinic).map((b, i) => ({ id: `ws-${i}-${b.starts_at}`, source_id: 'workspace', uid: '',
-        starts_at: b.starts_at, ends_at: b.ends_at, summary: b.clinic, session_id: null, ignored: false }));
-      setSessions(ss.filter((x) => !isOfferLeftover(x))); setExternal([...ex.filter((e) => !e.session_id && !e.ignored), ...mine]);
-      // ailenin yanıt bekleyen saat önerileri (Moyo Mercek 2.a): seansta işaret, yanda liste
-      loadOpenRequests().then((l) => setAsks(new Set(l.map((r) => r.session_id)))).catch(() => setAsks(new Set()));
-      const doneIds = ss.filter((x) => x.status === 'done').map((x) => x.id);
-      setRecords(await loadRecords(doneIds).catch(() => ({})));
-      setError('');
-    } catch (e) {
-      if (e instanceof SessionsNotInstalled) setMissing(true); else setError(errorText(e));
-    }
-  }, [rangeFrom, rangeTo]);
+  // Görünen aralığın seansları bellekte ("Moyo Mercek: G2"): Takvim yeniden açılınca ve daha önce bakılan hafta / aya dönünce
+  // beklemeden görünür, yenisi arkada okunur; yeni aralık okunurken eldeki görünüm ekranda kalır.
+  const rangeKey = `cal:${rangeFrom}|${rangeTo}`;
+  const main = useCached<{ sessions: Session[]; external: ExternalEvent[] }>(rangeKey, async () => {
+    // yan kartlar (Bugün, Bu hafta, Notu bekleyen) için bu hafta ve son 15 gün de yüklenir
+    const wk = mondayOfDay(trDay(new Date().toISOString()));
+    const from = new Date(Math.min(Date.parse(rangeFrom), Date.now() - 15 * 864e5, Date.parse(trToIso(wk, '00:00')))).toISOString();
+    const to = new Date(Math.max(Date.parse(rangeTo), Date.parse(trToIso(addDays(wk, 7), '00:00')))).toISOString();
+    const [ss, ex, other] = await Promise.all([loadSessions(from, to), loadExternal(rangeFrom, rangeTo).catch(() => [] as ExternalEvent[]),
+      loadBusyElsewhere(rangeFrom, rangeTo)]);
+    // başka çalışma alanlarındaki kendi seansların gri blok (alanın adıyla; ayrıntı o alanda)
+    const mine: ExternalEvent[] = other.filter((b) => b.clinic).map((b, i) => ({ id: `ws-${i}-${b.starts_at}`, source_id: 'workspace', uid: '',
+      starts_at: b.starts_at, ends_at: b.ends_at, summary: b.clinic, session_id: null, ignored: false }));
+    return { sessions: ss.filter((x) => !isOfferLeftover(x)), external: [...ex.filter((e) => !e.session_id && !e.ignored), ...mine] };
+  });
+  const [lastMain, setLastMain] = useState(main.data);
+  useEffect(() => { if (main.data) setLastMain(main.data); }, [main.data]);
+  // yeni aralık ilk kez okunurken bir önceki görünüm durur (eskiden de seanslar boşalmıyordu)
+  const shownMain = main.data ?? (main.error ? undefined : lastMain);
+  const sessions: Session[] | null = shownMain?.sessions ?? null;
+  const external: ExternalEvent[] = shownMain?.external ?? NO_EXTERNAL;
+  const missing = staticMissing || (!main.data && main.error instanceof SessionsNotInstalled);
+  const error = main.error && !(main.error instanceof SessionsNotInstalled) ? errorText(main.error) : '';
+  // yapılan seansların kayıtları (notu bekleyen işareti): seanslar gelince, aynı küme için bellekte
+  const doneIds = useMemo(() => (main.data?.sessions ?? []).filter((x) => x.status === 'done').map((x) => x.id), [main.data]);
+  const rec = useCached<Record<string, SessionRecord>>(main.data ? `calrec:${doneIds.join(',')}` : null,
+    () => loadRecords(doneIds).catch(() => ({} as Record<string, SessionRecord>)));
+  const records = rec.data ?? NO_RECORDS;
+  // ailenin yanıt bekleyen saat önerileri (Moyo Mercek 2.a): seansta işaret, yanda liste; seanslar her okununca
+  useEffect(() => {
+    if (!main.data) return;
+    loadOpenRequests().then((l) => setAsks(new Set(l.map((r) => r.session_id)))).catch(() => setAsks(new Set()));
+  }, [main.data]);
+  const reloadMain = main.reload, reloadRec = rec.reload;
+  const load = useCallback(async () => { await Promise.all([reloadMain(), reloadRec()]); }, [reloadMain, reloadRec]);
   useEffect(() => { loadStatic().catch((e) => { if (e instanceof SessionsNotInstalled) setMissing(true); }); track('screen.calendar'); }, [loadStatic]);
-  useEffect(() => { load(); }, [load]);
   // bildirimden: seansı aç (gerekirse o güne git)
   useEffect(() => {
     if (!initialSessionId) return;
