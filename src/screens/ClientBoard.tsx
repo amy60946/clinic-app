@@ -144,12 +144,13 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
 
   return (
     <>
+      {/* Sayfa başlığı ("Danışanlar") HomeScreen'de; burada yalnız sayı ve sağda davet düğmesi */}
       {headerAction ? (
         <View style={styles.head}>
-          <Text style={styles.headText}>{`Danışanlar (${clients.length})`}</Text>
+          <Text style={styles.headText}>{`${clients.length} danışan`}</Text>
           {headerAction}
         </View>
-      ) : <Label>{`Danışanlar (${clients.length})`}</Label>}
+      ) : null}
       {belowHeader}
       {clients.length === 0 ? (
         <Notice icon="people-outline" text={me.role === 'member'

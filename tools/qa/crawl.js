@@ -6,7 +6,8 @@ const emu = require('./yoga-emu');
 const path = require('path');
 const URL = 'file://' + (process.env.PREVIEW || path.resolve(__dirname, '../../preview/out/clinic.html'));
 const W = +(process.env.W || 393), H = +(process.env.H || 1400);
-const OUT = process.env.OUT || path.join(require('os').tmpdir(), 'clinicapp-qa', `out-${W}`);
+const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';   // THEME=dark: tarayıcı koyu görünüm ister (uygulama varsayılanı "Sistem")
+const OUT = process.env.OUT || path.join(require('os').tmpdir(), 'clinicapp-qa', `out-${W}-${THEME}`);
 fs.mkdirSync(OUT, { recursive: true });
 const report = []; const api = [];
 const detect = () => {
@@ -70,8 +71,23 @@ async function sec(p, label, opt = {}) {
   if (label === 'Seanslar') return tap(p, p.locator('[aria-label$=". Seanslar"]').filter({ visible: true }), opt);
   return tap(p, barTab(p, BAR_LABEL[label] || label), opt);
 }
-// Hesap (7 Aralık 2026'ya kadar "Ayarlar"): gruplu satırlar, her satır bir alt sayfa ("Hesap'a dön"); üyelik satırı ana ekrandan kalktı
-const account = (p) => tap(p, p.getByRole('button', { name: 'Hesap', exact: true }), { wait: 1500 });
+// Kabuk (yeni görünüm, 7 Aralık 2026): dar düzende (< 900) alt ana menü yok; sol üstteki yuvarlak düğme (menu-button) çekmeceyi açar
+// (Danışanlar · Takvim · Hızlı erişim · Davetlerim · Nasıl kullanılır? · altta hesap hapı + "+"). Genişte sol panel (240, 64'e daralır).
+const PHONE = W < 900;
+const tid = (p, id) => p.locator(`[data-testid="${id}"]`).filter({ visible: true });
+const NAV_LABEL = { clients: 'Danışanlar', calendar: 'Takvim', library: 'Kütüphane', settings: 'Hesap' };
+async function openMenu(p) { await tap(p, tid(p, 'menu-button'), { wait: 700 }); }
+async function closeMenu(p) { if (await tid(p, 'drawer-close').count()) await clickTop(p, tid(p, 'drawer-close'), 700); }
+async function go(p, key) {
+  if (PHONE) { await openMenu(p); return tap(p, tid(p, key === 'settings' ? 'drawer-account' : `drawer-${key}`), { wait: 1500 }); }
+  if (await tid(p, `panel-${key}`).count()) return tap(p, tid(p, `panel-${key}`), { wait: 1500 });
+  // daralmış şerit: düğmeler yalnız simge, ad aria-label'da
+  return tap(p, p.locator(`[role="navigation"] [aria-label^="${NAV_LABEL[key]}"]`).filter({ visible: true }), { wait: 1500 });
+}
+// Danışanın sayfası: Danışanlar listesinden (iki düzende de)
+async function openClient(p, re = /^Nazlı/) { await go(p, 'clients'); await tap(p, p.getByText(re).filter({ visible: true }), { wait: 2500 }); }
+// Hesap (7 Aralık 2026'ya kadar "Ayarlar"): gruplu satırlar, her satır bir alt sayfa ("Hesap'a dön"); çekmecenin / panelin hesap hapından
+const account = (p) => go(p, 'settings');
 const accountRow = (p, name) => tap(p, p.getByRole('button', { name: new RegExp(`^${name}`) }).filter({ visible: true }), { wait: 1500 });
 const hasSec = async (p, label) => (BAR ? barTab(p, BAR_LABEL[label] || label).count() : visible(p, label).count());
 async function closeTop(p, back) {
@@ -95,7 +111,7 @@ async function step(p, name, fn, marker) {
   } catch (e) { const text = await p.evaluate(() => { const t = document.body.innerText.replace(/\n+/g, ' | '); const i = t.indexOf('Danışan Bilgileri'); return t.slice(i, i + 160) + ' ... ' + t.slice(-200); }).catch(() => ''); report.push({ name, text, fail: String(e.message || e).split('\n')[0] }); }
 }
 async function login(b, who) {
-  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: +process.env.DSF || 1, isMobile: W < 700, hasTouch: true, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, colorScheme: THEME, deviceScaleFactor: +process.env.DSF || 1, isMobile: W < 700, hasTouch: true, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
   await ctx.addInitScript(([plan, training]) => { window.__apiLog = []; window.__plan = plan; window.__training = training; }, [!!process.env.PLAN, !!process.env.TRAINING]);
   const p = await ctx.newPage(); p.errs = [];
   p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 160)));
