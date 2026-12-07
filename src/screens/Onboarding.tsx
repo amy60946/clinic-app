@@ -170,7 +170,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
       <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32} style={{ flex: 1 }}>
         {STEPS.map((s) => (
           <View key={s.id} style={{ width: pw, overflow: 'hidden' }}>
-            <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (desktop ? styles.pageHomeWide : styles.pageHome)]}>
+            <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (desktop ? styles.pageHomeWide : styles.pageHome), twoPane && styles.pageWide]}>
               <Scene id={s.id} sidebar={desktop} />
             </View>
           </View>
@@ -792,6 +792,7 @@ const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 1040, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 },
   pageHome: { maxWidth: 600 },
   pageHomeWide: { maxWidth: 820 },   // yan panel + 600'lük Danışanlar sayfası
+  pageWide: { paddingRight: 36 },     // geniş ekran: sağ kenardaki hedefin halesi pencere kenarına değmesin
   rail: { width: 420, paddingLeft: 32, paddingRight: 8, justifyContent: 'center' },
   cardWrap: { paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4, alignItems: 'center' },
   card: { width: '100%', maxWidth: 520, backgroundColor: colors.card, borderRadius: 22, padding: 18, gap: 10, ...shadow.sheet },
