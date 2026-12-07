@@ -484,7 +484,7 @@ const L = StyleSheet.create({
   round: { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
   whoBtn: { height: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 220, ...shadow.card },
   whoText: { fontSize: 14, fontWeight: '600', color: colors.ink, flexShrink: 1 },
-  fabToday: { position: 'absolute', left: 16, height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: colors.card, justifyContent: 'center', ...shadow.float },
+  fabToday: { position: 'absolute', left: 16, height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, justifyContent: 'center', ...shadow.float },
   fabAdd: { position: 'absolute', right: 16, height: 52, paddingLeft: 16, paddingRight: 20, borderRadius: 26, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6, ...shadow.float },
   webHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 16 },
   webBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },

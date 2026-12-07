@@ -67,7 +67,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
             </Pressable>
             <Pressable onPress={submit} disabled={busy || !password} accessibilityRole="button" accessibilityState={{ disabled: busy || !password }}
               style={({ pressed }) => [styles.btn, styles.danger, !password && !busy && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}>
-              {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.dangerText}>Hesabı sil</Text>}
+              {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.dangerText}>Hesabı sil</Text>}
             </Pressable>
           </View>
         </View>
@@ -92,5 +92,5 @@ const styles = StyleSheet.create({
   ghost: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   ghostText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   danger: { backgroundColor: colors.danger },
-  dangerText: { fontSize: 15, fontWeight: '700', color: colors.white },
+  dangerText: { fontSize: 15, fontWeight: '700', color: colors.onInk },   // kırmızı dolgu koyu görünümde açık pembe; yazı onInk (açıkta beyaz)
 });

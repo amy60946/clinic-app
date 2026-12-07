@@ -242,7 +242,7 @@ export function useToast(): [React.ReactNode, (text: string) => void] {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setText(''), 2200);
   }, []);
-  const node = text ? <View pointerEvents="none" style={dialog.toast}><Ionicons name="checkmark-circle" size={18} color={colors.white} /><Text style={dialog.toastText}>{text}</Text></View> : null;
+  const node = text ? <View pointerEvents="none" style={dialog.toast}><Ionicons name="checkmark-circle" size={18} color={colors.onInk} /><Text style={dialog.toastText}>{text}</Text></View> : null;
   return [node, show];
 }
 
@@ -255,5 +255,5 @@ const dialog = StyleSheet.create({
   primary: { height: 48, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 30, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ok, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
-  toastText: { color: colors.white, fontWeight: '700' },
+  toastText: { color: colors.onInk, fontWeight: '700' },   // yeşil dolgu koyu görünümde açık; yazı onInk (açıkta beyaz, koyuda siyah)
 });

@@ -226,7 +226,7 @@ const st = StyleSheet.create({
   inlineTitle: { fontSize: 18, fontWeight: '700', color: colors.text, lineHeight: 23 },
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: 7, height: 44, paddingHorizontal: 14, borderRadius: 22, maxWidth: '100%',
-    backgroundColor: colors.card, ...shadow.float,   // yüzen hap: beyaz + yüzen gölge (yeni görünüm)
+    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, ...shadow.float,   // yüzen hap: beyaz + yüzen gölge; ince kenar koyu görünümde kartlardan ayırır (alt çubuktaki gibi)
   },
   pillTitle: { flexShrink: 1, fontSize: 13.5, fontWeight: '700', color: colors.text },
   pillVal: { fontSize: 13.5, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },
