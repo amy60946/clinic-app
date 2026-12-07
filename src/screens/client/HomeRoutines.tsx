@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -87,6 +87,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   const [sheet, setSheet] = useState<'suggest' | 'sent' | null>(view === 'suggest' ? 'sent' : null);
   const [sent, setSent] = useState<number | null>(null);
   const [pick, setPick] = useState<PickBarState | null>(null);   // öneri penceresinde seçili adım varken alt çubuk
+  const sheetScroll = useRef<ScrollView>(null);                   // arama yazılınca öneri sayfası başa döner
   useEffect(() => { if (view === 'suggest') { setSheet('sent'); onView('week'); } }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rapor ve Gelişim'le aynı veri (2 dakika önbellek); örnek ailede cihazda üretilir
@@ -211,8 +212,9 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
               <Segmented options={[{ id: 'suggest' as const, label: 'Öner' }, { id: 'sent' as const, label: `Önerdiklerin${sent ? ` (${sent})` : ''}` }]}
                 value={sheet ?? 'suggest'} onChange={setSheet} />
             </View>
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-              {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} onPick={setPick} />}
+            <ScrollView ref={sheetScroll} contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+              {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} onPick={setPick}
+                onSearch={() => sheetScroll.current?.scrollTo({ y: 0, animated: false })} />}
             </ScrollView>
             {/* seçili adım varken yapışık alt çubuk ("n adım seçildi" + Devam) */}
             {pick && <PickBar {...pick} />}

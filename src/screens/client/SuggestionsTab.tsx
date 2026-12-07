@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../../theme';
 import { useLayout } from '../../lib/layout';
@@ -44,12 +44,19 @@ type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
   section?: 'suggest' | 'sent'; onCount?: (n: number) => void;
   preset?: Routine | null; onSent?: (n: number) => void;
   onPick?: (bar: PickBarState | null) => void;
+  // arama metni değişince: kabuk sayfayı başa alır (arama kutusu ve ilk sonuçlar görünür kalsın)
+  onSearch?: () => void;
 };
 type EditorState = { open: boolean; editing: Suggestion | null; start?: { picked: Template[]; custom: boolean } | null };
-export default function SuggestionsTab({ client, me, data, section, onCount, preset = null, onSent, onPick }: Props) {
+export default function SuggestionsTab({ client, me, data, section, onCount, preset = null, onSent, onPick, onSearch }: Props) {
   const [items, setItems] = useState<Suggestion[] | null>(null);
   const [editor, setEditor] = useState<EditorState>({ open: false, editing: null });
   const [query, setQuery] = useState('');
+  const searched = useRef(false);
+  useEffect(() => {
+    if (!searched.current) { searched.current = true; return; }
+    onSearch?.();
+  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const [picked, setPicked] = useState<string[]>([]);
   const [schemaMissing, setSchemaMissing] = useState(false);
   const [routine, setRoutine] = useState<Routine | null>(null);
@@ -177,7 +184,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         <Ionicons name="search" size={18} color={colors.muted} />
         <TextInput testID="suggest-search" value={query} onChangeText={setQuery} placeholder="Adım ya da rutin ara"
           placeholderTextColor={colors.muted} accessibilityLabel="Adım ya da rutin ara" returnKeyType="search"
-          style={styles.searchInput} />
+          style={[styles.searchInput, WEB_NO_OUTLINE]} />
         {!!query && (
           <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Aramayı temizle">
             <Ionicons name="close-circle" size={18} color={colors.muted} />
@@ -383,6 +390,9 @@ function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: 
     </View>
   );
 }
+
+// web: yuvarlak kutunun içinde tarayıcının dikdörtgen odak çizgisi görünmesin (kutu zaten belirgin)
+const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 const styles = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, height: 46, marginTop: 4, ...shadow.card },

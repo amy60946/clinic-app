@@ -72,6 +72,7 @@ function TemplatePicker({ onClose, onNext, onCustom }: {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={styles.column}>
       <View style={styles.top}>
         <IconButton name="chevron-back" label="Geri" onPress={onClose} />
         <Text style={styles.topTitle}>Adım Öner</Text>
@@ -101,6 +102,7 @@ function TemplatePicker({ onClose, onNext, onCustom }: {
             <Text style={{ fontSize: 22, lineHeight: 22 }}>+ </Text>Yeni bir adım oluştur
           </Text>
         </Pressable>
+      </View>
       </View>
     </SafeAreaView>
   );
@@ -181,6 +183,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
 
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={styles.column}>
       <View style={styles.top}>
         <IconButton name="chevron-back" label="Geri" onPress={onBack} />
         <Text style={styles.topTitle}>{editing ? 'Öneriyi düzenle' : 'Adım ayrıntıları'}</Text>
@@ -337,6 +340,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
           )}
         </Pressable>
       </View>
+      </View>
     </SafeAreaView>
   );
 }
@@ -362,6 +366,8 @@ export function repeatSummary(kind: RepeatKind, days: number[]) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
+  // geniş ekranda (web, iPad "Web görünümü") alanlar bütün pencereye yayılmasın: Öner sayfasıyla aynı sütun
+  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   topTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46, ...shadow.card },
