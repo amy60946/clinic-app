@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "Mac makinesi (macos-15 = Apple işlemci; kuyrukta kalırsa macos-15-intel)"
+        description: "Mac makinesi (xcode-27 = Xcode 27, iOS 27 SDK; macos-15 = Xcode 26; kuyrukta kalırsa macos-15-intel)"
         type: choice
-        options: [macos-15, macos-15-intel]
+        options: [macos-15, macos-15-intel, xcode-27]
         default: macos-15
   push:
     branches: [main]
