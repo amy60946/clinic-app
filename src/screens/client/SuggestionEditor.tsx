@@ -1,45 +1,48 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Alert, Modal, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow, Difficulty, difficultyMeta, MAX_TASK_COINS } from '../../theme';
-import { DifficultyBadge, IconButton, Segmented, Toggle, Label, ChipBar } from '../../components/ui';
+import { IconButton, Segmented, Toggle, Label } from '../../components/ui';
 import DateField from '../../components/DateField';
-import { categories, templates, Template, ageGroups, AgeGroup } from '../../templates';
+import { categories, templates, Template } from '../../templates';
+import StepPicker from './StepPicker';
+import { tap } from '../../lib/haptics';
 import { SKILL_LABEL, skillOf, normalizeCategory } from '../../skills';
 import { DAY_SHORT, fromISO, todayISO } from '../../dates';
-import type { Suggestion, SuggestionInput, RepeatKind, Category } from '../../lib/clinic';
+import type { Suggestion, SuggestionInput, RepeatKind } from '../../lib/clinic';
 import { errorText } from '../../lib/errors';
 
 // Uzmanın görev önerisi: ParentApp "Görev Oluştur" (şablon seçimi) + "Görev ayrıntıları" ekranlarının birebir aynısı.
 // Ebeveyn kabul edince ParentApp görevi bu alanlarla açar (ortak/sozlesme/akislar.md 5.4).
 // Farklar yalnız uzmana özgü: tek çocuk (danışan), "Ebeveyne not" alanı, "Görevi ata" yerine "Öneriyi gönder".
 
-type Filter = 'all' | Category;
-
-export default function SuggestionEditor({ visible, childName, editing, onClose, onSubmit, onWithdraw, asDraft = false }: {
+export default function SuggestionEditor({ visible, childName, editing, start = null, onClose, onSubmit, onWithdraw, asDraft = false }: {
   asDraft?: boolean;   // takip planından: öneri taslak eklenir, "Aileye gönder" ile gider
   visible: boolean;
   childName: string;
   editing?: Suggestion | null;
+  // Aileye öner sayfasında adımlar seçildiyse ("Devam") ya da "Kendi adımını yaz": doğrudan ayrıntılar;
+  // "Geri" pencereyi kapatır, seçim o sayfada durur
+  start?: { picked: Template[]; custom: boolean } | null;
   onClose: () => void;
   onSubmit: (list: SuggestionInput[]) => Promise<void>;
   onWithdraw?: () => void;
 }) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {visible && <Editor childName={childName} editing={editing ?? undefined} onClose={onClose} onSubmit={onSubmit} onWithdraw={onWithdraw} asDraft={asDraft} />}
+      {visible && <Editor childName={childName} editing={editing ?? undefined} start={start} onClose={onClose} onSubmit={onSubmit} onWithdraw={onWithdraw} asDraft={asDraft} />}
     </Modal>
   );
 }
 
-function Editor({ childName, editing, onClose, onSubmit, onWithdraw, asDraft }: {
-  childName: string; editing?: Suggestion; onClose: () => void; asDraft: boolean;
+function Editor({ childName, editing, start, onClose, onSubmit, onWithdraw, asDraft }: {
+  childName: string; editing?: Suggestion; start: { picked: Template[]; custom: boolean } | null; onClose: () => void; asDraft: boolean;
   onSubmit: (list: SuggestionInput[]) => Promise<void>; onWithdraw?: () => void;
 }) {
-  const [step, setStep] = useState<'pick' | 'details'>(editing ? 'details' : 'pick');
-  const [picked, setPicked] = useState<Template[]>([]);
-  const [custom, setCustom] = useState(false);
+  const [step, setStep] = useState<'pick' | 'details'>(editing || start ? 'details' : 'pick');
+  const [picked, setPicked] = useState<Template[]>(start?.picked ?? []);
+  const [custom, setCustom] = useState(start?.custom ?? false);
 
   if (step === 'pick') {
     return (
@@ -53,30 +56,18 @@ function Editor({ childName, editing, onClose, onSubmit, onWithdraw, asDraft }: 
   return (
     <Details
       childName={childName} editing={editing} picked={picked} custom={custom}
-      onBack={editing ? onClose : () => setStep('pick')} onClose={onClose} onSubmit={onSubmit} onWithdraw={onWithdraw} asDraft={asDraft}
+      onBack={editing || start ? onClose : () => setStep('pick')} onClose={onClose} onSubmit={onSubmit} onWithdraw={onWithdraw} asDraft={asDraft}
     />
   );
 }
 
-/* ---------- 1. Görev Oluştur: şablon seçimi (ParentApp CreateTaskScreen) ---------- */
+/* ---------- 1. Adım seçimi (Takip Planı'ndan açılınca; liste StepPicker) ---------- */
 
 function TemplatePicker({ onClose, onNext, onCustom }: {
   onClose: () => void; onNext: (t: Template[]) => void; onCustom: () => void;
 }) {
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [age, setAge] = useState<'all' | AgeGroup>('all');
   const [picked, setPicked] = useState<string[]>([]);
-
-  const list = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase('tr');
-    return templates.filter((t) => (filter === 'all' || t.categories.includes(filter))
-      && (age === 'all' || t.ages.includes(age))
-      && (!q || t.title.toLocaleLowerCase('tr').includes(q)))
-      // seçili kategori ana kategorisi olan şablonlar önce (öbürleri yalnız süzgeç etiketiyle gelir)
-      .sort((a, b) => (filter === 'all' ? 0 : Number(b.category === filter) - Number(a.category === filter)));
-  }, [filter, age, query]);
-
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
@@ -90,54 +81,22 @@ function TemplatePicker({ onClose, onNext, onCustom }: {
       <View style={styles.search}>
         <Ionicons name="search" size={18} color={colors.muted} />
         <TextInput value={query} onChangeText={setQuery} placeholder="Şablon ara" placeholderTextColor={colors.muted}
-          style={{ flex: 1, fontSize: 15, color: colors.text }} />
+          accessibilityLabel="Şablon ara" style={{ flex: 1, fontSize: 15, color: colors.text }} />
       </View>
 
-      <View style={{ height: 64, justifyContent: 'center' }}>
-        <ChipBar<Filter>
-          options={[{ id: 'all', label: 'Tümü', icon: 'apps-outline' }, ...categories.map((c) => ({ id: c.id as Filter, label: `${c.emoji}  ${c.label}` }))]}
-          value={filter} onChange={setFilter} inset={20}
-        />
-      </View>
-      <View style={{ height: 52, justifyContent: 'center' }}>
-        <ChipBar<'all' | AgeGroup>
-          options={[{ id: 'all', label: 'Tüm yaşlar' }, ...ageGroups.map((a) => ({ id: a.id as 'all' | AgeGroup, label: a.label }))]}
-          value={age} onChange={setAge} inset={20}
-        />
-      </View>
-
-      <Text style={styles.hint}>Birden fazla adım seçip tek seferde önerebilirsiniz.</Text>
-
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 220, gap: 16 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        {list.length === 0 && <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 40 }}>Sonuç bulunamadı.</Text>}
-        {list.map((t) => {
-          const on = picked.includes(t.id);
-          return (
-            <Pressable key={t.id} onPress={() => toggle(t.id)} style={[styles.card, on && { borderColor: colors.ink }]}>
-              <View style={[styles.radio, on && { backgroundColor: colors.ink, borderColor: colors.ink }]}>
-                {on && <Ionicons name="checkmark" size={14} color={colors.onInk} />}
-              </View>
-              <Text style={{ fontSize: 22 }}>{t.emoji}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle}>{t.title}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                  <DifficultyBadge d={t.difficulty} coins={t.coins} />
-                  <Text style={{ fontSize: 12, color: colors.muted }}>{SKILL_LABEL[t.skill]}</Text>
-                </View>
-              </View>
-            </Pressable>
-          );
-        })}
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: 220 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <StepPicker query={query} picked={picked} onToggle={toggle} bleed={20} />
       </ScrollView>
 
       <View style={styles.bottomPick}>
         {picked.length > 0 && (
-          <Pressable style={[styles.cta, { marginBottom: 12 }]} onPress={() => onNext(templates.filter((t) => picked.includes(t.id)))}>
+          <Pressable style={[styles.cta, { marginBottom: 12 }]} accessibilityRole="button"
+            onPress={() => { tap(); onNext(templates.filter((t) => picked.includes(t.id))); }}>
             <Text style={styles.ctaText}>Devam · {picked.length} adım</Text>
           </Pressable>
         )}
         <Text style={{ fontSize: 12, color: colors.muted, textAlign: 'center', marginBottom: 8 }}>Aradığını bulamadın mı?</Text>
-        <Pressable style={[styles.cta, picked.length > 0 && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.faint }]} onPress={onCustom}>
+        <Pressable style={[styles.cta, picked.length > 0 && { backgroundColor: colors.inset }]} onPress={onCustom} accessibilityRole="button">
           <Text style={[styles.ctaText, picked.length > 0 && { color: colors.text }]}>
             <Text style={{ fontSize: 22, lineHeight: 22 }}>+ </Text>Yeni bir adım oluştur
           </Text>
@@ -372,7 +331,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
       </ScrollView>
 
       <View style={styles.bottom}>
-        <Pressable style={[styles.cta, busy && { opacity: 0.7 }]} onPress={submit} disabled={busy}>
+        <Pressable style={[styles.cta, busy && { opacity: 0.7 }]} onPress={() => { tap(); submit(); }} disabled={busy} accessibilityRole="button">
           {busy ? <ActivityIndicator color={colors.onInk} /> : (
             <Text style={styles.ctaText}>{editing ? 'Kaydet' : asDraft ? (picked.length > 1 ? `Plana ekle · ${picked.length}` : 'Plana ekle') : picked.length > 1 ? `Önerileri gönder · ${picked.length}` : 'Öneriyi gönder'}</Text>
           )}
@@ -406,10 +365,6 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   topTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46, ...shadow.card },
-  hint: { fontSize: 12, color: colors.muted, paddingHorizontal: 20, marginBottom: 2 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1.5, borderColor: 'transparent', ...shadow.card },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   catChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.card, ...shadow.card },
   skillHint: { fontSize: 12, color: colors.muted, marginTop: 8 },
   bottomPick: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, ...shadow.sheet, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },

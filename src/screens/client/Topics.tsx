@@ -9,7 +9,7 @@ import { Sized } from '../../components/charts';
 import { SwipeTabs } from '../../lib/tabSwipe';
 import { tick } from '../../lib/haptics';
 import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '../../lib/trendCore';
-import { getTrendSource, loadSampleSource } from '../../lib/trendData';
+import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
 import { routineBoard, type RoutineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
 import { routineChart } from '../../lib/trendCharts';
@@ -24,20 +24,24 @@ import { track } from '../../lib/track';
 export type TopicData = { trend: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[] };
 export type TopicArgs = { linkId: string; childId: string; child: string; today: string; abc: TrendInput['abc']; sample?: boolean };
 
-// Rapor, Ev Rutinleri ve Hazırlık'la aynı veri (getTrendSource 2 dakika önbellekli); args null ise yüklemez
+// Rapor, Ev Rutinleri ve Hazırlık'la aynı veri (getTrendSource 2 dakika bellekte); args null ise yüklemez.
+// Kaynak bellekte varsa ilk çizimde hesaplanır (danışan yeniden açılınca konular ve hap beklemeden görünür; "Moyo Mercek: G2").
+const topicsOf = (src: Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strategyBehavior'>, args: TopicArgs): TopicData => {
+  const trend = buildTrend({ ...src, today: args.today, weeks: DEFAULT_WEEKS, child: args.child });
+  const board = routineBoard(src.tasks, src.completions, trend, args.today);
+  return { trend, board, ...trendTopics(trend, board) };
+};
 export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | null {
-  const [v, setV] = useState<TopicData | null>(null);
+  const [v, setV] = useState<TopicData | null>(() => {
+    const src = args && !args.sample ? peekTrendSource(args.linkId, args.today, args.abc) : undefined;
+    return src && args ? topicsOf(src, args) : null;
+  });
   const { linkId, childId, child, today, sample } = args ?? ({} as Partial<TopicArgs>);
   useEffect(() => {
     if (!args) { setV(null); return undefined; }
     let live = true;
     (args.sample ? loadSampleSource(args.today) : getTrendSource(args.linkId, args.childId, args.today, args.abc))
-      .then((src) => {
-        if (!live) return;
-        const trend = buildTrend({ ...src, today: args.today, weeks: DEFAULT_WEEKS, child: args.child });
-        const board = routineBoard(src.tasks, src.completions, trend, args.today);
-        setV({ trend, board, ...trendTopics(trend, board) });
-      })
+      .then((src) => { if (live) setV(topicsOf(src, args)); })
       .catch(() => { if (live) setV(null); });
     return () => { live = false; };
   }, [linkId, childId, child, today, sample, key]); // eslint-disable-line react-hooks/exhaustive-deps

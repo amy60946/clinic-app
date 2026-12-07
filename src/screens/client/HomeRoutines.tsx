@@ -16,6 +16,7 @@ import RoutineInsights from './RoutineInsights';
 import SampleDataWindow, { SampleDataButton } from './SampleDataWindow';
 import { sampleClient } from '../../lib/sample';
 import SuggestionsTab from './SuggestionsTab';
+import { PickBar, PickBarState } from './StepPicker';
 import { listSuggestions } from '../../lib/clinic';
 import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
 import { buildTrend, DEFAULT_WEEKS, type StepClass } from '../../lib/trendCore';
@@ -85,6 +86,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   // 'suggest' görünümü eski bildirim bağlantıları için pencereyi "Önerdiklerin"de açar; arkada rutin kartları kalır.
   const [sheet, setSheet] = useState<'suggest' | 'sent' | null>(view === 'suggest' ? 'sent' : null);
   const [sent, setSent] = useState<number | null>(null);
+  const [pick, setPick] = useState<PickBarState | null>(null);   // öneri penceresinde seçili adım varken alt çubuk
   useEffect(() => { if (view === 'suggest') { setSheet('sent'); onView('week'); } }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rapor ve Gelişim'le aynı veri (2 dakika önbellek); örnek ailede cihazda üretilir
@@ -209,9 +211,11 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
               <Segmented options={[{ id: 'suggest' as const, label: 'Öner' }, { id: 'sent' as const, label: `Önerdiklerin${sent ? ` (${sent})` : ''}` }]}
                 value={sheet ?? 'suggest'} onChange={setSheet} />
             </View>
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-              {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} />}
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+              {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} onPick={setPick} />}
             </ScrollView>
+            {/* seçili adım varken yapışık alt çubuk ("n adım seçildi" + Devam) */}
+            {pick && <PickBar {...pick} />}
           </View>
         </SafeAreaView>
       </Modal>}

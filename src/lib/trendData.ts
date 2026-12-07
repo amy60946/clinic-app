@@ -10,6 +10,7 @@ import { loadSentReports } from './reportShare';
 import { trendWindow, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
 import type { PrepExtra } from './prepCore';
 import { sampleTrendInput } from './trendSample';
+import { fetchCached, peekCached, refreshCached } from './cacheCore';
 
 const TASK_COLS = 'id, title, emoji, skill, start_date, end_date, recurring, repeat_kind, repeat_days, reminder, requires_review';
 const missing = (e: { code?: string } | null) => !!e && ['42703', 'PGRST204', 'PGRST200', '42P01', 'PGRST205'].includes(e.code ?? '');
@@ -52,16 +53,23 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
   };
 }
 
-// Rapor, Gelişim ve Ev Rutinleri aynı veriyi okur: bağlantı + gün başına bir kez (2 dakika), "Yeniden dene" taze okur
-const cache = new Map<string, { at: number; p: Promise<TrendSource> }>();
+// Rapor, Gelişim, Ev Rutinleri ve Hazırlık aynı veriyi okur: bağlantı + gün başına bir kez (2 dakika), "Yeniden dene" taze okur.
+// Bellek lib/cacheCore.ts'te (hesap değişince boşalır; cihaza yazılmaz). Davranış kayıtları (`abc`) burada okunmaz, danışan
+// verisinden gelir ve her çağrıda üstüne yazılır: böylece okuma danışan verisini beklemeden başlayabilir ("Moyo Mercek: G2").
+const trendKey = (linkId: string, today: string) => `trend:${linkId}|${today}`;
 export function getTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc'], fresh = false): Promise<TrendSource> {
-  const key = `${linkId}|${today}`;
-  const hit = cache.get(key);
-  if (!fresh && hit && Date.now() - hit.at < 120_000) return hit.p;
-  const p = loadTrendSource(linkId, childId, today, abc);
-  cache.set(key, { at: Date.now(), p });
-  p.catch(() => cache.delete(key));
-  return p;
+  const key = trendKey(linkId, today);
+  const load = () => loadTrendSource(linkId, childId, today, []);
+  return (fresh ? refreshCached(key, load) : fetchCached(key, load, 120_000)).then((s) => ({ ...s, abc }));
+}
+// Eldeki kaynak (okunmuşsa), ekranın ilk çiziminde beklemeden göstermek için; yenisi yine getTrendSource ile okunur
+export function peekTrendSource(linkId: string, today: string, abc: TrendInput['abc']): TrendSource | undefined {
+  const s = peekCached<TrendSource>(trendKey(linkId, today));
+  return s ? { ...s, abc } : undefined;
+}
+// Danışan sayfası açılırken, danışan verisiyle aynı anda (sonucu bellekte bekler)
+export function prefetchTrendSource(linkId: string, childId: string, today: string) {
+  getTrendSource(linkId, childId, today, []).catch(() => { /* ekran okurken yeniden denenir */ });
 }
 
 // R2'nin hatırlatıcıları: bekleyen öneri, son seans notu, ailenin seans değişikliği isteği, son gönderilen rapor
