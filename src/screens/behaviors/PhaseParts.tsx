@@ -127,7 +127,11 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
   const choose = (k: DayPick) => { setPick(k); if (k === 'today') setDay(today); if (k === 'yesterday') setDay(yesterday); };
   const save = async () => {
     if (!ok || busy) return;
-    const name = label.trim() || (linked[0]?.title ?? '').trim() || DEFAULT_PHASE_LABEL;
+    const routines = [...new Set(linked.map((t) => routineOf(t.id)))];
+    const auto = linked.length > 1
+      ? (routines.length === 1 && routines[0] ? routines[0] : `${linked[0].title} +${linked.length - 1}`)
+      : (linked[0]?.title ?? '');
+    const name = label.trim() || auto.trim() || DEFAULT_PHASE_LABEL;
     setBusy(true); setError(null);
     try {
       await onSave({ starts_on: day, label: name.slice(0, LABEL_MAX), task_ids: linked.map((t) => t.id) });
@@ -159,7 +163,8 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
     return (
       <SheetFrame title="Adım bağla" onClose={back}
         footer={<><GhostButton label="Vazgeç" onPress={back} />
-          <Cta label={`Bağla (${picking.length})`} onPress={() => { setIds(picking); setPicking(null); setError(null); }} style={FOOT} testID="phase-steps-done" /></>}>
+          <Cta label={picking.length ? `Bağla (${picking.length})` : ids.length ? 'Bağı kaldır' : 'Bağla'} disabled={!picking.length && !ids.length}
+            onPress={() => { if (!picking.length && !ids.length) return; setIds(picking); setPicking(null); setError(null); }} style={FOOT} testID="phase-steps-done" /></>}>
         <Text style={st.small}>{behaviorTitle}</Text>
         {multi === false && <Text style={st.small}>Birden çok adım için veritabanı güncellemesi bekleniyor; şimdilik tek adım.</Text>}
         {full && <Text style={st.small}>En çok {PHASE_TASK_MAX} adım bağlanabilir.</Text>}
@@ -172,11 +177,11 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
               {many ? (
                 <Pressable onPress={() => toggleAll(g)} style={st.groupHead} accessibilityRole="checkbox" accessibilityState={{ checked: all }}
                   aria-checked={all} accessibilityLabel={`${g.title}: bütün adımlar`} testID="phase-step-all">
+                  <Ionicons name={all ? 'checkbox' : 'square-outline'} size={22} color={all ? colors.navy : colors.muted} />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={st.optTitle}>{g.title}</Text>
-                    <Text style={st.small}>{g.steps.length} adım</Text>
+                    <Text style={st.small}>{g.steps.length} adım · {all ? 'hepsi seçili' : 'hepsini seç'}</Text>
                   </View>
-                  <Ionicons name={all ? 'checkbox' : 'square-outline'} size={22} color={all ? colors.navy : colors.muted} />
                 </Pressable>
               ) : (
                 <View style={st.groupHead}>
@@ -193,10 +198,10 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
                   <Pressable key={t.id} onPress={() => toggle(t.id)} disabled={off} style={[st.stepRow, off && { opacity: 0.45 }]}
                     accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={many ? { checked: on, disabled: off } : { selected: on }}
                     aria-checked={on} accessibilityLabel={t.title} testID="phase-step">
-                    {!!t.emoji && <Text style={{ fontSize: 18 }}>{t.emoji}</Text>}
-                    <Text style={[st.body, { flex: 1 }]}>{t.title}</Text>
                     <Ionicons name={many ? (on ? 'checkbox' : 'square-outline') : (on ? 'radio-button-on' : 'radio-button-off')} size={22}
                       color={on ? colors.navy : colors.muted} />
+                    {!!t.emoji && <Text style={{ fontSize: 18 }}>{t.emoji}</Text>}
+                    <Text style={[st.body, { flex: 1 }]}>{t.title}</Text>
                   </Pressable>
                 );
               })}
