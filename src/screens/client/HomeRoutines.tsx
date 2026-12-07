@@ -248,7 +248,7 @@ function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, on
           <View style={[styles.stepRow, styles.stepHead]}>
             <Text style={[styles.th, { flex: 1 }]}>ADIM</Text>
             <Text style={[styles.th, { width: cellsW, textAlign: 'center' }]}>SON 7 GÜN</Text>
-            <Text style={[styles.th, { width: 54, textAlign: 'right' }]} numberOfLines={1}>4 HAFTA</Text>
+            <Text style={[styles.th, { width: 62, textAlign: 'right' }]} numberOfLines={1}>4 HAFTA</Text>
           </View>
           {card.steps.map((s, i) => {
             const cls = s.cls ? CLS[s.cls] : FEW;   // sınıf için kayıt yetmiyorsa rapordaki gibi "az veri"
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   th: { fontSize: 12, fontWeight: '600', color: colors.muted, letterSpacing: 0.4 },
   step: { fontSize: 14, fontWeight: '600', color: colors.text, lineHeight: 19 },
   pill: { fontSize: 11, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  rate: { width: 54, textAlign: 'right', fontSize: 14, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
+  rate: { width: 62, textAlign: 'right', fontSize: 14, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, paddingHorizontal: 16, paddingVertical: 10 },

@@ -33,12 +33,12 @@ type StepId = 'invite' | 'board' | 'routine' | 'behavior' | 'session' | 'report'
 // hedef kartın altında kalmaz.
 type Step = { id: StepId; title: string; line: string; need: number };
 const STEPS: Step[] = [
-  { id: 'invite', title: 'Aileyi davet et', line: 'Ana ekranda "Aileyi davet et"e dokun, ebeveynin e-postasını yaz.', need: 330 },
+  { id: 'invite', title: 'Aileyi davet et', line: 'Danışanlar\'da sağ üstteki yuvarlak düğmeye dokun, ebeveynin adını ve e-postasını yaz.', need: 200 },
   { id: 'board', title: 'Kimde ne var?', line: 'Yeni kayıt giren aileler üstte, 7 gündür sessiz kalanlar altta durur.', need: 480 },
   { id: 'routine', title: 'Rutin öner', line: 'Ev Rutinleri\'nde "Aileye öner"e dokun, hazır bir rutin seç.', need: 230 },
   { id: 'behavior', title: 'Hedef davranış ekle', line: 'Davranışı ve stratejileri yaz, ebeveyn olayları Moyo\'dan bildirsin.', need: 330 },
-  { id: 'session', title: 'Seans planla', line: 'Takvim\'de "+ Seans"a dokun, saati ve istersen ücreti yaz.', need: 60 },
-  { id: 'report', title: 'Raporu aileye gönder', line: 'Önce raporu aç ve gözden geçir, sonra "Aileye gönder"e dokun.', need: 470 },
+  { id: 'session', title: 'Seans planla', line: 'Takvim\'de "+ Seans"a dokun, saati ve istersen ücreti yaz.', need: 300 },
+  { id: 'report', title: 'Raporu aileye gönder', line: 'Önce raporu aç ve gözden geçir, sonra "Aileye gönder"e dokun.', need: 520 },
   { id: 'done', title: 'Hazırsın', line: 'Örnek aile Deniz\'le hepsini kendin dene.', need: 310 },
 ];
 const N = STEPS.length;
@@ -202,7 +202,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
   );
 }
 
-// ana ekranın kopyaları (tek sütun, ortada); ötekiler danışan / takvim ekranı
+// Danışanlar sayfasının kopyaları (tek sütun, ortada); ötekiler danışan / takvim ekranı
 const home = (id: StepId) => id === 'invite' || id === 'board' || id === 'done';
 
 // null: henüz okunmadı
@@ -300,7 +300,7 @@ const Label = ({ children }: { children: string }) => <T s={13} w="600" c={color
 
 function Scene({ id, sidebar }: { id: StepId; sidebar: boolean }) {
   const body = (() => {
-    if (id === 'invite') return <InviteScene />;
+    if (id === 'invite') return <InviteScene sidebar={sidebar} />;
     if (id === 'board') return <BoardScene sidebar={sidebar} />;
     if (id === 'session') return <SessionScene sidebar={sidebar} />;
     if (id === 'done') return <DoneScene sidebar={sidebar} />;

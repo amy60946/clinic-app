@@ -76,7 +76,13 @@ async function sec(p, label, opt = {}) {
 const PHONE = W < 900;
 const tid = (p, id) => p.locator(`[data-testid="${id}"]`).filter({ visible: true });
 const NAV_LABEL = { clients: 'Danışanlar', calendar: 'Takvim', library: 'Kütüphane', settings: 'Hesap' };
-async function openMenu(p) { await tap(p, tid(p, 'menu-button'), { wait: 700 }); }
+async function openMenu(p) {
+  // alt sayfalarda (Hesap › Görünüm, Üyelik) menü düğmesi yok: önce kendi geri düğmesiyle üst sayfaya
+  for (let i = 0; i < 3 && !(await tid(p, 'menu-button').count()); i++) {
+    if (!(await clickTop(p, p.locator('[aria-label="Hesap\'a dön"],[aria-label="Geri"],[aria-label="Kapat"]').filter({ visible: true }), 800, true))) break;
+  }
+  await tap(p, tid(p, 'menu-button'), { wait: 700 });
+}
 async function closeMenu(p) { if (await tid(p, 'drawer-close').count()) await clickTop(p, tid(p, 'drawer-close'), 700); }
 async function go(p, key) {
   if (PHONE) { await openMenu(p); return tap(p, tid(p, key === 'settings' ? 'drawer-account' : `drawer-${key}`), { wait: 1500 }); }
@@ -88,7 +94,8 @@ async function go(p, key) {
 async function openClient(p, re = /^Nazlı/) { await go(p, 'clients'); await tap(p, p.getByText(re).filter({ visible: true }), { wait: 2500 }); }
 // Hesap (7 Aralık 2026'ya kadar "Ayarlar"): gruplu satırlar, her satır bir alt sayfa ("Hesap'a dön"); çekmecenin / panelin hesap hapından
 const account = (p) => go(p, 'settings');
-const accountRow = (p, name) => tap(p, p.getByRole('button', { name: new RegExp(`^${name}`) }).filter({ visible: true }), { wait: 1500 });
+// son eşleşen: genişte sol panelde de "Danışanlar" düğmesi var (DOM'da önce)
+const accountRow = (p, name) => tap(p, p.getByRole('button', { name: new RegExp(`^${name}`) }).filter({ visible: true }), { wait: 1500, last: true });
 const hasSec = async (p, label) => (BAR ? barTab(p, BAR_LABEL[label] || label).count() : visible(p, label).count());
 async function closeTop(p, back) {
   for (const lab of back ? ['Kapat', 'Önizlemeyi kapat', 'Geri', 'Vazgeç'] : ['Kapat', 'Önizlemeyi kapat', 'Vazgeç']) {
@@ -141,15 +148,42 @@ async function login(b, who) {
   const ONLY = process.env.ONLY === 'training';   // ONLY=training: yalnız kütüphane, ebeveyn eğitimi, davranışlar ve olaylar
   const PLAN = !!process.env.PLAN;                // PLAN=1: Takip Planı bayrağı açık (varsayılan kapalı: lansman odağı "A")
   const TRAINING = !!process.env.TRAINING;        // TRAINING=1: ebeveyn eğitimi bayrağı açık (varsayılan kapalı, 23 Kasım 2026); ONLY=training bunu ister
-  await step(p, 'home', async () => {});
+  // Açılış: telefonda son açılan danışan, yoksa tek danışan (uzman@'ın bir danışanı var: Nazlı), birden çoksa liste; geniş düzen hep Danışanlar
+  await step(p, 'home', async () => { if (PHONE && !(await tid(p, 'menu-button').count())) throw new Error('menü düğmesi yok'); if (await p.locator('[role="tab"][aria-label^="Takvim"]').filter({ visible: true }).count()) throw new Error('alt ana menü duruyor'); }, PHONE ? 'Nazlı' : 'Danışanlar');
   if (!ONLY) {
+  if (PHONE) {
+    await step(p, 'drawer', async () => { await openMenu(p); }, 'Hızlı erişim');
+    await step(p, 'drawer-quick-collapsed', async () => { await tap(p, tid(p, 'drawer-quick'), { wait: 500 }); if (await tid(p, 'drawer-client').count()) throw new Error('Hızlı erişim kapanmadı'); });
+    await step(p, 'drawer-quick-open', async () => { await tap(p, tid(p, 'drawer-quick'), { wait: 500 }); if (!(await tid(p, 'drawer-client').count())) throw new Error('Hızlı erişim açılmadı'); });
+    await step(p, 'drawer-closed', async () => { await closeMenu(p); if (await tid(p, 'drawer-close').count()) throw new Error('çekmece kapanmadı'); });
+    await step(p, 'drawer-client', async () => { await openMenu(p); await tap(p, tid(p, 'drawer-client').first(), { wait: 2500 }); if (!(await tid(p, 'menu-button').count())) throw new Error('danışan sayfasında menü düğmesi yok'); });
+    await step(p, 'drawer-calendar', async () => { await go(p, 'calendar'); if (!(await tid(p, 'cal-view').count())) throw new Error('takvim açılmadı'); });
+    await step(p, 'drawer-account', async () => { await go(p, 'settings'); }, 'Davetlerim');
+    await step(p, 'drawer-invites', async () => { await openMenu(p); await tap(p, p.locator('[aria-label^="Davetlerim"]').filter({ visible: true }), { wait: 1500 }); });
+    await step(p, 'drawer-clients', async () => { await go(p, 'clients'); }, 'Danışanlar');
+  } else {
+    await step(p, 'panel-collapsed', async () => { await tap(p, tid(p, 'panel-toggle'), { wait: 700 }); if (await tid(p, 'panel-clients').count()) throw new Error('panel daralmadı'); });
+    await step(p, 'panel-rail-calendar', async () => { await go(p, 'calendar'); if (!(await tid(p, 'cal-add').count())) throw new Error('takvim açılmadı'); });
+    await step(p, 'panel-expanded', async () => { await tap(p, tid(p, 'panel-toggle'), { wait: 700 }); if (!(await tid(p, 'panel-clients').count())) throw new Error('panel genişlemedi'); });
+    await step(p, 'panel-quick-collapsed', async () => { await tap(p, p.locator('[role="navigation"] [aria-label="Hızlı erişim"]').filter({ visible: true }), { wait: 500 }); });
+    await tap(p, p.locator('[role="navigation"] [aria-label="Hızlı erişim"]').filter({ visible: true }), { wait: 500 }).catch(() => {});
+    await step(p, 'panel-client', async () => { await tap(p, p.locator('[role="navigation"] [aria-label^="Nazlı"]').filter({ visible: true }), { wait: 2500 }); }, 'Nazlı');
+    await step(p, 'panel-account', async () => { await go(p, 'settings'); }, 'Davetlerim');
+    await step(p, 'panel-clients', async () => { await go(p, 'clients'); }, 'Danışanlar');
+  }
   await step(p, 'bell', async () => { await tap(p, p.getByRole('button', { name: /Bildirim/ })); });
   await closeTop(p);
   await step(p, 'invite', async () => { await tap(p, p.locator('[aria-label="Aileyi davet et"]').filter({ visible: true }), { last: true }); }, 'E-posta gönder');
   await closeTop(p);
-  await step(p, 'account-sheet', async () => { await tap(p, p.getByRole('button', { name: /^Hesap: / })); });
+  await step(p, 'account-switch', async () => { await account(p); await tap(p, tid(p, 'account-switch')); });
   await closeTop(p);
-  await step(p, 'help', async () => { await tap(p, 'Nasıl kullanılır?'); });
+  // Görünüm: Renk (Sistem · Açık · Koyu); koyuya geç ve geri dön
+  await step(p, 'appearance', async () => { await accountRow(p, 'Görünüm'); }, 'Renk');
+  await step(p, 'appearance-dark', async () => { await tap(p, tid(p, 'appearance-dark'), { wait: 600 }); });
+  await step(p, 'appearance-light', async () => { await tap(p, tid(p, 'appearance-light'), { wait: 600 }); });
+  await tap(p, tid(p, 'appearance-system'), { wait: 400 }).catch(() => {});
+  await go(p, 'clients');
+  await step(p, 'help', async () => { if (PHONE) { await openMenu(p); await tap(p, 'Nasıl kullanılır?'); } else { await account(p); await accountRow(p, 'Yardım'); await tap(p, 'Nasıl kullanılır?'); } });
   // Danışan ekranını çizen adımlar (3, 4, 6): geniş düzende sol menü, dar düzende altta yüzen çubuk.
   // 4. adım: hap sekmeler; telefonda yüzen "+", geniş ekranda sekme satırındaki düğme
   const next = async (n) => { for (let i = 0; i < n; i += 1) await tap(p, 'İleri', { wait: 500 }); };
@@ -176,13 +210,20 @@ async function login(b, who) {
   await p.evaluate(() => localStorage.removeItem('demo.membership'));
   }
   await closeTop(p); await closeTop(p, true);
-  await step(p, 'calendar', async () => { await tap(p, 'Takvim'); });
-  await step(p, 'calendar-week', async () => { await tap(p, 'Hafta'); }, 'Pzt');
-  await step(p, 'calendar-day', async () => { await tap(p, 'Gün'); });
-  await step(p, 'calendar-new', async () => { await tap(p, p.getByRole('button', { name: /Yeni seans|Seans ekle|Seans planla/ }).or(p.getByText(/^\+ ?Seans|^Yeni seans|^Seans planla/)).filter({ visible: true })); });
-  await closeTop(p);
-  await step(p, 'calendar-settings', async () => { await tap(p, p.locator('[aria-label*="ayar" i]').or(p.getByText(/^Takvim ayarları|^Ayarlar$/)).filter({ visible: true })); });
-  await closeTop(p); await closeTop(p, true);
+  await step(p, 'calendar', async () => { await go(p, 'calendar'); });
+  // Görünümler: telefonda tek düğmeli menü (Liste · Gün · Çoklu gün · Ay; Liste ile açılır), genişte dörtlü seçici
+  for (const v of PHONE ? ['day', 'multi', 'month', 'list'] : ['day', 'week', 'month', 'list']) {
+    await step(p, `calendar-${v}`, async () => {
+      if (PHONE) { await tap(p, tid(p, 'cal-view'), { wait: 600 }); await tap(p, tid(p, `cal-view-${v}`), { wait: 1200 }); }
+      else await tap(p, tid(p, `cal-web-${v}`), { wait: 1200 });
+    });
+  }
+  await step(p, 'calendar-next', async () => { await tap(p, tid(p, 'cal-next').first()); });
+  await step(p, 'calendar-today', async () => { await tap(p, tid(p, 'cal-today').first()); });
+  await step(p, 'calendar-new', async () => { await tap(p, tid(p, 'cal-add').first()); });
+  await closeTop(p); await ensureClosed(p);
+  await step(p, 'calendar-settings', async () => { if (PHONE) await tap(p, tid(p, 'cal-view'), { wait: 600 }); await tap(p, tid(p, 'cal-settings').last()); });
+  await closeTop(p); await ensureClosed(p);
   // Hesap: ana sayfa (profil başlığı + gruplu satırlar) ve alt sayfalar
   await step(p, 'settings', async () => { await account(p); }, 'Davetlerim');
   for (const [row, mark] of [['Profil', 'Kaydet'], ['Davetlerim', null], ['Danışanlar', null], ['Yardım', 'Örnek aileyi aç']]) {
@@ -194,14 +235,14 @@ async function login(b, who) {
   if (TRAINING) {
   // Kaynak kütüphanesi (ebeveyn eğitimi, 9 Kasım 2026)
   // dar düzende kütüphane alt ana menüde (17 Kasım 2026); geniş düzende ana ekrandaki satır
-  await step(p, 'library', async () => { await tap(p, (await visible(p, 'Kaynak kütüphanesi').count()) ? 'Kaynak kütüphanesi' : p.locator('[role="tab"][aria-label="Kütüphane"]'), { wait: 1800 }); }, 'Ebeveyn eğitimi kaynak kütüphanesi');
+  await step(p, 'library', async () => { await go(p, 'library'); }, 'Ebeveyn eğitimi kaynak kütüphanesi');
   await step(p, 'library-item', async () => { await tap(p, p.getByRole('button', { name: 'Uzmanınla eğitime başlarken', exact: true }).filter({ visible: true })); }, 'Ebeveyn eğitimi olarak ata');
   await step(p, 'library-assign', async () => { await tap(p, 'Ebeveyn eğitimi olarak ata', { last: true }); }, 'Danışan seç');
   await closeTop(p); await ensureClosed(p);
-  await step(p, 'library-back', async () => { await tap(p, 'Ana ekran'); });
+  await step(p, 'library-back', async () => { await go(p, 'clients'); });
   }
   // danışan
-  await step(p, 'client-open', async () => { await tap(p, p.getByText(/^Nazlı/).filter({ visible: true }), { wait: 2500 }); }, PLAN ? 'Dönem' : TRAINING ? 'Ebeveyn eğitimleri' : 'son 7 gün');
+  await step(p, 'client-open', async () => { await openClient(p); }, PLAN ? 'Dönem' : TRAINING ? 'Ebeveyn eğitimleri' : 'son 7 gün');
   await step(p, 'training-menu-state', async () => { const n = await hasSec(p, 'Ebeveyn Eğitimi'); if (TRAINING ? !n : n) throw new Error(TRAINING ? 'Ebeveyn Eğitimi menüde yok' : 'Ebeveyn Eğitimi menüde duruyor'); });
   await step(p, 'plan-menu-state', async () => { const n = await hasSec(p, 'Takip Planı'); if (PLAN ? !n : n) throw new Error(PLAN ? 'Takip Planı menüde yok' : 'Takip Planı menüde duruyor'); });
   if (!BAR) {
@@ -416,7 +457,7 @@ async function login(b, who) {
   // Örnek aile + kısa tur (Takip Planı ve ebeveyn eğitimi kapalıyken, 23 Kasım 2026): Ev Rutinleri ile başlar
   if (!PLAN && !TRAINING) {
   await ensureClosed(p);
-  await step(p, 'home-again', async () => { if (!(await clickTop(p, p.locator('[aria-label="Danışanlar"]').filter({ visible: true }), 1500))) await tap(p, 'Tüm Danışanlar', { wait: 1500 }); }, 'Nasıl kullanılır?');
+  await step(p, 'home-again', async () => { await go(p, 'clients'); }, 'Danışanlar');
   await step(p, 'tour-intro', async () => { await account(p); await accountRow(p, 'Yardım'); await tap(p, 'Örnek aileyi aç', { wait: 2000 }); }, 'Deniz’le dene');
   await step(p, 'tour-routine', async () => { await tap(p, 'Başla', { last: true }); }, 'Ailenin kaydı');
   // Örnek ailede rutin kartları (iki rutin, dikkat satırı) ve raporun "Özet ve öneriler"i (2 Aralık 2026)
@@ -428,7 +469,7 @@ async function login(b, who) {
   // Örnek aile + eğitim turu (lansman odağı "A"; Takip Planı kapalı, ebeveyn eğitimi açıkken): Ayarlar › Örnek aileyi aç
   if (!PLAN && TRAINING) {
   await ensureClosed(p);
-  await step(p, 'home-again', async () => { if (!(await clickTop(p, p.locator('[aria-label="Danışanlar"]').filter({ visible: true }), 1500))) await tap(p, 'Tüm Danışanlar', { wait: 1500 }); }, 'Nasıl kullanılır?');
+  await step(p, 'home-again', async () => { await go(p, 'clients'); }, 'Danışanlar');
   await step(p, 'tour-intro', async () => { await account(p); await accountRow(p, 'Yardım'); await tap(p, 'Örnek aileyi aç', { wait: 2000 }); }, 'Deniz’le dene');
   await step(p, 'tour-open', async () => { await tap(p, 'Başla', { last: true }); }, 'Eğitimi aç');
   await step(p, 'tour-modules', async () => { await tap(p, p.getByRole('button', { name: /^Ebeveyn zor geçişlerden/ }).filter({ visible: true })); }, 'Ebeveynin okuduğu ve yanıtladığı içerik');
@@ -444,11 +485,17 @@ async function login(b, who) {
     for (const [state, mark] of [['billing', 'Ödeme yöntemini güncelle'], ['cancelled', 'Aboneliği sürdür']]) {
       await p.evaluate((s) => localStorage.setItem('demo.membership', JSON.stringify({ plan: 'clinic', period: 'monthly', state: s })), state);
       await p.reload(); await p.waitForTimeout(3000);
-      if (state === 'billing') await step(p, 'store-billing-home', async () => {}, mark);
+      if (state === 'billing') await step(p, 'store-billing-home', async () => { await go(p, 'clients'); }, mark);
       await step(p, `store-${state}`, async () => { await account(p); await accountRow(p, 'Üyelik'); }, mark);
       await closeTop(p); await closeTop(p, true);
     }
     await p.evaluate(() => localStorage.removeItem('demo.membership'));
+  }
+  // Ücretsiz plan sınırı (önizlemede 3 aile; uzman@'ın tek ailesi var): sınır 1 yapılınca örnek kilitli aile "Kilitli" altında
+  if (!ONLY) {
+    await p.evaluate(() => localStorage.setItem('demo.family_limit', '1')); await p.reload(); await p.waitForTimeout(3000);
+    await step(p, 'locked-row', async () => { await go(p, 'clients'); await p.getByText('Kilitli').filter({ visible: true }).first().scrollIntoViewIfNeeded().catch(() => {}); }, 'Kilitli');
+    await p.evaluate(() => localStorage.removeItem('demo.family_limit'));
   }
   fs.writeFileSync(`${OUT}/api.json`, JSON.stringify(api)); 
   await ctx.close();
@@ -456,10 +503,15 @@ async function login(b, who) {
   for (const who of ONLY ? [] : ['ekip', 'ada', 'bitti']) {
     ({ ctx, p } = await login(b, who));
     await step(p, `${who}-home`, async () => {});
+    // Danışanı olmayan hesap telefonda örnek aileyle (Deniz) açılır: başta mor "Bu bir örnek aile" kartı
+    if (who === 'ada' && PHONE) {
+      await step(p, 'ada-starter', async () => { if (!(await tid(p, 'starter-invite').count())) throw new Error('örnek aile kartı yok'); }, 'Deniz');
+      await step(p, 'ada-drawer', async () => { await openMenu(p); }, 'Örnek');
+      await closeMenu(p);
+    }
     if (who !== 'bitti') {
       await step(p, `${who}-settings`, async () => { await account(p); });
-      await closeTop(p, true);
-      await step(p, `${who}-account`, async () => { await tap(p, p.getByRole('button', { name: /^Hesap: / })); });
+      await step(p, `${who}-account`, async () => { await tap(p, tid(p, 'account-switch')); });
       await closeTop(p);
     }
     fs.writeFileSync(`${OUT}/api-${who}.json`, JSON.stringify(api));

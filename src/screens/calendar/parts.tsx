@@ -58,8 +58,11 @@ export function ToneChip({ tone, small, icon }: { tone: Tone; small?: boolean; i
 export function ToneBar({ tone, style }: { tone: Tone; style?: object }) {
   if (!tone.dashed) return <View style={[{ width: 3, backgroundColor: tone.bar }, style]} />;
   return (
-    <View style={[{ width: 3, overflow: 'hidden', gap: 3 }, style]}>
-      {Array.from({ length: 24 }, (_, i) => <View key={i} style={{ width: 3, height: 4, backgroundColor: tone.bar }} />)}
+    <View style={[{ width: 3, overflow: 'hidden' }, style]}>
+      {/* çizgiler satırın boyunu büyütmesin (liste satırı 165 px oluyordu): yalnız satırın yüksekliği kadar görünür */}
+      <View style={{ position: 'absolute', top: 0, left: 0, width: 3, gap: 3 }}>
+        {Array.from({ length: 24 }, (_, i) => <View key={i} style={{ width: 3, height: 4, backgroundColor: tone.bar }} />)}
+      </View>
     </View>
   );
 }

@@ -9,7 +9,18 @@ Supabase'den farklarını göstermez (5 Kasım 2026'da iki hata böyle kaçtı: 
 ```
 bash preview/build.sh                      # preview/out/clinic.html
 W=393 node tools/qa/crawl.js               # iPhone 15/16 (375: SE/mini, 820: iPad dikey; iPad için H=1180)
+W=1440 H=900 THEME=dark node tools/qa/crawl.js   # web, koyu tema (THEME=light|dark; varsayılan light)
 ```
+
+**Gezinme (7 Aralık 2026 yeni görünüm):** alt ana menü yok. Dar düzende (< 900 px) sayfalar arası geçiş soldan açılan
+çekmeceyle (`menu-button` → `drawer-clients|calendar|library|account`, Hızlı erişim `drawer-quick` / `drawer-client`),
+geniş düzende yan panelle (`panel-clients|calendar|settings`, daraltma `panel-toggle`; daralmış şeritte simgeler
+`aria-label` ile) yapılır; betikteki `go(p, hedef)` ikisini de saklar. Açılış: telefonda son açılan danışan (yoksa tek
+danışan, birden çoksa liste; danışanı olmayan hesapta örnek aile Deniz), web'de hep Danışanlar. Adımlar ayrıca çekmece
+ve paneli, Hesap › Görünüm'de Koyu ↔ Açık geçişini, takvimin dört görünümünü (telefonda `cal-view` menüsü: Liste · Gün ·
+Çoklu gün · Ay; web'de `cal-web-day|week|month|list`), ada@'nın örnek aile kartını ve kilitli aile satırını
+(`demo.family_limit` = 1) gezer. `THEME` Playwright'ın `colorScheme`'ini verir (Görünüm "Sistem" ona uyar); ekran
+görüntüleri `deviceScaleFactor` 1 ile.
 
 Dört deneme hesabıyla (uzman@, ekip@, ada@, bitti@) ana ekran, pencereler, Kaynak kütüphanesi, danışanın bütün
 bölümleri (Ebeveyn Eğitimi ve Davranışlar ve Olaylar dahil, iki "Ebeveyn deneyimini önizle" akışı uçtan uca), takvim ve
@@ -20,7 +31,7 @@ kartları, örnek aile eğitim turu); Takip Planı açıkken eski düzeni gezmek
 - metin (Text) kendiliğinden daralmaz (Yoga `flexShrink: 0`),
 sonra ezilen (sözcük ortasından kırılan), ekrandan taşan, kartın kenarında kesilen ve üst üste binen yazılar
 listelenir. Çıktı: adım başına `temiz` ya da bulgu; ekran görüntüleri ve `api.json` işletim sisteminin geçici
-klasöründe `clinicapp-qa/out-<genişlik>/` altında (`OUT=` ile değişir). Görüntüleri bir alt ajana baktır (ana pencereye değil).
+klasöründe `clinicapp-qa/out-<genişlik>-<tema>/` altında (`OUT=` ile değişir). Görüntüleri bir alt ajana baktır (ana pencereye değil).
 
 Üyelik adımından sonra iptal öncesi akış da gezilir ("Aboneliği yönet" → soru → seçenek → çıkış; uzaktan ayar `cancel_flow`,
 önizlemede açık, `PLAN=1` geçişinde kapalı) ve sonda taklit App Store durumları (ödeme alınamadı, yenileme kapatıldı).

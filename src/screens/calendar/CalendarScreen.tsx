@@ -295,7 +295,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
               <Pressable onPress={() => { tick(); step(-1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][0]} testID="cal-prev" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
                 <Ionicons name="chevron-back" size={16} color={colors.ink} />
               </Pressable>
-              <Pressable onPress={goToday} accessibilityRole="button" accessibilityLabel="Bugüne git" testID="cal-today" style={({ pressed }) => [L.webBtn, { width: undefined, paddingHorizontal: 12 }, pressed && { opacity: 0.7 }]}>
+              <Pressable onPress={goToday} accessibilityRole="button" accessibilityLabel="Bugüne git" testID="cal-today" style={({ pressed }) => [L.webBtn, { width: 'auto', paddingHorizontal: 12 }, pressed && { opacity: 0.7 }]}>
                 <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>Bugün</Text>
               </Pressable>
               <Pressable onPress={() => { tick(); step(1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][1]} testID="cal-next" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>

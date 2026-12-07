@@ -65,7 +65,7 @@ export default function SettingsScreen({
   const [clinic, setClinic] = useState(me.clinic);
   const [busy, setBusy] = useState<string | null>(null);
   const st = billingStatus(me);
-  const { mode } = useLayout();
+  const { mode, desktop } = useLayout();
   const shell = useShell();
   const [appearance, setAppearance] = useAppearance();
   const [accountsOpen, setAccountsOpen] = useState(false);   // hesap seçici (profil kartındaki düğme)
@@ -188,15 +188,18 @@ export default function SettingsScreen({
   const accountName = me.personal ? PERSONAL_LABEL : me.clinic;
   const root = (
     <>
-      <View style={styles.header}>
-        {/* Üst düzey sayfa: menü düğmesi (çekmece). Kabuk yoksa (eski giriş yolu) geri düğmesi kalır; geniş düzende hiçbiri. */}
-        {shell ? <MenuButton /> : (
-          <Pressable onPress={onBack} accessibilityLabel="Geri" accessibilityRole="button" hitSlop={8} style={styles.iconBtn}>
-            <Ionicons name="chevron-back" size={20} color={colors.ink} />
-          </Pressable>
-        )}
-        <Text style={styles.title} accessibilityRole="header">Hesap</Text>
-      </View>
+      {/* Üst düzey sayfa, Danışanlar ve Takvim'le aynı düzen: üst çubukta menü düğmesi (çekmece), başlık altında.
+          Kabuk yoksa (eski giriş yolu) geri düğmesi kalır; geniş düzende üst çubuk yok, yalnız başlık. */}
+      {!(shell && desktop) && (
+        <View style={styles.header}>
+          {shell ? <MenuButton /> : (
+            <Pressable onPress={onBack} accessibilityLabel="Geri" accessibilityRole="button" hitSlop={8} style={styles.iconBtn}>
+              <Ionicons name="chevron-back" size={20} color={colors.ink} />
+            </Pressable>
+          )}
+        </View>
+      )}
+      <Text style={[styles.title, { marginBottom: 8 }, desktop ? styles.titleWide : { marginTop: 12 }]} accessibilityRole="header">Hesap</Text>
       <View style={styles.profile}>
         <View style={styles.avatar}><Text style={styles.avatarText}>{initials(me.name)}</Text></View>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -349,7 +352,7 @@ export default function SettingsScreen({
       <StatusBar style="auto" />
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, bottomPad > 0 && { paddingBottom: 48 + bottomPad }]} keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets {...scrollProps}>
-        <View style={styles.column}>
+        <View style={[styles.column, desktop && { alignSelf: 'flex-start' }]}>
           {page === null ? root : (
             <>
               <View style={styles.header}>
@@ -376,6 +379,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 44, backgroundColor: colors.bg },
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
   title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: colors.text, flexShrink: 1 },
+  titleWide: { fontSize: 22, letterSpacing: -0.4 },
   section: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 28, marginBottom: 8 },
   first: { marginTop: 16 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },

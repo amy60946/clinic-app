@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator, TextInputProps, ViewStyle, GestureResponderEvent } from 'react-native';
+import { Platform, View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator, TextInputProps, ViewStyle, GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../lib/tabSwipe';
 import { tap, tick } from '../lib/haptics';
@@ -16,16 +16,22 @@ export const Label = ({ children }: { children: string }) => (
   <Text style={styles.label}>{children}</Text>
 );
 
+const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
+
 // `inset`: beyaz kartın içindeki alan (gri dolgu); verilmezse gri sayfanın üstündeki beyaz alan.
 export function Input({ secure, inset, ...props }: TextInputProps & { secure?: boolean; inset?: boolean }) {
   const [hidden, setHidden] = useState(true);
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={[styles.inputWrap, inset && { backgroundColor: colors.inset }]}>
+    // Odak: tarayıcının köşeli çerçevesi yerine alanın kendi çerçevesi koyulaşır (yuvarlak köşeyle uyumlu)
+    <View style={[styles.inputWrap, inset && { backgroundColor: colors.inset }, focused && { borderColor: colors.ink }]}>
       <TextInput
         {...props}
+        onFocus={(e) => { setFocused(true); props.onFocus?.(e); }}
+        onBlur={(e) => { setFocused(false); props.onBlur?.(e); }}
         secureTextEntry={secure && hidden}
         placeholderTextColor={colors.muted}
-        style={styles.input}
+        style={[styles.input, WEB_NO_OUTLINE]}
       />
       {secure && (
         <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
@@ -221,7 +227,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 20, ...shadow.card },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 28, marginBottom: 12 },
   inputWrap: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.sm,
+    // ince çerçeve: beyaz pencerelerde (SheetFrame) alan zeminden ayrılsın
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line,
     paddingHorizontal: 14,
   },
   input: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.navy },

@@ -14,10 +14,16 @@ export const PANEL_OPEN = 240;
 export const PANEL_RAIL = 64;
 
 type St = PressableStateCallbackType & { hovered?: boolean; focused?: boolean };
+// Odak çerçevesi yalnız klavyeyle gezilirken (tarayıcının :focus-visible kuralı gibi): fareyle tıklanan satırda çerçeve kalmasın
+let keyboardNav = false;
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') keyboardNav = true; }, true);
+  document.addEventListener('pointerdown', () => { keyboardNav = false; }, true);
+}
 // web'de üstüne gelme ve klavye odağı (RN-web Pressable bu iki durumu da verir)
 const st = (base: StyleProp<ViewStyle>, on: boolean) => (s: PressableStateCallbackType) => {
   const { pressed, hovered, focused } = s as St;
-  return [base, on ? styles.on : hovered ? styles.hover : null, pressed && { opacity: 0.75 }, focused && styles.focus] as StyleProp<ViewStyle>;
+  return [base, on ? styles.on : hovered ? styles.hover : null, pressed && { opacity: 0.75 }, focused && keyboardNav && styles.focus] as StyleProp<ViewStyle>;
 };
 const title = (t: string) => (Platform.OS === 'web' ? ({ title: t } as object) : null);
 

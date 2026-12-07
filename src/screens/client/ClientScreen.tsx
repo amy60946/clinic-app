@@ -592,7 +592,7 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
 
 
 // Geniş düzende bölüm kartı ve solundaki boşluk (alt bilgi bu kadar sağdan başlar)
-const MENU_W = 232;
+const MENU_W = 248;
 const SIDE_PAD = 20;
 const SIDE_W = MENU_W + SIDE_PAD;
 

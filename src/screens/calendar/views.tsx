@@ -144,7 +144,7 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
   const showNow = days.includes(now.day) && now.min >= h0 * 60 && now.min <= h1 * 60;
   const TC = 48;
   const grid = (
-    <View style={[st.card, { overflow: 'hidden', minWidth }]}>
+    <View style={[st.card, { overflow: 'hidden', minWidth }, !!minWidth && { flexGrow: 1 }]}>
       {!!header && (
         <View style={{ flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line }}>
           <View style={{ width: TC }} />
@@ -173,7 +173,8 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
       )}
       <View style={{ flexDirection: 'row', paddingTop: 12, paddingBottom: 8 }}>
         <View style={{ width: TC, height }}>
-          {hours.map((h) => (
+          {/* şimdiki saat etiketine yakın saat yazısı gizlenir (üst üste binmesin) */}
+          {hours.filter((h) => !showNow || Math.abs(h * 60 - now.min) >= 15).map((h) => (
             <Text key={h} style={{ position: 'absolute', left: 0, width: 40, top: (h - h0) * hourH - 8, height: 16, fontSize: 13, lineHeight: 16, color: colors.muted, textAlign: 'right' }}>
               {`${String(h).padStart(2, '0')}:00`}
             </Text>
