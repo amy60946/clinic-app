@@ -162,7 +162,9 @@ async function login(b, who) {
     await step(p, 'drawer-invites', async () => { await openMenu(p); await tap(p, p.locator('[aria-label^="Davetlerim"]').filter({ visible: true }), { wait: 1500 }); });
     await step(p, 'drawer-clients', async () => { await go(p, 'clients'); }, 'Danışanlar');
   } else {
-    await step(p, 'panel-collapsed', async () => { await tap(p, tid(p, 'panel-toggle'), { wait: 700 }); if (await tid(p, 'panel-clients').count()) throw new Error('panel daralmadı'); });
+    // Pencere 1180'den darsa panel simge şeridi olarak gelir (HomeScreen PANEL_AUTO_RAIL); genişse açık gelir, düğmeyle daralır.
+    if (W < 1180) await step(p, 'panel-narrow-rail', async () => { if (await tid(p, 'panel-clients').count()) throw new Error('dar pencerede panel açık geldi'); });
+    else await step(p, 'panel-collapsed', async () => { await tap(p, tid(p, 'panel-toggle'), { wait: 700 }); if (await tid(p, 'panel-clients').count()) throw new Error('panel daralmadı'); });
     await step(p, 'panel-rail-calendar', async () => { await go(p, 'calendar'); if (!(await tid(p, 'cal-add').count())) throw new Error('takvim açılmadı'); });
     await step(p, 'panel-expanded', async () => { await tap(p, tid(p, 'panel-toggle'), { wait: 700 }); if (!(await tid(p, 'panel-clients').count())) throw new Error('panel genişlemedi'); });
     await step(p, 'panel-quick-collapsed', async () => { await tap(p, p.locator('[role="navigation"] [aria-label="Hızlı erişim"]').filter({ visible: true }), { wait: 500 }); });
@@ -170,6 +172,7 @@ async function login(b, who) {
     await step(p, 'panel-client', async () => { await tap(p, p.locator('[role="navigation"] [aria-label^="Nazlı"]').filter({ visible: true }), { wait: 2500 }); }, 'Nazlı');
     await step(p, 'panel-account', async () => { await go(p, 'settings'); }, 'Davetlerim');
     await step(p, 'panel-clients', async () => { await go(p, 'clients'); }, 'Danışanlar');
+    if (W < 1180) await step(p, 'panel-narrow-back', async () => { await tap(p, tid(p, 'panel-toggle'), { wait: 700 }); if (await tid(p, 'panel-clients').count()) throw new Error('panel daralmadı'); });   // kalan adımlar varsayılan (dar) durumda
   }
   await step(p, 'bell', async () => { await tap(p, p.getByRole('button', { name: /Bildirim/ })); });
   await closeTop(p);
