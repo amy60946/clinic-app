@@ -81,7 +81,7 @@ export function WorkspaceSheet({ visible, me, onClose }: { visible: boolean; me:
               <Text style={[styles.label, { marginTop: 8 }]}>{TEAM_LABEL}</Text>
               {teams.map(item)}
               {!teams.length && (
-                <View style={[styles.item, styles.dashed, { backgroundColor: '#fff', alignItems: 'flex-start' }]}>
+                <View style={[styles.item, styles.dashed, { backgroundColor: colors.card, alignItems: 'flex-start' }]}>
                   <Ionicons name="business-outline" size={20} color={colors.muted} style={{ marginTop: -1 }} />
                   <View style={{ flex: 1 }}>
                     <InfoText small text="Henüz klinik daveti yok"
@@ -133,7 +133,7 @@ export function TeamRequestsCard({ me, reloadKey, onAccepted }: { me: ClinicianM
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Pressable onPress={() => answer(r, true)} disabled={busy === r.id} accessibilityRole="button"
               style={({ pressed }) => [styles.primary, (pressed || busy === r.id) && { opacity: 0.8 }]}>
-              {busy === r.id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.primaryText}>Kabul et</Text>}
+              {busy === r.id ? <ActivityIndicator color={colors.onInk} size="small" /> : <Text style={styles.primaryText}>Kabul et</Text>}
             </Pressable>
             <SmallButton label="Reddet" onPress={() => answer(r, false)} />
           </View>
@@ -148,12 +148,12 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   title: { fontSize: 18, fontWeight: '700', color: colors.navy },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14 },
   itemOn: { borderColor: colors.navy, borderWidth: 1.5 },
   dashed: { borderStyle: 'dashed', backgroundColor: 'transparent' },
   itemTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: '#6B7387' },
   col: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   primary: { backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 8, minWidth: 96, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  primaryText: { color: colors.onInk, fontSize: 13, fontWeight: '700' },
 });

@@ -9,6 +9,7 @@ import { ClinicianMe } from '../lib/clinic';
 import { PersonalCodeCard } from './TeamCard';
 import { SURVEY, SurveyQuestion, SurveyAnswers, Intent, saveSurvey } from '../lib/survey';
 import { track } from '../lib/track';
+import { FREE_FAMILIES } from '../lib/billing';
 
 // Uzman karşılama anketi (kullanıcı isteği 27 Ekim 2026; ortak sozlesme/akislar.md 15): kayıttan sonraki ilk girişte bir kez
 // meslek → zorluklar (çoklu) → işine yarayacaklar (çoklu) → buraya getiren (tek; ekip üyesine sorulmaz) → "Hazırsın".
@@ -81,7 +82,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={styles.column}>
         <View style={styles.top}>
           <Text style={styles.brand}>Moyo Mercek</Text>
@@ -118,7 +119,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
                     accessibilityState={multi ? { checked: on } : { selected: on }}
                     style={({ pressed }) => [styles.card, { width: `${100 / cols - 2}%` }, on && styles.cardOn, pressed && { opacity: 0.85 }]}>
                     <View style={styles.cardTop}>
-                      <View style={[styles.iconWrap, on && { backgroundColor: '#fff' }]}>
+                      <View style={[styles.iconWrap, on && { backgroundColor: colors.card }]}>
                         <Ionicons name={(o.icon ?? 'ellipse-outline') as keyof typeof Ionicons.glyphMap} size={22} color={colors.navy} />
                       </View>
                       <Ionicons name={on ? (multi ? 'checkbox' : 'radio-button-on') : (multi ? 'square-outline' : 'radio-button-off')}
@@ -140,7 +141,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
           ) : <View />}
           <Pressable onPress={next} disabled={!valid || busy} accessibilityRole="button" accessibilityState={{ disabled: !valid }}
             style={[styles.next, (!valid || busy) && { opacity: 0.4 }]}>
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.nextText}>{i === steps.length - 1 ? 'Bitir' : 'İleri'}</Text>}
+            {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.nextText}>{i === steps.length - 1 ? 'Bitir' : 'İleri'}</Text>}
           </Pressable>
         </View>
       </View>
@@ -190,7 +191,7 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
   const text = intent === 'trial' ? 'Başlamak için ilk aileni davet et. Davet e-postası senin adınla gider. Ebeveyn onaylayınca çocuk panelinde görünür.'
     : intent === 'family' ? 'Çalıştığın aileyi davet et. Ebeveyn e-postadaki kodla bağlanır ve onay verir. Sonra çocuk panelinde görünür.'
     : intent === 'team' ? 'Aşağıdaki kişisel kodunu klinik sahibine ver. Klinik sahibi seni ekibe ekler, onay isteği sana gelir. Kliniğin danışanları ayrı bir ekip hesabında açılır.'
-    : intent === 'org' ? 'Klinik paketiyle 10 uzmana kadar ekip kurarsın. Aile takibini tek yerden yürütürsün. Ücretsiz planda 5 aileye kadar her şey açık.'
+    : intent === 'org' ? 'Klinik paketiyle 10 uzmana kadar ekip kurarsın. Aile takibini tek yerden yürütürsün. Ücretsiz planda ' + FREE_FAMILIES + ' aileye kadar her şey açık.'
     : 'Panelin hazır. Ailelerin seninle paylaştığı çocukları burada görürsün.';
   const primary: { label: string; onPress: () => void } | null =
     intent === 'trial' || intent === 'family' ? { label: 'İlk aileni davet et', onPress: () => onFinish('invite') }
@@ -198,7 +199,7 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
     : null;
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={[styles.scroll, styles.readyWrap]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={styles.readyCard}>
           <View style={styles.ring}><Ionicons name="checkmark" size={44} color={colors.navy} /></View>
@@ -244,12 +245,12 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, color: colors.muted, marginTop: 4, marginBottom: 16 },
   profCols: { gap: 14 },
   groupLabel: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6, marginLeft: 4 },
-  listCard: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  listCard: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 13 },
   listLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   listText: { flex: 1, fontSize: 15, color: colors.navy },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
-  card: { minHeight: 128, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line, gap: 12 },
+  card: { minHeight: 128, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line, gap: 12 },
   cardOn: { borderColor: colors.navy, borderWidth: 2, backgroundColor: colors.today, padding: 13 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
@@ -259,10 +260,10 @@ const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   backText: { fontSize: 15, fontWeight: '600', color: colors.navy },
   next: { minWidth: 140, height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-  nextText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  nextText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   wide: { alignSelf: 'stretch', marginTop: 8 },
   plain: { alignSelf: 'center', paddingVertical: 12, marginTop: 4 },
   readyWrap: { flexGrow: 1, justifyContent: 'center' },
-  readyCard: { width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'center', backgroundColor: '#fff', borderRadius: 22, padding: 28, gap: 10 },
+  readyCard: { width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'center', backgroundColor: colors.card, borderRadius: 22, padding: 28, gap: 10 },
   ring: { width: 96, height: 96, borderRadius: 48, borderWidth: 6, borderColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
 });

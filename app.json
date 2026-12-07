@@ -7,7 +7,7 @@
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.clinicapp.uzman",
       "supportsTablet": true,
@@ -28,7 +28,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 300,
-          "backgroundColor": "#0F1B3D"
+          "backgroundColor": "#171717"
         }
       ],
       "@react-native-community/datetimepicker",

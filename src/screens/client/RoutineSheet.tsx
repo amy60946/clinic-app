@@ -102,7 +102,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
                 return (
                   <Pressable key={d} onPress={() => toggleDay(i + 1)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
                     style={[styles.day, on && styles.dayOn]}>
-                    <Text style={[styles.dayText, on && { color: '#fff' }]}>{d}</Text>
+                    <Text style={[styles.dayText, on && { color: colors.onInk }]}>{d}</Text>
                   </Pressable>
                 );
               })}
@@ -177,7 +177,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
           <Text style={styles.label}>Aileye notun (isteğe bağlı)</Text>
           <Input value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
           <CoachTarget id="sheet.routine.add" style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>{asDraft ? `Plana ekle (${picked} adım)` : `Rutini öner (${picked} adım)`}</Text>}
+            {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>{asDraft ? `Plana ekle (${picked} adım)` : `Rutini öner (${picked} adım)`}</Text>}
           </Pressable></CoachTarget>
         </ScrollView>
       </View>
@@ -192,19 +192,19 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.navy },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 16 },
-  heroIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  heroIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   heroTitle: { fontSize: 18, fontWeight: '800', color: colors.navy },
   heroSub: { fontSize: 13, color: colors.text, marginTop: 2 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   days: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  day: { minWidth: 44, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', alignItems: 'center' },
+  day: { minWidth: 44, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center' },
   dayOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   dayText: { fontSize: 13, fontWeight: '600', color: colors.navy },
   shiftRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  shift: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  shift: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   shiftText: { fontSize: 12, fontWeight: '700', color: colors.navy },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   timeBtn: { borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: '#FAFBFC' },
@@ -212,10 +212,10 @@ const styles = StyleSheet.create({
   timeEmpty: { color: colors.muted, fontWeight: '600' },
   timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.navy, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.navy },
   task: { fontSize: 14, fontWeight: '600', color: colors.navy },
-  goals: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  goals: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   goal: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   goalOn: { backgroundColor: colors.today },
   goalText: { flex: 1, fontSize: 14, color: colors.navy },
   cta: { height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

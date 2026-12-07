@@ -19,7 +19,7 @@ type Props = {
 };
 
 const box = {
-  backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
+  backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
   borderWidth: 1.5, borderColor: colors.line,
   flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const,
 };
@@ -91,7 +91,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
       )}
 
       {open && Platform.OS !== 'android' && (
-        <View style={{ backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line, marginTop: 8, paddingTop: 4, overflow: 'hidden' }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line, marginTop: 8, paddingTop: 4, overflow: 'hidden' }}>
           <DateTimePicker
             value={draft}
             mode={mode}
@@ -110,7 +110,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             <View style={{ padding: 12 }}>
               <Pressable onPress={() => setOpen(false)} accessibilityRole="button"
                 style={{ height: 44, borderRadius: radius.sm, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>Tamam</Text>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Tamam</Text>
               </Pressable>
             </View>
           ) : (
@@ -125,7 +125,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
               onPress={() => { onChange(fromDate(mode, draft)); setOpen(false); }}
               style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>Kaydet</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Kaydet</Text>
             </Pressable>
           </View>
           )}

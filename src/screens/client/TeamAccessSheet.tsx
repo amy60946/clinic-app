@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.navy },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: '#fff' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
   h: { fontSize: 14, fontWeight: '600', color: colors.navy },
   cap: { fontSize: 12, color: colors.muted },
   badge: { fontSize: 12, color: colors.ok, fontWeight: '600' },

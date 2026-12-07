@@ -104,7 +104,7 @@ export function ChoiceChip({ text }: { text: string }) {
 }
 
 const st = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 10 },
+  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 10 },
   hl: { backgroundColor: colors.medium.bg, borderColor: colors.navy },
   inner: { paddingHorizontal: 12, paddingVertical: 10, gap: 4, minHeight: 44 },
   audio: { paddingHorizontal: 12, paddingBottom: 10, marginTop: -4 },

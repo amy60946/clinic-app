@@ -59,7 +59,7 @@ function Body({ goal, notes, canWrite, onClose, onAdd }: { goal: PlanGoal; notes
             <View style={{ gap: 8 }}>
               <Input value={body} onChangeText={setBody} placeholder="Bu davranış hedefine not…" multiline maxLength={4000} />
               <Pressable onPress={save} disabled={busy || !body.trim()} style={[styles.cta, (busy || !body.trim()) && { opacity: 0.5 }]} accessibilityRole="button">
-                {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>Kaydet</Text>}
+                {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Kaydet</Text>}
               </Pressable>
             </View>
           )}
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: PRIVATE.bg, borderColor: PRIVATE.line, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 11, fontWeight: '700', color: PRIVATE.fg },
   cta: { height: 46, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   item: { backgroundColor: PRIVATE.card, borderWidth: 1, borderColor: PRIVATE.line, borderRadius: radius.sm, padding: 12, gap: 4 },
   meta: { fontSize: 11.5, fontWeight: '700', color: PRIVATE.fg },
   text: { fontSize: 14, color: PRIVATE.text, lineHeight: 20 },

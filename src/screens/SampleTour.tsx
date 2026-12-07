@@ -270,7 +270,7 @@ export const TOUR: (CoachStep & { tab: Tab })[] = [
 ];
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, borderWidth: 1, borderColor: colors.today },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, borderWidth: 1, borderColor: colors.today },
   cardTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
   count: { fontSize: 13, fontWeight: '700', color: colors.muted },
   fold: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
@@ -281,13 +281,13 @@ const styles = StyleSheet.create({
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   itemTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  sampleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
+  sampleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
   initial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
   tag: { fontSize: 11, fontWeight: '700', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
   hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#FFF8E6', borderRadius: radius.md, padding: 14, marginBottom: 10,
     borderWidth: 1, borderColor: '#F3DFA6' },
   hintTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
   hintText: { fontSize: 13, color: colors.text, lineHeight: 19 },
-  hintBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#fff' },
+  hintBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card },
   hintBtnText: { fontSize: 12, fontWeight: '700', color: colors.navy },
 });

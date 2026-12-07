@@ -423,7 +423,7 @@ export default function ClientScreen({
       {fabOn && fab && (
         <Pressable onPress={fab.onPress} accessibilityRole="button" accessibilityLabel={fab.label} testID="fab"
           style={({ pressed }) => [styles.fab, { bottom: insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + FAB_GAP, right: 20 + insets.right }, pressed && { transform: [{ scale: 0.95 }] }]}>
-          <Ionicons name={fab.icon ?? 'add'} size={30} color="#fff" />
+          <Ionicons name={fab.icon ?? 'add'} size={30} color={colors.onInk} />
         </Pressable>
       )}
       {/* İğnelenen konu: alt çubuğun üstünde küçük hap; dokununca konunun penceresi açılır. Yüzen "+" varsa ona yer bırakır. */}
@@ -536,11 +536,11 @@ const styles = StyleSheet.create({
   grid: { backgroundColor: '#ECEEF3', borderRadius: 10, padding: 3, gap: 3 },
   gridRow: { flexDirection: 'row', gap: 3 },
   gridItem: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 6, borderRadius: 8 },
-  gridActive: { backgroundColor: '#fff' },
+  gridActive: { backgroundColor: colors.card },
   tabDot: { position: 'absolute', top: 5, right: 5, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.danger },
   column: { width: '100%', maxWidth: 960, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   closedMenu: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#ECEEF3', borderRadius: 10, paddingVertical: 11, paddingHorizontal: 14 },
   closedMenuText: { fontSize: 14, fontWeight: '700', color: colors.navy, flexShrink: 1 },
   title: { fontSize: 20, fontWeight: '700', color: colors.navy },
@@ -556,13 +556,13 @@ const styles = StyleSheet.create({
   sidebar: { width: 232, paddingHorizontal: 12, paddingTop: 16, gap: 4, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.line, backgroundColor: '#FAFBFC' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 6 },
   backText: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  switch: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, marginVertical: 8 },
+  switch: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, marginVertical: 8 },
   switchText: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.navy },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 10, borderRadius: radius.sm },
   navOn: { backgroundColor: colors.today },
   navText: { flex: 1, fontSize: 14, color: colors.text },
   group: { fontSize: 11, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6, paddingHorizontal: 10, marginTop: 10, marginBottom: 2 },
   backdrop: { flex: 1, backgroundColor: 'rgba(15,27,61,0.25)', alignItems: 'flex-start', paddingTop: 110, paddingLeft: 16 },
-  pop: { width: 300, backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  pop: { width: 300, backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   popRow: { paddingHorizontal: 14, paddingVertical: 10, gap: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 });

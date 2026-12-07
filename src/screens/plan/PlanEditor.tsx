@@ -101,7 +101,7 @@ export default function PlanEditor({ target, today, onChanged, readOnly = false,
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
           {(['this', 'last'] as const).map((w) => (
             <Pressable key={w} onPress={() => setWhich(w)} style={[styles.chip, which === w && styles.chipOn]}>
-              <Text style={[styles.chipText, which === w && { color: '#fff' }]}>{w === 'this' ? 'Bu hafta' : 'Geçen hafta'}</Text>
+              <Text style={[styles.chipText, which === w && { color: colors.onInk }]}>{w === 'this' ? 'Bu hafta' : 'Geçen hafta'}</Text>
             </Pressable>
           ))}
           <Text style={[styles.small, { alignSelf: 'center' }]}>haftalık değerlendirme (aile görmez)</Text>
@@ -233,8 +233,8 @@ function GoalCard({ g, isLink, readOnly, week, weeks, legacy, extra, onEdit, onT
             <View style={styles.scale}>
               {[-2, -1, 0, 1, 2].map((r) => (
                 <Pressable key={r} onPress={() => onRate(r)} accessibilityLabel={GAS_LABELS[r]} style={[styles.scaleBtn, cur === r && styles.scaleOn]}>
-                  <Text style={[styles.scaleNum, cur === r && { color: '#fff' }]}>{r > 0 ? `+${r}` : r}</Text>
-                  <Text style={[styles.scaleLbl, cur === r && { color: '#fff' }]}>{GAS_LABELS[r]}</Text>
+                  <Text style={[styles.scaleNum, cur === r && { color: colors.onInk }]}>{r > 0 ? `+${r}` : r}</Text>
+                  <Text style={[styles.scaleLbl, cur === r && { color: colors.onInk }]}>{GAS_LABELS[r]}</Text>
                 </Pressable>
               ))}
             </View>
@@ -321,7 +321,7 @@ function Chips<T extends string>({ options, value, onChange }: { options: { id: 
       {options.map((o) => (
         <Pressable key={o.id} onPress={() => onChange(o.id)} style={[styles.chip, value === o.id && styles.chipOn]}
           accessibilityRole="radio" accessibilityState={{ selected: value === o.id }}>
-          <Text style={[styles.chipText, value === o.id && { color: '#fff' }]}>{o.label}</Text>
+          <Text style={[styles.chipText, value === o.id && { color: colors.onInk }]}>{o.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -551,10 +551,10 @@ const styles = StyleSheet.create({
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   tiny: { fontSize: 11, color: colors.muted },
-  pkg: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, marginTop: 8, borderWidth: 1, borderColor: colors.line },
+  pkg: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 8, borderWidth: 1, borderColor: colors.line },
   pkgTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  tpl: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  tpl: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.navy },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, justifyContent: 'space-between' },
@@ -564,11 +564,11 @@ const styles = StyleSheet.create({
   oldBox: { marginTop: 12, gap: 4, backgroundColor: '#F7F8FA', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, padding: 10 },
   seg: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: radius.sm, padding: 3 },
   segItem: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8 },
-  segOn: { backgroundColor: '#fff' },
+  segOn: { backgroundColor: colors.card },
   segText: { fontSize: 12, fontWeight: '600', color: colors.muted },
   logBox: { backgroundColor: colors.bg, borderRadius: radius.sm, padding: 10, gap: 3 },
   scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  scaleBtn: { flexGrow: 1, flexBasis: 90, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  scaleBtn: { flexGrow: 1, flexBasis: 90, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   scaleNum: { fontSize: 15, fontWeight: '700', color: colors.navy },
   scaleLbl: { fontSize: 10, color: colors.muted, textAlign: 'center' },

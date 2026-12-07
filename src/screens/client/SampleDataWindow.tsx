@@ -86,7 +86,7 @@ export function SampleReport({ today }: { today: string }) {
 }
 
 const st = StyleSheet.create({
-  btn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   btnText: { fontSize: 12.5, fontWeight: '600', color: colors.navy },
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: 960, alignSelf: 'center' },

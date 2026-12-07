@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.navy },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   docTitle: { fontSize: 14, fontWeight: '600', color: colors.text },

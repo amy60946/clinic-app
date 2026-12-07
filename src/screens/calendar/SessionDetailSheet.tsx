@@ -449,7 +449,7 @@ function Note({ label, value, onChange, placeholder }: { label: string; value: s
     <View style={{ marginTop: 6 }}>
       <Text style={[s.small, { fontWeight: '700', marginBottom: 4 }]}>{label}</Text>
       <TextInput value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
-        style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: '#fff', borderColor: '#EADFC9' }]} />
+        style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: colors.card, borderColor: '#EADFC9' }]} />
     </View>
   );
 }

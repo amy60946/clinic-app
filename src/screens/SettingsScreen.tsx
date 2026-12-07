@@ -8,7 +8,7 @@ import { Card, Label, Input, SmallButton } from '../components/ui';
 import { ClinicianMe, Client, Member, updateProfile, updateClinicName, listWorkspaces, createClinicWorkspace } from '../lib/clinic';
 import type { FamilyInvite } from '../lib/invites';
 import { useWorkspace } from '../lib/workspace';
-import { billingStatus, daysLeft, packageName, familyUsage } from '../lib/billing';
+import { billingStatus, daysLeft, packageName, familyUsage, FREE_FAMILIES } from '../lib/billing';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
 import { LayoutToggle, isPad, useLayout } from '../lib/layout';
@@ -24,7 +24,7 @@ const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slic
 // Üyelik özeti (7 Aralık 2026'ya kadar Danışanlar ekranındaki satırdaydı; artık yalnız Hesap › Üyelik'te)
 export function planText(me: ClinicianMe) {
   const st = billingStatus(me);
-  if (st === 'free') return `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ' · 5 aileye kadar'}`;
+  if (st === 'free') return `Ücretsiz plan${familyUsage(me) ? ` · ${familyUsage(me)}` : ` · ${FREE_FAMILIES} aileye kadar`}`;
   if (st === 'trial') return `Ücretsiz deneme · ${daysLeft(me.trial_ends_at)} gün kaldı`;
   if (st === 'expired') return me.plan === 'trial' ? 'Deneme süresi bitti' : 'Üyelik sona erdi';
   return `${packageName(me)} paket${me.period_end ? ` · ${dateText(me.period_end)}` : ''}`;
@@ -293,7 +293,7 @@ export default function SettingsScreen({
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, bottomPad > 0 && { paddingBottom: 48 + bottomPad }]} keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets {...scrollProps}>
         <View style={styles.column}>
@@ -319,21 +319,21 @@ const styles = StyleSheet.create({
   scroll: { padding: 20, paddingTop: 16, paddingBottom: 48, flexGrow: 1 },
   column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 24, fontWeight: '700', color: colors.navy, flexShrink: 1 },
   section: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 28, marginBottom: 4 },
   first: { marginTop: 12 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 17 },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#fff', borderRadius: radius.md, padding: 16, marginTop: 12 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.md, padding: 16, marginTop: 12 },
   avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  avatarText: { color: colors.onInk, fontSize: 18, fontWeight: '700' },
   profileName: { fontSize: 17, fontWeight: '700', color: colors.navy },
   group: { padding: 0, overflow: 'hidden', marginTop: 16 },
   rowIcon: { width: 32, height: 32, borderRadius: 8, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 14.5, fontWeight: '600', color: colors.navy },
-  foundRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 12 },
+  foundRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 12 },
   tr: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, minHeight: 52 },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   delete: { alignSelf: 'center', marginTop: 24, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },

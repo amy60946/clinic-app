@@ -39,7 +39,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { hasAccess, packageOfProduct, loadPlanStatus, FAMILY_LIMIT_TEXT, PRO, type PlanStatus } from '../lib/billing';
+import { hasAccess, packageOfProduct, loadPlanStatus, FAMILY_LIMIT_TEXT, PRO, type PlanStatus, FAMILY_LIMIT_TITLE } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -548,7 +548,7 @@ export default function HomeScreen() {
   if (state.kind === 'ready' && survey !== 'unknown' && legal !== 'unknown') tab = 'clients';
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <TabBarScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
@@ -626,15 +626,15 @@ export default function HomeScreen() {
               <ClientBoard clients={state.clients} unread={unreadByChild} me={state.me} team={state.team} onAttention={setAttention}
                 headerAction={state.clients.length > 0 ? (
                   <Pressable onPress={() => {
-                    // Moyo Mercek: 8 (30112026, seçenek A, yazısız): yuvarlak düğme; 5 aile doluysa üyelik
+                    // Moyo Mercek: 8 (30112026, seçenek A, yazısız): yuvarlak düğme; ücretsiz planın aile sınırı doluysa üyelik
                     if (planStatus?.can_invite === false) {
                       track('plan.family_limit', { from: 'header' });
-                      return Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
+                      return Alert.alert(FAMILY_LIMIT_TITLE, FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => setPlans(true, FAMILY_LIMIT_TEXT) }]);
                     }
                     setInviteOpenCode(null); setInviteOpenKey(Date.now()); track('invite.header');
                   }} accessibilityRole="button" accessibilityLabel="Aileyi davet et" hitSlop={6}
                     style={({ pressed }) => [styles.inviteBtn, pressed && { opacity: 0.8 }]}>
-                    <Ionicons name="person-add" size={18} color="#fff" />
+                    <Ionicons name="person-add" size={18} color={colors.onInk} />
                   </Pressable>
                 ) : undefined}
                 belowHeader={state.clients.length > 0 ? (
@@ -781,24 +781,24 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
   brandRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 6, rowGap: 4 },
-  account: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 200 },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, maxWidth: 200 },
   accountText: { fontSize: 11.5, fontWeight: '600', color: colors.muted, flexShrink: 1 },
   title: { fontSize: 24, fontWeight: '700', color: colors.navy, marginTop: 6 },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 6, lineHeight: 19 },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.pill, paddingLeft: 3, paddingRight: 10, height: 36, maxWidth: 240 },
+  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.pill, paddingLeft: 3, paddingRight: 10, height: 36, maxWidth: 240 },
   avatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 12, fontWeight: '700', color: '#fff' },
+  avatarText: { fontSize: 12, fontWeight: '700', color: colors.onInk },
   profileName: { fontSize: 13, fontWeight: '600', color: colors.navy, flexShrink: 1 },
   small: { fontSize: 12, color: colors.muted, marginTop: 2 },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
   initial: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   parents: { fontSize: 13, color: colors.text, flexShrink: 1 },
   tag: { fontSize: 11, fontWeight: '600', color: colors.navy, backgroundColor: colors.today, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', maxWidth: 180 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, height: 44, marginBottom: 8 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, height: 44, marginBottom: 8 },
   clientName: { fontSize: 15, fontWeight: '600', color: colors.text },
   accountLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 12, marginTop: 20 },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.today, borderRadius: radius.md, padding: 14, marginTop: 8 },

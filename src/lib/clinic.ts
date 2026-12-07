@@ -22,7 +22,7 @@ export type ClinicianMe = {
   status?: 'free' | 'trial' | 'active' | 'expired';
   // ücretsiz plan (ortak akislar 5.8a, öneri proposed/20261201120000_free_plans.sql; yoksa eski sunucu, alanlar gelmez)
   tier?: 'free' | 'premium';
-  family_limit?: number | null;      // ücretsiz planda 5; Premium'da boş
+  family_limit?: number | null;      // ücretsiz planda 3 (7 Aralık 2026; önce 5); Premium'da boş
   family_count?: number;             // paylaşımı süren farklı aile (ekip hesabında kliniğin toplamı)
   locked_count?: number;             // sınırı aşan, Premium'la açılacak aile
   billing_period?: 'monthly' | 'yearly' | null;

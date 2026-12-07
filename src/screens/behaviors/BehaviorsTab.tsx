@@ -773,7 +773,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
       {/* Ad değişince önceki öneriden eklenenler: bu pencerenin içinde küçük onay (iOS'ta açık pencerenin dışındaki pencere açılmaz) */}
       <Modal visible={realign} transparent animationType="fade" onRequestClose={() => realignDone('keep')}>
         <View style={{ flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <View style={{ width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 20, gap: 12 }} accessibilityRole="alert" testID="realign-dialog">
+          <View style={{ width: '100%', maxWidth: 400, backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12 }} accessibilityRole="alert" testID="realign-dialog">
             <Text style={[styles.optTitle, { fontSize: 17 }]}>Hedef davranış değişti</Text>
             <Text style={styles.body}>Önceki öneriden eklenenler duruyor: {appliedSummary(leftovers(appliedSug, sugForm))}. Kaldırılsın mı?</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 }}>
@@ -794,28 +794,28 @@ const styles = StyleSheet.create({
   detailCol: { flex: 1, minWidth: 0, gap: 14 },
   detailHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   detailTitle: { fontSize: 17, fontWeight: '700', color: colors.navy, lineHeight: 22, flexShrink: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingRight: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingRight: 12 },
   rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingLeft: 14, minHeight: 64 },
   rowOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
-  fold: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12 },
+  fold: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12 },
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12, minHeight: 48 },
   foldTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
   foldCount: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
   foldBody: { paddingHorizontal: 12, paddingBottom: 12, gap: 6 },
-  outline: { height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 12, flexShrink: 0 },
+  outline: { height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 12, flexShrink: 0 },
   outlineText: { fontSize: 13.5, fontWeight: '600', color: colors.navy },
   previewLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   link: { color: colors.navy, fontWeight: '700', textDecorationLine: 'underline', fontSize: 13.5 },
-  empty: { alignItems: 'center', gap: 8, paddingVertical: 24, paddingHorizontal: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 12, backgroundColor: '#fff' },
+  empty: { alignItems: 'center', gap: 8, paddingVertical: 24, paddingHorizontal: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 12, backgroundColor: colors.card },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
-  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, gap: 10 },
+  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, gap: 10 },
   cardArchived: { backgroundColor: '#FAFBFC' },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.navy, flexShrink: 1 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, flexShrink: 1 },
   small: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
   label: { fontSize: 13, fontWeight: '700', color: colors.navy, marginTop: 6 },
   error: { fontSize: 13, color: colors.danger, fontWeight: '600' },
-  table: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, overflow: 'hidden', backgroundColor: '#fff' },
+  table: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.card },
   trow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line },
   trowHl: { backgroundColor: colors.medium.bg },
   thead: { backgroundColor: '#F7F8FA' },
@@ -827,8 +827,8 @@ const styles = StyleSheet.create({
   tagText: { fontSize: 11.5, fontWeight: '700', color: '#2C4A9A' },
   goal: { fontSize: 12, fontWeight: '600', color: '#2C4A9A', flexShrink: 1 },
   stratRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: '#fff' },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: colors.card },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, backgroundColor: colors.card },
   optOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
   optTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
 });

@@ -175,7 +175,7 @@ export function RateBar({ rate }: { rate: number | null }) {
 
 export function Stat({ value, label, hint }: { value: string; label: string; hint?: string }) {
   return (
-    <View style={{ flexGrow: 1, flexBasis: 150, backgroundColor: '#fff', borderRadius: 16, padding: 14, gap: 2 }}>
+    <View style={{ flexGrow: 1, flexBasis: 150, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2 }}>
       <Text style={{ fontSize: 22, fontWeight: '700', color: colors.navy }}>{value}</Text>
       <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>{label}</Text>
       {hint ? <Text style={{ fontSize: 11, color: colors.muted, lineHeight: 15 }}>{hint}</Text> : null}

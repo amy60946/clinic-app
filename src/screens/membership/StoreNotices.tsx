@@ -46,11 +46,11 @@ function Action({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 8 },
+  card: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, marginTop: 8 },
   warn: { backgroundColor: colors.medium.bg, borderColor: '#F0DFB0' },
   col: { flex: 1, gap: 6, alignItems: 'flex-start' },
   title: { fontSize: 16, fontWeight: '700', color: colors.navy },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, alignSelf: 'stretch' },
-  btn: { minHeight: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: '#fff', paddingHorizontal: 16, marginTop: 4 },
+  btn: { minHeight: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: colors.card, paddingHorizontal: 16, marginTop: 4 },
   btnText: { fontSize: 14, fontWeight: '700', color: colors.navy },
 });

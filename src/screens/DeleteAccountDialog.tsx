@@ -67,7 +67,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
             </Pressable>
             <Pressable onPress={submit} disabled={busy || !password} accessibilityRole="button" accessibilityState={{ disabled: busy || !password }}
               style={({ pressed }) => [styles.btn, styles.danger, !password && !busy && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.dangerText}>Hesabı sil</Text>}
+              {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.dangerText}>Hesabı sil</Text>}
             </Pressable>
           </View>
         </View>
@@ -81,7 +81,7 @@ const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as obje
 
 const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 20, gap: 12 },
+  card: { width: '100%', maxWidth: 400, backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12 },
   title: { fontSize: 18, fontWeight: '700', color: colors.navy, lineHeight: 24 },
   email: { fontSize: 13, color: colors.muted, marginTop: -6 },
   field: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: colors.line, borderRadius: 14, backgroundColor: '#FAFBFC', paddingHorizontal: 14 },
@@ -89,8 +89,8 @@ const styles = StyleSheet.create({
   note: { fontSize: 13, lineHeight: 18, color: colors.text },
   row: { flexDirection: 'row', gap: 10, marginTop: 4 },
   btn: { flex: 1, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  ghost: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  ghost: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   ghostText: { fontSize: 15, fontWeight: '600', color: colors.navy },
   danger: { backgroundColor: colors.danger },
-  dangerText: { fontSize: 15, fontWeight: '700', color: '#fff' },
+  dangerText: { fontSize: 15, fontWeight: '700', color: colors.onInk },
 });

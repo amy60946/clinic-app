@@ -87,7 +87,7 @@ export function daysLeft(iso: string | null | undefined): number {
 
 export const packageName = (me: ClinicianMe) =>
   me.plan === 'solo' ? PRO.name : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Deneme' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
-// Ücretsiz plan özeti: "3 / 5 aile" (sunucu alanları yoksa boş)
+// Ücretsiz plan özeti: "2 / 3 aile" (sunucu alanları yoksa boş)
 export const familyUsage = (me: ClinicianMe) => (me.family_limit ? `${me.family_count ?? 0} / ${me.family_limit} aile` : '');
 
 // Ücretsiz planın durumu ve kilitli aileler (clinic_plan_status; işlev yoksa null: eski sunucu, sınır yok)
@@ -99,8 +99,14 @@ export async function loadPlanStatus(): Promise<PlanStatus | null> {
   const d = data as PlanStatus;
   return { ...d, locked: d.locked ?? [] };
 }
-// 6. aile davetinde sunucu `family_limit` (hint premium_required) döner
-export const FAMILY_LIMIT_TEXT = `Ücretsiz planda 5 aileye kadar çalışabilirsin. 6. aile için ${PRO.dat} geç.`;
+// Sınırdan sonraki aile davetinde sunucu `family_limit` (hint premium_required) döner
+// Ücretsiz planın aile sınırı (kullanıcı kararı 7 Aralık 2026: 5 → 3; ortak ekonomi.md 9, akislar.md 5.8a). Sunucudaki değer
+// clinic_plan_status / clinician_me ile gelir; bu sabit yalnız sunucu sayıyı vermediğinde ve tanıtım metinlerinde kullanılır.
+export const FREE_FAMILIES = 3;
+export const FAMILY_LIMIT_TITLE = `${FREE_FAMILIES} aile sınırı`;
+export const FAMILY_LIMIT_TEXT = `Ücretsiz planda ${FREE_FAMILIES} aileye kadar çalışabilirsin. ${FREE_FAMILIES + 1}. aile için ${PRO.dat} geç.`;
+export const FAMILY_FULL_TEXT = `Ücretsiz planda ${FREE_FAMILIES} aile doldu. ${FREE_FAMILIES + 1}. aile için ${PRO.name}.`;
+export const FAMILY_LOCKED_INFO = `Ücretsiz planda ${FREE_FAMILIES} aileye kadar çalışabilirsin.`;
 
 // Edge Function çağrısı (clinic-billing; bugün kullanılmıyor: iyzico yolu ileride kendi sisteme geçiş için duruyor)
 async function call<T>(route: string, body: unknown): Promise<T> {

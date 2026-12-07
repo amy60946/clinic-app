@@ -70,7 +70,7 @@ function Body({ items, groups, onClose, onSend }: {
                 return (
                   <Pressable key={x.key} onPress={() => toggle(x.key)} style={[styles.item, !on && { opacity: 0.6 }]}
                     accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-                    <View style={[styles.box, on && styles.boxOn]}>{on && <Ionicons name="checkmark" size={13} color="#fff" />}</View>
+                    <View style={[styles.box, on && styles.boxOn]}>{on && <Ionicons name="checkmark" size={13} color={colors.onInk} />}</View>
                     <View style={{ flex: 1, gap: 1 }}>
                       <Text style={styles.itemTitle}>{KIND[x.kind]}: {x.title}</Text>
                       <Text style={styles.small}>{on ? x.detail : 'bekletiliyor'}</Text>
@@ -83,7 +83,7 @@ function Body({ items, groups, onClose, onSend }: {
           </CoachTarget>
           <Text style={[styles.small, { marginTop: 6 }]}>GAS değerlendirmeleri ve "Yalnız sende" davranış hedefleri aileye hiç gitmez.</Text>
           <CoachTarget id="sheet.publish.send" style={{ marginTop: 10 }}><Pressable onPress={send} disabled={busy || !picked.length} style={[styles.cta, { marginTop: 0 }, (busy || !picked.length) && { opacity: 0.5 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#fff" /> : (
+            {busy ? <ActivityIndicator color={colors.onInk} /> : (
               <Text style={styles.ctaText}>{picked.length === items.length ? `Hepsini gönder (${items.length})` : `Seçilenleri gönder (${picked.length})`}</Text>
             )}
           </Pressable></CoachTarget>
@@ -104,10 +104,10 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   groupText: { fontSize: 12, fontWeight: '700', color: colors.navy, flexShrink: 1 },
   hidden: { fontSize: 11, color: '#7A5A1E' },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#fff', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, padding: 10 },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, padding: 10 },
   box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   boxOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   itemTitle: { fontSize: 14, fontWeight: '600', color: colors.navy },
   cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

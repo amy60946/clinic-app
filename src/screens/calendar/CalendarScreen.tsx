@@ -212,7 +212,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ flex: 1, width: '100%', maxWidth: 1400, alignSelf: 'center' }}>
         <View style={[s.header, { flexWrap: 'wrap' }]}>
           <IconButton name="chevron-back" onPress={onBack} label="Geri" />
@@ -222,7 +222,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
           </View>
           <IconButton name="settings-outline" onPress={() => setSettingsOpen(true)} label="Takvim ayarları" />
           <Pressable onPress={() => (view === 'day' && anchor > today ? newAt(anchor, '10:00') : setForm({ preset: null }))} style={{ backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 }}
-            accessibilityRole="button"><Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>+ Seans</Text></Pressable>
+            accessibilityRole="button"><Text style={{ color: colors.onInk, fontWeight: '700', fontSize: 13 }}>+ Seans</Text></Pressable>
         </View>
         <View style={[s.row, { paddingHorizontal: 16, paddingTop: 10, flexWrap: 'wrap', gap: 10, marginBottom: 8 }]}>
           <View style={{ width: 170 }}><Segmented options={[{ id: 'day', label: 'Gün' }, { id: 'week', label: 'Hafta' }]} value={view} onChange={setView} /></View>
@@ -235,7 +235,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
             <View style={[s.row, { flexWrap: 'wrap', gap: 6 }]}>
               {[{ id: 'all', label: 'Hepsi' }, { id: 'mine', label: 'Benim' }, ...team.filter((m) => m.id !== me.id).map((m) => ({ id: m.id, label: m.name }))].map((o) => (
                 <Pressable key={o.id} onPress={() => setWho(o.id)} style={[s.opt, who === o.id && s.optOn, { paddingVertical: 5 }]}>
-                  <Text style={[s.optText, who === o.id && { color: '#fff' }]}>{o.label}</Text>
+                  <Text style={[s.optText, who === o.id && { color: colors.onInk }]}>{o.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -304,7 +304,7 @@ function Grid({ days, today, sessions, external, hours: work = [], nameOf, onOpe
   const nowMin = trMinutes(new Date().toISOString());
   return (
     <ScrollView horizontal contentContainerStyle={{ minWidth: '100%' }}>
-      <View style={{ flex: 1, minWidth: 720, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>
+      <View style={{ flex: 1, minWidth: 720, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>
         <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line }}>
           <View style={{ width: 46 }} />
           {days.map((d) => (
@@ -385,12 +385,12 @@ function WeekStrip({ week, today, sessions, onPick }: { week: string[]; today: s
         const on = d === today;
         return (
           <Pressable key={d} onPress={() => onPick(d)} accessibilityRole="button" accessibilityLabel={`${shortDay(d)}: ${n} seans. Günü aç`}
-            style={({ pressed }) => [{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: on ? colors.navy : '#fff',
+            style={({ pressed }) => [{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: on ? colors.navy : colors.card,
               borderWidth: 1, borderColor: on ? colors.navy : colors.line }, pressed && { opacity: 0.8 }]}>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: on ? '#fff' : colors.muted }}>{DAY_SHORT[i]}</Text>
-            <Text style={{ fontSize: 15, fontWeight: '700', color: on ? '#fff' : colors.navy }}>{Number(d.slice(8))}</Text>
+            <Text style={{ fontSize: 11, fontWeight: '600', color: on ? colors.onInk : colors.muted }}>{DAY_SHORT[i]}</Text>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: on ? colors.onInk : colors.navy }}>{Number(d.slice(8))}</Text>
             <View style={{ flexDirection: 'row', gap: 2, height: 5 }}>
-              {Array.from({ length: Math.min(n, 3) }, (_, k) => <View key={k} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: on ? '#fff' : colors.navy }} />)}
+              {Array.from({ length: Math.min(n, 3) }, (_, k) => <View key={k} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: on ? colors.card : colors.navy }} />)}
             </View>
           </Pressable>
         );

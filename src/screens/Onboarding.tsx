@@ -161,7 +161,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
           ) : (
             <Pressable onPress={() => go(index + 1)} style={styles.next} accessibilityRole="button">
               <Text style={styles.nextText}>İleri</Text>
-              <Ionicons name="arrow-forward" size={16} color="#fff" />
+              <Ionicons name="arrow-forward" size={16} color={colors.onInk} />
             </Pressable>
           )}
         </View>
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
   pageHome: { maxWidth: 600 },
   rail: { width: 420, paddingLeft: 32, paddingRight: 8, justifyContent: 'center' },
   cardWrap: { paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4, alignItems: 'center' },
-  card: { width: '100%', maxWidth: 520, backgroundColor: '#fff', borderRadius: 22, padding: 18, gap: 10, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  card: { width: '100%', maxWidth: 520, backgroundColor: colors.card, borderRadius: 22, padding: 18, gap: 10, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   count: { fontSize: 12, fontWeight: '700', color: '#6B5300', backgroundColor: '#FFF6DE', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3, overflow: 'hidden' },
   skip: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
@@ -675,8 +675,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   buttons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, flexGrow: 1, flexShrink: 1 },
   next: { height: 46, paddingHorizontal: 16, borderRadius: 23, backgroundColor: colors.navy, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  nextText: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  ghost: { height: 46, paddingHorizontal: 14, borderRadius: 23, borderWidth: 1.5, borderColor: colors.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  nextText: { color: colors.onInk, fontSize: 14, fontWeight: '700' },
+  ghost: { height: 46, paddingHorizontal: 14, borderRadius: 23, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   ghostText: { color: colors.navy, fontSize: 14, fontWeight: '700' },
   dots: { flexDirection: 'row', gap: 5 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#D5D9E2' },

@@ -132,7 +132,7 @@ function Body({ target, onClose, onSubmit, onWithdraw }: {
             <Text style={styles.small}>Rutine yeni adım eklemek için davranış hedefi satırındaki "+ Rutin ya da adım bağla"yı kullan; o da öneri olarak gider.</Text>
           )}
           <Pressable onPress={save} disabled={busy} style={[styles.cta, busy && { opacity: 0.6 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#fff" />
+            {busy ? <ActivityIndicator color={colors.onInk} />
               : <Text style={styles.ctaText}>{t.cta}{target.mode === 'change' && changed.length ? ` (${changed.length} adım)` : ''}</Text>}
           </Pressable>
           {target.mode === 'change' && <Text style={[styles.small, { textAlign: 'center' }]}>Takip Planındaki "Aileye gönder" ile aileye gider.</Text>}
@@ -155,11 +155,11 @@ const styles = StyleSheet.create({
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   note: { flexDirection: 'row', gap: 8, backgroundColor: '#EEF3FC', borderRadius: radius.sm, padding: 12 },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   time: { width: 64, borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6, fontSize: 14, color: colors.navy, textAlign: 'center' },
   remove: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

@@ -232,6 +232,6 @@ const st = StyleSheet.create({
   stepTitle: { fontSize: 13.5, color: colors.text, flex: 1, minWidth: 0 },
   cta: { height: 44, marginTop: 4, alignSelf: 'flex-start', paddingHorizontal: 18 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 4 },
-  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: LILAC_LINE, backgroundColor: '#fff' },
+  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: LILAC_LINE, backgroundColor: colors.card },
   chipText: { fontSize: 13, fontWeight: '600', color: LILAC_INK },
 });

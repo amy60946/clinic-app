@@ -81,12 +81,12 @@ export function NudgeSettings({ userId }: { userId: string }) {
 
 const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  dialog: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: radius.md, padding: 20, alignItems: 'stretch' },
+  dialog: { width: '100%', maxWidth: 400, backgroundColor: colors.card, borderRadius: radius.md, padding: 20, alignItems: 'stretch' },
   icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   title: { fontSize: 18, fontWeight: '700', color: colors.navy, textAlign: 'center', marginTop: 12 },
   text: { fontSize: 14.5, lineHeight: 21, color: colors.text, textAlign: 'center', marginTop: 8 },
   primary: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
-  primaryText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   later: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   laterText: { fontSize: 15, fontWeight: '600', color: colors.navy },
   section: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 28, marginBottom: 4 },

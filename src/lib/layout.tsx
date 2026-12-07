@@ -59,6 +59,6 @@ export function LayoutToggle() {
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: radius.pill, padding: 3, gap: 2 },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 10, height: 28 },
-  optOn: { backgroundColor: '#fff' },
+  optOn: { backgroundColor: colors.card },
   text: { fontSize: 12, fontWeight: '700', color: colors.navy },
 });

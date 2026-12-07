@@ -188,7 +188,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           {WEEK_OPTIONS.map((w) => (
             <Pressable key={w} onPress={() => { setWeeks(w); track('report.trend_weeks', { weeks: w }); }} accessibilityRole="radio" accessibilityState={{ selected: w === weeks }}
               style={[styles.week, w === weeks && styles.weekOn]}>
-              <Text style={[styles.weekText, w === weeks && { color: '#fff' }]}>{w}</Text>
+              <Text style={[styles.weekText, w === weeks && { color: colors.onInk }]}>{w}</Text>
             </Pressable>
           ))}
           <Text style={styles.small}>hafta</Text>
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 },
   controls: { gap: 10, marginBottom: 16 },
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  week: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', minWidth: 44, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  week: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, minWidth: 44, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   weekOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   weekText: { fontSize: 13, fontWeight: '700', color: colors.navy },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },

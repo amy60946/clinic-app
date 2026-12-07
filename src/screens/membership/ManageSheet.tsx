@@ -194,12 +194,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy, paddingHorizontal: 4 },
   scroll: { padding: 16, paddingBottom: 24, gap: 14 },
-  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 4 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 4 },
   plan: { fontSize: 18, fontWeight: '700', color: colors.navy, marginBottom: 2 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   lead: { fontSize: 15, color: colors.text, lineHeight: 22 },
   small: { fontSize: 12, color: colors.muted, textAlign: 'center' },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 48, paddingVertical: 10 },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   rowText: { flex: 1, fontSize: 15, color: colors.text, lineHeight: 20 },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   footer: { gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.bg },
   second: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: 16, paddingVertical: 12,
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: '#fff',
+    borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: colors.card,
   },
   secondText: { fontSize: 15, fontWeight: '700', color: colors.navy, textAlign: 'center', flexShrink: 1 },
 });

@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   card: { position: 'absolute', backgroundColor: colors.navy, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, gap: 6,
     shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
   count: { fontSize: 11, fontWeight: '800', color: colors.gold },
-  title: { fontSize: 16, fontWeight: '800', color: '#fff' },
+  title: { fontSize: 16, fontWeight: '800', color: colors.onInk },
   skip: { fontSize: 13, fontWeight: '600', color: '#C9CFE0' },
   text: { fontSize: 14, color: '#E4E8F2', lineHeight: 20 },
   next: { backgroundColor: colors.gold, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 9 },

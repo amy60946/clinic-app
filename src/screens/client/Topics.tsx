@@ -126,8 +126,8 @@ function PinButton({ on, onPress }: { on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }}
       accessibilityLabel={on ? 'İğneyi kaldır' : 'İğnele: bu konu her bölümde altta durur'} hitSlop={6} style={[st.pinBtn, on && st.pinOn]} testID="topic-pin">
-      <Ionicons name={on ? 'pin' : 'pin-outline'} size={15} color={on ? '#fff' : colors.navy} />
-      <Text style={[st.pinText, on && { color: '#fff' }]}>{on ? 'İğneli' : 'İğnele'}</Text>
+      <Ionicons name={on ? 'pin' : 'pin-outline'} size={15} color={on ? colors.onInk : colors.navy} />
+      <Text style={[st.pinText, on && { color: colors.onInk }]}>{on ? 'İğneli' : 'İğnele'}</Text>
     </Pressable>
   );
 }
@@ -206,20 +206,20 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
 }
 
 const st = StyleSheet.create({
-  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 12 },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 12 },
   big: { fontSize: 22, fontWeight: '800', color: colors.navy, lineHeight: 26, fontVariant: ['tabular-nums'] },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   change: { fontSize: 13, fontWeight: '700', color: colors.navy, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  card: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 12 },
   pager: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pagerBtn: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
   pagerText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.navy },
-  pinBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  pinBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   pinOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   pinText: { fontSize: 13, fontWeight: '700', color: colors.navy },
-  inlineHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 10, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: colors.line },
+  inlineHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 10, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.line },
   back: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, paddingRight: 8 },
   backText: { fontSize: 14, fontWeight: '700', color: colors.navy },
   inlineTitle: { fontSize: 18, fontWeight: '700', color: colors.navy, lineHeight: 23 },

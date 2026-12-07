@@ -111,10 +111,10 @@ function ActionMenu({ spec, onClose }: { spec: Open | null; onClose: () => void 
 
 const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8, 12, 24, 0.28)' },
-  pop: { position: 'absolute', backgroundColor: '#fff', borderRadius: radius.md, paddingVertical: 6, borderWidth: 1, borderColor: colors.line,
+  pop: { position: 'absolute', backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: 6, borderWidth: 1, borderColor: colors.line,
     shadowColor: '#0F1B3D', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
   sheetWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingBottom: 18, gap: 8 },
-  sheet: { backgroundColor: '#fff', borderRadius: radius.lg, paddingVertical: 6, overflow: 'hidden' },
+  sheet: { backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: 6, overflow: 'hidden' },
   cancel: { paddingVertical: 16, alignItems: 'center' },
   head: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 3, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, marginBottom: 4 },
   title: { fontSize: 14, fontWeight: '800', color: colors.navy },

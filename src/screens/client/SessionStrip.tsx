@@ -54,7 +54,7 @@ export default function SessionStrip({ linkId, reloadKey, onOpen }: { linkId: st
 }
 
 const styles = StyleSheet.create({
-  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 14.5, fontWeight: '700', color: colors.navy },
   sub: { fontSize: 12.5, color: colors.muted },

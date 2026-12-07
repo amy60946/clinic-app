@@ -137,7 +137,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     <View>
       {showSuggest && (<>
       <Pressable style={styles.cta} onPress={() => setEditor({ open: true, editing: null })}>
-        <Ionicons name="add" size={22} color="#fff" />
+        <Ionicons name="add" size={22} color={colors.onInk} />
         <Text style={styles.ctaText}>Aileye adım öner</Text>
       </Pressable>
       <Text style={styles.sub}>
@@ -326,19 +326,19 @@ function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: 
 
 const styles = StyleSheet.create({
   cta: { flexDirection: 'row', gap: 6, height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   sub: { fontSize: 12, color: colors.muted, lineHeight: 17, marginTop: 8 },
-  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14 },
+  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14 },
   cardTitle: { fontSize: 15, fontWeight: '600', color: colors.navy },
   meta: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, marginTop: 2 },
   date: { fontSize: 11, color: colors.faint },
   routines: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   routine: { borderRadius: radius.md, padding: 14, gap: 4, minHeight: 112 },
-  routineIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  newRoutine: { backgroundColor: '#fff', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, justifyContent: 'center' },
+  routineIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  newRoutine: { backgroundColor: colors.card, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, justifyContent: 'center' },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  pkg: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  pkg: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   pkgHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   pkgBar: { height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden', marginTop: 4 },
   pkgFill: { height: 6, backgroundColor: colors.ok },

@@ -8,7 +8,7 @@ import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, listInvites, invit
 import { useNotifications } from '../../lib/notificationsContext';
 import InviteSheet, { SheetInvite, PLAN_IN_INVITE } from './InviteSheet';
 import { errorText } from '../../lib/errors';
-import { FAMILY_LIMIT_TEXT, PRO } from '../../lib/billing';
+import { FAMILY_LIMIT_TEXT, PRO, FAMILY_LIMIT_TITLE, FAMILY_FULL_TEXT } from '../../lib/billing';
 import { track } from '../../lib/track';
 
 // "Aileyi davet et" (e-postayla) + davetlerim (durum, e-posta durumu, yeniden gönder, iptal) + sahip için ekip istatistiği (ortak akislar.md 10).
@@ -31,8 +31,8 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
   compact?: boolean;   // Moyo Mercek: 8 (30112026): kart yok; davet başlıktaki yuvarlak düğmeden (openKey), burada yalnız bekleyen davet satırı
   part: 'invite' | 'list';         // invite: ana ekrandaki davet kartı · list: Ayarlar'daki Davetlerim
   onOpenList?: () => void;         // davet kartındaki "Davetlerim" bağlantısı (Ayarlar'ı açar)
-  canInvite?: boolean;             // ücretsiz planda 5 aile dolduysa false (clinic_plan_status; Moyo Mercek 17)
-  onPremium?: () => void;          // 6. aile: üyelik ekranı
+  canInvite?: boolean;             // ücretsiz planın aile sınırı dolduysa false (clinic_plan_status; Moyo Mercek 17)
+  onPremium?: () => void;          // sınırdan sonraki aile: üyelik ekranı
   onCount?: (n: number) => void;   // ana ekrandaki "Başlarken": ilk davet gönderildi mi
   openCode?: string | null;        // openKey ile birlikte: yeni davet yerine bu (açık) davetin penceresi ("süresi doluyor" hatırlatması)
   onItems?: (list: FamilyInvite[] | null) => void;   // yüklenen liste (hatırlatma planı aynı listeyi kullanır, yeniden okumaz)
@@ -108,9 +108,9 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
             <Cta label="Aileyi davet et" onPress={() => {
               if (canInvite || !onPremium) return setSheet({ open: true, existing: null });
               track('plan.family_limit', { from: 'card' });
-              Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: onPremium }]);
+              Alert.alert(FAMILY_LIMIT_TITLE, FAMILY_LIMIT_TEXT, [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: onPremium }]);
             }} />
-            {!canInvite && <Text style={styles.small}>{`Ücretsiz planda 5 aile doldu. 6. aile için ${PRO.name}.`}</Text>}
+            {!canInvite && <Text style={styles.small}>{FAMILY_FULL_TEXT}</Text>}
             {!!items && items.length > 0 && !!onOpenList && (
               <Pressable onPress={onOpenList} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start' }}>
                 <Text style={styles.link}>{waiting > 0 ? `Davetlerim · ${waiting} yanıt bekliyor` : 'Davetlerim'}</Text>
@@ -212,7 +212,7 @@ const sentDay = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString
 const CH: Record<string, string> = { whatsapp: 'WhatsApp', email: 'e-posta', sms: 'SMS', copy: 'kopyalandı', other: 'paylaşıldı' };
 
 const styles = StyleSheet.create({
-  waitRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, minHeight: 40, marginBottom: 10 },
+  waitRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 40, marginBottom: 10 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   section: { fontSize: 16, fontWeight: '700', color: colors.navy, marginTop: 28, marginBottom: 8 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },

@@ -184,10 +184,10 @@ export const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger },
   column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: '#fff' },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.card },
   sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.navy },
-  sheetFooter: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: '#fff' },
-  ghost: { height: 48, paddingHorizontal: 18, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  sheetFooter: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, padding: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.card },
+  ghost: { height: 48, paddingHorizontal: 18, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   ghostText: { fontSize: 15, fontWeight: '600', color: colors.navy },
   h: { fontSize: 15, fontWeight: '700', color: colors.navy },
   p: { fontSize: 14, lineHeight: 21, color: colors.text, flexShrink: 1 },
@@ -228,18 +228,18 @@ export function useToast(): [React.ReactNode, (text: string) => void] {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setText(''), 2200);
   }, []);
-  const node = text ? <View pointerEvents="none" style={dialog.toast}><Ionicons name="checkmark-circle" size={18} color="#fff" /><Text style={dialog.toastText}>{text}</Text></View> : null;
+  const node = text ? <View pointerEvents="none" style={dialog.toast}><Ionicons name="checkmark-circle" size={18} color={colors.onInk} /><Text style={dialog.toastText}>{text}</Text></View> : null;
   return [node, show];
 }
 
 const dialog = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: 'rgba(10,14,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 440, backgroundColor: '#fff', borderRadius: 16, padding: 20, gap: 12 },
+  card: { width: '100%', maxWidth: 440, backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 12 },
   title: { fontSize: 18, fontWeight: '700', color: colors.navy },
   body: { fontSize: 14.5, lineHeight: 21, color: colors.text },
   row: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, marginTop: 4 },
   primary: { height: 48, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 30, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ok, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
-  toastText: { color: '#fff', fontWeight: '700' },
+  toastText: { color: colors.onInk, fontWeight: '700' },
 });

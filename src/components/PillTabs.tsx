@@ -80,11 +80,11 @@ const styles = StyleSheet.create({
   lead: { flexDirection: 'row', gap: GAP },
   pill: {
     height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 16, flexShrink: 0,
-    borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff',
+    borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card,
   },
   pillOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   text: { fontSize: 14, fontWeight: '600', color: colors.navy },
-  textOn: { color: '#fff', fontWeight: '700' },
+  textOn: { color: colors.onInk, fontWeight: '700' },
   count: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
   countOn: { color: 'rgba(255,255,255,0.78)' },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger },

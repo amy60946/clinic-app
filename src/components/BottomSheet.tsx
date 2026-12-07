@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     width: '100%', alignSelf: 'center', backgroundColor: colors.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden',
     shadowColor: '#0F1B3D', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 12,
   },
-  head: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: colors.line, paddingBottom: 12 },
+  head: { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.line, paddingBottom: 12 },
   grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.faint, marginTop: 8, marginBottom: 10 },
   headRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingLeft: 16, paddingRight: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.navy, lineHeight: 22 },

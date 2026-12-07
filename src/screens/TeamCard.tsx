@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   badge: { fontSize: 11, fontWeight: '700', color: colors.text, backgroundColor: '#E9ECF3', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   field: { flex: 1, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, overflow: 'hidden' },
-  badgeOwner: { color: '#fff', backgroundColor: colors.navy },
+  badgeOwner: { color: colors.onInk, backgroundColor: colors.navy },
   add: { gap: 6, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   addTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
   policy: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },

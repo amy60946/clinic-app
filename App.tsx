@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './src/lib/webAlert';
+import { loadAppearance } from './src/lib/appearance';
 import { AuthProvider, useAuth } from './src/lib/auth';
 import { colors } from './src/theme';
 import {
@@ -70,6 +71,7 @@ function Tracking() {
 }
 
 export default function App() {
+  useEffect(() => { loadAppearance(); }, []);
   return (
     <SafeAreaProvider>
       <LayoutProvider>

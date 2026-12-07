@@ -120,7 +120,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
             {ICONS.map((n) => (
               <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" accessibilityState={{ selected: icon === n }}
                 style={[styles.icon, icon === n && styles.iconOn]}>
-                <Ionicons name={n} size={20} color={icon === n ? '#fff' : colors.navy} />
+                <Ionicons name={n} size={20} color={icon === n ? colors.onInk : colors.navy} />
               </Pressable>
             ))}
           </View>
@@ -134,7 +134,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               return (
                 <Pressable key={a} disabled={!mine} onPress={() => setAges((l) => (on ? l.filter((x) => x !== a) : [...l, a]))}
                   accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.age, on && styles.iconOn]}>
-                  <Text style={[styles.ageText, on && { color: '#fff' }]}>{AGE_LABEL[a]}</Text>
+                  <Text style={[styles.ageText, on && { color: colors.onInk }]}>{AGE_LABEL[a]}</Text>
                 </Pressable>
               );
             })}
@@ -163,7 +163,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                           const on = (x.days ?? []).includes(k + 1);
                           return (
                             <Pressable key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
-                              <Text style={[styles.dayMiniText, on && { color: '#fff' }]}>{d}</Text>
+                              <Text style={[styles.dayMiniText, on && { color: colors.onInk }]}>{d}</Text>
                             </Pressable>
                           );
                         })}
@@ -233,7 +233,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
 
           {mine && (
             <Pressable onPress={save} disabled={busy} style={[styles.cta, busy && { opacity: 0.5 }]} accessibilityRole="button">
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>Rutini kaydet</Text>}
+              {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Rutini kaydet</Text>}
             </Pressable>
           )}
           {editing && mine && (
@@ -255,11 +255,11 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   icons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   iconOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  age: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line },
+  age: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   ageText: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  list: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden' },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   timeBtn: { borderWidth: 1, borderColor: colors.line, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: '#FAFBFC' },
@@ -267,11 +267,11 @@ const styles = StyleSheet.create({
   timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.navy, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.navy },
   task: { fontSize: 14, fontWeight: '600', color: colors.navy },
   daysMini: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  dayMini: { paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  dayMini: { paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   dayMiniText: { fontSize: 11, fontWeight: '600', color: colors.navy },
-  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: '#fff' },
+  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.navy, backgroundColor: colors.card },
   addText: { fontSize: 14, fontWeight: '700', color: colors.navy },
-  shareRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, marginTop: 6 },
+  shareRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 6 },
   cta: { height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

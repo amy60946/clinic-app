@@ -128,4 +128,4 @@ export default function RequestCard({ session, request, onDone }: {
 }
 
 // web'de tarih / saat alanı çerçevesiz geldiği için çerçeveyi sarmalayan verir; telefonda alanın kendi çerçevesi var
-const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const, backgroundColor: '#fff' } : null;
+const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const, backgroundColor: colors.card } : null;

@@ -527,7 +527,7 @@ function demoMembership(): Row | null {
 
 // Ücretsiz plan (ortak proposed/20261201120000_free_plans.sql; Moyo Mercek 17): 5 aile, deneme yok. Önizlemede sınırı denemek için
 // tarayıcı deposunda demo.family_limit (kabuktaki "5 aile sınırını dene" 1 yapar ve örnek bir kilitli aile gösterir)
-const demoFamilyLimit = () => { try { return Number(localStorage.getItem('demo.family_limit')) || 5; } catch { return 5; } };
+const demoFamilyLimit = () => { try { return Number(localStorage.getItem('demo.family_limit')) || 3; } catch { return 3; } };
 function familyIds(clinicId: string): string[] {
   const seen: string[] = [];
   db.clinic_links.filter((l: Row) => l.clinic_id === clinicId && l.status === 'active')
@@ -544,7 +544,7 @@ function planStatus(clinicId: string) {
   const locked = db.clinic_links.filter((l: Row) => l.clinic_id === clinicId && l.status === 'active' && !open.includes(l.family_id))
     .map((l: Row) => ({ link_id: l.id, child_id: l.child_id, child: db.children.find((ch: Row) => ch.id === l.child_id)?.name ?? '', since: l.consent_at }));
   // önizleme: sınır denemesinde bağlı ikinci aile yoksa örnek bir kilitli satır
-  if (free && limit !== 5 && !locked.length) locked.push({ link_id: 'demo-locked', child_id: 'demo-locked-child', child: 'Ege', since: now() });
+  if (free && limit !== 3 && !locked.length) locked.push({ link_id: 'demo-locked', child_id: 'demo-locked-child', child: 'Ege', since: now() });
   return { tier: free ? 'free' : 'premium', family_limit: limit, family_count: fams.length, can_invite: !limit || fams.length < limit, locked, open };
 }
 function clinicActive(id: string) {

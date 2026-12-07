@@ -109,7 +109,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
                 {t.strategy.choices.map((c) => (
                   <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" accessibilityState={{ selected: c.id === t.strategy!.behaviorId }}
                     style={[st.chip, c.id === t.strategy!.behaviorId && st.chipOn]}>
-                    <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: '#fff' }]} numberOfLines={1}>{c.title}</Text>
+                    <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: colors.onInk }]} numberOfLines={1}>{c.title}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -371,7 +371,7 @@ function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: 
           <Text style={[st.small, st.heatDay]}>{DAY_SHORT[d]}</Text>
           {row.map((v, p) => (
             <View key={p} style={[st.heatCell, { backgroundColor: hot[d][p] ? INK : HEAT[level[d][p]] }]}>
-              <Text style={[st.heatText, hot[d][p] && { color: '#fff', fontWeight: '800' }]}>{v || ''}</Text>
+              <Text style={[st.heatText, hot[d][p] && { color: colors.onInk, fontWeight: '800' }]}>{v || ''}</Text>
             </View>
           ))}
         </View>
@@ -565,7 +565,7 @@ const st = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EEF1FA', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, maxWidth: '100%' },
   warn: { backgroundColor: '#FFF3D6' },
   badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.navy, flexShrink: 1 },
-  summary: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.line },
+  summary: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.line },
   summaryTitle: { fontSize: 15, fontWeight: '800', color: colors.navy },
   summarySub: { fontSize: 12.5, fontWeight: '500', color: colors.muted },
   dgRow: { flexDirection: 'row', gap: 10, paddingVertical: 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -579,9 +579,9 @@ const st = StyleSheet.create({
   itemDot: { fontSize: 14, color: colors.navy, lineHeight: 20 },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  secNumText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+  secNumText: { color: colors.onInk, fontSize: 13, fontWeight: '800' },
   secTitle: { fontSize: 17, fontWeight: '800', color: colors.navy, flexShrink: 1 },
-  card: { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.line },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.line },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   cardTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
   cardSub: { fontSize: 12.5, color: colors.muted },
@@ -619,7 +619,7 @@ const st = StyleSheet.create({
   track: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: colors.line, borderRadius: 1 },
   dbLine: { position: 'absolute', height: 3, backgroundColor: '#C9C7DA', borderRadius: 2 },
   dot: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: NEUTRAL },
-  dotHollow: { backgroundColor: '#fff', borderWidth: 2, borderColor: NEUTRAL },
+  dotHollow: { backgroundColor: colors.card, borderWidth: 2, borderColor: NEUTRAL },
   heatRow: { flexDirection: 'row', gap: 4, alignItems: 'center' },
   heatDay: { width: 34 },
   heatCellHead: { flex: 1, textAlign: 'center' },

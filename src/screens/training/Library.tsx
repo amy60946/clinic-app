@@ -34,7 +34,7 @@ export function useLibraryFilter(f: Filters, favs: string[], exclude: string[] =
 function Check({ on, label, onPress, icon }: { on: boolean; label: string; onPress: () => void; icon?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={styles.check}>
-      <View style={[styles.radio, on && styles.radioOn]}>{on && <Ionicons name="checkmark" size={11} color="#fff" />}</View>
+      <View style={[styles.radio, on && styles.radioOn]}>{on && <Ionicons name="checkmark" size={11} color={colors.onInk} />}</View>
       {icon}
       <Text style={styles.checkText}>{label}</Text>
     </Pressable>
@@ -258,7 +258,7 @@ export function AssignSheet({ me, item, clients, onClose, onDone }: {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {parents.map((p) => (
               <Pressable key={p} onPress={() => { setParent(p); setTarget(null); }} style={[styles.pchip, parent === p && styles.pchipOn]} accessibilityRole="radio" accessibilityState={{ selected: parent === p }}>
-                <Text style={[styles.pchipText, parent === p && { color: '#fff' }]}>{p}</Text>
+                <Text style={[styles.pchipText, parent === p && { color: colors.onInk }]}>{p}</Text>
               </Pressable>
             ))}
           </View>
@@ -296,10 +296,10 @@ const styles = StyleSheet.create({
   radio: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   radioOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   checkText: { fontSize: 14, color: colors.text, flexShrink: 1 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.navy, flexShrink: 1 },
   cardDesc: { fontSize: 13, color: colors.muted, flexShrink: 1 },
-  drawer: { width: 380, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 16 },
+  drawer: { width: 380, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 16 },
   preview: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, backgroundColor: '#FAFBFC' },
   tag: { backgroundColor: '#ECEEF3', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   tagText: { fontSize: 12, color: colors.navy, fontWeight: '600' },
@@ -307,13 +307,13 @@ const styles = StyleSheet.create({
   pick: { fontSize: 14, fontWeight: '700', color: colors.navy, textDecorationLine: 'underline' },
   reset: { fontSize: 13, color: colors.navy, textDecorationLine: 'underline' },
   filterBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6 },
-  filterBox: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
-  assignItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: colors.line, padding: 12 },
+  filterBox: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
+  assignItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.line, padding: 12 },
   link: { color: colors.navy, fontWeight: '600', textDecorationLine: 'underline' },
-  opt: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
+  opt: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
   optOn: { borderColor: colors.navy, backgroundColor: '#EEF1F8' },
   optText: { fontSize: 14, fontWeight: '600', color: colors.navy, flexShrink: 1 },
-  pchip: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  pchip: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   pchipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   pchipText: { fontSize: 14, color: colors.navy, fontWeight: '600' },
 });

@@ -6,8 +6,7 @@ import { colors, radius } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, familyUsage, PRO, packageName, packageOfProduct, periodOfProduct,
-} from '../lib/billing';
+  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, daysLeft, familyUsage, PRO, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
 import { track } from '../lib/track';
@@ -344,9 +343,9 @@ function StatusCard({ me, status, owner, store: st }: {
   if (status === 'free') {
     // Ücretsiz plan (Moyo Mercek 17; ortak akislar 5.8a, metin önerisi 7)
     icon = 'ribbon-outline';
-    title = 'Ücretsiz plan · 5 aileye kadar';
+    title = `Ücretsiz plan · ${FREE_FAMILIES} aileye kadar`;
     const locked = me.locked_count ?? 0;
-    text = `${familyUsage(me) || '5 aileye kadar'} bağlı; bütün özellikler açık. ${PRO.name} · sınırsız aile.${locked ? ` ${locked} aile kilitli; ${PRO.ins} açılır.` : ''}`;
+    text = `${familyUsage(me) || `${FREE_FAMILIES} aileye kadar`} bağlı; bütün özellikler açık. ${PRO.name} · sınırsız aile.${locked ? ` ${locked} aile kilitli; ${PRO.ins} açılır.` : ''}`;
   } else if (status === 'trial') {
     const n = daysLeft(me.trial_ends_at);
     title = `Ücretsiz deneme · ${n} gün kaldı`;
@@ -419,7 +418,7 @@ const TeamRow = ({ open, onPress }: { open: boolean; onPress: () => void }) => (
 
 // Ücretsiz: fiyat yerine planın değeri ("0 TL" kalktı, kullanıcı kararı 1 Aralık 2026); bugünkü plansa aile sayısı ve çubuk
 function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
-  const limit = me.family_limit ?? 5;
+  const limit = me.family_limit ?? FREE_FAMILIES;
   const count = me.family_count ?? 0;
   const locked = me.locked_count ?? 0;
   return (
@@ -428,7 +427,7 @@ function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
         <Text style={styles.boxName}>Ücretsiz</Text>
         <View style={[styles.lead, styles.leadFree]}>
           <Ionicons name="people" size={16} color={colors.ok} />
-          <Text style={[styles.leadText, { color: colors.ok }]} numberOfLines={1}>5 aile</Text>
+          <Text style={[styles.leadText, { color: colors.ok }]} numberOfLines={1}>{`${limit} aile`}</Text>
         </View>
         <Text style={styles.freeBig}>Her özellik açık</Text>
         {current && !!me.family_limit && (
@@ -454,8 +453,8 @@ function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, 
       <View style={styles.boxBody}>
         <Text style={styles.boxName}>{title}</Text>
         <View style={[styles.lead, styles.leadPro]}>
-          <Ionicons name={icon} size={16} color="#fff" />
-          <Text style={[styles.leadText, { color: '#fff' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{lead}</Text>
+          <Ionicons name={icon} size={16} color={colors.onInk} />
+          <Text style={[styles.leadText, { color: colors.onInk }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{lead}</Text>
         </View>
         {price ? (
           <>
@@ -472,7 +471,7 @@ function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, 
       ) : canBuy ? (
         <Pressable onPress={onChoose} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={`${cta}: ${title}${price ? `, ${price}` : ''}`}
           style={({ pressed }) => [styles.footCta, (disabled || pressed) && { opacity: disabled ? 0.5 : 0.85 }]}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.footCtaText}>{cta}</Text>}
+          {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.footCtaText}>{cta}</Text>}
         </Pressable>
       ) : web ? (
         // web'de satış yok: düğmenin yerinde dokunulmayan soluk bant (alttaki boşluk yarım görünmesin)
@@ -489,12 +488,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
   title: { fontSize: 24, fontWeight: '700', color: colors.navy, marginTop: 6 },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
   status: { flexDirection: 'row', gap: 12, backgroundColor: colors.today, borderRadius: radius.md, padding: 16, marginTop: 8 },
   statusTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  table: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16 },
+  table: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16 },
   tr: { flexDirection: 'row', alignItems: 'center', minHeight: 46, borderBottomWidth: 1, borderBottomColor: colors.line },
   trHead: { minHeight: 40 },
   th: { fontSize: 12, fontWeight: '700', color: colors.muted, textAlign: 'center' },
@@ -505,12 +504,12 @@ const styles = StyleSheet.create({
   colProBottom: { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
   cellText: { fontSize: 14.5, fontWeight: '700', color: colors.text },
   cellPro: { color: colors.navy, fontWeight: '800' },
-  team: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 },
+  team: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 },
   teamIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
   teamTitle: { fontSize: 14.5, fontWeight: '700', color: colors.navy },
   teamSub: { fontSize: 12.5, color: colors.muted, marginTop: 2 },
   twin: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  box: { flex: 1, minWidth: 0, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  box: { flex: 1, minWidth: 0, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   boxFree: { borderColor: '#BFE3CB', borderWidth: 2 },
   boxPro: { borderColor: colors.navy, borderWidth: 2 },
   boxBody: { flex: 1, padding: 14, gap: 4 },
@@ -530,12 +529,12 @@ const styles = StyleSheet.create({
   footCta: { backgroundColor: colors.navy, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
   footWeb: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.today, minHeight: 50, paddingHorizontal: 8 },
   footWebText: { fontSize: 13.5, fontWeight: '700', color: colors.navy, textAlign: 'center', flexShrink: 1 },
-  footCtaText: { fontSize: 15, fontWeight: '700', color: '#fff', textAlign: 'center' },
+  footCtaText: { fontSize: 15, fontWeight: '700', color: colors.onInk, textAlign: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginTop: 16 },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
   smallLink: { fontSize: 12, color: colors.muted, textDecorationLine: 'underline' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF3D6', borderRadius: radius.md, padding: 12, marginTop: 12 },
-  buyNote: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, marginBottom: 12 },
+  buyNote: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 12 },
   buyNoteText: { flex: 1, fontSize: 13, color: colors.navy, lineHeight: 19 },
   legal: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 20 },
 });

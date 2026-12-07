@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   link: { fontSize: 14, fontWeight: '700', color: colors.navy },
   status: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 },
   statusTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingVertical: 11 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12, paddingVertical: 11 },
   optionOn: { borderColor: colors.navy, borderWidth: 1.5 },
   optionText: { fontSize: 14, fontWeight: '600', color: colors.text },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.navy, paddingHorizontal: 12, paddingVertical: 12, marginTop: 6 },

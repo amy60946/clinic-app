@@ -42,7 +42,7 @@ export default function LegalUpdateScreen({ docs, onDone, footer }: {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.card}>
           <Text style={styles.brand}>Moyo Mercek</Text>
@@ -69,7 +69,7 @@ export default function LegalUpdateScreen({ docs, onDone, footer }: {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: 24, flexGrow: 1, justifyContent: 'center' },
-  card: { width: '100%', maxWidth: 440, alignSelf: 'center', backgroundColor: '#fff', borderRadius: radius.lg, padding: 22, gap: 14 },
+  card: { width: '100%', maxWidth: 440, alignSelf: 'center', backgroundColor: colors.card, borderRadius: radius.lg, padding: 22, gap: 14 },
   brand: { fontSize: 12, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
   title: { fontSize: 18, fontWeight: '700', color: colors.navy, marginTop: -6 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },

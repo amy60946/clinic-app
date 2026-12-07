@@ -91,7 +91,7 @@ function Body({ goal, week, today, initialStatus, onClose, onSave }: {
             {[-2, -1, 0, 1, 2].map((v) => (
               <Pressable key={v} onPress={() => { setRating(v); emit('rated'); }} accessibilityRole="radio" accessibilityState={{ selected: rating === v }}
                 accessibilityLabel={GAS_LABELS[v]} style={[styles.scaleBtn, rating === v && styles.scaleOn]}>
-                <Text style={[styles.scaleNum, rating === v && { color: '#fff' }]}>{v > 0 ? `+${v}` : v === 0 ? '0' : `−${-v}`}</Text>
+                <Text style={[styles.scaleNum, rating === v && { color: colors.onInk }]}>{v > 0 ? `+${v}` : v === 0 ? '0' : `−${-v}`}</Text>
               </Pressable>
             ))}
           </View></CoachTarget>
@@ -117,7 +117,7 @@ function Body({ goal, week, today, initialStatus, onClose, onSave }: {
           )}
 
           <CoachTarget id="sheet.eval.save" style={{ marginTop: 10 }}><Pressable onPress={save} disabled={busy} style={[styles.cta, { marginTop: 0 }, busy && { opacity: 0.6 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>Kaydet</Text>}
+            {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Kaydet</Text>}
           </Pressable></CoachTarget>
         </ScrollView>
       </View>
@@ -139,14 +139,14 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 11, fontWeight: '700', color: PRIVATE.fg },
   warn: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: colors.medium.bg, borderRadius: radius.sm, padding: 10 },
   scale: { flexDirection: 'row', gap: 6 },
-  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   scaleNum: { fontSize: 15, fontWeight: '700', color: colors.navy },
   seg: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: 10, padding: 3, gap: 3 },
   segItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
-  segOn: { backgroundColor: '#fff' },
+  segOn: { backgroundColor: colors.card },
   segText: { fontSize: 13, fontWeight: '600', color: colors.muted },
   segTextOn: { color: colors.navy, fontWeight: '700' },
   cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

@@ -115,7 +115,7 @@ function TemplatePicker({ onClose, onNext, onCustom }: {
           return (
             <Pressable key={t.id} onPress={() => toggle(t.id)} style={[styles.card, on && { borderColor: colors.navy }]}>
               <View style={[styles.radio, on && { backgroundColor: colors.navy, borderColor: colors.navy }]}>
-                {on && <Ionicons name="checkmark" size={14} color="#fff" />}
+                {on && <Ionicons name="checkmark" size={14} color={colors.onInk} />}
               </View>
               <Text style={{ fontSize: 22 }}>{t.emoji}</Text>
               <View style={{ flex: 1 }}>
@@ -137,7 +137,7 @@ function TemplatePicker({ onClose, onNext, onCustom }: {
           </Pressable>
         )}
         <Text style={{ fontSize: 12, color: colors.muted, textAlign: 'center', marginBottom: 8 }}>Aradığını bulamadın mı?</Text>
-        <Pressable style={[styles.cta, picked.length > 0 && { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line }]} onPress={onCustom}>
+        <Pressable style={[styles.cta, picked.length > 0 && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line }]} onPress={onCustom}>
           <Text style={[styles.ctaText, picked.length > 0 && { color: colors.navy }]}>
             <Text style={{ fontSize: 22, lineHeight: 22 }}>+ </Text>Yeni bir adım oluştur
           </Text>
@@ -248,7 +248,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
                 const on = category === c.id;
                 return (
                   <Pressable key={c.id} onPress={() => setCategory(c.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                    style={[styles.catChip, on && { borderColor: colors.navy, backgroundColor: '#fff' }]}>
+                    style={[styles.catChip, on && { borderColor: colors.navy, backgroundColor: colors.card }]}>
                     <Text style={{ fontSize: 13, color: colors.navy, fontWeight: on ? '700' : '500' }}>{c.emoji}  {c.label}</Text>
                   </Pressable>
                 );
@@ -273,7 +273,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
           style={[styles.input, { minHeight: 76, textAlignVertical: 'top' }]} />
 
         <Label>Çocuk ve ödül</Label>
-        <View style={{ backgroundColor: '#fff', borderRadius: radius.md, padding: 14, gap: 10 }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={styles.initial}>
               <Text style={{ fontWeight: '700', color: colors.navy }}>{(childName || '?').slice(0, 1).toLocaleUpperCase('tr-TR')}</Text>
@@ -373,7 +373,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
 
       <View style={styles.bottom}>
         <Pressable style={[styles.cta, busy && { opacity: 0.7 }]} onPress={submit} disabled={busy}>
-          {busy ? <ActivityIndicator color="#fff" /> : (
+          {busy ? <ActivityIndicator color={colors.onInk} /> : (
             <Text style={styles.ctaText}>{editing ? 'Kaydet' : asDraft ? (picked.length > 1 ? `Plana ekle · ${picked.length}` : 'Plana ekle') : picked.length > 1 ? `Önerileri gönder · ${picked.length}` : 'Öneriyi gönder'}</Text>
           )}
         </Pressable>
@@ -386,7 +386,7 @@ function DayDot({ label, on, onPress, size }: { label: string; on: boolean; onPr
   return (
     <Pressable onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.navy : '#F1F2F6' }}>
-      <Text style={{ fontSize: label.length > 2 ? 11 : 13, fontWeight: '700', color: on ? '#fff' : colors.navy }}>{label}</Text>
+      <Text style={{ fontSize: label.length > 2 ? 11 : 13, fontWeight: '700', color: on ? colors.onInk : colors.navy }}>{label}</Text>
     </Pressable>
   );
 }
@@ -405,24 +405,24 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   topTitle: { fontSize: 16, fontWeight: '700', color: colors.navy },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46 },
   hint: { fontSize: 12, color: colors.muted, paddingHorizontal: 20, marginBottom: 2 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, borderWidth: 1.5, borderColor: 'transparent' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1.5, borderColor: 'transparent' },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 15, fontWeight: '600', color: colors.navy },
   catChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.bg },
   skillHint: { fontSize: 12, color: colors.muted, marginTop: 8 },
-  bottomPick: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
+  bottomPick: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.medium.bg, marginHorizontal: 20, marginTop: 12, padding: 12, borderRadius: radius.sm },
-  input: { backgroundColor: '#fff', borderRadius: radius.md, padding: 14, fontSize: 15, color: colors.navy },
+  input: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, fontSize: 15, color: colors.navy },
   initial: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.today, alignItems: 'center', justifyContent: 'center' },
   coinBox: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ECEEF3', borderRadius: radius.sm, paddingHorizontal: 12, height: 40 },
-  repeatBox: { backgroundColor: '#fff', borderRadius: radius.md, padding: 14, marginTop: 10, gap: 10 },
+  repeatBox: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 10, gap: 10 },
   repeatHint: { fontSize: 12, color: colors.muted },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.today, borderRadius: radius.sm, padding: 10 },
   sub: { fontSize: 12, color: colors.muted, marginTop: 6, marginBottom: 6 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: radius.md, padding: 14 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.md, padding: 14 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28 },
   cta: { height: 52, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

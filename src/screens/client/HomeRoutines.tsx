@@ -62,8 +62,8 @@ function Box({ kind, size }: { kind: BoxKind; size: number }) {
   const base = { width: size, height: size, borderRadius: 4 };
   if (kind === 'done') return <View style={[base, { backgroundColor: INK }]} />;
   if (kind === 'wait') return <View style={[base, { backgroundColor: '#C9C7DB' }]} />;
-  if (kind === 'none') return <View style={[base, { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#A9AEBB', borderStyle: 'dashed' }]} />;
-  if (kind === 'no') return <View style={[base, { backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.danger }]} />;
+  if (kind === 'none') return <View style={[base, { backgroundColor: colors.card, borderWidth: 1.5, borderColor: '#A9AEBB', borderStyle: 'dashed' }]} />;
+  if (kind === 'no') return <View style={[base, { backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.danger }]} />;
   return <View style={[base, { justifyContent: 'flex-end' }]}><View style={{ height: 1.5, backgroundColor: '#D5D9E2' }} /></View>;
 }
 
@@ -143,7 +143,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
             <Text style={styles.ghostText} numberOfLines={1}>Önerdiklerin{sent ? ` (${sent})` : ''}</Text>
           </Pressable>
           <Pressable onPress={() => setSheet('suggest')} style={styles.add} accessibilityRole="button">
-            <Ionicons name="add" size={18} color="#fff" />
+            <Ionicons name="add" size={18} color={colors.onInk} />
             <Text style={styles.addText} numberOfLines={1}>Aileye öner</Text>
           </Pressable>
         </View>
@@ -379,8 +379,8 @@ const styles = StyleSheet.create({
   countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 },
   count: { flexShrink: 1, fontSize: 12.5, color: colors.muted },
   add: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, backgroundColor: colors.navy, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
-  addText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  addText: { color: colors.onInk, fontSize: 13, fontWeight: '700' },
+  ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 },
   ghostText: { color: colors.navy, fontSize: 13, fontWeight: '600' },
   support: { marginTop: 14, backgroundColor: '#FFF3D6', borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13.5, lineHeight: 20, color: '#5C4200' },
   supportLink: { fontWeight: '700', textDecorationLine: 'underline', color: '#5C4200' },

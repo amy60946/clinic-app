@@ -39,7 +39,7 @@ export function Chips<T extends string | number>({ options, value, onChange, mul
         <Pressable key={String(o.id)} onPress={() => onChange(o.id)} accessibilityRole={multi ? 'checkbox' : 'radio'}
           accessibilityState={multi ? { checked: on(o.id) } : { selected: on(o.id) }}
           style={[s.opt, on(o.id) && s.optOn]}>
-          <Text style={[s.optText, on(o.id) && { color: '#fff' }]}>{o.label}</Text>
+          <Text style={[s.optText, on(o.id) && { color: colors.onInk }]}>{o.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -83,16 +83,16 @@ export const s = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', color: colors.navy },
   chip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  opt: { borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  opt: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   optOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   optText: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  card: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // kutu içinde kutu olmasın (30112026, Moyo Mercek: 7): bej alanın üstünde yalnız simge + yazı
   private: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10,
+  input: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10,
     fontSize: 14, color: colors.text },
-  tile: { flex: 1, minWidth: 120, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 12 },
+  tile: { flex: 1, minWidth: 120, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 12 },
   tileNum: { fontSize: 22, fontWeight: '700', color: colors.navy },
   link: { fontSize: 13, fontWeight: '700', color: colors.navy, textDecorationLine: 'underline' },
 });

@@ -30,13 +30,13 @@ export default function Bell({ count, onPress, small, dot }: { count: number; on
 }
 
 const styles = StyleSheet.create({
-  btn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  btn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   small: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute', top: -2, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4,
     backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg,
   },
-  badgeCalm: { top: -5, right: -8, backgroundColor: colors.gold, borderColor: '#fff' },
-  dot: { position: 'absolute', top: 0, right: 0, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold, borderWidth: 2, borderColor: '#fff' },
-  badgeText: { fontSize: 10, fontWeight: '800', color: '#fff' },
+  badgeCalm: { top: -5, right: -8, backgroundColor: colors.gold, borderColor: colors.card },
+  dot: { position: 'absolute', top: 0, right: 0, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold, borderWidth: 2, borderColor: colors.card },
+  badgeText: { fontSize: 10, fontWeight: '800', color: colors.onInk },
 });

@@ -12,7 +12,7 @@ import {
   leftText, sendInviteEmail, emailReasonText, INVITE_HELP,
 } from '../../lib/invites';
 import { errorText } from '../../lib/errors';
-import { FAMILY_LIMIT_TEXT, PRO } from '../../lib/billing';
+import { FAMILY_LIMIT_TEXT, PRO, FAMILY_LIMIT_TITLE } from '../../lib/billing';
 
 // Aileyi davet et (ortak akislar.md 10): 1) ebeveynin adı soyadı + e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu
 // (30 Kasım 2026, Moyo Mercek: 3 ve 8: ad Davetlerim'de e-postanın yerine görünür, aileye gitmez; "kendi notun" / etiket kalktı)
@@ -33,7 +33,7 @@ export default function InviteSheet({ visible, onClose, clinicId, clinicianName,
   visible: boolean; onClose: () => void; clinicId: string; clinicianName: string; existing?: SheetInvite | null;
   workspaceName?: string; blocked?: boolean;   // çalışma alanı (ortak akislar.md 21): davet o alana gider; sahip kapattıysa üye gönderemez
   onSent?: () => void;                         // yeni davet oluşturuldu (pencere kapanınca bildirim izni açıklaması için)
-  onPremium?: () => void;                      // ücretsiz planda 6. aile (sunucu family_limit): pencere kapanır, üyelik ekranı açılır
+  onPremium?: () => void;                      // ücretsiz planda sınırdan sonraki aile (sunucu family_limit): pencere kapanır, üyelik ekranı açılır
 }) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -90,7 +90,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
       const msg = (e as Error)?.message ?? '';   // kod karşılaştırması ham metinle, ekrana errorText (güvenlik denetimi 22 Kasım 2026)
       if (msg.includes('family_limit')) {
         track('plan.family_limit', { from: 'invite' });
-        Alert.alert('5 aile sınırı', FAMILY_LIMIT_TEXT, onPremium
+        Alert.alert(FAMILY_LIMIT_TITLE, FAMILY_LIMIT_TEXT, onPremium
           ? [{ text: 'Vazgeç', style: 'cancel' }, { text: `${PRO.acc} gör`, onPress: () => { onClose(); setTimeout(onPremium, 250); } }]
           : undefined);
         return;
@@ -221,12 +221,12 @@ const styles = StyleSheet.create({
   code: { fontSize: 18, fontWeight: '800', letterSpacing: 3, color: colors.navy },
   round: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   secondary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: radius.md,
-    borderWidth: 1.5, borderColor: colors.navy, backgroundColor: '#fff', marginTop: 12 },
+    borderWidth: 1.5, borderColor: colors.navy, backgroundColor: colors.card, marginTop: 12 },
   secondaryText: { fontSize: 15, fontWeight: '700', color: colors.navy },
   status: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, padding: 14, marginBottom: 8 },
   statusTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   statusText: { fontSize: 13, color: colors.text, lineHeight: 18 },
-  planBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line },
+  planBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: colors.line },
   planTitle: { fontSize: 14, fontWeight: '700', color: colors.navy },
   scope: { fontSize: 13, fontWeight: '600', color: colors.navy, marginBottom: 6 },
 });

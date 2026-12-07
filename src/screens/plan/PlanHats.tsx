@@ -829,7 +829,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
           </View>
           <View style={[styles.cells, !cols3 && { flexWrap: 'nowrap' }]}>
             {hatSummary(g).map((c) => (
-              <View key={c.k} style={[styles.cell, open && { backgroundColor: '#fff' }, c.private && styles.cellPrivate, !cols3 && { flex: 1, minWidth: 0 }]}>
+              <View key={c.k} style={[styles.cell, open && { backgroundColor: colors.card }, c.private && styles.cellPrivate, !cols3 && { flex: 1, minWidth: 0 }]}>
                 <Text style={[styles.cellB, c.private && { color: PRIVATE.fg }]} numberOfLines={cols3 ? 1 : 2}>{c.b}</Text>
                 <Text style={styles.tiny} numberOfLines={1}>{c.s}</Text>
               </View>
@@ -893,9 +893,9 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
         <View style={{ flex: 1 }} />
         <CoachTarget id="plan.publish">
           <Pressable onPress={openPublish} disabled={busy} style={[styles.send, !unsent && styles.sendQuiet, busy && { opacity: 0.6 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color={unsent ? '#fff' : colors.navy} /> : (
+            {busy ? <ActivityIndicator color={unsent ? colors.onInk : colors.navy} /> : (
               <>
-                <Ionicons name="paper-plane-outline" size={16} color={unsent ? '#fff' : colors.navy} />
+                <Ionicons name="paper-plane-outline" size={16} color={unsent ? colors.onInk : colors.navy} />
                 <Text style={[styles.sendText, !unsent && { color: colors.navy }]}>Aileye gönder{unsent ? ` (${unsent})` : ''}</Text>
               </>
             )}
@@ -1156,7 +1156,7 @@ function Library({ band, goals, target, onTarget, tpls, ownRoutines, meId, owner
       <View style={styles.libTabs}>
         {tabs.map((t) => (
           <Pressable key={t.id} onPress={() => setTab(t.id)} style={[styles.libTab, tab === t.id && styles.libTabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }}>
-            <Text style={[styles.libTabText, tab === t.id && { color: '#fff' }]}>{t.label}</Text>
+            <Text style={[styles.libTabText, tab === t.id && { color: colors.onInk }]}>{t.label}</Text>
           </Pressable>
         ))}
       </View>
@@ -1167,7 +1167,7 @@ function Library({ band, goals, target, onTarget, tpls, ownRoutines, meId, owner
             <View style={styles.sugg}>
               {goals.map((g) => (
                 <Pressable key={g.id} onPress={() => onTarget(g.id)} style={[styles.chip, target === g.id && styles.chipOn]} accessibilityRole="radio" accessibilityState={{ selected: target === g.id }}>
-                  <Text style={[styles.chipText, target === g.id && { color: '#fff' }]}>{short(g.title, 24)}</Text>
+                  <Text style={[styles.chipText, target === g.id && { color: colors.onInk }]}>{short(g.title, 24)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -1186,7 +1186,7 @@ function Library({ band, goals, target, onTarget, tpls, ownRoutines, meId, owner
           <View style={styles.sugg}>
             {[{ key: '', label: 'Tümü' }, ...DOMAINS].map((d) => (
               <Pressable key={d.key || 'all'} onPress={() => setDomain(d.key)} style={[styles.chip, domain === d.key && styles.chipOn]}>
-                <Text style={[styles.chipText, domain === d.key && { color: '#fff' }]}>{d.label}</Text>
+                <Text style={[styles.chipText, domain === d.key && { color: colors.onInk }]}>{d.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -1317,7 +1317,7 @@ function TemplateSaveSheet({ goal, modules, routines, onClose, onSave }: {
             <Segmented options={[{ id: 'me' as const, label: 'Yalnız ben' }, { id: 'team' as const, label: 'Ekibim' }]} value={shared} onChange={setShared} />
             <Text style={styles.tiny}>Ekibine açarsan kliniğindeki uzmanlar kullanabilir, düzenleyemez.</Text>
             <Pressable onPress={save} disabled={busy} style={[styles.cta, busy && { opacity: 0.6 }]} accessibilityRole="button">
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaText}>Kaydet</Text>}
+              {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Kaydet</Text>}
             </Pressable>
           </ScrollView>
         </View>
@@ -1330,13 +1330,13 @@ const styles = StyleSheet.create({
   intro: { fontSize: 13, color: colors.muted, lineHeight: 19, marginTop: 8 },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 12, marginBottom: 10 },
   send: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.navy },
-  sendQuiet: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line },
-  sendText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  sendQuiet: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
+  sendText: { color: colors.onInk, fontSize: 14, fontWeight: '700' },
   attention: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
-  att: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line },
+  att: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   attWarn: { backgroundColor: colors.medium.bg, borderColor: colors.medium.bg },
   attText: { fontSize: 12, fontWeight: '600', color: colors.navy },
-  hat: { backgroundColor: '#fff', borderRadius: radius.md, borderLeftWidth: 5, overflow: 'hidden' },
+  hat: { backgroundColor: colors.card, borderRadius: radius.md, borderLeftWidth: 5, overflow: 'hidden' },
   hatLine: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, flexWrap: 'wrap' },
   hatTitle: { fontSize: 15, fontWeight: '700', color: colors.navy },
   cells: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
@@ -1354,11 +1354,11 @@ const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   seg: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: 8, padding: 2, alignSelf: 'flex-start', flexWrap: 'wrap' },
   segItem: { paddingVertical: 5, paddingHorizontal: 8, borderRadius: 6 },
-  segOn: { backgroundColor: '#fff' },
+  segOn: { backgroundColor: colors.card },
   segText: { fontSize: 11, fontWeight: '600', color: colors.muted },
   segTextOn: { color: colors.navy, fontWeight: '700' },
   scale: { flexDirection: 'row', gap: 4 },
-  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   scaleOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   scaleNum: { fontSize: 13, fontWeight: '700', color: colors.navy },
   mini: { backgroundColor: '#FAFBFC', borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, padding: 10, gap: 6 },
@@ -1372,7 +1372,7 @@ const styles = StyleSheet.create({
   fill: { height: 5, backgroundColor: colors.ok },
   sugg: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
   suggLead: { fontSize: 11, color: colors.muted, marginRight: 2 },
-  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  chip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   chipText: { fontSize: 12, fontWeight: '600', color: colors.navy },
   add: { backgroundColor: '#EEF0F4', borderRadius: radius.sm, paddingVertical: 8, alignItems: 'center' },
@@ -1398,7 +1398,7 @@ const styles = StyleSheet.create({
   miniPrivate: { backgroundColor: PRIVATE.card, borderColor: PRIVATE.line },
   tabs: { flexDirection: 'row', backgroundColor: '#ECEEF3', borderRadius: 9, padding: 2, gap: 2 },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 7 },
-  tabOn: { backgroundColor: '#fff' },
+  tabOn: { backgroundColor: colors.card },
   tabText: { fontSize: 12.5, fontWeight: '600', color: colors.muted },
   tabTextOn: { color: colors.navy, fontWeight: '700' },
   tabCount: { fontWeight: '400', color: colors.muted },
@@ -1407,17 +1407,17 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   tiny: { fontSize: 11, color: colors.muted, lineHeight: 15 },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  placeholder: { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, padding: 18, gap: 6 },
+  placeholder: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, padding: 18, gap: 6 },
   unlinked: { marginTop: 14, backgroundColor: '#F1F3F7', borderRadius: radius.md, padding: 12, gap: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
   looseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   looseItem: { width: 260, maxWidth: '100%', gap: 6 },
-  archRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.sm, padding: 10 },
-  libPanel: { width: 300, backgroundColor: '#fff', borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },
+  archRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.sm, padding: 10 },
+  libPanel: { width: 300, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: colors.line },
   libTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   libTab: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#ECEEF3' },
   libTabOn: { backgroundColor: colors.navy },
   libTabText: { fontSize: 12, fontWeight: '600', color: colors.navy },
-  libRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: '#fff' },
+  libRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   libTitle: { fontSize: 13, fontWeight: '600', color: colors.navy },
   grab: { cursor: 'grab' } as object,
   dropOver: { borderColor: colors.navy, backgroundColor: '#EEF3FC' },
@@ -1425,9 +1425,9 @@ const styles = StyleSheet.create({
   sheetColumn: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.navy },
-  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: '#fff' },
-  pickIcon: { width: 32, height: 32, borderRadius: 9, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: colors.card },
+  pickIcon: { width: 32, height: 32, borderRadius: 9, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   pickTask: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint },
   cta: { height: 50, borderRadius: radius.md, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
-  ctaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });
