@@ -37,10 +37,11 @@ section.q{margin-top:44px;scroll-margin-top:72px}
 .grid.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,610px),1fr))}
 .opt{background:var(--sf);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .opt.rec{box-shadow:0 0 0 1.5px var(--ac)}
-.oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oh{display:flex;align-items:center;align-content:flex-start;gap:6px 8px;flex-wrap:wrap;min-height:54px}
 .tag{font-size:13px;font-weight:700;background:var(--ac);color:var(--on);border-radius:6px;padding:1px 8px}
 .tag.now{background:var(--so);color:var(--tx)}
 .oh h3{margin:0;font-size:15px;flex:1 1 auto;min-width:0}
+.near{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--mu);background:var(--so);border-radius:999px;padding:2px 9px}
 .badge{flex:0 0 auto;font-size:12px;font-weight:700;border:1px solid var(--ac);border-radius:999px;padding:1px 9px}
 ul.pc{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px}
 ul.pc li{display:grid;grid-template-columns:14px 1fr;gap:6px}
@@ -72,11 +73,11 @@ ul.pc li.c::before{content:"–"}
 .ph{position:absolute;top:0;left:0;width:390px;height:var(--h,760px);transform:scale(var(--s,.72));transform-origin:0 0;overflow:hidden;
   font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.3;
   --bg:#F4F4F5;--card:#FFFFFF;--inset:#EFEFF0;--line:#EBEBEC;--ink:#171717;--onink:#FFFFFF;--text:#171717;--muted:#5C5C5C;--faint:#C9C9CC;
-  --sel:#E2E2E4;--seg:#FFFFFF;--segbg:rgba(118,118,128,.12);--ok:#2F7D4A;--okbg:#E6F4EA;--amber:#9A6B00;--amberbg:#FFF3D6;--danger:#B3263E;--dangerbg:#FDE7EA;
+  --sel:#E2E2E4;--seg:#FFFFFF;--segbg:rgba(118,118,128,.09);--segon:rgba(118,118,128,.20);--ok:#2F7D4A;--okbg:#E6F4EA;--amber:#9A6B00;--amberbg:#FFF3D6;--danger:#B3263E;--dangerbg:#FDE7EA;
   --blue:#2C4A9A;--orange:#C26A12;--purple:#6B4FC0;--sh:0 1px 2px rgba(0,0,0,.06);--shf:0 8px 28px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.06);
   --pg:var(--bg);background:var(--pg);color:var(--text)}
 html[data-ph="dark"] .ph:not(.moyo){--bg:#0E0E10;--card:#1B1B1E;--inset:#27272B;--line:#2E2E33;--ink:#F2F2F3;--onink:#171717;--text:#F2F2F3;--muted:#A6A6AC;--faint:#4C4C52;
-  --sel:#34343A;--seg:#3A3A40;--segbg:rgba(118,118,128,.24);--ok:#6CC790;--okbg:#15301F;--amber:#E5B64A;--amberbg:#372B0E;--danger:#F27E90;--dangerbg:#3A1820;
+  --sel:#34343A;--seg:#3A3A40;--segbg:rgba(118,118,128,.16);--segon:rgba(118,118,128,.38);--ok:#6CC790;--okbg:#15301F;--amber:#E5B64A;--amberbg:#372B0E;--danger:#F27E90;--dangerbg:#3A1820;
   --blue:#93B1FF;--orange:#F0A45A;--purple:#B7A4F5;--sh:none;--shf:0 8px 28px rgba(0,0,0,.5)}
 .ph.moyo{--bg:#F5F6F8;--inset:#E6EAF5;--line:#E8EAEF;--ink:#0F1B3D;--text:#0F1B3D;--muted:#8A91A3;--faint:#C5C9D3}
 html[data-z="z2"] .ph{--pg:var(--card)}
@@ -88,14 +89,21 @@ html[data-z="z2"] .ph{--pg:var(--card)}
 .sb i{display:block;background:var(--text);border-radius:2px}
 .top{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px}
 .rb{width:40px;height:40px;border-radius:20px;border:0;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--text);cursor:pointer}
-html[data-z="z2"] .rb{background:var(--inset);box-shadow:none}
+html[data-z="z2"] .rb{width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.80);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 6px 22px rgba(0,0,0,.09)}
+html[data-z="z2"][data-ph="dark"] .ph:not(.moyo) .rb{background:rgba(62,62,68,.70);box-shadow:0 6px 22px rgba(0,0,0,.4)}
 .tt{font-size:17px;font-weight:600;display:flex;align-items:center;gap:4px}
 .big{font-size:28px;font-weight:700;padding:6px 20px 0}
 .sub{font-size:14px;color:var(--muted);padding:2px 20px 16px}
 .grp{margin:0 16px 16px;background:var(--card);border-radius:16px;box-shadow:var(--sh)}
-html[data-z="z2"] .grp{background:none;box-shadow:none;border-radius:0;margin:0 4px 36px}
+html[data-z="z2"] .grp{background:none;box-shadow:none;border-radius:0;margin:0 4px 40px}
+html[data-z="z2"] .grp.cardy{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:0 16px 16px}
+.zt{display:none}
+html[data-z="z2"] .zt{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:700;padding:14px 20px 14px}
+.zt small{font-size:14px;font-weight:500;color:var(--muted)}
+html[data-z="z2"] .lbz{font-size:22px;font-weight:700;color:var(--text);margin:8px 0 10px}
+.lic{display:flex}
 .gh{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 6px;font-weight:600;font-size:16px}
-html[data-z="z2"] .gh{font-size:20px;font-weight:700;padding-top:0}
+html[data-z="z2"] .gh{font-size:22px;font-weight:700;padding-top:0}
 .gh small{font-size:13px;color:var(--muted);font-weight:500}
 .row{position:relative;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px;--li:64px}
 .row+.row::before{content:"";position:absolute;top:0;left:var(--li);right:16px;height:1px;background:var(--line)}
@@ -138,10 +146,10 @@ html[data-z="z2"] .ev+.ev{border-top:1px solid var(--line)}
 html[data-z="z2"] .t-now .tb:not([aria-selected="true"]){background:var(--inset);box-shadow:none}
 .t-now .tb[aria-selected="true"]{background:var(--ink);color:var(--onink)}
 .t-now .tb[aria-selected="true"] i{color:var(--onink);opacity:.7}
-.t-a{display:flex;background:var(--segbg);border-radius:12px;padding:3px;gap:2px}
-.t-a .tb{flex:1 1 auto;height:34px;border-radius:9px;font-size:13px;font-weight:600;padding:0 6px}
+.t-a{display:flex;background:var(--segbg);border-radius:10px;padding:0;gap:0}
+.t-a .tb{flex:1 1 auto;height:34px;border-radius:10px;font-size:14px;font-weight:400;padding:0 8px;color:var(--text)}
 .t-a .tb i{margin-left:4px}
-.t-a .tb[aria-selected="true"]{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.10),0 0 0 .5px rgba(0,0,0,.04)}
+.t-a .tb[aria-selected="true"]{background:var(--segon)}
 .t-b{display:flex;gap:22px;border-bottom:1px solid var(--line)}
 .t-b .tb{position:relative;padding:10px 0 11px;font-size:14px;font-weight:500;color:var(--muted)}
 .t-b .tb[aria-selected="true"]{color:var(--ink);font-weight:600}
@@ -157,9 +165,9 @@ html[data-z="z2"] .t-now .tb:not([aria-selected="true"]){background:var(--inset)
 .bi[aria-pressed="true"]{color:var(--bo);font-weight:700}
 .a-m .bi{flex:0 0 auto;min-width:72px}
 .a-p{width:88%}
-.k-b{height:56px;width:89%;border-radius:28px}
+.k-b{height:60px;width:89%;border-radius:30px;bottom:22px}
 .k-b.a-m .bi{flex:1 1 0;min-width:0}
-.k-b .cap{border-radius:24px}
+.k-b .cap{border-radius:26px}
 .k-now.a-m{background:var(--card);border:1px solid var(--line);box-shadow:var(--shf);--bm:var(--muted);--bo:var(--ink)}
 .k-now.a-m .cap{background:var(--inset)}
 .k-now.a-p{background:rgba(22,24,27,.85);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.10);--bm:#FFFFFF;--bo:#FFFFFF}
@@ -167,6 +175,9 @@ html[data-z="z2"] .t-now .tb:not([aria-selected="true"]){background:var(--inset)
 .k-a,.k-b{background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(0,0,0,.05);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 32px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.05);--bm:var(--muted);--bo:var(--ink)}
 .k-a .cap,.k-b .cap{background:rgba(118,118,128,.16)}
+.k-b{background:rgba(255,255,255,.82);border-color:rgba(0,0,0,.04);box-shadow:0 10px 40px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.04)}
+.k-b .cap{background:rgba(118,118,128,.14)}
+.k-b .bi{--bm:var(--ink)}
 html[data-ph="dark"] .ph:not(.moyo) .k-a,html[data-ph="dark"] .ph:not(.moyo) .k-b{background:rgba(62,62,68,.70);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.45)}
 html[data-ph="dark"] .ph:not(.moyo) .k-a .cap,html[data-ph="dark"] .ph:not(.moyo) .k-b .cap{background:rgba(255,255,255,.24)}
 .k-c{background:rgba(28,28,32,.70);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.10);
@@ -232,8 +243,7 @@ html[data-z="z2"] .lst .row{padding-left:16px}
 .g7-a .ck[aria-pressed="true"],.g7-c .ck[aria-pressed="true"]{background:var(--sel);font-weight:700}
 .g7-a .sec{background:var(--inset);color:var(--ink)}
 .g7-a .fld,.g7-c .fld{background:var(--inset)}
-.g7-a .fld.fo,.g7-c .fld.fo{background:var(--card);box-shadow:0 0 0 2px var(--faint)}
-.g7-a .lst .row:last-child::before{display:block}
+.g7-a .fld.fo,.g7-c .fld.fo{background:var(--card);box-shadow:0 0 0 2px var(--sel)}
 /* B */
 .g7-b .or,.g7-b .ck,.g7-b .fld{border-color:var(--faint);background:var(--card)}
 html[data-z="z2"] .g7-b .or,html[data-z="z2"] .g7-b .ck,html[data-z="z2"] .g7-b .fld{background:none}
@@ -242,22 +252,25 @@ html[data-z="z2"] .g7-b .or,html[data-z="z2"] .g7-b .ck,html[data-z="z2"] .g7-b 
 .g7-b .sec{background:var(--card);color:var(--ink);border-color:var(--faint)}
 .g7-b .lst .row+.row::before{left:0;right:0}
 /* C */
-.g7-c .sec{background:none;color:var(--ink);font-weight:700;border:0}
-.g7-c .lst .row::before{display:none}
-.g7-c .lst .row{min-height:56px}
-.g7-c .lst{display:grid;gap:4px}
+.g7-c .sec{background:none;color:var(--ink);font-weight:700;border:0;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:6px}
+.g7-a .lst .row::before{display:none}
+.g7-a .lst .row{min-height:56px}
+.g7-a .lst{display:grid;gap:4px}
+.g7-c .lst .row{--li:66px;min-height:56px}
+.g7-c .lic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Moyo Mercek seçenekler 7</h1>
-<p class="lead">7 Aralık akşamı TestFlight geri bildirimi: G4, G6, G7. Her soruda bugünkü hâl ve üç seçenek yan yana. Çizimlere dokunabilirsin: sekmeler, çubuk öğeleri ve seçenekler değişir, çizimlerin içi kaydırılır. Sayılar ve adlar örnektir. Üstteki Zemin anahtarı: Z1 gri zemin + beyaz kart (bugünkü), Z2 beyaz zemin, kartsız liste. Görünüm anahtarı çizimleri açık / koyu yapar.</p>
+<p class="lead" style="font-weight:600;margin-bottom:8px">8 Aralık: paylaştığın örnek ekranlara göre güncellendi; en yakın seçenekler etiketli.</p>
+<p class="lead">7 Aralık akşamı TestFlight geri bildirimi: G4, G6, G7. Her soruda bugünkü hâl ve üç seçenek yan yana. Çizimlere dokunabilirsin: sekmeler, çubuk öğeleri ve seçenekler değişir, çizimlerin içi kaydırılır. Sayılar ve adlar örnektir. Üstteki Zemin anahtarı: Z1: önceki turda seçtiğin gri zemin + beyaz kart. Z2: paylaştığın örnek ekranlardaki gibi beyaz zemin; listeler kartsız, kartlar çok açık gri kıl çizgi kenarlı ve gölgesiz, bölüm başlıkları büyük ve aralar geniş. Görünüm anahtarı çizimleri açık / koyu yapar.</p>
 
 <div class="stick" role="group" aria-label="Çizim anahtarları">
   <div class="sw"><span>Zemin</span><span class="seg">
     <label title="Gri zemin + beyaz kart"><input type="radio" name="zv" id="zv-z1" value="z1" checked>Z1</label>
-    <label title="Beyaz zemin, kartsız liste"><input type="radio" name="zv" id="zv-z2" value="z2">Z2</label></span></div>
+    <label title="Beyaz zemin, örnek ekranlardaki gibi"><input type="radio" name="zv" id="zv-z2" value="z2">Z2</label></span></div>
   <div class="sw"><span>Görünüm</span><span class="seg">
     <label><input type="radio" name="gv" id="gv-acik" value="light">Açık</label>
     <label><input type="radio" name="gv" id="gv-koyu" value="dark">Koyu</label></span></div>
@@ -299,7 +312,7 @@ html[data-z="z2"] .g7-b .or,html[data-z="z2"] .g7-b .ck,html[data-z="z2"] .g7-b 
   <h2>Seçimlerim</h2>
   <p class="ask">Önerilerim seçili geliyor. Değiştirip alttaki satırı kopyalayabilirsin.</p>
   <form class="choices" id="choices" onsubmit="return false"></form>
-  <p class="note">Zemin için önerim Z1: bugünkü düzen korunur. Z2 seçilirse bütün ekranlar elden geçer.</p>
+  <p class="note">Zemin: Z1 önceki turda seçtiğin gri zemin + beyaz kart. Z2 paylaştığın örnek ekranlardaki gibi beyaz zemin; seçilirse bütün ekranlar elden geçer.</p>
   <div class="sum"><span id="ozet" aria-live="polite"></span><button type="button" id="kopyala">Seçimlerimi kopyala</button></div>
   <textarea id="ozet-kutu" rows="2" readonly aria-label="Seçimlerin metni"></textarea>
 </section>
@@ -337,7 +350,7 @@ var MBAR=[['repeat','Rutin'],['locate','Davranış'],['grid','Gelişim'],['creat
 var PBAR=[['home','Ben'],['brief','Uzmanım'],['list','Rutinler'],['stats','Gelişim'],['people','Aile']];
 function bar(kind,items,sel,app,labels){
   return '<nav class="bar k-'+kind+' a-'+app+'" aria-label="Bölümler"><span class="cap"></span>'+items.map(function(it,i){
-    return '<button type="button" class="bi" aria-pressed="'+(i===sel)+'" aria-label="'+it[1]+'">'+ic(it[0],22)+(labels?'<span>'+it[1]+'</span>':'')+'</button>';}).join('')+'</nav>';
+    return '<button type="button" class="bi" aria-pressed="'+(i===sel)+'" aria-label="'+it[1]+'">'+(labels?ic(it[0],22):ic(it[0],26,2))+(labels?'<span>'+it[1]+'</span>':'')+'</button>';}).join('')+'</nav>';
 }
 function dev(inner,h,cls){return '<div class="dev fr" style="--h:'+h+'px">'+inner.replace('class="ph','class="ph'+(cls?' '+cls:''))+'</div>';}
 
@@ -352,10 +365,10 @@ function g4phone(o){
   var h='<div class="grp">'+row(mk('abc'),'Ekranı kapatırken ağlama','ABC · 3 Kasım\'dan beri','<span class="chip">12 olay</span>')
     +row(mk('sik'),'Kardeşine vurma','Sıklık · 10 Kasım\'dan beri','<span class="chip">8 olay</span>')
     +row(mk('sure'),'Yatma saati direnci','Süre · 17 Kasım\'dan beri','<span class="chip">5 olay</span>')+'</div><p class="lnk">Ebeveyn deneyimini önizle ›</p>';
-  var d='<div class="grp"><div class="ev"><span class="d">5 Aralık · Anne · Davranış kaydı</span><b>Market çıkışında bağırma</b><span class="x">Öncesi: şeker istedi · Sonrası: eve dönüldü</span></div></div>'
-    +'<div class="grp"><div class="ev"><span class="d">2 Aralık · Baba</span><b>Ödev sırasında defteri fırlatma</b><span class="x">Strateji: kısa mola · Çocuğun tepkisi: 4 / 5</span></div></div>';
+  var d='<div class="grp cardy"><div class="ev"><span class="d">5 Aralık · Anne · Davranış kaydı</span><b>Market çıkışında bağırma</b><span class="x">Öncesi: şeker istedi · Sonrası: eve dönüldü</span></div></div>'
+    +'<div class="grp cardy"><div class="ev"><span class="d">2 Aralık · Baba</span><b>Ödev sırasında defteri fırlatma</b><span class="x">Strateji: kısa mola · Çocuğun tepkisi: 4 / 5</span></div></div>';
   var a='<div class="grp">'+row(mk('sik'),'Yemekte masadan kalkma','Sıklık · arşiv: 12 Kasım','<span class="chip">Geri al</span>')+'</div>';
-  return dev('<div class="ph merc" data-tab="h"><div class="scr">'+sb()+top('Deniz')+tabs(o)
+  return dev('<div class="ph merc" data-tab="h"><div class="scr">'+sb()+top('Deniz')+'<div class="zt">Davranış</div>'+tabs(o)
     +'<div class="pane p-h">'+h+'</div><div class="pane p-d">'+d+'</div><div class="pane p-a">'+a+'</div></div>'
     +'<button class="fab" type="button" aria-label="Hedef davranış ekle">'+ic('plus',26,2)+'</button>'+bar('now',MBAR,1,'m',true)+'<div class="hi"></div></div>',740);
 }
@@ -366,11 +379,11 @@ function step(t,chip,cls,d){return '<div class="row" style="--li:16px"><div clas
 function spark(p){return '<svg class="spark" width="326" height="42" viewBox="0 0 358 42" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+p+'"/></svg>';}
 function mercContent(){
   return sb()+top('Deniz')+'<div class="strip2"><b>Sıradaki seans</b>Çarşamba, 10 Aralık · 15:00</div>'
-  +'<div class="grp"><div class="rh"><div><b>Sabah rutini</b><s>5 adım, her gün</s></div><div class="pct">%72<small>son 7 gün</small></div></div>'
+  +'<div class="zt">Rutinler<small>son 7 gün</small></div><div class="grp cardy"><div class="rh"><div><b>Sabah rutini</b><s>5 adım, her gün</s></div><div class="pct">%72<small>son 7 gün</small></div></div>'
   +spark('4,32 36,30 68,33 100,26 132,24 164,27 196,20 228,18 260,21 292,14 324,12 354,10')
   +step('Diş fırçalama','İyileşiyor','ok','1111x11')+step('Yatağı toplama','Desteğe ihtiyaç','am','x1x1xx1')+step('Kahvaltı','Değişmedi','','1111111')
   +step('Çantayı hazırlama','İyileşiyor','ok','x111111')+step('Ayakkabı giyme','Az veri','','0010010')+'</div>'
-  +'<div class="grp"><div class="rh"><div><b>Sakin bir akşam</b><s>4 adım, hafta içi</s></div><div class="pct">%55<small>son 7 gün</small></div></div>'
+  +'<div class="grp cardy"><div class="rh"><div><b>Sakin bir akşam</b><s>4 adım, hafta içi</s></div><div class="pct">%55<small>son 7 gün</small></div></div>'
   +spark('4,22 36,24 68,20 100,25 132,22 164,26 196,23 228,21 260,24 292,20 324,22 354,19')
   +step('Ekranı kapatma','Desteğe ihtiyaç','am','x1xx1x1')+step('Banyo','Değişmedi','','1111x11')+step('Kitap okuma','İyileşiyor','ok','x11x111')+step('Işıkları kapatma','Değişmedi','','1111111')+'</div>'
   +'<div class="grp"><div class="gh">Rutin dışı adımlar</div>'+step('Bitkileri sulama','Değişmedi','','1010101')+step('Odayı toplama','Desteğe ihtiyaç','am','xx1xx1x')+'</div>';
@@ -394,35 +407,36 @@ function g6phones(o){
 /* ---------- G7 ---------- */
 function g7panel(o){
   var D=o==='c'?'<span class="dif">A\'dan farklı</span>':'';
-  var rows=[['person','Profil'],['building','Klinik ve ekip'],['card','Üyelik'],['bell','Bildirimler']].map(function(r){return '<div class="row">'+ic(r[0],22)+'<b>'+r[1]+'</b><span class="chev">'+ic('chevR',18)+'</span></div>';}).join('');
+  var rows=[['person','Profil'],['building','Klinik ve ekip'],['card','Üyelik'],['bell','Bildirimler']].map(function(r){return '<div class="row"><span class="lic">'+ic(r[0],22)+'</span><b>'+r[1]+'</b><span class="chev">'+ic('chevR',18)+'</span></div>';}).join('');
   var inner='<div class="ph merc panel g7-'+o+'">'
    +'<div class="pt"><div class="lb">Yön</div><div class="og" data-one="1"><button type="button" class="or" aria-pressed="true">Azaltılacak<span class="tk">'+ic('check',20,2.2)+'</span></button><button type="button" class="or" aria-pressed="false">Artırılacak<span class="tk">'+ic('check',20,2.2)+'</span></button></div>'
    +'<div class="lb">Kayıt türü</div><div class="cks"><button type="button" class="ck" aria-pressed="true"><i class="m-sik"></i>Sıklık</button><button type="button" class="ck" aria-pressed="false"><i class="m-abc"></i>ABC</button><button type="button" class="ck" aria-pressed="false"><i class="m-sure"></i>Süre</button></div></div>'
    +'<div class="pt">'+D+'<div class="btns"><button type="button" class="sec">Vazgeç</button><button type="button" class="pri">Kaydet</button></div></div>'
    +'<div class="pt"><div class="lb">Hedef davranış</div><div class="fld fo" tabindex="0" role="textbox" aria-label="Hedef davranış">Ekranı kapatırken ağlama<span class="caret"></span></div>'
    +'<div class="lb">Açıklama</div><div class="fld ph-t" tabindex="0" role="textbox" aria-label="Açıklama">Ne zaman, nasıl görünüyor?<span class="caret"></span></div></div>'
-   +'<div class="pt">'+D+'<div class="lb">Hesap</div><div class="lst">'+rows+'</div></div></div>';
+   +'<div class="pt">'+D+'<div class="lb lbz">Hesap</div><div class="lst">'+rows+'</div></div></div>';
   return '<div class="dev" data-auto="1">'+inner+'</div>';
 }
 
 /* ---------- kartlar ---------- */
-var CH={g4:'a',g6:'a',g6b:'evet',g7:'a',z:'z1'};
+var CH={g4:'a',g6:'a',g6b:'evet',g7:'c',z:'z1'};
+var NEAR={g4:'a',g6:'b',g7:'c'};
 function card(q,v,tag,title,pros,cons,body,note){
   var rec = v && v===CH[q];
-  return '<article class="opt'+(rec?' rec':'')+'"><div class="oh"><span class="tag'+(v?'':' now')+'">'+tag+'</span><h3>'+title+'</h3>'+(rec?'<span class="badge">Önerim</span>':'')+'</div>'
+  return '<article class="opt'+(rec?' rec':'')+'"><div class="oh"><span class="tag'+(v?'':' now')+'">'+tag+'</span><h3>'+title+'</h3>'+(rec?'<span class="badge">Önerim</span>':'')+(v&&NEAR[q]===v?'<span class="near">Örnek ekranlara en yakın</span>':'')+'</div>'
    +body+'<ul class="pc">'+pros.map(function(p){return '<li>'+p+'</li>';}).join('')+cons.map(function(p){return '<li class="c">'+p+'</li>';}).join('')+'</ul>'
    +(note?'<p class="sm">'+note+'</p>':'')+(v?'<button type="button" class="pick" data-q="'+q+'" data-v="'+v+'" aria-pressed="false">Bunu seç</button>':'')+'</article>';
 }
 document.getElementById('g4-grid').innerHTML=
  card('g4','','Bugün','Kayan haplar',['Bildik biçim; parmakla kaydırınca kayar.'],['Üç sekme birden görünmüyor, "Arşiv" sağ kenardan yarım taşıyor. Seçili sekme dolu (açık görünümde siyah, koyu görünümde beyaz).'],g4phone('now'))
-+card('g4','a','A','Gri şerit, seçili beyaz',['Üç sekme her zaman tam görünür; seçili parça dolguyla belli, koyu dolgu ve çerçeve yok.'],['Yazı 13 pt\'e iner; "Hedef davranışlar" uzun olduğu için parçalar eşit değil.'],g4phone('a'),'Tam adlar 13 pt\'de eşit üç parçaya sığmıyor; parçalar yazısı kadar genişler (orantılı). Taşma ve kaydırma yok.')
++card('g4','a','A','Gri şerit, seçili bir ton koyu',['Üç sekme her zaman tam görünür; paylaştığın örnek ekranlardaki gibi açık gri şerit, seçili parça bir ton koyu gri, yazı normal ağırlık.'],['Yazı 14 pt normal ağırlık (bugün kalın); "Hedef davranışlar" uzun olduğu için parçalar eşit değil.'],g4phone('a'),'Tam adlar eşit üç parçaya sığmıyor; parçalar yazısı kadar genişler (orantılı), örnek ekranlardaki alt sekmeler gibi. Taşma ve kaydırma yok.')
 +card('g4','b','B','Altı çizili yazı sekmeler',['En hafif görünüm; kenar ve zemin yok, yazı 14 pt kalır.'],['Dokunma alanı görsel olarak zayıf; seçili olmayanlar düğme gibi görünmez.'],g4phone('b'))
 +card('g4','c','C','Haplar sığar, seçili gri',['Bugünkü biçime en yakın; kayma ve taşma yok, koyu dolgu yok.'],['Seçili olmayan sekmeler zeminsiz; düğme oldukları ilk bakışta az belli.'],g4phone('c'));
 
 document.getElementById('g6-grid').innerHTML=
  card('g6','','Bugün','İki ayrı malzeme',['Mercek: beyaz opak hap, seçili gri kapsül. Moyo: koyu grafit hap, beyaz simge ve ad.'],['İki uygulama farklı görünüyor; Mercek\'te arkadaki içerik hiç görünmez, Moyo\'nun çubuğu beyaz sayfada ağır.'],g6phones('now'))
-+card('g6','a','A','Açık cam, simge + ad',['İki uygulamada aynı malzeme; beyaz / siyah düzene uyar, adlar okunur.','İçerik altından bulanık geçer; alt kenar zemine doğru solar.'],['Renkli içerik arkadan geçerken çubuk hafifçe o rengi alır.'],g6phones('a'),'Koyu görünümde grafit yarı saydam, beyaz %10 kenar.')
-+card('g6','b','B','Açık cam, yalnız simge',['En sade; referans ekranlardaki gibi etiketsiz, ekranın yaklaşık %89\'u genişliğinde, 56 pt yüksek.','Alt kenar A\'daki gibi solar.'],['Mercek\'in bölüm simgeleri (rutin, davranış, gelişim, notlar) adsız tanınmayabilir.'],g6phones('b'))
++card('g6','a','A','Açık cam, simge + ad',['İki uygulamada aynı malzeme; beyaz / siyah düzene uyar, adlar okunur.','İçerik altından bulanık geçer; alt kenar zemine doğru solar.'],['Renkli içerik arkadan geçerken çubuk hafifçe o rengi alır.'],g6phones('a'),'Önerim gerekçesi: Mercek\'te dört bölümün simgesi tek başına tanınmayabilir; ad kalırsa ilk kullanımda kolay. Koyu görünümde grafit yarı saydam.')
++card('g6','b','B','Açık cam, yalnız simge',['En sade; ekranın yaklaşık %89\'u genişliğinde, 60 pt yüksek, alttan 22 pt; seçili öğede geniş açık gri kapsül.','İçerik çubuğun altından bulanıp beyaza solarak geçer.'],['Mercek\'in bölüm simgeleri (rutin, davranış, gelişim, notlar) adsız tanınmayabilir.'],g6phones('b'),'Paylaştığın örnek ekranlardaki çubuk böyle (yalnız simge).')
 +card('g6','c','C','Koyu cam, iki görünümde de',['İçerikten net ayrışır; Moyo\'nun bugünkü çubuğunun camlaşmış hâli, Mercek\'te de aynı.'],['Beyaz sayfada ağır durur; "beyaz / siyah düzenle uyumlu" isteğine A kadar uymaz.'],g6phones('c'),'Koyu görünümde A\'ya çok yakın görünür; asıl fark açık görünümdedir.');
 
 var glLines='<div class="lines"><div><b>Sabah rutini</b><span class="chip ok">%72</span></div><div><span>Ekranı kapatma</span><span class="chip am">Desteğe ihtiyaç</span></div><div><span>Kitap okuma</span><span class="chip ok">İyileşiyor</span></div><div><span>Yatağı toplama</span><span class="chip am">Desteğe ihtiyaç</span></div><div><span>Kahvaltı</span><span class="chip ok">%96</span></div></div>';
@@ -433,9 +447,9 @@ document.getElementById('g6b').innerHTML=
 
 document.getElementById('g7-grid').innerHTML=
  card('g7','','Bugün','Koyu kenarlar',['Seçili durum çok belirgin.'],['Seçili satır ve kutucukta 1,5 pt koyu kenar (koyu görünümde beyaz), ikincil düğmede ve odaktaki alanda koyu kenar, liste çizgileri tam genişlik.'],g7panel('now'),'Bugünden farkı: yok, bugünkü hâl.')
-+card('g7','a','A','Kenar yok, dolgu var',['Seçili durum gri dolgu ve onay işaretiyle okunur; renk körlüğünde de onay işareti yeter.','İkincil düğme gri dolgulu hap; liste çizgisi yazı hizasından başlar, son satırda yok.'],['Açık ekranda gri dolgu farkı küçük; seçili olmayan satır biraz silik kalabilir.'],g7panel('a'),'Bugünden farkı: seçili satır ve kutucuk gri dolgulu + onay işareti, ikincil düğme gri dolgulu, alanlar gri dolgulu (odakta beyaz + açık halka), kenar yok; liste çizgisi yazı hizasından başlar.')
++card('g7','a','A','Kenar yok, gri dolgulu düğme',['Seçili durum gri dolgu ve onay işaretiyle okunur; renk körlüğünde de onay işareti yeter.','İkincil işlem gri dolgulu hap, düğme olduğu açık.'],['Listede çizgi yok; satırlar yalnız boşlukla ayrılır, uzun listede ayrım zayıflar.'],g7panel('a'),'Bugünden farkı: seçili satır ve kutucuk gri dolgulu + onay işareti, ikincil düğme gri dolgulu hap, alanlar kenarsız gri dolgulu; listede çizgi yok, satırlar boşlukla ayrılır.')
 +card('g7','b','B','Gri kıl çizgi',['En az değişiklik; bugünkü her kenar aynı yerde, yalnız gri.'],['"Çizgi" hissi sürer; istediğin yönün en zayıfı.'],g7panel('b'),'Bugünden farkı: koyu kenarlar aynı yerlerde gri kıl çizgi olur; seçili satırda onay işareti eklenir.')
-+card('g7','c','C','Kenar yok, yazı bağlantısı',['En sade; liste satırları yalnız boşlukla ayrılır.'],['İkincil işlem düğme gibi görünmediği için gözden kaçabilir; satırlar çizgisiz olunca uzun listede ayrım zayıflar.'],g7panel('c'),'Bugünden farkı: A ile aynı, yalnız iki parçada ayrılır: ikincil işlem düğme değil kalın yazı; listede çizgi yok, satırlar boşlukla ayrılır. Seçenek listesi ve giriş alanı A ile aynıdır.');
++card('g7','c','C','Kenar yok, noktalı yazı bağlantısı',['Paylaştığın örnek ekranlardaki gibi: ikincil işlem kalın yazı + noktalı alt çizgi; liste çizgisi yazının hizasından başlar, son satırda yok; simgeler çok açık kenarlı beyaz karede.','Önerim gerekçesi: örneğine en yakın ve en sade.'],['İkincil işlem düğme gibi görünmediği için ilk bakışta gözden kaçabilir.'],g7panel('c'),'Bugünden farkı: seçili satır ve kutucuk gri dolgulu + onay işareti, alanlar kenarsız gri dolgulu, ikincil işlem kalın yazı + noktalı alt çizgi, liste çizgisi yazı hizasından. A ile seçenek listesi ve giriş alanı aynı; ikincil işlem ve liste farklı.');
 
 /* ---------- seçimlerim ---------- */
 var QS=[['g4','G4',[['a','A'],['b','B'],['c','C']]],['g6','G6',[['a','A'],['b','B'],['c','C']]],['g6b','G6.b',[['evet','Evet'],['hayir','Hayır']]],['g7','G7',[['a','A'],['b','B'],['c','C']]],['z','Zemin',[['z1','Z1'],['z2','Z2']]]];
@@ -469,7 +483,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('focusin',function(e){var fl=e.target.closest&&e.target.closest('.fld');if(fl)focusFld(fl);});
 function focusFld(fl){fl.closest('.pt').querySelectorAll('.fld').forEach(function(x){x.classList.toggle('fo',x===fl);});}
-function cap(br){var b=br.querySelector('.bi[aria-pressed="true"]'),c=br.querySelector('.cap');if(!b||!c)return;c.style.left=b.offsetLeft+'px';c.style.width=b.offsetWidth+'px';}
+function cap(br){var b=br.querySelector('.bi[aria-pressed="true"]'),c=br.querySelector('.cap');if(!b||!c)return;if(br.classList.contains('k-b')){var W=Math.min(b.offsetWidth+18,br.clientWidth/2),L=b.offsetLeft+b.offsetWidth/2-W/2;L=Math.max(4,Math.min(L,br.clientWidth-4-W));c.style.left=L+'px';c.style.width=W+'px';return;}c.style.left=b.offsetLeft+'px';c.style.width=b.offsetWidth+'px';}
 document.getElementById('kopyala').addEventListener('click',function(){
   var t=summary(),box=document.getElementById('ozet-kutu');
   function fall(){box.value=t;box.style.display='block';box.focus();box.select();}
