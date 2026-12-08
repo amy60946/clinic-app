@@ -840,7 +840,8 @@ const styles = StyleSheet.create({
   goal: { fontSize: 12, fontWeight: '600', color: colors.ink, flexShrink: 1 },
   stratRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, borderRadius: 10, padding: 12, backgroundColor: colors.inset },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: colors.inset, borderRadius: 10, padding: 12, backgroundColor: colors.inset },
+  // seçilmemiş seçenek çok açık gri (kullanıcı, 8 Aralık 2026: koyu gri dolgu "seçilmiş gibi" duruyordu); seçili olan siyah çerçeveli beyaz
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: colors.soft, borderRadius: 10, padding: 12, backgroundColor: colors.soft },
   optOn: { borderColor: colors.ink, backgroundColor: colors.card },
   optTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
 });

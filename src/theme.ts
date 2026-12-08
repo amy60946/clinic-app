@@ -9,9 +9,10 @@ import { Platform, DynamicColorIOS } from 'react-native';
 
 export const PALETTE = {
   // yüzeyler
-  bg: ['#F4F4F5', '#0E0E10'],          // sayfa zemini
+  bg: ['#F7F7F8', '#0E0E10'],          // sayfa zemini (8 Aralık 2026, kullanıcı: "gri fonu biraz daha aç"; önce #F4F4F5)
   card: ['#FFFFFF', '#1B1B1E'],        // kart, pencere, alan
   inset: ['#EFEFF0', '#27272B'],       // kartın içindeki gri dolgu, seçili satır, iz
+  soft: ['#F7F7F8', '#202024'],        // beyaz kartın içinde SEÇİLMEMİŞ seçenek dolgusu (inset'ten açık; seçili gibi görünmesin)
   line: ['#EBEBEC', '#2E2E33'],        // ince çizgi
   // yazı ve vurgu
   ink: ['#171717', '#F2F2F3'],         // ana düğme, seçili öğe, vurgulu yazı
@@ -48,6 +49,12 @@ export const PALETTE = {
   white: ['#FFFFFF', '#FFFFFF'],       // renkli dolgunun (kırmızı, yeşil, perde) üstündeki yazı
   black: ['#000000', '#000000'],
   scrim: ['rgba(0,0,0,0.42)', 'rgba(0,0,0,0.62)'],   // pencere arkasındaki perde
+  // cam (yüzen alt çubuk; kullanıcı kararı 8 Aralık 2026: G6 A "açık cam", iki uygulamada aynı malzeme)
+  glass: ['rgba(255,255,255,0.72)', 'rgba(62,62,68,0.70)'],          // web: bulanıklığın üstündeki dolgu
+  glassTint: ['rgba(255,255,255,0.38)', 'rgba(62,62,68,0.34)'],      // iOS: sistem bulanıklığının üstündeki ince ton
+  glassEdge: ['rgba(0,0,0,0.05)', 'rgba(255,255,255,0.10)'],         // kenar
+  glassShine: ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.14)'],  // üst kenardaki ışık çizgisi
+  glassCapsule: ['rgba(118,118,128,0.16)', 'rgba(255,255,255,0.24)'], // seçili sekmenin arkasındaki kapsül
 } as const;
 
 export type ColorName = keyof typeof PALETTE;
@@ -89,6 +96,7 @@ export const colors = {
 export const shadow = {
   card: { boxShadow: '0 1px 2px rgba(0,0,0,0.06)' },
   float: { boxShadow: '0 8px 28px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06)' },
+  glass: { boxShadow: '0 12px 32px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05)' },
   sheet: { boxShadow: '0 18px 48px rgba(0,0,0,0.16)' },
 } as const;
 
