@@ -3,7 +3,7 @@
 # deneme kapanışı. Üst menü, alt bilgi ve <head> yap_m.py'den (aynı tasarım: m/site.css + m/moyo.css + m/moyo.js).
 # Metin f-metin.json; yalnız doğrulanmış olgular (kaynaklar dosyanın "_kaynak" alanında).
 # Fiyat (kullanıcı kararı 20 Kasım 2026; ortak ekonomi.md 9): Premium 349,99 TL / ay; altında "ya da 3.499,99 TL / yıl · 2 ay ücretsiz"
-# (fy-kosul'un ilk satırı: iki kartın 7 satırlık ortak ızgarası bozulmasın), dönem, KDV, kendiliğinden yenileme ve App Store'dan iptal.
+# (fy-kosul'un ilk satırı: iki kartın 8 satırlık ortak ızgarası bozulmasın), dönem, KDV, kendiliğinden yenileme ve App Store'dan iptal.
 # 19 Kasım'daki yer tutucu (349 TL) ve önizlemedeki "Taslak fiyat" etiketi kalktı. "Ücretsiz" ve "14 gün" yeşil: koyu açılışta
 # marka yeşili yazı (8,3:1), beyaz kartta --c-ok yazı (5,3:1) ve yeşil zeminli koyu yazılı rozet. Açılış kısaldı, deneme bandı ve
 # "Moyo Ebeveyn'de" maddeleri çıktı (söyledikleri artık açılışta ve kartlarda; aynı cümle iki kez geçmesin): plan kartları fiyatlarıyla
@@ -50,6 +50,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
           <p class="note">{e(U["not"])}</p>
           <p class="price"><span class="amount fy-yesil">{e(U["tutar"])}</span></p>
           <div class="fy-kosul"><p>{e(U["alt"])}</p></div>
+          <p class="app-al bos" aria-hidden="true"></p>
           <a class="btn btn-ink block" href="{M.APP}#kayit">Ücretsiz deneyin</a>
           <ul>{liste(U["madde"])}</ul>
         </article>

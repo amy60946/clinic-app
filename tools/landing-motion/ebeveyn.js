@@ -46,11 +46,23 @@ async function open() {
     const db = JSON.parse(localStorage.getItem(K));
     JSON.parse(localStorage.getItem('__cek_pending') || '[]').filter((x) => x.kind !== 'change' && x.routine_group)
       .forEach((x) => { if (!db.clinic_task_suggestions.some((y) => y.id === x.id)) db.clinic_task_suggestions.push(x); });
-    db.clinic_sessions = (db.clinic_sessions || []).filter((x) => x.id === 'demo-ses-3').map((x) => ({ ...x, fee: 1200 }));
+    // Önizleme artık Mercek'le aynı depoyu kullanıyor; 'demo-ses-3' yoksa ailenin ilk gelecek planlı seansı
+    const ses = db.clinic_sessions || [], now = Date.now();
+    let keep = ses.filter((x) => x.id === 'demo-ses-3');
+    if (!keep.length) keep = ses.filter((x) => x.status === 'planned' && x.visible_to_family !== false && Date.parse(x.starts_at) > now).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)).slice(0, 1);
+    if (!keep.length) {   // ortak depoda seansları Mercek önizlemesi kurar; tek başına çekimde yarın 15:00 seansı burada eklenir
+      const l = (db.clinic_links || []).find((k) => k.id === 'demo-link' && k.status === 'active');
+      const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(15, 0, 0, 0);
+      if (l) keep = [{ id: 'demo-ses-3', link_id: l.id, clinic_id: l.clinic_id, clinician_id: l.clinician_id, duration_min: 45, kind: 'individual', mode: 'in_person',
+        room: 'Oda 2', location: 'Kadıköy', family_response: null, family_note: null, booked_by: 'clinic', offer_expires_at: null, series: true,
+        visible_to_family: true, starts_at: t.toISOString(), status: 'planned' }];
+    }
+    db.clinic_sessions = keep.map((x) => ({ ...x, fee: 1200 }));
     localStorage.setItem(K, JSON.stringify(db));
     localStorage.setItem('push-ask', `2:${Date.now()}`);   // "Haber verelim mi?" ön sorusu kayıtta çıkmasın
     localStorage.setItem('first-approval-seen', '1');      // "İlk onayın tamam!" kutlaması kayıtta çıkmasın (eski oyun adı ve "coin" yazıyor)
-  }, KEY);
+    return keep.map((x) => `${x.id} ${x.starts_at}`).join(', ') || 'yok';
+  }, KEY).then((r) => { if (process.env.MOTION_DEBUG) console.log('  seans:', r); });
   await page.reload();
   await page.waitForTimeout(2500);
   return { browser, ctx, page, cdp, device: d, name: 'phone' };

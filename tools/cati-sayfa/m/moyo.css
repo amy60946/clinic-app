@@ -319,11 +319,14 @@
 .sayfa-fiyat .ph h1 em { font-style: normal; color: var(--c-text); }
 .sayfa-fiyat .ph .sub { max-width: 700px; margin-top: 14px; font-size: clamp(16.5px, 15px + .3vw, 19px); }
 .sayfa-fiyat .ph + .sec { padding-top: clamp(24px, 3vw, 40px); }
-/* Kartın satırları iki kartta aynı hizada (fiyat, koşullar, düğme, liste): ≥ 861 px'te ortak satırlar (subgrid) */
+/* Kartın satırları iki kartta aynı hizada (fiyat, koşullar, satın alma notu, düğme, liste): ≥ 861 px'te ortak satırlar (subgrid).
+   8 Aralık 2026: 8 satır. 23 Kasım'da Premium'a "app-al" satırı eklenince kart 8 öğe oldu, ızgara 7 kaldı ve düğme ızgara dışında
+   dev bir daireye dönüştü; Ücretsiz kartta aynı satır boş yer tutar (.app-al.bos). */
 @media (min-width: 861px) {
-  .sayfa-fiyat .plans { grid-template-rows: repeat(7, auto); }
-  .sayfa-fiyat .plan { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; }
+  .sayfa-fiyat .plans { grid-template-rows: repeat(8, auto); }
+  .sayfa-fiyat .plan { display: grid; grid-row: span 8; grid-template-rows: subgrid; row-gap: 0; }
 }
+@media (max-width: 860px) { .app-al.bos { display: none; } }
 .sayfa-fiyat .plan { padding-top: 30px; }
 .sayfa-fiyat .plan.plus { padding-top: 29px; }
 .sayfa-fiyat .plan h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }

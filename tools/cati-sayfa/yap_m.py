@@ -259,7 +259,7 @@ pan = ''.join(f'''        <div class="nc-p" role="tabpanel" id="nc-p{k}" aria-la
 #   uzman: Moyo Uzman telefonda, danışan › Ev rutinleri › Haftalık: "Yatağını topla" adımının son 7 günü
 NZ = {
     'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (388, 140)},
-    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (391, 96)},
+    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (386, 103)},
     'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 62)},
 }
 TEL_G, TEL_Y, KENAR, CIKMA = 418, 872, 14, 1.18
