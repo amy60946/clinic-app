@@ -1,10 +1,10 @@
 {
  "_not": "Moyo Ebeveyn sayfası metinleri (yap_m.py okur). Tur 2, 19 Kasım 2026: çocuk adımı gerçek hayatta yapar, oyunda işaretler (oyunda yapmaz); rutin 'planlanır' (kurulmaz); uygulamalar 'birbirine bağlı' (tek platform değil); çocuğun zorlandığı anın kaydı kendi adımında; aynı cümle sayfada iki kez ya da çatı sayfayla bire bir geçmez. Tur 3: alt ve açılış görseli a ile, 'Neden Moyo' başlığı ve kartları a ile sabitlendi. Tur 4, 19 Kasım 2026 (kullanıcı kararları): h1 a ile sabitlendi (alt bilgideki slogan da bu); 'zorlanılan an' yerine 'zorlandığı an' (cümlede 'çocuğunuzun zorlandığı an', kısa etikette 'Zorlandığı anı kaydedin'); kayıt ses kaydı gibi okunmasın: 'not edersiniz', 'yazılı not'. 'Neden Moyo' giriş cümlesi (neden_giris, grup nlead) rutini ve notu NEDEN tuttuğunuzu söyler; bölümün tasarımı (ndzn) her nedenin yanında ilgili ekranın yakın çekimini gösterir (neden_ekran: etiket, görselin alt metni; geniş ve kısa kırpım ayrı). Tur 5, 19 Kasım 2026: nlead a ve ndzn a sabitlendi; giriş kısaldı (neden_giris tek metin), neden_ekran'da alt yalnızca bütün ekranı ve büyütülen şeridi anlatır.",
  "baslik": "Moyo Ebeveyn · Rutin, davranış kaydı ve ilerleme takibi",
- "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. 14 gün ücretsiz, kart gerekmez.",
+ "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. Ücretsiz, kart gerekmez.",
  "h1": "Çocuğunuzun rutinini ve zorlandığı anları takip edin",
  "alt": "Günlük rutini planlayın, davranışları kaydedin, ilerlemeyi hafta hafta görün. Dilerseniz uzmanınızla paylaşın.",
- "ince": "Moyo Ebeveyn 14 gün ücretsiz, kart bilgisi gerekmez.",
+ "ince": "Moyo Ebeveyn ücretsiz başlar, kart bilgisi gerekmez.",
  "isaretler": [
   "Reklam yok",
   "Çocuk hesabı gerekmez",
@@ -151,7 +151,7 @@
   ]
  ],
  "kapanis": "Çocuğunuzun günlük rutinine bugün başlayın.",
- "kapanis_ince": "Deneme bitince kendiliğinden ücret alınmaz, ücretsiz planla devam edebilirsiniz.",
+ "kapanis_ince": "Ücretsiz planla başlarsınız; kendiliğinden ücret alınmaz.",
  "sss": [
   [
    "Hangi yaş için uygun?",
@@ -191,7 +191,7 @@
   ],
   [
    "Ücreti nedir?",
-   "Moyo Oyun ücretsiz. Moyo Ebeveyn'in 14 günlük denemesinde bütün özellikler açıktır; planlar ve ayrıntılar <a href=\"ebeveyn-fiyat.html\">fiyat sayfasında</a>."
+   "Moyo Oyun ücretsiz. Moyo Ebeveyn ücretsiz planla başlar; planlar ve ayrıntılar <a href=\"ebeveyn-fiyat.html\">fiyat sayfasında</a>."
   ]
  ]
 }

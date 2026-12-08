@@ -51,7 +51,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
           <p class="price"><span class="amount fy-yesil">{e(U["tutar"])}</span></p>
           <div class="fy-kosul"><p>{e(U["alt"])}</p></div>
           <p class="app-al bos" aria-hidden="true"></p>
-          <a class="btn btn-ink block" href="{M.APP}#kayit">Ücretsiz deneyin</a>
+          <a class="btn btn-ink block" href="{M.APP}#kayit">Ücretsiz başlayın</a>
           <ul>{liste(U["madde"])}</ul>
         </article>
 
@@ -62,7 +62,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
           <p class="price"><span class="amount">{e(P["tutar"])}</span> <span class="unit">{e(P["birim"])}</span></p>
           <div class="fy-kosul"><p class="fy-yillik">ya da <b>{e(P["yillik"]).replace(" ", "&nbsp;")}</b>&nbsp;{e(P["yillik_birim"]).replace(" ", "&nbsp;")} <span class="fy-hediye">{e(P["yillik_rozet"])}</span></p><p>{e(P["donem"])}</p><p>{e(P["yenileme"])}</p></div>
           <p class="app-al"><svg class="satin-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>{e(F["satin"]["kart"])}</p>
-          <a class="btn btn-cta block" href="{M.APP}#kayit">14 gün ücretsiz deneyin</a>
+          <a class="btn btn-cta block" href="{M.APP}#kayit">Ücretsiz başlayın</a>
           <ul>{liste(P["madde"])}</ul>
         </article>
       </div>
@@ -89,7 +89,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
           <thead>
             <tr>
               <th scope="col">Özellik</th>
-              <th scope="col"><b>{e(U["ad"])}</b><span>Deneme bitince</span></th>
+              <th scope="col"><b>{e(U["ad"])}</b><span>Süre sınırı yok</span></th>
               <th scope="col"><b>{e(P["ad"])}</b><span>Aylık ya da yıllık</span></th>
             </tr>
           </thead>
@@ -109,7 +109,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
     <div class="wrap">
       <div class="closing">
         <h2 id="h-dene">{e(F["kapanis"])}</h2>
-        <div class="actions"><a class="btn btn-cta" href="{M.APP}#kayit">Ücretsiz deneyin</a><a class="btn btn-line" href="{M.APP}#giris">Giriş yap</a></div>
+        <div class="actions"><a class="btn btn-cta" href="{M.APP}#kayit">Ücretsiz başlayın</a><a class="btn btn-line" href="{M.APP}#giris">Giriş yap</a></div>
         <p class="fine">{e(F["kapanis_ince"])}</p>
       </div>
     </div>
