@@ -111,7 +111,7 @@ sss = ''.join(f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>' for q
 # altında telif satırı. Kurumsal sayfalar (hakkimizda.html, guven.html) ayrı dosyalar; disa_aktar.py gerçek adreslere çevirir.
 def sutun(baslik, baglar): return f'<div class="altb-s"><h3>{baslik}</h3><ul>' + ''.join(f'<li><a href="{h}"{" target=\"_blank\" rel=\"noopener\"" if h.startswith("https://claude.ai") else ""}>{t}</a></li>' for t, h in baglar) + '</ul></div>'
 altbilgi = (f'<footer class="altb"><div class="ic"><div class="altb-kutu">'
-            f'<div class="altb-s altb-marka"><a class="logo" href="#" aria-label="Moyo">{LOGO}</a><p class="altb-slogan">{K["altbilgi_slogan"]}</p></div>'
+            f'<div class="altb-s altb-marka"><a class="logo" href="#" aria-label="Moyo"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="altb-slogan">{K["altbilgi_slogan"]}</p></div>'
             + sutun('Uygulamalar', [('Moyo Ebeveyn', 'ebeveyn.html'), ('Moyo Oyun', '#sonraki'), ('Moyo Uzman', MERCEK)])
             + sutun('Kurumsal', [('Hakkımızda', 'hakkimizda.html'), ('Güvenlik ve gizlilik', 'guven.html'), ('Destek', SITE + 'destek')])
             + sutun('Yardım', [('Nasıl çalışır', '#giris'), ('Sıkça sorulan sorular', '#sss')])
@@ -132,7 +132,7 @@ html = f'''<!doctype html><html lang="tr"{VARS}><head><meta charset="utf-8"><met
 <meta property="og:title" content="{e(SEO["og_baslik"])}"><meta property="og:description" content="{e(SEO["aciklama"])}">
 <link rel="icon" href="img/favicon-moyo.svg" type="image/svg+xml"><link rel="stylesheet" href="ortak.css"><link rel="stylesheet" href="c.css"><link rel="stylesheet" href="beyaz.css"><link rel="stylesheet" href="v4.css"><link rel="stylesheet" href="c-18.css">
 {GRUPLAR}</head><body class="sayfa-c beyaz">
-<header class="ust"><div class="ic"><a class="logo" href="#" aria-label="Moyo">{LOGO}</a><nav class="menu" aria-label="Ana menü"><a href="#giris">Nasıl çalışır</a><a class="kitle" href="ebeveyn.html">Ebeveynler için</a><a class="kitle" href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a></nav><div class="sag"><a class="hap cizgi k" href="#">Giriş yap</a><a class="hap dolu k" href="#">Ücretsiz başlayın</a>
+<header class="ust"><div class="ic"><a class="logo" href="#" aria-label="Moyo"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><nav class="menu" aria-label="Ana menü"><a href="#giris">Nasıl çalışır</a><a class="kitle" href="ebeveyn.html">Ebeveynler için</a><a class="kitle" href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a></nav><div class="sag"><a class="hap cizgi k" href="#">Giriş yap</a><a class="hap dolu k" href="#">Ücretsiz başlayın</a>
 <details class="dar-menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-ac" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="m-kapat" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
 <nav aria-label="Menü"><a href="#giris">Nasıl çalışır</a><a href="ebeveyn.html">Ebeveynler için</a><a href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a><a class="yalniz-dar" href="#">Giriş yap</a></nav></details></div></div></header>
 <main>

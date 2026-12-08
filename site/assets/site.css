@@ -820,3 +820,20 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--c-line-2); padd
 .satin li span { font-size: 14px; color: var(--c-text-2); }
 .satin-not { margin: 14px 0 0; font-size: 14px; color: var(--c-text-2); }
 @media (max-width: 760px) { .satin { padding: 18px 16px; } .satin ol { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kopyalama engeli (8 Aralık 2026): metin seçilmez, iOS'ta uzun basma menüsü açılmaz, görsel sürüklenmez; form alanları serbest */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
+/* Başlık ve alt bilgide yazının yanında uygulama simgesi (8 Aralık 2026, kullanıcı kararı) */
+.logo .logo-ikon { display: block; width: 28px; height: 28px; flex: none; border-radius: 23%; }
+.logo:has(.logo-ikon) { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Fiyat sayfası (8 Aralık 2026, kullanıcı kararı): açılıştaki "3 aileye kadar" altında Moyo moru çizgi; Ücretsiz kartı renkli;
+   üç kart yan yana, önerilen Pro (çerçeve + "Önerilen") */
+.ph-fiyat h1 .yesil { background: linear-gradient(transparent 82%, #6670EE 82%, #6670EE 94%, transparent 94%); }
+.plans:has(.plan.free) { grid-template-columns: repeat(3, minmax(0, 368px)); }
+.plan.free { background: #F2F2FE; border-color: #D9DBFB; box-shadow: none; }
+.plan.free h2 { color: #4C57D9; }
+.plan .oner { position: absolute; top: 18px; right: 20px; margin: 0; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: var(--r-pill); background: var(--c-ink); color: var(--c-on-dark); }
+@media (max-width: 1100px) { .plans:has(.plan.free) { grid-template-columns: minmax(0, 520px); } }
