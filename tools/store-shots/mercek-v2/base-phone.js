@@ -1,5 +1,7 @@
 // Ortak (telefon): kit.open('iphone') 390×844 ×3 + Nazlı → Deniz (yalnız enjekte edilen deneme veritabanında) + imleç / dokunma halkası gizli
-process.env.SHOT_URL = process.env.SHOT_URL || 'file://' + __dirname + '/out/clinic.html';
+// Önizleme: SHOT_URL, yoksa out/clinic.html, o da yoksa depodaki preview/out/clinic.html (bash preview/build.sh)
+const _fs = require('fs'), _path = require('path');
+process.env.SHOT_URL = process.env.SHOT_URL || 'file://' + (_fs.existsSync(__dirname + '/out/clinic.html') ? __dirname + '/out/clinic.html' : _path.resolve(__dirname, '../../../preview/out/clinic.html'));
 const kit = require('../../landing-motion/kit');
 kit.DEVICES.iphone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, cursor: 'touch', out: [390, 844],
   userAgent: kit.DEVICES.phone.userAgent };
@@ -17,6 +19,8 @@ async function start(opt = { more: true }) {
     (db.clinic_link_labels || []).filter((l) => db.clinic_links.some((x) => x.id === l.link_id && x.child_id === 'c-nazli')).forEach((l) => { l.label = null; });
     // v3: bütün uzman bildirimleri okunmuş (zil rozeti her karede aynı: yok)
     if (!process.env.KEEPNOTIF) (db.notifications || []).forEach((n) => { if (n.app === 'clinic' && !n.read_at) n.read_at = n.created_at; });   // pano karesinde okunmamışlar kalır (zil işareti)
+    // 8 Aralık 2026: ailenin bekleyen saat önerisi yok ("Sıradaki seans" şeridi her karede sarı "Aile yeni saat öneriyor" olmasın)
+    db.clinic_session_requests = [];
     localStorage.setItem(KEY, JSON.stringify(db));
   }, KEY);
   await p.reload();

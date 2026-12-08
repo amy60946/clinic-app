@@ -1,4 +1,4 @@
-// Mercek sitesinin durağan ekran görüntüleri (24 Kasım 2026, ebeveyn eğitimi kapalıyken yeniden): uydurma veri, imleç yok.
+// Mercek sitesinin durağan ekran görüntüleri (24 Kasım 2026, ebeveyn eğitimi kapalıyken yeniden; 8 Aralık 2026 yeni görünümle): uydurma veri, imleç yok.
 // Önce: `bash preview/build.sh`. Kullanım: node tools/mercek-onizleme/cek.js [neden-oneri neden-kayit neden-seans pano]
 // Çıktı (site/assets): neden-oneri.webp, neden-kayit.webp, neden-seans.webp (640 × 250 nokta, ×2 → 1280 × 500; "Neden Moyo Mercek"
 // kartları) ve pano-2x.webp (1440 × 900, ×2 → 2880 × 1800; danışan panosu). Pano için renkli işaretlerin 1440 × 900 düzlemindeki
@@ -32,20 +32,8 @@ async function kirp(p, name, x, y, w = 640, h = 250) {
   const p = s.page;
   try {
     if (want('pano')) {
-      // pano ekranı doldursun: "Danışanlar (" başlığı üstten 22 noktada (tools/landing-motion/scenes/pano.js ile aynı hizalama)
-      await p.evaluate(() => {
-        const el = [...document.querySelectorAll('div,span')].find((e) => e.childElementCount === 0 && e.textContent.trim().startsWith('Danışanlar (') && e.getBoundingClientRect().width > 0);
-        let c = el.parentElement;
-        for (; c; c = c.parentElement) { const st = getComputedStyle(c); if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && c.scrollHeight > c.clientHeight) break; }
-        (c || document.scrollingElement).scrollTop += el.getBoundingClientRect().top - 22;
-      });
-      // Panonun üstündeki kısa açıklama "Senin sıran" başlığını da anlatıyor; Takip Planı ve ebeveyn eğitimi kapalıyken o bölüm hiç
-      // oluşmadığı için (attention.ts) görselde gizlenir (24 Kasım 2026). Uygulamadaki metin 3edf312'de iki başlığa göre düzeltildi;
-      // o değişiklik önizlemeye girince bu gizleme kaldırılıp pano yeniden çekilebilir.
-      await p.evaluate(() => {
-        const el = [...document.querySelectorAll('div')].find((e) => e.textContent.trim().startsWith('Danışanların üç başlık altında') && e.getBoundingClientRect().height < 80 && e.getBoundingClientRect().width > 0);
-        if (el) el.style.display = 'none';
-      });
+      // 8 Aralık 2026 (yeni görünüm): web'de solda yan panel, sağda "Danışanlar" sayfası; sayfa ekranı zaten doldurduğu için kaydırılmaz.
+      // Eski sürümdeki açıklama paragrafı (ve onu gizleme adımı) uygulamada yok.
       await temiz(p); await p.mouse.move(1439, 899); await p.waitForTimeout(900);
       const png = path.join(TMP, 'pano.png');
       await p.screenshot({ path: png });
@@ -55,7 +43,7 @@ async function kirp(p, name, x, y, w = 640, h = 250) {
         const leaf = (re) => [...document.querySelectorAll('div,span')].find((e) => e.childElementCount === 0 && re.test(e.textContent.trim()) && e.getBoundingClientRect().width > 0);
         const rect = (e) => { const b = e.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; };
         const hepsi = leaf(/^Hepsi$/), mert = leaf(/^Mert Örnek$/);
-        const chip = (e) => { let c = e; while (c.parentElement && c.parentElement.getBoundingClientRect().height < 60) c = c.parentElement; return c; };
+        const chip = (e) => { let c = e; while (c.parentElement && c.parentElement.getBoundingClientRect().height < 60 && c.parentElement.getBoundingClientRect().width < 300) c = c.parentElement; return c; };
         const a = rect(chip(hepsi)), b = rect(chip(mert));
         const sec = (re) => {
           const h = leaf(re); const hb = rect(h);
@@ -67,24 +55,39 @@ async function kirp(p, name, x, y, w = 640, h = 250) {
       });
       console.log('pano işaretleri (1440 × 900):', JSON.stringify(r));
     }
-    await openClient(p);                                   // Nazlı; Ev Rutinleri'yle açılır
+    // Çekimdeki çocuğun adı 8 Aralık 2026'dan beri uydurma "Mira" (tools/landing-motion/data.js). Web'de danışan Ev Rutinleri'yle açılır.
+    await openClient(p, 'Mira');
     if (want('neden-kayit')) {
-      await vis(p, 'Kahvaltını yap').first().click(); await p.waitForTimeout(1500);
-      const b = await box(vis(p, 'Son 4 hafta, gün gün'));
+      // adım ayrıntısı: "Son 12 hafta, gün gün" listesi (adın başında simge var, bu yüzden sondan eşleşir)
+      await p.getByText(/Kahvaltını yap$/).filter({ visible: true }).first().click(); await p.waitForTimeout(1500);
+      const b = await box(p.getByText(/^Son \d+ hafta, gün gün$/).filter({ visible: true }));
       await kirp(p, 'neden-kayit', b.x - 6, b.y - 4);              // başlık + dört gün, alt kenar satır sınırında
       await p.locator('[aria-label="Kapat"]').filter({ visible: true }).last().click(); await p.waitForTimeout(900);
     }
     if (want('neden-oneri')) {
       await p.getByText(/Aileye öner$/).filter({ visible: true }).first().click(); await p.waitForTimeout(1500);
-      const c = await box(vis(p, 'Sabah rutini'));
-      await kirp(p, 'neden-oneri', c.x - 34, c.y - 76);             // iki sıra rutin kartı tam, üçüncü sütun taşar
+      const c = await vis(p, 'Sabah rutini').last().boundingBox();   // pencerenin içindeki kart (arkadaki Ev Rutinleri'nde de aynı ad var)
+      await kirp(p, 'neden-oneri', c.x - 34, c.y - 68);             // iki sıra rutin kartı tam, üçüncü sütun taşar
       await p.locator('[aria-label="Kapat"]').filter({ visible: true }).last().click(); await p.waitForTimeout(900);
     }
     if (want('neden-seans')) {
+      // seans › Hazırlık "Bak" bloğu: yaklaşan ikinci seans (ilkinde ailenin saat önerisi kartı en üstte durur)
       await vis(p, 'Seanslar').first().click(); await p.waitForTimeout(1500);
-      await vis(p, '11 Kas Çar').first().click(); await p.waitForTimeout(1800);
-      const t = await box(p.getByText(/^Son seanstan bu yana/).filter({ visible: true }));
-      await kirp(p, 'neden-seans', t.x - 14, t.y - 12);
+      await p.getByText(/^\d{1,2} (Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara) (Pzt|Sal|Çar|Per|Cum|Cmt|Paz)$/).filter({ visible: true }).nth(1).click(); await p.waitForTimeout(1800);
+      if (await p.getByText('Aile yeni saat öneriyor').filter({ visible: true }).count()) throw new Error('seçilen seansta saat önerisi kartı var');
+      // kırpım: "BAK" başlığından başlar, ilk iki konu; yatayda kart ortada (iki yanda 30 nokta zemin)
+      const bak = await box(p.getByText(/^BAK/).filter({ visible: true }));
+      const kart = await p.evaluate((y) => {
+        const d = [...document.querySelectorAll('div')].filter((e) => { const r = e.getBoundingClientRect(); return r.top > y && r.top < y + 40 && r.width > 400 && r.height > 150 && getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)'; })
+          .sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
+        if (!d) return null;
+        // görselde yalnız ilk iki konu: kartın kalan satırları (ve "+ n konu" satırı) gizlenir, kart ikinci satırda kapanır
+        [...d.children].slice(2).forEach((c) => { c.style.display = 'none'; });
+        const r = d.getBoundingClientRect();
+        return { x: r.left, w: r.width };
+      }, bak.y);
+      if (!kart) throw new Error('Bak kartı bulunamadı');
+      await kirp(p, 'neden-seans', kart.x + kart.w / 2 - 320, bak.y - 14);
     }
     if (p.errors.length) console.log('sayfa hataları:', JSON.stringify(p.errors.slice(0, 3)));
   } finally { await s.browser.close(); }

@@ -10,7 +10,7 @@ const inject = require('./inject');
 const data = require('./data');
 const editDb = require('../store-shots/editdb');
 
-const SHOT_TIME = process.env.SHOT_TIME || '2026-11-09T09:40:00+03:00';   // pazartesi sabahı: grafiklerin son haftası tam
+const SHOT_TIME = process.env.SHOT_TIME || '2026-12-07T09:40:00+03:00';   // pazartesi sabahı: grafiklerin son haftası tam (8 Aralık 2026: geri alma kaydı 1 Aralık'tan beri)
 const URL = process.env.SHOT_URL || 'file://' + path.resolve(__dirname, '../../preview/out/clinic.html');
 const TMP = process.env.MOTION_TMP || path.join(os.tmpdir(), 'landing-motion');
 const OUT = path.join(__dirname, 'out');
@@ -21,6 +21,7 @@ const FORMAT = process.env.MOTION_FORMAT === 'jpeg' ? 'jpeg' : 'png';   // ekran
 const EXT = FORMAT === 'png' ? 'png' : 'jpg';
 const POST_CURSOR = process.env.MOTION_IMLEC === 'sonra';            // imleç kayıttan sonra çizilir (imlec.py)
 const ID = 'demo-clinician';
+const YASAK = 'ClinicApp|ParentApp|Nazlı|veritabanı güncellemesi|Bir şeyler ters gitti|yüklenemedi|kaydedilemedi|Kaydedilemedi';
 
 const DEVICES = {
   // Sayfa 2 katı çözünürlükte çizilir; ekran kaydı 1440×900'e indirilmiş kareler verir (keskin yazı)
@@ -51,13 +52,15 @@ async function open(device = 'desktop', opt = {}) {
   const z = d.zoom || 1;
   const ctx = await browser.newContext({
     viewport: z === 1 ? d.viewport : { width: d.viewport.width * z, height: d.viewport.height * z },
-    deviceScaleFactor: z === 1 ? (opt.dsf || d.deviceScaleFactor) : d.deviceScaleFactor / z,   // MOTION_DSF: ağır sayfada daha az çizim (kare kaçmasın) isMobile: d.isMobile, hasTouch: d.hasTouch, userAgent: d.userAgent,
+    deviceScaleFactor: z === 1 ? (opt.dsf || d.deviceScaleFactor) : d.deviceScaleFactor / z,   // MOTION_DSF: ağır sayfada daha az çizim (kare kaçmasın)
+    isMobile: d.isMobile, hasTouch: d.hasTouch, userAgent: d.userAgent,
     locale: 'tr-TR', timezoneId: 'Europe/Istanbul', colorScheme: 'light',
   });
   await ctx.addInitScript(inject.shiftDate, Date.parse(SHOT_TIME));
   await ctx.addInitScript(inject.cursor, d.cursor);
   await ctx.addInitScript(inject.brand, { from: 'ClinicApp', to: 'Moyo Mercek' });
   await ctx.addInitScript(inject.brand, { from: 'ParentApp', to: 'Moyo' });   // aile uygulamasının yeni adı (11 Kasım 2026)
+  await ctx.addInitScript(inject.brand, { from: 'Nazlı', to: 'Mira' });       // uydurma çocuk adı (8 Aralık 2026; data.js veriyi de değiştirir)
   await ctx.addInitScript(inject.clipboard);
   const page = await ctx.newPage();
   page.errors = [];
@@ -71,7 +74,8 @@ async function open(device = 'desktop', opt = {}) {
   await page.goto(URL);
   await page.waitForTimeout(2500);
   await page.evaluate(editDb);
-  await page.evaluate(data.extra, { more: !!opt.more });
+  const ex = await page.evaluate(data.extra, { more: !!opt.more });
+  if (process.env.MOTION_DEBUG) console.log('  veri:', JSON.stringify(ex));
   await page.evaluate(data.flags, ID);
   await page.reload();
   await page.waitForTimeout(2500);
@@ -181,6 +185,11 @@ class Human {
     }
     throw new Error(`hedef yok ya da görünmüyor: ${target}`);
   }
+  // Ekranda olmaması gereken yazı (eski ad, gerçek görünen çocuk adı, hata ya da "veritabanı güncellemesi bekleniyor"): sayfa hatası olarak yazılır
+  async guard() {
+    const bad = await this.p.evaluate((re) => { const m = document.body.innerText.match(new RegExp(re)); return m && m[0]; }, YASAK).catch(() => null);
+    if (bad && !this.p.errors.includes(`ekranda: ${bad}`)) this.p.errors.push(`ekranda: ${bad}`);
+  }
   async has(target, o = {}) { try { await this.point(target, o); return true; } catch (e) { return false; } }
 
   async hover(target, o = {}) {
@@ -213,6 +222,7 @@ class Human {
     await this.press();
     this.log(`click ${typeof target === 'string' ? target : ''}`);
     await sleep(o.after ?? this.between(900, 1500));
+    await this.guard();
     if (o.poster) this.poster();
   }
 
@@ -242,7 +252,7 @@ class Human {
     await sleep(o.after ?? this.between(900, 1300));
   }
 
-  // Küçük teker adımlarıyla (masaüstü) ya da parmakla sürükleyerek (telefon) kaydır; dy > 0 aşağı
+  // Küçük teker adımlarıyla (masaüstü) ya da parmakla sürükleyerek (telefon) kaydır; dy > 0 aşağı. o.yatay: imlecin altındaki alanı sağa kaydırır (tablo)
   async scroll(dy, o = {}) {
     if (o.beat) this.beat(o.beat);
     const ms = o.ms ?? clamp(520 + Math.abs(dy) * 0.9, 600, 900);
@@ -252,7 +262,7 @@ class Human {
     for (let i = 1; i <= n; i++) {
       const k = await this.tick();
       const want = Math.round(dy * easeInOut(i / n));
-      if (want !== done) { await this.p.mouse.wheel(0, want - done); done = want; this.motion.push(k); }
+      if (want !== done) { await (o.yatay ? this.p.mouse.wheel(want - done, 0) : this.p.mouse.wheel(0, want - done)); done = want; this.motion.push(k); }
     }
     await sleep(o.after ?? this.between(700, 1100));
   }

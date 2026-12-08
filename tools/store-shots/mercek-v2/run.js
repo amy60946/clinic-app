@@ -8,7 +8,7 @@ const BAD = /Sorumlu|Güne hazır sabah|Sakin akşam|eğitim|Eğitim|EĞİTİM|m
   fs.mkdirSync(OUT, { recursive: true });
   for (const id of Object.keys(SCREENS)) {
     if (ONLY.length && !ONLY.includes(id)) continue;
-    if (id === '01') process.env.KEEPNOTIF = '1'; else delete process.env.KEEPNOTIF;
+    if (id === '02') process.env.KEEPNOTIF = '1'; else delete process.env.KEEPNOTIF;
     const s = await base.start(); const p = s.page;
     try {
       await SCREENS[id](p);

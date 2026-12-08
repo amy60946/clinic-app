@@ -73,8 +73,45 @@ function extra(opt) {
     ses('lm-ses-kerem', 'shot-link-kerem', wk(4), '10:30', { min: 60, kind: 'intake', fee: 1500, ok: true });
     ses('lm-ses-poyraz', 'lm-link-poyraz', wk(5), '13:00', { by: M2, room: 'room-2' });
   }
+  // 8 Aralık 2026: hedef davranışların geçmişi (yalnız çekim). Önizlemede olaylar son iki haftada; rapor "az veri" diyordu.
+  // Üç hedef davranışa 12 haftalık, yavaşça azalan uydurma kayıt eklenir (ağlama sayısı ve süresi, vurma sayısı, yatma direnci süresi).
+  if (db.clinic_target_behaviors && db.behavior_incidents && !db.lmHistory) {
+    const mine = db.clinic_target_behaviors.filter((b) => b.link_id === 'demo-link' && !b.archived);
+    const by = (t) => mine.find((b) => b.title === t);
+    const tpl = db.behavior_incidents.find((i) => i.link_id === 'demo-link' && i.behavior_id);
+    let n = 0;
+    const back = 86;
+    mine.forEach((b) => { b.started_at = ago(back * 1440); b.created_at = ago(back * 1440); });
+    const add = (b, day, h, p) => {
+      if (!b || !tpl) return;
+      db.behavior_incidents.push({ ...tpl, id: `lm-inc-${++n}`, behavior_id: b.id, log_type: b.log_type, log_types: b.log_types || [b.log_type],
+        occurred_at: at(day, h, 10), created_at: at(day, h, 30), count: null, duration_min: null, antecedent: '', consequence: '', strategy: '', response: null,
+        antecedent_choice: null, consequence_choice: null, ...p });
+    };
+    const ag = by('Ekranı kapatırken ağlama'), vu = by('Kardeşine vurma'), ya = by('Yatma saati direnci');
+    const AG = [['Akşam yemeği için tableti kapatması istendi', 'Ağladı, tableti yere bıraktı'], ['Çizgi film bitince televizyon kapatıldı', 'Bağırdı, odasına gitti'],
+      ['Banyo saati geldi, tablet kapatıldı', 'Ağladı, banyoya geç geldi'], ['Oyun süresi bitti', 'Söylendi, biraz ağladı']];
+    const ST = ['', '5 dakika önce uyar', 'Önce–sonra cümlesi kur', 'Sakin kal, kısa konuş'];
+    for (let w = 2; w <= 11; w++) {
+      const per = w >= 8 ? 4 : w >= 5 ? 3 : 2;            // eski haftalarda daha sık
+      for (let k = 0; k < per; k++) {
+        const d = w * 7 + k * 2 + 1, [a, c] = AG[(w + k) % AG.length];
+        add(ag, d, 18 + (k % 3), { antecedent: a, consequence: c, duration_min: Math.max(5, Math.round(6 + w * 1.1 - k)), strategy: ST[(w + k) % ST.length], response: Math.max(1, Math.min(5, 5 - Math.floor(w / 3) + (k % 2))) });
+      }
+      add(vu, w * 7 + 3, 17, { count: Math.max(2, Math.round(2 + w * 0.6)), strategy: w > 6 ? '' : 'Hemen ve sakin araya gir', response: w > 6 ? 2 : 3 });
+      add(ya, w * 7 + 2, 21, { duration_min: Math.round(15 + w * 2.2), strategy: 'Aynı sırayla yatma rutini', response: w > 6 ? 2 : 3 });
+    }
+    db.lmHistory = true;
+  }
+
+  // Ailenin bekleyen saat önerisi çekimde yok (8 Aralık 2026): seans penceresinin üstünü kaplıyordu; şerit "Sıradaki seans" olarak görünür
+  if (db.clinic_session_requests) db.clinic_session_requests = db.clinic_session_requests.filter((r) => r.status !== 'pending');
+
+  // Çocuğun adı: tanıtım kayıtlarında "Nazlı" yerine uydurma "Mira" (8 Aralık 2026, ana oturumun isteği; kit.js ayrıca ekrandaki yazıyı da değiştirir)
+  (db.children || []).forEach((c) => { if (c.name === 'Nazlı') c.name = 'Mira'; });
+
   localStorage.setItem(KEY, JSON.stringify(db));
-  return { sessions: (db.clinic_sessions || []).length, clients: db.clinic_links.length };
+  return { sessions: (db.clinic_sessions || []).length, clients: db.clinic_links.length, behaviors: (db.clinic_target_behaviors || []).length, history: (db.behavior_incidents || []).filter((i) => String(i.id).startsWith('lm-inc-')).length };
 }
 
 // Açılışta türetilen bildirimler: en yeni davranış kaydı dışında hepsi okunmuş (zil sakin görünür)
