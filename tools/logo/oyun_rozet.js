@@ -5,8 +5,9 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [src, out] = process.argv.slice(2);
 const LOGO = path.join(__dirname, '../../site/assets/logo');
+const ESKI = path.join(__dirname, 'kaynak/eski');   // lacivert / yeşil yazılar 8 Aralık 2026'da sayfalardan kalktı; bu araç (ayrı karar) için burada
 const b64 = f => 'data:' + (f.endsWith('.svg') ? 'image/svg+xml' : 'image/png') + ';base64,' + fs.readFileSync(f).toString('base64');
-const ICON = b64(src), IKON = b64(path.join(LOGO, 'ikon-moyo.svg')), LAC = b64(path.join(LOGO, 'moyo-lacivert.svg')), YES = b64(path.join(LOGO, 'moyo-yesil.svg')), BEY = b64(path.join(LOGO, 'moyo-beyaz.svg'));
+const ICON = b64(src), IKON = b64(path.join(LOGO, 'ikon-moyo.svg')), LAC = b64(path.join(ESKI, 'moyo-lacivert.svg')), YES = b64(path.join(ESKI, 'moyo-yesil.svg')), BEY = b64(path.join(LOGO, 'moyo-beyaz.svg'));
 const ALT = {
   // A · Rozet: Moyo'nun kendi ikonu, beyaz halkalı küçük kare
   a: `<img src="${IKON}" style="position:absolute;right:76px;bottom:76px;width:286px;height:286px;border-radius:64px;box-shadow:0 0 0 16px #fff,0 18px 40px rgba(0,0,0,.35)">`,

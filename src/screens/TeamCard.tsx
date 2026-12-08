@@ -10,6 +10,7 @@ import {
 } from '../lib/clinic';
 import { track } from '../lib/track';
 import { errorText } from '../lib/errors';
+import { useCached } from '../lib/cached';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 const daysTo = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5));
@@ -63,12 +64,14 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
   me: ClinicianMe; team: Member[]; onChanged: () => void; onUpgrade: () => void; onLeft: () => void;
 }) {
   const owner = me.role === 'owner';
-  const [team, setTeam] = useState<Team | null>(null);
+  // Önce eldeki ekip, arkada yenileme ("Moyo Mercek: G2"); okunamazsa ana ekranın listesi (initial)
+  const teamC = useCached<Team | null>('team', loadTeam);
+  const team = teamC.data ?? null;
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<RequestResult | null>(null);
-  const reload = useCallback(() => { loadTeam().then(setTeam).catch(() => setTeam(null)); }, []);
-  useEffect(() => { reload(); }, [reload]);
+  const reloadTeam = teamC.reload;
+  const reload = useCallback(() => { reloadTeam(); }, [reloadTeam]);
   const members = team?.members ?? initial;
   const requests = team?.requests ?? [];
   const seats = team?.seat_limit ?? me.seat_limit;

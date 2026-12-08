@@ -12,7 +12,7 @@ import { Goal, listGoals } from '../../lib/clinic';
 import { contentBytes } from '../../lib/report';
 import { loadSentReports, shareReport, type SentReport } from '../../lib/reportShare';
 import { buildTrend, WEEK_OPTIONS, DEFAULT_WEEKS } from '../../lib/trendCore';
-import { getTrendSource, loadSampleSource, type TrendSource } from '../../lib/trendData';
+import { getTrendSource, loadSampleSource, peekTrendSource, type TrendSource } from '../../lib/trendData';
 import { buildTrendHtml } from '../../lib/trendHtml';
 import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare';
 import { parseDate } from '../../lib/metrics';
@@ -51,7 +51,11 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const ai = cfg.flag(REPORT_AI_FLAG);
   const v2 = cfg.flag(REPORT_V2_FLAG);
   const childLabel = data.child?.name ?? client.child_name;
-  const [src, setSrc] = useState<Src>({ state: 'loading' });
+  // Bellekte kaynak varsa beklemeden çizilir; danışan verisi arkada yenilenince ekran "yükleniyor"a dönmez ("Moyo Mercek: G2")
+  const [src, setSrc] = useState<Src>(() => {
+    const s = data.sample ? undefined : peekTrendSource(client.link_id, today, data.abc);
+    return s ? { state: 'ok', src: s } : { state: 'loading' };
+  });
   const [weeks, setWeeks] = useState(DEFAULT_WEEKS);
   const [view, setView] = useState<'u' | 'a'>('u');
   const [pick, setPick] = useState<string | null>(null);
@@ -61,8 +65,8 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
 
   const load = useCallback(async (fresh = false) => {
     if (data.sample) { setSrc({ state: 'ok', src: await loadSampleSource(today) }); return; }
-    setSrc({ state: 'loading' });
-    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) { setSrc({ state: 'error', text: errorText(e) }); }
+    setSrc((s) => (s.state === 'ok' ? s : { state: 'loading' }));
+    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) { setSrc((s) => (s.state === 'ok' ? s : { state: 'error', text: errorText(e) })); }
   }, [client.link_id, client.child_id, today, data]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!data.sample) markReportSeen(me.id); track('report.trend_open', { weeks: DEFAULT_WEEKS }); }, []);

@@ -71,7 +71,7 @@ def bas(baslik, aciklama, yol, oniz=None):
 <meta property="og:description" content="{e(aciklama)}">
 <meta property="og:url" content="{KOK}{yol}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2D294E">
+<meta name="theme-color" content="#F7F7F8">
 <link rel="icon" href="img/favicon-moyo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="m/site.css">
 <link rel="stylesheet" href="m/moyo.css">
@@ -91,9 +91,9 @@ def ust(sayfa):
       <nav aria-label="Ana menü"><ul>
         <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Moyo</a></li><li><a href="{FIYAT}"{simdi}>Fiyat</a></li><li><a href="{a}#sss">SSS</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Moyo Ekosistemi</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
       </ul></nav>
-      <div class="acts"><a class="pill pill-line" href="{APP}#giris">Giriş yap</a><a class="pill pill-cta" href="{APP}#kayit">Ücretsiz deneyin</a></div>
+      <div class="acts"><a class="pill pill-line" href="{APP}#giris">Giriş yap</a><a class="pill pill-cta" href="{APP}#kayit">Ücretsiz başlayın</a></div>
     </div>
-    <a class="pill pill-cta nav-cta" href="{APP}#kayit">Ücretsiz deneyin</a>
+    <a class="pill pill-cta nav-cta" href="{APP}#kayit">Ücretsiz başlayın</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü">
       <svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -111,7 +111,7 @@ def alt(sayfa):
   <div class="wrap">
     <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa">{LOGO}</a><p class="slogan">{e(E["h1"])}</p></div>
     <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{FIYAT}"{simdi}>Fiyat</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
-    <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Ücretsiz deneyin</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
+    <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Ücretsiz başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>
     <div><h2 class="fh">Yasal</h2><ul><li><a href="{SITE}yasal/gizlilik">Gizlilik Politikası</a></li><li><a href="{SITE}yasal/kosullar-parentapp">Kullanım Koşulları</a></li><li><a href="{SITE}yasal/kvkk-basvuru">KVKK başvurusu</a></li></ul></div>
     <div class="legal"><span>© 2026 Moyo</span><span>Ekranlardaki adlar örnektir. Bu sayfa çerez, reklam pikseli ya da analiz aracı kullanmaz.</span></div>
@@ -128,7 +128,7 @@ def alt(sayfa):
 # Sahne iki ölçüde çizilir (tek kaynak SAHNE): geniş (620×470: oyun solda, telefon sağda oyunun sağdaki "Oyun görevleri"
 # panelini örter) ve dar (350×494, ≤ 520 px: oyun üstte, telefon altta ortada, oyunun alt satırlarını örter). Her parça
 # sahne biriminde (x, y, g, y) kutu; CSS değişkenlerine yüzde olarak yazılır (--gx… geniş, --dx… dar). Ekran içi noktalar
-# gerçek görüntülerden ölçüldü: e-rutinler "Dişlerini fırçala" satırı 30–570 × 637–748 (600×1298), e-onay "Onayla"
+# gerçek görüntülerden ölçüldü: e-rutinler "Dişlerini fırçala" satırı 31–569 × 715–898 (600×1298; 8 Aralık 2026 çekimi, önce 30–570 × 637–748), e-onay "Onayla"
 # 342–568 × 1160–1245, c-oyun-liste ilk satır 85–815 × 150–243 ve "Yaptım" 678–802 × 160–197 (1200×554).
 # Yollar cihazların ALTINDA çizilir (yalnız koyu zemindeki parçası görünür); çip ise üstte, yolun tamamında yürür.
 # y1/y2: çipin tam yolu (telefondaki satır → oyundaki satır; "Yaptım" → "Onayla"); s1/s2: durağan hâlde (hareket azaltma, betik yok)
@@ -138,9 +138,9 @@ SAHNE = {
     'g': {'boy': (620, 470),
           'oyun': (0, 93, 600, 277), 'tel': (421, 8, 199, 416.5), 'tel_pay': 6,
           'etk-oyun': (0, 93), 'etk-tel': (520.5, 424.5),
-          'h-rutin': (433, 209.5, 175, 41), 'h-satir': (40, 166, 370, 51), 'h-yaptim': (335, 169, 70, 27), 'h-onay': (530, 372, 78, 34),
+          'h-rutin': (433.5, 234, 174, 63), 'h-satir': (40, 166, 370, 51), 'h-yaptim': (335, 169, 70, 27), 'h-onay': (530, 372, 78, 34),
           'tik': (370, 182), 'n2': (283, 36.5), 'n4': (336.5, 417),
-          'y1': 'M440 229C432 150 430 72 384 54Q260 6 146 72C124 92 120 150 122 191',
+          'y1': 'M440 265C432 170 430 72 384 54Q260 6 146 72C124 92 120 150 122 191',
           'y2': 'M370 182C372 260 336 330 334 380Q338 432 400 426C450 422 520 410 548 389',
           's1': 'M410 60Q285 0 152 86', 's2': 'M300 376Q318 436 410 420'},
     # dar (23 Kasım 2026): oyun telefonda iPad oranında 4:3 çekim (img/c-oyun-*-m.webp, 1200×900; ilk satır 51–1149 × 195–462,
@@ -148,11 +148,11 @@ SAHNE = {
     'd': {'boy': (350, 559),
           'oyun': (0, 34, 350, 262.5), 'tel': (95, 185, 160, 334.5), 'tel_pay': 5,
           'etk-oyun': (0, 34), 'etk-tel': (175, 519.5),
-          'h-rutin': (105, 346.5, 140, 33), 'h-satir': (13, 88, 324, 82), 'h-yaptim': (240, 100, 88, 32), 'h-onay': (182, 477, 63, 27.5),
+          'h-rutin': (105, 366, 140, 51), 'h-satir': (13, 88, 324, 82), 'h-yaptim': (240, 100, 88, 32), 'h-onay': (182, 477, 63, 27.5),
           'tik': (284, 116.5), 'n2': (50, 336), 'n4': (328, 392),
-          'y1': 'M112 363C80 365 50 352 46 305C42 250 50 180 62 130',
+          'y1': 'M112 391C80 393 50 372 46 315C42 250 50 180 62 130',
           'y2': 'M284 117C318 150 330 200 330 270C330 370 322 455 286 484C270 494 238 494 214 490',
-          's1': 'M90 369Q40 345 56 303', 's2': 'M318 303Q338 400 266 486'},
+          's1': 'M90 395Q40 362 56 303', 's2': 'M318 303Q338 400 266 486'},
 }
 
 
@@ -258,9 +258,9 @@ pan = ''.join(f'''        <div class="nc-p" role="tabpanel" id="nc-p{k}" aria-la
 #   kayit: "Davranış kaydı ekle": "Ne yaşandı?" alanı (şerit "Sonrasında ne oldu?"dan, dolayısıyla "Sesli anlat"tan önce biter)
 #   uzman: Moyo Uzman telefonda, danışan › Ev rutinleri › Haftalık: "Yatağını topla" adımının son 7 günü
 NZ = {
-    'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (376, 142)},
-    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (384, 95)},
-    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 80)},
+    'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (388, 140)},
+    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (386, 103)},
+    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 62)},
 }
 TEL_G, TEL_Y, KENAR, CIKMA = 418, 872, 14, 1.18
 ND, NE = E['neden_kartlar'], E['neden_ekran']
@@ -302,7 +302,7 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/")}
         <p class="eyebrow">Ebeveynler için</p>
         <h1 id="h-hero">{e(E["h1"])}</h1>
         <p class="sub">{e(E["alt"])}</p>
-        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Ücretsiz deneyin</a><a class="btn btn-line" href="#nasil">Nasıl çalışır?</a></div>
+        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Ücretsiz başlayın</a><a class="btn btn-line" href="#nasil">Nasıl çalışır?</a></div>
         <p class="fine">{E["ince"]}</p>
         <ul class="trust" aria-label="Temel ilkeler">{"".join(f"<li>{CHECK}{x}</li>" for x in E["isaretler"])}</ul>
       </div>
@@ -349,7 +349,7 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/")}
     <div class="wrap">
       <div class="closing">
         <h2 id="h-son">{e(E["kapanis"])}</h2>
-        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Ücretsiz deneyin</a><a class="btn btn-line" href="{APP}#giris">Giriş yap</a></div>
+        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Ücretsiz başlayın</a><a class="btn btn-line" href="{APP}#giris">Giriş yap</a></div>
         <p class="fine">{e(E["kapanis_ince"])}</p>
       </div>
     </div>

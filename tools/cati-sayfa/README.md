@@ -19,7 +19,7 @@ Henüz hiçbir siteye girmedi; karar kullanıcıda. Moyo tanıtım sayfası ve �
 | `dongu.js` | "Hepsi birlikte": masaüstünde 6 adımlık dönen halka, telefonda yana kaydırılan kartlar + İleri/Geri; alt başlık seçici |
 | `arastirma.md` | Ebeveyn metinleri için benchmark (12 ürün) ve nöropazarlama ilkeleri, kaynaklı; C'nin metinleri buradan |
 | `img/c-*.webp` | Gerçek ekranlar, örnek veri: Moyo Ebeveyn (ilerleme, onay, uzmandan görevler), Moyo Oyun ("Ailen bakıyor" kartı, günün rutinleri), Moyo Mercek (haftalık rutin tablosu, ebeveyn eğitimi) |
-| `img/ikon-*.svg` | Uygulama ikonları (Moyo koyu/yeşil, Moyo Mercek açık/lacivert); üreteç `../logo/ikon.py` |
+| `img/ikon-*.svg` | Uygulama simgeleri (Moyo M1 mavi, Moyo Mercek / Uzman koyu + gümüş; `favicon-moyo.svg` sekme simgesi); üreteç `python3 ../logo/simge.py <çıktı>`, çıktıdan kopyalanır, elle çizilmez |
 | `cekim/` | Ekran çekim betikleri (yollar ilk oturumun geçici klasörüne göre; uyarlayarak kullan) |
 
 Derleme ve yerel kontrol:
@@ -117,3 +117,25 @@ Thongseiratch2020) `k-metin.json`'dan çıktı (`yap_k.py` anılmayan kaynağı 
 `yap_c.py` `resim()` artık iki `<img>` yazar (`.m-gen` özgün, `.m-tel` telefon sürümü), `c-18.css` yalnız ≤ 699 px'te `.m-tel`'i gösterir;
 gizli olan tembel yüklendiği için indirilmez. Tablet kartında Moyo Uzman için 23 Kasım öncesindeki gibi `mercek-rutin-tel.webp`.
 Moyo Ebeveyn sayfası (`<picture><source media="(max-width: 699px)">`, `m/moyo.css` `.tel.m` yalnız ≤ 699 px) ve Hakkımızda zaten doğruydu.
+
+## 8 Aralık 2026 turu: yeni görünümün renk dili
+
+Kaynak tek belge: `docs/tasarim/tanitim-sayfalari-dil.md` (Mercek örneği `site/assets/site.css`). Metin, bölüm sırası, yapı, bağlantı,
+yazı tipi ve hareketler aynı; yalnız renk, yüzey, düğme ve logo değişti. **Önizlemede; canlıya aktarılmadı** (`disa_aktar.py` çalıştırılmadı,
+aktarma kullanıcı onayıyla).
+
+- Renkler: yazı ve ana düğme `#171717` (üzerinde beyaz, üstüne gelince `#000`), sayfa `#F7F7F8`, beyaz kart + dar gölge, iç dolgu `#EFEFF0`,
+  çizgi `#EBEBEC`, ikincil yazı `#5C5C5C`, süs `#C9C9CC`; ikincil düğme beyaz + `#EBEBEC` kenar. Lacivert ve yeşil çağrı rengi yok;
+  yeşil, mavi, sarı, bej yalnız veri işaretinde (ör. Güven sayfasındaki "Görür" işaretleri, Hakkımızda "önizleme notu").
+- `ortak.css` eski değişken adlarını korur, değerleri yeni (`--lacivert`, `--yesil`, `--camgobegi` = `#171717`); koyu zemindeki vurgu
+  `--koyu-vurgu` (koyuda beyaz, `beyaz.css`'te `#171717`) böylece `a.html` / `b.html` okunur kalır.
+- Üst çubuk cam (beyaz %72 + bulanıklık); Moyo Ebeveyn'de menü açıkken çubuk düz beyaza döner (cam, sabit menü panelini sıkıştırıyordu).
+- Kartlar ve bantlar: çatı 1-2-3 kartları renkli değil `#F7F7F8`; ekosistem sahnesi düz `#F7F7F8`; alt bilgi kutusu koyu `#171717`;
+  Moyo Ebeveyn açılışı, fiyat açılışı ve kapanış açık, "Moyo Ekosistemi" bandı ve alt bilgi koyu; Hakkımızda "Üç uygulama" bandı koyu kaldı
+  (beyaz kartlar). Fiyat sayfasındaki yeşil vurgular yazı rengine döndü, Premium rozeti siyah.
+- `c-sema.py` 6. adım çizimi yeni renklerle yeniden üretildi. `host.html` önizleme kabuğu yeni renklerde.
+- Logolar: `inline-moyo*.svg` zaten `currentColor` (`../logo/gen.py` çıktısı aynıydı); simgeler `../logo/simge.py` çıktısından
+  (`img/ikon-moyo.svg`, `img/favicon-moyo.svg`, `img/ikon-mercek.svg`); Moyo Oyun simgesi değişmedi.
+- Kalkan: kullanılmayan `ikon.py` ve `ikon/ikon-*.svg` (eski koyu/yeşil, açık/lacivert simgeler).
+- Ekran görselleri (`img/*.webp`) eski arayüzü gösteriyor; yeniden çekim ayrı iş.
+

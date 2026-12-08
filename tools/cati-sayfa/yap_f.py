@@ -3,7 +3,7 @@
 # deneme kapanışı. Üst menü, alt bilgi ve <head> yap_m.py'den (aynı tasarım: m/site.css + m/moyo.css + m/moyo.js).
 # Metin f-metin.json; yalnız doğrulanmış olgular (kaynaklar dosyanın "_kaynak" alanında).
 # Fiyat (kullanıcı kararı 20 Kasım 2026; ortak ekonomi.md 9): Premium 349,99 TL / ay; altında "ya da 3.499,99 TL / yıl · 2 ay ücretsiz"
-# (fy-kosul'un ilk satırı: iki kartın 7 satırlık ortak ızgarası bozulmasın), dönem, KDV, kendiliğinden yenileme ve App Store'dan iptal.
+# (fy-kosul'un ilk satırı: iki kartın 8 satırlık ortak ızgarası bozulmasın), dönem, KDV, kendiliğinden yenileme ve App Store'dan iptal.
 # 19 Kasım'daki yer tutucu (349 TL) ve önizlemedeki "Taslak fiyat" etiketi kalktı. "Ücretsiz" ve "14 gün" yeşil: koyu açılışta
 # marka yeşili yazı (8,3:1), beyaz kartta --c-ok yazı (5,3:1) ve yeşil zeminli koyu yazılı rozet. Açılış kısaldı, deneme bandı ve
 # "Moyo Ebeveyn'de" maddeleri çıktı (söyledikleri artık açılışta ve kartlarda; aynı cümle iki kez geçmesin): plan kartları fiyatlarıyla
@@ -50,7 +50,8 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
           <p class="note">{e(U["not"])}</p>
           <p class="price"><span class="amount fy-yesil">{e(U["tutar"])}</span></p>
           <div class="fy-kosul"><p>{e(U["alt"])}</p></div>
-          <a class="btn btn-ink block" href="{M.APP}#kayit">Ücretsiz deneyin</a>
+          <p class="app-al bos" aria-hidden="true"></p>
+          <a class="btn btn-ink block" href="{M.APP}#kayit">Ücretsiz başlayın</a>
           <ul>{liste(U["madde"])}</ul>
         </article>
 
@@ -61,7 +62,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
           <p class="price"><span class="amount">{e(P["tutar"])}</span> <span class="unit">{e(P["birim"])}</span></p>
           <div class="fy-kosul"><p class="fy-yillik">ya da <b>{e(P["yillik"]).replace(" ", "&nbsp;")}</b>&nbsp;{e(P["yillik_birim"]).replace(" ", "&nbsp;")} <span class="fy-hediye">{e(P["yillik_rozet"])}</span></p><p>{e(P["donem"])}</p><p>{e(P["yenileme"])}</p></div>
           <p class="app-al"><svg class="satin-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>{e(F["satin"]["kart"])}</p>
-          <a class="btn btn-cta block" href="{M.APP}#kayit">14 gün ücretsiz deneyin</a>
+          <a class="btn btn-cta block" href="{M.APP}#kayit">Ücretsiz başlayın</a>
           <ul>{liste(P["madde"])}</ul>
         </article>
       </div>
@@ -88,7 +89,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
           <thead>
             <tr>
               <th scope="col">Özellik</th>
-              <th scope="col"><b>{e(U["ad"])}</b><span>Deneme bitince</span></th>
+              <th scope="col"><b>{e(U["ad"])}</b><span>Süre sınırı yok</span></th>
               <th scope="col"><b>{e(P["ad"])}</b><span>Aylık ya da yıllık</span></th>
             </tr>
           </thead>
@@ -108,7 +109,7 @@ html = f'''{M.bas(F["baslik"], F["aciklama"], "/ebeveyn/fiyat/")}
     <div class="wrap">
       <div class="closing">
         <h2 id="h-dene">{e(F["kapanis"])}</h2>
-        <div class="actions"><a class="btn btn-cta" href="{M.APP}#kayit">Ücretsiz deneyin</a><a class="btn btn-line" href="{M.APP}#giris">Giriş yap</a></div>
+        <div class="actions"><a class="btn btn-cta" href="{M.APP}#kayit">Ücretsiz başlayın</a><a class="btn btn-line" href="{M.APP}#giris">Giriş yap</a></div>
         <p class="fine">{e(F["kapanis_ince"])}</p>
       </div>
     </div>

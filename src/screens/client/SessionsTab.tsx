@@ -8,7 +8,13 @@ import { observations, addDays } from '../../lib/metrics';
 import {
   DEFAULT_SETTINGS, KIND_LABEL, STATUS_META, RESPONSE_LABEL, attendance, hasNote, isOfferLeftover, splitThisMonth, shortDay, trDay, timeRange,
   type Session, type SessionRecord, type Room, type Availability, type SessionSettings, feeText } from '../../lib/sessionCore';
-import { SessionsNotInstalled, loadLinkSessions, loadRecords, loadSettings, listRooms, listAvailability } from '../../lib/sessions';
+import { SessionsNotInstalled } from '../../lib/sessions';
+import { useCached } from '../../lib/cached';
+import { linkSessionsKey, loadLinkSessionsFull, SESSION_STATIC_KEY, loadSessionStatic, type LinkSessions, type SessionStatic } from '../../lib/clientCache';
+
+const NO_RECORDS: Record<string, SessionRecord> = {};
+const NO_ROOMS: Room[] = [];
+const NO_AVAIL: Availability[] = [];
 import SessionSheet, { type SessionPreset } from '../calendar/SessionSheet';
 import SessionDetailSheet from '../calendar/SessionDetailSheet';
 import { StatusChip, s } from '../calendar/parts';
@@ -20,28 +26,27 @@ import { errorText } from '../../lib/errors';
 export default function SessionsTab({ client, me, data, today, team, clients, onOpenTab }: ClientCtx & {
   team: Member[]; clients: Client[]; onOpenTab: (t: Tab) => void;
 }) {
-  const [sessions, setSessions] = useState<Session[] | null>(null);
-  const [records, setRecords] = useState<Record<string, SessionRecord>>({});
-  const [settings, setSettings] = useState<SessionSettings>(DEFAULT_SETTINGS);
-  const [rooms, setRooms] = useState<Room[]>([]);
-  const [avail, setAvail] = useState<Availability[]>([]);
-  const [missing, setMissing] = useState(false);
+  // Seanslar ("Sıradaki seans" şeridiyle ortak) ve takvim ayarları bellekte ("Moyo Mercek: G2"): pencere yeniden açılınca liste
+  // beklemeden görünür, yenisi arkada okunur
+  const linked = useCached<LinkSessions>(linkSessionsKey(client.link_id), () => loadLinkSessionsFull(client.link_id));
+  const fixed = useCached<SessionStatic>(SESSION_STATIC_KEY, loadSessionStatic);
+  const sessions: Session[] | null = linked.data && fixed.data ? linked.data.sessions : null;
+  const records = linked.data?.records ?? NO_RECORDS;
+  const settings: SessionSettings = fixed.data?.settings ?? DEFAULT_SETTINGS;
+  const rooms: Room[] = fixed.data?.rooms ?? NO_ROOMS;
+  const avail: Availability[] = fixed.data?.avail ?? NO_AVAIL;
+  const missing = !linked.data && (linked.error instanceof SessionsNotInstalled || fixed.error instanceof SessionsNotInstalled);
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
   const [detail, setDetail] = useState<Session | null>(null);
   const [open, setOpen] = useState<{ up?: boolean; past?: boolean }>({});
   const [more, setMore] = useState(false);   // yaklaşanlarda bu aydan sonrakiler
   const now = new Date();
 
-  const load = useCallback(async () => {
-    try {
-      const [ss, st, rm, av] = await Promise.all([loadLinkSessions(client.link_id), loadSettings(), listRooms(), listAvailability()]);
-      setSessions(ss.filter((x) => !isOfferLeftover(x))); setSettings(st); setRooms(rm); setAvail(av);
-      setRecords(await loadRecords(ss.filter((x) => x.status === 'done').map((x) => x.id)).catch(() => ({})));
-    } catch (e) {
-      if (e instanceof SessionsNotInstalled) setMissing(true); else Alert.alert('Yüklenemedi', errorText(e));
-    }
-  }, [client.link_id]);
-  useEffect(() => { load(); }, [load]);
+  const reloadLinked = linked.reload, reloadFixed = fixed.reload;
+  const load = useCallback(async () => { await Promise.all([reloadLinked(), reloadFixed()]); }, [reloadLinked, reloadFixed]);
+  // okunamadıysa (tablolar var ama hata) eskisi gibi uyarı; her hata bir kez
+  const failure = [linked.error, fixed.error].find((e) => e && !(e instanceof SessionsNotInstalled)) ?? null;
+  useEffect(() => { if (failure) Alert.alert('Yüklenemedi', errorText(failure)); }, [failure]);
 
   const att = useMemo(() => (sessions ? attendance(sessions, now) : null), [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   // her yapılan seansın ara dönemi: önceki yapılandan bu seansa kadar rutin oranı ve davranış kaydı sayısı

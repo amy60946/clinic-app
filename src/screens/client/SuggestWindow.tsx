@@ -2,12 +2,13 @@
 // Ev Rutinleri › Aileye öneriler penceresiyle aynı kabuk ve aynı içerik (SuggestionsTab, "Öner" bölümü).
 // Hedef davranış formundaki rutin önerisinden açılır (preset: önerilen rutin seçili gelir, gönderim standart).
 // iOS pencere kuralı: açık pencerenin (SheetFrame) içinde, onun çocuğu olarak çizilir.
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, ScrollView, Modal, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../theme';
 import { IconButton } from '../../components/ui';
 import SuggestionsTab from './SuggestionsTab';
+import { PickBar, PickBarState } from './StepPicker';
 import type { ClientCtx } from './ClientScreen';
 import type { Routine } from '../../lib/routineCore';
 
@@ -17,6 +18,8 @@ type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
 };
 
 export default function SuggestWindow({ visible, client, me, data, onClose, title, preset = null, onSent }: Props) {
+  const [pick, setPick] = useState<PickBarState | null>(null);   // seçili adım varken yapışık alt çubuk
+  const scroll = useRef<ScrollView>(null);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {visible && (
@@ -28,9 +31,11 @@ export default function SuggestWindow({ visible, client, me, data, onClose, titl
                 {title ?? `${client.child_name ? `${client.child_name} · ` : ''}Aileye öneriler`}
               </Text>
             </View>
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-              <SuggestionsTab client={client} me={me} data={data} section="suggest" preset={preset} onSent={onSent} />
+            <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+              <SuggestionsTab client={client} me={me} data={data} section="suggest" preset={preset} onSent={onSent} onPick={setPick}
+                onSearch={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
             </ScrollView>
+            {pick && <PickBar {...pick} />}
           </View>
         </SafeAreaView>
       )}

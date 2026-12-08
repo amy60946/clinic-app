@@ -15,9 +15,12 @@ import { markSeen } from '../../lib/boardSeen';
 import { AppNotification, notificationChildren } from '../../lib/notifications';
 import { track } from '../../lib/track';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
-import { Client, ClientData, ClinicianMe, Member, loadClientData, revokeLink } from '../../lib/clinic';
+import { Client, ClientData, ClinicianMe, Member, revokeLink } from '../../lib/clinic';
+import { useCached } from '../../lib/cached';
+import { MAX_WEEKS, clientKey, loadClientFor, dropClient } from '../../lib/clientCache';
+import { prefetchTrendSource } from '../../lib/trendData';
 import TeamAccessSheet from './TeamAccessSheet';
-import { isoDate, windowStarts } from '../../lib/metrics';
+import { isoDate } from '../../lib/metrics';
 import { SummaryTab } from './ObservationTabs';
 import HomeRoutines, { RoutineView } from './HomeRoutines';
 import PlanTab from './PlanTab';
@@ -66,7 +69,7 @@ const SECTIONS: { id: Section; label: string; icon: keyof typeof Ionicons.glyphM
   { id: 'summary', label: 'Gelişim', icon: 'grid-outline', group: 'watch' },
 ];
 
-export const MAX_WEEKS = 8;
+export { MAX_WEEKS };
 
 export function ageText(birthday: string | null): string {
   if (!birthday) return '';
@@ -194,22 +197,17 @@ export default function ClientScreen({
     return out;
   }, [fresh]);
   const [weeks, setWeeks] = useState<'4' | '8'>('4');
-  const [data, setData] = useState<ClientData | null>(sample ?? null);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const today = useMemo(() => isoDate(new Date()), []);
+  // Önce eldeki veri, arkada yenileme ("Moyo Mercek: G2"): daha önce açılmış danışan beklemeden görünür (yalnız bellekte;
+  // lib/clientCache.ts). Örnek aile sunucuya gitmez. Rapor kaynağı (konular, Ev Rutinleri, Rapor) danışan verisini beklemeden
+  // aynı anda istenir.
+  const cached = useCached<ClientData>(sample ? null : clientKey(client.link_id, today), () => loadClientFor(client.child_id, today));
+  useEffect(() => { if (!sample) prefetchTrendSource(client.link_id, client.child_id, today); }, [client.link_id, client.child_id, today, sample]);
+  const data: ClientData | null = sample ?? cached.data ?? null;
+  const error = !sample && cached.error ? errorText(cached.error) : null;
+  const [refreshing, setRefreshing] = useState(false);
+  const load = cached.reload;
 
-  const load = useCallback(async () => {
-    if (sample) return;
-    try {
-      setData(await loadClientData(client.child_id, windowStarts(today, MAX_WEEKS + 1)[0]));
-      setError(null);
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }, [client.child_id, today, sample]);
-
-  useEffect(() => { load(); }, [load]);
   // Aile bu çocuk için bir öneriye karar verince (bildirim) görevler yeniden okunur; Takip planı ve Ev rutinleri güncel kalır
   const decided = useMemo(() => items.filter((n) => n.kind === 'suggestion_decided' && notificationChildren(n).includes(client.child_id))
     .map((n) => n.id).join(','), [items, client.child_id]);
@@ -231,7 +229,7 @@ export default function ClientScreen({
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sonlandır', style: 'destructive',
-        onPress: () => revokeLink(client.link_id).then(onRevoked).catch((e) => Alert.alert('Sonlandırılamadı', errorText(e))),
+        onPress: () => revokeLink(client.link_id).then(() => { dropClient(client.link_id); onRevoked(); }).catch((e) => Alert.alert('Sonlandırılamadı', errorText(e))),
       },
     ]);
   };

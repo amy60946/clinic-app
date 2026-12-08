@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { Card, Label, Cta, SmallButton, InfoText } from '../../components/ui';
 import { ClinicianMe, Member } from '../../lib/clinic';
-import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, listInvites, inviteStats, revokeInvite, sweepInvites, leftText, ageGroupLabel } from '../../lib/invites';
+import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, loadInviteList, inviteStats, revokeInvite, leftText, ageGroupLabel } from '../../lib/invites';
+import { useCached } from '../../lib/cached';
 import { useNotifications } from '../../lib/notificationsContext';
 import InviteSheet, { SheetInvite, PLAN_IN_INVITE } from './InviteSheet';
 import { errorText } from '../../lib/errors';
@@ -38,8 +39,13 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
   onItems?: (list: FamilyInvite[] | null) => void;   // yüklenen liste (hatırlatma planı aynı listeyi kullanır, yeniden okumaz)
   onInviteSent?: () => void;       // yeni davet gönderildi ve pencere kapandı (bildirim izni açıklaması)
 }) {
-  const [items, setItems] = useState<FamilyInvite[] | null | undefined>(undefined);
-  const [stats, setStats] = useState<InviteStats[]>([]);
+  // Önce eldeki liste, arkada yenileme ("Moyo Mercek: G2"): ana ekrana dönünce kart beklemeden çizilir; ana ekranın hatırlatma
+  // planı aynı okumayı kullanır. undefined: henüz okunmadı · null: sunucuda yok ya da okunamadı (eski davranış)
+  const inv = useCached<FamilyInvite[] | null>('invites', loadInviteList);
+  const items: FamilyInvite[] | null | undefined = inv.data !== undefined ? inv.data : inv.error ? null : undefined;
+  // ekip istatistiği yalnız Davetlerim'de görünür; liste ile birlikte istenir (önce listeden sonra okunuyordu)
+  const st = useCached<InviteStats[]>(part === 'list' ? 'invite-stats' : null, () => inviteStats(30));
+  const stats = items ? st.data ?? [] : [];
   const [sheet, setSheet] = useState<{ open: boolean; existing?: SheetInvite | null }>({ open: false });
   const [all, setAll] = useState(false);
   const owner = me.role === 'owner';
@@ -54,15 +60,16 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
     else setSheet({ open: true, existing: null });
   }, [openKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const load = useCallback(async () => {
-    await sweepInvites().catch(() => {});
-    const list = await listInvites(90).catch(() => null);
-    setItems(list);
-    onItems?.(list);
-    if (list) onCount?.(list.length);
-    if (list) setStats(await inviteStats(30));
-  }, []);
-  useEffect(() => { load(); }, [load, reloadKey]);
+  const reloadList = inv.reload, reloadStats = st.reload;
+  const load = useCallback(async () => { await Promise.all([reloadList(), reloadStats()]); }, [reloadList, reloadStats]);
+  // açılışta okumayı useCached yapar; reloadKey değişince (davet bildirimi) yeniden
+  const firstKey = useRef(reloadKey);
+  useEffect(() => { if (reloadKey !== firstKey.current) { firstKey.current = reloadKey; load(); } }, [reloadKey, load]);
+  useEffect(() => {
+    if (items === undefined) return;
+    onItems?.(items);
+    if (items) onCount?.(items.length);
+  }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
   // davet bildirimi gelince (aile kabul etti / reddetti / süre doldu) liste yenilenir; kalan süre dakikada bir güncellenir
   const { items: notes } = useNotifications();
   const lastInviteNote = notes.find((n) => n.kind.startsWith('invite_'))?.id;

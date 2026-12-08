@@ -14,8 +14,8 @@ const kit = require('./kit');
 const inject = require('./inject');
 const PARENT = process.env.PARENT_APP || path.resolve(__dirname, '../../../parent-app');
 process.env.PREVIEW_APP_HTML = process.env.PREVIEW_APP_HTML || path.join(PARENT, 'preview/out/app.html');
-const { prep } = require(path.join(PARENT, 'store/capture/prep.js'));
-const KEY = 'pofi-onizleme-v14';   // parent-app preview/demo-supabase.ts
+const { prep } = require('./ebeveyn_prep');
+const KEY = 'pofi-onizleme-v4';   // güncel önizlemenin depo anahtarı (8 Aralık 2026; önce v14)
 const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-family:BlinkMacSystemFont;src:local('${['Inter', 'Inter Medium', 'Inter SemiBold', 'Inter Bold', 'Inter ExtraBold', 'Inter Black'][i]}');font-weight:${w}}`).join('\n');
 
 async function open() {
@@ -27,6 +27,7 @@ async function open() {
     isMobile: true, hasTouch: true, userAgent: d.userAgent, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', colorScheme: 'light' });
   // Saat kaydırılmaz: Moyo önizlemesi deneme verisini açılışta bugüne göre kurar (kaydırılmış saatte depo boş kalıyordu).
   await ctx.addInitScript(inject.cursor, d.cursor);
+  await ctx.addInitScript(inject.brand, { from: 'Nazlı', to: 'Mira' });   // uydurma çocuk adı (8 Aralık 2026)
   await ctx.addInitScript((css) => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }); }, FONT);
   const page = await ctx.newPage();
   page.errors = [];
@@ -45,11 +46,23 @@ async function open() {
     const db = JSON.parse(localStorage.getItem(K));
     JSON.parse(localStorage.getItem('__cek_pending') || '[]').filter((x) => x.kind !== 'change' && x.routine_group)
       .forEach((x) => { if (!db.clinic_task_suggestions.some((y) => y.id === x.id)) db.clinic_task_suggestions.push(x); });
-    db.clinic_sessions = (db.clinic_sessions || []).filter((x) => x.id === 'demo-ses-3').map((x) => ({ ...x, fee: 1200 }));
+    // Önizleme artık Mercek'le aynı depoyu kullanıyor; 'demo-ses-3' yoksa ailenin ilk gelecek planlı seansı
+    const ses = db.clinic_sessions || [], now = Date.now();
+    let keep = ses.filter((x) => x.id === 'demo-ses-3');
+    if (!keep.length) keep = ses.filter((x) => x.status === 'planned' && x.visible_to_family !== false && Date.parse(x.starts_at) > now).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)).slice(0, 1);
+    if (!keep.length) {   // ortak depoda seansları Mercek önizlemesi kurar; tek başına çekimde yarın 15:00 seansı burada eklenir
+      const l = (db.clinic_links || []).find((k) => k.id === 'demo-link' && k.status === 'active');
+      const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(15, 0, 0, 0);
+      if (l) keep = [{ id: 'demo-ses-3', link_id: l.id, clinic_id: l.clinic_id, clinician_id: l.clinician_id, duration_min: 45, kind: 'individual', mode: 'in_person',
+        room: 'Oda 2', location: 'Kadıköy', family_response: null, family_note: null, booked_by: 'clinic', offer_expires_at: null, series: true,
+        visible_to_family: true, starts_at: t.toISOString(), status: 'planned' }];
+    }
+    db.clinic_sessions = keep.map((x) => ({ ...x, fee: 1200 }));
     localStorage.setItem(K, JSON.stringify(db));
     localStorage.setItem('push-ask', `2:${Date.now()}`);   // "Haber verelim mi?" ön sorusu kayıtta çıkmasın
     localStorage.setItem('first-approval-seen', '1');      // "İlk onayın tamam!" kutlaması kayıtta çıkmasın (eski oyun adı ve "coin" yazıyor)
-  }, KEY);
+    return keep.map((x) => `${x.id} ${x.starts_at}`).join(', ') || 'yok';
+  }, KEY).then((r) => { if (process.env.MOTION_DEBUG) console.log('  seans:', r); });
   await page.reload();
   await page.waitForTimeout(2500);
   return { browser, ctx, page, cdp, device: d, name: 'phone' };
@@ -80,7 +93,7 @@ const run = async (h, p) => {
   await h.click(vis('Tamam').last(), { dwell: 380, after: 900 });
   await h.click(vis('Bugün').last(), { beat: 'Bugün', dwell: 380, after: 1200 });
   await h.click(p.getByText('1 adım onayını bekliyor').filter({ visible: true }).first(), { beat: 'Onay bekleyen adım', dwell: 400, after: 1200 });
-  await h.click(p.getByLabel('Yatağını topla, Nazlı: incele').filter({ visible: true }).first(), { beat: 'Adımı incele', dwell: 400, after: 1300 });
+  await h.click(p.getByLabel(/^Yatağını topla, .*: incele$/).filter({ visible: true }).first(), { beat: 'Adımı incele', dwell: 400, after: 1300 });
   await h.click(p.getByText('Onayla', { exact: true }).filter({ visible: true }).last(), { beat: 'Onayla', dwell: 420, after: 1800 });
 };
 

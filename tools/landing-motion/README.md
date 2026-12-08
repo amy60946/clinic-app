@@ -101,3 +101,21 @@ MOTION_DEVICE=dikey MOTION_FORMAT=jpeg node tools/landing-motion/record.js akis 
   Makinede başka yük varken de imleç akıcı kayar (önceki kayıtlarda hareket adımlarının %8–20'si kaçıyordu). Bu kipte "kaçan hareket adımı"
   sayısı anlamını yitirir (imleç kare üretmez), `MOTION_TRIES=1` yeter. 24 Kasım kayıtları (`akis`, `rutin`, `davranis`, `seans`, `rapor`, `-d`)
   bu kiple.
+
+## 8 Aralık 2026: yeni görünümle yeniden kayıt
+
+- Bütün sahneler (`akis`, `rutin`, `davranis`, `seans`, `rapor`, `-d` sürümleri, `aile`, `aile-m`) 7 Aralık görünümüyle (açık gri zemin,
+  beyaz kart, siyah vurgu, web'de sol yan panel) yeniden çekildi. `SHOT_TIME` 7 Aralık 2026 09:40 (Pazartesi).
+- Veri farkları `data.js` `extra()` içinde (paylaşılan önizleme dosyalarına dokunulmaz): çocuğun adı "Mira" (ekranda "Nazlı" görünmez;
+  `kit.js` ayrıca sayfa metninde "Nazlı" → "Mira" yazar), raporun "az veri" uyarısı çıkmasın diye 12 haftalık olay geçmişi
+  (`lm-inc-*`), seansın üstünde "Aile yeni saat öneriyor" kartı çıkmasın diye bekleyen seans istekleri silinir.
+- `kit.js` `guard()`: her tıklamadan sonra ekranda "ClinicApp", "ParentApp", "Nazlı", "veritabanı güncellemesi" ya da hata metni varsa
+  kayıt sayfa hatası verir. `scroll(dy, { yatay: true })` yana kaydırır (olay tablosu).
+- Sahneler: `rutin` rutin kartı → Aileye öner → Sakin bir akşam (adım çıkar, +15 dk) → Rutini öner → adımın gün gün geçmişi;
+  `davranis` liste solda ayrıntı sağda, olay tablosu yana kayar, "Yatma saati direnci" süre tablosu; `seans` takvim (yan panel) →
+  seans Hazırlık (Bak, Sor, "+ Gündem") → Seans notları; `rapor` "Davranış trendi" → Yazdır / PDF → Aileye gönder; `akis` dört adım,
+  3. adımda kütüphane önerisinden açıklama ve strateji eklenir.
+- `ebeveyn_prep.js`: parent-app `store/capture/prep.js`'in kopyası; önizleme deposunun yeni anahtarını (`pofi-onizleme-v4`) tanır.
+  Ortak depoda seansları Mercek önizlemesi kurduğu için `ebeveyn.js` tek başına çekimde yarın 15:00 seansını kendisi ekler.
+  Moyo Ebeveyn renkleri o pencerede yenileniyor; `aile` kayıtları bugünkü hâliyle.
+- `akis`, `akis-d`, `rapor`, `rapor-d` mp4'leri crf 27 ile yeniden kodlandı (boyut eskinin 2 katını geçmesin).

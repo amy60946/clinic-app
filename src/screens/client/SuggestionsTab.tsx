@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../../theme';
 import { useLayout } from '../../lib/layout';
@@ -21,6 +21,9 @@ import { Routine, OwnRoutine, routinesFor, childBand, ownToRoutine, agesText, fi
 import { loadPlan, domainLabel } from '../../lib/plan';
 import { Segmented } from '../../components/ui';
 import { errorText } from '../../lib/errors';
+import StepPicker, { PickBar, PickBarState, titleKey } from './StepPicker';
+import { templates, Template } from '../../templates';
+import { hScrollGuard } from '../../lib/tabSwipe';
 
 const STATUS: Record<Suggestion['status'], { label: string; fg: string; bg: string; icon: keyof typeof Ionicons.glyphMap }> = {
   draft: { label: 'Taslak · Takip Planı\'ndan "Aileye gönder" ile gider', fg: colors.medium.fg, bg: colors.medium.bg, icon: 'document-text-outline' },
@@ -34,13 +37,27 @@ const STATUS: Record<Suggestion['status'], { label: string; fg: string; bg: stri
 // section: Ev rutinleri'ndeki pencere "Öner" ve "Önerdiklerin" bölümlerini ayrı gösterir (yoksa ikisi alt alta)
 // preset: pencere bu rutinin önerisiyle açılır (hedef davranış formundaki alışkanlık önerisi); kapanınca standart öneri sayfası kalır.
 // onSent: standart gönderimden sonra (adım sayısı).
+// onPick: seçili adım varken yapışık alt çubuğun durumu; kabuk (Ev Rutinleri penceresi, SuggestWindow) ScrollView'un dışında
+// <PickBar> çizer. Verilmezse çubuk sayfanın sonunda çizilir.
+// "Öner" bölümü tek sayfa (G5, 7 Aralık 2026; Moyo Ebeveyn "Rutin ekle" örnek): arama + rutin kartları + adım kataloğu.
 type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
   section?: 'suggest' | 'sent'; onCount?: (n: number) => void;
   preset?: Routine | null; onSent?: (n: number) => void;
+  onPick?: (bar: PickBarState | null) => void;
+  // arama metni değişince: kabuk sayfayı başa alır (arama kutusu ve ilk sonuçlar görünür kalsın)
+  onSearch?: () => void;
 };
-export default function SuggestionsTab({ client, me, data, section, onCount, preset = null, onSent }: Props) {
+type EditorState = { open: boolean; editing: Suggestion | null; start?: { picked: Template[]; custom: boolean } | null };
+export default function SuggestionsTab({ client, me, data, section, onCount, preset = null, onSent, onPick, onSearch }: Props) {
   const [items, setItems] = useState<Suggestion[] | null>(null);
-  const [editor, setEditor] = useState<{ open: boolean; editing: Suggestion | null }>({ open: false, editing: null });
+  const [editor, setEditor] = useState<EditorState>({ open: false, editing: null });
+  const [query, setQuery] = useState('');
+  const searched = useRef(false);
+  useEffect(() => {
+    if (!searched.current) { searched.current = true; return; }
+    onSearch?.();
+  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [picked, setPicked] = useState<string[]>([]);
   const [schemaMissing, setSchemaMissing] = useState(false);
   const [routine, setRoutine] = useState<Routine | null>(null);
   const [routineTab, setRoutineTab] = useState<'catalog' | 'own'>('catalog');
@@ -57,6 +74,16 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   const ownRoutines = useMemo(() => (own ?? []).map(ownToRoutine), [own]);
   // çocukta zaten olan görevler ve bekleyen öneriler (rutinde baştan seçili gelmez)
   const taken = [...data.tasks.map((t) => t.title), ...(items ?? []).filter((s) => s.status === 'pending' || s.status === 'draft').map((s) => s.title)];
+  // adım listesinde yalnız işaret (seçim engellenmez)
+  const takenMap = useMemo(() => {
+    const m = new Map<string, string>();
+    (items ?? []).filter((x) => x.status === 'pending' || x.status === 'draft').forEach((x) => m.set(titleKey(x.title), 'Öneride bekliyor'));
+    data.tasks.forEach((t) => m.set(titleKey(t.title), 'Ailede var'));
+    return m;
+  }, [items, data.tasks]);
+  const q = titleKey(query);
+  const routineList = (routineTab === 'own' && own !== null ? ownRoutines : catalog).filter((r) => !q || r.title.toLocaleLowerCase('tr').includes(q));
+  const showRoutines = !q || routineList.length > 0;
 
   const loadOwn = useCallback(() => { listOwnRoutines().then(setOwn).catch(() => setOwn(null)); }, []);
   useEffect(() => {
@@ -103,6 +130,21 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   }, [preset, loaded]);
 
   const close = () => setEditor({ open: false, editing: null });
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const openPicked = () => {
+    track('suggestion.pick', { n: picked.length });
+    setEditor({ open: true, editing: null, start: { picked: templates.filter((t) => picked.includes(t.id)), custom: false } });
+  };
+  const openCustom = () => setEditor({ open: true, editing: null, start: { picked: [], custom: true } });
+
+  // Yapışık alt çubuk: kabuğa bildirilir (geri çağrı değişse de çubuk en son işlevi çağırır)
+  const continueRef = useRef(openPicked);
+  continueRef.current = openPicked;
+  const barN = section !== 'sent' ? picked.length : 0;
+  useEffect(() => {
+    onPick?.(barN ? { n: barN, onContinue: () => continueRef.current(), onClear: () => setPicked([]) } : null);
+  }, [barN]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onPick?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = async (list: SuggestionInput[]) => {
     let sent = 0;
@@ -121,7 +163,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     }
     close();
     load();
-    if (sent) onSent?.(sent);
+    // seçilenlerle gönderildiyse seçim sıfırlanır ("Kendi adımını yaz" seçime dokunmaz)
+    if (sent) { if (editor.start && !editor.start.custom) setPicked([]); onSent?.(sent); }
   };
 
   const withdraw = (s: Suggestion) => Alert.alert('Öneri geri çekilsin mi?', 'Ebeveyn bu öneriyi artık görmez.', [
@@ -137,55 +180,77 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   return (
     <View>
       {showSuggest && (<>
-      <Pressable style={styles.cta} onPress={() => setEditor({ open: true, editing: null })}>
-        <Ionicons name="add" size={22} color={colors.onInk} />
-        <Text style={styles.ctaText}>Aileye adım öner</Text>
-      </Pressable>
-      <Text style={styles.sub}>
-        Ebeveyn öneriyi Moyo'da görür; eklerse adım buradaki ayarlarla çocuğun listesine düşer. Bekleyen bir öneriye dokunarak güncelleyebilirsin.
-      </Text>
-      <Label>Günlük rutin önerisi</Label>
-      <Text style={[styles.sub, { marginTop: 0, marginBottom: 10 }]}>
-        Bir rutini bütün olarak öner; ebeveyn tek kartta görür, isterse adım çıkarıp ekler. Her adım ayrı onaylanır.
-        {band ? ` ${client.child_name} için ${AGE_LABEL[band]} yaş rutinleri.` : ''}
-      </Text>
+      <View style={styles.search}>
+        <Ionicons name="search" size={18} color={colors.muted} />
+        <TextInput testID="suggest-search" value={query} onChangeText={setQuery} placeholder="Adım ya da rutin ara"
+          placeholderTextColor={colors.muted} accessibilityLabel="Adım ya da rutin ara" returnKeyType="search"
+          style={[styles.searchInput, WEB_NO_OUTLINE]} />
+        {!!query && (
+          <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Aramayı temizle">
+            <Ionicons name="close-circle" size={18} color={colors.muted} />
+          </Pressable>
+        )}
+      </View>
+      <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; eklerse çocuğun listesine düşer.</Text>
+
+      {showRoutines && (<>
+      <Label>Rutinler</Label>
       {own !== null && (
         <View style={{ marginBottom: 10 }}>
           <Segmented options={[{ id: 'catalog' as const, label: 'Hazır rutinler' }, { id: 'own' as const, label: `Rutinlerim (${ownRoutines.length})` }]}
             value={routineTab} onChange={setRoutineTab} />
         </View>
       )}
-      <View style={styles.routines}>
-        {(routineTab === 'own' && own !== null ? ownRoutines : catalog).map((r) => (
-          <Pressable key={r.id} onPress={() => setRoutine(r)} accessibilityRole="button"
-            style={({ pressed }) => [styles.routine, styles.routineFill, { width: width >= 720 ? '32%' : '48.5%' }, pressed && { opacity: 0.85 }]}>
+      {(() => {
+        const wide = width >= 720;
+        const cardW = wide ? '32%' : 150;
+        const cards = routineList.map((r) => (
+          <Pressable key={r.id} onPress={() => setRoutine(r)} accessibilityRole="button" accessibilityLabel={`Rutin: ${r.title}, ${r.tasks.length} adım`}
+            style={({ pressed }) => [styles.routine, styles.routineFill, { width: cardW }, pressed && { opacity: 0.85 }]}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.ink} /></View>
               {r.source === 'own' && (
                 <Pressable onPress={() => setOwnEditor({ open: true, editing: own!.find((o) => o.id === r.id) ?? null })} hitSlop={8}
-                  accessibilityLabel={`${r.title} rutinini düzenle`}>
+                  accessibilityRole="button" accessibilityLabel={`${r.title} rutinini düzenle`}>
                   <Ionicons name="create-outline" size={18} color={colors.ink} />
                 </Pressable>
               )}
             </View>
-            <Text style={styles.routineTitle}>{r.title}</Text>
-            <Text style={styles.meta}>{r.subtitle} · {r.tasks.length} adım</Text>
+            <Text style={styles.routineTitle} numberOfLines={2}>{r.title}</Text>
+            <Text style={styles.meta} numberOfLines={wide ? undefined : 2}>{r.subtitle} · {r.tasks.length} adım</Text>
             {(!band || allAges || r.source === 'own') && <Text style={[styles.meta, !fitsAge(r, band) && { color: colors.medium.fg }]}>{agesText(r.ages)}</Text>}
           </Pressable>
-        ))}
-        {routineTab === 'own' && own !== null && (
-          <Pressable onPress={() => setOwnEditor({ open: true, editing: null })} accessibilityRole="button"
-            style={({ pressed }) => [styles.routine, styles.newRoutine, { width: width >= 720 ? '32%' : '48.5%' }, pressed && { opacity: 0.85 }]}>
+        ));
+        const add = routineTab === 'own' && own !== null && !q && (
+          <Pressable key="new" onPress={() => setOwnEditor({ open: true, editing: null })} accessibilityRole="button" accessibilityLabel="Yeni rutin"
+            style={({ pressed }) => [styles.routine, styles.newRoutine, { width: cardW }, pressed && { opacity: 0.85 }]}>
             <Ionicons name="add-circle-outline" size={26} color={colors.ink} />
             <Text style={styles.routineTitle}>Yeni rutin</Text>
-            <Text style={styles.meta}>Kendi rutinini kur, bütün danışanlarında kullan</Text>
+            <Text style={styles.meta} numberOfLines={wide ? undefined : 3}>Kendi rutinini kur, bütün danışanlarında kullan</Text>
           </Pressable>
-        )}
-      </View>
-      {routineTab === 'catalog' && !!band && (
+        );
+        // Telefonda yatay kayan tek sıra (Moyo "Rutin ekle" ile aynı); genişte ızgara
+        return wide ? <View style={styles.routines}>{cards}{add}</View> : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" {...hScrollGuard}
+            style={{ marginHorizontal: -20, flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingVertical: 4 }}>
+            {cards}{add}
+          </ScrollView>
+        );
+      })()}
+      {routineTab === 'catalog' && !!band && !q && (
         <Pressable onPress={() => setAllAges((v) => !v)} hitSlop={6} style={{ alignSelf: 'flex-start', marginTop: 8 }} accessibilityRole="button">
           <Text style={styles.link}>{allAges ? `Yalnız ${AGE_LABEL[band]} yaş rutinlerini göster` : 'Bütün yaş gruplarını göster'}</Text>
         </Pressable>
+      )}
+      </>)}
+
+      <Label>Adımlar</Label>
+      <StepPicker query={query} picked={picked} onToggle={toggle} onCustom={openCustom} defaultAge={band} bleed={20}
+        takenLabel={(t) => takenMap.get(titleKey(t.title)) ?? null} />
+      {!onPick && picked.length > 0 && (
+        <View style={{ marginTop: 14, marginHorizontal: -20 }}>
+          <PickBar n={picked.length} onContinue={openPicked} onClear={() => setPicked([])} />
+        </View>
       )}
       {planOn && <Text style={[styles.sub, { marginTop: 14 }]}>Bir davranış hedefine bağlı, plandaki diğer değişikliklerle birlikte göndermek için Takip Planı'nda davranış hedefinin satırındaki "+ Rutin ya da adım bağla"yı kullan.</Text>}
       </>)}
@@ -216,6 +281,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         visible={editor.open}
         childName={client.child_name}
         editing={editor.editing}
+        start={editor.start ?? null}
         onClose={close}
         onSubmit={submit}
         onWithdraw={editor.editing ? () => withdraw(editor.editing!) : undefined}
@@ -325,9 +391,12 @@ function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: 
   );
 }
 
+// web: yuvarlak kutunun içinde tarayıcının dikdörtgen odak çizgisi görünmesin (kutu zaten belirgin)
+const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
+
 const styles = StyleSheet.create({
-  cta: { flexDirection: 'row', gap: 6, height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, height: 46, marginTop: 4, ...shadow.card },
+  searchInput: { flex: 1, fontSize: 15, color: colors.text },
   sub: { fontSize: 12, color: colors.muted, lineHeight: 17, marginTop: 8 },
   card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow.card },
   cardTitle: { fontSize: 15, fontWeight: '600', color: colors.text },

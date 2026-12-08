@@ -26,3 +26,9 @@ bash preview/build.sh && node tools/cati-sayfa/cek/mercek.js            # hepsi;
   `"keep": "rutin"` yalnız rutin paketini geri koyar ("coin" yazan tek adım kartı görünmez), `"sessions": {"keep": ["demo-ses-3"], "fee": 1200}`,
   `hideBlock` "Bugün yapılacaklar" ve "Randevu al" satırını gizler. Telefon sürümü `CEK_H=700 CEK_EK=-m CEK_GEN=820`.
 - `mercek.js e-nz-uzman`: Moyo Ebeveyn sayfasının "Neden Moyo" uzman paneli (780 × 1688); çıktıda "Yatağını topla" satırının yeri yazılır, `yap_m.py` `NZ['uzman']['cikma']`.
+- **8 Aralık 2026 (yeni görünüm):** Mercek çekimlerinde danışan "Mira", web'de sol yan panel; `mercek.js` `kirp()` 2x çekimden kırpıp tam ölçüye küçültür, `kart()` beyaz kartı bulur.
+  `c-davranis` artık hedef davranış kartı (ad, stratejiler, Dönemler), `k-uzman`/`k-uzman-dar` olay tablosunun ilk iki satırı; README'deki eski kırpım koordinatları geçersiz.
+  `e-nz-uzman` "Rutin dışı adımlar" kartı açılır, "Yatağını topla" satırı yaklaşık (492, 62).
+  Moyo: `moyo-prep.js` (parent-app `store/capture/prep.js` kopyası, depo anahtarını tarayıcıdan bulur); `moyo.json` yeni alanlar `gen` (çıktı genişliği),
+  `bekleyen` (bugünkü bekleyen adım), `sessions.add` (yarın planlı randevu), `olc` (satırların yerini "YER" satırı olarak yazar; `yap_m.py` değerleri için).
+  `kirp.py`: `k-ebeveyn` ve `k-h-ebeveyn` Moyo çekimlerinin üst kısmından.

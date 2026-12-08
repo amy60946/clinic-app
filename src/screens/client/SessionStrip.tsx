@@ -1,36 +1,35 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../../theme';
-import { stripSummary, shortDay, timeRange, trDay, isOfferLeftover, type StripSummary } from '../../lib/sessionCore';
-import { loadLinkSessions, loadRecords, loadOpenRequests, sessionChangesSupported } from '../../lib/sessions';
+import { stripSummary, shortDay, timeRange, trDay, type StripSummary } from '../../lib/sessionCore';
+import { loadOpenRequests, sessionChangesSupported } from '../../lib/sessions';
+import { useCached } from '../../lib/cached';
+import { linkSessionsKey, loadLinkSessionsFull, type LinkSessions } from '../../lib/clientCache';
 
 // "Sıradaki seans" şeridi (30112026 listesi, Moyo Mercek: 5.b, seçenek A): telefon ve iPad görünümünde danışan sayfasının her
 // bölümünün üstünde. Seans danışanın verisi değil, bir zaman bilgisi: alt çubukta yer tutmaz, burada görünür; dokununca seans
 // listesi alttan açılır. Seans tabloları sunucuda yoksa (eski sunucu) hiç görünmez.
 // style: geniş düzende şerit üst satırda, zilin yanında durur (alt boşluk yok)
 export default function SessionStrip({ linkId, reloadKey, onOpen, style }: { linkId: string; reloadKey: number; onOpen: () => void; style?: ViewStyle }) {
-  const [sum, setSum] = useState<StripSummary | null>(null);
+  // Seanslar ve kayıtları bellekte, Seanslar penceresiyle ortak ("Moyo Mercek: G2"): danışan yeniden açılınca şerit beklemeden
+  // görünür. Seans tabloları yok ya da okunamadıysa (eldeki veri de yoksa) şerit görünmez.
+  const loaded = useCached<LinkSessions>(linkSessionsKey(linkId), () => loadLinkSessionsFull(linkId));
+  const firstKey = useRef(reloadKey);
+  const reload = loaded.reload;
+  useEffect(() => { if (reloadKey !== firstKey.current) { firstKey.current = reloadKey; reload(); } }, [reloadKey, reload]);
+  const sum: StripSummary | null = useMemo(() => (loaded.data ? stripSummary(loaded.data.sessions, loaded.data.records, new Date()) : null), [loaded.data]);
+  const nextId = sum?.next?.id ?? null;
   const [asks, setAsks] = useState(false);
   useEffect(() => {
     let live = true;
-    (async () => {
-      try {
-        const ss = (await loadLinkSessions(linkId)).filter((x) => !isOfferLeftover(x));
-        const recs = await loadRecords(ss.filter((x) => x.status === 'done').map((x) => x.id)).catch(() => ({}));
-        const s = stripSummary(ss, recs, new Date());
-        if (!live) return;
-        setSum(s);
-        if (s.next && (await sessionChangesSupported())) {
-          const r = await loadOpenRequests([s.next.id]).catch(() => []);
-          if (live) setAsks(r.length > 0);
-        } else if (live) setAsks(false);
-      } catch {
-        if (live) setSum(null);   // seans tabloları yok ya da okunamadı: şerit görünmez
-      }
-    })();
+    if (!nextId) { setAsks(false); return undefined; }
+    sessionChangesSupported()
+      .then((ok) => (ok ? loadOpenRequests([nextId]).catch(() => []) : []))
+      .then((r) => { if (live) setAsks(r.length > 0); })
+      .catch(() => { /* şerit yine görünür */ });
     return () => { live = false; };
-  }, [linkId, reloadKey]);
+  }, [nextId, loaded.data]);
 
   if (!sum) return null;
   // başlık kısa, gün ve saat alt satırda (dar ekranda başlıkta kesiliyordu)

@@ -75,7 +75,7 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
     var ld = d.createElement('script');
     ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Moyo Mercek',
-      applicationCategory: 'BusinessApplication', operatingSystem: 'Web, iOS, iPadOS', offers: teklif('Bireysel', P.solo).concat(teklif('Klinik', P.clinic)) });
+      applicationCategory: 'BusinessApplication', operatingSystem: 'Web, iOS, iPadOS', offers: teklif('Pro', P.solo).concat(teklif('Klinik', P.clinic)) });
     d.head.appendChild(ld);
   }
 

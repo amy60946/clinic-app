@@ -1,9 +1,9 @@
 /* Çatı sayfa, dördüncü sürüm (kullanıcı isteği 17 Kasım 2026). ortak.css + c.css + beyaz.css'in üstüne yüklenir.
    1) Açılış: yeni metin, altında hemen "Moyo Ekosistemi" anlatımı
-   2) Hap biçiminde adım sayacı (Atlassian'ın sekme çubuğu örnek alındı): etkin adım yeşil dolu, geçilen adımların numarası yeşil
+   2) Hap biçiminde adım sayacı (Atlassian'ın sekme çubuğu örnek alındı): etkin adım siyah dolu (8 Aralık 2026'ya dek yeşil), geçilen adımların numarası siyah
    3) Ekosistem: ortadaki ekran net; yandakiler bulanık, yana açılmış, geride (eko.js)
    4) Adım etiketi (ürün kilitleri tur 3'te ayrı ürün anlatımıyla kalktı)
-   5) Alt bilgi: açık zeminli yuvarlak kutuda sütunlar (Atlassian düzeni) */
+   5) Alt bilgi: yuvarlak kutuda sütunlar (Atlassian düzeni); 8 Aralık 2026'dan beri koyu kutu (#171717, beyaz yazı) */
 
 .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -11,13 +11,13 @@
 .sayfa-c .acilis.c { min-height: 0; display: block; padding-block: clamp(44px, 6vw, 88px) clamp(18px, 2.6vw, 32px); }
 .sayfa-c .acilis.c h1 { font-size: clamp(30px, 4.1vw, 54px); line-height: 1.08; max-width: 1000px; }
 /* 18 Kasım 2026: "Moyo Ekosistemi" etiketi başlığın ÜSTÜNDE (küçük üst etiket) */
-.sayfa-c .acilis .alt-etiket { margin: 0 auto clamp(12px, 1.4vw, 18px); font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #077A31; }
+.sayfa-c .acilis .alt-etiket { margin: 0 auto clamp(12px, 1.4vw, 18px); font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--yazi-2); }
 .sayfa-c .acilis .alt { margin-top: clamp(18px, 2vw, 24px); color: var(--yazi-2); }
 .sayfa-c .acilis .dugmeler { margin-top: clamp(22px, 2.6vw, 30px); }
 .sayfa-c .acilis .ince { margin-top: 14px; font-size: 15px; color: var(--yazi-2); }
 
 /* ---------- 2) Hap sayaç ---------- */
-.sayfa-c .sayac { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 6px; list-style: none; width: fit-content; max-width: 100%; border: 0; border-radius: 999px; background: #EFF0F3;
+.sayfa-c .sayac { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 6px; list-style: none; width: fit-content; max-width: 100%; border: 0; border-radius: 999px; background: var(--ic-dolgu);
   overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
 .sayfa-c .sayac::-webkit-scrollbar { display: none; }
 .sayfa-c .sayac li { flex: none; display: flex; }
@@ -25,13 +25,13 @@
   font: inherit; font-size: 15px; font-weight: 700; line-height: 1; color: var(--lacivert); text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background-color .28s ease, color .28s ease, padding .28s ease; }
 .sayfa-c .sayac .n { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 0; background: #FFFFFF; color: var(--lacivert); font-size: 13px; font-weight: 800;
-  box-shadow: inset 0 0 0 1.5px #D0CFD8; transition: background-color .28s ease, box-shadow .28s ease, color .28s ease; }
-.sayfa-c .sayac a:hover, .sayfa-c .sayac button:hover { background: rgba(22, 17, 58, .06); }
-/* geçilen adım: numaranın içi yeşil */
-.sayfa-c .sayac .gecti .n { background: var(--yesil); box-shadow: none; }
-/* etkin adım: hapın içi yeşil, numara koyu */
-.sayfa-c .sayac a[aria-current="step"], .sayfa-c .sayac button[aria-selected="true"] { background: var(--yesil); color: var(--lacivert); }
-.sayfa-c .sayac a[aria-current="step"] .n, .sayfa-c .sayac button[aria-selected="true"] .n { background: var(--lacivert); color: #FFFFFF; box-shadow: none; }
+  box-shadow: inset 0 0 0 1.5px var(--soluk); transition: background-color .28s ease, box-shadow .28s ease, color .28s ease; }
+.sayfa-c .sayac a:hover, .sayfa-c .sayac button:hover { background: rgba(0, 0, 0, .05); }
+/* geçilen adım: numaranın içi siyah, rakam beyaz */
+.sayfa-c .sayac .gecti .n { background: var(--yesil); color: var(--vurgu-yazi); box-shadow: none; }
+/* etkin adım: hapın içi siyah, yazı beyaz, numara beyaz daire içinde siyah (uygulamanın seçili hap sekmesi) */
+.sayfa-c .sayac a[aria-current="step"], .sayfa-c .sayac button[aria-selected="true"] { background: var(--yesil); color: var(--vurgu-yazi); }
+.sayfa-c .sayac a[aria-current="step"] .n, .sayfa-c .sayac button[aria-selected="true"] .n { background: #FFFFFF; color: var(--lacivert); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .sayfa-c .sayac a, .sayfa-c .sayac button, .sayfa-c .sayac .n { transition: none; } }
 /* dar yerde yalnız etkin adımın adı yazılır */
 @media (max-width: 760px) {
@@ -54,10 +54,10 @@
 .sayfa-c .d-halka-kap { --w: min(48vw, 700px); perspective: 1600px; perspective-origin: 50% 46%; }
 .sayfa-c .d-halka { transform: none; transform-style: preserve-3d; }
 .sayfa-c .d-slot { transform: none; opacity: 0; filter: none; transition: none; backface-visibility: visible; will-change: transform, opacity, filter; }
-.sayfa-c .d-slot > img { box-shadow: 0 34px 80px -34px rgba(22, 17, 58, .45); }
-.sayfa-c .d-slot.t-mercek > img { border: 8px solid #0B0920; border-radius: 18px; }
+.sayfa-c .d-slot > img { box-shadow: var(--golge-yuzen); }
+.sayfa-c .d-slot.t-mercek > img { border: 8px solid #000000; border-radius: 18px; }
 .sayfa-c .d-yazilar { min-height: 104px; margin-top: 14px; }
-.sayfa-c .d-yazi-m .rol, .sayfa-c .d-kart .rol { color: #077A31; }
+.sayfa-c .d-yazi-m .rol, .sayfa-c .d-kart .rol { color: var(--yazi-2); }
 .sayfa-c .d-yazi-m .rol { justify-content: center; }
 .sayfa-c .d-nokta { margin-top: 12px; }
 /* telefon ve iPad: yana kaydırılan kartlar; ortadaki net, yandakiler bulanık ve küçük */
@@ -75,16 +75,16 @@
 .sayfa-c .rol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; letter-spacing: 0; }
 
 /* ---------- 5) Alt bilgi ---------- */
-.altb { background: #FFFFFF; padding: 28px 0 calc(34px + env(safe-area-inset-bottom, 0px)); color: var(--lacivert); --altb-ic: clamp(22px, 4vw, 52px); }
-.altb-kutu { background: var(--sis); border-radius: 28px; padding: clamp(28px, 4vw, 52px) var(--altb-ic); display: grid; grid-template-columns: minmax(0, 1.55fr) repeat(4, minmax(0, 1fr)); gap: 36px 28px; }
-.altb .logo { color: var(--lacivert); display: flex; align-items: center; height: 23px; margin: 0 0 16px; }   /* logo satırı = sütun başlığı satırı: bağlantılar aynı hizada başlar */
+.altb { background: #FFFFFF; padding: 28px 0 calc(34px + env(safe-area-inset-bottom, 0px)); color: var(--lacivert); --altb-yazi-2: #B4B4B8; --altb-ic: clamp(22px, 4vw, 52px); }
+.altb-kutu { background: var(--gece); color: #FFFFFF; --camgobegi: #FFFFFF; border-radius: 28px; padding: clamp(28px, 4vw, 52px) var(--altb-ic); display: grid; grid-template-columns: minmax(0, 1.55fr) repeat(4, minmax(0, 1fr)); gap: 36px 28px; }
+.altb .logo { color: #FFFFFF; display: flex; align-items: center; height: 23px; margin: 0 0 16px; }   /* logo satırı = sütun başlığı satırı: bağlantılar aynı hizada başlar */
 .altb .logo svg { height: 28px; transform: none; }
 .altb-s h3 { font-size: 13px; line-height: 23px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 16px; }
 .altb-s ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.altb-s a { display: inline-flex; align-items: center; min-height: 36px; font-size: 16px; color: var(--lacivert); text-decoration: none; }
+.altb-s a { display: inline-flex; align-items: center; min-height: 36px; font-size: 16px; color: #FFFFFF; text-decoration: none; }
 .altb-s a:hover { text-decoration: underline; text-underline-offset: 4px; }
 /* logo altında slogan: açılış başlığıyla aynı cümle (18 Kasım 2026) */
-.altb-slogan { margin: 0; max-width: 26ch; font-size: 15.5px; line-height: 1.45; color: var(--yazi-2); text-wrap: pretty; }
+.altb-slogan { margin: 0; max-width: 26ch; font-size: 15.5px; line-height: 1.45; color: var(--altb-yazi-2); text-wrap: pretty; }
 .altb-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; padding: 22px var(--altb-ic) 0; font-size: 14px; color: var(--yazi-2); }
 /* dört bağlantı sütunu (Uygulamalar · Kurumsal · Yardım · Yasal): tablette logo satırı üstte, telefonda ikişer */
 @media (max-width: 1040px) {
@@ -104,13 +104,13 @@
   .dar-menu summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--lacivert); cursor: pointer; }
   .dar-menu summary::-webkit-details-marker { display: none; }
   .dar-menu summary svg { width: 24px; height: 24px; }
-  .dar-menu[open] summary { background: #EFF0F3; }
+  .dar-menu[open] summary { background: var(--ic-dolgu); }
   .dar-menu .m-kapat, .dar-menu[open] .m-ac { display: none; }
   .dar-menu[open] .m-kapat { display: inline; }
   .dar-menu nav a.yalniz-dar { display: none; }
-  .dar-menu nav { position: absolute; left: 0; right: 0; top: 100%; display: grid; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); background: #FFFFFF; border-bottom: 1px solid var(--cizgi); box-shadow: 0 24px 40px -28px rgba(22, 17, 58, .35); }
+  .dar-menu nav { position: absolute; left: 0; right: 0; top: 100%; display: grid; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); background: #FFFFFF; border-bottom: 1px solid var(--cizgi); box-shadow: 0 24px 40px -28px rgba(0, 0, 0, .25); }
   .dar-menu nav a { display: flex; align-items: center; min-height: 48px; padding: 0 8px; font-size: 17px; font-weight: 700; color: var(--lacivert); text-decoration: none; border-radius: 10px; }
-  .dar-menu nav a:hover { background: #F4F4F7; }
+  .dar-menu nav a:hover { background: var(--sis); }
   .beyaz .ust .ic { position: static; }
   .beyaz .ust { position: sticky; }
 }

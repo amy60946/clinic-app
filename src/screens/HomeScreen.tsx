@@ -11,7 +11,9 @@ import SidePanel, { PANEL_OPEN, PANEL_RAIL } from '../components/SidePanel';
 import { pickLaunch, quickOrder, initialsOf, readLast, readRecent, saveOpened } from '../lib/lastClient';
 import { reasonsFor } from '../lib/attention';
 import { loadSeen, peekSeen } from '../lib/boardSeen';
-import { listInvites } from '../lib/invites';
+import { loadInviteList } from '../lib/invites';
+import { claimCache, fetchCached } from '../lib/cached';
+import { prefetchClient, dropClient } from '../lib/clientCache';
 import { colors, radius } from '../theme';
 import { Notice } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -181,6 +183,7 @@ export default function HomeScreen() {
   const { unread, unreadByChild } = useNotifications();
   const pending = useRef<Pick<AppNotification, 'kind' | 'data' | 'childId'> | null>(null);
   const userId = session?.user.id ?? null;
+  claimCache(userId);   // bellek (lib/cacheCore.ts) bu uzmanın ve seçili hesabın; aşağıdaki ön okumalar kanca dışında
   const ready = state.kind === 'ready' ? state : null;
   // App Store'da ödeme sorunu: yalnız sahibe, ana ekranda tek satır (üyelik ekranında başlıklı)
   const { sub: storeSub, refresh: refreshStoreSub } = useStoreSubscription(ready && ready.me.role === 'owner' ? ready.me.id : null, cancelFlow);
@@ -200,11 +203,16 @@ export default function HomeScreen() {
   const load = useCallback(async (): Promise<State> => {
     let next: State;
     try {
-      const me = await clinicianMe();
+      // Üçü birlikte istenir ("Moyo Mercek: G2"; önce uzman, sonra liste ve ekip sırayla gidiyordu). Uzman yoksa ya da hesap
+      // geçersizse liste ve ekip yanıtı kullanılmaz; hataları ancak uzman okunduktan sonra (eski sırayla) sayılır.
+      const settle = <T,>(p: Promise<T>) => p.then((v) => ({ ok: true as const, v }), (e: unknown) => ({ ok: false as const, e }));
+      const [me, clientsR, teamR] = await Promise.all([clinicianMe(), settle(listClients()), settle(listTeam())]);
       if (me?.workspace_invalid && ws.id) { ws.switchTo(null); return { kind: 'loading' }; }   // ayrıldı / çıkarıldı
       if (!me) next = { kind: 'not_clinician' };
       else {
-        const [clients, team] = await Promise.all([listClients(), listTeam()]);
+        if (!clientsR.ok) throw clientsR.e;
+        if (!teamR.ok) throw teamR.e;
+        const clients = clientsR.v, team = teamR.v;
         next = { kind: 'ready', me, clients, team };
         loadPlanStatus().then(setPlanStatus).catch(() => setPlanStatus(null));
       }
@@ -238,23 +246,35 @@ export default function HomeScreen() {
   // yüklenince kendi sonuçlarını yine buraya yazar
   const clientsKey = state.kind === 'ready' ? state.clients.map((c) => c.link_id).join(',') : '';
   const [, setSeenTick] = useState(0);
+  // Listeden çıkan danışanın (aile paylaşımı durdurdu, ekip erişimi kapandı) bellekteki verisi silinir: bir an bile görünmesin
+  const knownLinks = useRef<string[]>([]);
+  useEffect(() => {
+    if (state.kind !== 'ready') return;
+    const now = state.clients.map((c) => c.link_id);
+    knownLinks.current.filter((id) => !now.includes(id)).forEach(dropClient);
+    knownLinks.current = now;
+  }, [clientsKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!meId) return;
-    loadAttention().then((a) => setAttention((cur) => a ?? cur)).catch(() => {});
+    // pano (ClientBoard) aynı okumayı yapar: bellekteki yanıt 10 sn içindeyse yeniden istenmez
+    fetchCached('attention', loadAttention, 10_000).then((a) => setAttention((cur) => a ?? cur)).catch(() => {});
     loadSeen(meId).then(() => setSeenTick((n) => n + 1));
   }, [meId, clientsKey]);
   useEffect(() => {
     if (!meId) return;
-    listInvites(90).then((list) => setNudgeInvites((cur) => (cur === undefined ? list : cur))).catch(() => {});
+    // davet kartıyla aynı okuma (InvitesCard 'invites'); ikisi birlikte açılırsa tek istek gider
+    fetchCached('invites', loadInviteList, 30_000).then((list) => setNudgeInvites((cur) => (cur === undefined ? list : cur))).catch(() => {});
   }, [meId]);
   // Belge incelemesi durumu (sunucu kurulmadıysa null → satır görünmez)
   const loadVerify = useCallback(() => { loadVerification().then(setVerification).catch(() => setVerification(null)); }, []);
   useEffect(() => { if (meId) loadVerify(); }, [meId, loadVerify]);
+  // Anket uzman bilgisini beklemeden, girişle birlikte okunur ("Moyo Mercek: G2"; ekran yine uzman okununca açılır). Yasal onay
+  // uzmanı bekler: kayıtta onaylananları sunucuya yazar, uzman olmayan hesapta yazılmasın
   useEffect(() => {
-    if (!meId) return;
+    if (!userId) return;
     surveyAnswered().then((a) => setSurvey(a === false ? 'show' : 'hidden'));
-    startFlags(meId).then(setStart);
-  }, [meId]);
+  }, [userId]);
+  useEffect(() => { if (meId) startFlags(meId).then(setStart); }, [meId]);
   // danışandan dönünce Başlarken yeniden okunur (rapor açıldı mı)
   useEffect(() => { if (meId && !selected) startFlags(meId).then(setStart); }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
   const sample = useMemo(() => (sampleOpen ? sampleClient(isoDate(new Date())) : null), [sampleOpen]);
@@ -354,6 +374,18 @@ export default function HomeScreen() {
       else if (l.to === 'sample') openSampleQuiet();
     })();
   }, [gatesOk]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Açılışta açılacak danışanın verisi kapılar (yasal onay, anket) beklenirken okunmaya başlar ("Moyo Mercek: G2"): sayfa açılınca
+  // hazır olur. Karar yukarıdaki açılışla aynı (pickLaunch); açılış başka yere giderse okunan veri yalnız bellekte kalır.
+  const prefetched = useRef(false);
+  useEffect(() => {
+    if (prefetched.current || desktop || state.kind !== 'ready' || !meId || !state.clients.length) return;
+    prefetched.current = true;
+    const { me, clients } = state;
+    readLast(AsyncStorage, meId, me.clinic_id).then((last) => {
+      const l = pickLaunch(clients, last);
+      if (l.to === 'client' && !requested.current) prefetchClient(l.client);
+    }).catch(() => {});
+  }, [state, meId, desktop]);
   // Gerçek bir danışanın sayfası açıldı (pano, bildirim, takvim, çekmece): son açılan + Hızlı erişim sırası
   useEffect(() => {
     if (!selected || !meId || state.kind !== 'ready') return;

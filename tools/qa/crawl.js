@@ -385,7 +385,7 @@ async function login(b, who) {
   await step(p, 'behavior-suggest-habit', async () => { await nameField().fill('spor yapma alışkanlığı kazandırmak'); await p.waitForTimeout(900); }, 'Rutin önerisi hazırla');
   // Alışkanlıkta öneri oradan gönderilmez: standart öneri sayfası alttan açılır, önerilen rutin seçili gelir (7 Aralık 2026)
   await step(p, 'behavior-suggest-routine', async () => { await tap(p, p.locator('[data-testid="routine-offer-open"]').filter({ visible: true }), { last: true, wait: 2500 }); if (!(await p.locator('[data-testid="suggest-window"]').filter({ visible: true }).count())) throw new Error('öneri penceresi yok'); }, 'Rutini öner');
-  await step(p, 'behavior-suggest-standard', async () => { await closeTop(p); }, 'Aileye adım öner');
+  await step(p, 'behavior-suggest-standard', async () => { await closeTop(p); }, 'Kendi adımını yaz');
   await closeTop(p);
   // Ad başka bir konuya dönünce öneriden eklenenler için küçük onay penceresi
   await step(p, 'behavior-realign-apply', async () => { await nameField().fill('ekranı kapatınca ağlıyor'); await p.waitForTimeout(900); await tap(p, 'Ekle', { last: true }); }, 'Kayıt türünü seç');
@@ -456,7 +456,14 @@ async function login(b, who) {
       await step(p, 'routines-no-csv', async () => { if (await p.getByText(/İndir \(CSV\)/).filter({ visible: true }).count()) throw new Error('CSV düğmesi duruyor'); });
       await step(p, 'routines-sent', async () => { await tap(p, p.getByText(/^Önerdiklerin/).filter({ visible: true })); });
       await step(p, 'routines-suggest', async () => { await tap(p, 'Öner', { last: true }); });
-      await step(p, 'suggestion-editor', async () => { await tap(p, 'Aileye adım öner', { wait: 1500 }); });
+      // Öner tek sayfa (G5, 7 Aralık 2026): arama + rutinler + adım kataloğu; seçince altta "n adım seçildi" + Devam
+      const tid = (id) => p.locator(`[data-testid="${id}"]`).filter({ visible: true });
+      await step(p, 'suggest-search', async () => { await tid('suggest-search').first().fill('diş'); await p.waitForTimeout(500); }, 'Adımlar');
+      await step(p, 'suggest-pick', async () => { await tid('suggest-search').first().fill(''); await tap(p, tid('suggest-step').first()); }, 'adım seçildi');
+      await step(p, 'suggestion-editor', async () => { await tap(p, tid('suggest-continue'), { wait: 1500 }); }, 'Adım ayrıntıları');
+      await closeTop(p);
+      await step(p, 'suggest-picked-kept', async () => { if (!(await tid('suggest-continue').count())) throw new Error('seçim korunmadı'); });
+      await step(p, 'suggest-custom', async () => { await tap(p, tid('suggest-custom'), { wait: 1500 }); }, 'Adımın adı');
       await closeTop(p); await closeTop(p);
     }
   }

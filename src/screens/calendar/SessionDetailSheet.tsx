@@ -8,6 +8,7 @@ import PillTabs from '../../components/PillTabs';
 import { SwipeTabs } from '../../lib/tabSwipe';
 import { useActionMenu } from '../../components/ActionMenu';
 import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member } from '../../lib/clinic';
+import { prefetchTrendSource } from '../../lib/trendData';
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
 import { track } from '../../lib/track';
 import {
@@ -129,9 +130,17 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
     }
   };
 
+  // Seanslar, seans kaydı ve danışan verisi birlikte istenir; ev ödevi de danışanın adımlarını beklemeden başlar, rapor kaynağı
+  // (konular, Hazırlık) da aynı anda ("Moyo Mercek: G2"; önce üç tur sırayla gidiyordu)
   const load = useCallback(async () => {
     try {
-      const [ls, rec] = await Promise.all([client ? loadLinkSessions(client.link_id) : Promise.resolve([] as Session[]), loadRecords([session.id])]);
+      const from = client ? addDays(trDay(session.starts_at), -70) : '';
+      const dataP = client ? loadClientData(client.child_id, from) : null;
+      if (client && dataP) {
+        prefetchTrendSource(client.link_id, client.child_id, today);
+        loadHomework(client, dataP.then((d) => d.tasks), today).then(setHw).catch(() => setHw(null));
+      }
+      const [ls, rec, d] = await Promise.all([client ? loadLinkSessions(client.link_id) : Promise.resolve([] as Session[]), loadRecords([session.id]), dataP]);
       setLinkSessions(ls);
       const r = rec[session.id] ?? null;
       setRecord(r);
@@ -140,12 +149,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
         setAttendees(r.attendees); setObservation(r.observation ?? ''); setWorked(r.worked ?? ''); setNextStep(r.next_step ?? '');
         setAgenda(r.agenda ?? []); setHomework(r.homework ?? []);
       }
-      if (client) {
-        const from = addDays(trDay(session.starts_at), -70);
-        const d = await loadClientData(client.child_id, from);
-        setData(d);
-        loadHomework(client, d.tasks, today).then(setHw).catch(() => setHw(null));
-      }
+      if (d) setData(d);
     } catch (e) {
       setLoadErr(errorText(e));
     }

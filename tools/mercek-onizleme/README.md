@@ -33,3 +33,6 @@ Başka pencereden yayınlarken önce `read`, sonra `url`.
 - **24 Kasım 2026, ikinci tur (kullanıcı geri bildirimi):** açılış turu dört adım (… → 3 hedef davranış ekle → 4 raporu aileye gönder),
   kamera yakınlaşması ve sayfa kaydırması yok (ekran baştan sona bütün); çipler telefonda ve 900 px'e kadar kısa adla (`site.css` `.tur`).
   Kayıtların imleci kayıttan sonra çizilir (`tools/landing-motion` `MOTION_IMLEC=sonra`).
+- **8 Aralık 2026 (yeni görünüm):** `cek.js` yeni kabuğa göre (web'de sol yan panel, örnek danışan "Mira"). `neden-kayit`: "Kahvaltını yap" adımının "Son 12 hafta, gün gün" geçmişi;
+  `neden-oneri`: Aileye öner sayfasında "Sabah rutini" kartı; `neden-seans`: yaklaşan seansın Hazırlık › "Bak" bloğu (ilk iki satır). Pano artık kaydırılmaz ve açıklaması gizlenmez;
+  çıktıdaki işaret ölçüleri (`cipler`, `yeni`, `sessiz`) `site/index.html` pano işaretlerine ve `site.css` kırpımına elle işlenir (içerik sütunu 256–1216 px; eski değerler geçersiz).

@@ -49,6 +49,7 @@ async function record(name) {
     h.startTrail();
     await scene.run(h, s);
     const end = kit.now();
+    await h.guard();
     await rec.stop();
     if (s.page.errors.length) console.log(`  sayfa hataları: ${JSON.stringify(s.page.errors.slice(0, 3))}`);
     const seqDir = path.join(kit.TMP, id, 'seq');

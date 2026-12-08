@@ -2,7 +2,7 @@
 
 Kullanıcı kararları 7 Aralık 2026. Çizim brifleri bu klasörde (`yeni-gorunum-3-tur.md`, `yeni-gorunum-3-tur-takvim.md`,
 `yeni-gorunum-4-tur.md`); bu dosya çizimlerin **ürün koduna** nasıl işleneceğini anlatır. Çizimlerdeki `#F7F7F8` zemin yerine
-kullanıcı 2. turun grisini seçti: sayfa zemini `#F4F4F5` (`colors.bg`).
+kullanıcı 2. turun grisini seçti: sayfa zemini `#F4F4F5` (`colors.bg`); 8 Aralık 2026'da bir ton açıldı: `#F7F7F8` (kullanıcı: "gri fonu biraz daha aç").
 
 ## 1. Kesin kararlar
 
@@ -35,7 +35,9 @@ kullanıcı 2. turun grisini seçti: sayfa zemini `#F4F4F5` (`colors.bg`).
 
 | Jeton | Açık | Koyu | Ne için |
 |---|---|---|---|
-| `bg` | `#F4F4F5` | `#0E0E10` | sayfa zemini, üst çubuk zemini |
+| `bg` | `#F7F7F8` | `#0E0E10` | sayfa zemini, üst çubuk zemini |
+| `soft` | `#F7F7F8` | `#202024` | beyaz kartın içinde seçilmemiş seçenek dolgusu (`inset`'ten açık) |
+| `glass`, `glassTint`, `glassEdge`, `glassShine`, `glassCapsule` | saydam değerler | saydam değerler | yüzen alt çubuğun açık cam malzemesi (`src/components/Glass.tsx`) |
 | `card` | `#FFFFFF` | `#1B1B1E` | kart, pencere, giriş alanı, beyaz yuvarlak düğme |
 | `inset` | `#EFEFF0` | `#27272B` | kartın içindeki gri dolgu, seçili satır, parça seçici izi, gri etiket zemini |
 | `line` | `#EBEBEC` | `#2E2E33` | ince çizgi, ayırıcı |

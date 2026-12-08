@@ -113,6 +113,13 @@ export async function sweepInvites(): Promise<void> {
   await supabase.rpc('clinic_invites_sweep');
 }
 
+// Davet kartı, Davetlerim ve hatırlatma planı aynı listeyi kullanır (bellekte 'invites' anahtarı; "Moyo Mercek: G2"):
+// önce süresi dolanlar işlenir, sonra liste okunur (eski sıra). Sunucu güncellemesi yoksa null; öteki hatalar fırlatılır.
+export async function loadInviteList(): Promise<FamilyInvite[] | null> {
+  await sweepInvites().catch(() => {});
+  return listInvites(90);
+}
+
 export const inviteLink = (token: string | null) => (token && HAS_BASE ? `${BASE}${token}` : null);
 
 export function inviteMessage(inv: { code: string; token: string | null; expires_at: string }, clinician: string, parentName = '') {

@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { tick } from '../lib/haptics';
 import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT, useTabBarShrunk, type TabId } from '../lib/tabBar';
-import { colors, shadow } from '../theme';
+import { colors } from '../theme';
+import { BottomFade, GlassFill, glassSurface } from './Glass';
 
 // Yüzen sekme çubuğu (7 Aralık 2026'dan beri yalnız danışan sayfasının bölüm çubuğu; alt ana menü kalktı, yerine çekmece): ortada yüzen hap. Ekran aşağı kaydırılırken bütün olarak biraz küçülür (0,84), yukarı kaydırınca, en üstte
 // ya da kaydırma durunca geri büyür; dokununca hafifçe şişer, seçili sekmenin arkasındaki tek kapsül yeni sekmeye kayar.
@@ -21,8 +22,11 @@ const PRESSED = 1.045;
 const RIM = 1;
 const INSET = 4;                         // kapsül hapın dış kenarından 5 puan içeride (1 puan çerçeve + 4)
 const NATIVE = Platform.OS !== 'web';    // web'de yerel sürücü yok; aynı animasyon JS ile oynar
-// Renk (yeni görünüm, 7 Aralık 2026): beyaz kart yüzeyi + yüzen gölge, seçili sekmede siyah simge ve yazı, arkasında gri kapsül.
-// Açık / koyu görünümde jetonlar kendiliğinden değişir; yarı saydam cam dolgu yok (jeton saydamlık taşımaz).
+// Renk (kullanıcı kararı 8 Aralık 2026, G6 A + G6.b): AÇIK CAM. Arkası bulanık yarı saydam yüzey (`Glass.tsx`: web'de tarayıcının,
+// iOS'ta sistemin bulanıklığı), ince kenar, üstte ışık çizgisi, yumuşak gölge; seçili sekmede siyah simge ve kalın ad, arkasında
+// yarı saydam gri kapsül; çubuğun altında içerik zemine doğru solar. Açık / koyu görünümde jetonlar kendiliğinden değişir.
+// Önceki: beyaz kart yüzeyi + yüzen gölge (7 Aralık 2026).
+const FADE_ABOVE = 28;                   // solma çubuğun üst kenarından bu kadar yukarıda başlar
 const ON = colors.ink;
 const DIM = colors.muted;
 
@@ -97,8 +101,11 @@ export default function LiquidTabBar<T extends string = TabId>({ active, onSelec
 
   if (keyboard) return null;
   return (
+    <>
+    <BottomFade height={insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + FADE_ABOVE} />
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + TAB_BAR_BOTTOM }]}>
-      <Animated.View testID="liquid-tab-bar" accessibilityRole="tablist" style={[styles.pill, { width: barW, transform: [{ scale }] }]}>
+      <Animated.View testID="liquid-tab-bar" accessibilityRole="tablist" style={[styles.pill, glassSurface, { width: barW, transform: [{ scale }] }]}>
+        <GlassFill radius={TAB_BAR_HEIGHT / 2} />
         <Animated.View pointerEvents="none" style={[styles.capsule, {
           opacity: found < 0 ? 0 : 1,
           width: slotW - 2 * INSET,
@@ -120,6 +127,7 @@ export default function LiquidTabBar<T extends string = TabId>({ active, onSelec
         })}
       </Animated.View>
     </View>
+    </>
   );
 }
 
@@ -128,11 +136,10 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   pill: {
     height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.card, borderWidth: RIM, borderColor: colors.line, ...shadow.float,
   },
   capsule: {
     position: 'absolute', left: INSET, top: INSET, bottom: INSET, borderRadius: (TAB_BAR_HEIGHT - 2 * RIM - 2 * INSET) / 2,
-    backgroundColor: colors.inset,
+    backgroundColor: colors.glassCapsule,
   },
   dot: { position: 'absolute', top: -1, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink, borderWidth: 1.5, borderColor: colors.card },
   slot: { height: TAB_BAR_HEIGHT - 2 * RIM, minWidth: 44, alignItems: 'center', justifyContent: 'center', gap: 2 },
