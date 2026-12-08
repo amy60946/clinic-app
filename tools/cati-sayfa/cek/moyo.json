@@ -1,6 +1,11 @@
 [
  {
-  "name": "moyo-bugun"
+  "name": "moyo-bugun",
+  "clinic": true,
+  "noSessions": true,
+  "hideBlock": [
+   "Olay bildir|Olay bildir"
+  ]
  },
  {
   "name": "moyo-rutinler",
@@ -27,7 +32,7 @@
  },
  {
   "name": "moyo-gelisim",
-  "mScroll": 48,
+  "mScroll": 80,
   "steps": [
    "Gelişim",
    "?Kapat"

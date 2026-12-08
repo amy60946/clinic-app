@@ -2,7 +2,7 @@
 # Moyo Ebeveyn fiyat sayfası, site haritası). Önizleme sayfaları → parent-app/site/moyo/ (moyoapp.com.tr, Worker moyo-site):
 #   /                ← c.html             (çatı sayfa)
 #   /ebeveyn/        ← ebeveyn.html
-#   /ebeveyn/fiyat/  ← ebeveyn-fiyat.html
+#   (/ebeveyn/fiyat/ 8 Aralık 2026'da kalktı: ürün ücretsiz; yap_f.py depoda, yayına gitmez; eski adres parent-app build-cf.sh _redirects ile /ebeveyn/'e)
 #   /hakkimizda/     ← hakkimizda.html
 #   /guven/          ← guven.html
 #   /sitemap.xml, /robots.txt ← k-sitemap.xml, k-robots.txt
@@ -18,14 +18,14 @@ OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '../../../parent-app
 SECIM = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else (json.load(open('secim.json')) if os.path.exists('secim.json') else {})
 APP = 'https://ebeveyn.moyoapp.com.tr/'
 MERCEK = 'https://mercek.moyoapp.com.tr/'
-for g in ('yap_c.py', 'yap_m.py', 'yap_f.py', 'yap_k.py'):     # yap_k çatı sayfanın üst/alt bilgisini c.html'den alır: en son
+for g in ('yap_c.py', 'yap_m.py', 'yap_k.py'):     # yap_k çatı sayfanın üst/alt bilgisini c.html'den alır: en son
     if os.path.exists(g):
         subprocess.run([sys.executable, g], check=True, stdout=subprocess.DEVNULL)
 import yap_c  # noqa: E402  (önizleme adresleri için)
 
-SAYFA = {'c.html': 'index.html', 'ebeveyn.html': 'ebeveyn/index.html', 'ebeveyn-fiyat.html': 'ebeveyn/fiyat/index.html',
+SAYFA = {'c.html': 'index.html', 'ebeveyn.html': 'ebeveyn/index.html',
          'hakkimizda.html': 'hakkimizda/index.html', 'guven.html': 'guven/index.html'}
-YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'ebeveyn-fiyat.html': '/ebeveyn/fiyat/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/'}
+YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/'}
 VARLIK = ('ortak.css', 'c.css', 'beyaz.css', 'v4.css', 'c-18.css', 'k.css', 'eko.js', 'menu.js', 'c-18.js')
 # Sekme simgesi (kullanıcı kararı 18 Kasım 2026; dosyalar Marketing setinden parent-app site/public/img'de → /img/…)
 FAV_ONIZLEME = '<link rel="icon" href="img/favicon-moyo.svg" type="image/svg+xml">'
@@ -149,6 +149,7 @@ for ad in SAYFA:
     s = baglantilar(canli(ad, s))
     assert 'claude.ai' not in s and 'Önizleme' not in s, f'{ad}: önizleme izi kaldı'
     assert 'href="#"' not in s, f'{ad}: boş bağlantı kaldı'
+    assert 'fiyat.html' not in s and '/ebeveyn/fiyat' not in s, f'{ad}: kaldırılan fiyat sayfasına bağlantı kaldı'
     assert not re.search(r'href="(?!https?:|/|#|mailto:)[^"]*\.html', s), f'{ad}: göreli .html bağlantısı kaldı'
     assert FAV in s, f'{ad}: sekme simgesi bağlantısı yok'
     cikti[ad] = s

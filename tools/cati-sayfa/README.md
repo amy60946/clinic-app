@@ -139,3 +139,16 @@ aktarma kullanıcı onayıyla).
 - Kalkan: kullanılmayan `ikon.py` ve `ikon/ikon-*.svg` (eski koyu/yeşil, açık/lacivert simgeler).
 - Ekran görselleri (`img/*.webp`) eski arayüzü gösteriyor; yeniden çekim ayrı iş.
 
+
+## 8 Aralık 2026 (Moyo penceresi): Moyo ekranları yeni görünümle, fiyat sayfası yayında değil
+
+- **Fiyat sayfası kalktı** (kullanıcı isteği 8 Aralık 2026: "Ürün ücretsiz olacağı için ücret sayfasını web sitesinden kaldır"): Moyo Ebeveyn üst menüsünde ve
+  alt bilgisinde "Fiyat" yok (`yap_m.py` `ust` / `alt`), SSS'lerdeki fiyat sayfası bağlantısı çıktı (`e-metin.json`, `c-metin.json`), `disa_aktar.py`
+  `SAYFA` / `YOL` ve `k-sitemap.xml`'de (`yap_k.py`) `/ebeveyn/fiyat/` yok, önizleme kabuğunda Fiyat sekmesi yok. `yap_f.py`, `f-metin.json` ve
+  `ebeveyn-fiyat.html` depoda kalır, yayına gitmez (`disa_aktar.py` artık `yap_f.py` çalıştırmaz ve fiyat bağlantısı kalırsa durur). Eski adres
+  parent-app `site/build-cf.sh` `_redirects` ile `/ebeveyn/`'e 301.
+- **Moyo ekranları yeniden çekildi** (`cek/moyo.js`, parent-app ana dalının yeni görünümü: beyaz / siyah, mor yalnız bağlantı ve ilerlemede, cam alt menü).
+  `moyo-bugun` artık uzman bağlı çekilir (`clinic`, `noSessions`): Bugün'de "Hedef davranışlar" kartı (K1) görünür; kartın "Olay bildir" bağlantısı
+  gizlenir (`hideBlock`), `k-h-ebeveyn` ekranın üst kısmı ve kartla "Bugünün ilerlemesi" arasındaki boşlukta biter (`cek/kirp.py` alt sınır 1085;
+  yazı kesilmesin). `moyo-gelisim-m` `mScroll` 48 → 80: üstte yarım kalan "Davranış kayıtları" satırı artık görünmez. SAHNE ve NZ ölçüleri
+  (`olc`) yeni çekimde aynı çıktı, `yap_m.py` değişmedi.
