@@ -1,12 +1,12 @@
 /* Çatı sayfa C, üçüncü sürüm (13 Kasım 2026). ortak.css'in üstüne. */
 .sayfa-c .acilis.c h1 { font-size: clamp(32px, 4.4vw, 54px); max-width: 980px; }
 .basamak li b { display: flex; align-items: center; gap: 10px; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--beyaz); margin-bottom: 8px; }
-.basamak .bn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--yesil); color: var(--lacivert); font-size: 14px; font-weight: 800; flex: none; }
+.basamak .bn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--koyu-vurgu); color: var(--lacivert); font-size: 14px; font-weight: 800; flex: none; }
 .basamak li { font-size: 15.5px; }
 
 /* Hepsi birlikte: tam ekran dönen halka */
 .dongu-b { position: relative; background: var(--gece); color: var(--beyaz); }
-.dongu-b .ust-etiket { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--yesil); }
+.dongu-b .ust-etiket { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--koyu-yazi-2); }
 .dongu-b h2 { font-size: clamp(26px, 3.4vw, 42px); line-height: 1.12; font-weight: 800; margin-top: 8px; text-wrap: balance; }
 .dongu-b:not(.statik) .d-kayit { height: calc(var(--n) * 70svh + 100svh); }
 .d-sahne { position: sticky; top: var(--ust); height: calc(100svh - var(--ust)); overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; padding: 26px 20px 18px; text-align: center; }
@@ -18,17 +18,17 @@
 .d-slot.on { opacity: 1; filter: none; }
 .d-slot > img { max-width: 100%; max-height: 100%; border-radius: 18px; box-shadow: 0 34px 80px -30px rgba(0, 0, 0, .8); }
 .d-slot.t-ebeveyn > img { border-radius: 24px; }
-.d-slot.t-mercek > img { border: 8px solid #0B0920; }
+.d-slot.t-mercek > img { border: 8px solid #000000; }
 .d-yazilar { position: relative; width: min(760px, 100%); min-height: 112px; margin-top: 10px; }
 .d-yazi-m { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; }
 .d-yazi-m.on { opacity: 1; transform: none; }
-.d-yazi-m .rol, .d-kart .rol { color: var(--yesil); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+.d-yazi-m .rol, .d-kart .rol { color: var(--koyu-yazi-2); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
 .d-yazi-m h3 { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; font-weight: 800; margin-top: 6px; }
 .d-yazi-m p { color: var(--koyu-yazi-2); font-size: 16.5px; margin-top: 6px; }
 .d-nokta { display: flex; gap: 8px; list-style: none; margin: 10px 0 0; padding: 0; flex-wrap: nowrap; }
 .d-nokta a { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; text-decoration: none; color: rgba(255, 255, 255, .55); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--koyu-cizgi); white-space: nowrap; }
 .d-nokta .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; font-size: 11px; }
-.d-nokta a[aria-current="step"] { color: var(--lacivert); background: var(--yesil); border-color: var(--yesil); }
+.d-nokta a[aria-current="step"] { color: var(--lacivert); background: var(--koyu-vurgu); border-color: var(--koyu-vurgu); }
 
 /* Yana kaydırılan kartlar: telefonda, hareket azaltmada ve betik yokken */
 .d-mobil { padding-top: clamp(48px, 7vw, 80px); text-align: center; }
@@ -39,7 +39,7 @@
 .d-kart { flex: 0 0 var(--kw); scroll-snap-align: center; background: var(--lacivert-2); border: 1px solid var(--koyu-cizgi); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .d-gorsel { height: 300px; display: flex; align-items: center; justify-content: center; }
 .d-gorsel > img { max-width: 100%; max-height: 100%; border-radius: 16px; }
-.d-kart.t-mercek .d-gorsel > img { border: 6px solid #0B0920; }
+.d-kart.t-mercek .d-gorsel > img { border: 6px solid #000000; }
 .d-kart h3 { font-size: 20px; line-height: 1.2; font-weight: 800; margin-top: 4px; }
 .d-kart p { color: var(--koyu-yazi-2); font-size: 15px; margin-top: 6px; }
 .d-kontrol { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; }
@@ -48,17 +48,17 @@
 .d-sayac { font-weight: 700; font-size: 15px; min-width: 56px; }
 
 /* Ürün kartlarında ikon */
-.u-ikon { width: 52px; height: 52px; border-radius: 13px; display: block; margin-bottom: 4px; box-shadow: 0 2px 8px rgba(22, 17, 58, .15); }
+.u-ikon { width: 52px; height: 52px; border-radius: 13px; display: block; margin-bottom: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 /* Gerçek telefon ekranları: ince koyu çerçeve, alttan soldurma yok */
-.d-slot.t-ebeveyn > img, .d-kart.t-ebeveyn .d-gorsel > img { -webkit-mask-image: none; mask-image: none; border: 7px solid #0B0920; border-radius: 30px; }
+.d-slot.t-ebeveyn > img, .d-kart.t-ebeveyn .d-gorsel > img { -webkit-mask-image: none; mask-image: none; border: 7px solid #000000; border-radius: 30px; }
 
 /* --- 14 Kasım 2026 düzeltmeleri --- */
 .sayfa-c .acilis.c h1 { font-size: clamp(28px, 3.5vw, 44px); line-height: 1.1; max-width: 900px; }
 /* Basamaklar: isteğe bağlı rozeti kenarlığın üstünde (başlığın yerini almaz) */
 .basamak { max-width: none; }
 .basamak li { position: relative; }
-.basamak .b-rozet { position: absolute; top: -11px; left: 16px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; color: var(--lacivert); background: var(--yesil); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
-.basamak li.istege { border: 1.5px dashed rgba(15, 211, 84, .75); }
+.basamak .b-rozet { position: absolute; top: -11px; left: 16px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; color: var(--lacivert); background: var(--koyu-vurgu); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+.basamak li.istege { border: 1.5px dashed var(--soluk); }
 /* Ekosistem halkası: ekran, kendi satırından taşmaz (kısa ekranda başlığın ve alt yazının üstüne binmiyordu) */
 .d-halka-kap { min-height: 0; }
 .d-slot { top: 10px; bottom: 10px; height: auto; margin: 0 0 0 calc(var(--w) / -2); }
@@ -73,7 +73,7 @@
 
 /* Güven kartları: basit ikonlar */
 .g-kart { flex-direction: row; align-items: flex-start; gap: 16px; }
-.g-ikon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(15, 211, 84, .14); color: #0A8F3A; }
+.g-ikon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--ic-dolgu); color: var(--lacivert); }
 .g-kart h3 { font-size: 19px; }
 .g-kart p { margin-top: 6px; }
 @media (max-width: 600px) { .g-kart { flex-direction: column; gap: 12px; } .g-ikon { width: 42px; height: 42px; } }
@@ -85,5 +85,5 @@
 /* Sorular: tarayıcının ▶ işareti yerine sade artı */
 .sss details > summary { list-style: none; cursor: pointer; position: relative; padding-right: 36px; }
 .sss details > summary::-webkit-details-marker { display: none; }
-.sss details > summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 24px; font-weight: 400; line-height: 1; color: var(--yesil-marka, #0FD354); }
+.sss details > summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 24px; font-weight: 400; line-height: 1; color: var(--yazi-2); }
 .sss details[open] > summary::after { content: "–"; }

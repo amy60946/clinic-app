@@ -2,9 +2,9 @@
    0) Önizleme alternatifleri: <html data-v-<anahtar>="…"> (yap_c.py önerilenleri sayfaya yazar; oniz.js değiştirir).
       Metin alternatifleri data-var kardeşleri; tasarım alternatifleri html[data-v-…] ile. Tur 4'ten beri sayfada grup yok (kural yeni gruplar için durur).
    1) Ekosistem sahnesi telefonda ve tablette parmakla kaydırılır (eko.js): pencere + şerit, ipucu, ok düğmeleri
-   2) Sahnenin zemini: açık panel (tur 2'de tek sürüm); bir kezlik giriş hareketi
+   2) Sahnenin zemini: açık panel (tur 2'de tek sürüm; 8 Aralık 2026'dan beri düz açık gri #F7F7F8, lila geçiş kalktı); bir kezlik giriş hareketi
    3) 6. adım görseli: yörünge çizimi (c-sema.py; tur 4'te tek sürüm, kullanıcı kararı "dongu6" b)
-   4) 1-2-3 kartları (.uc): renkli üç kart (tur 2'de tek sürüm); 4b) kartların altında ürün ekranı (tur 3'te tek sürüm)
+   4) 1-2-3 kartları (.uc): üç kart (tur 2'de tek sürüm; 8 Aralık 2026'dan beri renksiz, açık gri); 4b) kartların altında ürün ekranı (tur 3'te tek sürüm)
    5) (tur 3'te kalktı: ayrı ürün anlatımı #nasil / #nasil-k, kaydırma ve sekme düzeni)
    6) Küçük düzeltmeler: cümle sınırında satır, tablette uygulama kartları
    7) (tur 3'te kalktı: ayrı anlatımın görsel kutusu)
@@ -40,7 +40,7 @@
 @keyframes d-ipucu-sag { 0%, 60%, 100% { transform: none; } 30% { transform: translateX(4px); } }
 /* farede: kartın iki yanında ok düğmeleri */
 .d-ok { display: none; position: absolute; z-index: 3; top: calc(22px + var(--dg, 300px) / 2); width: 44px; height: 44px; padding: 0; place-items: center; border-radius: 50%; border: 1px solid var(--cizgi); background: #FFFFFF; color: var(--lacivert);
-  box-shadow: 0 10px 24px -12px rgba(22, 17, 58, .45); cursor: pointer; transition: opacity .2s ease; }
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .25); cursor: pointer; transition: opacity .2s ease; }
 .d-ok svg { width: 22px; height: 22px; display: block; }
 .d-ok.geri { left: max(6px, calc(50% - var(--kw) / 2 - 22px)); }
 .d-ok.ileri { right: max(6px, calc(50% - var(--kw) / 2 - 22px)); }
@@ -51,14 +51,14 @@
    Sahne büyük, yumuşak köşeli açık bir panelin üstünde; ortadaki ekranın arkasında hafif ışık. */
 .sayfa-c .d-sahne { --pk: clamp(12px, 2.2vw, 32px); padding: 22px 20px 24px; clip-path: inset(8px var(--pk) 10px round 40px); }
 .sayfa-c .d-sahne::before { content: ""; position: absolute; z-index: -1; inset: 8px var(--pk) 10px; border-radius: 40px;
-  background: linear-gradient(180deg, #EAE9FB 0%, #EFF3FF 55%, #FAFAFF 100%); }
+  background: var(--sis); }
 .sayfa-c .d-halka-kap::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(86vw, 1180px); height: 124%; transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 74%); pointer-events: none; }
 .sayfa-c .d-mobil { max-width: none; margin: 0 max(8px, calc((100% - 1250px) / 2)) clamp(24px, 4vw, 48px); padding: 2px 0 20px; border-radius: 28px; overflow: hidden;
-  background: linear-gradient(180deg, #EAE9FB 0%, #EFF3FF 55%, #FAFAFF 100%); }
+  background: var(--sis); }
 .sayfa-c .d-nokta-m { max-width: calc(100% - 20px); }
 .sayfa-c .dongu-b:not(.statik) { padding-bottom: clamp(16px, 2vw, 28px); }
-.sayfa-c .d-kart { border-color: transparent; box-shadow: 0 18px 40px -28px rgba(22, 17, 58, .4); }
+.sayfa-c .d-kart { border-color: transparent; box-shadow: var(--golge-kart); }
 /* giriş: sahne ekrana girince bir kez. Ortadaki ekran hafifçe yükselip büyür, yandakiler kenardan gelir (eko.js .bekle -> .gir -> .girdi) */
 @media (prefers-reduced-motion: no-preference) {
   .sayfa-c .dongu-b.bekle .d-slot > * { opacity: 0; transform: translateX(110px); }
@@ -79,7 +79,7 @@
 .d6 { position: relative; background: #FFFFFF; border: 1px solid var(--cizgi); border-radius: 18px; overflow: hidden; color: var(--lacivert); }
 .d6 svg { display: block; width: 100%; height: 100%; }
 .d6 svg { font-family: var(--font); }
-.sayfa-c .d-slot > .d6 { flex: none; width: 100%; aspect-ratio: 16 / 10; max-height: 100%; box-shadow: 0 24px 60px -28px rgba(22, 17, 58, .35); }
+.sayfa-c .d-slot > .d6 { flex: none; width: 100%; aspect-ratio: 16 / 10; max-height: 100%; box-shadow: var(--golge-yuzen); }
 .sayfa-c .d-kart .d-gorsel > .d6 { width: 100%; height: 100%; border-radius: 16px; }
 /* halkada dolaşan tek nokta (tam tur 9 sn). Nokta kendi merkezinde dönen bir grupta (transform; çizgi kesiği kaydırılmaz):
    3B dönmüş sahnede kesik kaydırma her karede kısmi yeniden boyama istiyor, kartların yanında harf kırıntıları bırakıyordu (19 Kasım QA). */
@@ -90,17 +90,16 @@
 /* ---------- 4) 1-2-3 kartları: renkli üç kart (kullanıcı kararı 19 Kasım 2026, "uc" a; Atlassian örnek 1) ---------- */
 .sayfa-c .uc { position: relative; list-style: none; margin: 30px auto 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; max-width: none; text-align: left; }
 .sayfa-c .uc-k { position: relative; min-width: 0; display: flex; flex-direction: column; border-radius: 28px; padding: 26px 28px 34px; }
-.sayfa-c .uc-1 { background: #E2F8E7; }
-.sayfa-c .uc-2 { background: #ECEBFB; }
-.sayfa-c .uc-3 { background: #E1EFFF; }
+/* 8 Aralık 2026: renkli üç kart (yeşil / lila / mavi) nötr: beyaz bölümde açık gri kart (uygulamanın yeni görünümü; renk yalnız veride) */
+.sayfa-c .uc-1, .sayfa-c .uc-2, .sayfa-c .uc-3 { background: var(--sis); }
 .sayfa-c .uc-k h3 { margin: 22px 0 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.18; font-weight: 800; color: var(--lacivert); text-wrap: balance; }
-.sayfa-c .uc .uc-k p { margin: 10px 0 0; max-width: none; font-size: 16px; line-height: 1.5; color: #4A4666; text-wrap: pretty; }
+.sayfa-c .uc .uc-k p { margin: 10px 0 0; max-width: none; font-size: 16px; line-height: 1.5; color: var(--yazi-2); text-wrap: pretty; }
 .uc-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
 .uc-no { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--lacivert); color: #FFFFFF; font-size: 17px; font-weight: 800; line-height: 1; }
 .uc-rozet { font-size: 12.5px; font-weight: 800; line-height: 1; white-space: nowrap; color: var(--lacivert); background: #FFFFFF; border-radius: 999px; padding: 7px 12px; }
 @media (min-width: 1000px) {
   .sayfa-c .uc-k + .uc-k::before { content: ""; position: absolute; left: -30px; top: 50%; width: 30px; height: 16px; margin-top: -8px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M2 8h17M13.5 2.5 19 8l-5.5 5.5' fill='none' stroke='%2316113A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px 16px no-repeat; }
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M2 8h17M13.5 2.5 19 8l-5.5 5.5' fill='none' stroke='%23171717' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px 16px no-repeat; }
 }
 /* üç sütunda başlıklar iki satırlık yer tutar, metinler aynı hizada başlar */
 @media (min-width: 720px) { .sayfa-c .uc-k h3 { min-height: 2.4em; display: flex; flex-direction: column; justify-content: flex-end; } }
@@ -125,8 +124,8 @@
    sağda; telefonda alt alta, ekran yazının altında. */
 .sayfa-c .uc-k { padding-bottom: 0; }
 .uc-gorsel { --ug: 330px; position: relative; flex: none; height: var(--ug); margin: auto -28px 0; overflow: hidden; border-radius: 0 0 28px 28px; }
-.uc-gorsel img { position: absolute; display: block; max-width: none; height: auto; border: 7px solid #0B0920; background: #0B0920;
-  box-shadow: 0 24px 50px -22px rgba(22, 17, 58, .45); -webkit-user-drag: none; }
+.uc-gorsel img { position: absolute; display: block; max-width: none; height: auto; border: 7px solid #000000; background: #000000;
+  box-shadow: var(--golge-yuzen); -webkit-user-drag: none; }
 .uc-telefon img { left: 50%; top: 26px; width: min(256px, calc(100% - 48px)); transform: translateX(-50%); border-radius: 32px; }
 .uc-panel img { left: 50%; top: 26px; transform: translateX(-50%); width: auto; height: auto; max-width: calc(100% - 56px); max-height: calc(var(--ug) - 48px);
   border-width: 6px; border-radius: 16px; }

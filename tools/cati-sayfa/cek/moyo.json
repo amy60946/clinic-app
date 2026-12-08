@@ -86,6 +86,7 @@
    "keep": [
     "demo-ses-3"
    ],
+   "add": true,
    "fee": 1200
   },
   "steps": [
@@ -95,6 +96,64 @@
   "hideBlock": [
    "Bugün yapılacaklar|Davranış kaydı ekle",
    "Randevu al|Randevu al"
+  ]
+ },
+ {
+  "name": "e-rutinler",
+  "bekleyen": {
+   "task": "k-dis",
+   "saat": "21:05"
+  },
+  "steps": [
+   "Rutinler",
+   "?Kapat",
+   "?@İpucunu kapat"
+  ]
+ },
+ {
+  "name": "e-onay",
+  "bekleyen": {
+   "task": "k-dis",
+   "saat": "21:05"
+  },
+  "steps": [
+   "~1 adım onayını bekliyor",
+   "@Dişlerini fırçala, Nazlı: incele",
+   "?Şimdi değil",
+   "?@Dişlerini fırçala, Nazlı: incele"
+  ]
+ },
+ {
+  "name": "e-davranis",
+  "steps": [
+   "Davranış kaydı",
+   "xy:40,120",
+   "Akşam",
+   "type:Ör. tablet süresi bitti=Tablet süresi bitti, kapatması istendi",
+   "type:Ör. ağladı, kapıyı çarptı=Ağladı, tableti bırakmak istemedi",
+   "type:Ör. odasına gitti, sakinleşti=İki dakika verdik, sonra kendisi kapattı",
+   "xy:330,370"
+  ]
+ },
+ {
+  "name": "e-nz-not",
+  "gen": 780,
+  "steps": [
+   "Davranış kaydı",
+   "xy:40,120",
+   "Akşam",
+   "type:Ör. tablet süresi bitti=Tablet süresi bitti, kapatması istendi",
+   "type:Ör. ağladı, kapıyı çarptı=Ağladı, tableti bırakmak istemedi",
+   "type:Ör. odasına gitti, sakinleşti=İki dakika verdik, sonra kendisi kapattı",
+   "xy:330,370"
+  ]
+ },
+ {
+  "name": "e-nz-plan",
+  "gen": 780,
+  "steps": [
+   "Rutin ekle",
+   "Sabah rutini"
   ]
  }
 ]

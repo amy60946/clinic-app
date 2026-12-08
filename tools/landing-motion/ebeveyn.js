@@ -14,8 +14,8 @@ const kit = require('./kit');
 const inject = require('./inject');
 const PARENT = process.env.PARENT_APP || path.resolve(__dirname, '../../../parent-app');
 process.env.PREVIEW_APP_HTML = process.env.PREVIEW_APP_HTML || path.join(PARENT, 'preview/out/app.html');
-const { prep } = require(path.join(PARENT, 'store/capture/prep.js'));
-const KEY = 'pofi-onizleme-v14';   // parent-app preview/demo-supabase.ts
+const { prep } = require('./ebeveyn_prep');
+const KEY = 'pofi-onizleme-v4';   // güncel önizlemenin depo anahtarı (8 Aralık 2026; önce v14)
 const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-family:BlinkMacSystemFont;src:local('${['Inter', 'Inter Medium', 'Inter SemiBold', 'Inter Bold', 'Inter ExtraBold', 'Inter Black'][i]}');font-weight:${w}}`).join('\n');
 
 async function open() {
@@ -27,6 +27,7 @@ async function open() {
     isMobile: true, hasTouch: true, userAgent: d.userAgent, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', colorScheme: 'light' });
   // Saat kaydırılmaz: Moyo önizlemesi deneme verisini açılışta bugüne göre kurar (kaydırılmış saatte depo boş kalıyordu).
   await ctx.addInitScript(inject.cursor, d.cursor);
+  await ctx.addInitScript(inject.brand, { from: 'Nazlı', to: 'Mira' });   // uydurma çocuk adı (8 Aralık 2026)
   await ctx.addInitScript((css) => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }); }, FONT);
   const page = await ctx.newPage();
   page.errors = [];
@@ -80,7 +81,7 @@ const run = async (h, p) => {
   await h.click(vis('Tamam').last(), { dwell: 380, after: 900 });
   await h.click(vis('Bugün').last(), { beat: 'Bugün', dwell: 380, after: 1200 });
   await h.click(p.getByText('1 adım onayını bekliyor').filter({ visible: true }).first(), { beat: 'Onay bekleyen adım', dwell: 400, after: 1200 });
-  await h.click(p.getByLabel('Yatağını topla, Nazlı: incele').filter({ visible: true }).first(), { beat: 'Adımı incele', dwell: 400, after: 1300 });
+  await h.click(p.getByLabel(/^Yatağını topla, .*: incele$/).filter({ visible: true }).first(), { beat: 'Adımı incele', dwell: 400, after: 1300 });
   await h.click(p.getByText('Onayla', { exact: true }).filter({ visible: true }).last(), { beat: 'Onayla', dwell: 420, after: 1800 });
 };
 

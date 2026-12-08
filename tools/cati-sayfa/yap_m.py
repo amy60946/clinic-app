@@ -71,7 +71,7 @@ def bas(baslik, aciklama, yol, oniz=None):
 <meta property="og:description" content="{e(aciklama)}">
 <meta property="og:url" content="{KOK}{yol}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2D294E">
+<meta name="theme-color" content="#F7F7F8">
 <link rel="icon" href="img/favicon-moyo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="m/site.css">
 <link rel="stylesheet" href="m/moyo.css">

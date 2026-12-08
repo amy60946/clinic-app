@@ -9,8 +9,10 @@
 # Kural (tur 2): çocuk adımı gerçek hayatta yapar, oyunda işaretler; ebeveyn planlar (kurmaz).
 # 22 Kasım 2026 (kullanıcı kararı "Aileyle başlasın"): Moyo Ebeveyn üstte, saat yönünde Moyo Oyun ve Moyo Uzman; uzman isteğe bağlı:
 #   kartı ve ona giden / ondan dönen yay kesikli, kartın altında "isteğe bağlı" yazısı (sema.kart.uzman[2]).
+#   8 Aralık 2026: renkler uygulamanın yeni görünümüyle aynı dilde (docs/tasarim/tanitim-sayfalari-dil.md): yazı, ok ve nokta #171717,
+#   halka #E2E2E4, çip #EFEFF0, çizgi #EBEBEC, orta daire #F7F7F8, isteğe bağlı kartın kesikli çerçevesi #C9C9CC, notu #5C5C5C (lacivert ve yeşil yok).
 import math, html
-L, YESIL_K, LAV, CIZGI = '#16113A', '#0A8F3A', '#ECEBFA', '#E3E1EE'
+L, YESIL_K, LAV, CIZGI, HALKA = '#171717', '#171717', '#EFEFF0', '#EBEBEC', '#E2E2E4'
 IKON = {'uzman': 'img/ikon-mercek.svg', 'ebeveyn': 'img/ikon-moyo.svg', 'oyun': 'img/ikon-oyun.png'}
 LOGO_ORAN = 1113.5 / 2920.4                                             # inline-moyo.svg viewBox (-33.7 -601.7 2920.4 1113.5)
 e = html.escape
@@ -20,7 +22,7 @@ def yaz(x, y, s, boy, kalin=400, renk=L, hiza='middle', ek=''):
     return f'<text x="{n(x)}" y="{n(y)}" font-size="{n(boy)}" font-weight="{kalin}" fill="{renk}" text-anchor="{hiza}"{ek}>{e(s)}</text>'
 def golge(u):
     return (f'<defs><filter id="{u}-g" x="-40%" y="-40%" width="180%" height="190%">'
-            f'<feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="{L}" flood-opacity=".18"/></filter></defs>')
+            f'<feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity=".10"/></filter></defs>')
 def karo(u, k, cx, cy, s, golgeli=True):
     # uygulama simgesi karosu: yuvarlak köşe, yumuşak gölge, ince çerçeve (beyaz Moyo Uzman simgesi beyaz zeminde kaybolmasın)
     x, y, r = cx - s / 2, cy - s / 2, s * .235
@@ -46,7 +48,7 @@ def cip(x, y, sat, boy, hiza='start'):
     x0 = x if hiza == 'start' else x - gen / 2
     r = f'<rect x="{n(x0)}" y="{n(y)}" width="{n(gen)}" height="{n(yuk)}" rx="{n(min(yuk / 2, boy * .9))}" fill="{LAV}"/>'
     return r + ''.join(yaz(x0 + gen / 2, y + boy * .3 + (i + 1) * boy * 1.25 - boy * .22, s, boy, 600, L) for i, s in enumerate(sat)), gen, yuk
-KESIK, GRI, DASH = '#B9B5D3', '#6B6889', ' stroke-dasharray="6 4" stroke-width="1.4"'   # isteğe bağlı kart: kesikli çerçeve, gri not
+KESIK, GRI, DASH = '#C9C9CC', '#5C5C5C', ' stroke-dasharray="6 4" stroke-width="1.4"'   # isteğe bağlı kart: kesikli çerçeve, gri not
 def yorunge(u, T, logo, dar):
     C = T['kart']
     ops = lambda k: len(C[k]) > 2      # üçüncü öğe varsa ("isteğe bağlı") kart isteğe bağlıdır
@@ -58,11 +60,11 @@ def yorunge(u, T, logo, dar):
     s = golge(u)
     sw = 4 if dar else 5
     # halka: uzmana giden ve ondan dönen yol kesikli (isteğe bağlı), Moyo Ebeveyn → Moyo Oyun yayı düz
-    s += f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{LAV}" stroke-width="{sw}" stroke-dasharray="{n(sw * 2.2)} {n(sw * 1.6)}"/>'
+    s += f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{HALKA}" stroke-width="{sw}" stroke-dasharray="{n(sw * 2.2)} {n(sw * 1.6)}"/>'
     b0, b1 = kutup(cx, cy, R, -90), kutup(cx, cy, R, 30 if not dar else 34)
-    s += f'<path d="M{n(b0[0])} {n(b0[1])}A{R} {R} 0 0 1 {n(b1[0])} {n(b1[1])}" fill="none" stroke="{LAV}" stroke-width="{sw}"/>'
+    s += f'<path d="M{n(b0[0])} {n(b0[1])}A{R} {R} 0 0 1 {n(b1[0])} {n(b1[1])}" fill="none" stroke="{HALKA}" stroke-width="{sw}"/>'
     my = cy - 13 if dar else cy                 # yazının ve açık dairenin merkezi
-    s += f'<circle cx="{cx}" cy="{n(my)}" r="{n(R * (.32 if dar else .46))}" fill="#F6F5FE"/>'
+    s += f'<circle cx="{cx}" cy="{n(my)}" r="{n(R * (.32 if dar else .46))}" fill="#F7F7F8"/>'
     lw = 60 if dar else 132; lh = lw * LOGO_ORAN
     s += f'<svg x="{n(cx - lw / 2)}" y="{n(my - lh * .62)}" width="{n(lw)}" height="{n(lh)}" viewBox="-33.7 -601.7 2920.4 1113.5" color="{L}">{logo}</svg>'
     # dolaşan nokta: tam turu 9 sn; hareket azaltmada solda (Moyo Uzman'dan Moyo Ebeveyn'e dönüş yayında, iki kartın arasında) durur.

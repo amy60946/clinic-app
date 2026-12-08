@@ -1,17 +1,19 @@
-/* Moyo (ebeveyn) sayfası: Mercek sitesinin düzeni (site.css) üstüne yalnız Moyo'ya özel parçalar (14 Kasım 2026). */
+/* Moyo (ebeveyn) sayfası: Mercek sitesinin düzeni (site.css) üstüne yalnız Moyo'ya özel parçalar (14 Kasım 2026).
+   8 Aralık 2026: renkler uygulamanın yeni görünümüyle aynı dilde (docs/tasarim/tanitim-sayfalari-dil.md): açılış açık gri, vurgu ve ana düğme
+   #171717, cihaz çerçeveleri siyah, yeşil vurgu yok (yeşil yalnız "tamam" işaretinde, veri rengi --c-ok). */
 .sayfa-moyo .logo .logo-svg { height: 26px; width: auto; }
 .trust svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* Sekmelerde telefon ekranı: okunur büyüklükte, çerçeveli */
 .nc-media figure.tel { position: relative; margin: 0 auto; width: fit-content; }
-.nc-media figure.tel img { display: block; height: min(64svh, 600px); width: auto; max-width: 100%; border: 8px solid #0B0920; border-radius: 34px; background: #fff; }
-.nc-media figure.tel figcaption { position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; padding: 4px 10px; border-radius: var(--r-pill); background: rgba(22, 17, 58, .78); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.nc-media figure.tel img { display: block; height: min(64svh, 600px); width: auto; max-width: 100%; border: 8px solid #000000; border-radius: 34px; background: #fff; }
+.nc-media figure.tel figcaption { position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--c-scrim); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
 @media (max-width: 900px) { .nc-media figure.tel img { height: min(58svh, 540px); } }
 /* Ekosistem */
 .ekos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-card); }
 .eko { background: var(--c-panel); border: 1px solid var(--c-line-dark); border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
 .eko img { border-radius: 12px; }
 .eko h3 { font-size: 20px; } .eko p { color: var(--c-on-dark-2); font-size: 16px; }
-.eko-link { text-align: center; margin-top: 28px; } .eko-link a { color: var(--c-cta); font-weight: 800; text-decoration: none; }
+.eko-link { text-align: center; margin-top: 28px; } .eko-link a { color: var(--c-on-dark); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-width: 900px) { .ekos { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; } }
 /* Canlı öncesi inceleme (14 Kasım 2026) */
 .sayfa-moyo .hero h1 { font-size: clamp(28px, 18px + 2.6vw, 52px); }
@@ -54,7 +56,7 @@
 .sayfa-moyo .mhero .fine { margin-top: 14px; font-size: 14.5px; }
 .sayfa-moyo .mhero .trust { margin-top: 18px; display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: 6px 22px; }
 .sayfa-moyo .mhero .trust li { font-size: 13.5px; font-weight: 600; color: var(--c-on-dark-2); gap: 6px; }
-.sayfa-moyo .mhero .trust svg { width: 15px; height: 15px; stroke: var(--c-cta); stroke-width: 2.4; }
+.sayfa-moyo .mhero .trust svg { width: 15px; height: 15px; stroke: var(--c-ink); stroke-width: 2.4; }
 .sayfa-moyo .mhero .mhv { align-self: center; }
 @media (max-width: 1000px) { .sayfa-moyo .mhero .trust { justify-content: center; } .sayfa-moyo .mhero .sub { margin-inline: auto; } }
 
@@ -68,53 +70,53 @@
 .ma-etk { position: absolute; left: var(--gx); top: var(--gy); }
 .ma-etk.tel { transform: translateX(-50%); }
 
-.ma-oyun { border-radius: 14px; overflow: hidden; box-shadow: 0 26px 60px rgba(0, 0, 0, .38); background: #8EC5E6; }
+.ma-oyun { border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-float); background: #8EC5E6; }   /* zemin: oyun görselinin gökyüzü (yüklenene dek) */
 .ma-oyun img, .ma-ekran img { display: block; width: 100%; height: auto; }
 .ma-oyun picture { display: block; }
-.ma-tel { z-index: 2; padding: var(--gp); background: #0B0920; border-radius: 13.5% / 6.6%; box-shadow: 0 30px 70px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255, 255, 255, .08); }
+.ma-tel { z-index: 2; padding: var(--gp); background: #000000; border-radius: 13.5% / 6.6%; box-shadow: 0 18px 44px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .08); }
 .ma-ekran { position: relative; overflow: hidden; border-radius: 11% / 5.1%; background: #fff; }
 .ma .ust { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; }
 .ma .ust.on { opacity: 1; }
 
-/* Yollar: cihazların altında, yalnız koyu zemindeki parçası görünür */
+/* Yollar: cihazların altında, yalnız zemindeki parçası görünür */
 .ma-yol { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ma-yol.dar { display: none; }
 .ma-yol path { fill: none; }
-.ma-yol .y { stroke: rgba(255, 255, 255, .5); stroke-width: 2; stroke-dasharray: 5 7; stroke-linecap: round; opacity: 0; transition: opacity .35s ease; }
+.ma-yol .y { stroke: var(--c-mute); stroke-width: 2; stroke-dasharray: 5 7; stroke-linecap: round; opacity: 0; transition: opacity .35s ease; }
 .ma-yol .y.on { opacity: 1; }
 .ma-yol .s { stroke: var(--c-cta); stroke-width: 2.2; stroke-dasharray: 6 6; stroke-linecap: round; opacity: 0; }
 .ma-yol .ok { fill: none; stroke: var(--c-cta); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ma.duruk .ma-yol .s { opacity: 1; }
 
 /* Uygulama adları */
-.ma-etk { z-index: 3; display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .1);
+.ma-etk { z-index: 3; display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: var(--r-pill); background: var(--c-bg);
   border: 1px solid var(--c-line-dark); color: var(--c-on-dark); font-size: 13px; line-height: 1.2; font-weight: 700; white-space: nowrap; }
 .ma-etk img { width: 20px; height: 20px; border-radius: 6px; }
 /* tur 3 ("Telefonun altındaki Moyo Ebeveyn çerçevesi doğru görünmüyor"): etiket sahnenin sağ kenarına yakın durduğu için kutusu kalan
-   genişliğe daralıyor, yazı çerçevenin dışına taşıyordu. Etiket metni kadar geniş; koyu zeminde koyu simgenin kenarı ince bir halkayla görünür. */
+   genişliğe daralıyor, yazı çerçevenin dışına taşıyordu. Etiket metni kadar geniş; simgenin kenarı ince bir halkayla görünür. */
 .ma-etk { width: max-content; }
 .ma-etk.oyun { transform: translateY(calc(-100% - 8px)); }   /* oyunun üst kenarının 8 px üstünde */
 .ma-etk.tel { transform: translate(-50%, 8px); }             /* telefonun alt kenarının 8 px altında, ortada */
 @media (max-width: 520px) { .ma-etk.oyun { transform: translateY(calc(-100% - 5px)); } .ma-etk.tel { transform: translate(-50%, 5px); } }
-.ma-etk img { box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); }
+.ma-etk img { box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 
 /* Vurgu halkası, numara, onay işareti, yürüyen çip */
-.ma-halka { z-index: 4; border: 2.5px solid var(--c-cta); border-radius: 10px; box-shadow: 0 0 0 4px rgba(81, 229, 106, .22); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.ma-halka { z-index: 4; border: 2.5px solid var(--c-ink); border-radius: 10px; box-shadow: 0 0 0 4px rgba(0, 0, 0, .10); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
 .ma-halka.on { opacity: 1; animation: ma-nabiz 1.2s ease-in-out infinite; }
-@keyframes ma-nabiz { 50% { box-shadow: 0 0 0 9px rgba(81, 229, 106, .1); } }
-.ma-halka::after, .ma-no { content: attr(data-no); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c-cta); color: var(--c-ink);
-  font-size: 13px; line-height: 1; font-weight: 800; font-style: normal; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+@keyframes ma-nabiz { 50% { box-shadow: 0 0 0 9px rgba(0, 0, 0, .05); } }
+.ma-halka::after, .ma-no { content: attr(data-no); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c-ink); color: #FFFFFF;
+  font-size: 13px; line-height: 1; font-weight: 800; font-style: normal; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
 .ma-halka::after { position: absolute; left: -13px; top: -13px; }
 .ma-halka.h-onay::after { left: auto; right: -13px; }
 .ma-no { z-index: 4; display: none; }
 .ma.duruk .h-rutin, .ma.duruk .h-yaptim { opacity: 1; }
 .ma.duruk .ma-no { display: grid; }
-.ma-tik { z-index: 5; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-cta); box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+.ma-tik { z-index: 5; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-ink); box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
   opacity: 0; transform: translate(-50%, -50%) scale(.5); transition: opacity .25s ease, transform .25s ease; }
 .ma-tik.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.ma-tik svg { width: 16px; height: 16px; fill: none; stroke: var(--c-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ma-tik svg { width: 16px; height: 16px; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ma-cip { position: absolute; left: 0; top: 0; z-index: 6; display: inline-flex; align-items: center; padding: 7px 13px; border-radius: var(--r-pill); background: #fff; color: var(--c-ink);
-  font-size: 14px; line-height: 1.2; font-weight: 800; white-space: nowrap; box-shadow: 0 10px 26px rgba(0, 0, 0, .38), 0 0 0 2px var(--c-cta); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+  font-size: 14px; line-height: 1.2; font-weight: 800; white-space: nowrap; box-shadow: 0 10px 26px rgba(0, 0, 0, .18), 0 0 0 2px var(--c-ink); opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .ma-cip .c2 { display: none; align-items: center; gap: 6px; }
 .ma-cip[data-k="2"] .c1 { display: none; }
 .ma-cip[data-k="2"] .c2 { display: inline-flex; }
@@ -123,9 +125,9 @@
 
 /* Duraklat / oynat (5 sn'den uzun hareket için) */
 .ma-dur { position: absolute; left: 0; bottom: 0; z-index: 7; width: 40px; height: 40px; padding: 0; border: 1px solid var(--c-line-dark); border-radius: 50%; cursor: pointer;
-  display: grid; place-items: center; background: rgba(255, 255, 255, .1); color: #fff; transition: background-color var(--t); }
+  display: grid; place-items: center; background: var(--c-bg); color: var(--c-ink); transition: background-color var(--t); }
 .ma-dur::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
-.ma-dur:hover { background: rgba(255, 255, 255, .2); }
+.ma-dur:hover { background: var(--c-inset); }
 .ma-dur svg { width: 14px; height: 14px; fill: currentColor; }
 .ma-dur .i-play, .ma-dur[data-state="paused"] .i-pause { display: none; }
 .ma-dur[data-state="paused"] .i-play { display: block; }
@@ -137,14 +139,14 @@
 .ma-adim li:has(> button) { padding: 0; border: 0; }
 .ma-adim button { width: 100%; min-height: 46px; padding: 7px 10px 7px 7px; border: 1px solid var(--c-line-dark); border-radius: 12px; background: transparent; color: var(--c-on-dark-2);
   cursor: pointer; transition: background-color .25s, border-color .25s, color .25s; }
-.ma-adim button:hover { color: var(--c-on-dark); border-color: rgba(255, 255, 255, .32); }
+.ma-adim button:hover { color: var(--c-on-dark); border-color: var(--c-mute); }
 .ma-adim b { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 13px; line-height: 1; }
-.ma-adim li > b { background: var(--c-cta); border-color: var(--c-cta); color: var(--c-ink); }
+.ma-adim li > b { background: var(--c-ink); border-color: var(--c-ink); color: #FFFFFF; }
 .ma-adim span { min-width: 0; }
-.ma-adim button[aria-current="step"] { background: rgba(81, 229, 106, .14); border-color: var(--c-cta); color: var(--c-on-dark); }
-.ma-adim button[aria-current="step"] b { background: var(--c-cta); border-color: var(--c-cta); color: var(--c-ink); }
+.ma-adim button[aria-current="step"] { background: var(--c-bg); border-color: var(--c-ink); color: var(--c-on-dark); box-shadow: var(--shadow-card); }
+.ma-adim button[aria-current="step"] b { background: var(--c-ink); border-color: var(--c-ink); color: #FFFFFF; }
 .ma.duruk .ma-adim button { cursor: default; color: var(--c-on-dark); }
-.ma.duruk .ma-adim button b { background: var(--c-cta); border-color: var(--c-cta); color: var(--c-ink); }
+.ma.duruk .ma-adim button b { background: var(--c-ink); border-color: var(--c-ink); color: #FFFFFF; }
 
 @media (max-width: 520px) {
   .ma-kutu { max-width: 400px; margin-inline: auto; }
@@ -229,10 +231,10 @@
    Her neden kendi uzun panelinde: üstte küçük büyük harfli etiket, kısa başlık ve tek cümle (ortalı); altta telefonda uygulamanın bütün ekranı
    (kırpılmaz; panelin alt kenarı yalnızca telefonun altını keser). Ekranın vurgulanan şeridi aynı yerde, aynı görselden, 1,18 kat büyük bir
    kart olarak telefonun iki kenarından taşar (kullanıcının örnek görselleri: satır ekrandan kalkmış gibi; yumuşak gölge, çok ince, düşük
-   opaklıkta lacivert çizgi; 19 Kasım tur 6, kullanıcı: "yeşil olmasın, daha minimal"; vurguda yeşil yok, kalkışı gölge verir).
-   Çatı sayfanın 1-2-3 kartlarından ayrı: üç panel tek ve açık renkte (renkli zemin, numara ve sola dayalı yazı yok), telefon kartın büyük
+   opaklıkta koyu çizgi (8 Aralık 2026'ya dek lacivert); 19 Kasım tur 6, kullanıcı: "yeşil olmasın, daha minimal"; vurguda yeşil yok, kalkışı gölge verir).
+   Çatı sayfanın 1-2-3 kartlarından ayrı: üç panel tek ve açık renkte (8 Aralık 2026'dan beri gri bölümde beyaz kart) (renkli zemin, numara ve sola dayalı yazı yok), telefon kartın büyük
    kısmını kaplar, vurgu kartı telefonun dışına taşar. */
-.sayfa-moyo #degerler { background: #EDF0F8; }
+.sayfa-moyo #degerler { background: var(--c-soft); }   /* 8 Aralık 2026'ya dek açık mavi */
 /* Başlığın altındaki giriş: geniş ekranda her cümle kendi satırında (tur 2) */
 .nd-giris { max-width: 820px; text-wrap: pretty; }
 @media (min-width: 761px) { .nd-giris span { display: block; text-wrap: balance; } }
@@ -243,11 +245,11 @@
    --tw telefonun genişliği; telefonun altı panelin alt kenarında kesilir (görünen: ekranın üstten ~764 noktası). */
 .nzp-uc { --tw: 276px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.2vw, 28px); }
 .nzp-kart { display: flex; flex-direction: column; min-width: 0; overflow: hidden; padding: 34px 26px 0; border-radius: 28px; text-align: center;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 42%, #F7F8FC 100%); box-shadow: 0 1px 0 rgba(22, 17, 58, .04), 0 0 0 1px #DFE3EE; }
+  background: var(--c-bg); box-shadow: var(--shadow-card); }
 .nzp-yazi { min-width: 0; }
 .nzp-etk { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; min-height: 24px; font-size: 12.5px; line-height: 1.35;
   font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--c-text-2); }
-.nzp-etk img { flex: none; width: 20px; height: 20px; border-radius: 5px; box-shadow: 0 0 0 1px rgba(22, 17, 58, .1); }
+.nzp-etk img { flex: none; width: 20px; height: 20px; border-radius: 5px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .nzp-yazi h3 { margin-top: 12px; font-size: clamp(22px, 1.6vw + 6px, 26px); line-height: 1.2; text-wrap: balance; }
 .nzp-p { max-width: 34ch; margin: 10px auto 0; color: var(--c-text-2); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
 /* ≥ 1200 px: üç panelin etiket, başlık ve metin satırları aynı hizada (subgrid; tek satırlık başlık metnine yakın, satırın altında) */
@@ -260,16 +262,16 @@
 /* Telefon panelin altına oturur (yazı kısa olsa da telefonlar aynı hizada); panel telefonun altını keser */
 .nzp-sahne { display: flex; justify-content: center; margin-top: auto; padding-top: 28px; }
 .nzp { position: relative; flex: none; width: var(--tw); margin: 0 0 calc(var(--tw) * -.2249); }
-.nzp-tel { aspect-ratio: 418 / 872; padding: 3.35%; border-radius: 14.8% / 7.1%; background: #0B0920; box-shadow: 0 30px 60px -28px rgba(22, 17, 58, .45); }
-.nzp-ekran { height: 100%; overflow: hidden; border-radius: 12.3% / 5.69%; background: #F4F6F8; }
+.nzp-tel { aspect-ratio: 418 / 872; padding: 3.35%; border-radius: 14.8% / 7.1%; background: #000000; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .35); }
+.nzp-ekran { height: 100%; overflow: hidden; border-radius: 12.3% / 5.69%; background: #F7F7F8; }
 .nzp-ekran img { display: block; width: 100%; height: auto; max-width: none; }
 /* Vurgu kartı: telefon kutusunda şeridin yerinde (yüzdeler yap_m.py'den), içinde aynı görsel; --k0 = başlangıçta ekrandaki şerit kadar */
-.nzp-cikma { position: absolute; z-index: 1; overflow: hidden; border-radius: clamp(16px, calc(var(--tw) * .085), 24px); background: #F4F6F8;
-  box-shadow: 0 0 0 1px rgba(22, 17, 58, .2), 0 22px 44px -12px rgba(22, 17, 58, .38), 0 6px 14px rgba(22, 17, 58, .12);
+.nzp-cikma { position: absolute; z-index: 1; overflow: hidden; border-radius: clamp(16px, calc(var(--tw) * .085), 24px); background: #F7F7F8;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 22px 44px -12px rgba(0, 0, 0, .24), 0 6px 14px rgba(0, 0, 0, .08);
   transition: transform .8s cubic-bezier(.2, .75, .25, 1), box-shadow .8s ease; }
 .nzp-cikma img { position: absolute; left: 0; width: 100%; height: auto; max-width: none; }
-.nzp.bekle .nzp-cikma { transform: scale(var(--k0)); box-shadow: 0 0 0 1px rgba(22, 17, 58, 0), 0 0 0 rgba(22, 17, 58, 0), 0 0 0 rgba(22, 17, 58, 0); }
-@media (prefers-reduced-motion: reduce) { .nzp-cikma { transition: none; } .nzp.bekle .nzp-cikma { transform: none; box-shadow: 0 0 0 1px rgba(22, 17, 58, .2), 0 22px 44px -12px rgba(22, 17, 58, .38), 0 6px 14px rgba(22, 17, 58, .12); } }
+.nzp.bekle .nzp-cikma { transform: scale(var(--k0)); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0), 0 0 0 rgba(0, 0, 0, 0), 0 0 0 rgba(0, 0, 0, 0); }
+@media (prefers-reduced-motion: reduce) { .nzp-cikma { transition: none; } .nzp.bekle .nzp-cikma { transform: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 22px 44px -12px rgba(0, 0, 0, .24), 0 6px 14px rgba(0, 0, 0, .08); } }
 
 @media (max-width: 1199px) {
   .nzp-uc { --tw: 260px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -310,11 +312,11 @@
 
 /* ---------- Fiyat sayfası (ebeveyn-fiyat.html; yapı Mercek sitesinin fiyat sayfası) ----------
    Tur 3 (19 Kasım 2026): kısa açılış, plan kartları fiyatlarıyla ilk ekranda (1440×900, 1366×768; 390×844'te ilk kartın adı ve fiyatı).
-   "Ücretsiz" ve "14 gün" yeşil: koyu açılışta marka yeşili yazı (#51E56A / #2D294E 8,3:1), beyaz kartta --c-ok yazı (5,3:1),
-   Premium'da yeşil zeminli koyu yazılı rozet (10,9:1). */
+   8 Aralık 2026: "Ücretsiz" ve "14 gün" vurgusu renksiz (yazı rengi, kalın); Premium rozeti #171717 zeminde beyaz yazı.
+   Önceden açılışta ve kartta yeşil yazı, rozette yeşil zemin vardı. */
 .sayfa-fiyat .ph { padding-block: clamp(28px, 3.4vw, 44px) clamp(30px, 3.6vw, 48px); }
 .sayfa-fiyat .ph h1 { margin-top: 10px; font-size: clamp(30px, 16px + 2.2vw, 48px); line-height: 1.1; }
-.sayfa-fiyat .ph h1 em { font-style: normal; color: var(--c-cta); }
+.sayfa-fiyat .ph h1 em { font-style: normal; color: var(--c-text); }
 .sayfa-fiyat .ph .sub { max-width: 700px; margin-top: 14px; font-size: clamp(16.5px, 15px + .3vw, 19px); }
 .sayfa-fiyat .ph + .sec { padding-top: clamp(24px, 3vw, 40px); }
 /* Kartın satırları iki kartta aynı hizada (fiyat, koşullar, düğme, liste): ≥ 861 px'te ortak satırlar (subgrid) */
@@ -329,13 +331,13 @@
   letter-spacing: 0; font-weight: 800; white-space: nowrap; }
 .sayfa-fiyat .plan .note { min-height: 0; }
 .sayfa-fiyat .plan .price { margin-top: 18px; align-items: baseline; }
-.plan .amount.fy-yesil { color: var(--c-ok); }
+.plan .amount.fy-yesil { color: var(--c-text); }
 .fy-kosul { margin-top: 8px; }
 .fy-kosul p { font-size: 14.5px; line-height: 1.45; color: var(--c-text-2); }
 .fy-kosul p + p { margin-top: 2px; }
 .fy-kosul .fy-yillik { margin-bottom: 4px; font-size: 16px; color: var(--c-text); }
 .fy-yillik b { font-weight: 800; color: var(--c-ink); }
-.fy-hediye { margin-left: 4px; font-weight: 800; color: var(--c-ok); white-space: nowrap; }
+.fy-hediye { margin-left: 4px; font-weight: 800; color: var(--c-text); white-space: nowrap; }
 .sayfa-fiyat .plan .btn { margin-top: 20px; }
 .sayfa-fiyat .plan ul { margin-top: 22px; }
 .fy-oyun { display: flex; align-items: center; gap: 18px; max-width: 856px; margin: 24px auto 0; padding: 22px 26px; background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--r-md); }
@@ -358,15 +360,15 @@
 /* 22 Kasım 2026 (kullanıcı kararı, tutarlılık): SSS işareti ve dar ekran menüsü çatı / Hakkımızda / Güven sayfalarıyla aynı.
    SSS: sağda "+", açıkken "–" (c.css .sss). Menü: tam ekran yerine üst çubuğun altında açılan panel (v4.css .dar-menu);
    sayfa kaymaya devam eder, panel dışına dokununca ya da kaydırınca kapanır (m/moyo.js). m/site.css Mercek'in kopyası, dokunulmaz. */
-.faq summary::after { content: "+"; width: auto; height: auto; margin-right: 0; border: 0; transform: none; font-size: 24px; font-weight: 400; line-height: 1; color: var(--c-cta, #0FD354); }
+.faq summary::after { content: "+"; width: auto; height: auto; margin-right: 0; border: 0; transform: none; font-size: 24px; font-weight: 400; line-height: 1; color: var(--c-text-2); }
 .faq details[open] summary::after { content: "–"; transform: none; }
 @media (max-width: 1079px) {
   html.menu-open, html.menu-open body { overflow: visible; }
   html.menu-open .menu { bottom: auto; max-height: calc(100svh - var(--h-nav) - env(safe-area-inset-top, 0px)); gap: 12px;
-    padding: 8px var(--gutter-r) 16px var(--gutter-l); border-bottom: 1px solid var(--c-line-dark); box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .55); }
+    padding: 8px var(--gutter-r) 16px var(--gutter-l); border-bottom: 1px solid var(--c-line-dark); box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .18); }
   html.menu-open .menu nav li { border-bottom: 0; }
   html.menu-open .menu nav a { min-height: 48px; padding: 0 8px; font-size: 17px; font-weight: 700; border-radius: 10px; }
-  html.menu-open .menu nav a:hover { background: rgba(255, 255, 255, .07); }
+  html.menu-open .menu nav a:hover { background: var(--c-soft); }
   html.menu-open .menu .acts { gap: 10px; }
   html.menu-open .menu .pill { height: 48px; font-size: 16px; }
 }
