@@ -2,7 +2,7 @@
 # → çizgi SVG'ler ve ürün kilitleri. Yazının çizimi Marketing setinden gelir (amy60946/marketing marka/moyo-set-2026-11-18,
 # kopyası kaynak/moyo-yazi.svg; burada yeniden çizilmez). Harf yerleri ve genişlik 12 Kasım yazısıyla aynı (2853,1 birim).
 # Kilit kuralı değişmedi: ince ek (Mercek / Ebeveyn / Oyun / Uzman) Poppins 300, harf aralığı −0,03 em, son "o"dan 0,5 x yüksekliği
-# uzakta, "o"nun taban çizgisinde. Renk kuralı: açık zeminde lacivert, koyu zeminde beyaz; yazıda yeşil yok.
+# uzakta, "o"nun taban çizgisinde. Renk kuralı: açık zeminde #171717 (8 Aralık 2026'ya dek lacivert), koyu zeminde beyaz; yazıda yeşil yok.
 # İşaret (1E) yalnız uygulama simgesinde ve profil resminde kullanılır, yazıyla yan yana konmaz (simge.py).
 # Yazı tipi okuyucusu Moyo kitinden (parent-app brand/geom.py, salt okunur).
 import sys, json, os, re
@@ -30,12 +30,12 @@ def doc(shapes, fg, title, pad=0.14):
     x0, y0, x1, y1 = kutu(shapes); p = pad * X
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s %s %s %s" role="img" aria-label="%s"><title>%s</title><path fill="%s" d="%s"/></svg>\n'
             % (num(x0 - p), num(y0 - p), num(x1 - x0 + 2 * p), num(y1 - y0 + 2 * p), title, title, fg, govde(shapes)))
-# temaya uyan satır içi sürüm: harf currentColor (rengi sayfanın CSS'i verir: açıkta lacivert, koyuda beyaz)
+# temaya uyan satır içi sürüm: harf currentColor (rengi sayfanın CSS'i verir: açıkta #171717, koyuda beyaz)
 def inline(shapes, title, cls='logo-svg'):
     x0, y0, x1, y1 = kutu(shapes); p = 0.06 * X
     return ('<svg class="%s" xmlns="http://www.w3.org/2000/svg" viewBox="%s %s %s %s" role="img" aria-label="%s"><path fill="currentColor" d="%s"/></svg>'
             % (cls, num(x0 - p), num(y0 - p), num(x1 - x0 + 2 * p), num(y1 - y0 + 2 * p), title, govde(shapes)))
-INKS = {'lacivert': '#16113A', 'beyaz': '#FFFFFF'}
+INKS = {'siyah': '#171717', 'beyaz': '#FFFFFF'}   # 8 Aralık 2026: lacivert yerine uygulamanın yazı rengi (docs/tasarim/tanitim-sayfalari-dil.md)
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 os.makedirs(OUT, exist_ok=True)
 mercek = ince('Mercek')

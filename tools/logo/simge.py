@@ -1,6 +1,6 @@
 # İşaretli simgeler (kullanıcı kararı 18 Kasım 2026): işaret (1E) yalnız uygulama simgesinde ve profil resminde, karenin %60'ı;
-# tarayıcı sekmesinde (köşesi yuvarlak, maskesiz) %68. Moyo: lacivert #16113A zemin + yeşil #0FD354 işaret.
-# Moyo Mercek (kullanıcı seçimi 18 Kasım 2026, "B"): beyaz zemin + lacivert işaret, aynı oranlar. Tanıtım sayfalarının SVG'leri hâlâ bu.
+# tarayıcı sekmesinde (köşesi yuvarlak, maskesiz) %68. Tanıtım sayfalarının SVG'leri 8 Aralık 2026'dan beri uygulama simgeleriyle aynı:
+# Moyo M1 (mavi zemin, leylak işaret), Moyo Mercek 10.1 (koyu zemin, gümüş işaret); eski düz kareler (lacivert / yeşil, beyaz / lacivert) kalktı.
 # Moyo Mercek uygulama simgesi 1 Aralık 2026'dan beri "10.1" (kullanıcı kararı, 30112026 listesi Moyo Mercek: 10; seçenek sayfası
 # tools/tasarim-alternatif/kaynak3.html `ico-v1`): koyu zemin (#1B1D22 → #0E1014), gri ışık kenarı, beyazdan gümüşe işaret + gölge.
 # Kenar iOS'un simge maskesini (süperelips, n ≈ 5) izler; köşede maskeye kesilmesin diye biraz içeride.
@@ -13,16 +13,36 @@ import os, re, sys
 H = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(H, 'kaynak', 'moyo-isaret.svg')).read()
 ISARET = ''.join(re.findall(r'<path[^>]*/>', src)); IW, IH = 200, 180
-LAC, YES, BEY = '#16113A', '#0FD354', '#FFFFFF'
+LAC, YES, BEY = '#16113A', '#0FD354', '#FFFFFF'   # yalnız eski düz kare (kare) için; tanıtım sayfaları artık simge_svg kullanır
 def kare(T, f, zemin, renk, rx=0, ad='Moyo simgesi'):
     w = f / 100 * T; s = w / IW; h = IH * s
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s"><rect width="%d" height="%d" rx="%s" fill="%s"/>'
             '<g fill="%s" transform="translate(%.2f %.2f) scale(%.5f)">%s</g></svg>\n' % (T, T, ad, T, T, rx, zemin, renk, (T - w) / 2, (T - h) / 2, s, ISARET))
+# Tanıtım sayfası simgeleri uygulama simgeleriyle aynı dilde (kullanıcı kararı 8 Aralık 2026; docs/tasarim/tanitim-sayfalari-dil.md):
+# zemin gradyanı + ışık kenarı + işaretin gölgesi + beyazdan açığa işaret. Köşesi yuvarlak (%22) kare; iOS maskesi yok.
+#   MERCEK = 10.1 (koyu zemin, gümüş işaret; aşağıdaki mercek101 ile aynı değerler)
+#   MOYO   = M1 (mavi zemin, leylak işaret; değerler parent-app brand/app_assets.py m1() / M1_DEFS, salt okunur)
+MERCEK = dict(z=('#1B1D22', '#0E1014'), k=(('0', '#8E9198'), ('.5', '#60636A'), ('1', '#3A3D43')),
+              i=(('0', '#FFFFFF'), ('.55', '#E7E7EB'), ('1', '#C3C4C9')), golge=(1.4, 1.8, '#000000', .6), ad='Moyo Mercek simgesi')
+MOYO = dict(z=('#6670EE', '#4C57D9'), k=(('0', '#B8BDFF'), ('1', '#6A74E4')),
+            i=(('0', '#FFFFFF'), ('.55', '#ECEBFC'), ('1', '#CFCCF5')), golge=(1.6, 1.3, '#0B0830', .35), ad='Moyo simgesi')
+def simge_svg(c, f):
+    """100 × 100 birimlik SVG; işaret karenin %f'i. Kenar 2,2 birim, köşe 22."""
+    T = 100; w = f / 100 * T; s = w / IW; h = IH * s; dy, sd, gr, op = c['golge']
+    stop = lambda ls: ''.join('<stop offset="%s" stop-color="%s"/>' % x for x in ls)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="%s"><defs>'
+            '<linearGradient id="z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+            '<linearGradient id="k" x1="0" y1="0" x2="1" y2="1">%s</linearGradient>'
+            '<linearGradient id="i" x1=".1" y1="0" x2=".9" y2="1">%s</linearGradient>'
+            '<filter id="g" x="-20%%" y="-20%%" width="140%%" height="150%%"><feDropShadow dx="0" dy="%s" stdDeviation="%s" flood-color="%s" flood-opacity="%s"/></filter></defs>'
+            '<rect width="100" height="100" rx="22" fill="url(#z)"/><rect x="1.1" y="1.1" width="97.8" height="97.8" rx="20.9" fill="none" stroke="url(#k)" stroke-width="2.2"/>'
+            '<g fill="url(#i)" filter="url(#g)" transform="translate(%.2f %.2f) scale(%.5f)">%s</g></svg>\n'
+            % (c['ad'], c['z'][0], c['z'][1], stop(c['k']), stop(c['i']), dy, sd, gr, op, (T - w) / 2, (T - h) / 2, s, ISARET))
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-open(os.path.join(OUT, 'ikon-moyo.svg'), 'w').write(kare(1024, 60, LAC, YES))
-open(os.path.join(OUT, 'favicon-moyo.svg'), 'w').write(kare(100, 68, LAC, YES, rx=22))
-open(os.path.join(OUT, 'ikon-mercek.svg'), 'w').write(kare(1024, 60, BEY, LAC, ad='Moyo Mercek simgesi'))
-open(os.path.join(OUT, 'favicon-mercek.svg'), 'w').write(kare(100, 68, BEY, LAC, rx=22, ad='Moyo Mercek simgesi'))
+open(os.path.join(OUT, 'ikon-moyo.svg'), 'w').write(simge_svg(MOYO, 60))
+open(os.path.join(OUT, 'favicon-moyo.svg'), 'w').write(simge_svg(MOYO, 68))
+open(os.path.join(OUT, 'ikon-mercek.svg'), 'w').write(simge_svg(MERCEK, 60))
+open(os.path.join(OUT, 'favicon-mercek.svg'), 'w').write(simge_svg(MERCEK, 68))
 if len(sys.argv) > 2 and sys.argv[2] == 'png':
     import io, cairosvg
     from PIL import Image
