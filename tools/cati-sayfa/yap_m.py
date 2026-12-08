@@ -40,7 +40,7 @@ LOGO = re.sub(r' role="img" aria-label="[^"]*"', ' aria-hidden="true" focusable=
 APP = 'https://ebeveyn.moyoapp.com.tr/'
 MERCEK = 'https://mercek.moyoapp.com.tr/'
 KOK = 'https://moyoapp.com.tr'          # canlı adres (canonical ve og:url)
-ANA, FIYAT = 'ebeveyn.html', 'ebeveyn-fiyat.html'
+ANA, FIYAT = 'ebeveyn.html', 'ebeveyn-fiyat.html'   # FIYAT yalnız yap_f.py önizlemesi; 8 Aralık 2026'dan beri yayında değil, menüde bağlantısı yok
 SITE, EKO = 'https://moyoapp.com.tr/', 'c.html'   # destek / yasal ve ekosistem; disa_aktar.py canlı yollara çevirir   # önizlemede göreli; canlıda /ebeveyn/ ve /ebeveyn/fiyat/
 HAKKIMIZDA, GUVEN = 'hakkimizda.html', 'guven.html'   # kurumsal sayfalar (başka pencere kurar); canlıda /hakkimizda/ ve /guven/
 APPS = {'ebeveyn': ('img/ikon-moyo.svg', 'Moyo Ebeveyn'), 'oyun': ('img/ikon-oyun.png', 'Moyo Oyun'), 'mercek': ('img/ikon-mercek.svg', 'Moyo Uzman')}
@@ -80,16 +80,15 @@ def bas(baslik, aciklama, yol, oniz=None):
 
 
 def ust(sayfa):
-    """Üst menü. sayfa: 'ana' (bölümler aynı sayfada) ya da 'fiyat'."""
+    """Üst menü. sayfa: 'ana' (bölümler aynı sayfada) ya da 'fiyat' (yayında değil). 8 Aralık 2026: ürün ücretsiz, "Fiyat" bağlantısı kalktı."""
     a = '' if sayfa == 'ana' else ANA
-    simdi = ' aria-current="page"' if sayfa == 'fiyat' else ''
     return f'''<a class="skip" href="#main">Ana içeriğe geç</a>
 <header class="top" id="top">
   <div class="wrap nav">
     <a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa">{LOGO}</a>
     <div class="menu" id="menu">
       <nav aria-label="Ana menü"><ul>
-        <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Moyo</a></li><li><a href="{FIYAT}"{simdi}>Fiyat</a></li><li><a href="{a}#sss">SSS</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Moyo Ekosistemi</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
+        <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Moyo</a></li><li><a href="{a}#sss">SSS</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Moyo Ekosistemi</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
       </ul></nav>
       <div class="acts"><a class="pill pill-line" href="{APP}#giris">Giriş yap</a><a class="pill pill-cta" href="{APP}#kayit">Ücretsiz başlayın</a></div>
     </div>
@@ -104,13 +103,12 @@ def ust(sayfa):
 
 
 def alt(sayfa):
-    """Alt bilgi: logo + açılış başlığı, sütunlar Ürün · Hesap · Kurumsal · Yasal."""
+    """Alt bilgi: logo + açılış başlığı, sütunlar Ürün · Hesap · Kurumsal · Yasal (8 Aralık 2026: "Fiyat" bağlantısı kalktı)."""
     a = '' if sayfa == 'ana' else ANA
-    simdi = ' aria-current="page"' if sayfa == 'fiyat' else ''
     return f'''<footer>
   <div class="wrap">
     <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa">{LOGO}</a><p class="slogan">{e(E["h1"])}</p></div>
-    <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{FIYAT}"{simdi}>Fiyat</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
+    <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
     <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Ücretsiz başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>
     <div><h2 class="fh">Yasal</h2><ul><li><a href="{SITE}yasal/gizlilik">Gizlilik Politikası</a></li><li><a href="{SITE}yasal/kosullar-parentapp">Kullanım Koşulları</a></li><li><a href="{SITE}yasal/kvkk-basvuru">KVKK başvurusu</a></li></ul></div>
