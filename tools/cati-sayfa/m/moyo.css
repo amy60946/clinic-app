@@ -407,3 +407,11 @@
 /* oyun ekranı telefonda 4:3 çekim (<picture>, img/c-oyun-*-m.webp) */
 .sayfa-moyo .nc-media figure.shot picture { display: block; }
 .sayfa-moyo .nc-media figure.shot img { width: 100%; height: auto; }
+
+/* Kopyalama engeli (8 Aralık 2026): metin seçilmez, iOS'ta uzun basma menüsü açılmaz, görsel sürüklenmez; form alanları serbest */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
+/* Başlık ve alt bilgide yazının yanında uygulama simgesi (8 Aralık 2026, kullanıcı kararı) */
+.logo .logo-ikon { display: block; width: 28px; height: 28px; flex: none; border-radius: 23%; }
+.logo:has(.logo-ikon) { display: inline-flex; align-items: center; gap: 8px; }

@@ -37,7 +37,7 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
     return "'dan";
   };
   var gift = function (p) { return p.m && p.y ? Math.max(0, Math.floor(12 - p.y / p.m + 0.05)) : 0; };
-  var period = 'y';
+  var period = 'm';   // 8 Aralık 2026: varsayılan Aylık (kullanıcı kararı)
   var render = function () {
     if (!P) return;
     each('[data-price]', function (el) {
@@ -433,4 +433,15 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
     });
   }
 
+})();
+
+/* Kopyalama engeli (kullanıcı isteği 8 Aralık 2026, Koordinatör iletisi): sağ tık menüsü, görsel sürükleme ve
+   metin kopyalama kapalı; form alanları çalışır. Ekran görüntüsünü ve geliştirici araçlarını engellemez, caydırıcıdır. */
+(function () {
+  var serbest = 'input, textarea, select, [contenteditable]';
+  function alan(t) { return t && t.closest && t.closest(serbest); }
+  document.addEventListener('contextmenu', function (e) { if (!alan(e.target)) e.preventDefault(); });
+  document.addEventListener('dragstart', function (e) { if (!alan(e.target)) e.preventDefault(); });
+  document.addEventListener('copy', function (e) { if (!alan(document.activeElement)) e.preventDefault(); });
+  document.addEventListener('cut', function (e) { if (!alan(document.activeElement)) e.preventDefault(); });
 })();

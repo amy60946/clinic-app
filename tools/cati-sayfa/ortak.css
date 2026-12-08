@@ -201,3 +201,11 @@ a { color: inherit; }
 @media (min-width: 821px) { .giris-bant + .hikaye.statik { margin-top: 0; } }
 .hk-kart.panel img { border-right-width: 0; -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 98%); mask-image: linear-gradient(to right, #000 82%, transparent 98%); }
 @media (max-width: 820px) { .hk-kart.panel img { -webkit-mask-image: linear-gradient(to right, #000 90%, transparent); mask-image: linear-gradient(to right, #000 90%, transparent); } }
+
+/* Kopyalama engeli (8 Aralık 2026): metin seçilmez, iOS'ta uzun basma menüsü açılmaz, görsel sürüklenmez; form alanları serbest */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
+/* Başlık ve alt bilgide yazının yanında uygulama simgesi (8 Aralık 2026, kullanıcı kararı) */
+.logo .logo-ikon { display: block; width: 28px; height: 28px; flex: none; border-radius: 23%; }
+.logo:has(.logo-ikon) { display: inline-flex; align-items: center; gap: 8px; }
