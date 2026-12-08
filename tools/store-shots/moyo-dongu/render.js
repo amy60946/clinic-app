@@ -7,6 +7,15 @@
 // 24 Kasım 2026 (kullanıcı): yeni sıra ve metinler: rutinler · oyun · onay · ödüller · uzman · davranış · gelişim. Ödüller karesi öteki karelerle
 // aynı açık zeminde (koyu "gece" karesi kalktı; lekeler ve kesik çizgi yedi karede kesintisiz). Uzman karesinin altında tek satır dipnot (note).
 // Başlıklar iki satır (uzun başlıklar için başlık yazısı küçüldü), alt başlıklar iki satır; satır sonları elle (h ve s birer satır listesi).
+
+// 8 Aralık 2026 (Moyo Mercek penceresi, mağaza görsellerini yeni iOS görünümüne hizalama): yalnız çerçeve değişti, sıra ve metinler aynı.
+// Zemin #F7F7F8 düz (renkli lekeler yok), başlık #171717, alt başlık ve dipnot #5C5C5C, cihaz çerçevesi nötr koyu (#1C1C1E), kesik çizgi
+// nötr gri; büyütülmüş kartın yeşil kenarı ve yeşil nokta kalktı (siyah kıl çizgi, siyah nokta). Kartın içi uygulamanın kendi renkleriyle.
+// Yollar ortam değişkeniyle: DONGU_OUT (çıktı + real/), STORE_FONTS (Poppins), STORE_RENDER (statusBar'ın alındığı store/render.js).
+// Bu dosya parent-app store/dongu/render.js'in (2 Aralık) üstüne yazıldı; Moyo penceresi kendi aracına aynı farkı işler.
+
+// 2 Aralık 2026 (Ebeveyn penceresi): 24 Kasım kopyası Moyo Mercek penceresinin aracından (clinic-app tools/store-shots/moyo-dongu) buraya alındı;
+// 7. kare Gelişim A'ya göre (gün şeridi + pasta), çekim günü Pazar (haftanın yedi günü dolu), kesik çizginin iki düğümü uzayan kartlara göre.
 //
 // Büyütülmüş kart kuralları (her kare, iki cihaz; aşağıda otomatik denetlenir, biri bozulursa derleme durur):
 //   1. Kart yalnız altındaki ekranda (2. karede oyun görselinde) gerçekten görünen metni gösterir: [data-t] parçaları meta.json metninde aranır,
@@ -23,15 +32,15 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const OUT = path.join(__dirname, '../out/dongu');
+const OUT = process.env.DONGU_OUT || path.join(__dirname, '../out/dongu');
 const REAL = path.join(OUT, 'real');
-const FONTS = path.join(__dirname, '../out/fonts');
+const FONTS = process.env.STORE_FONTS || path.join(__dirname, '../out/fonts');
 const IMG = path.join(__dirname, 'img');
 const url = (p) => 'file://' + p;
 
 // Durum çubuğu: store/render.js'teki statusBar() (9:41, sinyal, Wi-Fi, dolu pil); renk ekranın üst renginden
 const TOP = {};
-const sbSrc = fs.readFileSync(path.join(__dirname, '../render.js'), 'utf8').match(/const statusBar = [\s\S]*?\n};/);
+const sbSrc = fs.readFileSync(process.env.STORE_RENDER || path.join(__dirname, '../render.js'), 'utf8').match(/const statusBar = [\s\S]*?\n};/);
 if (!sbSrc) throw new Error('store/render.js içinde statusBar bulunamadı');
 const statusBar = new Function('TOP', `${sbSrc[0]}\nreturn statusBar;`)(TOP);
 // Ekranın üst rengi (gerçek çekimin sol üst pikseli); koyu zeminde beyaz yazı
@@ -72,6 +81,9 @@ const GAME_TEXT = ['Maceralar', 'Ailenden', 'Koydaki sis', 'Dişlerini fırçala
 const T = (s) => `<span data-t>${s}</span>`;
 const TICK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 const SUN = '<svg class="sun" viewBox="0 0 24 24" fill="#E9B22B" stroke="#E9B22B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.6" stroke="none"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8" fill="none"/></svg>';
+// Gelişim'deki gün pastası (ProgressScreen DayPie): gri zemin, tamamlanan oran lacivert dilim (saat 12'den saat yönünde).
+// CSS conic-gradient ile çizilir: SVG dairesi kenara değince kenarı düz kırpılıyordu (2 Aralık 2026 görsel denetim).
+const PIE = (ratio) => `<i class="pie" style="--p:${(Math.max(0, Math.min(1, ratio)) * 100).toFixed(1)}%"></i>`;
 const STEPS = ['Sabah yatağını topla', 'Ellerini yıka', 'Okul çantanı kaldır', 'Dişlerini fırçala'];
 
 const FRAMES = [
@@ -135,20 +147,26 @@ const FRAMES = [
     },
     // Kart en üstteki kaydın (alıntıladığı kayıt) hemen altında; altındaki kaydı (iPad'de iki kaydı) tümüyle örter
     place: {
-      iphone: (m) => { const a = m.box(m.t('18 Kasım 2026'), 300), c = m.box(m.t('7 Kasım 2026'), 300); return { l: 47, r: 394, top: a.y2 + 5, bottom: c.y - 5, u: 1.3, dot: ['top', 300] }; },
-      ipad: (m, g) => { const a = m.box(m.t('18 Kasım 2026'), 400), c = m.box(m.t('2 Kasım 2026'), 400); return { l: g.X(12), r: 990, top: a.y2 + 5, bottom: c.y - 5, u: 2.7, dot: ['top', 560] }; },
+      iphone: (m) => { const a = m.box(m.t('21 Kasım 2026'), 300), c = m.box(m.t('10 Kasım 2026'), 300); return { l: 47, r: 394, top: a.y2 + 5, bottom: c.y - 5, u: 1.3, dot: ['top', 300] }; },
+      ipad: (m, g) => { const a = m.box(m.t('21 Kasım 2026'), 400), c = m.box(m.t('5 Kasım 2026'), 400); return { l: g.X(12), r: 990, top: a.y2 + 5, bottom: c.y - 5, u: 2.7, dot: ['top', 560] }; },
     } },
   { shot: 'gelisim', h: ['Haftayı bir', 'bakışta görün'], s: ['Hangi rutin ne kadar düzenli?', 'Bütün süreci tek ekranda görün.'], alt: 'Gelişim ekranı',
+    // Gelişim A (1 Aralık 2026): kart hafta kartının gün şeridini büyütür. Gün adları, "tamamlanan/planlı" ve kıyas satırı ekrandan okunur;
+    // pasta bu orandan çizilir (uygulamadaki DayPie: gri zemin, tamamlanan oran lacivert dilim). Bugün (Paz) koyu yazılır, uygulamadaki gibi.
     card: (m) => {
-      const pct = m.re(/Dişlerini fırçala % (\d+)/)[1];
-      return `<p class="ze">${T('Alışkanlıklar · son 4 hafta')}</p>
-<div class="kv"><p class="zt">${T('Dişlerini fırçala')}</p><p class="zt">${T('%' + pct)}</p></div>
-<div class="bar"><i style="width:${pct}%"></i></div>`;
+      const DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+      const r = m.re(new RegExp(DAYS.map((d) => `${d} (\\d+)/(\\d+)`).join(' ')));
+      const days = DAYS.map((n, i) => ({ n, done: +r[1 + 2 * i], total: +r[2 + 2 * i] }));
+      const up = m.re(/▲ Geçen haftanın aynı günlerinden \d+ adım fazla/)[0];
+      return `<p class="zt">${T("Deniz'in")} ${T('haftası')}</p>
+<div class="days">${days.map((x, i) => `<div class="day"><span class="dn${i === 6 ? ' today' : ''}">${T(x.n)}</span>${PIE(x.done / x.total)}<span class="dc">${T(`${x.done}/${x.total}`)}</span></div>`).join('')}</div>
+<p class="up">${T(up)}</p>`;
     },
-    // Kart son satırın ("Dişlerini fırçala") hemen altında: dipnotu ve sekme çubuğunu tümüyle örter, alışkanlık satırlarının dördü de görünür
+    // Kart hafta kartının hemen altından cihazın altına kadar: "İyi gidenler", "Sıradaki adım" ve sekme çubuğunu tümüyle örter;
+    // başlık, kıyas ve gün şeridi eksiksiz görünür. Nokta "Per" ile "Cum" sütunlarının arasında, sayıların 8 nokta altında (halesi yazıya değmez).
     place: {
-      iphone: (m) => { const b = m.box(m.t('Alışkanlıklar · son 4 hafta'), 300); return { l: 47, r: 394, top: b.y2 + 3, out: 26, u: 1.3, dot: ['top', 82] }; },
-      ipad: (m, g) => { const b = m.box(m.t('Alışkanlıklar · son 4 hafta'), 400); return { l: g.X(12), r: 990, top: b.y2 + 3, out: 16, u: 2.7, dot: ['top', 105] }; },
+      iphone: (m) => { const b = m.box(m.t('Pzt'), 300), per = m.t('2/4'), cum = m.t('Cum'); return { l: 47, r: 394, top: b.y2 + 8, out: 26, u: 1.3, dot: ['top', (per.x2 + cum.x) / 2] }; },
+      ipad: (m, g) => { const b = m.box(m.t('Pzt'), 400), per = m.t('2/4'), cum = m.t('Cum'); return { l: g.X(12), r: 990, top: b.y2 + 8, out: 16, u: 2.7, dot: ['top', (per.x2 + cum.x) / 2] }; },
     } },
 ];
 
@@ -180,13 +198,15 @@ const DEV = {
 
 // Zemin lekeleri ve kesik çizgi: tasarımın 2814x874 panoramasındaki yerleri, cihazın panoramasına ölçeklenir
 // 24 Kasım 2026: üçüncü leke 200 birim sola (1300 → 1100): 5. karenin (uzman) dipnotu lekenin kenarına denk gelmesin, tek renk zeminde dursun (aşağıda denetlenir)
-const BLOBS = [[520, -120, 360, '#DCD8F3'], [440, 620, -140, '#D5F2E0'], [560, 1100, 420, '#DCD8F3'], [460, 2000, -160, '#D5F2E0'], [500, 2500, 430, '#DCD8F3']];
+// 8 Aralık 2026: yeni görünümde zemin düz, leke yok (dipnot denetimi lekesiz de çalışır)
+const BLOBS = [];
 // 24 Kasım 2026: kesik çizgi yeni sıraya göre yeniden çizildi. Çizgi yalnız iki cihazın arasındaki boşlukta görünür (kare sınırının iki yanı);
 // eski yol yeni sırada 4., 5. ve 6. karelerin kartlarının tam yanından geçiyor, kartın sağ kenarı ile karenin kenarı arasında yarım bir
 // çizgi parçası kalıyordu. Yeni yol her sınırdan kartın üstünden ya da altından açık geçer (aşağıda denetlenir), 2. karede iki oyun
 // görselinin arasından (etiketin altından) geçer; tepe ve dip noktaları cihazların arkasında. Düğümler (x, y, eğim), aradaki eğriler kübik:
-// (300,456,-.12) (560,437,0) (880,595,0) (1206,470,-.35) (1400,430,0) (1608,520,.4) (1790,565,0) (2010,522,-.3) (2400,422,0) (2720,480,.25)
-const PATH = 'M 300 456 C 387 446, 473 437, 560 437 C 667 437, 773 595, 880 595 C 989 595, 1097 508, 1206 470 C 1271 447, 1335 430, 1400 430 C 1469 430, 1539 492, 1608 520 C 1669 544, 1729 565, 1790 565 C 1863 565, 1937 544, 2010 522 C 2140 483, 2270 422, 2400 422 C 2507 422, 2613 453, 2720 480';
+// 2 Aralık 2026: 1206 düğümü 470 → 480 (iPad 3. karenin uzayan kartının altından), 2010 düğümü 522 → 546 (iPhone 5. karenin uzayan kartının altından).
+// (300,456,-.12) (560,437,0) (880,595,0) (1206,480,-.3) (1400,430,0) (1608,520,.4) (1790,565,0) (2010,546,-.3) (2400,422,0) (2720,480,.25)
+const PATH = 'M 300 456 C 387 446, 473 437, 560 437 C 667 437, 773 595, 880 595 C 989 595, 1097 513, 1206 480 C 1271 461, 1335 430, 1400 430 C 1469 430, 1539 492, 1608 520 C 1669 544, 1729 565, 1790 565 C 1863 565, 1937 568, 2010 546 C 2140 507, 2270 422, 2400 422 C 2507 422, 2613 453, 2720 480';
 // Oyun görselleri iPad çekimi (2048×1536), liste panelinin 1240 px genişliğindeki kırpımı (x 100–1340), ölçek 1:1, WebP kalite 90 (method 6).
 // 24 Kasım 2026: yeni çekim (beceri etiketi "Güç" artık oyunda yok; görselde de yok). Üst görsel: başlık + "Dişlerini fırçala" satırı (y 207–717, 1240×510);
 //   ikinci satır ("Odanı topla") kırpımın dışında: oyunun kendi ekranında o satırın "Orta" etiketi taş simgesinin altında kalıyor. Üstteki
@@ -209,30 +229,30 @@ function page(dev, meta) {
   const U = (v) => `calc(${v} * var(--u))`; // kartın kendi ölçeği
   const css = `${[600, 700, 800].map(font).join('\n')}
 *{box-sizing:border-box}
-html,body{margin:0;background:#EEF0FB}
+html,body{margin:0;background:#F7F7F8}
 body{width:${PW}px;height:${d.FH}px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#16113A;-webkit-font-smoothing:antialiased}
-.pano{display:flex;position:relative;overflow:hidden;background:#EEF0FB;width:${PW}px;height:${d.FH}px}
+.pano{display:flex;position:relative;overflow:hidden;background:#F7F7F8;width:${PW}px;height:${d.FH}px}
 .blob{position:absolute;border-radius:50%;z-index:0}
 .line{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
 .fr{width:${d.FW}px;height:${d.FH}px;padding:${d.pad};display:flex;flex-direction:column;align-items:center;gap:${d.gap}px;position:relative;flex:none}
-.h{margin:0;font-family:Poppins,sans-serif;font-weight:800;font-size:${d.h}px;line-height:1.1;letter-spacing:-0.015em;text-align:center;color:#16113A;position:relative;z-index:2}
-.s{margin:0;font-size:${d.s}px;line-height:1.42;text-align:center;max-width:${d.sMax}px;color:#3D3858;position:relative;z-index:2}
+.h{margin:0;font-family:Poppins,sans-serif;font-weight:800;font-size:${d.h}px;line-height:1.1;letter-spacing:-0.015em;text-align:center;color:#171717;position:relative;z-index:2}
+.s{margin:0;font-size:${d.s}px;line-height:1.42;text-align:center;max-width:${d.sMax}px;color:#5C5C5C;position:relative;z-index:2}
 .h span,.s span{display:block}
-.note{position:absolute;left:0;right:0;top:${g.bottom}px;bottom:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${d.note}px;line-height:1.4;font-weight:500;color:#5B5677;z-index:2;white-space:nowrap}
-.scr{position:absolute;left:${d.scrX}px;top:${d.scrY}px;width:${d.scrW + 2 * d.bw}px;border-radius:${d.rad}px;overflow:hidden;border:${d.bw}px solid #16113A;background:#FFFFFF;z-index:2}
+.note{position:absolute;left:0;right:0;top:${g.bottom}px;bottom:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${d.note}px;line-height:1.4;font-weight:500;color:#5C5C5C;z-index:2;white-space:nowrap}
+.scr{position:absolute;left:${d.scrX}px;top:${d.scrY}px;width:${d.scrW + 2 * d.bw}px;border-radius:${d.rad}px;overflow:hidden;border:${d.bw}px solid #1C1C1E;background:#FFFFFF;z-index:2;box-shadow:0 ${px(18)} ${px(40)} rgba(0,0,0,.10),0 ${px(2)} ${px(6)} rgba(0,0,0,.05)}
 .scr img{display:block;width:100%;height:auto}
 .sb{display:flex;align-items:center;justify-content:space-between;font-weight:600;letter-spacing:-.2px;font-family:Inter,system-ui,sans-serif}
-.land{position:absolute;width:${d.land.w + 2 * d.land.bw}px;border-radius:${d.land.rad}px;overflow:hidden;border:${d.land.bw}px solid #16113A;z-index:2}
+.land{position:absolute;width:${d.land.w + 2 * d.land.bw}px;border-radius:${d.land.rad}px;overflow:hidden;border:${d.land.bw}px solid #1C1C1E;z-index:2;box-shadow:0 ${px(18)} ${px(40)} rgba(0,0,0,.10),0 ${px(2)} ${px(6)} rgba(0,0,0,.05)}
 .land img{display:block;width:100%;height:auto}
-.tag{position:absolute;z-index:2;transform:translate(-50%,-50%);white-space:nowrap;font-size:${px(12)};font-weight:600;letter-spacing:.04em;padding:${px(5)} ${px(10)};border-radius:999px;background:#16113A;color:#FFFFFF}
-.dot{position:absolute;z-index:5;width:${px(18)};height:${px(18)};border-radius:50%;background:#0FD354;border:${px(3)} solid #FFFFFF;box-shadow:0 0 0 ${px(5)} rgba(15,211,84,.22)}
-.zoom{position:absolute;z-index:4;display:flex;flex-direction:column;justify-content:center;background:#FFFFFF;border-radius:${U(20)};border:${U(3)} solid #0FD354;padding:${U(14)} ${U(16)};box-shadow:0 ${px(20)} ${px(44)} rgba(22,17,58,.24)}
+.tag{position:absolute;z-index:2;transform:translate(-50%,-50%);white-space:nowrap;font-size:${px(12)};font-weight:600;letter-spacing:.04em;padding:${px(5)} ${px(10)};border-radius:999px;background:#171717;color:#FFFFFF}
+.dot{position:absolute;z-index:5;width:${px(18)};height:${px(18)};border-radius:50%;background:#171717;border:${px(3)} solid #FFFFFF;box-shadow:0 0 0 ${px(5)} rgba(23,23,23,.14)}
+.zoom{position:absolute;z-index:4;display:flex;flex-direction:column;justify-content:center;background:#FFFFFF;border-radius:${U(20)};border:${U(1.5)} solid #171717;padding:${U(14)} ${U(16)};box-shadow:0 ${px(20)} ${px(44)} rgba(0,0,0,.18)}
 .zoom.dark{background:#16113A}
 .zoom p{margin:0}
 .zt{font-family:Poppins,sans-serif;font-weight:700;font-size:${U(17)};line-height:1.3;color:#16113A;white-space:nowrap}
 .zs{font-size:${U(12.5)};line-height:1.4;color:#5B5677;margin-top:${U(2)} !important;white-space:nowrap}
 .ze{font-size:${U(11.5)};line-height:1.4;font-weight:600;color:#5B5677;margin-bottom:${U(2)} !important;white-space:nowrap}
-.zl{font-size:${U(12.5)};line-height:1.45;color:#3D3858;margin-top:${U(3)} !important}
+.zl{font-size:${U(12.5)};line-height:1.45;color:#3D3858;margin-top:${U(3)} !important;text-wrap:balance}
 .zl b{font-weight:600;color:#16113A}
 .kv{display:flex;align-items:center;justify-content:space-between;gap:${U(10)}}
 .bar{height:${U(7)};border-radius:999px;background:#E3E0F0;margin-top:${U(8)};overflow:hidden}
@@ -254,10 +274,17 @@ body{width:${PW}px;height:${d.FH}px;overflow:hidden;font-family:Inter,system-ui,
 .btns.eq .btn{flex:1}
 .chip{display:inline-flex;align-items:center;gap:${U(5)};padding:${U(3)} ${U(10)} ${U(3)} ${U(3)};border-radius:999px;background:#F1F2F6;font-size:${U(12.5)};line-height:1.4;font-weight:700;color:#16113A;white-space:nowrap}
 .chip .av{width:${U(20)};height:${U(20)};border-radius:50%;background:#FDE7EA;color:#C4283B;display:flex;align-items:center;justify-content:center;font-size:${U(11)}}
-.chip .sun{width:${U(13)};height:${U(13)};margin-left:${U(3)}}`;
+.chip .sun{width:${U(13)};height:${U(13)};margin-left:${U(3)}}
+.days{display:flex;margin-top:${U(12)}}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:${U(7)};min-width:0}
+.dn{font-size:${U(13)};line-height:1.4;font-weight:600;color:#5B5677;white-space:nowrap}
+.dn.today{color:#16113A;font-weight:800}
+.pie{width:${U(25)};height:${U(25)};display:block;flex:none;border-radius:50%;background:conic-gradient(#16113A 0 var(--p),#DDE1EC var(--p) 100%)}
+.dc{font-size:${U(14)};line-height:1.4;font-weight:300;color:#16113A;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{margin-top:${U(14)} !important;align-self:flex-start;font-size:${U(12.5)};line-height:1.4;font-weight:700;color:#2F7D4A;background:#E6F4EA;border-radius:${U(10)};padding:${U(5)} ${U(10)};text-wrap:balance}`;
 
   const blobs = BLOBS.map(([s, l, t, c]) => `<span class="blob" style="width:${s * sr}px;height:${s * sr}px;left:${l * sx}px;top:${t * sy}px;background:${c}"></span>`).join('');
-  const line = `<svg class="line" width="${PW}" height="${d.FH}" viewBox="0 0 ${PW} ${d.FH}"><path d="${scaled}" fill="none" stroke="#16113A" stroke-width="${3 * z}" stroke-dasharray="${12 * z} ${14 * z}" opacity="0.3"/></svg>`;
+  const line = `<svg class="line" width="${PW}" height="${d.FH}" viewBox="0 0 ${PW} ${d.FH}"><path d="${scaled}" fill="none" stroke="#8E8E93" stroke-width="${3 * z}" stroke-dasharray="${12 * z} ${14 * z}" opacity="0.45"/></svg>`;
   const places = [];
   const frames = FRAMES.map((f, i) => {
     let mid, pl;
@@ -290,7 +317,7 @@ body{width:${PW}px;height:${d.FH}px;overflow:hidden;font-family:Inter,system-ui,
   document.querySelectorAll('.fr').forEach((fr) => {
     const card = fr.querySelector('.zoom'), dot = fr.querySelector('.dot'), q = card.dataset;
     const [edge, pos] = q.dot.split(',');
-    const over = () => [...card.querySelectorAll('.zt,.zs,.ze,.row,.btns,.kv,.chip')].some((e) => e.scrollWidth > e.clientWidth + 0.5);
+    const over = () => [...card.querySelectorAll('.zt,.zs,.ze,.row,.btns,.kv,.chip,.day,.up')].some((e) => e.scrollWidth > e.clientWidth + 0.5);
     let top = q.top === '' ? null : +q.top;
     if (q.bottom !== '') {
       const H = +q.bottom - top;
@@ -330,7 +357,7 @@ body{width:${PW}px;height:${d.FH}px;overflow:hidden;font-family:Inter,system-ui,
     const lay = await p.evaluate(() => {
       const R = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, x2: r.right, y2: r.bottom }; };
       const tr = document.fonts.check('800 31px Poppins', 'ığşİçöü');
-      const over = [...document.querySelectorAll('.zoom .zt,.zoom .zs,.zoom .ze,.zoom .row,.zoom .btns,.zoom .kv,.zoom .chip,.zoom')].filter((e) => e.scrollWidth > e.clientWidth + 1 || (e.classList.contains('zoom') && e.scrollHeight > e.clientHeight + 1))
+      const over = [...document.querySelectorAll('.zoom .zt,.zoom .zs,.zoom .ze,.zoom .row,.zoom .btns,.zoom .kv,.zoom .chip,.zoom .day,.zoom .up,.zoom')].filter((e) => e.scrollWidth > e.clientWidth + 1 || (e.classList.contains('zoom') && e.scrollHeight > e.clientHeight + 1))
         .map((e) => `${e.className} ${e.scrollWidth}>${e.clientWidth} ${e.scrollHeight}>${e.clientHeight} ${e.textContent.trim().slice(0, 30)}`);
       const frames = [...document.querySelectorAll('.fr')].map((fr) => {
         const card = fr.querySelector('.zoom'), dot = fr.querySelector('.dot'), dev = fr.querySelector('.scr') || fr.querySelector('.land');
@@ -401,8 +428,11 @@ body{width:${PW}px;height:${d.FH}px;overflow:hidden;font-family:Inter,system-ui,
         if (c.y < 0) bad.push(`${name}: kart durum çubuğuna taşıyor`);
         const dc = { x: ((F.dot.x + F.dot.x2) / 2 - ox - g.X(0)) / k, y: ((F.dot.y + F.dot.y2) / 2 - g.Y(0)) / k, r: (F.dot.x2 - F.dot.x) / 2 / k + 1 };
         let covered = 0;
-        for (const it of meta[f.shot].items) {
-          if (it.x2 <= 0 || it.x >= d.pt || it.y2 <= 0 || it.y >= d.ptH) continue;
+        for (const it0 of meta[f.shot].items) {
+          if (it0.x2 <= 0 || it0.x >= d.pt || it0.y2 <= 0 || it0.y >= d.ptH) continue;
+          // Çekim ekranın kenarında kırpılır: ekranın dışına taşan kutunun yalnız görünen parçası sayılır (2 Aralık 2026)
+          const it = { ...it0, x: Math.max(it0.x, 0), x2: Math.min(it0.x2, d.pt), y: Math.max(it0.y, 0), y2: Math.min(it0.y2, d.ptH) };
+          it.w = it.x2 - it.x; it.h = it.y2 - it.y;
           const lab = `${it.k} "${it.t || it.l || it.c || ''}" [${Math.round(it.x)}–${Math.round(it.x2)}, ${Math.round(it.y)}–${Math.round(it.y2)}]`;
           if (it.k !== 'b') { // nokta
             const nx = Math.max(it.x, Math.min(dc.x, it.x2)), ny = Math.max(it.y, Math.min(dc.y, it.y2));

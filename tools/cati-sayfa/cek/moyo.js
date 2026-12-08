@@ -147,6 +147,20 @@ const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-famil
       }, CEK_H);
       console.log('KESİLEN', s.name, kes.join(' | ') || 'yok');
     }
+    // olc: sayfaların büyüttüğü satırların yeri (yap_m.py SAHNE / NZ "cikma"): yazının satırı, nokta ve çıktı pikseli olarak yazılır
+    for (const t of s.olc || []) {
+      const r = await p.evaluate((re) => {
+        const l = [...document.querySelectorAll('div,span')].filter((e) => e.childElementCount === 0 && new RegExp(re).test(e.textContent.trim()) && e.getBoundingClientRect().width > 0
+          && e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().top < innerHeight).pop();
+        if (!l) return null;
+        const kutu = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); };
+        let o = l; while (o.parentElement && o.parentElement.getBoundingClientRect().height < 160 && o.parentElement.getBoundingClientRect().width < 260) o = o.parentElement;
+        let a = l; while (a.parentElement && a.parentElement.getBoundingClientRect().height < 160) a = a.parentElement;
+        return { oge: kutu(o), satir: kutu(a) };
+      }, t);
+      const k = (+(s.gen || CEK_GEN)) / 390, px = (q) => JSON.stringify([q[0] * k, q[1] * k, (q[0] + q[2]) * k, (q[1] + q[3]) * k].map(Math.round));
+      console.log('YER', s.name + CEK_EK, t, r ? `öğe nokta ${JSON.stringify(r.oge)} piksel ${px(r.oge)} · satır nokta ${JSON.stringify(r.satir)} piksel ${px(r.satir)}` : 'yok');
+    }
     const text = (await p.evaluate(() => document.body.innerText)).replace(/\n{2,}/g, '\n');
     if (process.env.CEK_DEBUG) console.log(`--- ${s.name}\n${text.slice(0, +process.env.CEK_DEBUG > 1 ? +process.env.CEK_DEBUG : 900)}\n---`);
     if (/macera/i.test(text)) console.log('UYARI', s.name, 'ekranda "macera" geçiyor:', (text.match(/.{0,40}macera.{0,30}/i) || [''])[0].replace(/\n/g, ' '));

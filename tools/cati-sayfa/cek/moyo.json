@@ -108,6 +108,9 @@
    "Rutinler",
    "?Kapat",
    "?@İpucunu kapat"
+  ],
+  "olc": [
+   "^Dişlerini fırçala$"
   ]
  },
  {
@@ -121,6 +124,9 @@
    "@Dişlerini fırçala, Nazlı: incele",
    "?Şimdi değil",
    "?@Dişlerini fırçala, Nazlı: incele"
+  ],
+  "olc": [
+   "^Onayla$"
   ]
  },
  {
@@ -146,6 +152,10 @@
    "type:Ör. ağladı, kapıyı çarptı=Ağladı, tableti bırakmak istemedi",
    "type:Ör. odasına gitti, sakinleşti=İki dakika verdik, sonra kendisi kapattı",
    "xy:330,370"
+  ],
+  "olc": [
+   "^Ne yaşandı\\?$",
+   "^Sonrasında ne oldu\\?$"
   ]
  },
  {
@@ -154,6 +164,10 @@
   "steps": [
    "Rutin ekle",
    "Sabah rutini"
+  ],
+  "olc": [
+   "^07:00$",
+   "^07:05$"
   ]
  }
 ]

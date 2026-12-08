@@ -14,19 +14,24 @@ setten çıkan seans hazırlığı ve ekip kareleri `mercek-kayit/`).
 
 Örnek aile "Deniz" (deneme verisinde Nazlı'nın adı değiştirilir), veriler uydurma.
 
+**8 Aralık 2026: yeni iOS görünümüyle yeniden çekildi** (kullanıcının 8 Aralık isteği: mağaza görselleri uygulamanın yeni görünümüyle hizalı).
+Ekranlar güncel önizlemeden (itmeli çekmece, açık cam bölüm çubuğu, gri zemin + beyaz kart); çerçeve yeni dille: zemin `#F7F7F8` düz,
+başlık `#171717`, alt başlık `#5C5C5C`, lacivert zemin / renkli leke / yeşil yok, cihaz çerçevesi nötr koyu (`#1C1C1E`) ve yumuşak gölge.
+Metinler 24 Kasım'daki gibi (bir harf değişmedi). Not: 3. karenin alt başlığı "haftalık tabloda" diyor, Ev Rutinleri artık kartlı tek sayfa.
+
 ```bash
-bash preview/build.sh                                  # preview/out/clinic.html
-cp preview/out/clinic.html tools/store-shots/mercek-v2/out/clinic.html   # ya da SHOT_URL=file://…/clinic.html
+# preview/out/clinic.html hazır olmalı (bash preview/build.sh); başka dosya için SHOT_URL=file://…/clinic.html
 node tools/store-shots/mercek-v2/run.js phone <klasör>/iphone [01 …]     # 390 × 844 ×3, telefon düzeni
-node tools/store-shots/mercek-v2/run.js ipad  <klasör>/ipad  [01 …]      # 900 × 1000 ×1,5, sol menülü düzen
-node tools/store-shots/mercek-v2/render.js             # başlıklı panorama → slice.py → kareler
+node tools/store-shots/mercek-v2/run.js ipad  <klasör>/ipad  [01 …]      # 900 × 1000 ×1,5, "Web görünümü" (yan panel simge şeridi)
+STORE_FONTS=<poppins woff2 klasörü> SHOTS_DIR=<klasör> OUT_DIR=<klasör>/render node tools/store-shots/mercek-v2/render.js
+OUT_DIR=<klasör>/render SLICE_DIR=<çıktı> python3 tools/store-shots/mercek-v2/slice.py   # <çıktı>/iphone_01–06.jpg, ipad_01–06.jpg
 ```
 
-- Betiklerdeki ekran numaraları ilk 8 karelik çekimin numaralarıdır (01 pano, 02 rutin, 03 davranış, 04 hedef davranış, 05 seans, 06 rapor,
-  07 davet, 08 ekip); `render.js` yeni sıraya göre dizer. Yollar çalışma klasörüne göredir (`FONTS`, `SHOTS`, kit yolu): çalıştırmadan önce düzelt.
-- `run.js` ekrandaki metni denetler (eğitim, modül, Kütüphane, Kaynak, Nazlı, macera, ClinicApp, hata metni yok) ve kenarda / yüzen alt menünün
-  kenarında kesilen yazı olup olmadığına bakar (`fits.js`, `framefit.js`). Kaydırma değerleri deneme verisine ve ekran içeriğine bağlıdır.
-- **Yeniden çekim bekliyor (24 Kasım uygulama güncellemeleri):** pano açıklaması kalktı, zil işareti var (pano karesinde bildirimler okunmuş
-  sayılmasın), "Ebeveyn: …" simgesiz, başlıkta "Uzman: sen", rutin adları "Sabah rutini" / "Sakin bir akşam", davet (i) metni yeni. Metin
-  denetimine "Sorumlu", "Güne hazır sabah", "Sakin akşam" eklenir. iPhone pano karesi başlıktan başlamalı.
-- Alt menü gizlenmez; açılan pencereler uygulamanın çizdiği gibi çekilir. Görseller alt ajanda gözle kontrol edilir.
+- Ekran numaraları karelerin sırasıdır (01 davet, 02 pano, 03 Ev Rutinleri, 04 Davranışlar ve Olaylar, 05 yeni hedef davranış, 06 rapor).
+  Telefonda gezinme çekmeceden (`menu-button` → `drawer-*`) ve alttaki bölüm çubuğundan (`[role=tab]`: Rutin, Davranış, Gelişim); 04 hedef
+  davranışın alttan penceresi (`B04`), 06 Gelişim › Rapor. iPad'de bölüm menüsü kartından. Kaydırma tercihleri ortam değişkeniyle (`D0n`, `R0n`).
+- Poppins (600/700/800, latin + latin-ext) `npm pack @fontsource/poppins` ile alınır, `STORE_FONTS` gösterir.
+- `run.js` ekrandaki metni denetler (eğitim, modül, Kütüphane, Kaynak, Nazlı, macera, ClinicApp, Sorumlu, hata metni yok) ve kenarda kesilen
+  yazıya bakar (`fits.js`, `framefit.js`). Telefon 03 ve 06'da yüzen cam çubuğun arkasındaki metin denetimi kapalı (çubuk altındaki içerik
+  uygulamada da arkasından solarak görünür; uzun sayfada çubuğu boş bırakan kaydırma yok); 02'de son kart alt kenarda kesilir (metin değil).
+- Alt çubuk gizlenmez; açılan pencereler uygulamanın çizdiği gibi çekilir. Görseller alt ajanda gözle kontrol edilir.

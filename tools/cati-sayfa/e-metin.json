@@ -130,7 +130,7 @@
   },
   "uzman": {
    "yer": "isteğe bağlı",
-   "alt": "Moyo Uzman, uzmanın ekranı: sabah rutininin adımları son 7 gün boyunca gün gün işaretli. Büyütülen satır: Yatağını topla adımının son 7 günü. Örnek veri."
+   "alt": "Moyo Uzman, uzmanın ekranı: ev rutinlerinin adımları son 7 gün boyunca gün gün işaretli. Büyütülen satır: Yatağını topla adımının son 7 günü. Örnek veri."
   }
  },
  "neden_bag": "Yaklaşımımızın dayandığı araştırmalar",

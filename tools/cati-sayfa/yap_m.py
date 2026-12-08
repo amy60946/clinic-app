@@ -128,7 +128,7 @@ def alt(sayfa):
 # Sahne iki ölçüde çizilir (tek kaynak SAHNE): geniş (620×470: oyun solda, telefon sağda oyunun sağdaki "Oyun görevleri"
 # panelini örter) ve dar (350×494, ≤ 520 px: oyun üstte, telefon altta ortada, oyunun alt satırlarını örter). Her parça
 # sahne biriminde (x, y, g, y) kutu; CSS değişkenlerine yüzde olarak yazılır (--gx… geniş, --dx… dar). Ekran içi noktalar
-# gerçek görüntülerden ölçüldü: e-rutinler "Dişlerini fırçala" satırı 30–570 × 637–748 (600×1298), e-onay "Onayla"
+# gerçek görüntülerden ölçüldü: e-rutinler "Dişlerini fırçala" satırı 31–569 × 715–898 (600×1298; 8 Aralık 2026 çekimi, önce 30–570 × 637–748), e-onay "Onayla"
 # 342–568 × 1160–1245, c-oyun-liste ilk satır 85–815 × 150–243 ve "Yaptım" 678–802 × 160–197 (1200×554).
 # Yollar cihazların ALTINDA çizilir (yalnız koyu zemindeki parçası görünür); çip ise üstte, yolun tamamında yürür.
 # y1/y2: çipin tam yolu (telefondaki satır → oyundaki satır; "Yaptım" → "Onayla"); s1/s2: durağan hâlde (hareket azaltma, betik yok)
@@ -138,9 +138,9 @@ SAHNE = {
     'g': {'boy': (620, 470),
           'oyun': (0, 93, 600, 277), 'tel': (421, 8, 199, 416.5), 'tel_pay': 6,
           'etk-oyun': (0, 93), 'etk-tel': (520.5, 424.5),
-          'h-rutin': (433, 209.5, 175, 41), 'h-satir': (40, 166, 370, 51), 'h-yaptim': (335, 169, 70, 27), 'h-onay': (530, 372, 78, 34),
+          'h-rutin': (433.5, 234, 174, 63), 'h-satir': (40, 166, 370, 51), 'h-yaptim': (335, 169, 70, 27), 'h-onay': (530, 372, 78, 34),
           'tik': (370, 182), 'n2': (283, 36.5), 'n4': (336.5, 417),
-          'y1': 'M440 229C432 150 430 72 384 54Q260 6 146 72C124 92 120 150 122 191',
+          'y1': 'M440 265C432 170 430 72 384 54Q260 6 146 72C124 92 120 150 122 191',
           'y2': 'M370 182C372 260 336 330 334 380Q338 432 400 426C450 422 520 410 548 389',
           's1': 'M410 60Q285 0 152 86', 's2': 'M300 376Q318 436 410 420'},
     # dar (23 Kasım 2026): oyun telefonda iPad oranında 4:3 çekim (img/c-oyun-*-m.webp, 1200×900; ilk satır 51–1149 × 195–462,
@@ -148,11 +148,11 @@ SAHNE = {
     'd': {'boy': (350, 559),
           'oyun': (0, 34, 350, 262.5), 'tel': (95, 185, 160, 334.5), 'tel_pay': 5,
           'etk-oyun': (0, 34), 'etk-tel': (175, 519.5),
-          'h-rutin': (105, 346.5, 140, 33), 'h-satir': (13, 88, 324, 82), 'h-yaptim': (240, 100, 88, 32), 'h-onay': (182, 477, 63, 27.5),
+          'h-rutin': (105, 366, 140, 51), 'h-satir': (13, 88, 324, 82), 'h-yaptim': (240, 100, 88, 32), 'h-onay': (182, 477, 63, 27.5),
           'tik': (284, 116.5), 'n2': (50, 336), 'n4': (328, 392),
-          'y1': 'M112 363C80 365 50 352 46 305C42 250 50 180 62 130',
+          'y1': 'M112 391C80 393 50 372 46 315C42 250 50 180 62 130',
           'y2': 'M284 117C318 150 330 200 330 270C330 370 322 455 286 484C270 494 238 494 214 490',
-          's1': 'M90 369Q40 345 56 303', 's2': 'M318 303Q338 400 266 486'},
+          's1': 'M90 395Q40 362 56 303', 's2': 'M318 303Q338 400 266 486'},
 }
 
 
@@ -258,9 +258,9 @@ pan = ''.join(f'''        <div class="nc-p" role="tabpanel" id="nc-p{k}" aria-la
 #   kayit: "Davranış kaydı ekle": "Ne yaşandı?" alanı (şerit "Sonrasında ne oldu?"dan, dolayısıyla "Sesli anlat"tan önce biter)
 #   uzman: Moyo Uzman telefonda, danışan › Ev rutinleri › Haftalık: "Yatağını topla" adımının son 7 günü
 NZ = {
-    'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (376, 142)},
-    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (384, 95)},
-    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 80)},
+    'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (388, 140)},
+    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (391, 96)},
+    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 62)},
 }
 TEL_G, TEL_Y, KENAR, CIKMA = 418, 872, 14, 1.18
 ND, NE = E['neden_kartlar'], E['neden_ekran']
