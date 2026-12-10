@@ -447,3 +447,9 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 @media (min-width: 1001px) { .sayfa-moyo .nc-tabs { gap: 2px; } .sayfa-moyo .nc-tabs button { padding-right: 14px; } }
 /* "Dahası" açıkken içindeki kapalı sorular "+" göstersin (.faq details[open] summary::after torunlara da uyuyordu) */
 .faq .sss-ic details:not([open]) > summary::after { content: "+"; transform: none; }
+
+/* 10 Aralık 2026: mağaza rozetleri (kullanıcının verdiği görselden; açılışta Apple, alt bilgide Apple + Google Play "YAKINDA") */
+.rozet { display: block; height: 44px; width: auto; }
+.magaza .rozet { height: 46px; }
+.rozetler { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 0; }
+.rozetler .rozet { height: 40px; }

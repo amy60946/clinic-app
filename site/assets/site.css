@@ -852,3 +852,9 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 .faq details.sss-daha[open] > summary { display: none; }
 .faq .sss-ic { display: flex; flex-direction: column; gap: 12px; }
 .faq .sss-ic details:not([open]) > summary::after { transform: none; }   /* .faq details[open] summary::after torunlara da uyuyordu */
+
+/* 10 Aralık 2026: mağaza rozetleri (kullanıcının verdiği görselden; açılışta Apple, alt bilgide Apple + Google Play "YAKINDA") */
+.rozet { display: block; height: 44px; width: auto; }
+.magaza .rozet { height: 46px; }
+.rozetler { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 0; }
+.rozetler .rozet { height: 40px; }

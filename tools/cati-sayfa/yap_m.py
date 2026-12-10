@@ -50,9 +50,9 @@ CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19
 # açılışta mağaza satırı (bağlantı değil), Sorular'da ilk dört + "Dahası". Stiller m/moyo.css sonu "10 Aralık 2026".
 istege = lambda t: re.sub(r'([İi]steğe bağlı)', r'<span class="mor-cizgi">\1</span>', t)
 mor_alti = lambda t: re.sub(r'(ücretsizdir)', r'<span class="mor-alti">\1</span>', t)
-MAGAZA = ('<!-- Uygulama App Store\'a çıkınca bu hap, Apple\'ın resmî Türkçe \'App Store\'dan İndirin\' rozetiyle (değiştirilmeden) ve gerçek bağlantıyla değişir. -->'
-          '<p class="magaza"><span class="magaza-hap"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/>'
-          '<path d="M10.5 18h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>App Store\'da yakında</span><span class="magaza-not">Android: yakında</span></p>')
+MAGAZA = ('<!-- 10 Aralık 2026 (kullanıcı): rozetler kullanıcının verdiği görselden (Apple ve Google Play rozetleri, değiştirilmeden; Google Play rozetinin üst satırında "YAKINDA"). Uygulama App Store\'a çıkınca Apple rozeti gerçek mağaza bağlantısına sarılır (şimdilik bağlantısız); Android Google Play\'e çıkınca "YAKINDA"sız rozet ve bağlantı gelir. -->'
+          '<p class="magaza"><img class="rozet" src="img/rozet-appstore.png" alt="Download on the App Store" width="133" height="44"></p>')   # açılışta yalnız Apple rozeti
+ROZETLER = '<p class="rozetler"><img class="rozet" src="img/rozet-appstore.png" alt="Download on the App Store" width="133" height="44"><img class="rozet" src="img/rozet-googleplay-yakinda.png" alt="Google Play: yakında" width="145" height="44"></p>'   # alt bilgide iki rozet
 def sss_liste(sorular, ilk=4):
     d = lambda q: f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>'
     bas_, kalan = sorular[:ilk], sorular[ilk:]
@@ -118,7 +118,7 @@ def alt(sayfa):
     a = '' if sayfa == 'ana' else ANA
     return f'''<footer>
   <div class="wrap">
-    <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["h1"])}</p></div>
+    <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["h1"])}</p>{ROZETLER}</div>
     <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
     <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Hemen başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>

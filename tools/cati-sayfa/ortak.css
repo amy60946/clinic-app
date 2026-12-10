@@ -210,3 +210,9 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 .logo:has(.logo-ikon) { display: inline-flex; align-items: center; gap: 8px; }
 /* Başlıklar Moyo Ebeveyn'deki gibi sıkı (h1–h4 -0,02 em) */
 h1, h2, h3, h4 { letter-spacing: -0.02em; }
+
+/* 10 Aralık 2026: mağaza rozetleri (kullanıcının verdiği görselden; açılışta Apple, alt bilgide Apple + Google Play "YAKINDA") */
+.rozet { display: block; height: 44px; width: auto; }
+.magaza .rozet { height: 46px; }
+.rozetler { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 0; }
+.rozetler .rozet { height: 40px; }
