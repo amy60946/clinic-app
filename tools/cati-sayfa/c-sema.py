@@ -6,7 +6,7 @@
 # düzenleri için satır içi SVG. Yazılar c-metin.json "sema.kart" anahtarından; yazı tipi sayfadan (Plus Jakarta Sans, 10 Aralık 2026'ya dek Outfit). onek: sayfada her çizim kopyasının
 # kimlikleri ayrı olsun (sahne ve kart; gizli kopyadaki clipPath'e başvurulmasın).
 # Hareket: .s6-yol (halkada dönen tek nokta, transform), c-18.css; hareket azaltmada durur, nokta yerinde kalır.
-# Kural (tur 2): çocuk adımı gerçek hayatta yapar, oyunda işaretler; ebeveyn planlar (kurmaz).
+# Kural (tur 2): çocuk adımı gerçek hayatta yapar, oyunda işaretler. Ebeveyn planlar (kurmaz).
 # 22 Kasım 2026 (kullanıcı kararı "Aileyle başlasın"): Moyo Ebeveyn üstte, saat yönünde Moyo Oyun ve Moyo Uzman; uzman isteğe bağlı:
 #   kartı ve ona giden / ondan dönen yay kesikli, kartın altında "isteğe bağlı" yazısı (sema.kart.uzman[2]).
 #   8 Aralık 2026: renkler uygulamanın yeni görünümüyle aynı dilde (docs/tasarim/tanitim-sayfalari-dil.md): yazı, ok ve nokta #171717,

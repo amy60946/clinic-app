@@ -4,7 +4,7 @@
  "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. Moyo Ebeveyn ücretsizdir.",
  "h1": "Çocuğunuzun rutinini ve zorlandığı anları takip edin",
  "alt": "Günlük rutini planlayın, davranışları kaydedin, ilerlemeyi hafta hafta görün. Dilerseniz kendi uzmanınızla paylaşın.",
- "ince": "Moyo Ebeveyn ücretsizdir; abonelik ve satın alma yoktur.",
+ "ince": "Moyo Ebeveyn ücretsizdir.",
  "isaretler": [
   "Reklam yok",
   "Çocuk hesabı gerekmez",
@@ -20,7 +20,7 @@
   ],
   "cip": "Dişlerini fırçala",
   "cip_donus": "Yaptım",
-  "anlatim": "Moyo Ebeveyn'de planladığınız rutin adımı Moyo Oyun'da macera olarak görünür; çocuğunuz adımı yapıp oyunda \"Yaptım\"a dokununca onay telefonunuza gelir."
+  "anlatim": "Moyo Ebeveyn'de planladığınız rutin adımı Moyo Oyun'da macera olarak görünür. Çocuğunuz adımı yapıp oyunda \"Yaptım\"a dokununca onay telefonunuza gelir."
  },
  "nasil": "Rutinden takibe, altı adım.",
  "adimlar": [
@@ -28,7 +28,7 @@
    "sekme": "Rutini planlayın",
    "ust": "Moyo Ebeveyn · telefonunuzda",
    "baslik": "Rutini çocuğunuzun gününe planlayın",
-   "metin": "Hazır bir rutin seçin ya da kendiniz yazın; hangi gün ve saatlerde geleceğini siz belirlersiniz. Eşiniz de aynı aileden yönetir.",
+   "metin": "Hazır bir rutin seçin ya da kendiniz yazın. Hangi gün ve saatlerde geleceğini siz belirlersiniz. Eşiniz de aynı aileden yönetir.",
    "uygulama": [
     "ebeveyn"
    ],
@@ -42,7 +42,7 @@
    "sekme": "Yapsın, işaretlesin",
    "ust": "Moyo Oyun · çocuğunuzun tabletinde",
    "baslik": "Gerçek hayatta yapar, oyunda işaretler",
-   "metin": "Her adım Moyo Oyun'da küçük bir macera olarak görünür. Çocuğunuz adımı gerçek hayatta yapınca oyunda \"Yaptım\"a dokunur; onay isteği telefonunuza gelir, siz tek dokunuşla onaylarsınız.",
+   "metin": "Her adım Moyo Oyun'da küçük bir macera olarak görünür. Çocuğunuz adımı gerçek hayatta yapınca oyunda \"Yaptım\"a dokunur, onay isteği telefonunuza gelir, siz tek dokunuşla onaylarsınız.",
    "uygulama": [
     "oyun",
     "ebeveyn"
@@ -57,7 +57,7 @@
    "sekme": "Taş biriktirsin",
    "ust": "Moyo Oyun · ödüller",
    "baslik": "Her onaylı adım, Güneş Taşı olarak birikir",
-   "metin": "Moyo'nun ana fikri oyunlaştırma: rutin, çocuğunuzun ilerlediği bir maceraya dönüşür. Onayladığınız her adım ona Güneş Taşı getirir. Ödülleri ve kaç taş tutacaklarını siz belirlersiniz. Taşı yetince çocuğunuz ödülü oyundan kendisi ister, siz onaylarsınız. Ödül hazır verilmez; çocuğunuz onu kendi çabasıyla biriktirir.",
+   "metin": "Moyo'nun ana fikri oyunlaştırma: rutin, çocuğunuzun ilerlediği bir maceraya dönüşür. Onayladığınız her adım ona Güneş Taşı getirir. Ödülleri ve kaç taş tutacaklarını siz belirlersiniz. Taşı yetince çocuğunuz ödülü oyundan kendisi ister, siz onaylarsınız. Ödül hazır verilmez. Çocuğunuz onu kendi çabasıyla biriktirir.",
    "uygulama": [
     "oyun",
     "ebeveyn"
@@ -65,7 +65,7 @@
    "gorsel": [
     "genis",
     "img/e-odul.webp",
-    "Moyo Oyun'da onaylanan adımlar Güneş Taşı getiriyor; Moyo Ebeveyn'de çocuğun Film gecesi isteği (12 Güneş Taşı) onay bekliyor"
+    "Moyo Oyun'da onaylanan adımlar Güneş Taşı getiriyor. Moyo Ebeveyn'de çocuğun Film gecesi isteği (12 Güneş Taşı) onay bekliyor"
    ]
   },
   {
@@ -79,14 +79,14 @@
    "gorsel": [
     "tel",
     "img/e-davranis.webp",
-    "Moyo Ebeveyn: davranış kaydı ekleme ekranı; öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu"
+    "Moyo Ebeveyn: davranış kaydı ekleme ekranı, öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu"
    ]
   },
   {
    "sekme": "İlerlemeyi görün",
    "ust": "Moyo Ebeveyn · Gelişim",
    "baslik": "Neyin kolay, neyin zor geçtiğini görün",
-   "metin": "Gelişim ekranında tamamlanan adımlar gün, hafta ve ay olarak görünür; davranış kayıtlarınız da buradan açılır.",
+   "metin": "Gelişim ekranında tamamlanan adımlar gün, hafta ve ay olarak görünür. Davranış kayıtlarınız da buradan açılır.",
    "uygulama": [
     "ebeveyn"
    ],
@@ -100,7 +100,7 @@
    "sekme": "Kendi uzmanınızla",
    "ust": "İsteğe bağlı · Moyo Uzman",
    "baslik": "Kendi uzmanınızı sürece dahil edin",
-   "metin": "Çalıştığınız bir uzman varsa onu da Moyo'ya bağlayın; bunun için ek ücret ödemezsiniz. Uzmanınız, onaylayıp kaydettiğiniz rutin ve davranış kayıtlarını seansı beklemeden görür; odaklanılacak alışkanlık ve rutinler için öneri gönderir. Siz onaylarsanız öneri, çocuğunuzun yeni rutini olarak Moyo Oyun'a gelir. Paylaşımı dilediğiniz an durdurursunuz.",
+   "metin": "Çalıştığınız bir uzman varsa onu da Moyo'ya bağlayın, bunun için ek ücret ödemezsiniz. Uzmanınız, onaylayıp kaydettiğiniz rutin ve davranış kayıtlarını seansı beklemeden görür, odaklanılacak alışkanlık ve rutinler için öneri gönderir. Siz onaylarsanız öneri, çocuğunuzun yeni rutini olarak Moyo Oyun'a gelir. Paylaşımı dilediğiniz an durdurursunuz.",
    "uygulama": [
     "ebeveyn",
     "mercek"
@@ -126,20 +126,20 @@
   [
    "kayit",
    "Zorlandığı anı not edersiniz",
-   "Notlar tarihiyle saklanır; biriktikçe hangi durumların tekrar ettiğini görürsünüz.",
+   "Notlar tarihiyle saklanır, biriktikçe hangi durumların tekrar ettiğini görürsünüz.",
    ""
   ],
   [
    "uzman",
    "Seansta baştan anlatmazsınız",
-   "Uzmanınız evdeki haftayı kayıtlardan görür; seans, hafızadan anlatılanla değil kayıtlarla başlar.",
+   "Uzmanınız evdeki haftayı kayıtlardan görür. Seans, hafızadan anlatılanla değil kayıtlarla başlar.",
    ""
   ]
  ],
  "neden_ekran": {
   "rutin": {
    "yer": "rutin planı",
-   "alt": "Moyo Ebeveyn, hazır rutin ekranı: Güne hazır sabah rutini; Hangi günler sorusunda Hafta içi seçili; adımlar sırasıyla ve saatleriyle. Büyütülen bölüm: 07:00 Odanın perdesini aç, 07:05 Yatağını topla."
+   "alt": "Moyo Ebeveyn, hazır rutin ekranı: Güne hazır sabah rutini, Hangi günler sorusunda Hafta içi seçili, adımlar sırasıyla ve saatleriyle. Büyütülen bölüm: 07:00 Odanın perdesini aç, 07:05 Yatağını topla."
   },
   "kayit": {
    "yer": "davranış kaydı",
@@ -152,7 +152,7 @@
  },
  "neden_bag": "Yaklaşımımızın dayandığı araştırmalar",
  "ekosistem_baslik": "Birbirine bağlı üç uygulama.",
- "ekosistem_giris": "Moyo Ebeveyn ve Moyo Oyun birlikte çalışır; dilerseniz uzmanınız Moyo Uzman ile katılır.",
+ "ekosistem_giris": "Moyo Ebeveyn ve Moyo Oyun birlikte çalışır, dilerseniz uzmanınız Moyo Uzman ile katılır.",
  "ekosistem": [
   [
    "oyun",
@@ -172,7 +172,7 @@
  "sss": [
   [
    "Ücreti var mı?",
-   "Hayır. Moyo Ebeveyn ve Moyo Oyun ücretsizdir; abonelik ve satın alma yoktur."
+   "Hayır. Moyo Ebeveyn ve Moyo Oyun ücretsizdir. Abonelik ve satın alma yoktur."
   ],
   [
    "Uzmanım yoksa kullanabilir miyim?",
@@ -196,7 +196,7 @@
   ],
   [
    "Eşim de kullanabilir mi?",
-   "Evet. Eşiniz aynı aileye katılır; ikiniz de rutinleri, onayları ve kayıtları görürsünüz."
+   "Evet. Eşiniz aynı aileye katılır, ikiniz de rutinleri, onayları ve kayıtları görürsünüz."
   ],
   [
    "Uzmanım neyi görür, neyi görmez?",
@@ -204,11 +204,11 @@
   ],
   [
    "Uzmanım Moyo Uzman'ı kullanmıyorsa?",
-   "Ona Moyo Uzman'ı önerebilirsiniz; uzman sayfasını iletmeniz yeterli."
+   "Ona Moyo Uzman'ı önerebilirsiniz, uzman sayfasını iletmeniz yeterli."
   ],
   [
    "Moyo tanı koyar mı?",
-   "Hayır. Moyo rutini ve kayıtlarınızı düzenli tutar; tanı koymaz, tedavinin yerini tutmaz."
+   "Hayır. Moyo rutini ve kayıtlarınızı düzenli tutar, tanı koymaz, tedavinin yerini tutmaz."
   ],
   [
    "DEHB ya da otizm tanısı olan çocuklar kullanabilir mi?",

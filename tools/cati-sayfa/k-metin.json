@@ -2,13 +2,13 @@
   "_not": "Kurumsal sayfaların metinleri (18-19 Kasım 2026; Hakkımızda 19 Kasım tur 2'de gerçek bir Hakkımızda sayfasına dönüştü; tur 4'te dürüstlük notları, ilkeler ve beş adımlı akış kalktı, araştırma satırları açılıştaki döngüye taşındı; tur 5'te kullanıcının gönderdiği örnek 'Company' sayfasının yapısıyla beş bölüme indi: açılış, döngü, neden varız, ekip (yalnız önizleme), iletişim). yap_k.py okur: hakkimizda.html, guven.html. Kaynak işaretleri [[Anahtar]] ya da [[A, B]]; numaralar sayfadaki ilk geçişe göre verilir, kaynak listesi yalnız anılanlardan kurulur. Kaynaklar literatür özetindeki 'Doğrulandı' kayıtlarından (tur18/literatur.md). Satır içi HTML serbest; uzun çizgi kullanılmaz.",
   "hakkimizda": {
     "title": "Moyo · Hakkımızda",
-    "aciklama": "Moyo; çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulama. Neden varız, kim ne yapar, yaklaşımımız hangi araştırmalara dayanır?",
+    "aciklama": "Moyo, çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulama. Neden varız, kim ne yapar, yaklaşımımız hangi araştırmalara dayanır?",
     "og_baslik": "Moyo · Hakkımızda",
     "og_aciklama": "Evde olan o gün kayda geçsin, dilerseniz uzmanınızla paylaşılsın diye birbirine bağlı üç uygulama. Moyo'yu tanıyın.",
     "kanonik": "https://moyoapp.com.tr/hakkimizda/",
     "etiket": "Hakkımızda",
     "h1": "Rutin güne düzen versin, kayıt neyin işe yaradığını göstersin",
-    "alt": "Moyo; çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulamadan oluşan bir yazılım aracıdır.",
+    "alt": "Moyo, çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulamadan oluşan bir yazılım aracıdır.",
     "ince": "Bir sağlık hizmeti değildir: tanı koymaz, tedavi yerine geçmez.",
     "kolaj_etiket": "Moyo'nun üç uygulamasından örnek ekranlar",
     "acilis_ekranlar": [
@@ -52,7 +52,7 @@
             "img": "img/k-oyun.webp",
             "alt": "Moyo Oyun: ailenin planladığı adımlar maceralar olarak sıralı, her birinin yanında Yaptım düğmesi"
           },
-          "ars": "Düzenli aile rutinleri çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]; ebeveyn programlarında övgü gibi olumlu pekiştirme, daha güçlü etkiyle ilişkilendirilen ögeler arasında [[Leijten2019]]."
+          "ars": "Düzenli aile rutinleri çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]. Ebeveyn programlarında övgü gibi olumlu pekiştirme, daha güçlü etkiyle ilişkilendirilen ögeler arasında [[Leijten2019]]."
         },
         {
           "k": "ebeveyn",
@@ -75,7 +75,7 @@
           "ne": "Paylaşılan kayıtları okur, rutin önerir, rapor gönderir.",
           "ekran": {
             "img": "img/k-uzman.webp",
-            "alt": "Moyo Uzman: ebeveynin bildirdiği olaylar tablosu; öncesi, sonrası, uygulanan strateji ve çocuğun tepkisi",
+            "alt": "Moyo Uzman: ebeveynin bildirdiği olaylar tablosu, öncesi, sonrası, uygulanan strateji ve çocuğun tepkisi",
             "dar": "img/k-uzman-dar.webp"
           },
           "ars": "Terapi araştırmalarında görüşme dışındaki uygulamaya uyum daha iyi sonuçlarla ilişkili bulunmuş [[Mausbach2010]]."
@@ -86,19 +86,19 @@
         "Ebeveyn onaylarsa paylaşılır",
         "Öneriyi ebeveyn ekler"
       ],
-      "not": "Bu çalışmalar yöntemler hakkındadır; Moyo'nun kendisi araştırılmadı."
+      "not": "Bu çalışmalar yöntemler hakkındadır. Moyo'nun kendisi araştırılmadı."
     },
     "neden": {
       "etiket": "Neden varız",
       "baslik": "Haftanın çoğu evde geçer",
       "metin": [
-        "Bir uzmanla çalışılıyorsa görüşme haftada bir saat kadardır; günlerin geri kalanı evde geçer.",
+        "Bir uzmanla çalışılıyorsa görüşme haftada bir saat kadardır. Günlerin geri kalanı evde geçer.",
         "Zor bir anda ne olduğu ve neyin denendiği, birkaç gün sonra hatırlandığı kadarıyla anlatılır."
       ],
       "vurgu": "Moyo'yu bunun için yaptık: evde olan o gün kayda geçsin, dilerseniz uzmanınızla paylaşılsın.",
       "hafta": {
         "_not": "Şema, ürün ekranı değil. gunler: iki uçta görüşme günü, arada altı ev günü. hafiza_gun: hafıza satırında soluk işaret olan sütunlar (1-6 ev günleri).",
-        "etiket": "Şema: bir çarşamba görüşmesinden sonraki çarşambaya bir hafta. Kayıt satırında altı ev gününün her biri işaretli; hafıza satırında yalnızca son iki gün, soluk.",
+        "etiket": "Şema: bir çarşamba görüşmesinden sonraki çarşambaya bir hafta. Kayıt satırında altı ev gününün her biri işaretli, hafıza satırında yalnızca son iki gün, soluk.",
         "gunler": [
           "Çar",
           "Per",
@@ -136,7 +136,7 @@
       "metin": "Bu bölüm yalnızca önizlemede görünür, canlıya taşınmaz. Örnek sayfadaki gibi kim olduğumuzu ve nasıl başladığımızı anlatmak için sizden gerekenler:",
       "maddeler": [
         "Şirketin unvanı ve bulunduğu şehir",
-        "Kurucular ya da ekip: ad ve rol (kişinin izniyle; fotoğraf isteğe bağlı)",
+        "Kurucular ya da ekip: ad ve rol (kişinin izniyle, fotoğraf isteğe bağlı)",
         "Moyo'nun nasıl başladığı: iki ya da üç cümle",
         "Kuruluş yılı (isteğe bağlı) ve iletişim e-postası"
       ]
@@ -148,7 +148,7 @@
         {
           "ikon": "zarf",
           "ad": "Bize yazın",
-          "metin": "Soru, öneri ya da bir sorun için destek formunu doldurun; yanıtı e-postayla veririz.",
+          "metin": "Soru, öneri ya da bir sorun için destek formunu doldurun. Yanıtı e-postayla veririz.",
           "link": "{SITE}destek",
           "link_ad": "Destek formu"
         },
@@ -191,7 +191,7 @@
         ],
         [
           "Tek oyunculu, yabancı yok.",
-          "Moyo Oyun tek oyunculu bir oyundur; yabancılarla iletişim yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir."
+          "Moyo Oyun tek oyunculu bir oyundur, yabancılarla iletişim yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir."
         ],
         [
           "Ayrı çocuk hesabı gerekmez.",
@@ -207,7 +207,7 @@
       "maddeler": [
         [
           "Paylaşım yalnızca onayınızla.",
-          "Uzmanla paylaşım siz onaylayınca açılır; hangi çocuğu paylaşacağınızı siz seçersiniz."
+          "Uzmanla paylaşım siz onaylayınca açılır. Hangi çocuğu paylaşacağınızı siz seçersiniz."
         ],
         [
           "Dilediğiniz an durdurabilirsiniz.",
@@ -237,7 +237,7 @@
         "Ödül (İnci) defteri",
         "Paylaşmadığınız kardeşler"
       ],
-      "not": "Uzman kayıtları yalnızca okur ve öneride bulunur; önerilen rutini eklemek sizin kararınızdır."
+      "not": "Uzman kayıtları yalnızca okur ve öneride bulunur. Önerilen rutini eklemek sizin kararınızdır."
     },
     "veri": {
       "id": "veri",
@@ -246,7 +246,7 @@
         "Veriler Avrupa Birliği'nde (Frankfurt, Almanya) barındırılır.",
         "Reklam ağı, veri satışı, profil çıkarma ve üçüncü taraf analiz aracı yoktur.",
         "Bu site çerez, reklam pikseli ya da analiz aracı kullanmaz.",
-        "Kimin neyi görebileceği sunucuda denetlenir; uygulama izin verilmeyen kaydı alamaz.",
+        "Kimin neyi görebileceği sunucuda denetlenir. Uygulama izin verilmeyen kaydı alamaz.",
         "Çalıştığımız hizmet sağlayıcıların listesi: <a href=\"{SITE}yasal/alt-isleyenler\">Hizmet sağlayıcılar</a>."
       ]
     },

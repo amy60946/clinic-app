@@ -415,9 +415,10 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
    altı adım, 6. adımda uzman satırı, birleşik görsel (3. adım), Sorular'da "Dahası". Çatı sayfadaki c-18.css sonuyla aynı dil.
    Mor yalnız işaretlerde (etiket, çizgi, "Dahası", bağlantı); başlık cümleleri siyah. Koyu banttaki "Moyo ekosistemi" etiketi okunurluk için
    açık renkte kalır (mor #171717 üstünde ~3:1). ---------- */
-:root { --mor: #4C57D9; }
-  --mor-bant: rgba(76, 87, 217, .22);   /* --mor %22: fosforlu kalem bandı (Mercek "Bütün danışanlar" bölümündeki .pi biçimi) */
-.sayfa-moyo .hero .eyebrow, .sayfa-moyo .ph .eyebrow, .sayfa-moyo .sec-white .eyebrow, .sayfa-moyo .sec-soft .eyebrow { color: var(--mor); }
+:root { --mor: #4C57D9;
+  --mor-bant: rgba(76, 87, 217, .22); }  /* --mor %22: fosforlu kalem bandı (Mercek "Bütün danışanlar" bölümündeki .pi biçimi) */
+.sayfa-moyo .eyebrow { color: var(--mor); }
+.sayfa-moyo .sec-dark .eyebrow { color: var(--c-eyebrow-dark); }
 .mor-cizgi { background: linear-gradient(transparent 54%, var(--mor-bant) 54%, var(--mor-bant) 94%, transparent 94%); padding: 0 .04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .mor-alti { background: linear-gradient(transparent 54%, var(--mor-bant) 54%, var(--mor-bant) 94%, transparent 94%); padding: 0 .04em;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }

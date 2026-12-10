@@ -6,7 +6,7 @@
 # <html data-v-…> varsayılanları), 6. adımda şema (c-sema.py), 1-2-3 kartları dört tasarım (.uc), Güven bölümü ayrı sayfaya, alt bilgide Kurumsal.
 # Tur 2 (kullanıcı yanıtları 19 Kasım 2026): kabul edilen seçenekler tek sürüm (açık sahne, renkli 1-2-3 kartları, başlık ve kart 1),
 # sahnenin kapanış cümlesi kalktı; yeni gruplar: dongu6 (dört halka), fiil, b2, b3, b3s, hikaye (kartlarda ekran / yalnızca kartlar / bugünkü).
-# Kural: çocuk adımı gerçek hayatta yapar, oyunda işaretler; ebeveyn rutini planlar; uygulamalar "birbirine bağlı" (tek platform değil).
+# Kural: çocuk adımı gerçek hayatta yapar, oyunda işaretler. Ebeveyn rutini planlar; uygulamalar "birbirine bağlı" (tek platform değil).
 # Tur 3 (kullanıcı yanıtları 19 Kasım 2026): alt, fiil ("planlar"), hikaye (ekranlar 1-2-3 kartlarında) ve urun tek sürüm; ayrı ürün
 # anlatımı (#nasil, telefon ve tablette #nasil-k) kalktı, hikaye.js ve kompakt.js bu sayfada yüklenmez; nk grubu da onunla gitti.
 # Tur 4 (kullanıcı kararları 19 Kasım 2026): dongu6 b (Yörünge), b2 a, b3 a, b3s a tek sürüm; sayfada önizleme grubu kalmadı.
