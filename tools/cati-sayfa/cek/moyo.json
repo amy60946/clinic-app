@@ -84,23 +84,16 @@
  },
  {
   "name": "moyo-uzman-oneri",
-  "mScroll": 0,
+  "mScroll": 14,
   "clinic": true,
   "keep": "rutin",
-  "sessions": {
-   "keep": [
-    "demo-ses-3"
-   ],
-   "add": true,
-   "fee": 1200
-  },
+  "noSessions": true,
   "steps": [
    "Uzmanım",
    "?Kapat"
   ],
   "hideBlock": [
-   "Bugün yapılacaklar|Davranış kaydı ekle",
-   "Randevu al|Randevu al"
+   "Randevular|Randevu al"
   ]
  },
  {
