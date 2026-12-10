@@ -14,6 +14,7 @@
   --cam: rgba(255, 255, 255, .72); --cam-cizgi: rgba(0, 0, 0, .05); --cam-golge: 0 12px 32px rgba(0, 0, 0, .10), 0 2px 6px rgba(0, 0, 0, .05);
   --golge-kart: 0 1px 2px rgba(0, 0, 0, .06); --golge-yuzen: 0 8px 28px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .06);
   --beyaz: #FFFFFF; --sis: #F7F7F8; --cizgi: #EBEBEC; --yazi-2: #5C5C5C; --koyu-yazi-2: rgba(255, 255, 255, .8); --koyu-cizgi: rgba(255, 255, 255, .14);
+  --mor: #4C57D9;   /* tek mor (10 Aralık 2026): etiketler, "isteğe bağlı" çizgisi, "ücretsizdir" şeridi; Moyo M1 simgesinin koyu ucu */
   --font: "Outfit", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --ust: 68px; --genislik: 1146px;
   color-scheme: light;

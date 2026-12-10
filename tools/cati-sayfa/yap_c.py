@@ -40,6 +40,19 @@ def secenek(k, d, tag='span', attr=''):
     if isinstance(d, str): return d
     return ''.join(f'<{tag}{attr} data-var="{k}:{v}"{"" if v == ONERI[k] else " hidden"}>{t}</{tag}>' for v, t in d.items())
 
+# 10 Aralık 2026 (ana oturumun brifi): "isteğe bağlı" sözcüklerinin altında ince mor çizgi (yazı rengi aynı), "ücretsizdir" altında
+# fosforlu kalem gibi mor şerit, açılışta mağaza satırı, Sorular'da ilk dört + "Dahası". Ortak CSS: c-18.css sonu "10 Aralık 2026".
+def istege(t): return re.sub(r'([İi]steğe bağlı)', r'<span class="mor-cizgi">\1</span>', t)
+def mor_alti(t): return re.sub(r'(ücretsizdir)', r'<span class="mor-alti">\1</span>', t)
+MAGAZA = ('<!-- Uygulama App Store\'a çıkınca bu hap, Apple\'ın resmî Türkçe \'App Store\'dan İndirin\' rozetiyle (değiştirilmeden) ve gerçek bağlantıyla değişir. -->'
+          '<p class="magaza"><span class="magaza-hap"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+          '<path d="M10.5 18h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>App Store\'da yakında</span><span class="magaza-not">Android: yakında</span></p>')
+def sss_liste(sorular, ilk=4):
+    # İlk dört soru açıkta, kalanlar "Dahası"nın içinde (betik yok; açılınca "Dahası" gizlenir).
+    d = lambda q: f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>'
+    bas, kalan = sorular[:ilk], sorular[ilk:]
+    return ''.join(d(q) for q in bas) + (f'<details class="sss-daha"><summary>Dahası ({len(kalan)} soru)</summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
+
 def cumleler(t):
     # Uzun tanıtım cümleleri geniş ekranda cümle sınırında satır atlasın ("…tasarlandı. Birlikte / kullanıldığında" yerine): her cümle bir span.
     return ''.join(f'<span class="cumle">{c}</span> ' for c in re.split(r'(?<=[.!?]) (?=[A-ZÇĞİÖŞÜ"])', t)).strip()
@@ -78,8 +91,8 @@ def dongu(beats):
         ad = f'{i + 1}. {b["kim"]}: {b["baslik"]}'
         pills.append(f'<li><a href="#hepsi" aria-label="{e(ad)}"><span class="n">{i + 1}</span><span class="ad">{b["kisa"]}</span></a></li>')
         mpills.append(f'<li><a href="#hepsi" aria-label="{e(ad)}"><span class="n">{i + 1}</span><span class="ad">{b["kisa"]}</span></a></li>')
-        kartlar.append(f'<li class="d-kart t-{t}"><div class="d-gorsel">{dar}</div><div class="d-yazi"><span class="rol">{i + 1} · {b["kim"]}</span><h3>{b["baslik"]}</h3><p>{b["metin"]}</p></div></li>')
-    yazilar = ''.join(f'<div class="d-yazi-m" data-i="{i}"><span class="rol">{i + 1} · {b["kim"]}</span><h3>{b["baslik"]}</h3><p>{b["metin"]}</p></div>' for i, b in enumerate(beats))
+        kartlar.append(f'<li class="d-kart t-{t}"><div class="d-gorsel">{dar}</div><div class="d-yazi"><span class="rol"><span>{i + 1} · {istege(b["kim"])}</span></span><h3>{b["baslik"]}</h3><p>{b["metin"]}</p></div></li>')
+    yazilar = ''.join(f'<div class="d-yazi-m" data-i="{i}"><span class="rol"><span>{i + 1} · {istege(b["kim"])}</span></span><h3>{b["baslik"]}</h3><p>{b["metin"]}</p></div>' for i, b in enumerate(beats))
     ok_ = lambda c, ad, d: (f'<button type="button" class="d-ok {c}" aria-label="{ad}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" '
                             f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>')
     return (f'<section class="dongu-b statik" id="hepsi" style="--n:{len(beats)}" aria-label="{e(K["dongu_etiket"])}">'
@@ -95,17 +108,17 @@ def dongu(beats):
 def uc_kart(i, s):
     # Renkli üç kart (kullanıcı kararı 19 Kasım 2026; Atlassian örnek 1). Başlık ya da metin sözlükse grup "b<n>" seçenekleri
     # (tur 4'te hepsi tek sürüm). Kartın altında bir gerçek ürün ekranı (1-6 sahnesindekilerden farklı; tur 3'te tek sürüm).
-    rozet = f'<span class="uc-rozet">{s["rozet"]}</span>' if s['rozet'] else ''
+    rozet = f'<span class="uc-rozet">{istege(s["rozet"])}</span>' if s['rozet'] else ''
     g = s['gorsel']
     ekran = f'<div class="uc-gorsel uc-{g["tur"]}"><img src="{g["img"]}" alt="{e(g["alt"])}" loading="lazy" decoding="async"></div>'
     return (f'<li class="uc-k uc-{i + 1}{" istege" if s["rozet"] else ""}"><div class="uc-ust"><span class="uc-no" aria-hidden="true">{i + 1}</span>{rozet}</div>'
             f'<h3>{secenek("b%d" % (i + 1), s["baslik"])}</h3>'
             f'<p>{secenek("b%d" % (i + 1), s["metin"])}</p>{ekran}</li>')
 basamak = '<ol class="uc">' + ''.join(uc_kart(i, s) for i, s in enumerate(K['basamak'])) + '</ol>'
-urunler = ''.join(f'<div class="kart urun"><img class="u-ikon" src="{u["ikon"]}" alt="" width="52" height="52"><h3><small>{u["kim"]}</small>{u["ad"]}</h3><p class="sorun2">{u["ozet"]}</p><p>{u["metin"]}</p><a href="{u["link"]}"{" target=\"_blank\" rel=\"noopener\"" if u["link"].startswith("http") else ""}>{u["link_ad"]}</a></div>' for u in K['urunler']).replace('{MERCEK}', MERCEK)
+urunler = ''.join(f'<div class="kart urun"><img class="u-ikon" src="{u["ikon"]}" alt="" width="52" height="52"><h3><small>{istege(u["kim"])}</small>{u["ad"]}</h3><p class="sorun2">{u["ozet"]}</p><p>{u["metin"]}</p><a href="{u["link"]}"{" target=\"_blank\" rel=\"noopener\"" if u["link"].startswith("http") else ""}>{u["link_ad"]}</a></div>' for u in K['urunler']).replace('{MERCEK}', MERCEK)
 # Menüde ve açılışta "Nasıl çalışır" #giris'e gider (1-2-3 kartları; ayrı ürün anlatımı tur 3'te kalktı).
 # Güven kartları bu sayfada yok (18 Kasım 2026): ayrı kurumsal sayfa guven.html; metinleri c-metin.json "guven" anahtarında duruyor.
-sss = ''.join(f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>' for q in K['sss'])
+sss = sss_liste(K['sss'])
 
 # Alt bilgi (Atlassian düzeni örnek alındı): açık zeminli yuvarlak kutuda logo + slogan (açılış başlığı) ve dört bağlantı sütunu,
 # altında telif satırı. Kurumsal sayfalar (hakkimizda.html, guven.html) ayrı dosyalar; disa_aktar.py gerçek adreslere çevirir.
@@ -123,6 +136,7 @@ altbilgi = (f'<footer class="altb"><div class="ic"><div class="altb-kutu">'
 VARS = ''.join(f' data-v-{g["k"]}="{g["oneri"]}"' for g in ONIZ)
 GRUPLAR = '' if not ONIZ else '<script type="application/json" id="oniz-gruplar">' + json.dumps([{k: g[k] for k in ('k', 'ad', 'hedef', 'oneri', 'sec')} for g in ONIZ], ensure_ascii=False).replace('</', '<\\/') + '</script><script src="oniz.js"></script>'
 SEO = K['seo']
+INCE = ''.join(f'<p class="ince">{mor_alti(t)}</p>' for t in (K.get('fiyat_not', ''), K['ince']) if t)   # boş satır yazılmaz
 assert len(SEO['aciklama']) <= 155, 'açıklama 155 karakteri geçti'
 
 html = f'''<!doctype html><html lang="tr"{VARS}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -132,13 +146,13 @@ html = f'''<!doctype html><html lang="tr"{VARS}><head><meta charset="utf-8"><met
 <meta property="og:title" content="{e(SEO["og_baslik"])}"><meta property="og:description" content="{e(SEO["aciklama"])}">
 <link rel="icon" href="img/favicon-moyo.svg" type="image/svg+xml"><link rel="stylesheet" href="ortak.css"><link rel="stylesheet" href="c.css"><link rel="stylesheet" href="beyaz.css"><link rel="stylesheet" href="v4.css"><link rel="stylesheet" href="c-18.css">
 {GRUPLAR}</head><body class="sayfa-c beyaz">
-<header class="ust"><div class="ic"><a class="logo" href="#" aria-label="Moyo"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><nav class="menu" aria-label="Ana menü"><a href="#giris">Nasıl çalışır</a><a class="kitle" href="ebeveyn.html">Ebeveynler için</a><a class="kitle" href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a></nav><div class="sag"><a class="hap cizgi k" href="#">Giriş yap</a><a class="hap dolu k" href="#">Ücretsiz başlayın</a>
+<header class="ust"><div class="ic"><a class="logo" href="#" aria-label="Moyo"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><nav class="menu" aria-label="Ana menü"><a href="#giris">Nasıl çalışır</a><a class="kitle" href="ebeveyn.html">Ebeveynler için</a><a class="kitle" href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a></nav><div class="sag"><a class="hap cizgi k" href="#">Giriş yap</a><a class="hap dolu k" href="#">Hemen başlayın</a>
 <details class="dar-menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-ac" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="m-kapat" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
 <nav aria-label="Menü"><a href="#giris">Nasıl çalışır</a><a href="ebeveyn.html">Ebeveynler için</a><a href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a><a class="yalniz-dar" href="#">Giriş yap</a></nav></details></div></div></header>
 <main>
 <section class="acilis c" id="acilis"><div class="ic"><p class="alt-etiket">{K["alt_etiket"]}</p><h1>{K["h1"]}</h1><p class="alt">{K["alt"]}</p>
-<div class="dugmeler"><a class="hap dolu b" href="#">Ücretsiz başlayın</a><a class="hap cizgi b" href="#giris">Nasıl çalışır? ↓</a></div>
-<p class="ince">{K["ince"]}</p></div></section>
+<div class="dugmeler"><a class="hap dolu b" href="#">Hemen başlayın</a><a class="hap cizgi b" href="#giris">Nasıl çalışır? ↓</a></div>
+{INCE}{MAGAZA}</div></section>
 {dongu(K["dongu"])}
 <section class="giris-bant" id="giris"><div class="ic"><p class="ust-etiket">{K["giris_etiket"]}</p><h2>{K["giris_baslik"]}</h2><p>{K["giris_metin"]}</p>{basamak}</div></section>
 <section class="bant" id="sonraki"><div class="ic"><div class="bas"><p class="ust-etiket">{K["urunler_etiket"]}</p><h2>{K["urunler_baslik"]}</h2><p>{cumleler(K["urunler_metin"])}</p></div><div class="kartlar3">{urunler}</div></div></section>

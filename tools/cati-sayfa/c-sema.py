@@ -48,6 +48,12 @@ def cip(x, y, sat, boy, hiza='start'):
     x0 = x if hiza == 'start' else x - gen / 2
     r = f'<rect x="{n(x0)}" y="{n(y)}" width="{n(gen)}" height="{n(yuk)}" rx="{n(min(yuk / 2, boy * .9))}" fill="{LAV}"/>'
     return r + ''.join(yaz(x0 + gen / 2, y + boy * .3 + (i + 1) * boy * 1.25 - boy * .22, s, boy, 600, L) for i, s in enumerate(sat)), gen, yuk
+# 10 Aralık 2026: "isteğe bağlı" notunun altında ince mor çizgi (sayfadaki .mor-cizgi ile aynı: yazı rengi aynı, 2 px, yazı genişliğinde).
+# Genişlik Outfit 600'ün harf genişliklerinden yaklaşık (12,5 px'te "isteğe bağlı" ≈ 65 px); renk --mor (#4C57D9).
+MOR = '#4C57D9'
+def mor_cizgi(x, y, s, boy):
+    g = len(s) * boy * .432
+    return f'<rect x="{n(x - g / 2)}" y="{n(y + boy * .34)}" width="{n(g)}" height="2" rx="1" fill="{MOR}"/>'
 KESIK, GRI, DASH = '#C9C9CC', '#5C5C5C', ' stroke-dasharray="6 4" stroke-width="1.4"'   # isteğe bağlı kart: kesikli çerçeve, gri not
 def yorunge(u, T, logo, dar):
     C = T['kart']
@@ -92,7 +98,7 @@ def yorunge(u, T, logo, dar):
             yuk = 10 + ks + 6 + ba + 5 + cy_ + 10
             y0 = y - yuk / 2
             s += f'<rect x="{n(x - gen / 2)}" y="{n(y0)}" width="{n(gen)}" height="{n(yuk)}" rx="16" fill="#fff" stroke="{KESIK if ops(k) else CIZGI}"{DASH if ops(k) else ""} filter="url(#{u}-g)"/>'
-            if ops(k): s += yaz(x, y0 + yuk + 14, C[k][2], 12.5, 600, GRI)
+            if ops(k): s += yaz(x, y0 + yuk + 14, C[k][2], 12.5, 600, GRI) + mor_cizgi(x, y0 + yuk + 14, C[k][2], 12.5)
             s += karo(u, k, x, y0 + 10 + ks / 2, ks, False)
             s += yaz(x, y0 + 10 + ks + 6 + ba * .85, C[k][0], ba, 800)
             s += cip(x, y0 + 10 + ks + 6 + ba + 5, C[k][1], bc, 'middle')[0]
@@ -102,7 +108,7 @@ def yorunge(u, T, logo, dar):
             gen = 14 + ks + 12 + max(cg, len(C[k][0]) * 15 * .56) + 16; yuk = max(ks, 18 + 6 + cy_) + 24
             x0, y0 = x - gen / 2, y - yuk / 2
             s += f'<rect x="{n(x0)}" y="{n(y0)}" width="{n(gen)}" height="{n(yuk)}" rx="18" fill="#fff" stroke="{KESIK if ops(k) else CIZGI}"{DASH if ops(k) else ""} filter="url(#{u}-g)"/>'
-            if ops(k): s += yaz(x, y0 + yuk + 17, C[k][2], 12.5, 600, GRI)
+            if ops(k): s += yaz(x, y0 + yuk + 17, C[k][2], 12.5, 600, GRI) + mor_cizgi(x, y0 + yuk + 17, C[k][2], 12.5)
             s += karo(u, k, x0 + 14 + ks / 2, y, ks, False)
             tx = x0 + 14 + ks + 12; ty = y - (18 + 6 + cy_) / 2
             s += yaz(tx, ty + 14, C[k][0], 15, 800, L, 'start') + cip(tx, ty + 18 + 6, tek, 12.5)[0]

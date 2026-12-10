@@ -201,3 +201,26 @@
   .sayfa-c .d-gorsel > img.m-gen { display: none; }
   .sayfa-c .d-gorsel > img.m-tel { display: block; }
 }
+
+/* ---------- 10 Aralık 2026 (ana oturumun brifi): tek mor --mor (ortak.css), çatı + kurumsal sayfalar ----------
+   Mor yalnız işaretlerde: açılış ve bölüm etiketleri, "isteğe bağlı" altındaki ince çizgi, "ücretsizdir" altındaki şerit, "Dahası".
+   Başlık cümleleri siyah kalır. Koyu banttaki etiketler (Hakkımızda döngüsü) okunurluk için açık renkte kalır (mor koyu zeminde ~3:1). */
+.sayfa-c .acilis .alt-etiket, .beyaz .ust-etiket, .beyaz .bas .ust-etiket, .beyaz .giris-bant .ust-etiket,
+.sayfa-k .kh-ust, .sayfa-k .k-etiket { color: var(--mor); }
+.mor-cizgi { text-decoration: underline 2px var(--mor); text-underline-offset: .3em; text-decoration-skip-ink: none; }
+.mor-alti { background: linear-gradient(transparent 82%, var(--mor) 82%, var(--mor) 94%, transparent 94%); padding: 0 .04em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sayfa-c .acilis .ince + .ince { margin-top: 6px; }
+/* Mağaza satırı: bağlantı değil, yalnız bilgi. Uygulama App Store'a çıkınca Apple'ın resmî rozetiyle değişir. */
+.magaza { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 18px 0 0; }
+.magaza-hap { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 6px 10px; border: 1px solid var(--soluk); border-radius: 999px;
+  background: #FFFFFF; color: var(--lacivert); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.magaza-hap svg { width: 16px; height: 16px; flex: none; }
+.magaza-not { font-size: 13.5px; color: var(--yazi-2); white-space: nowrap; }
+/* Sorular: ilk dört açıkta, kalanı "Dahası"nın içinde (betik yok; açılınca "Dahası" gizlenir) */
+.sss details.sss-daha { background: none; box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+.sss details.sss-daha > summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 20px; font-size: 15.5px; font-weight: 700;
+  color: var(--mor); text-decoration: none; }
+.sss details.sss-daha > summary::after { content: "›"; position: static; transform: none; font-size: 20px; font-weight: 600; color: var(--mor); }
+.sss details.sss-daha[open] > summary { display: none; }
+.sss .sss-ic { display: flex; flex-direction: column; gap: 10px; }

@@ -4,9 +4,9 @@
       oyunda macera olur → çocuğunuz yapar, oyunda "Yaptım"a dokunur → siz onaylarsınız). Fare üstündeyken ve klavye odağı anlatımdayken durur; duraklat düğmesi
       var; görünmezken çalışmaz. Hareket azaltmada (ya da betik yoksa) "duruk" hâl: dört numara, iki ok, dört satırlık liste.
    2. "Nasıl çalışır": telefonda ve tablette parmakla sağa sola kaydırılır (dikey kaydırma etkilenmez), masaüstünde yatay
-      dokunmatik yüzey ve ok tuşları; altta ‹ 2 / 5 › ve dokunmatik cihazda ilk kaydırmaya kadar kısa ipucu.
+      dokunmatik yüzey ve ok tuşları; altta ‹ 2 / 6 › ve dokunmatik cihazda ilk kaydırmaya kadar kısa ipucu.
       19 Kasım QA: sekme çubuğu hiçbir genişlikte taşmaz. Beş sekme adıyla sığıyorsa tam düzen (.tam), sığmıyorsa kısa düzen
-      (.kisa: beş eşit numara, etkin adımın adı çubuğun altında); genişlik değişince ve yazı tipi yüklenince yeniden ölçülür.
+      (.kisa: altı eşit numara, etkin adımın adı çubuğun altında); genişlik değişince ve yazı tipi yüklenince yeniden ölçülür.
    3. "Neden Moyo" (tur 5): ekranın büyütülen şeridi (vurgu kartı) ekrana girince bir kez, ekrandaki yerinden kalkarak büyür.
       Betik yoksa, IntersectionObserver yoksa ya da hareket azaltmada kart baştan yerindedir. */
 (function () {
@@ -134,7 +134,7 @@
     kip();
   });
 
-  /* ---------------- 2. Nasıl çalışır: kaydırma, ‹ n / 5 ›, ipucu ---------------- */
+  /* ---------------- 2. Nasıl çalışır: kaydırma, ‹ n / 6 ›, ipucu ---------------- */
   var OK = function (yon) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (yon < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>'; };
   var IPUCU = 'moyo.nc.kaydirdi';
   each(d.querySelectorAll('[data-nc]'), function (box) {

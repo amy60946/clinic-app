@@ -46,6 +46,17 @@ HAKKIMIZDA, GUVEN = 'hakkimizda.html', 'guven.html'   # kurumsal sayfalar (başk
 APPS = {'ebeveyn': ('img/ikon-moyo.svg', 'Moyo Ebeveyn'), 'oyun': ('img/ikon-oyun.png', 'Moyo Oyun'), 'mercek': ('img/ikon-mercek.svg', 'Moyo Uzman')}
 chip = lambda k: f'<span><img src="{APPS[k][0]}" alt="" width="22" height="22">{APPS[k][1]}</span>'
 CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+# 10 Aralık 2026 (ana oturumun brifi; çatı sayfadaki yap_c.py ile aynı): "isteğe bağlı" altında ince mor çizgi, "ücretsizdir" altında mor şerit,
+# açılışta mağaza satırı (bağlantı değil), Sorular'da ilk dört + "Dahası". Stiller m/moyo.css sonu "10 Aralık 2026".
+istege = lambda t: re.sub(r'([İi]steğe bağlı)', r'<span class="mor-cizgi">\1</span>', t)
+mor_alti = lambda t: re.sub(r'(ücretsizdir)', r'<span class="mor-alti">\1</span>', t)
+MAGAZA = ('<!-- Uygulama App Store\'a çıkınca bu hap, Apple\'ın resmî Türkçe \'App Store\'dan İndirin\' rozetiyle (değiştirilmeden) ve gerçek bağlantıyla değişir. -->'
+          '<p class="magaza"><span class="magaza-hap"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+          '<path d="M10.5 18h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>App Store\'da yakında</span><span class="magaza-not">Android: yakında</span></p>')
+def sss_liste(sorular, ilk=4):
+    d = lambda q: f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>'
+    bas_, kalan = sorular[:ilk], sorular[ilk:]
+    return ''.join(d(q) for q in bas_) + (f'<details class="sss-daha"><summary>Dahası ({len(kalan)} soru)</summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
 
 
 # ---------- Ortak parçalar (fiyat sayfası da kullanır) ----------
@@ -90,9 +101,9 @@ def ust(sayfa):
       <nav aria-label="Ana menü"><ul>
         <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Moyo</a></li><li><a href="{a}#sss">SSS</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Moyo Ekosistemi</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
       </ul></nav>
-      <div class="acts"><a class="pill pill-line" href="{APP}#giris">Giriş yap</a><a class="pill pill-cta" href="{APP}#kayit">Ücretsiz başlayın</a></div>
+      <div class="acts"><a class="pill pill-line" href="{APP}#giris">Giriş yap</a><a class="pill pill-cta" href="{APP}#kayit">Hemen başlayın</a></div>
     </div>
-    <a class="pill pill-cta nav-cta" href="{APP}#kayit">Ücretsiz başlayın</a>
+    <a class="pill pill-cta nav-cta" href="{APP}#kayit">Hemen başlayın</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü">
       <svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -109,7 +120,7 @@ def alt(sayfa):
   <div class="wrap">
     <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["h1"])}</p></div>
     <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
-    <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Ücretsiz başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
+    <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Hemen başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>
     <div><h2 class="fh">Yasal</h2><ul><li><a href="{SITE}yasal/gizlilik">Gizlilik Politikası</a></li><li><a href="{SITE}yasal/kosullar-parentapp">Kullanım Koşulları</a></li><li><a href="{SITE}yasal/kvkk-basvuru">KVKK başvurusu</a></li></ul></div>
     <div class="legal"><span>© 2026 Moyo</span><span>Ekranlardaki adlar örnektir. Bu sayfa çerez, reklam pikseli ya da analiz aracı kullanmaz.</span></div>
@@ -219,7 +230,7 @@ anim = f'''<figure class="ma duruk" data-ma>
           <ol class="ma-adim" aria-label="Moyo Oyun ile Moyo Ebeveyn nasıl birlikte çalışır">{adimlar}</ol>
         </figure>'''
 
-# ---------- Nasıl çalışır: beş sekme, Moyo'nun gerçek ekranları (örnek veri) ----------
+# ---------- Nasıl çalışır: altı sekme (10 Aralık 2026; önce beş), Moyo'nun gerçek ekranları (örnek veri) ----------
 ADIM = E['adimlar']
 tabs = ''.join(f'<button type="button" role="tab" id="nc-t{k}" aria-controls="nc-p{k}" aria-selected="{"true" if k == 0 else "false"}"{"" if k == 0 else " tabindex=\"-1\""}><b>{k + 1}</b><span>{e(a["sekme"])}</span></button>' for k, a in enumerate(ADIM))
 def gorsel(g, ek=''):
@@ -229,18 +240,23 @@ def gorsel(g, ek=''):
         mob = src.replace('.webp', '-m.webp')
         kaynak = f'<source media="(max-width: 699px)" srcset="{mob}" width="820" height="1472">' if os.path.exists(mob) else ''
         # "m": telefon boyu kopyası var (genişliğe göre büyür); yoksa eski yüksekliğe göre boyut (kutudan taşmasın)
-        return f'<figure class="tel{" kirp" if kind == "kirp" else ""}{" m" if kaynak else ""}"{ek}><picture>{kaynak}<img src="{src}" alt="{e(alt_)}" width="600" height="1298" loading="lazy"></picture><figcaption>Örnek veri</figcaption></figure>'
+        return f'<figure class="tel{" kirp" if kind == "kirp" else ""}{" m" if kaynak else ""}"{ek}><picture>{kaynak}<img src="{src}" alt="{e(alt_)}" width="600" height="1298" loading="lazy"></picture></figure>'
     # oyun ekranı telefonda iPad oranında (4:3) çekim (img/<ad>-m.webp varsa): yatay telefon ekranı 350 px'te okunmuyordu
     mob = src.replace('.webp', '-m.webp')
     kaynak = (f'<source media="(max-width: 699px)" srcset="{mob}" width="{Image.open(mob).width}" height="{Image.open(mob).height}">'
               if os.path.exists(mob) else '')
-    return f'<figure class="shot"{ek}><picture>{kaynak}<img src="{src}" alt="{e(alt_)}" width="1200" height="554" loading="lazy"></picture><figcaption>Örnek veri</figcaption></figure>'
+    # saydam zeminli birleşik görsel (10 Aralık 2026, 3. adım e-odul: oyun ekranı + Moyo Ebeveyn telefonu, gölgeleri görselde): çerçevesiz
+    im = Image.open(src)
+    birlesik = ' birlesik' if im.mode == 'RGBA' else ''
+    return f'<figure class="shot{birlesik}"{ek}><picture>{kaynak}<img src="{src}" alt="{e(alt_)}" width="{im.width}" height="{im.height}" loading="lazy"></picture></figure>'
 
 
+# 6. adımın altında uzmanı olmayan aile için küçük satır (10 Aralık 2026): metin + Moyo Uzman bağlantısı (e-metin.json talep, talep_link)
+talep = lambda a: f'<p class="talep">{e(a["talep"])} <a href="{MERCEK}">{e(a["talep_link"])}</a></p>' if a.get('talep') else ''
 # 2. adımın oyun ekranı c-oyun-onay: açılış anlatımı c-oyun-liste'yi gösterir, aynı ekran sayfada iki kez görünmez.
 medya = lambda a: gorsel(a['gorsel'])
 pan = ''.join(f'''        <div class="nc-p" role="tabpanel" id="nc-p{k}" aria-labelledby="nc-t{k}"{"" if k == 0 else " hidden"}>
-          <div class="nc-text"><p class="step-k">{e(a["ust"])}</p><h3>{e(a["baslik"])}</h3><p>{e(a["metin"])}</p><p class="nc-apps">{"".join(chip(x) for x in a["uygulama"])}</p></div>
+          <div class="nc-text"><p class="step-k"><span>{istege(e(a["ust"]))}</span></p><h3>{e(a["baslik"])}</h3><p>{e(a["metin"])}</p><p class="nc-apps">{"".join(chip(x) for x in a["uygulama"])}</p>{talep(a)}</div>
           <div class="nc-media{" genis" if a["gorsel"][0] == "genis" else ""}">{medya(a)}</div>
         </div>
 ''' for k, a in enumerate(ADIM))
@@ -279,7 +295,7 @@ def nz_panel(k, t, p, r):
     y, h = NZ[k]['cikma']
     ikon, ad = APPS[NZ[k]['app']]
     return (f'<li class="nzp-kart"><div class="nzp-yazi"><p class="nzp-etk"><img src="{ikon}" alt="" width="20" height="20">'
-            f'<span>{urun(ad)} · {e(NE[k]["yer"])}</span></p><h3>{e(bagla(t))}</h3><p class="nzp-p">{e(urun(p))}</p></div>'
+            f'<span>{urun(ad)} · {istege(e(NE[k]["yer"]))}</span></p><h3>{e(bagla(t))}</h3><p class="nzp-p">{e(urun(p))}</p></div>'
             f'<div class="nzp-sahne"><figure class="nzp"><div class="nzp-tel"><div class="nzp-ekran">'
             f'<img src="{NZ[k]["src"]}" alt="{e(NE[k]["alt"])}" width="780" height="1688" loading="lazy"></div></div>'
             f'<div class="nzp-cikma" style="{cikma_stil(y, h)}" aria-hidden="true"><img src="{NZ[k]["src"]}" alt="" width="780" height="1688" loading="lazy"'
@@ -287,8 +303,8 @@ def nz_panel(k, t, p, r):
 
 
 neden = '<ul class="nzp-uc">' + ''.join(nz_panel(*x) for x in ND) + '</ul>'
-ekosis = ''.join(f'<div class="eko-git"><img src="{APPS[k][0]}" alt="" width="48" height="48"><h3>{APPS[k][1]}</h3><p>{e(p)}</p></div>' for k, p in E['ekosistem'])
-sss = ''.join(f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>' for q in E['sss'])
+ekosis = ''.join(f'<div class="eko-git"><img src="{APPS[k][0]}" alt="" width="48" height="48"><h3>{APPS[k][1]}</h3><p>{istege(e(p))}</p></div>' for k, p in E['ekosistem'])
+sss = sss_liste(E['sss'])
 
 html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/")}
 <body class="sayfa-moyo">
@@ -300,8 +316,9 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/")}
         <p class="eyebrow">Ebeveynler için</p>
         <h1 id="h-hero">{e(E["h1"])}</h1>
         <p class="sub">{e(E["alt"])}</p>
-        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Ücretsiz başlayın</a><a class="btn btn-line" href="#nasil">Nasıl çalışır?</a></div>
-        <p class="fine">{E["ince"]}</p>
+        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Hemen başlayın</a><a class="btn btn-line" href="#nasil">Nasıl çalışır?</a></div>
+        <p class="fine">{mor_alti(E["ince"])}</p>
+        {MAGAZA}
         <ul class="trust" aria-label="Temel ilkeler">{"".join(f"<li>{CHECK}{x}</li>" for x in E["isaretler"])}</ul>
       </div>
       <div class="hero-media mhv">
@@ -347,8 +364,8 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/")}
     <div class="wrap">
       <div class="closing">
         <h2 id="h-son">{e(E["kapanis"])}</h2>
-        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Ücretsiz başlayın</a><a class="btn btn-line" href="{APP}#giris">Giriş yap</a></div>
-        <p class="fine">{e(E["kapanis_ince"])}</p>
+        <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Hemen başlayın</a><a class="btn btn-line" href="{APP}#giris">Giriş yap</a></div>
+        <p class="fine">{mor_alti(e(E["kapanis_ince"]))}</p>
       </div>
     </div>
   </section>
