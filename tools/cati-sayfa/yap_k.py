@@ -171,7 +171,7 @@ def dongu_bolumu(D):
     Araştırma cümlelerindeki [[Anahtar]] işaretleri sayfanın atıf adımında numaralanır; kaynak listesi {KAYNAK_LISTESI} yerine konur."""
     duraklar = []
     for d in D['duraklar']:
-        rozet = f'<span class="gizli">, </span><span class="kd-rozet">{e(D["istege_etiket"])}</span>' if d.get('istege') else ''
+        rozet = f'<span class="gizli">, </span><span class="kd-rozet">{re.sub(r"([İi]steğe bağlı)", r'<span class="mor-cizgi">\1</span>', e(D["istege_etiket"]))}</span>' if d.get('istege') else ''
         x = d['ekran']
         ekran = f'<img src="{x["img"]}" alt="{e(x["alt"])}" loading="lazy" decoding="async">'
         if x.get('dar'):   # dar kırpım (geniş tablo dar kartta okunmuyor); hangisinin görüneceğini k.css seçer, gizli olan indirilmez

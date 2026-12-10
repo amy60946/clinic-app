@@ -122,7 +122,7 @@ def baglantilar(s):
         s = s.replace(f'href="{dosya}#', f'href="{yol}#').replace(f'href="{dosya}"', f'href="{yol}"')
     s = s.replace(yap_c.MERCEK, MERCEK).replace(yap_c.SITE, '/')
     s = s.replace('href="#">Giriş yap</a>', f'href="{APP}#giris">Giriş yap</a>')
-    s = s.replace('href="#">Ücretsiz başlayın</a>', f'href="{APP}#kayit">Ücretsiz başlayın</a>')
+    s = s.replace('href="#">Hemen başlayın</a>', f'href="{APP}#kayit">Hemen başlayın</a>')   # 10 Aralık 2026'ya dek "Ücretsiz başlayın"
     s = s.replace('<a class="logo" href="#"', '<a class="logo" href="/"')
     for a in VARLIK:
         s = s.replace(f'"{a}"', f'"/c/{a}"')

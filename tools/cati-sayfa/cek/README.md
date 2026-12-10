@@ -32,3 +32,8 @@ bash preview/build.sh && node tools/cati-sayfa/cek/mercek.js            # hepsi;
   Moyo: `moyo-prep.js` (parent-app `store/capture/prep.js` kopyası, depo anahtarını tarayıcıdan bulur); `moyo.json` yeni alanlar `gen` (çıktı genişliği),
   `bekleyen` (bugünkü bekleyen adım), `sessions.add` (yarın planlı randevu), `olc` (satırların yerini "YER" satırı olarak yazar; `yap_m.py` değerleri için).
   `kirp.py`: `k-ebeveyn` ve `k-h-ebeveyn` Moyo çekimlerinin üst kısmından.
+
+## 10 Aralık 2026: Uzmanım ekranı randevusuz
+
+- `moyo-uzman-oneri` (çatı döngüsünün 5. kartı ve Moyo Ebeveyn 6. adımı): kullanıcı isteğiyle randevu, ücret ve "Randevu al" yok; üstte "Bugün yapılacaklar" (davranış bildirme satırları), altında uzmanın rutin önerisi. `moyo.json`: `noSessions: true`, `hideBlock` yalnız `"Randevular|Randevu al"` (deneme veritabanı boş randevu bölümünü yine çizdiği için; gerçek üründe randevusu olmayan ailede bölüm çıkmaz), `mScroll` 14. Yukarıdaki 24 Kasım notunun `sessions`, ücret ve "Bugün yapılacaklar"ı gizleme kısmı tarihçedir.
+- Uzmanım › Bugün yapılacaklar hedef davranışları adıyla listelemez (`ClinicianScreen.tsx`); adların görünmesi Moyo uygulamasında değişiklik ister.

@@ -1,10 +1,10 @@
 {
- "_not": "Moyo Ebeveyn sayfası metinleri (yap_m.py okur). Tur 2, 19 Kasım 2026: çocuk adımı gerçek hayatta yapar, oyunda işaretler (oyunda yapmaz); rutin 'planlanır' (kurulmaz); uygulamalar 'birbirine bağlı' (tek platform değil); çocuğun zorlandığı anın kaydı kendi adımında; aynı cümle sayfada iki kez ya da çatı sayfayla bire bir geçmez. Tur 3: alt ve açılış görseli a ile, 'Neden Moyo' başlığı ve kartları a ile sabitlendi. Tur 4, 19 Kasım 2026 (kullanıcı kararları): h1 a ile sabitlendi (alt bilgideki slogan da bu); 'zorlanılan an' yerine 'zorlandığı an' (cümlede 'çocuğunuzun zorlandığı an', kısa etikette 'Zorlandığı anı kaydedin'); kayıt ses kaydı gibi okunmasın: 'not edersiniz', 'yazılı not'. 'Neden Moyo' giriş cümlesi (neden_giris, grup nlead) rutini ve notu NEDEN tuttuğunuzu söyler; bölümün tasarımı (ndzn) her nedenin yanında ilgili ekranın yakın çekimini gösterir (neden_ekran: etiket, görselin alt metni; geniş ve kısa kırpım ayrı). Tur 5, 19 Kasım 2026: nlead a ve ndzn a sabitlendi; giriş kısaldı (neden_giris tek metin), neden_ekran'da alt yalnızca bütün ekranı ve büyütülen şeridi anlatır.",
+ "_not": "Moyo Ebeveyn sayfası metinleri (yap_m.py okur). Tur 2, 19 Kasım 2026: çocuk adımı gerçek hayatta yapar, oyunda işaretler (oyunda yapmaz); rutin 'planlanır' (kurulmaz); uygulamalar 'birbirine bağlı' (tek platform değil); çocuğun zorlandığı anın kaydı kendi adımında; aynı cümle sayfada iki kez ya da çatı sayfayla bire bir geçmez. Tur 3: alt ve açılış görseli a ile, 'Neden Moyo' başlığı ve kartları a ile sabitlendi. Tur 4, 19 Kasım 2026 (kullanıcı kararları): h1 a ile sabitlendi (alt bilgideki slogan da bu); 'zorlanılan an' yerine 'zorlandığı an' (cümlede 'çocuğunuzun zorlandığı an', kısa etikette 'Zorlandığı anı kaydedin'); kayıt ses kaydı gibi okunmasın: 'not edersiniz', 'yazılı not'. 'Neden Moyo' giriş cümlesi (neden_giris, grup nlead) rutini ve notu NEDEN tuttuğunuzu söyler; bölümün tasarımı (ndzn) her nedenin yanında ilgili ekranın yakın çekimini gösterir (neden_ekran: etiket, görselin alt metni; geniş ve kısa kırpım ayrı). Tur 5, 19 Kasım 2026: nlead a ve ndzn a sabitlendi; giriş kısaldı (neden_giris tek metin), neden_ekran'da alt yalnızca bütün ekranı ve büyütülen şeridi anlatır. Tur 7, 10 Aralık 2026 (kullanıcının listesi, Koordinatör iletisi): altı adım (yeni 3. adım Güneş Taşı ve ödül; 6. adım 'Kendi uzmanınızla', talep satırı), 'kart bilgisi gerekmez' ve 'Örnek veri' kalktı, SSS ilk 4 görünür + Dahası; Neden Moyo uzman kartı adımla tekrar etmesin diye fayda cümlesine çevrildi.",
  "baslik": "Moyo Ebeveyn · Rutin, davranış kaydı ve ilerleme takibi",
- "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. Ücretsiz, kart gerekmez.",
+ "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. Moyo Ebeveyn ücretsizdir.",
  "h1": "Çocuğunuzun rutinini ve zorlandığı anları takip edin",
- "alt": "Günlük rutini planlayın, davranışları kaydedin, ilerlemeyi hafta hafta görün. Dilerseniz uzmanınızla paylaşın.",
- "ince": "Moyo Ebeveyn ücretsiz başlar, kart bilgisi gerekmez.",
+ "alt": "Günlük rutini planlayın, davranışları kaydedin, ilerlemeyi hafta hafta görün. Dilerseniz kendi uzmanınızla paylaşın.",
+ "ince": "Moyo Ebeveyn ücretsizdir.",
  "isaretler": [
   "Reklam yok",
   "Çocuk hesabı gerekmez",
@@ -20,15 +20,15 @@
   ],
   "cip": "Dişlerini fırçala",
   "cip_donus": "Yaptım",
-  "anlatim": "Moyo Ebeveyn'de planladığınız rutin adımı Moyo Oyun'da macera olarak görünür; çocuğunuz adımı yapıp oyunda \"Yaptım\"a dokununca onay telefonunuza gelir. Örnek veri."
+  "anlatim": "Moyo Ebeveyn'de planladığınız rutin adımı Moyo Oyun'da macera olarak görünür. Çocuğunuz adımı yapıp oyunda \"Yaptım\"a dokununca onay telefonunuza gelir."
  },
- "nasil": "Rutinden takibe, beş adım.",
+ "nasil": "Rutinden takibe, altı adım.",
  "adimlar": [
   {
    "sekme": "Rutini planlayın",
    "ust": "Moyo Ebeveyn · telefonunuzda",
    "baslik": "Rutini çocuğunuzun gününe planlayın",
-   "metin": "Hazır bir rutin seçin ya da kendiniz yazın; hangi gün ve saatlerde geleceğini siz belirlersiniz. Eşiniz de aynı aileden yönetir.",
+   "metin": "Hazır bir rutin seçin ya da kendiniz yazın. Hangi gün ve saatlerde geleceğini siz belirlersiniz. Eşiniz de aynı aileden yönetir.",
    "uygulama": [
     "ebeveyn"
    ],
@@ -42,7 +42,7 @@
    "sekme": "Yapsın, işaretlesin",
    "ust": "Moyo Oyun · çocuğunuzun tabletinde",
    "baslik": "Gerçek hayatta yapar, oyunda işaretler",
-   "metin": "Moyo Oyun adımın zamanını hatırlatır ve her adımı küçük bir macera olarak gösterir. Adım bitince çocuğunuz oyunda \"Yaptım\"a dokunur, siz de tek dokunuşla onaylarsınız. Ödülleri de siz seçersiniz.",
+   "metin": "Her adım Moyo Oyun'da küçük bir macera olarak görünür. Çocuğunuz adımı gerçek hayatta yapınca oyunda \"Yaptım\"a dokunur, onay isteği telefonunuza gelir, siz tek dokunuşla onaylarsınız.",
    "uygulama": [
     "oyun",
     "ebeveyn"
@@ -51,6 +51,21 @@
     "genis",
     "img/c-oyun-onay.webp",
     "Moyo Oyun: çocuğun \"Yaptım\" dediği adım, ailenin onayını bekliyor"
+   ]
+  },
+  {
+   "sekme": "Taş biriktirsin",
+   "ust": "Moyo Oyun · ödüller",
+   "baslik": "Her onaylı adım, Güneş Taşı olarak birikir",
+   "metin": "Moyo'nun ana fikri oyunlaştırma: rutin, çocuğunuzun ilerlediği bir maceraya dönüşür. Onayladığınız her adım ona Güneş Taşı getirir. Ödülleri ve kaç taş tutacaklarını siz belirlersiniz. Taşı yetince çocuğunuz ödülü oyundan kendisi ister, siz onaylarsınız. Ödül hazır verilmez. Çocuğunuz onu kendi çabasıyla biriktirir.",
+   "uygulama": [
+    "oyun",
+    "ebeveyn"
+   ],
+   "gorsel": [
+    "genis",
+    "img/e-odul.webp",
+    "Moyo Oyun'da onaylanan adımlar Güneş Taşı getiriyor. Moyo Ebeveyn'de çocuğun Film gecesi isteği (12 Güneş Taşı) onay bekliyor"
    ]
   },
   {
@@ -64,14 +79,14 @@
    "gorsel": [
     "tel",
     "img/e-davranis.webp",
-    "Moyo Ebeveyn: davranış kaydı ekleme ekranı; öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu"
+    "Moyo Ebeveyn: davranış kaydı ekleme ekranı, öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu"
    ]
   },
   {
    "sekme": "İlerlemeyi görün",
    "ust": "Moyo Ebeveyn · Gelişim",
    "baslik": "Neyin kolay, neyin zor geçtiğini görün",
-   "metin": "Gelişim ekranında tamamlanan adımlar gün, hafta ve ay olarak görünür; davranış kayıtlarınız da buradan açılır.",
+   "metin": "Gelişim ekranında tamamlanan adımlar gün, hafta ve ay olarak görünür. Davranış kayıtlarınız da buradan açılır.",
    "uygulama": [
     "ebeveyn"
    ],
@@ -82,10 +97,10 @@
    ]
   },
   {
-   "sekme": "Uzmanınızla",
+   "sekme": "Kendi uzmanınızla",
    "ust": "İsteğe bağlı · Moyo Uzman",
-   "baslik": "Dilerseniz uzmanınızı bağlayın",
-   "metin": "Uzmanınız Moyo Uzman'dan davet gönderir ya da size verdiği kodu girersiniz; paylaşım onayınızla başlar. Paylaştığınız çocuğun yalnızca rutin ve davranış kayıtlarını görür, size rutin önerileri ve rapor gönderir. Eklemek sizin kararınız; paylaşımı dilediğiniz an durdurabilirsiniz.",
+   "baslik": "Kendi uzmanınızı sürece dahil edin",
+   "metin": "Çalıştığınız bir uzman varsa onu da Moyo'ya bağlayın, bunun için ek ücret ödemezsiniz. Uzmanınız, onaylayıp kaydettiğiniz rutin ve davranış kayıtlarını seansı beklemeden görür, odaklanılacak alışkanlık ve rutinler için öneri gönderir. Siz onaylarsanız öneri, çocuğunuzun yeni rutini olarak Moyo Oyun'a gelir. Paylaşımı dilediğiniz an durdurursunuz.",
    "uygulama": [
     "ebeveyn",
     "mercek"
@@ -93,8 +108,10 @@
    "gorsel": [
     "tel",
     "img/moyo-uzman-oneri.webp",
-    "Moyo Ebeveyn, Uzmanım: uzmanın randevusu ve rutin önerisi"
-   ]
+    "Moyo Ebeveyn, Uzmanım: bugün yapılacaklarda uzmanın belirlediği davranışları bildirme ve uzmanın önerdiği sabah rutini"
+   ],
+   "talep": "Uzmanınız Moyo Uzman'ı kullanmıyor mu? Ona önerebilirsiniz.",
+   "talep_link": "Uzmanınıza iletin →"
   }
  ],
  "neden_giris": "Rutini planlarsınız: günün sırası belli olur, adımları tek tek hatırlatmanız gerekmez. Çocuğunuzun zorlandığı anları not edersiniz: neyin işe yaradığını tahminle değil, notlarla görürsünüz.",
@@ -109,33 +126,33 @@
   [
    "kayit",
    "Zorlandığı anı not edersiniz",
-   "Notlar tarihiyle saklanır; biriktikçe hangi durumların tekrar ettiğini görürsünüz.",
+   "Notlar tarihiyle saklanır, biriktikçe hangi durumların tekrar ettiğini görürsünüz.",
    ""
   ],
   [
    "uzman",
-   "Uzmanınız kayıtla yönlendirir",
-   "Paylaştığınız rutin ve davranış kayıtlarını görür; bir sonraki adımı bu kayıtlara bakarak önerir.",
+   "Seansta baştan anlatmazsınız",
+   "Uzmanınız evdeki haftayı kayıtlardan görür. Seans, hafızadan anlatılanla değil kayıtlarla başlar.",
    ""
   ]
  ],
  "neden_ekran": {
   "rutin": {
    "yer": "rutin planı",
-   "alt": "Moyo Ebeveyn, hazır rutin ekranı: Güne hazır sabah rutini; Hangi günler sorusunda Hafta içi seçili; adımlar sırasıyla ve saatleriyle. Büyütülen bölüm: 07:00 Odanın perdesini aç, 07:05 Yatağını topla. Örnek veri."
+   "alt": "Moyo Ebeveyn, hazır rutin ekranı: Güne hazır sabah rutini, Hangi günler sorusunda Hafta içi seçili, adımlar sırasıyla ve saatleriyle. Büyütülen bölüm: 07:00 Odanın perdesini aç, 07:05 Yatağını topla."
   },
   "kayit": {
    "yer": "davranış kaydı",
-   "alt": "Moyo Ebeveyn, davranış kaydı ekranı: kimle ilgili, ne zaman, öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu. Büyütülen bölüm, Ne yaşandı: Ağladı, tableti bırakmak istemedi. Örnek veri."
+   "alt": "Moyo Ebeveyn, davranış kaydı ekranı: kimle ilgili, ne zaman, öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu. Büyütülen bölüm, Ne yaşandı: Ağladı, tableti bırakmak istemedi."
   },
   "uzman": {
    "yer": "isteğe bağlı",
-   "alt": "Moyo Uzman, uzmanın ekranı: ev rutinlerinin adımları son 7 gün boyunca gün gün işaretli. Büyütülen satır: Yatağını topla adımının son 7 günü. Örnek veri."
+   "alt": "Moyo Uzman, uzmanın ekranı: ev rutinlerinin adımları son 7 gün boyunca gün gün işaretli. Büyütülen satır: Yatağını topla adımının son 7 günü."
   }
  },
  "neden_bag": "Yaklaşımımızın dayandığı araştırmalar",
  "ekosistem_baslik": "Birbirine bağlı üç uygulama.",
- "ekosistem_giris": "Moyo Ebeveyn ve Moyo Oyun birlikte çalışır; dilerseniz uzmanınız Moyo Uzman ile katılır.",
+ "ekosistem_giris": "Moyo Ebeveyn ve Moyo Oyun birlikte çalışır, dilerseniz uzmanınız Moyo Uzman ile katılır.",
  "ekosistem": [
   [
    "oyun",
@@ -154,44 +171,48 @@
  "kapanis_ince": "Moyo Ebeveyn ücretsizdir.",
  "sss": [
   [
-   "Hangi yaş için uygun?",
-   "Hazır rutinler çocuğunuzun yaş grubuna göre önerilir: 5 yaş ve altı, 6–8, 9–12, 13 ve üstü."
-  ],
-  [
-   "Hangi cihazlarda çalışır?",
-   "Moyo Ebeveyn iPhone, iPad ve web tarayıcısında; Moyo Oyun iPhone ve iPad'de çalışır."
-  ],
-  [
-   "Rutin ile macera aynı şey mi?",
-   "Rutin, Moyo Ebeveyn'de planladığınız adımların bütünüdür (ör. \"Sabah rutini · 6 adım\"). Çocuğunuz her adımı oyunda bir macera olarak görür; adımın kendisi oyunda değil, gerçek hayatta yapılır."
-  ],
-  [
-   "Ödülleri kim belirler?",
-   "Siz. Ödülleri Moyo Ebeveyn'de çocuğunuza göre eklersiniz; oyun kendi başına gerçek bir ödül vermez."
-  ],
-  [
-   "Eşim de kullanabilir mi?",
-   "Evet. Eşiniz aynı aileye katılır; ikiniz de rutinleri, onayları ve kayıtları görürsünüz."
+   "Ücreti var mı?",
+   "Hayır. Moyo Ebeveyn ve Moyo Oyun ücretsizdir. Abonelik ve satın alma yoktur."
   ],
   [
    "Uzmanım yoksa kullanabilir miyim?",
-   "Evet. Rutin, onay, davranış kaydı ve ilerleme uzman olmadan da çalışır; bir uzmanla çalışmaya başlarsanız onu sonradan bağlarsınız."
+   "Evet. Rutin, onay, davranış kaydı ve ilerleme uzman olmadan da çalışır."
+  ],
+  [
+   "Hangi yaş için uygun?",
+   "Hazır rutinler yaş grubuna göre önerilir: 5 yaş ve altı, 6–8, 9–12, 13 ve üstü."
+  ],
+  [
+   "Hangi cihazlarda çalışır?",
+   "Moyo Ebeveyn iPhone, iPad ve web tarayıcısında, Moyo Oyun iPhone ve iPad'de çalışır. Android sürümü yakında."
+  ],
+  [
+   "Ödülleri kim belirler?",
+   "Siz. Ödülleri ve kaç Güneş Taşı tutacaklarını Moyo Ebeveyn'de siz belirlersiniz."
+  ],
+  [
+   "Rutin ile macera aynı şey mi?",
+   "Rutinin her adımı oyunda küçük bir macera olarak görünür. Adım gerçek hayatta yapılır, oyunda işaretlenir."
+  ],
+  [
+   "Eşim de kullanabilir mi?",
+   "Evet. Eşiniz aynı aileye katılır, ikiniz de rutinleri, onayları ve kayıtları görürsünüz."
   ],
   [
    "Uzmanım neyi görür, neyi görmez?",
-   "Uzmanınız yalnızca paylaştığınız çocuğun rutin adımlarını, tamamlananları ve davranış kayıtlarını görür. Aile içi mesajlaşmanızı, ödül defterini ve paylaşmadığınız kardeşleri görmez."
+   "Yalnızca paylaştığınız çocuğun rutin adımlarını, tamamlananları ve davranış kayıtlarını görür. Aile içi mesajları, ödül defterini ve paylaşmadığınız kardeşleri görmez."
+  ],
+  [
+   "Uzmanım Moyo Uzman'ı kullanmıyorsa?",
+   "Ona Moyo Uzman'ı önerebilirsiniz, uzman sayfasını iletmeniz yeterli."
   ],
   [
    "Moyo tanı koyar mı?",
-   "Hayır. Moyo günlük rutini ve kaydettiklerinizi düzenli tutar; tanı koymaz, tedavinin yerini tutmaz."
+   "Hayır. Moyo rutini ve kayıtlarınızı düzenli tutar, tanı koymaz, tedavinin yerini tutmaz."
   ],
   [
    "DEHB ya da otizm tanısı olan çocuklar kullanabilir mi?",
-   "Evet. Moyo tanıya göre değil, çocuğunuzun gününe göre çalışır: adımları ona uygun seçer ya da kendiniz yazarsınız."
-  ],
-  [
-   "Ücreti nedir?",
-   "Moyo Oyun ve Moyo Ebeveyn ücretsizdir."
+   "Evet. Moyo tanıya göre değil, çocuğunuzun gününe göre çalışır."
   ]
  ]
 }
