@@ -207,8 +207,8 @@
    Başlık cümleleri siyah kalır. Koyu banttaki etiketler (Hakkımızda döngüsü) okunurluk için açık renkte kalır (mor koyu zeminde ~3:1). */
 .sayfa-c .acilis .alt-etiket, .beyaz .ust-etiket, .beyaz .bas .ust-etiket, .beyaz .giris-bant .ust-etiket,
 .sayfa-k .kh-ust, .sayfa-k .k-etiket { color: var(--mor); }
-.mor-cizgi { text-decoration: underline 2px var(--mor); text-underline-offset: .3em; text-decoration-skip-ink: none; }
-.mor-alti { background: linear-gradient(transparent 82%, var(--mor) 82%, var(--mor) 94%, transparent 94%); padding: 0 .04em;
+.mor-cizgi { background: linear-gradient(transparent 54%, var(--mor-bant) 54%, var(--mor-bant) 94%, transparent 94%); padding: 0 .04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mor-alti { background: linear-gradient(transparent 54%, var(--mor-bant) 54%, var(--mor-bant) 94%, transparent 94%); padding: 0 .04em;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .sayfa-c .acilis .ince + .ince { margin-top: 6px; }
 /* Mağaza satırı: bağlantı değil, yalnız bilgi. Uygulama App Store'a çıkınca Apple'ın resmî rozetiyle değişir. */

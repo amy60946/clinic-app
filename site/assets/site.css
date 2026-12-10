@@ -29,7 +29,8 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, .06);
   --shadow-float: 0 8px 28px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .06);
   --c-scrim: rgba(23, 23, 23, .78);     /* görselin üstündeki "Örnek veri" rozeti, duraklat düğmesi */
-  --mor: #4C57D9;                 /* tek mor (10 Aralık 2026): bölüm etiketleri, fiyat vurgusu, "Dahası"; Moyo simgesinin koyu ucu */
+  --mor: #4C57D9;
+  --mor-bant: rgba(76, 87, 217, .22);   /* --mor %22: "Bütün danışanlar" bölümündeki fosforlu kalem bandı (.pi) biçiminde alt bant */                 /* tek mor (10 Aralık 2026): bölüm etiketleri, fiyat vurgusu, "Dahası"; Moyo simgesinin koyu ucu */
   --c-eyebrow: var(--mor);        /* bölüm etiketleri mor (10 Aralık 2026; önce ikincil gri) */
   --c-focus: #171717;             /* odak halkası */
   --c-plan-band: var(--c-ink);    /* Klinik kartının üst şeridi */
@@ -828,7 +829,7 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 
 /* Fiyat sayfası (8 Aralık 2026, kullanıcı kararı): açılıştaki "3 aileye kadar" altında Moyo moru çizgi; Ücretsiz kartı renkli;
    üç kart yan yana, önerilen Pro (çerçeve + "Önerilen") */
-.ph-fiyat h1 .yesil { background: linear-gradient(transparent 82%, var(--mor) 82%, var(--mor) 94%, transparent 94%); }
+.ph-fiyat h1 .yesil { background: linear-gradient(transparent 54%, var(--mor-bant) 54%, var(--mor-bant) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .plans:has(.plan.free) { grid-template-columns: repeat(3, minmax(0, 368px)); }
 .plan.free { background: color-mix(in srgb, var(--mor) 7%, #FFFFFF); border-color: color-mix(in srgb, var(--mor) 20%, #FFFFFF); box-shadow: none; }   /* morun açık tonları (önce #F2F2FE / #D9DBFB) */
 .plan.free h2 { color: var(--mor); }
@@ -843,20 +844,6 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
   background: #FFFFFF; color: var(--c-ink); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .magaza-hap svg { width: 16px; height: 16px; flex: none; }
 .magaza-not { font-size: 13.5px; color: var(--c-text-3); white-space: nowrap; }
-/* iPhone ve iPad: App Store karelerinden üçü; genişte yan yana, telefonda yana kayan şerit */
-.sec.sec-ios { padding-top: 0; }
-.ios-serit { list-style: none; margin: 0 auto; padding: 4px 4px 18px; display: flex; justify-content: center; gap: clamp(16px, 2.4vw, 32px); }
-.ios-serit li { flex: 0 0 min(260px, 28vw); }
-.ios-serit img { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: var(--shadow-float); background: var(--c-bg); }
-.sec-ios .magaza { margin-top: 18px; }
-@media (max-width: 699px) {
-  .ios-serit { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-left: calc(-1 * var(--gutter-l)); margin-right: calc(-1 * var(--gutter-r)); padding-left: var(--gutter-l); padding-right: var(--gutter-r);
-    scroll-padding-left: var(--gutter-l); }
-  .ios-serit::-webkit-scrollbar { display: none; }
-  .ios-serit li { flex-basis: min(240px, 66vw); scroll-snap-align: start; }
-  .ios-serit img { border-radius: 18px; }
-}
 /* Sorular: ilk dört açıkta, kalanı "Dahası"nın içinde (betik yok; açılınca "Dahası" gizlenir) */
 .faq details.sss-daha, .sec-white .faq details.sss-daha { background: none; border: 0; border-radius: 0; }
 .faq details.sss-daha > summary { display: inline-flex; justify-content: flex-start; gap: 6px; min-height: 44px; padding: 6px 24px; font-size: 16px; font-weight: 700;

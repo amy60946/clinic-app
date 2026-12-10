@@ -416,9 +416,10 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
    Mor yalnız işaretlerde (etiket, çizgi, "Dahası", bağlantı); başlık cümleleri siyah. Koyu banttaki "Moyo ekosistemi" etiketi okunurluk için
    açık renkte kalır (mor #171717 üstünde ~3:1). ---------- */
 :root { --mor: #4C57D9; }
+  --mor-bant: rgba(76, 87, 217, .22);   /* --mor %22: fosforlu kalem bandı (Mercek "Bütün danışanlar" bölümündeki .pi biçimi) */
 .sayfa-moyo .hero .eyebrow, .sayfa-moyo .ph .eyebrow, .sayfa-moyo .sec-white .eyebrow, .sayfa-moyo .sec-soft .eyebrow { color: var(--mor); }
-.mor-cizgi { text-decoration: underline 2px var(--mor); text-underline-offset: .3em; text-decoration-skip-ink: none; }
-.mor-alti { background: linear-gradient(transparent 82%, var(--mor) 82%, var(--mor) 94%, transparent 94%); padding: 0 .04em;
+.mor-cizgi { background: linear-gradient(transparent 54%, var(--mor-bant) 54%, var(--mor-bant) 94%, transparent 94%); padding: 0 .04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mor-alti { background: linear-gradient(transparent 54%, var(--mor-bant) 54%, var(--mor-bant) 94%, transparent 94%); padding: 0 .04em;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Mağaza satırı: bağlantı değil, yalnız bilgi. Uygulama App Store'a çıkınca Apple'ın resmî rozetiyle değişir. */
 .magaza { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 0; }

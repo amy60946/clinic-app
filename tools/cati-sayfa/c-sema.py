@@ -3,7 +3,7 @@
 # Tur 4 (kullanıcı kararı 19 Kasım 2026, "dongu6" b): yalnız Yörünge kaldı; öbür üç halka ve önizleme grubu silindi.
 #   Ortada "moyo" yazısı, çevresinde üç uygulama kartı (simge + ad + fiil çipi), aralarında yön okları, halkada dolaşan tek nokta.
 # yap_c.py runpy ile yükler: sema(K, logo, duzen, onek) -> 'g' (geniş: masaüstü sahnesi, 640 × 400) ve 'd' (dar: telefon / tablet kartı)
-# düzenleri için satır içi SVG. Yazılar c-metin.json "sema.kart" anahtarından; yazı tipi sayfadan (Outfit). onek: sayfada her çizim kopyasının
+# düzenleri için satır içi SVG. Yazılar c-metin.json "sema.kart" anahtarından; yazı tipi sayfadan (Plus Jakarta Sans, 10 Aralık 2026'ya dek Outfit). onek: sayfada her çizim kopyasının
 # kimlikleri ayrı olsun (sahne ve kart; gizli kopyadaki clipPath'e başvurulmasın).
 # Hareket: .s6-yol (halkada dönen tek nokta, transform), c-18.css; hareket azaltmada durur, nokta yerinde kalır.
 # Kural (tur 2): çocuk adımı gerçek hayatta yapar, oyunda işaretler; ebeveyn planlar (kurmaz).
@@ -43,17 +43,17 @@ def svg(w, h, ic): return f'<svg viewBox="0 0 {w} {h}" preserveAspectRatio="xMid
 # ---------- Yörünge: ortada "moyo" yazısı, çevresinde üç uygulama kartı (simge + ad + fiil çipi), halkada dolaşan nokta ----------
 def cip(x, y, sat, boy, hiza='start'):
     # fiil çipi: açık lavanta zeminli hap; birden çok satır olabilir. (x, y): sol üst ya da üst orta
-    gen = max(len(s) for s in sat) * boy * .5 + boy * 1.3       # Outfit 400, Türkçe küçük harf ortalaması ~0,5 em (tarayıcıda denetlendi)
+    gen = max(len(s) for s in sat) * boy * .54 + boy * 1.3      # Plus Jakarta Sans 400 (10 Aralık 2026; Outfit'te .5), Türkçe küçük harf ortalaması
     yuk = len(sat) * boy * 1.25 + boy * .6
     x0 = x if hiza == 'start' else x - gen / 2
     r = f'<rect x="{n(x0)}" y="{n(y)}" width="{n(gen)}" height="{n(yuk)}" rx="{n(min(yuk / 2, boy * .9))}" fill="{LAV}"/>'
     return r + ''.join(yaz(x0 + gen / 2, y + boy * .3 + (i + 1) * boy * 1.25 - boy * .22, s, boy, 600, L) for i, s in enumerate(sat)), gen, yuk
 # 10 Aralık 2026: "isteğe bağlı" notunun altında ince mor çizgi (sayfadaki .mor-cizgi ile aynı: yazı rengi aynı, 2 px, yazı genişliğinde).
-# Genişlik Outfit 600'ün harf genişliklerinden yaklaşık (12,5 px'te "isteğe bağlı" ≈ 65 px); renk --mor (#4C57D9).
+# Genişlik Plus Jakarta Sans 600'ün harf genişliklerinden (12,5 px'te "isteğe bağlı" ≈ 70 px; fontTools ile ölçüldü); renk --mor (#4C57D9), %22 bant.
 MOR = '#4C57D9'
 def mor_cizgi(x, y, s, boy):
-    g = len(s) * boy * .432
-    return f'<rect x="{n(x - g / 2)}" y="{n(y + boy * .34)}" width="{n(g)}" height="2" rx="1" fill="{MOR}"/>'
+    g = len(s) * boy * .465
+    return f'<rect x="{n(x - g / 2)}" y="{n(y - boy * .28)}" width="{n(g)}" height="{n(boy * .5)}" fill="{MOR}" fill-opacity=".22"/>'
 KESIK, GRI, DASH = '#C9C9CC', '#5C5C5C', ' stroke-dasharray="6 4" stroke-width="1.4"'   # isteğe bağlı kart: kesikli çerçeve, gri not
 def yorunge(u, T, logo, dar):
     C = T['kart']
@@ -105,7 +105,7 @@ def yorunge(u, T, logo, dar):
         else:     # geniş: yatay kart (simge solda, ad ve çip sağda)
             ks, tek = 42, [' '.join(C[k][1])]      # genişte çip tek satır
             _, cg, cy_ = cip(0, 0, tek, 12.5)
-            gen = 14 + ks + 12 + max(cg, len(C[k][0]) * 15 * .56) + 16; yuk = max(ks, 18 + 6 + cy_) + 24
+            gen = 14 + ks + 12 + max(cg, len(C[k][0]) * 15 * .60) + 16; yuk = max(ks, 18 + 6 + cy_) + 24
             x0, y0 = x - gen / 2, y - yuk / 2
             s += f'<rect x="{n(x0)}" y="{n(y0)}" width="{n(gen)}" height="{n(yuk)}" rx="18" fill="#fff" stroke="{KESIK if ops(k) else CIZGI}"{DASH if ops(k) else ""} filter="url(#{u}-g)"/>'
             if ops(k): s += yaz(x, y0 + yuk + 17, C[k][2], 12.5, 600, GRI) + mor_cizgi(x, y0 + yuk + 17, C[k][2], 12.5)

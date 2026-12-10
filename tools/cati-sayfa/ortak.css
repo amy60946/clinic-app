@@ -2,12 +2,9 @@
    tek kaynak clinic-app docs/tasarim/tanitim-sayfalari-dil.md): yazı ve vurgu #171717, zemin #F7F7F8 / beyaz, lacivert ve yeşil çağrı rengi yok.
    Eski değişken adları (--lacivert, --yesil …) korunur, değerleri yeni dilde: --lacivert = yazı / koyu bant, --yesil = ana vurgu dolgusu (siyah),
    üstündeki yazı --vurgu-yazi (beyaz); koyu zemindeki vurgu yazısı --koyu-vurgu (beyaz). */
-@font-face { font-family: "Outfit"; font-weight: 400; font-display: swap; src: url(fonts/outfit-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
-@font-face { font-family: "Outfit"; font-weight: 400; font-display: swap; src: url(fonts/outfit-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA; }
-@font-face { font-family: "Outfit"; font-weight: 600; font-display: swap; src: url(fonts/outfit-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
-@font-face { font-family: "Outfit"; font-weight: 600; font-display: swap; src: url(fonts/outfit-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-02BA; }
-@font-face { font-family: "Outfit"; font-weight: 800; font-display: swap; src: url(fonts/outfit-latin-800-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
-@font-face { font-family: "Outfit"; font-weight: 800; font-display: swap; src: url(fonts/outfit-latin-ext-800-normal.woff2) format("woff2"); unicode-range: U+0100-02BA; }
+/* 10 Aralık 2026 (kullanıcı): yazı tipi Moyo Ebeveyn sayfasıyla aynı, Plus Jakarta Sans (OFL, m/fonts; önce Outfit) */
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 200 800; font-display: swap; src: url(m/fonts/plus-jakarta-sans-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 200 800; font-display: swap; src: url(m/fonts/plus-jakarta-sans-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root {
   --lacivert: #171717; --lacivert-2: #26262A; --gece: #171717; --yesil: #171717; --yesil-marka: #000000; --camgobegi: #171717;
   --vurgu-yazi: #FFFFFF; --koyu-vurgu: #FFFFFF; --ic-dolgu: #EFEFF0; --soluk: #C9C9CC;
@@ -15,7 +12,8 @@
   --golge-kart: 0 1px 2px rgba(0, 0, 0, .06); --golge-yuzen: 0 8px 28px rgba(0, 0, 0, .08), 0 1px 3px rgba(0, 0, 0, .06);
   --beyaz: #FFFFFF; --sis: #F7F7F8; --cizgi: #EBEBEC; --yazi-2: #5C5C5C; --koyu-yazi-2: rgba(255, 255, 255, .8); --koyu-cizgi: rgba(255, 255, 255, .14);
   --mor: #4C57D9;   /* tek mor (10 Aralık 2026): etiketler, "isteğe bağlı" çizgisi, "ücretsizdir" şeridi; Moyo M1 simgesinin koyu ucu */
-  --font: "Outfit", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mor-bant: rgba(76, 87, 217, .22);   /* --mor %22: fosforlu kalem bandı (Mercek "Bütün danışanlar" bölümündeki .pi biçimi) */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ust: 68px; --genislik: 1146px;
   color-scheme: light;
 }
@@ -210,3 +208,5 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 /* Başlık ve alt bilgide yazının yanında uygulama simgesi (8 Aralık 2026, kullanıcı kararı) */
 .logo .logo-ikon { display: block; width: 28px; height: 28px; flex: none; border-radius: 23%; }
 .logo:has(.logo-ikon) { display: inline-flex; align-items: center; gap: 8px; }
+/* Başlıklar Moyo Ebeveyn'deki gibi sıkı (h1–h4 -0,02 em) */
+h1, h2, h3, h4 { letter-spacing: -0.02em; }
