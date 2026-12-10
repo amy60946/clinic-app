@@ -152,3 +152,14 @@ aktarma kullanıcı onayıyla).
   gizlenir (`hideBlock`), `k-h-ebeveyn` ekranın üst kısmı ve kartla "Bugünün ilerlemesi" arasındaki boşlukta biter (`cek/kirp.py` alt sınır 1085;
   yazı kesilmesin). `moyo-gelisim-m` `mScroll` 48 → 80: üstte yarım kalan "Davranış kayıtları" satırı artık görünmez. SAHNE ve NZ ölçüleri
   (`olc`) yeni çekimde aynı çıktı, `yap_m.py` değişmedi.
+
+## Blog (10 Aralık 2026; önizlemede, canlıda değil)
+
+Kullanıcı isteği: üç ürünün kitlesine (ebeveyn, uzman, oyunla ilgilenen aile) günlük dille, gerektiğinde araştırmaya dayanan bilgilendirici yazılar ve örnek bir blog sayfası.
+
+- Kaynak `b-metin.json` (9 yazı, her kategoriye 3: `ebeveyn`, `uzman`, `oyun`), derleme `python3 yap_b.py` → `blog.html` (liste, kategori çipleri `#ebeveyn` / `#uzman` / `#oyun`), `blog-<slug>.html` (yazı), `b-sitemap.xml`. Stil `k.css` + `blog.css`; üst ve alt bilgi `c.html`'den (yap_k.py ile aynı yol).
+- Atıflar `[[Anahtar]]`, künyeler `k-metin.json` `kaynaklar` (Hakkımızda ile aynı beş kaynak; yeni kaynak eklenecekse künye ve DOI elle doğrulanır). Yazının sonunda açılır kaynak listesi.
+- `yap_b.py` derlerken yazılarda hukuk/45 ve ekonomi.md §0'a aykırı sözcükleri arar (tedavi, iyileştir, kanıtlanmış, garanti, coin, tanı (yalnız "tanı koymaz" / "tanı ya da puan değil" geçer), danışan, en iyi, müdahale …) ve varsa durur. Açıklamalar 155 karakteri geçemez.
+- Her yazının sonunda "Moyo'da" kutusu (ürünün o konuda ne yaptığı, olgu cümlesi) ve "Yazılar genel bilgilendirmedir … tanı koymaz." satırı.
+- Önizleme https://claude.ai/artifact/Pfuy4AAaKCkWZaQFXjafEQ (yalnız blog sayfaları; üst menü bağlantıları önizlemede açılmaz).
+- **Canlıya almadan önce:** `disa_aktar.py`'ye blog sayfaları (`/blog/`, `/blog/<slug>/`) ve `b-sitemap.xml` satırları eklenir, üst menüye ya da alt bilgiye "Blog" bağlantısı konur (`yap_c.py`), Marketing §7.1 kontrolü yapılır. Yayın kullanıcı onayıyla.
