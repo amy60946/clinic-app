@@ -157,7 +157,7 @@ aktarma kullanıcı onayıyla).
 
 Kullanıcı isteği: üç ürünün kitlesine (ebeveyn, uzman, oyunla ilgilenen aile) günlük dille, gerektiğinde araştırmaya dayanan bilgilendirici yazılar ve örnek bir blog sayfası.
 
-- Kaynak `b-metin.json` (9 yazı, her kategoriye 3: `ebeveyn`, `uzman`, `oyun`), derleme `python3 yap_b.py` → `blog.html` (liste, kategori çipleri `#ebeveyn` / `#uzman` / `#oyun`), `blog-<slug>.html` (yazı), `b-sitemap.xml`. Stil `k.css` + `blog.css`; üst ve alt bilgi `c.html`'den (yap_k.py ile aynı yol).
+- Kaynak `b-metin.json` (15 yazı: `ebeveyn`, `uzman`, `oyun` üçer; `aile` "Aile hayatı" altı yazı, ürüne bağlanmaz, kullanıcı isteği 11 Aralık 2026; blogda yeni anılan kaynaklar `b-metin.json` `kaynaklar`), derleme `python3 yap_b.py` → `blog.html` (liste, kategori çipleri `#ebeveyn` / `#uzman` / `#oyun`), `blog-<slug>.html` (yazı), `b-sitemap.xml`. Stil `k.css` + `blog.css`; üst ve alt bilgi `c.html`'den (yap_k.py ile aynı yol).
 - Atıflar `[[Anahtar]]`, künyeler `k-metin.json` `kaynaklar` (Hakkımızda ile aynı beş kaynak; yeni kaynak eklenecekse künye ve DOI elle doğrulanır). Yazının sonunda açılır kaynak listesi.
 - `yap_b.py` derlerken yazılarda hukuk/45 ve ekonomi.md §0'a aykırı sözcükleri arar (tedavi, iyileştir, kanıtlanmış, garanti, coin, tanı (yalnız "tanı koymaz" / "tanı ya da puan değil" geçer), danışan, en iyi, müdahale …) ve varsa durur. Açıklamalar 155 karakteri geçemez.
 - Her yazının sonunda "Moyo'da" kutusu (ürünün o konuda ne yaptığı, olgu cümlesi) ve "Yazılar genel bilgilendirmedir … tanı koymaz." satırı.

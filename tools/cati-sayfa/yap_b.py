@@ -8,7 +8,8 @@ import html, json, math, os, re
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B = json.load(open('b-metin.json', encoding='utf-8'))
-KAYNAK = json.load(open('k-metin.json', encoding='utf-8'))['kaynaklar']
+KAYNAK = dict(json.load(open('k-metin.json', encoding='utf-8'))['kaynaklar'])
+KAYNAK.update(B.get('kaynaklar', {}))   # yalnız blogda anılan kaynaklar b-metin.json'da (k-metin.json'dakiler Hakkımızda'da anılmak zorunda)
 C = open('c.html', encoding='utf-8').read()
 S = B['sayfa']
 KAT = B['kategoriler']
@@ -120,7 +121,7 @@ def denetle(metin, yer):
 
 # ---------- yazı gövdesi ----------
 def sure(y):
-    metin = ' '.join(p.get('p', '') + p.get('h2', '') + ' '.join(p.get('liste', [])) for p in y['govde']) + y['moyo']
+    metin = ' '.join(p.get('p', '') + p.get('h2', '') + ' '.join(p.get('liste', [])) for p in y['govde']) + y.get('moyo', '')
     return max(2, math.ceil(len(metin.split()) / 180))
 
 
@@ -171,6 +172,8 @@ for y in YAZILAR:
     baska = [x for x in YAZILAR if x['kategori'] != y['kategori']]
     diger = (ayni + baska[YAZILAR.index(y) % len(baska):] + baska)[:3]
     kaynak = f'\n    <div class="b-kaynak">{kaynak_blogu(sira)}</div>' if sira else ''
+    moyo = (f'<aside class="b-moyo" aria-label="Moyo\'da"><p class="b-moyo-bas">Moyo\'da</p><p>{e(y["moyo"])}</p></aside>'
+            if y.get('moyo') else '')   # Aile hayatı yazıları ürünle bağlanmaz (kullanıcı 11 Aralık 2026)
     sayfa = bas('b-yazi', f'{y["baslik"]} | Moyo Blog', y['ozet'], kanonik, y['baslik'], y['ozet'], 'article', ek) + f'''<main id="icerik">
   <article>
   <header class="k-acilis k-sol b-yazi-bas"><div class="ic b-olcu">
@@ -181,7 +184,7 @@ for y in YAZILAR:
   </div></header>
   <div class="ic b-olcu b-govde">
       {govde}
-    <aside class="b-moyo" aria-label="Moyo'da"><p class="b-moyo-bas">Moyo'da</p><p>{e(y["moyo"])}</p></aside>{kaynak}
+    {moyo}{kaynak}
     <p class="b-not">{e(S["bilgi"])} {e(S["kapanis"])}</p>
   </div>
   </article>
