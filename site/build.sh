@@ -20,13 +20,24 @@ sed -i 's/ data-var="[^"]*"//g' "$OUT"/*.html   # önerilen (varsayılan) altern
 if grep -nE 'ONIZ:|oniz\.js|oniz-gruplar|data-var=' "$OUT"/*.html "$OUT"/assets/site.css; then
   echo "Önizleme parçası kaldı (yukarıda)." >&2; exit 1
 fi
+# Çerezsiz ziyaret sayımı (11 Aralık 2026; ortak sozlesme/admin.md "Tanıtım siteleri"): yalnız canlı derlemeye eklenir,
+# önizleme sayılmaz. Betik Supabase'deki site-beacon işlevine gönderir; CSP connect-src bu adrese izin verir.
+# Çerez bandı (hukuk/47): Google Analytics ve Meta kimlikleri Cloudflare derleme değişkenlerinden (gizli değil):
+# MOYO_GA_ID (G-…), MOYO_META_PIXEL_ID (rakam). Boşsa bant çıkmaz, yalnız çerezsiz sayım çalışır.
+cp "$ROOT/site/assets/olcum.js" "$OUT/assets/olcum.js"
+GA_ID="${MOYO_GA_ID:-}"; META_ID="${MOYO_META_PIXEL_ID:-}"
+[[ -z "$GA_ID" || "$GA_ID" =~ ^G-[A-Z0-9]{4,}$ ]] || { echo "MOYO_GA_ID biçimi hatalı (G-XXXXXXX)" >&2; exit 1; }
+[[ -z "$META_ID" || "$META_ID" =~ ^[0-9]{6,20}$ ]] || { echo "MOYO_META_PIXEL_ID biçimi hatalı (yalnız rakam)" >&2; exit 1; }
+sed "s/__GA_ID__/$GA_ID/; s/__META_ID__/$META_ID/" "$ROOT/site/assets/cerez.js" > "$OUT/assets/cerez.js"
+sed -i 's#</body>#<script src="assets/olcum.js" defer></script><script src="assets/cerez.js" defer></script></body>#' "$OUT"/*.html
+for f in "$OUT"/*.html; do grep -q 'assets/olcum.js' "$f" || { echo "Sayım betiği eklenemedi: $f" >&2; exit 1; }; done
 # Güvenlik başlıkları (güvenlik denetimi 22 Kasım 2026, koordinatör): Cloudflare Workers statik dosyalarda _headers okur.
 # Site başka sayfaya gömülemez (frame-ancestors), betik yalnız kendi dosyalarından; satır içi stil (style="--x:…") için 'unsafe-inline'.
 # Sayfaların başındaki satır içi betik (<html class="js">) özetiyle izinli; betik değişirse özet kendiliğinden yenilenir.
 HASHES="$(node -e "const fs=require('fs'),c=require('crypto');const h=new Set();for(const f of process.argv.slice(1)){for(const m of fs.readFileSync(f,'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g))h.add(\"'sha256-\"+c.createHash('sha256').update(m[1]).digest('base64')+\"'\")}process.stdout.write([...h].join(' '))" "$OUT"/*.html)"
 cat > "$OUT/_headers" <<BASLIK
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' $HASHES; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' $HASHES https://www.googletagmanager.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com; media-src 'self'; font-src 'self'; connect-src 'self' https://uhelhxqgpcjemadhsifx.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY

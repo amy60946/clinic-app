@@ -858,3 +858,7 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 .magaza .rozet { height: 46px; }
 .rozetler { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 0; }
 .rozetler .rozet { height: 40px; }
+
+/* Alt bilgideki "Çerez ayarları" düğmesi bağlantı gibi görünür (cerez.js; hukuk/47) */
+footer .cerez-ayar { display: inline-flex; align-items: center; min-height: 36px; font: inherit; font-size: var(--fs-small); color: var(--c-on-dark-2); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; transition: color var(--t); }
+footer .cerez-ayar:hover { color: var(--c-on-dark); }

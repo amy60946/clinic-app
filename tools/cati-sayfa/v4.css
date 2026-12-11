@@ -83,6 +83,8 @@
 .altb-s ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .altb-s a { display: inline-flex; align-items: center; min-height: 36px; font-size: 16px; color: #FFFFFF; text-decoration: none; }
 .altb-s a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.altb-s .cerez-ayar { display: inline-flex; align-items: center; min-height: 36px; font: inherit; font-size: 16px; color: #FFFFFF; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.altb-s .cerez-ayar:hover { text-decoration: underline; text-underline-offset: 4px; }
 /* logo altında slogan: açılış başlığıyla aynı cümle (18 Kasım 2026) */
 .altb-slogan { margin: 0; max-width: 26ch; font-size: 15.5px; line-height: 1.45; color: var(--altb-yazi-2); text-wrap: pretty; }
 .altb-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; padding: 22px var(--altb-ic) 0; font-size: 14px; color: var(--yazi-2); }

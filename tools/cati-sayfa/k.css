@@ -362,3 +362,15 @@ body.sayfa-k .kd-izgara.goster .kd-g3 .kd-ok, body.sayfa-k .kd-izgara.goster .kd
 
 /* 8 Aralık 2026: koyu bantta odak halkası beyaz (açılır kaynak kutusunun dışında) */
 body.sayfa-k .kd .k-kaynak-ac summary:focus-visible { outline-color: #FFFFFF; }
+
+/* Çerez politikası (11 Aralık 2026; yap_k.py 2b) */
+.k-cerez { padding-bottom: 72px; }
+.k-cerez h2 { font-size: 22px; margin: 40px 0 12px; }
+.k-cerez p, .k-cerez li { font-size: 16px; line-height: 1.6; color: var(--yazi-2, #4a4a4f); }
+.k-cerez code { font-size: .92em; background: #EFEFF0; border-radius: 6px; padding: 1px 6px; }
+.k-tablo { overflow-x: auto; margin: 12px 0 8px; }
+.k-tablo table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 640px; }
+.k-tablo th, .k-tablo td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #EBEBEC; }
+.k-tablo th { font-weight: 700; }
+.k-cerez-ac { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+
