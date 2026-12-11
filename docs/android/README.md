@@ -7,7 +7,7 @@ sonra Moyo Mercek. O zamana kadar Android'deki uzmanlar web panelini (uzman.moyo
 ## Yol
 
 Aynı kod; `expo prebuild --platform android` + Gradle, GitHub Actions'ta Linux makinede
-(`.github/workflows/android.yml` → `tools/ci/android-build.sh`, Moyo ile aynı dosyalar). `android/` depoya yazılmaz.
+(`.github/workflows/android.yml` → `tools/android/build.sh`, Moyo ile aynı dosyalar). `android/` depoya yazılmaz.
 
 ## Neler hazır
 
@@ -42,7 +42,7 @@ bugün satın alma görünmez. Aşama 3'te yapılacaklar aşağıda.
 
 ## Senin yapacakların
 
-Moyo'daki adımların aynısı (parent-app `docs/ANDROID.md` "Senin yapacakların"), bu depo için ayrı secret'larla:
+Moyo'daki adımların aynısı (parent-app `docs/android/README.md` "Senin yapacakların"), bu depo için ayrı secret'larla:
 `ANDROID_GOOGLE_SERVICES_JSON`, `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,
 isteğe bağlı `PLAY_SERVICE_ACCOUNT_JSON` ve `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Ek olarak:
 

@@ -8,7 +8,7 @@ import type { StorePrices, StoreResult, StoreSubscription } from './storeTypes';
 // Mağaza üyeliği (RevenueCat; ortak CANLIYA_ALMA.md 1.8 D, 2.4). Mağazayla konuşan tek dosya: store.ios.ts ve
 // store.android.ts bunu dışa aktarır; web: store.ts (satış yok).
 // Anahtar: iOS EXPO_PUBLIC_REVENUECAT_IOS_KEY (appl_…), Android EXPO_PUBLIC_REVENUECAT_ANDROID_KEY (goog_…); GitHub Secrets → CI .env.
-// Android (11 Aralık 2026, hazırlık; docs/ANDROID.md): Play abonelik kimlikleri Apple ürün kimlikleriyle aynı
+// Android (11 Aralık 2026, hazırlık; docs/android/README.md): Play abonelik kimlikleri Apple ürün kimlikleriyle aynı
 // (com.clinicapp.uzman.solo.monthly …), her birinde tek temel plan. RevenueCat Play ürününü "abonelik:temel plan" diye
 // adlandırır; dışarıya ":"den önceki kısım verilir, böylece billing.ts ve sunucu aynı kimliği görür.
 // Gizli anahtar (sk_…) uygulamaya ve depoya asla girmez. Anahtar yoksa mağaza kapalı: üyelik ekranı "henüz açık değil" der.

@@ -1,6 +1,6 @@
 // app.json temeldir. Burada yalnız derleme anında değişenler eklenir:
 // - CLINICAPP_BASE_URL: eski web düzeni (/app altında yayın; artık kullanılmıyor, CLAUDE.md "Web sitesi")
-// - ANDROID_VERSION_CODE: Play her yüklemede daha büyük bir sayı ister (tools/ci/android-build.sh iş numarasını verir)
+// - ANDROID_VERSION_CODE: Play her yüklemede daha büyük bir sayı ister (tools/android/build.sh iş numarasını verir)
 // - google-services.json: Firebase bildirim ayarı; dosya yoksa bildirimsiz derlenir
 const fs = require('fs');
 const path = require('path');
