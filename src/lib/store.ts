@@ -1,8 +1,8 @@
-// Web (ve Android): App Store yok; web'de satış yok (kullanıcı kararı 22 Ekim 2026): üyelik iPhone/iPad'deki
-// ClinicApp'ten alınır, hesaba bağlıdır, web'de de açılır. iOS sürümü: store.ios.ts (RevenueCat).
+// Web: mağaza yok; web'de satış yok (kullanıcı kararı 22 Ekim 2026): üyelik iPhone/iPad'deki
+// ClinicApp'ten alınır, hesaba bağlıdır, web'de de açılır. iOS ve Android: store.ios.ts / store.android.ts → storeRevenueCat.ts.
 import type { StorePrices, StoreResult, StoreSubscription } from './storeTypes';
 
-export const storeKind: 'web' | 'app_store' = 'web';
+export const storeKind: 'web' | 'app_store' | 'play_store' = 'web';
 export const storeEnabled = false;
 export const storePreview = false;   // yalnız web önizlemesindeki deneme mağazasında true (preview/demo-store.ts)
 export const MANAGE_URL = 'https://apps.apple.com/account/subscriptions';

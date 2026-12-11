@@ -17,6 +17,18 @@
         "CFBundleName": "Moyo Mercek"
       }
     },
+    "android": {
+      "package": "com.moyoapp.mercek",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
     "web": {
       "bundler": "metro",
       "output": "single",

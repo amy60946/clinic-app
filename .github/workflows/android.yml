@@ -1,0 +1,82 @@
+name: Android (Play)
+
+# Moyo Mercek (ClinicApp) → Linux'ta expo prebuild + Gradle. iOS düzeninin Android karşılığı (docs/ANDROID.md).
+# Elle: Actions → "Android (Play)" → Run workflow. Otomatik: commit mesajında [android] geçerse.
+# İmza anahtarı secret'ları yoksa telefona kurulup denenecek APK üretir; varsa Play'e yüklenecek AAB.
+# PLAY_SERVICE_ACCOUNT_JSON da varsa ve "Play iç deneme" seçildiyse AAB iç deneme kanalına taslak olarak yüklenir.
+on:
+  workflow_dispatch:
+    inputs:
+      play:
+        description: "AAB'yi Play iç deneme (internal) kanalına taslak olarak yükle"
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'claude/**']
+
+concurrency:
+  group: clinicapp-android
+  cancel-in-progress: false
+
+jobs:
+  android:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      # İsteğe bağlı: RevenueCat herkese açık Android anahtarı (goog_…). Yoksa satın alma kapalı (store.android.ts).
+      REVENUECAT_ANDROID_KEY: ${{ secrets.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Secret denetimi
+        run: |
+          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::Eksik secret: SUPABASE_PUBLISHABLE_KEY"; exit 1; }
+          node tools/ci/check-public-key.mjs SUPABASE_PUBLISHABLE_KEY
+          case "$REVENUECAT_ANDROID_KEY" in
+            "") echo "::notice::EXPO_PUBLIC_REVENUECAT_ANDROID_KEY yok: satın alma bu derlemede kapalı." ;;
+            goog_*) echo "RevenueCat Android anahtarı var." ;;
+            *) echo "::error::EXPO_PUBLIC_REVENUECAT_ANDROID_KEY goog_ ile başlamalı (RevenueCat → API keys → Google Play herkese açık anahtar). sk_ gizli anahtarı asla."; exit 1 ;;
+          esac
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Sunucu ayarı (.env)
+        run: printf 'EXPO_PUBLIC_SUPABASE_URL=https://uhelhxqgpcjemadhsifx.supabase.co\nEXPO_PUBLIC_SUPABASE_KEY=%s\nEXPO_PUBLIC_REVENUECAT_ANDROID_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY" "$REVENUECAT_ANDROID_KEY" > .env
+      - name: Derle
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          EXPO_PUBLIC_SUPABASE_URL: https://uhelhxqgpcjemadhsifx.supabase.co
+          EXPO_PUBLIC_SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ secrets.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash tools/ci/android-build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mercek-android-${{ github.run_number }}
+          path: build-android/
+          retention-days: 14
+      - name: Play iç deneme kanalına yükle (taslak)
+        if: inputs.play == true
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          [ -n "$PLAY_JSON" ] || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON yok (docs/ANDROID.md 5)"; exit 1; }
+          ls build-android/*.aab >/dev/null 2>&1 || { echo "::error::AAB yok: imza anahtarı secret'ları eksik"; exit 1; }
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          pip install --quiet google-api-python-client google-auth
+          python3 tools/ci/play_upload.py "$RUNNER_TEMP/play.json" com.moyoapp.mercek build-android/app-release.aab internal
+          rm -f "$RUNNER_TEMP/play.json"

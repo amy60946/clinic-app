@@ -21,3 +21,10 @@ dist-uzman/
 # Tanıtım sayfası ürün kayıtları: üretilen dosyalar (tools/landing-motion/record.js); yayına girenler site/assets/motion altında
 tools/landing-motion/out/
 __pycache__/
+
+# Android: prebuild çıktısı, Firebase dosyası (CI secret’tan yazar), imza anahtarı, derleme çıktısı
+/android/
+google-services.json
+*.jks
+*.keystore
+build-android/

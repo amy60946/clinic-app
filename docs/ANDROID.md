@@ -1,0 +1,52 @@
+# Moyo Mercek (ClinicApp) — Android
+
+Plan belgesi: "Moyo ekosistemi: Android geçiş planı" (https://claude.ai/artifact/XWnAEzZGqA27AVp35LCQ8y).
+Durum (11 Aralık 2026): başlangıç kodu hazır, ilk derleme yapılmadı, gerçek cihazda denenmedi. Sıra: Moyo, Moyo Oyun,
+sonra Moyo Mercek. O zamana kadar Android'deki uzmanlar web panelini (uzman.moyoapp.com.tr) kullanır.
+
+## Yol
+
+Aynı kod; `expo prebuild --platform android` + Gradle, GitHub Actions'ta Linux makinede
+(`.github/workflows/android.yml` → `tools/ci/android-build.sh`, Moyo ile aynı dosyalar). `android/` depoya yazılmaz.
+
+## Neler hazır
+
+| Yer | Ne |
+| --- | --- |
+| `app.json` › `android` | paket `com.moyoapp.mercek` (**karar bekliyor**: Play'de ilk yayından sonra değişmez), bildirim izni, mikrofon ve kamera kapalı |
+| `app.config.js` | derlemede `versionCode` ve varsa `google-services.json` |
+| `src/lib/notifications.ts` | Android bildirim kanalı `default` |
+| `src/components/Glass.tsx` | Android'de cam yüzey yarı saydam düz dolgu |
+| `src/lib/storeRevenueCat.ts` | eski `store.ios.ts`'in gövdesi, iOS ve Android ortak; `store.ios.ts` ve `store.android.ts` bunu dışa aktarır. Android'de anahtar `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (`goog_…`), abonelik yönetimi Play sayfası, Play kimliğindeki `:temel plan` eki atılır |
+
+`storeKind` Android'de `'play_store'`; üyelik ekranı satın alma arayüzünü yalnız `'app_store'`'da gösterdiği için Android'de
+bugün satın alma görünmez. Aşama 3'te yapılacaklar aşağıda.
+
+## Aşama 3'te yapılacaklar (kod)
+
+1. **Üyelik metinleri:** `MembershipScreen`, `membership/ManageSheet.tsx`, `StoreNotices.tsx`, `cancelFlow.ts` Apple'ı anıyor
+   ("Apple hesabından iptal", "Satın alımları geri yükle" vb.). Android'de Google Play diliyle. **Play kuralı:** Android
+   uygulamasında "iPhone'dan satın al" gibi başka ödeme yoluna yönlendiren metin olmamalı (web metni Android'e düşmemeli).
+2. **Satın alma arayüzü:** `MembershipScreen` `ios` koşulu `storeKind !== 'web'` olur; fiyatlar mağazadan gelir (aynı).
+3. **Koyu görünüm:** `src/theme.ts` Android'de açık değerleri verir (`DynamicColorIOS` yalnız iOS). Hesap › Görünüm
+   Android'de gizlenir ya da tema renkleri bir bağlamdan okunur.
+4. **Rapor yazdırma** (`expo-print`) ve CSV paylaşımı Android'de denenir.
+5. **Uygulama simgesi:** `adaptiveIcon` katmanları (`tools/logo/simge.py`'ye Android çıktısı eklenir); bugün `icon.png` kullanılır.
+6. **Gezinme:** geri tuşu açık pencereyi (BottomSheet, ActionMenu, çekmece) kapatmalı.
+
+## Sunucu
+
+- Bildirim: FCM gönderimi ortakta öneri (ortak `DURUM.md` 11 Aralık 2026). Jeton zaten `p_platform: 'android'` ile kaydedilir.
+- Ödeme: `billing-webhook` planı `apple_product_id` ile bulur; Play kimlikleri aynı seçildiği için yalnız `:temel plan` ekinin
+  atılması gerekir (ortak dalında hazır, yayın kullanıcı onayıyla).
+
+## Senin yapacakların
+
+Moyo'daki adımların aynısı (parent-app `docs/ANDROID.md` "Senin yapacakların"), bu depo için ayrı secret'larla:
+`ANDROID_GOOGLE_SERVICES_JSON`, `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,
+isteğe bağlı `PLAY_SERVICE_ACCOUNT_JSON` ve `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Ek olarak:
+
+- **Play Console › Para kazanma › Abonelikler:** dört abonelik, kimlikleri Apple'daki gibi
+  (`com.clinicapp.uzman.solo.monthly`, `…solo.yearly`, `…clinic.monthly`, `…clinic.yearly`), her birinde tek temel plan,
+  fiyatlar ortak `ekonomi.md` 9 ile aynı.
+- **RevenueCat:** Google Play uygulaması ekle → hizmet hesabı bağla → ürünleri `clinic` offering'ine ve `clinic` entitlement'ına ekle.
