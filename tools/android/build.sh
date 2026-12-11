@@ -28,6 +28,10 @@ fi
 CI=1 npx expo prebuild --platform android --clean --no-install
 cd android
 chmod +x gradlew
+# Gradle belleği: şablonun 2 GB / 512 MB'ı yayın denetiminde (lintVital) "Metaspace" ile düştü (11 Aralık 2026 ilk derleme).
+# GitHub Linux makinesinde 16 GB var.
+sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8/' gradle.properties
+grep -q '^org.gradle.jvmargs=-Xmx6g' gradle.properties || echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8' >> gradle.properties
 
 if [ -n "${ANDROID_KEYSTORE_B64:-}" ]; then
   : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD gerekli}" "${ANDROID_KEY_ALIAS:?ANDROID_KEY_ALIAS gerekli}"
