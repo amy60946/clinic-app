@@ -63,8 +63,9 @@ def bas(sinif, title, aciklama, kanonik, og_baslik, og_aciklama, og_tur='website
 '''
 
 
-def son():
-    return f'{ALT}\n<script src="menu.js"></script>\n</body></html>\n'
+def son(liste=False):
+    alt = ALT.replace('href="blog.html"', 'href="blog.html" aria-current="page"') if liste else ALT
+    return f'{alt}\n<script src="menu.js"></script>\n</body></html>\n'
 
 
 # ---------- atıflar (yap_k.py ile aynı biçim) ----------
@@ -235,7 +236,7 @@ liste = bas('b-liste-sayfa', S['title'], S['aciklama'], S['kanonik'], S['og_basl
     <p class="b-not">{e(S["bilgi"])} {e(S["kapanis"])}</p>
   </div></section>
 </main>
-''' + SUZGEC_JS + son()
+''' + SUZGEC_JS + son(liste=True)
 open('blog.html', 'w', encoding='utf-8').write(liste)
 
 # ---------- yalnız blog için site haritası parçası (dışa aktarırken canlı sitemap.xml'e eklenir) ----------

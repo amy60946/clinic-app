@@ -126,7 +126,7 @@ def sutun(baslik, baglar): return f'<div class="altb-s"><h3>{baslik}</h3><ul>' +
 altbilgi = (f'<footer class="altb"><div class="ic"><div class="altb-kutu">'
             f'<div class="altb-s altb-marka"><a class="logo" href="#" aria-label="Moyo"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="altb-slogan">{K["altbilgi_slogan"]}</p>{ROZETLER}</div>'
             + sutun('Uygulamalar', [('Moyo Ebeveyn', 'ebeveyn.html'), ('Moyo Oyun', '#sonraki'), ('Moyo Uzman', MERCEK)])
-            + sutun('Kurumsal', [('Hakkımızda', 'hakkimizda.html'), ('Güvenlik ve gizlilik', 'guven.html'), ('Destek', SITE + 'destek')])
+            + sutun('Kurumsal', [('Hakkımızda', 'hakkimizda.html'), ('Blog', 'blog.html'), ('Güvenlik ve gizlilik', 'guven.html'), ('Destek', SITE + 'destek')])
             + sutun('Yardım', [('Nasıl çalışır', '#giris'), ('Sıkça sorulan sorular', '#sss')])
             + sutun('Yasal', [('Gizlilik Politikası', SITE + 'yasal/gizlilik'), ('Kullanım Koşulları', SITE + 'yasal/kosullar-parentapp'), ('KVKK başvurusu', SITE + 'yasal/kvkk-basvuru')])
             + f'</div><div class="altb-alt"><span>© 2026 Moyo</span><span class="altb-not">Ekranlardaki adlar örnektir. Bu sayfa çerez, reklam pikseli ya da analiz aracı kullanmaz.</span></div></div></footer>')
