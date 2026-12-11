@@ -128,8 +128,8 @@ altbilgi = (f'<footer class="altb"><div class="ic"><div class="altb-kutu">'
             + sutun('Uygulamalar', [('Moyo Ebeveyn', 'ebeveyn.html'), ('Moyo Oyun', '#sonraki'), ('Moyo Uzman', MERCEK)])
             + sutun('Kurumsal', [('Hakkımızda', 'hakkimizda.html'), ('Blog', 'blog.html'), ('Güvenlik ve gizlilik', 'guven.html'), ('Destek', SITE + 'destek')])
             + sutun('Yardım', [('Nasıl çalışır', '#giris'), ('Sıkça sorulan sorular', '#sss')])
-            + sutun('Yasal', [('Gizlilik Politikası', SITE + 'yasal/gizlilik'), ('Kullanım Koşulları', SITE + 'yasal/kosullar-parentapp'), ('KVKK başvurusu', SITE + 'yasal/kvkk-basvuru')])
-            + f'</div><div class="altb-alt"><span>© 2026 Moyo</span><span class="altb-not">Ekranlardaki adlar örnektir. Bu sayfa çerez, reklam pikseli ya da analiz aracı kullanmaz.</span></div></div></footer>')
+            + sutun('Yasal', [('Gizlilik Politikası', SITE + 'yasal/gizlilik'), ('Kullanım Koşulları', SITE + 'yasal/kosullar-parentapp'), ('KVKK başvurusu', SITE + 'yasal/kvkk-basvuru'), ('Çerez Politikası', 'cerez.html')]).replace('</ul></div>', '<li><button type="button" class="cerez-ayar" data-cerez-ayar>Çerez ayarları</button></li></ul></div>')
+            + f'</div><div class="altb-alt"><span>© 2026 Moyo</span><span class="altb-not">Ekranlardaki adlar örnektir. Analiz ve pazarlama çerezleri onayınız olmadan çalışmaz.</span></div></div></footer>')
 
 # Önizleme alternatifleri: <html data-v-…> varsayılanları sayfaya yazılır (betik olmadan da önerilen tasarım açılır);
 # #oniz-gruplar + oniz.js yalnız önizlemede (disa_aktar.py çıkarır) ve yalnız grup varken yazılır.

@@ -8,8 +8,9 @@
   var URL_ = 'https://uhelhxqgpcjemadhsifx.supabase.co/functions/v1/site-beacon';
   var HOSTS = ['moyoapp.com.tr', 'www.moyoapp.com.tr', 'mercek.moyoapp.com.tr'];
   var nav = window.navigator, loc = window.location;
-  if (HOSTS.indexOf(loc.hostname) < 0 || !nav.sendBeacon) return;
-  if (nav.webdriver || nav.doNotTrack === '1' || window.doNotTrack === '1' || nav.globalPrivacyControl === true) return;
+  if (HOSTS.indexOf(loc.hostname) < 0) return;
+  // Gönderim kapalıysa da düğme olayı yayınlanır: cerez.js onay verilmişse Google Analytics / Meta'ya iletir
+  var off = !nav.sendBeacon || nav.webdriver || nav.doNotTrack === '1' || window.doNotTrack === '1' || nav.globalPrivacyControl === true;
   var path = loc.pathname.toLowerCase().replace(/\/index\.html$/, '/').replace(/\.html$/, '');
   if (/^\/(davet|d)(\/|$)/.test(path)) return;
   if (path.length > 80) path = path.slice(0, 80);
@@ -17,6 +18,7 @@
   var device = w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop';
 
   function send(o) {
+    if (off) return;
     o.p = path; o.d = device;
     try { nav.sendBeacon(URL_, JSON.stringify(o)); } catch (e) { /* sayım hiçbir zaman sayfayı bozmaz */ }
   }
@@ -50,6 +52,8 @@
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var n = cta(a.getAttribute('href'));
-    if (n) send({ k: 'cta', n: n });
+    if (!n) return;
+    send({ k: 'cta', n: n });
+    try { document.dispatchEvent(new CustomEvent('moyo:cta', { detail: n })); } catch (e2) { /* eski tarayıcı */ }
   }, true);
 })();

@@ -5,6 +5,7 @@
 #   (/ebeveyn/fiyat/ 8 Aralık 2026'da kalktı: ürün ücretsiz; yap_f.py depoda, yayına gitmez; eski adres parent-app build-cf.sh _redirects ile /ebeveyn/'e)
 #   /hakkimizda/     ← hakkimizda.html
 #   /guven/          ← guven.html
+#   /cerez-politikasi/ ← cerez.html (11 Aralık 2026; metin cerez-metin.md = ortak hukuk/47)
 #   /blog/, /blog/<slug>/ ← blog.html, blog-<slug>.html (10 Aralık 2026; yap_b.py)
 #   /sitemap.xml, /robots.txt ← k-sitemap.xml (+ b-sitemap.xml satırları), k-robots.txt
 #   /c/…             ← css, js, yazı tipleri, kullanılan görseller
@@ -25,8 +26,9 @@ for g in ('yap_c.py', 'yap_m.py', 'yap_k.py', 'yap_b.py'):     # yap_k çatı sa
 import yap_c  # noqa: E402  (önizleme adresleri için)
 
 SAYFA = {'c.html': 'index.html', 'ebeveyn.html': 'ebeveyn/index.html',
-         'hakkimizda.html': 'hakkimizda/index.html', 'guven.html': 'guven/index.html'}
-YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/'}
+         'hakkimizda.html': 'hakkimizda/index.html', 'guven.html': 'guven/index.html',
+         'cerez.html': 'cerez-politikasi/index.html'}
+YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/', 'cerez.html': '/cerez-politikasi/'}
 # Blog (10 Aralık 2026): blog.html → /blog/, blog-<slug>.html → /blog/<slug>/
 for _b in sorted(f for f in os.listdir('.') if re.fullmatch(r'blog(-[a-z0-9-]+)?\.html', f)):
     _y = '/blog/' if _b == 'blog.html' else f'/blog/{_b[5:-5]}/'
@@ -165,7 +167,7 @@ for ad in SAYFA:
     assert FAV in s, f'{ad}: sekme simgesi bağlantısı yok'
     cikti[ad] = s
 
-for d in ('c', 'ebeveyn', 'hakkimizda', 'guven', 'blog'):
+for d in ('c', 'ebeveyn', 'hakkimizda', 'guven', 'blog', 'cerez-politikasi'):
     shutil.rmtree(os.path.join(OUT, d), ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'c', 'img'))
 for ad, s in cikti.items():
