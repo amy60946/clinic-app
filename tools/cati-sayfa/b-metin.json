@@ -1,0 +1,683 @@
+{
+  "_not": "Blog (10 Aralık 2026, kullanıcı isteği: üç ürünün kitlesine günlük dille, kaynaklı bilgilendirici yazılar). Derleme: python3 yap_b.py. Kaynaklar k-metin.json 'kaynaklar'dan okunur; [[Anahtar]] numaralı atıf olur. Kurallar ortak hukuk/45: sağlık iddiası, tanı adı, uydurma sayı, çocuğa doğrudan çağrı yok; araştırma genel bilgi olarak, Moyo'nun etkisi olarak değil.",
+  "sayfa": {
+    "title": "Blog | Moyo",
+    "aciklama": "Rutinler, uyku, ekran, sofra ve evdeki takip üzerine kısa, kaynaklı yazılar: ebeveynler, uzmanlar ve oyunla ilgilenen aileler için.",
+    "og_baslik": "Moyo Blog",
+    "og_aciklama": "Rutinler, uyku, ekran, sofra ve evdeki takip üzerine kısa, kaynaklı yazılar.",
+    "kanonik": "https://moyoapp.com.tr/blog/",
+    "etiket": "Moyo Blog",
+    "h1": "Evde küçük adımlar, kaynaklı bilgiler",
+    "giris": "Rutinler, sorumluluklar, uyku, ekran ve aile hayatı üzerine kısa yazılar. Araştırmalara dayandığımız yerde kaynağı yazıyoruz.",
+    "hepsi": "Hepsi",
+    "bilgi": "Yazılar genel bilgilendirmedir; mesleki değerlendirmenin yerini tutmaz.",
+    "kapanis": "Moyo bir takip aracıdır; sağlık hizmeti sunmaz, tanı koymaz.",
+    "geri": "Bütün yazılar",
+    "diger": "Diğer yazılar",
+    "dk": "dk okuma",
+    "tarih": "Aralık 2026",
+    "kaynak_baslik": "Kaynaklar",
+    "kaynak_metin": "Bu yazıda anılan çalışmalar. Bağlantılar yayıncının ya da PubMed'in sayfasını yeni sekmede açar."
+  },
+  "kategoriler": {
+    "ebeveyn": "Ebeveynler için",
+    "uzman": "Uzmanlar için",
+    "oyun": "Oyun ve çocuk",
+    "aile": "Aile hayatı"
+  },
+  "yazilar": [
+    {
+      "slug": "sabah-rutini-kucuk-adimlar",
+      "kategori": "ebeveyn",
+      "baslik": "Sabah rutinini küçük adımlarla kurmak",
+      "ozet": "Sabahlar tek bir büyük iş gibi görünür. Rutini birkaç küçük adıma bölmek, hem çocuğun hem sizin işinizi kolaylaştırır.",
+      "govde": [
+        {
+          "p": "Pek çok evde sabah aynı cümleyle başlar: \"Hadi, geç kalıyoruz.\" Uyanmak, giyinmek, kahvaltı, diş, çanta… Yetişkine sıradan gelen bu liste, çocuk için tek parça ve belirsiz bir iş gibidir. \"Hazırlan\" dediğimizde neyin, hangi sırayla yapılacağını ona bırakmış oluruz."
+        },
+        {
+          "h2": "Rutinler neden önemli?"
+        },
+        {
+          "p": "Aile rutinleri uzun süredir araştırılan bir konu. Düzenli aile rutinleri, çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]. Bu, rutinin tek başına her şeyi çözdüğü anlamına gelmez; ama günün belirli saatlerinde aynı sırayla tekrar eden küçük işler, çocuğa \"sırada ne var\" sorusunun cevabını verir."
+        },
+        {
+          "h2": "Büyük işi adımlara bölün"
+        },
+        {
+          "p": "\"Sabah hazırlığı\" yerine çocuğun görebileceği, tek tek bitirebileceği adımlar yazın:"
+        },
+        {
+          "liste": [
+            "Yataktan kalk, perdeyi aç",
+            "Yüzünü yıka, dişlerini fırçala",
+            "Hazırladığımız kıyafetleri giy",
+            "Kahvaltını yap",
+            "Çantanı kapının yanına koy"
+          ]
+        },
+        {
+          "p": "Beş adım çoğu yaş için yeterli bir başlangıçtır. Küçük çocuklarda üç adımla başlayıp yerleşince bir adım eklemek, listeyi bir anda uzatmaktan daha kolaydır."
+        },
+        {
+          "h2": "Sırayı ve saati sabit tutun"
+        },
+        {
+          "p": "Adımlar her gün aynı sırayla gelince çocuk bir süre sonra listeye bakmadan ilerlemeye başlar. Saat de yardımcı olur: \"7.30'da kahvaltı\" gibi bir dayanak, \"çabuk ol\" demekten daha az tartışma doğurur. Hafta sonu için ayrı, daha gevşek bir rutin kurabilirsiniz."
+        },
+        {
+          "h2": "Yapılanı görün"
+        },
+        {
+          "p": "Adım bittiğinde bunu fark etmek, eksik kalanı söylemek kadar önemlidir. \"Çantanı kendin hazırlamışsın\" gibi kısa ve belirli bir cümle, bir sonraki sabaha da taşınır. Bir adım birkaç gündür hiç yapılamıyorsa sorun çocukta değil adımda olabilir: daha küçük parçaya bölün ya da saatini değiştirin."
+        },
+        {
+          "h2": "Kendinize de zaman tanıyın"
+        },
+        {
+          "p": "Yeni bir rutinin oturması zaman alır; ilk hafta karışık geçebilir. Her gün kusursuz bir sabah değil, çoğu gün biraz daha akıcı bir sabah hedeflemek daha gerçekçidir."
+        }
+      ],
+      "moyo": "Moyo Ebeveyn'de rutini adım adım planlarsınız: her adımın saati ve günleri olur. Çocuğunuz adımı gerçek hayatta yapar, Moyo Oyun'da işaretler; siz onaylarsınız. Hangi adımın kolay, hangisinin zor geçtiği haftalık olarak görünür."
+    },
+    {
+      "slug": "hatirlatmadan-yapmak",
+      "kategori": "ebeveyn",
+      "baslik": "Hatırlatmadan yapmak: övgü ve tutarlılık",
+      "ozet": "Her gün aynı şeyi söylemekten yoruldunuz mu? Sorumluluğun yerleşmesinde fark edilmek ve tutarlı olmak, uyarıdan daha çok iş görür.",
+      "govde": [
+        {
+          "p": "\"Kaç kere söyleyeceğim?\" cümlesi çoğu ebeveynin tanıdığı bir yorgunluk. Çocuk ne yapacağını bilir ama hatırlatılmadan başlamaz. Bu çoğu zaman isteksizlikten değil, işin henüz alışkanlığa dönüşmemesinden kaynaklanır."
+        },
+        {
+          "h2": "Neyi fark ettiğimiz önemli"
+        },
+        {
+          "p": "Gün içinde dikkatimiz doğal olarak eksik kalana gider: dağınık oda, yapılmamış ödev. Oysa yapılanı fark etmek de bir öğretme biçimidir. Ebeveyn programları üzerine yapılan bir meta-analizde, övgü gibi olumlu pekiştirme, daha güçlü etkiyle ilişkilendirilen ögeler arasında yer almış [[Leijten2019]]."
+        },
+        {
+          "h2": "İşe yarayan övgü kısa ve belirlidir"
+        },
+        {
+          "liste": [
+            "Genel değil belirli olun: \"Aferin\" yerine \"Ayakkabılarını rafa koymuşsun.\"",
+            "Çabayı söyleyin: \"Bugün kendin başladın.\"",
+            "Hemen söyleyin: akşam değil, adım biter bitmez.",
+            "Abartmayın: sakin bir cümle, büyük bir kutlamadan daha uzun süre işe yarar."
+          ]
+        },
+        {
+          "h2": "Tutarlılık: her gün aynı kural"
+        },
+        {
+          "p": "Bir gün sorulan, ertesi gün unutulan bir adım çocuğa \"bu çok da önemli değil\" mesajı verir. Az sayıda adımı her gün sormak, çok sayıda adımı ara sıra sormaktan daha iyi sonuç verir. Evdeki yetişkinlerin aynı adımları, aynı şekilde sorması da işi kolaylaştırır."
+        },
+        {
+          "h2": "Hatırlatmayı azaltarak çekilin"
+        },
+        {
+          "p": "İlk günlerde hatırlatmak normaldir. Zamanla sözlü hatırlatmanın yerine bir işaret koyabilirsiniz: kapıdaki liste, saat, bir bakış. Çocuk adıma kendi başladığında bunu ayrıca fark edin; \"hatırlatmadan yaptın\" demek, hangi davranışı beklediğinizi açıkça gösterir."
+        },
+        {
+          "p": "Bir adım uzun süre yerleşmiyorsa, onu bir başarısızlık gibi değil, yeniden ayarlanacak bir plan gibi görün: adım fazla büyük, saati uygunsuz ya da çocuğun ilgisi başka yerde olabilir."
+        }
+      ],
+      "moyo": "Moyo Ebeveyn'de onayladığınız her adım kaydedilir; çocuğunuzun bir adıma hatırlatmadan önce başladığı günler de görünür. Böylece hangi alışkanlığın yerleştiğini tahminle değil, kayıtla görürsünüz."
+    },
+    {
+      "slug": "zor-ani-yazmak",
+      "kategori": "ebeveyn",
+      "baslik": "Zor anı not almak: önce, sırasında, sonra",
+      "ozet": "Zorlu bir anı sonradan hatırlamak, onu olduğu gibi hatırlamak demek değil. Kısa ve o anda tutulan bir not, örüntüleri görmeyi kolaylaştırır.",
+      "govde": [
+        {
+          "p": "Akşam yemeğinde başlayan bir tartışma, ekran kapatılırken gelen ağlama, ödev masasındaki gerginlik… Zor anlar hızlı geçer ve çoğu zaman günün geri kalanında yorgunlukla birlikte hatırlanır. Haftanın sonunda \"bu hafta çok kötüydü\" deriz ama hangi gün, hangi saatte, neden sonra olduğunu tam söyleyemeyiz."
+        },
+        {
+          "h2": "O anda yazmanın değeri"
+        },
+        {
+          "p": "Olanı o anda ya da hemen ardından kaydetmek, sonradan hatırlamanın yanılgılarını azaltmak için geliştirilmiş bir yöntemdir [[Shiffman2008]]. Hafıza, en yakın ve en yoğun anı öne çıkarır; kısa notlar ise sakin geçen günleri de hesaba katar."
+        },
+        {
+          "h2": "Üç soru yeterli"
+        },
+        {
+          "liste": [
+            "Önce ne oldu? (ör. oyunu bitirmesini istedim)",
+            "Ne oldu? (ör. bağırdı, odasına gitti)",
+            "Sonra ne oldu? (ör. beş dakika sonra kendi geldi, konuştuk)"
+          ]
+        },
+        {
+          "p": "Bu üç parça birçok uzmanın kullandığı \"öncesi, davranış, sonrası\" düzenine benzer. Yorum ya da etiket yazmanız gerekmez; gördüğünüzü yazmak yeterli."
+        },
+        {
+          "h2": "Notu kısa tutun"
+        },
+        {
+          "p": "Uzun bir günlük yerine bir iki cümle daha sürdürülebilir. Saat ve günün bölümü (sabah, okul sonrası, akşam) çoğu zaman en işe yarayan bilgidir: birkaç hafta sonra zor anların belirli bir saatte toplandığını görebilirsiniz."
+        },
+        {
+          "h2": "Sakin günleri de sayın"
+        },
+        {
+          "p": "Hiçbir şey olmayan bir gün de bilgidir. \"Bugün olmadı\" demek, zor anların sıklığını daha doğru görmenizi sağlar ve iyi giden günleri fark etmenize yardım eder."
+        },
+        {
+          "p": "Notlarınızı bir uzmanla paylaşıyorsanız, gördüğünüzü olduğu gibi anlatmanız yeterli. Değerlendirmeyi uzman yapar; sizin kaydınız ona görüşmeler arasındaki haftayı gösterir."
+        }
+      ],
+      "moyo": "Moyo Ebeveyn'de zorlanılan anı birkaç dokunuşla kaydedersiniz: önce, sırasında, sonra ve saat. \"Bugün olmadı\" düğmesi sakin günleri de sayar. Bir uzmanla çalışıyorsanız, kayıtlar yalnız sizin verdiğiniz izinle paylaşılır ve izni istediğiniz an geri alabilirsiniz."
+    },
+    {
+      "slug": "seanslar-arasindaki-hafta",
+      "kategori": "uzman",
+      "baslik": "Seanslar arasındaki hafta: ev çalışmasını takip etmek",
+      "ozet": "Haftada bir görüşme, ailenin haftasının küçük bir parçası. Ev çalışmasının nasıl gittiğini görmek, görüşmeyi daha verimli kullanmayı sağlar.",
+      "govde": [
+        {
+          "p": "Bir görüşme kırk beş dakika sürer; ailenin haftası ise yedi gündür. Görüşmede konuşulan ev programının asıl uygulandığı yer evdir ve çoğu zaman uzman bunun nasıl gittiğini bir sonraki görüşmenin ilk dakikalarında, ebeveynin hatırladığı kadarıyla öğrenir."
+        },
+        {
+          "h2": "Araştırmalar ne söylüyor?"
+        },
+        {
+          "p": "Terapi araştırmalarında görüşme dışındaki uygulamaya uyum, daha iyi sonuçlarla ilişkili bulunmuş [[Mausbach2010]]. Bu ilişki, ev çalışmasının yalnız verilmesinin değil, takip edilmesinin de önemli olduğunu düşündürür: uygulanmayan bir program, görüşmede konuşulsa bile evde etkili olamaz."
+        },
+        {
+          "h2": "Takip neyi değiştirir?"
+        },
+        {
+          "liste": [
+            "Görüşmenin ilk dakikaları hatırlamaya değil, yorumlamaya gider.",
+            "Hangi adımın evde zorlandığı erken görünür; program görüşmeyi beklemeden sadeleştirilebilir.",
+            "Ailenin emeği görünür olur; bu, iş birliğini güçlendirir."
+          ]
+        },
+        {
+          "h2": "Küçük ve ölçülebilir başlayın"
+        },
+        {
+          "p": "Ev programını birkaç net adımla başlatmak takibi kolaylaştırır. \"Akşam rutinine destek\" yerine \"Yatmadan önce ekranı kapatma, 21.00\" gibi gün ve saati belli adımlar, hem ailenin uygulamasını hem sizin okumanızı kolaylaştırır."
+        },
+        {
+          "h2": "Hazırlıkla girin"
+        },
+        {
+          "p": "Görüşmeden önce haftaya kısa bir bakış, gündemi belirler: hangi adım iyi gitti, hangisi geride kaldı, ebeveynin not ettiği zor anlar hangi saatlerde toplandı? Bu bakış bir değerlendirme değil, görüşmede ne konuşulacağına dair bir başlangıç noktasıdır."
+        }
+      ],
+      "moyo": "Moyo Mercek'te aileye önerdiğiniz rutin adımlarının gün gün nasıl gittiğini ve ebeveynin davranış kayıtlarını görürsünüz. Seans öncesi hazırlık, son görüşmeden bu yana öne çıkanları tek ekranda toplar. Veriler yalnız ebeveynin açık izniyle görünür."
+    },
+    {
+      "slug": "hafiza-yerine-kayit",
+      "kategori": "uzman",
+      "baslik": "Hafıza yerine kayıt: ebeveyn gözlemini daha işe yarar kılmak",
+      "ozet": "\"Bu hafta nasıldı?\" sorusunun cevabı çoğu zaman son iki günü anlatır. O anda tutulan kısa kayıtlar, haftanın tamamını görmeyi kolaylaştırır.",
+      "govde": [
+        {
+          "p": "Görüşmelerin çoğu benzer bir soruyla açılır: \"Bu hafta nasıl geçti?\" Ebeveynin cevabı değerlidir; ama doğal olarak en yakın ve en yoğun anılara dayanır. Pazartesi yaşanan zor bir akşam, sakin geçen dört günün önüne geçebilir."
+        },
+        {
+          "h2": "Anlık kaydın mantığı"
+        },
+        {
+          "p": "Davranışı ya da yaşantıyı o anda, doğal ortamında kaydetmek, sonradan hatırlamanın yanılgılarını azaltmak için geliştirilmiş bir yöntemdir [[Shiffman2008]]. Klinik araştırmalarda yaygın olarak kullanılan bu yaklaşımın ev ortamına uyarlanmış hali, ebeveynin kısa notlarıdır."
+        },
+        {
+          "h2": "Ebeveynden ne istemeli?"
+        },
+        {
+          "liste": [
+            "Az alan: tarih, saat, öncesi, davranış, sonrası.",
+            "Takip ettiğiniz davranışa göre tür: sıklık, süre ya da öncesi-sonrası notu.",
+            "Hiç olmayan günler için kısa bir işaret, böylece sıfır günler de sayılır."
+          ]
+        },
+        {
+          "p": "Kayıt ne kadar kısa olursa, ebeveynin sürdürmesi o kadar kolay olur. Uzun formlar ilk hafta doldurulur, sonra bırakılır."
+        },
+        {
+          "h2": "Kaydı birlikte okuyun"
+        },
+        {
+          "p": "Kayıtlar bir tanı ya da puan değildir; ebeveynin gözlemidir. Görüşmede kayıtlara ebeveynle birlikte bakmak, onun gözlemine değer verildiğini gösterir ve sıradaki haftanın kaydını da besler. Örüntüler (belirli bir saat, belirli bir öncül) konuşma için iyi bir başlangıçtır; değerlendirme her zaman uzmanındır."
+        },
+        {
+          "h2": "Sınırları açık tutun"
+        },
+        {
+          "p": "Ebeveyne kaydın neden tutulduğunu, kimin göreceğini ve istediği an paylaşımı durdurabileceğini anlatmak, güveni kurar. Kayıt aracı bir izleme aracı değil, iki tarafın aynı haftaya bakmasını sağlayan bir ortak alan olmalıdır."
+        }
+      ],
+      "moyo": "Moyo Mercek'te hedef davranış tanımlar, ebeveynin hangi türde kayıt tutacağını seçersiniz. Ebeveyn Moyo Ebeveyn'de birkaç dokunuşla kaydeder; kayıtlar haftalık grafik ve tablo olarak size gelir. Hiçbir gösterge tanı ya da puan değildir."
+    },
+    {
+      "slug": "ev-programini-sade-tutmak",
+      "kategori": "uzman",
+      "baslik": "Ev programını aileyle birlikte sade tutmak",
+      "ozet": "Görüşmede kapsamlı görünen bir program, evde ilk haftada dağılabilir. Az adım, net saat ve fark edilen emek, sürdürülebilirliği artırır.",
+      "govde": [
+        {
+          "p": "Görüşmede iyi niyetle hazırlanan bir ev programı, kâğıt üzerinde eksiksiz görünür: sabah rutini, okul sonrası çalışma, akşam ekranı, uyku. Evde ise yorgun bir ebeveyn, kardeşler ve günlük işler vardır. Programın gerçek sınavı ilk haftadır."
+        },
+        {
+          "h2": "Neden sade?"
+        },
+        {
+          "p": "Görüşme dışındaki uygulamaya uyum, terapi araştırmalarında daha iyi sonuçlarla ilişkili bulunmuş [[Mausbach2010]]. Uyumu artırmanın en basit yolu, uygulanabilir olanı istemektir. Ebeveyn programları üzerine yapılan çalışmalarda ise övgü gibi olumlu pekiştirme, daha güçlü etkiyle ilişkilendirilen ögeler arasında [[Leijten2019]]; yani programın içinde yalnız istenenler değil, fark edilen davranışlar da yer almalı."
+        },
+        {
+          "h2": "Sade programın dört işareti"
+        },
+        {
+          "liste": [
+            "Bir seferde iki üç adım; yerleşen adımın yanına yenisi eklenir.",
+            "Her adımın günü ve saati belli.",
+            "Adımlar çocuğun yaşına uygun ve gözle görülebilir: \"düzenli ol\" değil, \"çantanı kapının yanına koy\".",
+            "Ebeveynin rolü açık: hatırlatmak mı, birlikte yapmak mı, yalnız onaylamak mı?"
+          ]
+        },
+        {
+          "h2": "Ebeveyni tasarıma katın"
+        },
+        {
+          "p": "Hangi saatin uygun olduğunu, hangi adımın evde zaten yapıldığını çoğu zaman aile bilir. Programı birlikte kurmak, \"bize verilen ödev\" duygusunu \"bizim planımız\" duygusuna çevirir. Ebeveynin önerilen bir adımı eklememe hakkı olduğunu açıkça söylemek de iş birliğini güçlendirir."
+        },
+        {
+          "h2": "Uyarlamaya açık olun"
+        },
+        {
+          "p": "Bir adım iki hafta boyunca neredeyse hiç yapılmıyorsa, bu bir uyum sorunu değil, bir tasarım bilgisidir. Adımı küçültmek, saatini değiştirmek ya da bir süre çıkarmak, programın tamamını korumaktan daha değerlidir."
+        }
+      ],
+      "moyo": "Moyo Mercek'te aileye rutin ve adım önerirsiniz; eklemeye ebeveyn karar verir. Hazır rutinler yaşa göre gelir, kendi rutinlerinizi de kaydedebilirsiniz. Aile ekledikten sonra her adımın gün gün nasıl gittiğini görürsünüz."
+    },
+    {
+      "slug": "oyun-gercek-hayata-nasil-baglanir",
+      "kategori": "oyun",
+      "baslik": "Oyun gerçek hayata nasıl bağlanır?",
+      "ozet": "Moyo Oyun'da çocuğunuz adımı oyunda değil, gerçek hayatta yapar. Oyun, yapılanı işaretlemenin ve sizin onayınızı görmenin yeridir.",
+      "govde": [
+        {
+          "p": "Çocuk oyunları genellikle ekranın içinde başlar ve biter. Moyo Oyun'un kurgusu farklı: oyundaki maceraların kaynağı, sizin evde planladığınız rutin adımlarıdır. Diş fırçalamak, çantayı hazırlamak, oyuncakları toplamak gerçek hayatta yapılır."
+        },
+        {
+          "h2": "Döngü nasıl işler?"
+        },
+        {
+          "liste": [
+            "Siz Moyo Ebeveyn'de rutini ve adımları planlarsınız.",
+            "Çocuğunuz adımı gerçek hayatta yapar.",
+            "Moyo Oyun'da adımın yanına \"Yaptım\" der.",
+            "Siz Moyo Ebeveyn'de onaylarsınız.",
+            "Onayınızla oyunda inci gelir; çocuğunuz adasını bu incilerle geliştirir."
+          ]
+        },
+        {
+          "p": "İnci yalnız sizin onayladığınız adımlardan gelir. Oyunda dolaşarak, beklemekle ya da başka bir yolla inci toplanmaz. Bu, oyundaki ilerlemenin gerçek hayattaki emeğe bağlı kalmasını sağlar."
+        },
+        {
+          "h2": "Onay neden sizde?"
+        },
+        {
+          "p": "Onay adımı, çocuğun yaptığını görmeniz için bir fırsattır. \"Yaptım\" işareti size bildirim olarak gelir; onaylarken kısa bir cümleyle fark ettiğinizi söyleyebilirsiniz. Adım yapılmadıysa onaylamazsınız; bu bir ceza değil, adımın yeniden denenmesi için bir hatırlatmadır."
+        },
+        {
+          "h2": "Güvenlik ve sade kurulum"
+        },
+        {
+          "liste": [
+            "Moyo Oyun'da uygulama içi satın alma ve reklam yok.",
+            "Üçüncü taraf analiz ya da izleme aracı kullanılmaz.",
+            "Çocuğun e-postası ya da şifresi olmaz; oyunu sizin gösterdiğiniz tek kullanımlık kod ya da QR ile bağlarsınız.",
+            "Çocuk yalnız kendi ailesiyle mesajlaşabilir."
+          ]
+        },
+        {
+          "p": "Moyo Oyun 6–12 yaş için tasarlandı. Kurulumu siz yaparsınız; hangi adımların oyunda macera olarak görüneceğine de siz karar verirsiniz."
+        }
+      ],
+      "moyo": "Moyo Ebeveyn ve Moyo Oyun ücretsizdir. Rutini Moyo Ebeveyn'de kurduğunuzda, adımlar çocuğunuzun oyununda macera olarak görünür; onayladığınız her adım ikisinde de kaydedilir."
+    },
+    {
+      "slug": "oyun-zamanini-rutine-yerlestirmek",
+      "kategori": "oyun",
+      "baslik": "Oyun zamanını günün rutinine yerleştirmek",
+      "ozet": "Ekran zamanı çoğu evde tartışma konusu. Oyunun ne zaman ve ne kadar oynanacağını önceden belirlemek, günlük pazarlığı azaltır.",
+      "govde": [
+        {
+          "p": "\"Beş dakika daha\" pazarlığı pek çok evin akşam sahnesidir. Oyunu tamamen yasaklamak da sınırsız bırakmak da çoğu aile için sürdürülebilir değildir. Ortadaki yol, oyunu günün akışında belli bir yere koymaktır."
+        },
+        {
+          "h2": "Rutinin bir parçası olarak oyun"
+        },
+        {
+          "p": "Düzenli aile rutinleri, çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]. Oyun zamanı da bu rutinin bir parçası olabilir: ne zaman başlayacağı ve ne zaman biteceği önceden bilinen bir etkinlik, her gün yeniden pazarlık edilen bir etkinlikten daha az tartışma doğurur."
+        },
+        {
+          "h2": "Aile kuralını birlikte yazın"
+        },
+        {
+          "liste": [
+            "Ne zaman? (ör. ödev ve akşam yemeğinden sonra)",
+            "Ne kadar? (ör. yarım saat; zamanlayıcı herkesin görebileceği yerde)",
+            "Nerede? (ör. salonda, yatak odasında değil)",
+            "Biterken ne olur? (ör. beş dakika önce haber verilir, sonra cihaz şarja)"
+          ]
+        },
+        {
+          "p": "Kuralı çocuğunuzla birlikte konuşarak yazmak, onun da kurala sahip çıkmasını kolaylaştırır. Yazılı bir kural, \"dün izin vermiştin\" tartışmasında ikinizin de bakabileceği bir dayanaktır."
+        },
+        {
+          "h2": "Bitiş anını kolaylaştırın"
+        },
+        {
+          "p": "Oyunu bırakmak çoğu çocuk için günün en zor anlarından biridir. Önceden haber vermek, bitişi bir sonraki etkinliğe bağlamak (\"oyun bitince birlikte kitap okuyacağız\") ve bitişi her gün aynı şekilde yapmak geçişi yumuşatır."
+        },
+        {
+          "h2": "Oyunu gerçek adımlara bağlayın"
+        },
+        {
+          "p": "Oyun zamanının bir kısmını, gün içinde yapılan gerçek adımlara bağlamak da bir seçenektir. Böylece oyun, günün geri kalanından kopuk bir ödül değil, yapılan işin görünür olduğu bir yer olur."
+        }
+      ],
+      "moyo": "Moyo Oyun'da çocuğunuzun oyundaki ilerlemesi, sizin onayladığınız gerçek adımlara bağlıdır. Oyun zamanını kendi aile kuralınıza göre siz belirlersiniz; uygulama içi satın alma ve reklam yoktur."
+    },
+    {
+      "slug": "ovgu-ve-odul-birlikte",
+      "kategori": "oyun",
+      "baslik": "Övgü ve ödül birlikte: oyundaki inci ve sizin sözünüz",
+      "ozet": "Oyundaki ödül sizin fark etmenizin yerini tutmaz. İkisini birlikte kullanmak, ödülü yapılan işe ve aradaki ilişkiye bağlar.",
+      "govde": [
+        {
+          "p": "Ödül, çocuklarla çalışırken sık kullanılan bir araç. Sticker tablosu, yıldız, küçük bir ayrıcalık… Moyo Oyun'da bu rolü inci üstlenir: onayladığınız her adım çocuğunuzun oyununa inci olarak yansır. Peki ödülün yanında sizin sözünüzün yeri nedir?"
+        },
+        {
+          "h2": "Olumlu pekiştirme ne demek?"
+        },
+        {
+          "p": "İstenen bir davranışın ardından gelen olumlu bir sonuç, o davranışın tekrar etme ihtimalini artırabilir. Ebeveyn programları üzerine yapılan bir meta-analizde övgü gibi olumlu pekiştirme, daha güçlü etkiyle ilişkilendirilen ögeler arasında yer almış [[Leijten2019]]. Övgü, en kolay ulaşılan ve en kişisel pekiştirmedir."
+        },
+        {
+          "h2": "Ödül tek başına yetmez"
+        },
+        {
+          "p": "Oyundaki inci, çocuğun yaptığı işin görünür bir karşılığıdır. Ama çocuğun asıl önemsediği çoğu zaman sizin fark etmenizdir. \"Bugün dişlerini kendin fırçaladın\" cümlesi, oyundaki ödülü sizinle yapılan bir şeye dönüştürür."
+        },
+        {
+          "h2": "Birlikte kullanmanın yolları"
+        },
+        {
+          "liste": [
+            "Onaylarken bir cümle söyleyin: ne yaptığını belirli olarak adlandırın.",
+            "Ödülü adımın büyüklüğüne göre ayarlayın; küçük adıma küçük, yeni öğrenilen zor adıma biraz daha büyük.",
+            "Zamanla ödülü azaltın, övgüyü koruyun: yerleşen bir alışkanlık her seferinde ödül istemez.",
+            "Ödülü geri almayın: yapılmayan adım onaylanmaz, ama kazanılmış ödül ceza olarak eksiltilmez."
+          ]
+        },
+        {
+          "h2": "Amaç alışkanlık"
+        },
+        {
+          "p": "Ödül bir başlangıç desteğidir; amaç, adımın zamanla kendiliğinden yapılmasıdır. Çocuğunuz bir adımı artık hatırlatmadan yapıyorsa, onu rutinden çıkarıp yeni bir adım eklemeyi düşünebilirsiniz. Böylece oyun, hep yeni bir şey öğrenilen bir yer olarak kalır."
+        }
+      ],
+      "moyo": "Moyo'da inci yalnız sizin onayladığınız gerçek adımlardan gelir; oyunda satın alınmaz, toplanmaz. Her adımın inci karşılığını Moyo Ebeveyn'de siz belirlersiniz."
+    },
+    {
+      "slug": "okul-caginda-uyku",
+      "kategori": "aile",
+      "baslik": "Okul çağında uyku: kaç saat, nasıl bir düzen?",
+      "ozet": "6–12 yaş çocukları için önerilen uyku süresi ve akşamları uykuya geçişi kolaylaştıran küçük alışkanlıklar.",
+      "govde": [
+        {
+          "p": "Okul günlerinde akşamlar kısalır: ödev, yemek, banyo derken yatma saati kolayca kayar. Oysa uyku, ertesi günün sabahını da belirler. Peki bu yaşta bir çocuk ne kadar uyumalı?"
+        },
+        {
+          "h2": "Önerilen süre"
+        },
+        {
+          "p": "Amerikan Uyku Tıbbı Akademisi'nin uzlaşı bildirisine göre 6–12 yaş çocuklarının 24 saatte düzenli olarak 9–12 saat, 13–18 yaş gençlerin ise 8–10 saat uyuması öneriliyor [[Paruthi2016]]. Bu bir aralık; her çocuğun ihtiyacı bu aralığın farklı bir yerinde olabilir. Sabah kendiliğinden ya da kolayca uyanan, gün içinde dinç görünen bir çocuk çoğu zaman yeterince uyuyordur."
+        },
+        {
+          "h2": "Saatten geriye doğru hesaplayın"
+        },
+        {
+          "p": "Okula kalkış saati sabitse, yatma saatini ondan geriye sayarak bulmak en kolay yoldur. Örneğin 07.00'de kalkan 8 yaşındaki bir çocuk için 21.00 civarı bir yatış, önerilen aralığın içinde kalır. Hafta sonu yatış ve kalkış saatini çok kaydırmamak, pazartesi sabahını kolaylaştırır."
+        },
+        {
+          "h2": "Uykuya geçişi kolaylaştıran akşam adımları"
+        },
+        {
+          "liste": [
+            "Her akşam aynı sırayla ilerleyen kısa bir yatma rutini: banyo, pijama, diş, kitap.",
+            "Yatmadan bir süre önce ekranların kapanması ve cihazların yatak odası dışında şarj edilmesi.",
+            "Odanın karanlık, sessiz ve serin olması.",
+            "Gün içinde hareket ve açık havada vakit."
+          ]
+        },
+        {
+          "p": "Yatma rutini her gün aynı sırayla tekrarlandığında, çocuk bir sonraki adımı bilir ve \"biraz daha\" pazarlığı azalır."
+        },
+        {
+          "h2": "Ne zaman destek almalı?"
+        },
+        {
+          "p": "Uzun süredir uykuya dalmakta zorlanma, sık uyanma, yüksek sesli horlama ya da gün içinde belirgin uyku hâli varsa bunu çocuğunuzun doktoruyla konuşmak iyi olur. Bu yazı genel bilgi verir; çocuğunuza özel değerlendirmenin yerini tutmaz."
+        }
+      ]
+    },
+    {
+      "slug": "aile-medya-plani",
+      "kategori": "aile",
+      "baslik": "Aile medya planı: ekran kurallarını birlikte yazmak",
+      "ozet": "Ekran süresini her gün yeniden pazarlık etmek yerine, ailece birkaç açık kural yazmanın yolları.",
+      "govde": [
+        {
+          "p": "Tablet, telefon, televizyon, oyun konsolu… Ekranlar okul çağındaki çocukların hem eğlencesinin hem ödevinin bir parçası. Bu yüzden \"ekran olsun mu?\" sorusu yerini çoğu evde \"ne zaman, ne kadar, ne için?\" sorusuna bırakıyor."
+        },
+        {
+          "h2": "Bir plan fikri"
+        },
+        {
+          "p": "Amerikan Pediatri Akademisi'nin dijital medya raporu, ailelerin kendilerine özel bir \"aile medya kullanım planı\" yapmasını öneriyor: ekran zamanını öteki etkinliklerle dengelemek, içeriğe sınır koymak ve tutarlı kurallar belirlemek [[ReidChassiakos2016]]. Plan, her evin kendi ihtiyacına göre yazılır; herkese tek bir doğru sayı yoktur."
+        },
+        {
+          "h2": "Planda neler olabilir?"
+        },
+        {
+          "liste": [
+            "Ekransız zamanlar: ör. yemek masası, yatmadan önceki saat.",
+            "Ekransız yerler: ör. yatak odası; cihazlar geceyi başka bir odada geçirir.",
+            "Hafta içi ve hafta sonu için ayrı süreler.",
+            "Hangi içeriklerin, hangi uygulamaların uygun olduğu.",
+            "Ödev için ekran ile eğlence için ekranın ayrımı."
+          ]
+        },
+        {
+          "h2": "Kuralı çocukla birlikte yazın"
+        },
+        {
+          "p": "Okul çağındaki çocuklara söz hakkı tanımak, kurallara sahip çıkmalarını kolaylaştırabilir. Planı birlikte konuşun, yazın ve herkesin görebileceği bir yere asın. Yetişkinlerin de aynı kurallara uyması, örneğin yemekte telefonun masada olmaması, planı inandırıcı kılar."
+        },
+        {
+          "h2": "Planı gözden geçirin"
+        },
+        {
+          "p": "Okulun açılması, tatil ya da yeni bir cihaz planı değiştirebilir. Birkaç ayda bir oturup neyin işe yaradığını, neyin değişmesi gerektiğini konuşmak, kuralların zamanla eskimesini önler."
+        }
+      ]
+    },
+    {
+      "slug": "aile-sofrasi",
+      "kategori": "aile",
+      "baslik": "Aile sofrası: haftada birkaç ortak öğün",
+      "ozet": "Ortak aile yemekleri üzerine araştırmalar ne söylüyor, yoğun haftalarda sofrayı nasıl korursunuz?",
+      "govde": [
+        {
+          "p": "İş, okul, kurslar… Pek çok ailede herkesin aynı anda sofraya oturması haftada birkaç kez mümkün oluyor. Bu birkaç öğünün değeri, düşündüğümüzden fazla olabilir."
+        },
+        {
+          "h2": "Araştırmalar ne diyor?"
+        },
+        {
+          "p": "17 çalışmayı bir araya getiren bir meta-analizde, haftada üç ya da daha fazla ortak aile yemeği yapılması; sağlıklı kilo, daha iyi beslenme alışkanlıkları ve daha az sağlıksız yeme davranışıyla ilişkili bulunmuş [[Hammons2011]]. Bu bir ilişkidir; ortak yemeğin tek başına bu sonuçları doğurduğu anlamına gelmez. Ama sofranın bir buluşma yeri olduğunu hatırlatır."
+        },
+        {
+          "h2": "Sofrayı kolaylaştıran küçük kararlar"
+        },
+        {
+          "liste": [
+            "Haftanın hangi akşamlarının \"aile yemeği\" olduğunu baştan belirleyin; her akşam olmak zorunda değil.",
+            "Kahvaltı ya da hafta sonu öğlen yemeği de sayılır.",
+            "Masada ekran olmaması, konuşmaya yer açar.",
+            "Çocuğa küçük bir görev verin: masayı kurmak, su koymak, salata karıştırmak."
+          ]
+        },
+        {
+          "h2": "Ne konuşmalı?"
+        },
+        {
+          "p": "Sofrada sınav notu ya da günün sorunları yerine herkesin bir şey anlatabileceği basit sorular işe yarar: \"Bugün seni ne güldürdü?\", \"Yarın neyi merak ediyorsun?\" Yemeğin kendisi üzerine pazarlıktan çok, birlikte geçirilen vakte odaklanmak sofrayı daha keyifli kılar."
+        }
+      ]
+    },
+    {
+      "slug": "her-gun-hareket",
+      "kategori": "aile",
+      "baslik": "Her gün hareket: okul çağı için öneriler",
+      "ozet": "Dünya Sağlık Örgütü'nün 5–17 yaş için fiziksel etkinlik önerileri ve bunları günlük hayata yaymanın kolay yolları.",
+      "govde": [
+        {
+          "p": "Okul çağındaki çocukların günü giderek daha çok oturarak geçiyor: sınıfta, serviste, ödev masasında, ekran başında. Hareket ise çoğu zaman haftada bir iki spor dersine sıkışıyor."
+        },
+        {
+          "h2": "Öneri ne?"
+        },
+        {
+          "p": "Dünya Sağlık Örgütü'nün 2020 kılavuzu, 5–17 yaş çocuk ve gençlerin hafta boyunca günde ortalama en az 60 dakika orta ya da yüksek yoğunlukta, çoğunlukla aerobik etkinlik yapmasını öneriyor. Kas ve kemiği güçlendiren etkinliklerin haftada en az üç gün yer alması ve oturarak geçen sürenin, özellikle eğlence amaçlı ekran süresinin, sınırlanması da öneriler arasında [[Bull2020]]."
+        },
+        {
+          "h2": "60 dakika tek seferde olmak zorunda değil"
+        },
+        {
+          "p": "Bu süre gün içine dağılabilir: okula yürümek, teneffüste koşmak, akşam bisiklet, hafta sonu parkta oyun. Önemli olan haftanın toplamında hareketin düzenli yer almasıdır."
+        },
+        {
+          "h2": "Evde kolaylaştırmak"
+        },
+        {
+          "liste": [
+            "Yakın mesafeleri yürüyerek gitmek.",
+            "Akşam yemeğinden sonra kısa bir aile yürüyüşü.",
+            "İp atlama, top, dans gibi az malzeme isteyen oyunlar.",
+            "Çocuğun sevdiği bir sporu denemesine fırsat vermek; zorlamak yerine keşfettirmek."
+          ]
+        },
+        {
+          "p": "Yetişkinlerin de hareket ettiğini görmek, çocuk için güçlü bir davettir. Bir hareket adımını haftalık aile rutinine eklemek, onu \"fırsat olursa\" yapılan bir iş olmaktan çıkarır."
+        }
+      ]
+    },
+    {
+      "slug": "odev-saati",
+      "kategori": "aile",
+      "baslik": "Ödev saatini kolaylaştırmak",
+      "ozet": "İlkokulda ödevin asıl kazancı alışkanlık olabilir. Masayı, saati ve sizin rolünüzü sadeleştirmenin yolları.",
+      "govde": [
+        {
+          "p": "Ödev saati birçok evde günün en gergin anlarından biri. Çocuk yorgun, ebeveyn yorgun; sayfa uzun, dikkat kısa. Ödevin amacını ve sizin rolünüzü netleştirmek bu saati hafifletebilir."
+        },
+        {
+          "h2": "Araştırmalar ne söylüyor?"
+        },
+        {
+          "p": "Ödev ve başarı üzerine yapılan geniş bir derlemede, ödevle akademik başarı arasındaki ilişkinin ortaokul ve lisede ilkokula göre daha güçlü olduğu görülmüş [[Cooper2006]]. Bu, ilkokulda ödevin gereksiz olduğu anlamına gelmez; bu yaşta ödevin değeri daha çok düzenli çalışma alışkanlığı ve sorumluluk duygusu olabilir."
+        },
+        {
+          "h2": "Sabit bir saat ve yer"
+        },
+        {
+          "liste": [
+            "Her gün aynı saat: ör. okul sonrası kısa bir dinlenmenin ardından.",
+            "Aynı yer: sessiz, ekransız, malzemelerin hazır olduğu bir masa.",
+            "Uzun ödevi parçalara bölmek: kısa çalışma, kısa mola.",
+            "Bittiğinde çantanın ertesi gün için hazırlanması."
+          ]
+        },
+        {
+          "h2": "Sizin rolünüz"
+        },
+        {
+          "p": "Ödevi çocuğun yerine yapmak yerine yanında olmak, ilkokul yıllarında en sağlıklı rolüdür: başlamasına yardım edin, takıldığında soru sorarak yönlendirin, bitirdiğinde emeğini fark edin. Ödev sürekli gözyaşıyla bitiyorsa ya da çocuğunuz okulda zorlanıyorsa, bunu öğretmeniyle konuşmak iyi bir adımdır."
+        }
+      ]
+    },
+    {
+      "slug": "duyguyu-adlandirmak",
+      "kategori": "aile",
+      "baslik": "Duyguyu adlandırmak: zor anlarda kısa cümleler",
+      "ozet": "Öfke, hayal kırıklığı, kaygı… Çocuğun duygusunu adlandırmak, zor anı yatıştırmanın ilk adımı olabilir.",
+      "govde": [
+        {
+          "p": "Bir oyun kaybedildiğinde, bir plan değiştiğinde ya da bir şey istenildiği gibi gitmediğinde çocuklar güçlü duygular yaşar. O anda yetişkinin ilk refleksi çoğu zaman sorunu hemen çözmek ya da duyguyu küçültmektir: \"Bunda üzülecek ne var?\""
+        },
+        {
+          "h2": "Önce duyguyu görün"
+        },
+        {
+          "p": "Duyguyu adlandırmak, çocuğa iç dünyasında olanı anlamlandırmak için bir kelime verir: \"Oyun bittiği için kızgınsın.\" Bu cümle davranışı onaylamaz; sadece duygunun görüldüğünü söyler. Duygusunun görüldüğünü hissetmek, çocuğun sakinleşmesine yardım edebilir."
+        },
+        {
+          "h2": "Duygu ile davranışı ayırın"
+        },
+        {
+          "p": "Her duygu kabul edilebilir, her davranış değil. \"Kızgın olabilirsin, ama kardeşine vurmak olmaz\" gibi bir cümle hem duyguyu tanır hem sınırı korur. Sınırı sakin ve kısa söylemek, uzun açıklamalardan daha iyi anlaşılır."
+        },
+        {
+          "h2": "Zor anda kısa, sonra konuşma"
+        },
+        {
+          "liste": [
+            "Zor anın ortasında az konuşun, yanında olun.",
+            "Sakinleşince birlikte konuşun: ne oldu, ne hissetti, bir dahaki sefere ne yapılabilir?",
+            "Duygu kelimelerini çoğaltın: kızgın, kırgın, hayal kırıklığına uğramış, endişeli, utanmış.",
+            "Kendi duygunuzu da adlandırın: \"Ben de şu an biraz gerginim, bir nefes alıyorum.\""
+          ]
+        },
+        {
+          "p": "Duyguları adlandırmak zamanla çocuğun kendi duygularını fark etmesine ve anlatmasına yardım eder. Zor anlar uzun süredir çok sık ve yoğun yaşanıyorsa, bir uzmandan destek almak iyi bir seçenek olabilir."
+        }
+      ]
+    }
+  ],
+  "kaynaklar": {
+    "Paruthi2016": {
+      "kunye": "Paruthi, S., Brooks, L. J., D'Ambrosio, C., Hall, W. A., Kotagal, S., Lloyd, R. M., Malow, B. A., Maski, K., Nichols, C., Quan, S. F., Rosen, C. L., Troester, M. M., & Wise, M. S. (2016). Recommended amount of sleep for pediatric populations: A consensus statement of the American Academy of Sleep Medicine. *Journal of Clinical Sleep Medicine, 12*(6), 785–786.",
+      "doi": "10.5664/jcsm.5866",
+      "pmid": "27250809"
+    },
+    "ReidChassiakos2016": {
+      "kunye": "Reid Chassiakos, Y. L., Radesky, J., Christakis, D., Moreno, M. A., Cross, C., & Council on Communications and Media. (2016). Children and adolescents and digital media. *Pediatrics, 138*(5), e20162593.",
+      "doi": "10.1542/peds.2016-2593",
+      "pmid": "27940795"
+    },
+    "Hammons2011": {
+      "kunye": "Hammons, A. J., & Fiese, B. H. (2011). Is frequency of shared family meals related to the nutritional health of children and adolescents? *Pediatrics, 127*(6), e1565–e1574.",
+      "doi": "10.1542/peds.2010-1440",
+      "pmid": "21536618"
+    },
+    "Bull2020": {
+      "kunye": "Bull, F. C., Al-Ansari, S. S., Biddle, S., ve diğerleri (2020). World Health Organization 2020 guidelines on physical activity and sedentary behaviour. *British Journal of Sports Medicine, 54*(24), 1451–1462.",
+      "doi": "10.1136/bjsports-2020-102955",
+      "pmid": "33239350"
+    },
+    "Cooper2006": {
+      "kunye": "Cooper, H., Robinson, J. C., & Patall, E. A. (2006). Does homework improve academic achievement? A synthesis of research, 1987–2003. *Review of Educational Research, 76*(1), 1–62.",
+      "doi": "10.3102/00346543076001001",
+      "pmid": ""
+    }
+  }
+}
