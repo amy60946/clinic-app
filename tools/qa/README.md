@@ -22,6 +22,10 @@ ve paneli, Hesap › Görünüm'de Koyu ↔ Açık geçişini, takvimin dört g�
 (`demo.family_limit` = 1) gezer. `THEME` Playwright'ın `colorScheme`'ini verir (Görünüm "Sistem" ona uyar); ekran
 görüntüleri `deviceScaleFactor` 1 ile.
 
+**Erişilebilirlik (11 Aralık 2026):** `A11Y=1` her adımda axe-core ile WCAG 2.1 A/AA denetimi yapar (kurulum
+`npm i -g axe-core`); bulgular adım satırına ve sonda kural başına özete yazılır. Bu ortamda tarayıcı indirilemediği için
+GitHub'da çalışır: Actions › Erişilebilirlik › Run workflow (haftada bir de kendiliğinden), özet iş sayfasında.
+
 Dört deneme hesabıyla (uzman@, ekip@, ada@, bitti@) ana ekran, pencereler, Kaynak kütüphanesi, danışanın bütün
 bölümleri (Ebeveyn Eğitimi ve Davranışlar ve Olaylar dahil, iki "Ebeveyn deneyimini önizle" akışı uçtan uca), takvim ve
 ayarlar gezilir. Varsayılan geçiş Takip Planı kapalıyken (uzaktan ayar `care_plan` yok; lansman düzeni: menü aç/kapat, örnekli anlatım
