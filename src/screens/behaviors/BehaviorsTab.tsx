@@ -46,6 +46,7 @@ import { fillSlots } from '../../lib/behaviorSuggest';
 import { MAX_OPTIONS } from '../../lib/behaviors';
 import { childBand } from '../../lib/routineCore';
 import TopicCard from '../../components/TopicCard';
+import { behaviorPill, type BehaviorPill } from '../../lib/behaviorPill';
 import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
@@ -219,6 +220,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const previewOf = (bs: TargetBehavior[]): PreviewBehavior[] => bs.map((b) => ({ id: b.id, title: b.title, strategies: b.strategies, log_types: b.log_types,
     parent_logging: b.parent_logging, antecedent_options: b.antecedent_options, consequence_options: b.consequence_options }));
   const incidentsOf = (id: string) => incidents.filter((i) => i.behavior_id === id);
+  // kartın hap özeti (12 Aralık 2026): son 14 gün ve önceki 14 gün, olumlu tepki payı, Bulgu / Öneri
+  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, b.direction !== 'increase', b.parent_logging);
   const abcCount = others.filter((r) => r.kind === 'abc').length;
 
   const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
@@ -237,7 +240,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   );
   const headAction = (b: TargetBehavior) => (b.archived ? restoreBtn(b) : <IconButton name="settings-outline" label="Hedef davranış ayarları" onPress={gear(b)} />);
   const detailOf = (b: TargetBehavior) => (
-    <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} hl={hl} rowRef={rowRef} allOpen={desktop} cards={!desktop}
+    <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} pill={b.archived ? null : pillOf(b)} hl={hl} rowRef={rowRef} allOpen={desktop} cards={!desktop}
       phases={phases ? phasesOf(b.id) : null} phaseList={phases ? (
         <PhaseList bare phases={phasesOf(b.id)} tasks={data.tasks} readOnly={b.archived}
           onAdd={() => setPhaseSheet({ behavior: b, edit: null, kind: 'intervention' })}
@@ -251,7 +254,9 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     if (topic) {
       return (
         <TopicCard key={b.id} topic={{ ...topic, sub: `${topic.sub}${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}` }} line={false} onPress={() => open(b)}
-          selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row" />
+          selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row">
+          <PillLine p={pillOf(b)} onPress={() => open(b)} />
+        </TopicCard>
       );
     }
     return (
@@ -412,7 +417,38 @@ function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right }: {
 // Ayrıntının içi (telefonda pencere, geniş ekranda sağdaki alan): açıklama + özetli açılır satırlar. Kapalı satır içindekini tek
 // satırda özetler (ilk strateji, son işaret, son olay); "Olaylar" açık gelir. Geniş ekranda (allOpen) hepsi açık gelir.
 type FoldId = 'strategies' | 'phases' | 'incidents';
-function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef, allOpen, cards }: {
+// Kapalı kartın hap satırı: kademe etiketi + tek satır sayı (renk yalnız veride)
+const PILL_FG = { good: colors.ok, bad: colors.danger, neutral: colors.muted };
+const PILL_BG = { good: colors.okBg, bad: colors.dangerBg, neutral: colors.inset };
+function PillLine({ p, onPress }: { p: BehaviorPill; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityLabel={`${p.tier}. ${p.line}`} style={styles.pillLine}>
+      <Text style={[styles.pillTag, { backgroundColor: PILL_BG[p.tone], color: PILL_FG[p.tone] }]} numberOfLines={1}>{p.tier}</Text>
+      <Text style={styles.pillText} numberOfLines={2}>{p.line}</Text>
+    </Pressable>
+  );
+}
+function PillBoxes({ p }: { p: BehaviorPill }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {p.evaluation.length > 0 && (
+        <View style={[styles.pbox, { backgroundColor: PILL_BG[p.tone] }]}>
+          <Text style={[styles.pkick, { color: p.tone === 'neutral' ? colors.text : PILL_FG[p.tone] }]}>{`${p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu'} · ${p.tier.toLocaleLowerCase('tr-TR')}`}</Text>
+          {p.evaluation.map((t, i) => <Text key={i} style={styles.ptext}>{p.evaluation.length > 1 ? `• ${t}` : t}</Text>)}
+        </View>
+      )}
+      {p.advice.length > 0 && (
+        <View style={[styles.pbox, { backgroundColor: colors.inset }]}>
+          <Text style={[styles.pkick, { color: colors.text }]}>{p.advice.length > 1 ? 'Öneriler' : 'Öneri'}</Text>
+          {p.advice.map((t, i) => <Text key={i} style={styles.ptext}>{p.advice.length > 1 ? `• ${t}` : t}</Text>)}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function BehaviorDetail({ behavior: b, incidents, pill, phases, phaseList, hl, rowRef, allOpen, cards }: {
+  pill: BehaviorPill | null;
   behavior: TargetBehavior; incidents: Incident[]; phases: BehaviorPhase[] | null; phaseList: React.ReactNode; hl: string | null; rowRef: RowRef; allOpen: boolean;
   cards: boolean;   // dar ekran: tablo yerine olay kartları (yeniden eskiye)
 }) {
@@ -426,6 +462,7 @@ function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef,
   const showPhases = !!phases && !(b.archived && !phases.length);
   return (
     <View style={{ gap: 10 }}>
+      {pill && <PillBoxes p={pill} />}
       {!!b.description && <Text style={styles.body}>{b.description}</Text>}
       {b.strategies.length > 0 && (
         <Fold title="Stratejiler" count={b.strategies.length} open={open.strategies} onToggle={() => flip('strategies')}
@@ -809,8 +846,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 16, paddingRight: 12, ...shadow.card },
   rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingLeft: 14, minHeight: 64 },
   rowOn: { borderColor: colors.ink },
-  fold: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2, paddingVertical: 12, minHeight: 48 },
+  // bölümler ince çizgiyle değil, açık gri dolgulu yuvarlak kutuyla ayrılır (kullanıcı isteği 12 Aralık 2026)
+  fold: { backgroundColor: colors.soft, borderRadius: radius.sm, paddingHorizontal: 10 },
+  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2, paddingVertical: 10, minHeight: 48 },
+  pillLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 14, marginTop: -4 },
+  pillTag: { fontSize: 11, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', flexShrink: 0 },
+  pillText: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 18, color: colors.text },
+  pbox: { borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 3 },
+  pkick: { fontSize: 12, fontWeight: '800' },
+  ptext: { fontSize: 13.5, lineHeight: 19, color: colors.text },
   foldTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   foldCount: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
   foldBody: { paddingHorizontal: 2, paddingBottom: 12, gap: 6 },

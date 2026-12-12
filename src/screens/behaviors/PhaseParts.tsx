@@ -307,7 +307,7 @@ const st = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   label: { fontSize: 13, fontWeight: '700', color: colors.text },
   formLabel: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 4 },   // ince ayraç yok (12 Aralık 2026)
   title: { fontSize: 14, fontWeight: '700', color: colors.text, flexShrink: 1 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, flexShrink: 1 },
   small: { fontSize: 12.5, color: colors.muted, flexShrink: 1 },
