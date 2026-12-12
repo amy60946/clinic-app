@@ -2,6 +2,7 @@
 
 Yalnız Android; iOS kayıtları CLAUDE.md ve ortak `DURUM.md`. Ortak Android günlüğü: ortak `android/DURUM.md`. En yeni üstte.
 
+- 2026-12-12 · İlk Android deneme derlemesi başlatıldı (emülatör için APK; imza secret'ları bu depoda yok).
 - 2026-12-11 · Paket adları kullanıcı kararıyla: `com.parentapp.ebeveyn` (Moyo), `com.clinicapp.uzman` (Moyo Mercek, iOS ile aynı), `com.gameapp.oyun` (Moyo Oyun; Java paketi de `com.gameapp.pofi`). Play'de ilk yüklemeden sonra değişmez.
 - 2026-12-11 · build.sh Gradle belleği 6 GB / 2 GB (Moyo'nun ilk derlemesi yayın denetiminde Metaspace ile düşmüştü; aynı betik).
 - 2026-12-11 · Android dosyaları ayrı klasörlerde (`docs/android/`, `tools/android/`); Moyo'dan sonra derlenecek.
