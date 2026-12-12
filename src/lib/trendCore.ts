@@ -50,7 +50,20 @@ export type TrendInput = {
 };
 
 export const TRACE_START = '2026-12-01';      // completion_events o günden beri (geçmiş doldurulmaz)
-export const WEEK_OPTIONS = [4, 8, 12, 16, 26];
+// NAP (Parker ve Vannest 2009, tek-denekli tasarımda örtüşmeme ölçüsü): her önce-sonra hafta çiftinde sonraki hafta hedef
+// yönünde mi; eşitlik yarım sayılır. %50 değişim yok, %100 tam ayrışma. Rapor Ayrıntı'sında (12 Aralık 2026).
+export function nap(A: number[], Z: number[], downGood: boolean): number | null {
+  if (!A.length || !Z.length) return null;
+  let w2 = 0;
+  for (const a of A) for (const z of Z) w2 += (downGood ? z < a : z > a) ? 2 : z === a ? 1 : 0;
+  return (w2 / (2 * A.length * Z.length)) * 100;
+}
+function napLine(A: number[], Z: number[], downGood: boolean, keep: (...xs: (string | number | null | undefined)[]) => void): string {
+  const v = roundHalfUp(nap(A, Z, downGood) ?? 50), pairs = A.length * Z.length;
+  keep(v, pairs);
+  return `Örtüşmeme (NAP) %${v}: ${pairs} önce-sonra hafta çiftinde sonraki haftanın hedef yönünde olma payı (%50 değişim yok, %100 tam ayrışma).`;
+}
+export const WEEK_OPTIONS = [2, 4, 8, 12, 16, 26];   // 2 hafta: kısa dönem (kullanıcı isteği 12 Aralık 2026)
 export const DEFAULT_WEEKS = 12;
 
 /* ---------- Çıktı ---------- */
@@ -269,6 +282,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     const n = valid.length;
     const fmt = (x: number) => (isDur ? `${half(x)} dakika` : half(x));
     const measure = isDur ? 'olay başına süre' : 'olay sayısının';
+    const measureNom = isDur ? 'olay başına süre' : 'olay sayısı';
     const evaluation: string[] = [];
     const advice: string[] = [];
     const lines: string[] = [];          // Ayrıntı satırları (seyir, ilk değişim, örtüşmeyen hafta, müdahale …)
@@ -320,7 +334,13 @@ export function buildTrend(r: TrendInput): TrendReport {
         ? `Haftalık ${measure} ortancası ${fmt(r2.m0)} ve ${fmt(r2.m1)}: belirgin değişim yok.`
         : `Haftalık ${measure} ortancası müdahale öncesi ${r2.a} haftada ${fmt(r2.m0)}, müdahale sonrası ${r2.b} haftada ${fmt(r2.m1)}: ${r2.p === null ? '' : `%${roundHalfUp(r2.p)} `}${dir === 'down' ? 'azaldı' : 'arttı'} (${goodWord(good)} yönde).`);
     } else if (n < 6) {
-      evaluation.push(`Kayıt ${n} hafta; karşılaştırma için en az 6 hafta gerekir.`);
+      // Kısa veri (kullanıcı isteği 12 Aralık 2026): karşılaştırma yerine kademeli ön bilgi; yön ve renk yok.
+      // 1 hafta "İlk izlenim", 2–5 hafta "Erken sinyal" (WWC: bir evrede en az 3, çekincesiz 5 ölçüm).
+      const shown = vv.slice(-4);
+      keep(n, 6 - n, ...shown.map((x) => half(x)));
+      evaluation.push(n <= 1
+        ? `İlk izlenim: ${n ? `ilk haftada haftalık ${measureNom} ${fmt(vv[0])}` : 'henüz tam hafta kaydı yok'}. Eğilim için en az 6 haftalık kayıt gerekir.`
+        : `Erken sinyal (ön bulgu): son ${cnt(shown.length)} haftada haftalık ${measureNom} ${shown.map((x) => fmt(x)).join(' → ')}. Eğilim için ${cnt(6 - n)} hafta daha kayıt gerekir.`);
     } else {
       h = Math.floor(n / 2);
       before = vv.slice(0, h); after = vv.slice(n - h);
@@ -462,7 +482,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     ], table: { columns: ['', ...w.cols.map((_, k) => `${phaseCol.has(k) ? '|' : ''}${k + 1}`)], rows } });
     if (trend) lines.push(trend);
     if (r2) {
-      // R6 ilk değişim ve örtüşmeyen hafta (yalnız R2)
+// R6 ilk değişim ve örtüşmeyen hafta (yalnız R2)
       const l3 = before.slice(-3), f3 = after.slice(0, 3);
       lines.push(`İlk değişim: müdahaleden önceki son 3 haftanın ortancası ${fmt(median(l3))}, sonraki ilk 3 haftanın ${fmt(median(f3))}.`);
       keep(half(median(l3)), half(median(f3)));
@@ -472,12 +492,14 @@ export function buildTrend(r: TrendInput): TrendReport {
       lines.push(isDur
         ? `Örtüşmeyen hafta: müdahale sonrası ${r2.b} haftanın ${poss(k)}, önceki en ${downGood ? 'kısa' : 'uzun'} haftadan (${half(edge)} dk) daha ${downGood ? 'kısa' : 'uzun'}.`
         : `Örtüşmeyen hafta: müdahale sonrası ${r2.b} haftanın ${poss(k)}, önceki dönemin en ${downGood ? 'düşük' : 'yüksek'} haftasından (${half(edge)}) daha ${downGood ? 'düşük' : 'yüksek'}.`);
+      lines.push(napLine(before, after, downGood, keep));
       if (r2.a < 5) lines.push(`Başlangıç ölçümü ${r2.a} hafta: karşılaştırma için yeterli (en az 3) ama kısa.`);
       lines.push(`Dalgalanma: müdahale öncesi ${range(before)}, sonrası ${range(after)}, son 4 hafta ${range(vv.slice(Math.max(0, n - 4)))}${isDur ? ' dakika' : ''}.`);
       keep(range(before), range(after), range(vv.slice(Math.max(0, n - 4))));
     } else if (n >= 6) {
       const l4 = vv.slice(Math.max(0, n - 4));
       lines.push(`Dalgalanma: ilk ${h} hafta ${range(before)}, son ${h} hafta ${range(after)}, son 4 hafta ${range(l4)}${isDur ? ' dakika' : ''}.`);
+      lines.push(napLine(before, after, downGood, keep));
       keep(range(before), range(after), range(l4));
     }
     if (merged.length && !r2) lines.push('Müdahale işareti var ama önce / sonra karşılaştırması için kayıt az (önce en az 3, sonra en az 5 hafta); ilk yarı ile son yarı karşılaştırıldı.');
@@ -610,7 +632,30 @@ export function buildTrend(r: TrendInput): TrendReport {
           ? `${cap(nameGen)} onay oranı ilk 4 haftada %${roundHalfUp(a)}, son 4 haftada %${roundHalfUp(b)}: belirgin değişim yok.`
           : `${cap(nameGen)} onay oranı ilk 4 haftada %${roundHalfUp(a)}, son 4 haftada %${roundHalfUp(b)}: ${d === 'up' ? 'arttı' : 'azaldı'} (${goodWord(d === 'up')}).`);
       } else if (l.planned > 0) {
-        evaluation.push(`${cap(nameGen)} onay oranı için karşılaştırma yapılamadı: kayıt ${withData.length} hafta (en az 5 hafta ve 8 haftalık dönem gerekir).`);
+        // Kısa veri (kullanıcı isteği 12 Aralık 2026): "karşılaştırma yapılamadı" yerine kademeli ön bilgi.
+        // 1 hafta "İlk izlenim", 2 hafta ve üstü "Erken sinyal" (ön bulgu, yön etiketi yok); ayrıca en çok kaçan adım.
+        const shown = withData.slice(-4).map((k) => roundHalfUp(l.rates[k] as number));
+        const all1 = pooled(ids, withData);
+        keep(...shown, withData.length, Math.max(0, 5 - withData.length), all1.p, all1.a);
+        if (withData.length <= 1) {
+          evaluation.push(all1.rate === null
+            ? `İlk izlenim: ${isNone ? 'Rutin dışı adımlar' : routineNom(l.title)} için henüz tam hafta kaydı yok.`
+            : `İlk izlenim: ${nameGen} ilk haftasında planlı ${all1.p} adım gününün ${possLoc(all1.a)} onay var (%${roundHalfUp(all1.rate)}).`);
+        } else {
+          evaluation.push(`Erken sinyal (ön bulgu): ${nameGen} onay oranı son ${cnt(shown.length)} haftada ${shown.map((x) => `%${x}`).join(' → ')}.${withData.length < 5 ? ` Eğilim için ${cnt(5 - withData.length)} hafta daha kayıt gerekir.` : ''}`);
+        }
+        if (!isNone) {
+          let worst: { t: TTask; p: number; a: number } | null = null;
+          for (const t of g.steps) {
+            const gr = grid.get(t.id); if (!gr) continue;
+            let p = 0, a = 0; for (const k of withData) { p += gr.planned[k]; a += gr.approved[k]; }
+            if (p >= 3 && (!worst || a / p < worst.a / worst.p)) worst = { t, p, a };
+          }
+          if (worst && worst.a / worst.p < 0.7) {
+            keep(worst.p, worst.a);
+            advice.push(`En çok kaçan adım ${q(worst.t.title)}: planlı ${worst.p} günün ${possLoc(worst.a)} onaylandı. Seansta bu adımın saatini ve büyüklüğünü sorun.`);
+          }
+        }
       }
       for (const run of runs.slice(0, 2)) {
         const step = addedNear(run.h1);

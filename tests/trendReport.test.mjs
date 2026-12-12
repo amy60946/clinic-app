@@ -211,7 +211,7 @@ test('§2.7 dil: uzman ve aile metinlerinde yasak sözcük yok (tam örnek)', ()
   for (const s of texts) assert.deepEqual(forbiddenIn(s), [], s);
 });
 
-test('§8.2 üç haftalık veri: "Kayıt 3 hafta; …" ve öneri yok', () => {
+test('§8.2 üç haftalık veri: erken sinyal ve öneri yok', () => {
   const started = addDays(mon(9), 2);   // 10. haftanın çarşambası: verinin ilk haftası o hafta
   const t = buildTrend(input({
     behaviors: [B('x', { started_at: at(started), created_at: at(started) })],
@@ -219,7 +219,7 @@ test('§8.2 üç haftalık veri: "Kayıt 3 hafta; …" ve öneri yok', () => {
   }));
   const c = card(t, 'x');
   assert.deepEqual(c.values, [null, null, null, null, null, null, null, null, null, 3, 4, 5]);   // önceki haftalar 0 değil, kayıt yok
-  assert.deepEqual(c.evaluation, ['Kayıt 3 hafta; karşılaştırma için en az 6 hafta gerekir.']);
+  assert.deepEqual(c.evaluation, ['Erken sinyal (ön bulgu): son üç haftada haftalık olay sayısı 3 → 4 → 5. Eğilim için üç hafta daha kayıt gerekir.']);   // 12 Aralık 2026: kısa veride kademeli ön bilgi
   assert.deepEqual(c.advice, []);
   assert.equal(c.result, 'few');
   assert.equal(c.tag.text, 'az veri');

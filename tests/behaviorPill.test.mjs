@@ -35,3 +35,11 @@ test('artırılacak davranışta azalma kırmızı; kısa veride renk yok', () =
   assert.equal(behaviorPill([I(1), I(2)], TODAY, true).tone, 'neutral');
   assert.equal(behaviorPill([I(1), I(2)], TODAY, true).tier, 'İlk izlenim');
 });
+
+test('NAP: tam ayrışma 100, değişim yok 50, eşitlik yarım', async () => {
+  const { nap } = await import('../src/lib/trendCore.ts');
+  assert.equal(nap([5, 6, 7], [1, 2], true), 100);
+  assert.equal(nap([5, 6, 7], [1, 2], false), 0);
+  assert.equal(nap([3, 3], [3, 3], true), 50);
+  assert.equal(nap([], [1], true), null);
+});

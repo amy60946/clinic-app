@@ -114,4 +114,7 @@ test('kısa veri: 3 haftadan az haftalık değerde çizgi son 14 günden, tek se
   const once = b.cards.find((c) => c.id === '__none').steps[0].once;
   assert.deepEqual(once, { date: addDays(TODAY, -3), state: 'approved' });
   assert.equal(card.steps[0].once, null);
+  // rapor: "karşılaştırma yapılamadı" yerine kademeli ön bilgi (12 Aralık 2026)
+  assert.match(trend.routines.evaluation[0], /^(Erken sinyal \(ön bulgu\)|İlk izlenim): /);
+  assert.ok(!trend.routines.evaluation.some((e) => e.includes('karşılaştırma yapılamadı')));
 });
