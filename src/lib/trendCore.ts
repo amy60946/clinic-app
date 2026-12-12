@@ -1169,6 +1169,9 @@ export function buildTrend(r: TrendInput): TrendReport {
   }
   for (const c of bads) family.push(`${c.title} son haftalarda ${moreText(c)}; uzmanınız bunu seansta sizinle konuşacak.`);
   if (time?.focus) family.push(`Zorlanmalar en çok ${time.focus.cluster} ${PART_PL[time.focus.part]} kaydedildi.`);
+  // 12 Aralık 2026 (kullanıcı isteği, aile raporu literatüre göre): kısa veride boş kalmasın; ebeveynin kayıt emeği
+  // yerine kısa bir ön bilgi. Sayı ve öneri yok.
+  if (!family.length && actionDays.length && perWeekAction.filter((x) => x > 0).length < 5) family.push('İlk kayıtlarınız geldi; değişimi görebilmek için birkaç hafta daha kayıt gerekiyor.');
 
   const out: TrendReport = {
     weeks: w.cols, n: N, start: w.start, end: w.end,
