@@ -50,13 +50,14 @@ const CELL: Record<CellState, { label: string }> = {
 };
 
 // Son 7 gün kutusu (yeni görünüm 7 Aralık 2026, renk veride): yeşil dolu = onaylandı, sarı dolu = onay bekliyor, gri dolu =
-// kayıt yok, kırmızı çerçeve = "Yapamam" / ret, kesikli soluk çerçeve = planlı değil. Ayrım yalnız renkle değil, biçimle de
-// (dolu / çerçeve / kesikli). Açıklama yalnız açık kartın altında, kısa tek satır; sonunda "Bugün sayılmaz".
-type BoxKind = 'done' | 'wait' | 'none' | 'no' | 'off';
-const BOX: Record<CellState, BoxKind> = { approved: 'done', waiting: 'wait', declined: 'no', rejected: 'no', retry: 'no', missed: 'none', today: 'off', off: 'off' };
+// kayıt yok, kırmızı çerçeve = "Yapamam" / ret, küçük soluk nokta = planlı değil, ince düz halka = bugün (henüz sayılmaz).
+// 12 Aralık 2026 (kullanıcı: "koyu kesikli yuvarlaklar neyi ifade ediyor?"): önce bugün ve planlı olmayan gün aynı kesikli
+// çerçeveydi; kesikli çizgi büyük kutuda koyu görünüp "kayıt eksik" sanılıyordu. Planlı olmayan gün artık yalnız nokta.
+type BoxKind = 'done' | 'wait' | 'none' | 'no' | 'today' | 'off';
+const BOX: Record<CellState, BoxKind> = { approved: 'done', waiting: 'wait', declined: 'no', rejected: 'no', retry: 'no', missed: 'none', today: 'today', off: 'off' };
 const LEGEND: { kind: BoxKind; label: string }[] = [
   { kind: 'done', label: 'Onaylandı' }, { kind: 'wait', label: 'Bekliyor' }, { kind: 'none', label: 'Yok' },
-  { kind: 'no', label: 'Yapamam / ret' }, { kind: 'off', label: 'Plansız' },
+  { kind: 'no', label: 'Yapamam / ret' }, { kind: 'off', label: 'Plansız' }, { kind: 'today', label: 'Bugün (sayılmaz)' },
 ];
 function Box({ kind, size }: { kind: BoxKind; size: number }) {
   const base = { width: size, height: size, borderRadius: 4 };
@@ -64,7 +65,13 @@ function Box({ kind, size }: { kind: BoxKind; size: number }) {
   if (kind === 'wait') return <View style={[base, { backgroundColor: colors.amber }]} />;
   if (kind === 'none') return <View style={[base, { backgroundColor: colors.inset }]} />;
   if (kind === 'no') return <View style={[base, { borderWidth: 1.5, borderColor: colors.danger }]} />;
-  return <View style={[base, { borderWidth: 1.5, borderColor: colors.faint, borderStyle: 'dashed' }]} />;
+  if (kind === 'today') return <View style={[base, { borderWidth: 1.5, borderColor: colors.muted, borderRadius: size / 2 }]} />;
+  const dot = Math.max(3, Math.round(size * 0.28));
+  return (
+    <View style={[base, { alignItems: 'center', justifyContent: 'center' }]}>
+      <View style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: colors.faint }} />
+    </View>
+  );
 }
 
 // Her adımda bir etiket (satırlar eşit yükseklikte): sınıf renkli, "Değişmedi" ve "Az veri" nötr gri
@@ -132,7 +139,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   const realCards = cards.filter((c) => c.id !== NO_ROUTINE).length;
   const card = (c: RoutineCard, i: number) => (
     <RoutineCardView key={c.id} card={c} topic={built!.topics.get(c.id)!} open={isOpen(c, i)} onToggle={() => toggle(c, i)} first={i === 0}
-      narrow={!two && width < 420} tight={!two && width > 0 && width < 352} onStep={example ? undefined : (s) => setOpen(s.task)} coach={!example} />
+      narrow={!two && width < 420} tight={!two && width > 0 && width < 352} onStep={example ? undefined : (s) => setOpen(s.task)} coach={!example} today={today} />
   );
   return (
     <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== width) setWidth(w); }}>
@@ -163,6 +170,9 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
         </>
       ) : (
         <>
+          {/* Rutin analizi sayfanın ilk içeriği (kullanıcı isteği 12 Aralık 2026; beceri alanı, motive etme, "Yapamam",
+              ebeveynin onaylamadıkları; rapor.md §3.3b) */}
+          <RoutineInsights ctx={inner} wide={width >= 700} />
           {board.support.length > 0 && (
             <Text style={styles.support} accessibilityRole="text">
               <Text style={{ fontWeight: '700' }}>{`Desteğe ihtiyaç duyan ${board.support.length > 1 ? 'adımlar' : 'adım'}: `}</Text>
@@ -188,9 +198,6 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
             </View>
           ) : <View style={{ gap: 14, marginTop: 8 }}>{cards.map(card)}</View>}
 
-
-          {/* Eski "Oranlar" sekmesinin yerinde rutin analizi (beceri alanı, motive etme, "Yapamam", ebeveynin onaylamadıkları; rapor.md §3.3b) */}
-          <RoutineInsights ctx={inner} />
         </>
       )}
 
@@ -239,7 +246,16 @@ function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => v
 
 /* ---------- Rutin kartı ---------- */
 
-function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, onStep, coach }: {
+const ONCE: Record<CellState, string> = {
+  approved: 'onaylandı', waiting: 'onay bekliyor', declined: 'Yapamam', rejected: 'onaylanmadı', retry: 'tekrar dene',
+  missed: 'kayıt yok', today: 'bugün', off: 'planlı değil',
+};
+const onceText = (o: { date: string; state: CellState }, today: string) =>
+  `${shortDay(o.date)} · ${o.state === 'today' && o.date > today ? 'planlı' : ONCE[o.state]}`;
+const shortDay = (d: string) => parseDate(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+
+function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, onStep, coach, today }: {
+  today: string;
   card: RoutineCard; topic: Topic; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; tight: boolean;
   onStep?: (s: StepLine) => void;   // yoksa (örnek veri penceresi) adım satırı dokunulmaz
   coach: boolean;                   // yardım turunun hedefi (örnek veri penceresinde yok)
@@ -267,11 +283,19 @@ function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, on
                   <Text style={styles.step} numberOfLines={2}>{s.task.emoji ? `${s.task.emoji} ` : ''}{s.task.title}</Text>
                   <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]} numberOfLines={1}>{clsName}</Text>
                 </View>
-                <View style={{ width: cellsW, flexDirection: 'row', gap }}>
-                  {s.cells.map((c) => (
-                    <View key={c.date} accessibilityLabel={`${dayName(c.date)}: ${CELL[c.state].label}`}><Box kind={BOX[c.state]} size={size} /></View>
-                  ))}
-                </View>
+                {s.once ? (
+                  // tek seferlik adım: 7 kutu yerine tek durum hapı (12 Aralık 2026)
+                  <View style={[styles.once, { width: cellsW }]} accessibilityLabel={`Tek seferlik, ${onceText(s.once, today)}`}>
+                    <Box kind={BOX[s.once.state]} size={10} />
+                    <Text style={styles.onceText} numberOfLines={1}>{onceText(s.once, today)}</Text>
+                  </View>
+                ) : (
+                  <View style={{ width: cellsW, flexDirection: 'row', gap }}>
+                    {s.cells.map((c) => (
+                      <View key={c.date} accessibilityLabel={`${dayName(c.date)}: ${CELL[c.state].label}`}><Box kind={BOX[c.state]} size={size} /></View>
+                    ))}
+                  </View>
+                )}
                 <Text style={styles.rate}>{pc(s.rate4)}</Text>
               </Pressable>
             );
@@ -279,11 +303,10 @@ function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, on
               ? <CoachTarget key={s.task.id} id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>{row}</CoachTarget>
               : <React.Fragment key={s.task.id}>{row}</React.Fragment>;
           })}
-          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: yeşil dolu onaylandı, sarı dolu bekliyor, gri dolu kayıt yok, kırmızı çerçeve yapamam ya da ret, kesikli çerçeve planlı değil; bugün sayılmaz">
+          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: yeşil dolu onaylandı, sarı dolu bekliyor, gri dolu kayıt yok, kırmızı çerçeve yapamam ya da ret, küçük nokta planlı değil, ince halka bugün; bugün sayılmaz">
             {LEGEND.map((l) => (
               <View key={l.kind} style={styles.legendItem}><Box kind={l.kind} size={10} /><Text style={styles.legendText}>{l.label}</Text></View>
             ))}
-            <View style={styles.legendItem}><Text style={styles.legendText}>Bugün sayılmaz</Text></View>
           </View>
         </View>
       )}
@@ -401,5 +424,7 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, paddingHorizontal: 16, paddingVertical: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendText: { fontSize: 11, color: colors.muted, lineHeight: 15 },
+  once: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 4 },
+  onceText: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.text },
   histRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 10 },
 });

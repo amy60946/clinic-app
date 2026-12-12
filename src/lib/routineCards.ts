@@ -10,12 +10,18 @@ export type StepLine = {
   task: TTask; routine: string; cls: StepClass | null;
   cells: { date: string; state: CellState }[];
   rate4: number | null;   // raporun son 4 haftası: onaylanan ÷ planlanan gün
+  // Tek seferlik adım (tekrarı yok): 7 kutu yerine tek durum hapı (kullanıcı isteği 12 Aralık 2026). Son kaydın günü ve durumu;
+  // kayıt yoksa planlandığı gün. Tekrarlayan adımda null.
+  once: { date: string; state: CellState } | null;
 };
 export type RoutineCard = {
   id: string; title: string; sub: string; steps: StepLine[];
   week: number | null; weekApproved: number; weekPlanned: number;   // son 7 tam gün, havuzlu
   rates: (number | null)[];                                         // rapor penceresi, hafta hafta
   first: number | null; last: number | null;                        // ilk 4 hafta → son 4 hafta (rapor R7)
+  // Son 14 tam gün, gün gün onay oranı (havuzlu; planlı gün yoksa null) ve iki yarısı: 3 haftadan az veride kartın çizgisi
+  // bundan çizilir (kullanıcı isteği 12 Aralık 2026: "2 haftalık data olmasına rağmen çizgi görünmüyor").
+  days: (number | null)[]; prev7: number | null; last7: number | null;
 };
 export type RoutineBoard = {
   dates: string[];            // son 7 tam gün (dün dahil), eskiden yeniye
@@ -73,8 +79,22 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
         return { date, state: dayCell(task, c, date, today) };
       });
       const row = rowOf.get(task.id);
-      return { task, routine: g.title, cls: row?.cls ?? null, cells, rate4: row ? pct(row.approved, row.planned) : null };
+      let once: StepLine['once'] = null;
+      if (!task.recurring) {
+        const own = completions.filter((c) => c.task_id === task.id && c.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0];
+        once = own ? { date: own.date, state: dayCell(task, own, own.date, today) } : { date: task.start_date, state: dayCell(task, undefined, task.start_date, today) };
+      }
+      return { task, routine: g.title, cls: row?.cls ?? null, cells, rate4: row ? pct(row.approved, row.planned) : null, once };
     });
+    const days: (number | null)[] = [];
+    let pa = 0, pp = 0, la = 0, lp = 0;
+    for (let i = 14; i >= 1; i--) {
+      const d = addDays(today, -i);
+      let a = 0, p = 0;
+      for (const task of sorted) if (occursOn(task, d)) { p++; if (comp.get(`${task.id}|${d}`)?.status === 'approved') a++; }
+      days.push(pct(a, p));
+      if (i > 7) { pa += a; pp += p; } else { la += a; lp += p; }
+    }
     const li = lines.findIndex((l) => l.id === id);
     const cmp = li >= 0 ? R!.compare[li] : undefined;
     return {
@@ -83,6 +103,7 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
       rates: li >= 0 ? lines[li].rates.map((x) => (x === null ? null : roundHalfUp(x))) : [],
       first: cmp && cmp.a !== null && cmp.a !== undefined ? roundHalfUp(cmp.a) : null,
       last: cmp && cmp.b !== null && cmp.b !== undefined ? roundHalfUp(cmp.b) : null,
+      days, prev7: pct(pa, pp), last7: pct(la, lp),
     };
   });
   const support = cards.flatMap((c) => c.steps.filter((s) => s.cls === 'Desteğe ihtiyaç duyan'));

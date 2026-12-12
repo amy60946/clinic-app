@@ -89,3 +89,29 @@ test('kıvılcım çizgi: boş haftada kopar, tek hafta nokta olur, 0–100 dı�
   assert.equal(sparkPath([], 100, 20).d, '');
   assert.equal(sparkPath([null, null], 100, 20).last, null);
 });
+
+test('kısa veri: 3 haftadan az haftalık değerde çizgi son 14 günden, tek seferlik adım tek durum', async () => {
+  const { routineTopics, hasLine } = await import('../src/lib/topics.ts');
+  // rutin 16 gün önce başladı: rapor penceresinde en çok 2 tam hafta
+  const start = addDays(TODAY, -16);
+  const tasks = [T('a', { routine_id: 'r1', routine_title: 'Sakin bir akşam', start_date: start }), T('b', { routine_id: 'r1', routine_title: 'Sakin bir akşam', start_date: start }),
+    T('tek', { recurring: false, repeat_kind: null, start_date: addDays(TODAY, -3) })];
+  const comps = [];
+  for (let i = 1; i <= 14; i++) { comps.push(C('a', addDays(TODAY, -i))); if (i <= 5) comps.push(C('b', addDays(TODAY, -i))); }
+  comps.push(C('tek', addDays(TODAY, -3)));
+  const trend = buildTrend({ ...sampleTrendInput(TODAY), tasks, completions: comps, behaviors: [], incidents: [] });
+  const b = routineBoard(tasks, comps, trend, TODAY);
+  const card = b.cards.find((c) => c.id === 'r1');
+  assert.equal(card.days.length, 14);
+  assert.equal(card.days[13], 100);           // dün: iki adım da onaylı
+  assert.equal(card.days[0], 50);             // 14 gün önce: yalnız a
+  assert.equal(card.prev7, 50);
+  assert.equal(card.last7, Math.floor((7 + 5) / 14 * 100 + 0.5));
+  const topic = routineTopics(trend, b).find((t) => t.ref === 'r1');
+  assert.equal(topic.span, '14 gün');
+  assert.equal(topic.tag, null);
+  assert.ok(hasLine(topic));
+  const once = b.cards.find((c) => c.id === '__none').steps[0].once;
+  assert.deepEqual(once, { date: addDays(TODAY, -3), state: 'approved' });
+  assert.equal(card.steps[0].once, null);
+});

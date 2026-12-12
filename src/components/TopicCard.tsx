@@ -67,7 +67,7 @@ function SparkRow({ topic, showTag }: { topic: Topic; showTag: boolean }) {
       <View style={{ alignItems: 'flex-end' }}>
         {/* change '' (Hazırlık › Bak): çizgi 12 haftanın, yön satırı son dönemin; "ilk → son" yazılmaz */}
         <Text style={st.small}>
-          {topic.change === '' ? `${topic.weeks} hafta` : `${topic.weeks} hafta  `}
+          {topic.change === '' ? (topic.span ?? `${topic.weeks} hafta`) : `${topic.span ?? `${topic.weeks} hafta`}  `}
           {topic.change !== '' && <Text style={st.change}>{topic.change ?? 'kayıt az'}</Text>}
         </Text>
         {showTag && <Text style={[st.tag, { color: toneOf(topic.good) }]} numberOfLines={1}>{topic.tag!.text}</Text>}

@@ -80,12 +80,12 @@ test('beceri: ilk 4 hafta yetersizse karşılaştırma ve etiket yok; son 4 haft
   const comps = days(LAST4, 28).map((d) => C('a', d));
   const s = sec(routineInsights(tasks, comps, TODAY), 'skill');
   assert.equal(s.enough, true);
-  assert.deepEqual(s.rows, [{ label: 'Diğer', value: '%100', note: '' }]);
+  assert.deepEqual(s.rows.map((r) => ({ label: r.label, value: r.value, note: r.note })), [{ label: 'Diğer', value: '%100', note: '' }]);
   assert.deepEqual(s.evaluation, ['İlk 4 haftayla karşılaştırmak için yeterli planlı gün yok; son 4 haftanın oranları aşağıda.']);
   assert.equal(s.tag, null);
   // ilk 4 haftada birkaç planlı gün olsa da (10'dan az) "%0 → %100" yazılmaz
   const part = sec(routineInsights([T('c', { start_date: addDays(LAST4, -3) })], days(LAST4, 28).map((d) => C('c', d)), TODAY), 'skill');
-  assert.deepEqual(part.rows, [{ label: 'Diğer', value: '%100', note: '' }]);
+  assert.deepEqual(part.rows.map((r) => ({ label: r.label, value: r.value, note: r.note })), [{ label: 'Diğer', value: '%100', note: '' }]);
   // son 4 haftada 10'dan az planlı gün → bölüm az veri
   const few = sec(routineInsights([T('b', { start_date: addDays(LAST4, 20) })], [], TODAY), 'skill');
   assert.equal(few.enough, false);
