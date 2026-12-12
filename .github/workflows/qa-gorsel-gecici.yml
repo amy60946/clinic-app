@@ -4,9 +4,10 @@ name: QA görsel (geçici, rapor dalı)
 on:
   push:
     branches: [claude/project-thread-8a0xq0]
+    paths-ignore: ['qa-shots/**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -30,6 +31,19 @@ jobs:
             set -- $size
             W=$1 H=$2 OUT="qa-out/$1" node tools/qa/crawl.js > "qa-out/$1.txt" 2>&1 || true
           done
+      - name: Seçili ekran görüntülerini dala yaz (geçici; ana dala alınmadan silinir)
+        run: |
+          rm -rf qa-shots && mkdir -p qa-shots
+          for size in 393 1440; do
+            mkdir -p qa-shots/$size
+            cp qa-out/$size.txt qa-shots/$size/rapor.txt || true
+            for f in qa-out/$size/*.png; do
+              case "$(basename "$f")" in *routine*|*behavior*|*report*|*summary*|*topic*|*insight*|*sample-r*|*client*|*progress*) cp "$f" qa-shots/$size/ ;; esac
+            done
+          done
+          git config user.name "qa-bot"; git config user.email "qa-bot@users.noreply.github.com"
+          git add qa-shots && git commit -qm "QA ekran görüntüleri (geçici) [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
