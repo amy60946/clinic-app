@@ -109,7 +109,7 @@ suggestion-editor: temiz
 suggest-picked-kept: temiz
 suggest-custom: temiz
 notes: temiz
-report: üst üste ["Kayıt az × Ekranı kapatırken ağlama"]
+report: temiz
 report-sample-data: üst üste ["Yatma saati direnci × Sabah rutini","Sabah rutini × Akşam rutini"]
 details: temiz
 home-again: temiz
