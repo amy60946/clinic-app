@@ -307,7 +307,7 @@ function Scene({ id, sidebar }: { id: StepId; sidebar: boolean }) {
     if (id === 'board') return <BoardScene sidebar={sidebar} />;
     if (id === 'session') return <SessionScene sidebar={sidebar} />;
     if (id === 'done') return <DoneScene sidebar={sidebar} />;
-    const active = id === 'routine' ? 'Ev Rutinleri' : id === 'behavior' ? 'Davranışlar ve Olaylar' : 'Rapor';
+    const active = id === 'routine' ? 'Rutin' : id === 'behavior' ? 'Davranış' : 'Rapor';
     return (
       <ClientFrame active={active} sidebar={sidebar}>
         {id === 'routine' ? <RoutineScene /> : id === 'behavior' ? <BehaviorScene /> : <ReportScene narrow={!sidebar} />}
@@ -466,18 +466,18 @@ function BoardScene({ sidebar }: { sidebar: boolean }) {
 
 /* ---------- Danışan ekranı: geniş düzende bölüm menüsü tek kart (Planla · Takip), dar düzende altta yüzen çubuk ---------- */
 
-const PLAN = ['Seanslar', 'Notlar', 'Rapor', 'Danışan Bilgileri'];
-const WATCH = ['Davranışlar ve Olaylar', 'Ev Rutinleri', 'Gelişim'];
+const PLAN = ['Seanslar', 'Notlar', 'Danışan Bilgileri'];
+const WATCH = ['Rutin', 'Davranış', 'Gelişim', 'Rapor'];
 const NAV_ICON: Record<string, Icon> = {
   Seanslar: 'calendar-outline', Notlar: 'create-outline', Rapor: 'print-outline', 'Danışan Bilgileri': 'person-circle-outline',
-  'Davranışlar ve Olaylar': 'locate-outline', 'Ev Rutinleri': 'repeat-outline', Gelişim: 'grid-outline',
+  Davranış: 'locate-outline', Rutin: 'repeat-outline', Gelişim: 'grid-outline',
 };
 
 // Dar düzendeki alt çubuk (1 Aralık 2026): Rapor Gelişim'in içinde
 const BAR: [string, Icon, Icon][] = [
   ['Rutin', 'repeat-outline', 'repeat'], ['Davranış', 'locate-outline', 'locate'], ['Gelişim', 'grid-outline', 'grid'], ['Notlar', 'create-outline', 'create'],
 ];
-const BAR_OF: Record<string, string> = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', Rapor: 'Gelişim' };
+const BAR_OF: Record<string, string> = { Rapor: 'Gelişim' };
 
 function ClientFrame({ active, sidebar, children }: { active: string; sidebar: boolean; children: React.ReactNode }) {
   if (sidebar) {

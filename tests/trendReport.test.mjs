@@ -290,7 +290,7 @@ test('§8.5 pencere 1 Aralık 2026\'dan önce: "Geri alma kaydı …" uyarısı,
   assert.equal(t.routines.steps[0].undo, null);
   const table = t.routines.details.find((d) => d.title === 'Son 4 hafta, adım başına');
   assert.equal(table.table.rows[0].at(-1), '—');
-  assert.ok(table.lines.includes('Geri aldı: kayıt 1 Aralık 2026\'dan beri tutuluyor; önceki günler için "—".'));
+  assert.ok(table.lines.includes('Geri aldı: 1 Aralık 2026\'dan beri kaydediliyor; öncesi "—".'));
 });
 
 test('R9 geri alma: pencere izden sonra başlıyorsa sayılır (undo + old_status pending)', () => {
@@ -544,7 +544,7 @@ test('R10 zaman dağılımı: yoğunlaşma, öne çıkan hücre, az kayıt', () 
   assert.equal(t.time.family, "Zorlanmaların çoğu hafta içi akşamları kaydedildi (20 kaydın 20'si), en çok pazartesi ve salı akşamları.");
   // hedef davranışa bağlı olmayan olay ve eski kayıt haritaya girmez
   assert.equal(t.time.total, 20);
-  assert.ok(t.time.details[0].lines.includes('Haritaya girmeyen kayıtlar: hedef davranışa bağlı olmayan 1 olay, eski davranış kaydı 1.'));
+  assert.ok(t.time.details[0].lines.includes('Haritada yok: hedefe bağlı olmayan 1 olay, eski kayıt 1.'));
   // 15 olaydan az ya da 30 günden kısa: ısı haritası yok
   const few = buildTrend(input({ behaviors: [B('x')], incidents: incidents.slice(0, 14) }));
   assert.equal(few.time.enough, false);
