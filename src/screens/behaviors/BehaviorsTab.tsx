@@ -432,8 +432,8 @@ function PillBoxes({ p }: { p: BehaviorPill }) {
   return (
     <View style={{ gap: 8 }}>
       {p.evaluation.length > 0 && (
-        <View style={[styles.pbox, { backgroundColor: PILL_BG[p.tone] }]}>
-          <Text style={[styles.pkick, { color: p.tone === 'neutral' ? colors.text : PILL_FG[p.tone] }]}>{`${p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu'} · ${p.tier.toLocaleLowerCase('tr-TR')}`}</Text>
+        <View style={[styles.pbox, { backgroundColor: p.tone === 'neutral' ? colors.blueBg : PILL_BG[p.tone] }]}>
+          <Text style={[styles.pkick, { color: p.tone === 'neutral' ? colors.blue : PILL_FG[p.tone] }]}>{`${p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu'} · ${p.tier.toLocaleLowerCase('tr-TR')}`}</Text>
           {p.evaluation.map((t, i) => <Text key={i} style={styles.ptext}>{p.evaluation.length > 1 ? `• ${t}` : t}</Text>)}
         </View>
       )}
@@ -835,7 +835,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
 const styles = StyleSheet.create({
   pane: { gap: 12, minHeight: 340 },   // kısa içerikte de sağa sola kaydırılacak alan kalsın
   split: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
-  listCol: { width: 264, flexShrink: 0, gap: 10 },
+  listCol: { width: 320, flexShrink: 0, gap: 10 },   // 12 Aralık 2026: kartın hap satırı sığsın (önce 264)
   detailCol: { flex: 1, minWidth: 0, gap: 14 },
   splitStack: { flexDirection: 'column', alignItems: 'stretch' },
   listStack: { width: '100%' },

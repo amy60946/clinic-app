@@ -60,7 +60,7 @@ function Strip({ topic }: { topic: Topic }) {
   return (
     <View style={st.strip} accessible accessibilityLabel={topic.label}>
       <View>
-        <Text style={st.big}>{topic.value}</Text>
+        <Text style={st.big}>{topic.value === '–' ? 'Kayıt yok' : topic.value}</Text>
         <Text style={st.small}>{topic.valueNote}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -202,7 +202,7 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
       style={({ pressed }) => [st.pill, pressed && { transform: [{ scale: 0.98 }] }]}>
       <Ionicons name="pin" size={13} color={colors.ink} />
       <Text style={st.pillTitle} numberOfLines={1}>{topic.title}</Text>
-      <Text style={st.pillVal}>{topic.value}</Text>
+      <Text style={st.pillVal}>{topic.value === '–' ? 'kayıt yok' : topic.value}</Text>
       {!!a && <Text style={[st.pillVal, { color: toneOf(topic.good) }]}>{a}</Text>}
       {hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
       <Ionicons name="chevron-up" size={15} color={colors.muted} />

@@ -18,6 +18,9 @@ type Tone = 'good' | 'bad' | 'neutral';
 const toneOfSection = (s: Section): Tone => (!s.enough || !s.tag || s.tag.good === null ? 'neutral' : s.tag.good ? 'good' : 'bad');
 const FG = { good: colors.ok, bad: colors.danger, neutral: colors.muted };
 const BG = { good: colors.okBg, bad: colors.dangerBg, neutral: colors.inset };
+// Bulgu kutusu nötr durumda da Öneri'nin grisinden ayrılsın: açık mavi bilgi tonu
+const FIND_BG = { good: colors.okBg, bad: colors.dangerBg, neutral: colors.blueBg };
+const FIND_FG = { good: colors.ok, bad: colors.danger, neutral: colors.blue };
 const BAR = { good: colors.ok, bad: colors.danger, neutral: colors.muted };
 const ICON = { skill: 'school-outline', motivation: 'pulse-outline', decline: 'hand-left-outline', reject: 'close-circle-outline' } as const;
 
@@ -49,8 +52,8 @@ function Bars({ rows }: { rows: InsightRow[] }) {
 }
 
 function Box({ kicker, items, tone }: { kicker: string; items: string[]; tone: Tone | 'advice' }) {
-  const bg = tone === 'advice' ? colors.inset : BG[tone];
-  const fg = tone === 'advice' ? colors.text : tone === 'neutral' ? colors.text : FG[tone];
+  const bg = tone === 'advice' ? colors.inset : FIND_BG[tone];
+  const fg = tone === 'advice' ? colors.text : FIND_FG[tone];
   return (
     <View style={[st.box, { backgroundColor: bg }]}>
       <Text style={[st.kicker, { color: fg }]}>{kicker}</Text>
@@ -61,7 +64,8 @@ function Box({ kicker, items, tone }: { kicker: string; items: string[]; tone: T
 
 function InsightCard({ s, open, onToggle }: { s: Section; open: boolean; onToggle: () => void }) {
   const tone = toneOfSection(s);
-  const lead = s.enough ? s.evaluation[0] ?? '' : s.need || 'Kayıt az.';
+  // kapalı karttaki bulgu, büyük sayının anlattığı şeyle aynı olsun (ör. en düşük beceri alanı)
+  const lead = s.enough ? (s.evaluation.find((e) => !!s.headlineNote && e.includes(s.headlineNote)) ?? s.evaluation[0] ?? '') : s.need || 'Kayıt az.';
   return (
     <View style={st.card}>
       <Pressable testID="insight-row" onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}
@@ -72,7 +76,7 @@ function InsightCard({ s, open, onToggle }: { s: Section; open: boolean; onToggl
             <Ionicons name={ICON[s.key]} size={16} color={tone === 'neutral' ? colors.text : FG[tone]} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={st.title} numberOfLines={1}>{s.title}</Text>
+            <Text style={st.title} numberOfLines={2}>{s.title}</Text>
             {s.enough && s.tag && <Text style={[st.pill, { backgroundColor: BG[tone], color: tone === 'neutral' ? colors.muted : FG[tone] }]} numberOfLines={1}>{s.tag.text}</Text>}
           </View>
           {s.enough && (
@@ -125,8 +129,13 @@ export default function RoutineInsights({ ctx, wide }: { ctx: ClientCtx; wide?: 
     <View style={st.wrap}>
       <Text style={st.heading}>{`Rutin analizi · son ${res.weeks} hafta`}</Text>
       {wide ? (
-        <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
-          {[0, 1].map((col) => <View key={col} style={{ flex: 1, minWidth: 0, gap: 14 }}>{cards.filter((_, i) => i % 2 === col)}</View>)}
+        // satır satır (okuma sırası korunur): açılan kart kendi satırını uzatır, öteki kart yerinde kalır
+        <View style={{ gap: 14 }}>
+          {[0, 2].map((r) => (
+            <View key={r} style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+              {cards.slice(r, r + 2).map((c, i) => <View key={i} style={{ flex: 1, minWidth: 0 }}>{c}</View>)}
+            </View>
+          ))}
         </View>
       ) : <View style={{ gap: 12 }}>{cards}</View>}
     </View>

@@ -40,7 +40,7 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
         </View>
         {right ?? (
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={st.big}>{topic.value}</Text>
+            {topic.value === '–' ? <Text style={st.none}>Kayıt yok</Text> : <Text style={st.big}>{topic.value}</Text>}
             <Text style={st.small}>{topic.valueNote}</Text>
           </View>
         )}
@@ -98,6 +98,7 @@ const st = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '600', color: colors.text, lineHeight: 21 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
+  none: { fontSize: 13, fontWeight: '600', color: colors.muted, lineHeight: 26 },
   sparkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   change: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },

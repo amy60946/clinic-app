@@ -98,7 +98,7 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
     const li = lines.findIndex((l) => l.id === id);
     const cmp = li >= 0 ? R!.compare[li] : undefined;
     return {
-      id, title: g.title, sub: routineSub(sorted), steps,
+      id, title: g.title, sub: id === NONE ? `${sorted.length} adım` : routineSub(sorted), steps,
       week: pct(wa, wp), weekApproved: wa, weekPlanned: wp,
       rates: li >= 0 ? lines[li].rates.map((x) => (x === null ? null : roundHalfUp(x))) : [],
       first: cmp && cmp.a !== null && cmp.a !== undefined ? roundHalfUp(cmp.a) : null,

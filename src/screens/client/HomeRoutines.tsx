@@ -63,13 +63,13 @@ function Box({ kind, size }: { kind: BoxKind; size: number }) {
   const base = { width: size, height: size, borderRadius: 4 };
   if (kind === 'done') return <View style={[base, { backgroundColor: colors.ok }]} />;
   if (kind === 'wait') return <View style={[base, { backgroundColor: colors.amber }]} />;
-  if (kind === 'none') return <View style={[base, { backgroundColor: colors.inset }]} />;
+  if (kind === 'none') return <View style={[base, { backgroundColor: colors.faint }]} />;   // beyaz kartta görünsün (12 Aralık 2026)
   if (kind === 'no') return <View style={[base, { borderWidth: 1.5, borderColor: colors.danger }]} />;
   if (kind === 'today') return <View style={[base, { borderWidth: 1.5, borderColor: colors.muted, borderRadius: size / 2 }]} />;
-  const dot = Math.max(3, Math.round(size * 0.28));
+  const dot = Math.max(4, Math.round(size * 0.34));
   return (
     <View style={[base, { alignItems: 'center', justifyContent: 'center' }]}>
-      <View style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: colors.faint }} />
+      <View style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: colors.muted, opacity: 0.45 }} />
     </View>
   );
 }
