@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Android derlemesi (Linux): expo prebuild + Gradle. iOS düzeninin (tools/ci/ios-testflight.sh) Android karşılığı. Moyo (parent-app) ile aynı dosya, eşit tutulur.
 # Çıktı:
-#   - ANDROID_KEYSTORE_B64 varsa: Play'e yüklenecek imzalı AAB (bundleRelease, yükleme anahtarıyla)
+#   - ANDROID_KEYSTORE_B64 varsa: Play'e yüklenecek imzalı AAB (bundleRelease, yükleme anahtarıyla) ve aynı anahtarla
+#     imzalı, emülatöre kurulacak APK
 #   - yoksa: telefona kurulup denenecek APK (assembleRelease, Expo şablonunun deneme anahtarıyla imzalı; Play kabul etmez)
 # Ortam: EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_KEY (publishable), BUILD_NUMBER,
 #        isteğe bağlı GOOGLE_SERVICES_JSON (Firebase, bildirim), ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD,
@@ -44,9 +45,11 @@ if [ -n "${ANDROID_KEYSTORE_B64:-}" ]; then
     "ORG_GRADLE_PROJECT_android.injected.signing.store.password=$ANDROID_KEYSTORE_PASSWORD" \
     "ORG_GRADLE_PROJECT_android.injected.signing.key.alias=$ANDROID_KEY_ALIAS" \
     "ORG_GRADLE_PROJECT_android.injected.signing.key.password=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" \
-    ./gradlew --no-daemon bundleRelease
+    ./gradlew --no-daemon bundleRelease assembleRelease
   art=app/build/outputs/bundle/release/app-release.aab
   bundle_path=base/assets/index.android.bundle
+  # Aynı anahtarla imzalı APK da: telefona ya da emülatöre doğrudan kurulup denensin (Play'e AAB gider)
+  cp app/build/outputs/apk/release/app-release.apk "$OUT_DIR/"
 else
   echo "::notice::ANDROID_KEYSTORE_B64 yok: Play'e yüklenemeyen deneme APK'sı üretiliyor."
   ./gradlew --no-daemon assembleRelease
