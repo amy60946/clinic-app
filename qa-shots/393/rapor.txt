@@ -4,7 +4,7 @@ drawer-quick-collapsed: temiz
 drawer-quick-open: temiz
 drawer-closed: temiz
 drawer-client: temiz
-drawer-calendar: üst üste ["Seans yok × Seans"]
+drawer-calendar: temiz
 drawer-account: temiz
 drawer-invites: temiz
 drawer-clients: temiz
@@ -28,13 +28,13 @@ manage-summary: temiz
 manage-reason: temiz
 manage-alt: temiz
 manage-exit: temiz
-calendar: üst üste ["Seans yok × Seans"]
+calendar: temiz
 calendar-day: temiz
 calendar-multi: temiz
 calendar-month: temiz
-calendar-list: üst üste ["Seans yok × Seans"]
-calendar-next: temiz
-calendar-today: üst üste ["Seans yok × Seans"]
+calendar-list: temiz
+calendar-next: üst üste ["Seans yok × Bugün","Seans yok × Seans"]
+calendar-today: temiz
 calendar-new: temiz
 calendar-settings: temiz
 settings: temiz
