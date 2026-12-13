@@ -223,6 +223,7 @@ const heads = (s: string) => new Set(normalize(s).filter((t) => t.length >= 4).m
 export function stepRecs<T extends StepTemplate & { difficulty?: string }>(inp: PlanInput & { templates: T[] }): Rec<StepRec<T>>[] {
   const hidden = new Set(inp.hidden);
   const st = familyState(inp);
+  const tpl = inp.templates as T[];
   const free = (t: T) => fitsBand(t.ages, inp.band) && !hidden.has(t.key) && !st.blockedTemplates.has(t.key) && !st.blockedTitles.has(titleKey(t.title));
   const recs: Rec<StepRec<T>>[] = [];
   const used = new Set<string>();
@@ -231,12 +232,12 @@ export function stepRecs<T extends StepTemplate & { difficulty?: string }>(inp: 
   // a. Hedef alışkanlığın adımları (kütüphane 'routine.find'): her hedef için en çok 2
   for (const g of activeGoals(inp)) {
     if (!g.entry.routine?.find.length) continue;
-    const found = findSteps(g.entry.routine.find, inp.templates.filter(free), inp.band).slice(0, 2);
+    const found = findSteps(g.entry.routine.find, tpl.filter(free), inp.band).slice(0, 2);
     for (const t of found) push({ key: t.key, source: 'goal', score: 9, item: { template: t }, reasons: [`Hedef davranış: ${quote(g.title)}`] });
   }
 
   // b. Ailenin zorlandığı adım: son 14 tam günde en az 5 kez planlı, onay oranı %40'ın altında → aynı becerinin daha kolay adımı
-  const byTitle = new Map(inp.templates.map((t) => [titleKey(t.title), t]));
+  const byTitle = new Map(tpl.map((t) => [titleKey(t.title), t]));
   const struggling = inp.tasks
     .map((t) => ({ t, r: inp.rates[t.id] }))
     .filter((x) => x.r && x.r.planned >= ADHERENCE_MIN_PLANNED && (x.r.approved / x.r.planned) * 100 < ADHERENCE_LOW)
@@ -245,7 +246,7 @@ export function stepRecs<T extends StepTemplate & { difficulty?: string }>(inp: 
     const src = byTitle.get(titleKey(t.title));
     if (!src?.difficulty || DIFF_RANK[src.difficulty] === undefined || DIFF_RANK[src.difficulty] === 0) continue;
     const words = heads(t.title);
-    const easier = inp.templates
+    const easier = tpl
       .filter((x) => free(x) && x.skill === src.skill && x.key !== src.key && DIFF_RANK[x.difficulty ?? ''] < DIFF_RANK[src.difficulty!])
       .map((x) => ({ x, common: [...heads(x.title)].filter((w) => words.has(w)).length }))
       .sort((a, b) => b.common - a.common)[0]?.x;
