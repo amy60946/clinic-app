@@ -1,0 +1,50 @@
+name: Erişilebilirlik
+
+# Önizlemenin bütün ekranlarında axe-core ile WCAG 2.1 A/AA denetimi (tools/qa/crawl.js, A11Y=1).
+# Elle (Actions → Erişilebilirlik → Run workflow) ve haftada bir. Bulgular iş özetine ve rapor dosyasına yazılır;
+# başlangıçta iş bulgu yüzünden kırmızı olmaz (önce mevcut durumu görmek için).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Önizleme derlemesi
+        run: bash preview/build.sh
+      - name: Tarayıcı ve axe-core
+        run: |
+          npm i -g playwright@1.63.0 axe-core@4.14.1
+          playwright install --with-deps chromium
+      - name: Telefon (393 px) ve web (1440 px)
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          mkdir -p qa-out
+          for size in "393 1400" "1440 900"; do
+            set -- $size
+            echo "## Genişlik $1 px" >> "$GITHUB_STEP_SUMMARY"
+            A11Y=1 W=$1 H=$2 OUT="qa-out/$1" node tools/qa/crawl.js > "qa-out/$1.txt" 2>&1 || echo "Tarama hata verdi ($1 px)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            sed -n '/Erişilebilirlik özeti/,$p' "qa-out/$1.txt" | head -80 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erisilebilirlik-raporu
+          path: |
+            qa-out/*.txt
+            qa-out/*/report.json
+          retention-days: 14

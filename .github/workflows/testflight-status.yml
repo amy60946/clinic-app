@@ -4,6 +4,10 @@ name: TestFlight durumu
 on:
   workflow_dispatch:
 
+# En az yetki (ISO/IEC 27001 A.8.9, güvenlik incelemesi 10 Aralık 2026): iş akışı depoya yazmaz.
+permissions:
+  contents: read
+
 jobs:
   status:
     runs-on: ubuntu-latest

@@ -553,3 +553,7 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--c-line-dark); p
 .tur .kisa { display: none; }
 /* Telefonda kısa ad, tek satır: Eğitim · Rutinler · Kayıtlar (14 Kasım incelemesi: uzun adlar çipin içinde 3 satıra bölünüyordu) */
 @media (max-width: 560px) { .tur .uzun { display: none; } .tur .kisa { display: inline; } .tur button { white-space: nowrap; font-size: 13.5px; } }
+
+/* Alt bilgideki "Çerez ayarları" düğmesi bağlantı gibi görünür (cerez.js; hukuk/47) */
+footer .cerez-ayar { display: inline-flex; align-items: center; min-height: 36px; font: inherit; font-size: var(--fs-small); color: var(--c-on-dark-2); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; transition: color var(--t); }
+footer .cerez-ayar:hover { color: var(--c-on-dark); }

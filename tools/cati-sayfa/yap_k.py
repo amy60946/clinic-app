@@ -378,10 +378,64 @@ open('guven.html', 'w', encoding='utf-8').write(bas('guven', G) + govde_g + son(
 
 
 # ======================================================================
+# 2b) Çerez politikası (11 Aralık 2026; ortak hukuk/47, metin cerez-metin.md = o dosyanın yayın bölümü)
+# ======================================================================
+def md_html(md):
+    """Yalnız bu metnin kullandığı biçimler: ## başlık, paragraf, - liste, | tablo, **kalın**, `kod`."""
+    def satir_ici(t):
+        t = e(t)
+        t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+        t = re.sub(r'`(https://[^`]+)`', r'<a href="\1">\1</a>', t)
+        t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
+        return t
+    out, liste, tablo = [], [], []
+    def bosalt():
+        if liste:
+            out.append('<ul class="k-liste">' + ''.join(f'<li>{satir_ici(x)}</li>' for x in liste) + '</ul>'); liste.clear()
+        if tablo:
+            bas_, *govde = [[h.strip() for h in r.strip('|').split('|')] for r in tablo if not set(r.replace('|', '').strip()) <= set('-: ')]
+            out.append('<div class="k-tablo"><table><thead><tr>' + ''.join(f'<th>{satir_ici(h)}</th>' for h in bas_) + '</tr></thead><tbody>'
+                       + ''.join('<tr>' + ''.join(f'<td>{satir_ici(h)}</td>' for h in r) + '</tr>' for r in govde) + '</tbody></table></div>'); tablo.clear()
+    for ln in md.splitlines():
+        if ln.startswith('<!--') or not ln.strip():
+            bosalt(); continue
+        if ln.startswith('|'):
+            tablo.append(ln); continue
+        if ln.startswith('- '):
+            liste.append(ln[2:]); continue
+        bosalt()
+        if ln.startswith('## '):
+            out.append(f'<h2>{satir_ici(ln[3:])}</h2>')
+        else:
+            out.append(f'<p>{satir_ici(ln)}</p>')
+    bosalt()
+    return '\n'.join(out)
+
+
+CZ = {'title': 'Çerez Politikası · Moyo', 'aciklama': 'Moyo tanıtım sitelerinde hangi çerezlerin kullanıldığı, onayın nasıl verilip geri alındığı.',
+      'kanonik': 'https://moyoapp.com.tr/cerez-politikasi/', 'og_baslik': 'Çerez Politikası · Moyo',
+      'og_aciklama': 'Zorunlu çerez, çerezsiz sayım ve yalnız onayla çalışan Google Analytics ve Meta pikseli.'}
+govde_cz = f'''<main id="icerik">
+<section class="k-acilis k-sol" aria-labelledby="h1">
+  <div class="ic k-dar">
+    <p class="k-etiket">Yasal</p>
+    <h1 id="h1">Tanıtım Siteleri Çerez Politikası</h1>
+    <p class="k-alt">Sürüm 1 · Taslak · 11 Aralık 2026 · <button type="button" class="k-cerez-ac" data-cerez-ayar>Çerez ayarlarını aç</button></p>
+  </div>
+</section>
+<div class="ic k-dar k-cerez">
+{md_html(open('cerez-metin.md', encoding='utf-8').read())}
+</div>
+</main>
+'''
+open('cerez.html', 'w', encoding='utf-8').write(bas('cerez', CZ) + govde_cz + son('cerez'))
+
+
+# ======================================================================
 # 3) sitemap ve robots (dışa aktarırken sitemap.xml / robots.txt)
 # ======================================================================
 KOK = 'https://moyoapp.com.tr'
-yollar = ['/', '/ebeveyn/', '/hakkimizda/', '/guven/']   # /ebeveyn/fiyat/ 8 Aralık 2026'da kalktı (ürün ücretsiz)
+yollar = ['/', '/ebeveyn/', '/hakkimizda/', '/guven/', '/cerez-politikasi/']   # /ebeveyn/fiyat/ 8 Aralık 2026'da kalktı (ürün ücretsiz)
 open('k-sitemap.xml', 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{KOK}{y}</loc><lastmod>{LASTMOD}</lastmod></url>\n' for y in yollar) + '</urlset>\n')

@@ -10,6 +10,10 @@ const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';   // THEME=dark: 
 const OUT = process.env.OUT || path.join(require('os').tmpdir(), 'clinicapp-qa', `out-${W}-${THEME}`);
 fs.mkdirSync(OUT, { recursive: true });
 const report = []; const api = [];
+// A11Y=1: her adımda axe-core ile WCAG 2.1 A/AA erişilebilirlik denetimi (kurulum: npm i -g axe-core). Bulgular rapora ve sona özet olarak.
+const AXE = process.env.A11Y ? require('axe-core').source : null;
+const axeRun = () => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] })
+  .then((r) => r.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, ex: (v.nodes[0]?.target || []).join(' ').slice(0, 80) })));
 const detect = () => {
   const vw = innerWidth; const res = { overflow: [], overlap: [] };
   const leaves = [...document.querySelectorAll('div,span')].filter((e) => !e.childElementCount && (e.textContent || '').trim().length >= 2)
@@ -32,12 +36,14 @@ async function snap(p, name) {
   await p.waitForTimeout(150);
   const sq = await p.evaluate(emu.squeezed);
   const d = await p.evaluate(detect);
+  let a11y = [];
+  if (AXE) { if (!(await p.evaluate(() => !!window.axe))) await p.evaluate(AXE); a11y = await p.evaluate(axeRun).catch((e) => [{ id: 'axe-hata', impact: '-', n: 0, ex: String(e).slice(0, 80) }]); }
   const file = `${OUT}/${String(report.length).padStart(2, '0')}-${name}.png`;
   await p.screenshot({ path: file });
   const calls = await p.evaluate(() => { const l = window.__apiLog || []; window.__apiLog = []; return l; });
   api.push(...calls.map((c) => ({ ...c, at: name })));
   const text = await p.evaluate(() => document.body.innerText.replace(/\n+/g, ' | ').slice(0, 260));
-  report.push({ name, file, text, squeezed: sq, overflow: d.overflow.slice(0, 6), overlap: d.overlap.slice(0, 6), errors: p.errs.splice(0) });
+  report.push({ name, file, text, squeezed: sq, overflow: d.overflow.slice(0, 6), overlap: d.overlap.slice(0, 6), errors: p.errs.splice(0), a11y });
 }
 const visible = (p, text) => p.getByText(text, { exact: true }).filter({ visible: true });
 const onTop = (el) => { const r = el.getBoundingClientRect(); if (!r.width) return false; const h = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 10)); return !!h && (el === h || el.contains(h) || h.contains(el)); };
@@ -539,7 +545,15 @@ async function finish(b) {
   await b.close();
   for (const r of report) {
     const flags = r.fail ? `BAŞARISIZ: ${r.fail}` : [r.squeezed.length && `ezik ${JSON.stringify(r.squeezed)}`, r.overflow.length && `taşma ${JSON.stringify(r.overflow)}`,
-      r.overlap.length && `üst üste ${JSON.stringify(r.overlap)}`, r.errors.length && `hata ${JSON.stringify(r.errors)}`].filter(Boolean).join(' | ');
+      r.overlap.length && `üst üste ${JSON.stringify(r.overlap)}`, r.errors.length && `hata ${JSON.stringify(r.errors)}`,
+      r.a11y?.length && `erişilebilirlik ${r.a11y.map((v) => `${v.id}×${v.n}`).join(' ')}`].filter(Boolean).join(' | ');
     console.log(`${r.name}: ${flags || 'temiz'}`);
+  }
+  if (AXE) { // kural başına: kaç adımda, toplam kaç öğe, önem, bir örnek
+    const sum = {};
+    for (const r of report) for (const v of r.a11y || []) { const s = (sum[v.id] ||= { impact: v.impact, steps: 0, nodes: 0, ex: v.ex, at: r.name }); s.steps++; s.nodes += v.n; }
+    console.log('\nErişilebilirlik özeti (WCAG 2.1 A/AA, axe-core):');
+    for (const [id, s] of Object.entries(sum).sort((a, b) => b[1].nodes - a[1].nodes)) console.log(`  ${id} [${s.impact}]: ${s.steps} adım, ${s.nodes} öğe · örnek ${s.at}: ${s.ex}`);
+    if (!Object.keys(sum).length) console.log('  bulgu yok');
   }
 }

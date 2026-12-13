@@ -244,8 +244,8 @@
       "baslik": "Verileriniz nerede, kimlerle",
       "maddeler": [
         "Veriler Avrupa Birliği'nde (Frankfurt, Almanya) barındırılır.",
-        "Reklam ağı, veri satışı, profil çıkarma ve üçüncü taraf analiz aracı yoktur.",
-        "Bu site çerez, reklam pikseli ya da analiz aracı kullanmaz.",
+        "Uygulamalarda reklam ağı, veri satışı, profil çıkarma ve üçüncü taraf analiz aracı yoktur.",
+        "Bu sitede Google Analytics ve Meta çerezleri yalnız onayınızla çalışır; alt bilgideki Çerez ayarları'ndan istediğiniz an değiştirebilirsiniz.",
         "Kimin neyi görebileceği sunucuda denetlenir. Uygulama izin verilmeyen kaydı alamaz.",
         "Çalıştığımız hizmet sağlayıcıların listesi: <a href=\"{SITE}yasal/alt-isleyenler\">Hizmet sağlayıcılar</a>."
       ]
