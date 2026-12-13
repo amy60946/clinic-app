@@ -17,12 +17,14 @@ import { BehaviorView, EvalAdvice, Dumbbells } from './report/TrendView';
 import ChartView from './report/ChartView';
 import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
+import { behaviorPill } from '../../lib/behaviorPill';
 
 // Konular (kullanıcı kararı 7 Aralık 2026; 6. tur "T1 → C, T2 → Evet"): hedef davranışlar ve rutinler tek listede (Gelişim › Özet),
 // satıra dokununca o konunun rapordaki bölümü alttan pencerede açılır (yana kaydırınca sıradaki konu), "İğnele" denirse konu
 // danışanın bütün bölümlerinde alt çubuğun üstünde ve seans penceresinde küçük bir hap olarak durur. Pencerenin içeriği rapordaki
 // kartın aynısıdır (grafik, Bulgu, Öneri, Ayrıntı); yeni hesap yok. İğne cihazda saklanır (lib/pins.ts).
-export type TopicData = { trend: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[] };
+// incidents / today: az veride hedef davranışın son 14 günlük ön bulgusu için (Davranış sayfasındaki hapla aynı hesap; 13 Aralık 2026)
+export type TopicData = { trend: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[]; incidents?: TrendInput['incidents']; today?: string };
 export type TopicArgs = { linkId: string; childId: string; child: string; today: string; abc: TrendInput['abc']; sample?: boolean };
 
 // Rapor, Ev Rutinleri ve Hazırlık'la aynı veri (getTrendSource 2 dakika bellekte); args null ise yüklemez.
@@ -30,7 +32,7 @@ export type TopicArgs = { linkId: string; childId: string; child: string; today:
 const topicsOf = (src: Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strategyBehavior'>, args: TopicArgs): TopicData => {
   const trend = buildTrend({ ...src, today: args.today, weeks: DEFAULT_WEEKS, child: args.child });
   const board = routineBoard(src.tasks, src.completions, trend, args.today);
-  return { trend, board, ...trendTopics(trend, board) };
+  return { trend, board, ...trendTopics(trend, board), incidents: src.incidents, today: args.today };
 };
 export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | null {
   const [v, setV] = useState<TopicData | null>(() => {
@@ -76,12 +78,28 @@ function Strip({ topic }: { topic: Topic }) {
   );
 }
 
+// Az veride ön bulgu (kullanıcı isteği 13 Aralık 2026: "2 haftada 4 olayla ön öneri yapılamaz mı; uzman ilk haftada anlamlı
+// içerik görsün"). Son 14 gün ile önceki 14 gün, olumlu tepki payı ve strateji; içinde bulunulan hafta da sayılır. Yön rengi
+// yalnız iki dönemde de en az 3 olay ve %30 farkla. Haftalık rapor kartı altında aynen durur.
+function EarlyBehavior({ c, d }: { c: TrendReport['behaviors'][number]; d: TopicData }) {
+  const p = behaviorPill((d.incidents ?? []).filter((i) => i.behavior_id === c.id).map((i) => ({ occurred_at: i.occurred_at, response: i.response, strategy: i.strategy ?? '' })),
+    d.today!, c.downGood);
+  return (
+    <View style={st.card}>
+      <Text style={st.earlyHead}>{`Ön bulgu · son 2 hafta`}</Text>
+      <Text style={st.body}>{p.line}</Text>
+      <EvalAdvice good={p.tone === 'good' ? true : p.tone === 'bad' ? false : null} evaluation={p.evaluation} advice={p.advice} />
+    </View>
+  );
+}
+
 export function TopicBody({ topic, d }: { topic: Topic; d: TopicData }) {
   if (topic.kind === 'behavior') {
     const c = d.trend.behaviors.find((x) => x.id === topic.ref);
     return (
       <View style={{ gap: 12 }}>
         <Strip topic={topic} />
+        {!!c && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}
         {c ? <BehaviorView c={c} t={d.trend} view="u" head={false} /> : null}
       </View>
     );
@@ -213,6 +231,7 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
 }
 
 const st = StyleSheet.create({
+  earlyHead: { fontSize: 12, fontWeight: '700', color: colors.blue },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...shadow.card },
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
