@@ -87,7 +87,6 @@ function EarlyBehavior({ c, d }: { c: TrendReport['behaviors'][number]; d: Topic
   return (
     <View style={st.card}>
       <Text style={st.earlyHead}>{`Ön bulgu · son 2 hafta`}</Text>
-      <Text style={st.body}>{p.line}</Text>
       <EvalAdvice good={p.tone === 'good' ? true : p.tone === 'bad' ? false : null} evaluation={p.evaluation} advice={p.advice} />
     </View>
   );
