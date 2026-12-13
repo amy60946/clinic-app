@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moyo Mercek: önce ve sonra</title>
+<meta name="claude:search" content="Moyo Mercek uzman panelindeki rutin analizi, rutin kartı, hedef davranış kartı, Gelişim ve Rapor ekranları için önce ve sonra ekran çizimleri. Her öneri yan yana iki telefon ekranı olarak gösterilir. Açık gri zemin, beyaz kartlar, yeşil ve kırmızı veri renkleri.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F8,#0E0E10);--card:light-dark(#fff,#1B1B1E);--inset:light-dark(#EFEFF0,#27272B);--line:light-dark(#EBEBEC,#2E2E33);--ink:light-dark(#171717,#F2F2F3);--mut:light-dark(#5C5C5C,#A6A6AC);--faint:light-dark(#C9C9CC,#4C4C52);--ok:light-dark(#2F7D4A,#6CC790);--okbg:light-dark(#E6F4EA,#15301F);--bad:light-dark(#B3263E,#F27E90);--badbg:light-dark(#FDE7EA,#3A1820);--amb:light-dark(#9A6B00,#E5B64A);--ambbg:light-dark(#FFF3D6,#372B0E);--blue:light-dark(#2C4A9A,#93B1FF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ink);color:var(--bg);padding:40px 20px 34px}
+header div,main{max-width:1120px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 12px;font-weight:800}
+header p{margin:0;max-width:62ch;opacity:.85}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 20px;max-width:1160px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600}
+main{padding:0 16px 60px}
+section{padding:34px 0;border-top:1px solid var(--line)}
+section:first-of-type{border:0}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 6px}
+.why{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.side h3{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:700}
+.side.after h3{color:var(--ok)}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:16px 12px;max-width:390px}
+.c{background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin-bottom:10px;overflow:hidden}
+.h{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.t{font-weight:600;font-size:15px;flex:1}
+.s{font-size:12px;color:var(--mut)}
+.big{font-size:20px;font-weight:700;text-align:right;line-height:1.1}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;margin-top:3px}
+.g{background:var(--okbg);color:var(--ok)}.r{background:var(--badbg);color:var(--bad)}.n{background:var(--inset);color:var(--mut)}.a{background:var(--ambbg);color:var(--amb)}
+.ic{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.lead{padding:0 14px 12px;font-size:13px;line-height:1.4}
+.box{border-radius:10px;padding:9px 11px;margin:0 14px 10px;font-size:13.5px;line-height:1.4}
+.box b{display:block;font-size:11.5px;letter-spacing:.3px}
+.bar{margin:0 14px 10px;font-size:13px}
+.bar .row{display:flex;justify-content:space-between;gap:8px}
+.tr{height:8px;border-radius:4px;background:var(--inset);position:relative;margin-top:3px}
+.tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.tr u{position:absolute;top:-2px;width:2px;height:12px;background:var(--ink);border-radius:1px}
+.rowline{border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:4px 2px 8px}
+.step{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13.5px}
+.step .nm{flex:1;font-weight:600}
+.cells{display:flex;gap:3px}
+.cell{width:15px;height:15px;border-radius:4px;display:grid;place-items:center}
+.k-d{background:var(--ok)}.k-w{background:var(--amb)}.k-n{background:var(--inset)}.k-x{border:1.5px solid var(--bad)}
+.k-o{border:1.5px dashed var(--faint)}.k-dot::after{content:"";width:4px;height:4px;border-radius:2px;background:var(--faint)}
+.k-t{border:1.5px solid var(--mut);border-radius:50%}
+.once{display:flex;align-items:center;gap:6px;background:var(--inset);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px 12px;font-size:11px;color:var(--mut)}
+.leg span{display:flex;align-items:center;gap:4px}.leg .cell{width:10px;height:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 2px 10px}
+.chip{font-size:13px;border-radius:99px;padding:6px 12px;background:var(--card)}
+.chip.on{background:var(--ink);color:var(--bg);font-weight:700}
+.tier{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--blue);padding:0 14px 8px}
+svg{display:block}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.tiers div{background:var(--card);border-radius:14px;padding:14px}
+.tiers b{font-size:15px}
+.src{font-size:14px;color:var(--mut)}
+.src li{margin-bottom:6px}
+</style></head><body>
+<header><div><h1>Raporlar ve analiz: önce ve sonra</h1>
+<p>Her öneri iki ekranla: solda bugünkü hâli, sağda önerilen hâli. Sayılar örnektir. Renk yalnız veride: yeşil olumlu, kırmızı dikkat, gri değişmedi.</p></div></header>
+<nav class="scroll"><a href="#analiz">1 Rutin analizi</a><a href="#cizgi">2 Trend çizgisi</a><a href="#tekli">3 Rutin dışı adımlar</a><a href="#davranis">4 Hedef davranış</a><a href="#kisa">5 Kısa dönem</a><a href="#kaynak">Kaynaklar</a></nav>
+<main>
+
+<section id="analiz"><h2>1. Rutin analizi kart kart ve en üstte</h2>
+<p class="why">Bugün sayfanın en altında, ince çizgilerle ayrılmış açılır satırlar. Önerilen: Rutin sayfasının ilk içeriği, her konu ayrı kart. Kapalı kartta bile tek satırlık bulgu ve renkli durum hapı görünür.</p>
+<div class="pair">
+<div class="side"><h3>ÖNCE · sayfanın en altında</h3><div class="phone">
+<div class="lbl">… rutin kartları …</div>
+<div class="lbl">Rutin analizi · son 12 hafta</div>
+<div class="c">
+<div class="h"><div class="t">Beceri alanı<div class="s" style="color:var(--bad);font-weight:600">Azalıyor</div></div><div class="big">%48<div class="s">Öz bakım</div></div>⌄</div>
+<div class="rowline"><span style="flex:1;font-weight:600">Motive etme zorluğu</span><b>3 / 14</b> ⌄</div>
+<div class="rowline"><span style="flex:1;font-weight:600">"Yapamam" nedenleri</span><b>6 kez</b> ⌄</div>
+<div class="rowline"><span style="flex:1;font-weight:600">Ebeveynin onaylamadıkları</span><span class="s">Kayıt az</span> ⌄</div>
+</div></div></div>
+<div class="side after"><h3>SONRA · sayfanın en üstünde</h3><div class="phone">
+<div class="lbl">Rutin analizi · son 12 hafta</div>
+<div class="c"><div class="h"><div class="ic r">B</div><div class="t">Beceri alanı<br><span class="pill r">Azalıyor</span></div><div class="big">%48<div class="s">Öz bakım</div></div>⌃</div>
+<div class="box r"><b>BULGU</b>Öz bakım: onay oranı ilk 4 haftada %70, son 4 haftada %48.</div>
+<div class="box n" style="color:var(--ink)"><b>ÖNERİ</b>Öz bakım adımlarını küçültmeyi ya da saatini değiştirmeyi aileyle konuşun.</div>
+<div class="bar"><div class="row"><span>Öz bakım</span><b>%70 → %48</b></div><div class="tr"><i style="width:48%;background:var(--bad)"></i><u style="left:70%"></u></div></div>
+<div class="bar"><div class="row"><span>Uyku düzeni</span><b>%62 → %91</b></div><div class="tr"><i style="width:91%;background:var(--ok)"></i><u style="left:62%"></u></div></div>
+<div class="bar" style="margin-bottom:14px"><div class="row"><span>Ev işleri</span><b>%76</b></div><div class="tr"><i style="width:76%;background:var(--mut)"></i></div></div>
+</div>
+<div class="c"><div class="h"><div class="ic g">M</div><div class="t">Motive etme zorluğu<br><span class="pill g">Kolaylaşıyor</span></div><div class="big">3 / 14<div class="s">zor yanıt</div></div>⌄</div><div class="lead">Ebeveyn 14 incelemede yanıt verdi: 8 kolay, 3 orta, 3 zor.</div></div>
+<div class="c"><div class="h"><div class="ic n">Y</div><div class="t">"Yapamam" nedenleri<br><span class="pill n">Değişmedi</span></div><div class="big">6 kez</div>⌄</div><div class="lead">En sık neden "Zamanı yoktu" (4 kez).</div></div>
+</div></div></div>
+<p class="note">İnce siyah işaret, karşılaştırmanın ilk ucu (ilk 4 hafta); çubuk son 4 hafta.</p>
+</section>
+
+<section id="cizgi"><h2>2. Rutin kartında trend çizgisi</h2>
+<p class="why">Çizgi bugün en az 3 tamamlanmış hafta istiyor. İçinde bulunulan hafta sayılmadığı için 3 haftalık testte 2 hafta kalıyor ve çizgi çıkmıyor. Önerilen: 3 haftadan az veride son 14 gün, gün gün çizilir.</p>
+<div class="pair">
+<div class="side"><h3>ÖNCE · 2 tam hafta veri</h3><div class="phone"><div class="c">
+<div class="h"><div class="t">Sakin bir akşam<div class="s">4 adım, her gün</div></div><div class="big">%64<div class="s">son 7 gün</div></div>⌄</div>
+<div style="padding:0 14px 12px;display:flex;justify-content:flex-end" class="s">12 hafta&nbsp;&nbsp;<b style="color:var(--ink)">kayıt az</b></div>
+</div></div></div>
+<div class="side after"><h3>SONRA · aynı veri</h3><div class="phone"><div class="c">
+<div class="h"><div class="t">Sakin bir akşam<div class="s">4 adım, her gün</div></div><div class="big">%64<div class="s">son 7 gün</div></div>⌄</div>
+<div style="display:flex;align-items:center;gap:12px;padding:0 14px 12px">
+<svg viewBox="0 0 200 36" width="100%" height="36" preserveAspectRatio="none" style="flex:1"><line x1="4" x2="196" y1="18" y2="18" stroke="var(--faint)" stroke-dasharray="1 3"/><polyline fill="none" stroke="var(--ink)" stroke-width="1.8" points="4,24 18,28 32,20 47,22 61,16 76,26 90,18 104,14 119,20 133,12 148,16 162,10 177,14 196,11"/><circle cx="196" cy="11" r="3" fill="var(--ink)"/></svg>
+<div class="s" style="text-align:right">14 gün<br><b style="color:var(--ink)">%50 → %64</b></div></div>
+</div><p class="note" style="margin:6px 4px 0">"%50 → %64": önceki 7 gün ve son 7 gün. Yön etiketi yok; 3 hafta dolunca haftalık çizgiye geçer.</p></div></div></div>
+</section>
+
+<section id="tekli"><h2>3. Rutin dışı adımlar ve gün simgeleri</h2>
+<p class="why">Bugün "planlı değil" ve "bugün" aynı kesikli kutu; büyük kutuda koyu görünüyor. Tek seferlik adımda 7 günün 6'sı planlı olmadığı için satır kesikli doluyor. Önerilen: planlı olmayan gün yalnız küçük nokta, bugün ince halka, tek seferlik adım tek durum hapı.</p>
+<div class="pair">
+<div class="side"><h3>ÖNCE</h3><div class="phone"><div class="c">
+<div class="h"><div class="t">Rutin dışı adımlar<div class="s">3 adım</div></div></div>
+<div class="step"><span class="nm">Kütüphaneye kitap iade</span><div class="cells"><i class="cell k-o"></i><i class="cell k-o"></i><i class="cell k-o"></i><i class="cell k-d"></i><i class="cell k-o"></i><i class="cell k-o"></i><i class="cell k-o"></i></div></div>
+<div class="step"><span class="nm">Bitkileri sula</span><div class="cells"><i class="cell k-o"></i><i class="cell k-d"></i><i class="cell k-o"></i><i class="cell k-n"></i><i class="cell k-o"></i><i class="cell k-d"></i><i class="cell k-o"></i></div></div>
+<div class="leg"><span><i class="cell k-d"></i>Onaylandı</span><span><i class="cell k-n"></i>Yok</span><span><i class="cell k-o"></i>Plansız</span><span>Bugün sayılmaz</span></div>
+</div></div></div>
+<div class="side after"><h3>SONRA</h3><div class="phone"><div class="c">
+<div class="h"><div class="t">Rutin dışı adımlar<div class="s">3 adım</div></div></div>
+<div class="step"><span class="nm">Kütüphaneye kitap iade</span><span class="once"><i class="cell k-d" style="width:10px;height:10px"></i>9 Ara · onaylandı</span></div>
+<div class="step"><span class="nm">Bitkileri sula</span><div class="cells"><i class="cell k-dot"></i><i class="cell k-d"></i><i class="cell k-dot"></i><i class="cell k-n"></i><i class="cell k-dot"></i><i class="cell k-d"></i><i class="cell k-t"></i></div></div>
+<div class="leg"><span><i class="cell k-d"></i>Onaylandı</span><span><i class="cell k-n"></i>Yok</span><span><i class="cell k-dot"></i>Plansız</span><span><i class="cell k-t"></i>Bugün (sayılmaz)</span></div>
+</div></div></div></div>
+</section>
+
+<section id="davranis"><h2>4. Hedef davranış kartı</h2>
+<p class="why">Bugün kapalı kartta yalnız ad ve yön etiketi var; açık kartın içi ince çizgilerle bölünmüş. Önerilen: kapalı kartta tek satırlık sayı hapı (olay sayısı ve çocuğun olumlu tepkisi), açık kartın üstünde Bulgu ve Öneri; çizgiler yerine boşluk ve açık gri zemin.</p>
+<div class="pair">
+<div class="side"><h3>ÖNCE</h3><div class="phone"><div class="c">
+<div class="h"><div class="t">Ekranı kapatırken ağlama<div class="s">ABC · azaltılacak</div><div class="s" style="color:var(--ok);font-weight:600">Azalıyor</div></div>⌃</div>
+<div class="rowline" style="display:block"><b style="font-size:13px">Stratejiler 2</b><div class="s">Önceden uyarı ve zamanlayıcı</div></div>
+<div class="rowline" style="display:block"><b style="font-size:13px">Müdahale işaretleri 1</b><div class="s">3 Ara · Önceden uyarı</div></div>
+<div class="rowline" style="display:block"><b style="font-size:13px">Olaylar 8</b><div class="s">Tarih · Bildiren · Öncül · Sonuç · Tepki 1–5 …</div></div>
+</div></div></div>
+<div class="side after"><h3>SONRA</h3><div class="phone">
+<div class="c"><div class="h"><div class="t">Kardeşine vurma<div class="s">Sıklık · azaltılacak</div></div><span class="pill n">İlk izlenim</span></div>
+<div class="lead"><b>Son 2 hafta:</b> 3 olay · olumlu tepki 3 olayın 1'i</div></div>
+<div class="c"><div class="h"><div class="t">Ekranı kapatırken ağlama<div class="s">ABC · azaltılacak</div></div><span class="pill g">Azalıyor</span>⌃</div>
+<div class="lead"><b>Son 2 hafta:</b> 8 olay (önceki 2 hafta 13) · olumlu tepki 8 olayın 5'i</div>
+<div class="box g"><b>BULGU</b>Önceden uyarı başladıktan sonra haftalık olay 6'dan 4'e indi; tepki işaretlenen 8 olayın 5'inde çocuğun tepkisi iyi ya da çok iyi.</div>
+<div class="box n" style="color:var(--ink)"><b>ÖNERİ</b>Zamanlayıcıyı sürdürün; tepkinin kötü olduğu 3 olay hep akşam, seansta akşam düzenini konuşun.</div>
+<div style="background:var(--inset);border-radius:10px;margin:0 14px 10px;padding:9px 11px;font-size:13px"><b>Stratejiler 2</b><div class="s">Önceden uyarı ve zamanlayıcı</div></div>
+<div style="background:var(--inset);border-radius:10px;margin:0 14px 14px;padding:9px 11px;font-size:13px"><b>Olaylar 8</b><div class="s">Tarih · Bildiren · Öncül · Sonuç · Tepki</div></div>
+</div></div></div></div>
+<p class="note">Çocuğun tepkisi "olumlu tepki payı" olarak verilir (4 ya da 5 işaretlenen olay ÷ tepkisi işaretlenen olay), raporun 4. bölümüyle aynı tanım. Puan ya da ortalama gösterilmez.</p>
+</section>
+
+<section id="kisa"><h2>5. Kısa dönemde de okunur Gelişim ve Rapor</h2>
+<p class="why">Bugün 5 haftadan az veride "karşılaştırma yapılamadı" yazıyor ve kart boş kalıyor. Önerilen: verinin süresine göre üç kademe. Her kademe kendi bulgu dilini kullanır, kısa veride eğilim iddia edilmez.</p>
+<div class="pair">
+<div class="side"><h3>ÖNCE · Gelişim › rutin, 2 hafta veri</h3><div class="phone">
+<div class="chips"><span class="chip">4</span><span class="chip">8</span><span class="chip on">12 hafta</span><span class="chip">16</span><span class="chip">26</span></div>
+<div class="c"><div class="h"><div class="t">Sakin bir akşam</div><div class="big">%64</div></div>
+<div class="box n" style="color:var(--ink)"><b>BULGU</b>Sakin bir akşam rutininin onay oranı için karşılaştırma yapılamadı: kayıt 2 hafta (en az 5 hafta ve 8 haftalık dönem gerekir).</div></div>
+</div></div>
+<div class="side after"><h3>SONRA · aynı veri</h3><div class="phone">
+<div class="chips"><span class="chip on">2 hafta</span><span class="chip">4</span><span class="chip">8</span><span class="chip">12</span><span class="chip">26</span></div>
+<div class="c"><div class="h"><div class="t">Sakin bir akşam</div><div class="big">%64</div></div>
+<div class="tier">● Erken sinyal · 2 hafta</div>
+<svg viewBox="0 0 300 70" width="100%" height="70" style="padding:0 14px"><line x1="0" x2="300" y1="35" y2="35" stroke="var(--faint)" stroke-dasharray="2 4"/><polyline fill="none" stroke="var(--ink)" stroke-width="2" points="5,50 50,55 95,40 140,45 160,30 205,25 250,30 295,20"/><line x1="150" x2="150" y1="5" y2="65" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="40" y="12" font-size="10" fill="var(--mut)">1. hafta %50</text><text x="180" y="12" font-size="10" fill="var(--mut)">2. hafta %64</text></svg>
+<div class="box n" style="color:var(--ink);margin-top:8px"><b>ÖN BULGU</b>İkinci haftada onay oranı %50'den %64'e çıktı. Eğilim için 2 hafta daha kayıt gerekiyor (en az 5 hafta).</div>
+<div class="box n" style="color:var(--ink)"><b>ÖNERİ</b>En çok kaçan adım "Diş fırçalama" (7 günün 3'ü). Seansta bu adımın saatini sorun.</div></div>
+</div></div></div>
+<div class="tiers">
+<div><span class="pill n">0–13 gün</span><br><b>İlk izlenim</b><div class="s">Günlük sayılar ve noktalar. Sayım ve en çok kaçan adım; yön ya da eğilim cümlesi yok.</div></div>
+<div><span class="pill a">2–4 hafta</span><br><b>Erken sinyal</b><div class="s">Hafta hafta karşılaştırma, "ön bulgu" etiketiyle; kaç hafta daha gerektiği yazılır.</div></div>
+<div><span class="pill g">5 hafta ve üstü</span><br><b>Tam analiz</b><div class="s">Bugünkü kurallar: ilk ve son dönem, seyir, başlangıç aralığı, müdahale öncesi ve sonrası.</div></div>
+</div>
+<p class="note">Rapor da aynı kademeleri kullanır. Tam analize ek olarak Ayrıntı'ya örtüşmeme ölçüsü (NAP) gelir: müdahale sonrası haftaların, öncesindeki haftalardan daha iyi olduğu çiftlerin oranı.</p>
+</section>
+
+<section id="kaynak"><h2>Dayanak</h2>
+<p class="why">Kademeler ve ölçüler tek-denekli tasarım (ABA) literatüründen. Kaynakları bugün yeniden açmadım; bilgimden yazdım, geliştirme sırasında doğrulayacağım.</p>
+<ul class="src">
+<li>Kratochwill ve ark. (2010, 2013), What Works Clearinghouse tek-denekli tasarım standartları: her evrede en az 3, çekincesiz yorum için en az 5 ölçüm.</li>
+<li>Kratochwill ve ark. (2014); Lane ve Gast (2014): görsel analizin altı ölçütü (düzey, eğilim, değişkenlik, ani etki, örtüşme, tutarlılık).</li>
+<li>Parker ve Vannest (2009) NAP; Parker ve ark. (2011) Tau-U: evreler arası örtüşmeme ölçüleri.</li>
+<li>Tate ve ark. (2016), SCRIBE: tek-denekli çalışmaların raporlanma kılavuzu.</li>
+</ul>
+</section>
+</main></body></html>

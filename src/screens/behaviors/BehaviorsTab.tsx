@@ -46,6 +46,11 @@ import { fillSlots } from '../../lib/behaviorSuggest';
 import { MAX_OPTIONS } from '../../lib/behaviors';
 import { childBand } from '../../lib/routineCore';
 import TopicCard from '../../components/TopicCard';
+import RecCard from '../../components/RecCard';
+import { LIBRARY } from '../../lib/behaviorLibrary';
+import { behaviorRecs, type BehaviorRec } from '../../lib/recEngine';
+import { useRecHidden } from '../../lib/recHidden';
+import { behaviorPill, type BehaviorPill } from '../../lib/behaviorPill';
 import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
@@ -87,7 +92,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const [picked, setPicked] = useState<string | null>(null);  // telefonda penceresi açık, geniş ekranda sağda gösterilen hedef davranış
   const [hl, setHl] = useState<string | null>(null);         // vurgulanan satır (bildirimden gelen kayıt)
   const [lost, setLost] = useState(false);                    // bildirimdeki kayıt bulunamadı
-  const [sheet, setSheet] = useState<null | { edit: TargetBehavior | null } | 'preview'>(null);
+  // prefill: öneri motorundan "Ekle" (ad ve yön dolu gelir; formdaki öneri kutuları gerisini önerir)
+  const [sheet, setSheet] = useState<null | { edit: TargetBehavior | null; prefill?: Prefill } | 'preview'>(null);
   const [phaseSheet, setPhaseSheet] = useState<null | { behavior: TargetBehavior; edit: BehaviorPhase | null; kind: PhaseKind; label?: string }>(null);
   const [menu, openMenu] = useActionMenu();
   // Kayıt türü çoklu seçim: Moyo güncellenene dek kapalı (eski Moyo çok türlü davranışa olay gönderemez; ortak akislar.md 27.3)
@@ -130,6 +136,24 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const shown = useMemo(() => (list ?? []).filter((b) => !b.archived), [list]);
   const archived = useMemo(() => (list ?? []).filter((b) => b.archived), [list]);
   const others = useMemo(() => otherRows(incidents, list ?? [], abc), [incidents, list, abc]);
+  // Öneri motoru (13 Aralık 2026; src/lib/recEngine.ts): ailenin hedefe bağlamadan bildirdikleri ve azaltılacak hedefin karşı davranışı.
+  // Yalnız bu cihazda hesaplanır; "Gösterme" danışan başına bu cihazda saklanır. Örnek ailede yok.
+  const [recHidden, hideRec] = useRecHidden(sample ? null : client.link_id);
+  const recs = useMemo(() => (got && !sample ? behaviorRecs({ library: LIBRARY, targets: got.list, incidents: got.incidents, abc: got.abc, hidden: recHidden, today }) : []),
+    [got, sample, recHidden, today]);
+  const addFromRec = (r: { key: string; item: BehaviorRec }) => {
+    setSheet({ edit: null, prefill: { key: r.key, title: r.item.name, direction: r.item.direction } });
+    track('behavior.add_open', { from: 'rec' });
+  };
+  const recCard = recs.length > 0 && tab === 'targets' && (
+    <RecCard surface="behavior" testID="behavior-recs" onHide={hideRec}
+      info="Ailenin bildirdiği olaylardan ve hedef davranışlardan bu cihazda hesaplanır; sen eklemedikçe bir şey değişmez."
+      rows={recs.map((r) => ({
+        key: r.key, title: r.item.name, reasons: r.reasons, source: r.source, icon: r.source === 'pair' ? 'swap-horizontal-outline' : 'chatbubble-ellipses-outline',
+        kind: r.item.direction === 'increase' ? 'Artırılacak davranış' : 'Azaltılacak davranış',
+        action: { label: 'Ekle', a11y: `Hedef davranış olarak ekle: ${r.item.name}`, onPress: () => addFromRec(r) },
+      }))} />
+  );
   const otherCols = useMemo(() => otherColumns(goals, parents), [goals, parents]);
 
   // Yüzen "+" (telefon ve iPad görünümü): danışan ekranı çizer, alt çubuğun üstünde; her sekmede yeni hedef davranış formunu açar.
@@ -186,7 +210,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const run = async (fn: () => Promise<unknown>) => { try { await fn(); await reload(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } };
   const phasesOf = (id: string) => (phases ?? []).filter((p) => p.behavior_id === id);
   // Kaydet: hedef davranış, sonra istenmişse bugün "yeni dönem" işareti (işaret kaydedilemezse davranış yine kaydedilmiş kalır)
-  const saveSheet = (edit: TargetBehavior | null) => (d: BehaviorDraft, period: string | null) => run(async () => {
+  const saveSheet = (edit: TargetBehavior | null, prefill?: Prefill) => (d: BehaviorDraft, period: string | null) => run(async () => {
     await saveBehavior({ ...d, id: edit?.id, clinic_id: client.clinic_id, link_id: client.link_id });
     if (period && edit) {
       try {
@@ -194,6 +218,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
       } catch (e) { Alert.alert('Yeni dönem işaretlenemedi', errorText(e)); }
     }
     if (!edit) setTab('targets');
+    if (!edit && prefill) track('rec.accept', { surface: 'behavior', key: prefill.key, same: d.title.trim() === prefill.title });
   });
   // Yeni dönem › "Adım bağla" (kullanıcı kararı 7 Aralık 2026, üçüncü tur): dönem ailede olan bir ya da birkaç adıma bağlanır
   // (task_ids; ortak proposed/20261207100000_phase_task_ids.sql). Sunucu listeyi tutmuyorsa savePhase tek adımdan fazlasını reddeder.
@@ -219,6 +244,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const previewOf = (bs: TargetBehavior[]): PreviewBehavior[] => bs.map((b) => ({ id: b.id, title: b.title, strategies: b.strategies, log_types: b.log_types,
     parent_logging: b.parent_logging, antecedent_options: b.antecedent_options, consequence_options: b.consequence_options }));
   const incidentsOf = (id: string) => incidents.filter((i) => i.behavior_id === id);
+  // kartın hap özeti (12 Aralık 2026): son 14 gün ve önceki 14 gün, olumlu tepki payı, Bulgu / Öneri
+  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, b.direction !== 'increase', b.parent_logging);
   const abcCount = others.filter((r) => r.kind === 'abc').length;
 
   const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
@@ -237,7 +264,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   );
   const headAction = (b: TargetBehavior) => (b.archived ? restoreBtn(b) : <IconButton name="settings-outline" label="Hedef davranış ayarları" onPress={gear(b)} />);
   const detailOf = (b: TargetBehavior) => (
-    <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} hl={hl} rowRef={rowRef} allOpen={desktop} cards={!desktop}
+    <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} pill={b.archived ? null : pillOf(b)} hl={hl} rowRef={rowRef} allOpen={desktop} cards={!desktop}
       phases={phases ? phasesOf(b.id) : null} phaseList={phases ? (
         <PhaseList bare phases={phasesOf(b.id)} tasks={data.tasks} readOnly={b.archived}
           onAdd={() => setPhaseSheet({ behavior: b, edit: null, kind: 'intervention' })}
@@ -251,7 +278,9 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     if (topic) {
       return (
         <TopicCard key={b.id} topic={{ ...topic, sub: `${topic.sub}${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}` }} line={false} onPress={() => open(b)}
-          selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row" />
+          selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row">
+          <PillLine p={pillOf(b)} onPress={() => open(b)} />
+        </TopicCard>
       );
     }
     return (
@@ -301,8 +330,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
       {sheet && typeof sheet === 'object' && (
         <BehaviorSheet behavior={sheet.edit} others={previewOf(shown.filter((x) => x.id !== sheet.edit?.id))} childName={client.child_name}
           multi={multiType} p2={p2} periodOk={!!phases && !!sheet.edit && !phasesOf(sheet.edit.id).some((p) => p.starts_on === today)}
-          routine={{ client, me, data }}
-          onClose={() => setSheet(null)} onSave={saveSheet(sheet.edit)} />
+          routine={{ client, me, data }} prefill={sheet.prefill}
+          onClose={() => setSheet(null)} onSave={saveSheet(sheet.edit, sheet.prefill)} />
       )}
       {phaseSheet && (
         <PhaseSheet behaviorTitle={phaseSheet.behavior.title} edit={phaseSheet.edit} kind={phaseSheet.kind} defaultLabel={phaseSheet.label}
@@ -333,11 +362,12 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         <PillTabs options={tabs} value={tab} onChange={(to) => pickTab(to, 'tap')} label="Davranışlar ve Olaylar"
           right={<Cta label="+ Hedef davranış ekle" onPress={add} style={HEAD_BTN} />} />
         {tab === 'other' && <View style={{ gap: 10 }}>{otherBody}</View>}
-        {tab !== 'other' && tabList.length === 0 && (tab === 'targets' ? emptyTargets : emptyArch)}
+        {tab !== 'other' && tabList.length === 0 && (tab === 'targets' ? <>{recCard}{emptyTargets}</> : emptyArch)}
         {tab !== 'other' && tabList.length > 0 && (
           <View style={[styles.split, stack && styles.splitStack]}>
             <View style={[styles.listCol, stack && styles.listStack]}>
               {tab === 'archive' && archNote}
+              {recCard}
               {tabList.map(row)}
               {tab === 'targets' && <View style={{ marginTop: 4 }}>{previewLink}</View>}
             </View>
@@ -370,6 +400,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         {hint}
         {tab === 'targets' && (
           <>
+            {recCard}
             {shown.length === 0 ? emptyTargets : shown.map(row)}
             <View style={{ marginTop: 2 }}>{previewLink}</View>
           </>
@@ -412,7 +443,37 @@ function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right }: {
 // Ayrıntının içi (telefonda pencere, geniş ekranda sağdaki alan): açıklama + özetli açılır satırlar. Kapalı satır içindekini tek
 // satırda özetler (ilk strateji, son işaret, son olay); "Olaylar" açık gelir. Geniş ekranda (allOpen) hepsi açık gelir.
 type FoldId = 'strategies' | 'phases' | 'incidents';
-function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef, allOpen, cards }: {
+// Kapalı kartın hap satırı: kademe etiketi + tek satır sayı (renk yalnız veride)
+const PILL_FG = { good: colors.ok, bad: colors.danger, neutral: colors.muted };
+const PILL_BG = { good: colors.okBg, bad: colors.dangerBg, neutral: colors.inset };
+function PillLine({ p, onPress }: { p: BehaviorPill; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityLabel={p.line} style={styles.pillLine}>
+      <Text style={styles.pillText} numberOfLines={2}>{p.line}</Text>
+    </Pressable>
+  );
+}
+function PillBoxes({ p }: { p: BehaviorPill }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {p.evaluation.length > 0 && (
+        <View style={[styles.pbox, { backgroundColor: p.tone === 'neutral' ? colors.blueBg : PILL_BG[p.tone] }]}>
+          <Text style={[styles.pkick, { color: p.tone === 'neutral' ? colors.blue : PILL_FG[p.tone] }]}>{p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu'}</Text>
+          {p.evaluation.map((t, i) => <Text key={i} style={styles.ptext}>{p.evaluation.length > 1 ? `• ${t}` : t}</Text>)}
+        </View>
+      )}
+      {p.advice.length > 0 && (
+        <View style={[styles.pbox, { backgroundColor: colors.inset }]}>
+          <Text style={[styles.pkick, { color: colors.text }]}>{p.advice.length > 1 ? 'Öneriler' : 'Öneri'}</Text>
+          {p.advice.map((t, i) => <Text key={i} style={styles.ptext}>{p.advice.length > 1 ? `• ${t}` : t}</Text>)}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function BehaviorDetail({ behavior: b, incidents, pill, phases, phaseList, hl, rowRef, allOpen, cards }: {
+  pill: BehaviorPill | null;
   behavior: TargetBehavior; incidents: Incident[]; phases: BehaviorPhase[] | null; phaseList: React.ReactNode; hl: string | null; rowRef: RowRef; allOpen: boolean;
   cards: boolean;   // dar ekran: tablo yerine olay kartları (yeniden eskiye)
 }) {
@@ -426,6 +487,7 @@ function BehaviorDetail({ behavior: b, incidents, phases, phaseList, hl, rowRef,
   const showPhases = !!phases && !(b.archived && !phases.length);
   return (
     <View style={{ gap: 10 }}>
+      {pill && <PillBoxes p={pill} />}
       {!!b.description && <Text style={styles.body}>{b.description}</Text>}
       {b.strategies.length > 0 && (
         <Fold title="Stratejiler" count={b.strategies.length} open={open.strategies} onToggle={() => flip('strategies')}
@@ -587,12 +649,13 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
 // Öneriler (7 Aralık 2026; SuggestParts.tsx, ortak akislar.md 24.4): ad yazıldıkça cihazda kütüphaneyle eşleşir; ilgili alanın altında
 // leylak kutu, "Kullan" / "Ekle" ile gelir, hiçbiri kendiliğinden uygulanmaz. Düzenlemede yalnız ad değiştirilince başlar.
 // routine: alışkanlık gibi görünen adda standart rutin önerisi penceresini açmak için (danışan, uzman, danışan verisi).
-function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, onClose, onSave }: {
+type Prefill = { key: string; title: string; direction: Direction };
+function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, prefill, onClose, onSave }: {
   behavior: TargetBehavior | null; others: PreviewBehavior[]; childName: string; multi: boolean; p2: Phase2; periodOk: boolean;
-  routine: RoutineCtx;
+  routine: RoutineCtx; prefill?: Prefill;
   onClose: () => void; onSave: (d: BehaviorDraft, period: string | null) => void;
 }) {
-  const [title, setTitle] = useState(behavior?.title ?? '');
+  const [title, setTitle] = useState(behavior?.title ?? prefill?.title ?? '');
   const [typed, setTyped] = useState(!behavior);
   const { sug, clean, text: sugText } = useBehaviorSuggest(typed ? title : '');
   const entry = sug?.entry ?? null;
@@ -601,7 +664,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
   const [logging, setLogging] = useState(behavior?.parent_logging ?? true);
   const [types, setTypes] = useState<LogType[]>(behavior?.log_types.length ? behavior.log_types : ['frequency']);
   const multi = multiFlag || (behavior?.log_types.length ?? 0) > 1;
-  const [direction, setDirection] = useState<Direction>(behavior?.direction ?? 'decrease');
+  const [direction, setDirection] = useState<Direction>(behavior?.direction ?? prefill?.direction ?? 'decrease');
   const [ants, setAnts] = useState<string[]>(behavior?.antecedent_options ?? []);
   const [cons, setCons] = useState<string[]>(behavior?.consequence_options ?? []);
   const [period, setPeriod] = useState(true);   // strateji listesi değişince açık gelir (7 Aralık 2026, C3); kapatılabilir
@@ -798,7 +861,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
 const styles = StyleSheet.create({
   pane: { gap: 12, minHeight: 340 },   // kısa içerikte de sağa sola kaydırılacak alan kalsın
   split: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
-  listCol: { width: 264, flexShrink: 0, gap: 10 },
+  listCol: { width: 320, flexShrink: 0, gap: 10 },   // 12 Aralık 2026: kartın hap satırı sığsın (önce 264)
   detailCol: { flex: 1, minWidth: 0, gap: 14 },
   splitStack: { flexDirection: 'column', alignItems: 'stretch' },
   listStack: { width: '100%' },
@@ -809,8 +872,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 16, paddingRight: 12, ...shadow.card },
   rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingLeft: 14, minHeight: 64 },
   rowOn: { borderColor: colors.ink },
-  fold: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2, paddingVertical: 12, minHeight: 48 },
+  // bölümler ince çizgiyle değil, açık gri dolgulu yuvarlak kutuyla ayrılır (kullanıcı isteği 12 Aralık 2026)
+  fold: { backgroundColor: colors.soft, borderRadius: radius.sm, paddingHorizontal: 10 },
+  foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2, paddingVertical: 10, minHeight: 48 },
+  pillLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 14, marginTop: -4 },
+  pillTag: { fontSize: 11, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', flexShrink: 0 },
+  pillText: { flex: 1, minWidth: 0, fontSize: 13, lineHeight: 18, color: colors.text },
+  pbox: { borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 3 },
+  pkick: { fontSize: 12, fontWeight: '800' },
+  ptext: { fontSize: 13.5, lineHeight: 19, color: colors.text },
   foldTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   foldCount: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
   foldBody: { paddingHorizontal: 2, paddingBottom: 12, gap: 6 },

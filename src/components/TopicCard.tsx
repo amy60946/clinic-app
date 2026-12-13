@@ -6,6 +6,7 @@ import { colors, radius, shadow } from '../theme';
 import { Sized } from './charts';
 import { sparkPath } from '../lib/routineCards';
 import { hasLine, sparkValues, type Topic } from '../lib/topics';
+import StagePill from './StagePill';
 
 // Konu kartı: uygulamadaki tek "kapalı kart" biçimi (kullanıcı kararı 7 Aralık 2026). Ev Rutinleri'ndeki kapalı rutin kartı
 // örnek alındı: solda ad + alt satır, sağda son dönemin değeri; altında 12 haftalık küçük çizgi, "ilk → son" ve yön etiketi.
@@ -36,11 +37,12 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={st.title} numberOfLines={2}>{topic.title}</Text>
           {!!topic.sub && <Text style={st.small} numberOfLines={1}>{topic.sub}</Text>}
+          {topic.stage && <View style={{ marginTop: 4 }}><StagePill stage={topic.stage} /></View>}
           {!line && showTag && <Text style={[st.tag, { color: toneOf(topic.good), marginTop: 2 }]} numberOfLines={1}>{topic.tag!.text}</Text>}
         </View>
         {right ?? (
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={st.big}>{topic.value}</Text>
+            {topic.value === '–' ? <Text style={st.none}>{topic.stage?.label === 'İlk izlenim' && topic.stage.weeks === 0 ? 'Hafta dolmadı' : 'Kayıt yok'}</Text> : <Text style={st.big}>{topic.value}</Text>}
             <Text style={st.small}>{topic.valueNote}</Text>
           </View>
         )}
@@ -67,8 +69,9 @@ function SparkRow({ topic, showTag }: { topic: Topic; showTag: boolean }) {
       <View style={{ alignItems: 'flex-end' }}>
         {/* change '' (Hazırlık › Bak): çizgi 12 haftanın, yön satırı son dönemin; "ilk → son" yazılmaz */}
         <Text style={st.small}>
-          {topic.change === '' ? `${topic.weeks} hafta` : `${topic.weeks} hafta  `}
-          {topic.change !== '' && <Text style={st.change}>{topic.change ?? 'kayıt az'}</Text>}
+          {/* süre etiketi varsa hafta sayısı orada; burada yalnız çizginin süresi farklıysa ("14 gün") */}
+          {topic.change === '' ? (topic.span ?? `${topic.weeks} hafta`) : topic.stage ? (topic.span ? `${topic.span}  ` : '') : `${topic.span ?? `${topic.weeks} hafta`}  `}
+          {topic.change !== '' && (topic.change || !topic.stage) && <Text style={st.change}>{topic.change ?? 'kayıt az'}</Text>}
         </Text>
         {showTag && <Text style={[st.tag, { color: toneOf(topic.good) }]} numberOfLines={1}>{topic.tag!.text}</Text>}
       </View>
@@ -98,6 +101,7 @@ const st = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '600', color: colors.text, lineHeight: 21 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
+  none: { fontSize: 13, fontWeight: '600', color: colors.muted, lineHeight: 26 },
   sparkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   change: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },

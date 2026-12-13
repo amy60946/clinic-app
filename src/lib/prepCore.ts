@@ -4,7 +4,7 @@
 // 12 haftalık kurallar (R4, R8, R11) Rapor 1'in modelinden gelir. Saf hesap; testleri tests/trendReport.test.mjs.
 import { occursOn, addDays } from './metrics.ts';
 import { trDay } from './sessionCore.ts';
-import { buildTrend, median, countDir, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
+import { buildTrend, median, countDir, countShift, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
 import { andList, cnt, Cnt, poss, possLoc, half, roundHalfUp, q, routineNom, longDate, dayMonth, numCase } from './trendText.ts';
 
 export type PrepExtra = {
@@ -80,6 +80,9 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     const na = sum(a), nz = sum(z);
     let dir: Dir = na + nz < 10 ? 'few' : countDir(nz, na);
     if (dir !== 'few' && nz > 0 && Math.abs(na - nz) / nz < 0.2) dir = 'same';
+    // iki eşit dönemin sayı farkı rastlantıyla açıklanabiliyorsa yön yazılmaz (koşullu binom testi, p ≥ ,05): Sor bölümüne
+    // gürültüden soru düşmesin (uyarı yorgunluğu; öneri motoru 13 Aralık 2026)
+    if ((dir === 'up' || dir === 'down') && countShift(na, nz) >= 0.05) dir = 'same';
     return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: numCase(String(nz), 'abl') };
   };
   const stepCounts = (id: string, from: string, to: string) => {

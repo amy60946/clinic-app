@@ -16,10 +16,10 @@ import {
 import { childBand, type Routine } from '../../lib/routineCore';
 import SuggestWindow from '../client/SuggestWindow';
 import type { ClientCtx } from '../client/ClientScreen';
-import libraryJson from '../../data/behaviorLibrary.json';
+import { LIBRARY } from '../../lib/behaviorLibrary';
 import catalogJson from '../../data/taskTemplates.json';
 
-const LIBRARY = libraryJson as unknown as Library;
+export { LIBRARY };
 const TEMPLATES = (catalogJson as { templates: unknown[] }).templates as (StepTemplate & { difficulty: Difficulty; coins: number })[];
 export const DEBOUNCE_MS = 350;
 // Bir adın kütüphane kaydı (düzenlemede formdaki değerlerin hangi öneriden geldiğini bulmak için; suggestApplied.derive)
