@@ -4,8 +4,10 @@
 // yorum için 5 ölçüm (WWC, Kratochwill ve ark. 2010). Rutinde karşılaştırma 5 hafta, hedef davranışta 6 hafta ister.
 export type Stage = { label: 'Kayıt yok' | 'İlk izlenim' | 'Erken sinyal' | 'Eğilim'; weeks: number; text: string; early: boolean };
 
-export function dataStage(weeks: number, full: number): Stage {
+// started: konu izlenmeye başladı ama henüz tam hafta yok (kayıtlar bu haftadan) → "İlk izlenim · bu hafta"
+export function dataStage(weeks: number, full: number, started = false): Stage {
   const w = Math.max(0, Math.round(weeks));
+  if (w === 0 && started) return { label: 'İlk izlenim', weeks: 0, text: 'İlk izlenim · bu hafta', early: true };
   const label: Stage['label'] = w === 0 ? 'Kayıt yok' : w < 2 ? 'İlk izlenim' : w < full ? 'Erken sinyal' : 'Eğilim';
   return { label, weeks: w, text: w === 0 ? label : `${label} · ${w} hafta`, early: w > 0 && w < full };
 }

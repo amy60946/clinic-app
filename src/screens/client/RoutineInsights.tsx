@@ -81,7 +81,7 @@ function InsightCard({ s, open, onToggle }: { s: Section & { stage: Stage }; ope
             <Text style={st.title} numberOfLines={2}>{s.title}</Text>
             <View style={st.pills}>
               <StagePill stage={s.stage} />
-              {s.enough && s.tag && <Text style={[st.pill, { backgroundColor: BG[tone], color: tone === 'neutral' ? colors.muted : FG[tone] }]} numberOfLines={1}>{s.tag.text}</Text>}
+              {s.enough && s.tag && s.tag.dir !== 'few' && <Text style={[st.pill, { backgroundColor: BG[tone], color: tone === 'neutral' ? colors.muted : FG[tone] }]} numberOfLines={1}>{s.tag.text}</Text>}
             </View>
           </View>
           {s.enough && (

@@ -42,7 +42,7 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
         </View>
         {right ?? (
           <View style={{ alignItems: 'flex-end' }}>
-            {topic.value === '–' ? <Text style={st.none}>Kayıt yok</Text> : <Text style={st.big}>{topic.value}</Text>}
+            {topic.value === '–' ? <Text style={st.none}>{topic.stage?.label === 'İlk izlenim' && topic.stage.weeks === 0 ? 'Hafta dolmadı' : 'Kayıt yok'}</Text> : <Text style={st.big}>{topic.value}</Text>}
             <Text style={st.small}>{topic.valueNote}</Text>
           </View>
         )}
@@ -69,8 +69,9 @@ function SparkRow({ topic, showTag }: { topic: Topic; showTag: boolean }) {
       <View style={{ alignItems: 'flex-end' }}>
         {/* change '' (Hazırlık › Bak): çizgi 12 haftanın, yön satırı son dönemin; "ilk → son" yazılmaz */}
         <Text style={st.small}>
-          {topic.change === '' ? (topic.span ?? `${topic.weeks} hafta`) : `${topic.span ?? `${topic.weeks} hafta`}  `}
-          {topic.change !== '' && <Text style={st.change}>{topic.change ?? 'kayıt az'}</Text>}
+          {/* süre etiketi varsa hafta sayısı orada; burada yalnız çizginin süresi farklıysa ("14 gün") */}
+          {topic.change === '' ? (topic.span ?? `${topic.weeks} hafta`) : topic.stage ? (topic.span ? `${topic.span}  ` : '') : `${topic.span ?? `${topic.weeks} hafta`}  `}
+          {topic.change !== '' && (topic.change || !topic.stage) && <Text style={st.change}>{topic.change ?? 'kayıt az'}</Text>}
         </Text>
         {showTag && <Text style={[st.tag, { color: toneOf(topic.good) }]} numberOfLines={1}>{topic.tag!.text}</Text>}
       </View>

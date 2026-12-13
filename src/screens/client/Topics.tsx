@@ -61,14 +61,14 @@ function Strip({ topic }: { topic: Topic }) {
   return (
     <View style={st.strip} accessible accessibilityLabel={topic.label}>
       <View>
-        <Text style={st.big}>{topic.value === '–' ? 'Kayıt yok' : topic.value}</Text>
+        <Text style={st.big}>{topic.value === '–' ? (topic.stage?.weeks === 0 && topic.stage.early ? 'Hafta dolmadı' : 'Kayıt yok') : topic.value}</Text>
         <Text style={st.small}>{topic.valueNote}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         {hasLine(topic) && <Sized height={36}>{(w) => <Spark topic={topic} width={w} height={36} />}</Sized>}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text style={st.small}>{`${topic.span ?? (topic.stage ? `${topic.stage.weeks} hafta` : `${topic.weeks} hafta`)}  `}<Text style={st.change}>{topic.change ?? 'kayıt az'}</Text></Text>
+        {(!!topic.change || !topic.stage) && <Text style={st.small}>{topic.span ? `${topic.span}  ` : topic.stage ? '' : `${topic.weeks} hafta  `}<Text style={st.change}>{topic.change ?? 'kayıt az'}</Text></Text>}
         {topic.stage && <View style={{ marginTop: 3 }}><StagePill stage={topic.stage} /></View>}
         {!!tag && <Text style={[st.tag, { color: toneOf(topic.good) }]}>{tag}</Text>}
       </View>
