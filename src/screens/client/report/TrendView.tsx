@@ -211,7 +211,7 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
         </View>
       )}
       {chart && <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
-      {u ? <EvalAdvice evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
+      {u ? <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
         : <Family lines={[c.family]} />}
       {u && <Details details={c.details} />}
     </View>
@@ -245,17 +245,21 @@ function Items({ items }: { items: string[] }) {
   );
 }
 
-export function EvalAdvice({ evaluation, advice }: { evaluation: string[]; advice: string[] }) {
+// Bulgu ve Öneri renkli kutularda (kullanıcı isteği 13 Aralık 2026: Rutin analizi ve Davranış'taki gibi hap ve hızlı okunur).
+// Bulgu: olumlu yeşil, olumsuz kırmızı, nötr / ön bulgu açık mavi; Öneri: gri. Renk yalnız veride (baskı ve aile sürümü ayrı).
+export function EvalAdvice({ evaluation, advice, good = null }: { evaluation: string[]; advice: string[]; good?: boolean | null }) {
+  const bg = good === true ? colors.okBg : good === false ? colors.dangerBg : colors.blueBg;
+  const fg = good === true ? colors.ok : good === false ? colors.danger : colors.blue;
   return (
     <View style={{ gap: 8 }}>
       {evaluation.length > 0 && (
-        <View style={{ gap: 3 }}>
-          <Text style={st.kicker}>{evaluation.length > 1 ? 'Bulgular' : 'Bulgu'}</Text>
+        <View style={[st.evalBox, { backgroundColor: bg }]}>
+          <Text style={[st.kicker, { color: fg }]}>{evaluation.length > 1 ? 'Bulgular' : 'Bulgu'}</Text>
           <Items items={evaluation} />
         </View>
       )}
       {advice.length > 0 && (
-        <View style={{ gap: 3 }}>
+        <View style={[st.evalBox, { backgroundColor: colors.inset }]}>
           <Text style={st.kicker}>{advice.length > 1 ? 'Öneriler' : 'Öneri'}</Text>
           <Items items={advice} />
         </View>
@@ -597,6 +601,7 @@ const st = StyleSheet.create({
   tagText: { fontSize: 12, fontWeight: '700' },
   key: { fontSize: 11.5, color: colors.muted, lineHeight: 16 },
   kicker: { fontSize: 12, fontWeight: '700', color: colors.text, letterSpacing: 0.3 },
+  evalBox: { borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 3 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   muted: { fontSize: 13.5, color: colors.muted, lineHeight: 19 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },

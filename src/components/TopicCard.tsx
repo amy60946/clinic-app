@@ -6,6 +6,7 @@ import { colors, radius, shadow } from '../theme';
 import { Sized } from './charts';
 import { sparkPath } from '../lib/routineCards';
 import { hasLine, sparkValues, type Topic } from '../lib/topics';
+import StagePill from './StagePill';
 
 // Konu kartı: uygulamadaki tek "kapalı kart" biçimi (kullanıcı kararı 7 Aralık 2026). Ev Rutinleri'ndeki kapalı rutin kartı
 // örnek alındı: solda ad + alt satır, sağda son dönemin değeri; altında 12 haftalık küçük çizgi, "ilk → son" ve yön etiketi.
@@ -36,6 +37,7 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={st.title} numberOfLines={2}>{topic.title}</Text>
           {!!topic.sub && <Text style={st.small} numberOfLines={1}>{topic.sub}</Text>}
+          {topic.stage && <View style={{ marginTop: 4 }}><StagePill stage={topic.stage} /></View>}
           {!line && showTag && <Text style={[st.tag, { color: toneOf(topic.good), marginTop: 2 }]} numberOfLines={1}>{topic.tag!.text}</Text>}
         </View>
         {right ?? (

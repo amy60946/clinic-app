@@ -16,6 +16,7 @@ import { routineChart } from '../../lib/trendCharts';
 import { BehaviorView, EvalAdvice, Dumbbells } from './report/TrendView';
 import ChartView from './report/ChartView';
 import { track } from '../../lib/track';
+import StagePill from '../../components/StagePill';
 
 // Konular (kullanıcı kararı 7 Aralık 2026; 6. tur "T1 → C, T2 → Evet"): hedef davranışlar ve rutinler tek listede (Gelişim › Özet),
 // satıra dokununca o konunun rapordaki bölümü alttan pencerede açılır (yana kaydırınca sıradaki konu), "İğnele" denirse konu
@@ -67,7 +68,8 @@ function Strip({ topic }: { topic: Topic }) {
         {hasLine(topic) && <Sized height={36}>{(w) => <Spark topic={topic} width={w} height={36} />}</Sized>}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text style={st.small}>{`${topic.weeks} hafta  `}<Text style={st.change}>{topic.change ?? 'kayıt az'}</Text></Text>
+        <Text style={st.small}>{`${topic.span ?? (topic.stage ? `${topic.stage.weeks} hafta` : `${topic.weeks} hafta`)}  `}<Text style={st.change}>{topic.change ?? 'kayıt az'}</Text></Text>
+        {topic.stage && <View style={{ marginTop: 3 }}><StagePill stage={topic.stage} /></View>}
         {!!tag && <Text style={[st.tag, { color: toneOf(topic.good) }]}>{tag}</Text>}
       </View>
     </View>
@@ -97,7 +99,7 @@ export function TopicBody({ topic, d }: { topic: Topic; d: TopicData }) {
       <View style={st.card}>
         {!any && <Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text>}
         {chart && <ChartView make={(w) => routineChart([{ ...line!, style: 'solid' }], d.trend.weeks, w)} />}
-        {!!cmp && <EvalAdvice evaluation={cmp.evaluation} advice={cmp.advice} />}
+        {!!cmp && <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} />}
         {steps.length > 0 && <Dumbbells steps={steps} view="u" />}
       </View>
     </View>

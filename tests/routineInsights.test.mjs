@@ -24,7 +24,8 @@ const clean = (r) => {
 
 test('boş veri: dört bölüm, hepsi az veri', () => {
   const r = routineInsights([], [], TODAY);
-  assert.equal(r.weeks, 12);
+  assert.equal(r.weeks, 0);   // 13 Aralık 2026: başlık gerçek veri süresini yazar
+  for (const s of r.sections) assert.equal(s.stage.text, 'Kayıt yok');
   assert.deepEqual(r.sections.map((s) => s.key), ['skill', 'motivation', 'decline', 'reject']);
   for (const s of r.sections) {
     assert.equal(s.enough, false);
@@ -202,4 +203,15 @@ test('onaylanmayanlar: sayım, en çok üç adım, notlar yeniden eskiye', () =>
   assert.deepEqual(plain.evaluation, ['Ebeveyn 3 kez onaylamadı; hiç not yazmadı.']);
   assert.deepEqual(plain.advice, ['Onaylanmayan adımlarda beklentiyi seansta netleştirin.']);
   assert.equal(sec(routineInsights(tasks, comps.slice(0, 2), TODAY), 'reject').enough, false);
+});
+
+test('veri süresi etiketi: kart başına hafta ve kademe', async () => {
+  const { dataStage, spanWeeks } = await import('../src/lib/dataStage.ts');
+  assert.deepEqual(dataStage(1, 5), { label: 'İlk izlenim', weeks: 1, text: 'İlk izlenim · 1 hafta', early: true });
+  assert.equal(dataStage(3, 5).text, 'Erken sinyal · 3 hafta');
+  assert.equal(dataStage(8, 5).text, 'Eğilim · 8 hafta');
+  assert.equal(dataStage(5, 6).label, 'Erken sinyal');
+  assert.equal(spanWeeks('2026-12-01', '2026-12-06', 12), 1);
+  assert.equal(spanWeeks('2026-11-23', '2026-12-06', 12), 2);
+  assert.equal(spanWeeks('2025-01-01', '2026-12-06', 12), 12);
 });

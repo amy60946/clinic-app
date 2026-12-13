@@ -4,6 +4,7 @@
 // (trendWindow(today, 12): son 12 tam hafta, geçen pazara kadar). Saf hesap, kural tabanlı metin; çocuğun adı geçmez.
 // Testleri tests/routineInsights.test.mjs.
 import { addDays, isoDow, occursOn, timeOfDay, DECLINE_LABELS, type Completion, type DeclineReason } from './metrics.ts';
+import { dataStage, spanWeeks, type Stage } from './dataStage.ts';
 import { trendWindow, rateDir, countDir, tagOf, type Dir, type Tag, type TTask } from './trendCore.ts';
 import { roundHalfUp, q } from './trendText.ts';
 import { skillName } from '../skills.ts';
@@ -40,7 +41,8 @@ export type Section = {
   evaluation: string[]; advice: string[]; rows: InsightRow[]; notes?: InsightNote[];
   enough: boolean; need: string;
 };
-export type RoutineInsights = { weeks: number; sections: Section[] };
+// weeks: gerçek veri süresi (en çok 12); kartta `stage` (İlk izlenim · Erken sinyal · Eğilim, hafta sayısıyla; 13 Aralık 2026)
+export type RoutineInsights = { weeks: number; sections: (Section & { stage: Stage })[] };
 
 type Part = 'sabah' | 'öğle' | 'akşam' | 'gece';
 const PART_OF: Record<string, Part | null> = { morning: 'sabah', noon: 'öğle', evening: 'akşam', night: 'gece', any: null };
@@ -282,13 +284,22 @@ export function routineInsights(tasks: TTask[], completions: Completion[], today
   const byTask = new Map(tasks.map((t) => [t.id, t]));
   const inWin = completions.filter((c) => between(c.date, W.start, W.end));
   const comp = new Map(inWin.map((c) => [`${c.task_id}|${c.date}`, c]));
-  return {
-    weeks: INSIGHT_WEEKS,
-    sections: [
-      skillSection(tasks, comp, W),
-      motivationSection(byTask, inWin, W),
-      declineSection(byTask, inWin, W),
-      rejectSection(byTask, inWin, W),
-    ],
+  // Her kartın veri süresi: Beceri alanı için en eski adımın başlangıcı, ötekiler için kendi kayıtlarının ilki
+  const firstOf = (xs: string[]) => xs.reduce((m, d) => (m && m < d ? m : d), '');
+  const clampFrom = (d: string) => (d && d < W.start ? W.start : d);
+  const span = (d: string) => spanWeeks(clampFrom(d), W.end, INSIGHT_WEEKS);
+  const skillFrom = firstOf(inWin.length || tasks.length ? [...tasks.map((t) => t.start_date), ...inWin.map((c) => c.date)] : []);
+  const spans = {
+    skill: span(skillFrom),
+    motivation: span(firstOf(inWin.filter((c) => typeof c.motivation === 'number').map((c) => c.date))),
+    decline: span(firstOf(inWin.filter((c) => c.status === 'declined').map((c) => c.date))),
+    reject: span(firstOf(inWin.filter((c) => c.status === 'rejected' || c.status === 'retry').map((c) => c.date))),
   };
+  const sections = [
+    skillSection(tasks, comp, W),
+    motivationSection(byTask, inWin, W),
+    declineSection(byTask, inWin, W),
+    rejectSection(byTask, inWin, W),
+  ].map((x) => ({ ...x, stage: dataStage(spans[x.key], 5) }));
+  return { weeks: Math.max(...Object.values(spans)), sections };
 }

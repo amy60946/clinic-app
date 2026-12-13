@@ -13,6 +13,8 @@ import type { ClientCtx } from './ClientScreen';
 import { routineInsights, type Section, type InsightKey, type InsightRow } from '../../lib/routineInsights';
 import { shortDate } from '../../lib/trendText';
 import { track } from '../../lib/track';
+import StagePill from '../../components/StagePill';
+import type { Stage } from '../../lib/dataStage';
 
 type Tone = 'good' | 'bad' | 'neutral';
 const toneOfSection = (s: Section): Tone => (!s.enough || !s.tag || s.tag.good === null ? 'neutral' : s.tag.good ? 'good' : 'bad');
@@ -62,14 +64,14 @@ function Box({ kicker, items, tone }: { kicker: string; items: string[]; tone: T
   );
 }
 
-function InsightCard({ s, open, onToggle }: { s: Section; open: boolean; onToggle: () => void }) {
+function InsightCard({ s, open, onToggle }: { s: Section & { stage: Stage }; open: boolean; onToggle: () => void }) {
   const tone = toneOfSection(s);
   // kapalı karttaki bulgu, büyük sayının anlattığı şeyle aynı olsun (ör. en düşük beceri alanı)
   const lead = s.enough ? (s.evaluation.find((e) => !!s.headlineNote && e.includes(s.headlineNote)) ?? s.evaluation[0] ?? '') : s.need || 'Kayıt az.';
   return (
     <View style={st.card}>
       <Pressable testID="insight-row" onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${s.title}${s.enough ? `, ${s.headline} ${s.headlineNote}` : ', kayıt az'}${s.tag && s.enough ? `, ${s.tag.text}` : ''}. ${lead}`}
+        accessibilityLabel={`${s.title}, ${s.stage.text}${s.enough ? `, ${s.headline} ${s.headlineNote}` : ', kayıt az'}${s.tag && s.enough ? `, ${s.tag.text}` : ''}. ${lead}`}
         style={({ pressed }) => [st.head, pressed && { backgroundColor: colors.inset }]}>
         <View style={st.headRow}>
           <View style={[st.icon, { backgroundColor: BG[tone] }]}>
@@ -77,7 +79,10 @@ function InsightCard({ s, open, onToggle }: { s: Section; open: boolean; onToggl
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={st.title} numberOfLines={2}>{s.title}</Text>
-            {s.enough && s.tag && <Text style={[st.pill, { backgroundColor: BG[tone], color: tone === 'neutral' ? colors.muted : FG[tone] }]} numberOfLines={1}>{s.tag.text}</Text>}
+            <View style={st.pills}>
+              <StagePill stage={s.stage} />
+              {s.enough && s.tag && <Text style={[st.pill, { backgroundColor: BG[tone], color: tone === 'neutral' ? colors.muted : FG[tone] }]} numberOfLines={1}>{s.tag.text}</Text>}
+            </View>
           </View>
           {s.enough && (
             <View style={{ alignItems: 'flex-end', maxWidth: '42%' }}>
@@ -127,7 +132,8 @@ export default function RoutineInsights({ ctx, wide }: { ctx: ClientCtx; wide?: 
   const cards = res.sections.map((s) => <InsightCard key={s.key} s={s} open={open === s.key} onToggle={() => toggle(s.key)} />);
   return (
     <View style={st.wrap}>
-      <Text style={st.heading}>{`Rutin analizi · son ${res.weeks} hafta`}</Text>
+      {/* başlık gerçek veri süresini yazar (en çok 12 hafta); kart başına süre kartın etiketinde (13 Aralık 2026) */}
+      <Text style={st.heading}>{res.weeks ? `Rutin analizi · eldeki veri ${res.weeks} hafta` : 'Rutin analizi'}</Text>
       {wide ? (
         // satır satır (okuma sırası korunur): açılan kart kendi satırını uzatır, öteki kart yerinde kalır
         <View style={{ gap: 14 }}>
@@ -150,7 +156,8 @@ const st = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '600', color: colors.text },
-  pill: { alignSelf: 'flex-start', marginTop: 3, fontSize: 11.5, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 3 },
+  pill: { alignSelf: 'flex-start', fontSize: 11.5, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   big: { fontSize: 20, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   small: { fontSize: 11.5, color: colors.muted },
   lead: { fontSize: 13, lineHeight: 18, color: colors.text },

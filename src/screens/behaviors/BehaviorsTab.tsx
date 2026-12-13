@@ -422,8 +422,7 @@ const PILL_FG = { good: colors.ok, bad: colors.danger, neutral: colors.muted };
 const PILL_BG = { good: colors.okBg, bad: colors.dangerBg, neutral: colors.inset };
 function PillLine({ p, onPress }: { p: BehaviorPill; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityLabel={`${p.tier}. ${p.line}`} style={styles.pillLine}>
-      <Text style={[styles.pillTag, { backgroundColor: PILL_BG[p.tone], color: PILL_FG[p.tone] }]} numberOfLines={1}>{p.tier}</Text>
+    <Pressable onPress={onPress} accessibilityLabel={p.line} style={styles.pillLine}>
       <Text style={styles.pillText} numberOfLines={2}>{p.line}</Text>
     </Pressable>
   );
@@ -433,7 +432,7 @@ function PillBoxes({ p }: { p: BehaviorPill }) {
     <View style={{ gap: 8 }}>
       {p.evaluation.length > 0 && (
         <View style={[styles.pbox, { backgroundColor: p.tone === 'neutral' ? colors.blueBg : PILL_BG[p.tone] }]}>
-          <Text style={[styles.pkick, { color: p.tone === 'neutral' ? colors.blue : PILL_FG[p.tone] }]}>{`${p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu'} · ${p.tier.toLocaleLowerCase('tr-TR')}`}</Text>
+          <Text style={[styles.pkick, { color: p.tone === 'neutral' ? colors.blue : PILL_FG[p.tone] }]}>{p.evaluation.length > 1 ? 'Bulgular' : 'Bulgu'}</Text>
           {p.evaluation.map((t, i) => <Text key={i} style={styles.ptext}>{p.evaluation.length > 1 ? `• ${t}` : t}</Text>)}
         </View>
       )}
