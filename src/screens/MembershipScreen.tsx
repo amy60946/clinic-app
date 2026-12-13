@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../theme';
@@ -57,6 +57,9 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   const status = billingStatus(me);
   const owner = me.role === 'owner';
   const ios = store.storeKind === 'app_store';
+  // Android: Google Play satın alması (store.android.ts, RevenueCat) açılana kadar satış yok. Play kuralı gereği başka
+  // ödeme yoluna yönlendiren metin ("iPhone'dan al") gösterilmez; düğmenin yerinde "Yakında" (docs/android/README.md).
+  const android = Platform.OS === 'android';
   const shop = ios && owner && store.storeEnabled;
   // İptal öncesi akış (uzaktan ayar `cancel_flow`, yoksa kapalı): "Aboneliği yönet" önce kendi penceremizi açar
   // (membership/ManageSheet). Mağazadaki durum (yenileme kapatıldı / ödeme alınamadı) yalnız sahipte ve bayrak açıkken okunur.
@@ -247,7 +250,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
 
               <View style={{ marginTop: 28 }} onLayout={(e) => { packagesY.current = e.nativeEvent.layout.y; }}>
                 {/* web'de satış yok: nereden alınacağı fiyatların hemen üstünde (kullanıcı isteği 24 Kasım 2026) */}
-                {!ios && (
+                {!ios && !android && (
                   <View style={styles.buyNote}>
                     <Ionicons name="phone-portrait-outline" size={20} color={colors.ink} />
                     <Text style={styles.buyNoteText}>{WEB_BUY_NOTE}</Text>
@@ -477,7 +480,7 @@ function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, 
         </Pressable>
       ) : web ? (
         // web'de satış yok: düğmenin yerinde dokunulmayan soluk bant (alttaki boşluk yarım görünmesin)
-        <View style={styles.footWeb}><Ionicons name="phone-portrait-outline" size={15} color={colors.ink} /><Text style={styles.footWebText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Uygulamada</Text></View>
+        <View style={styles.footWeb}><Ionicons name={Platform.OS === 'android' ? 'time-outline' : 'phone-portrait-outline'} size={15} color={colors.ink} /><Text style={styles.footWebText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{Platform.OS === 'android' ? 'Yakında' : 'Uygulamada'}</Text></View>
       ) : null}
     </View>
   );

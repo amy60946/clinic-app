@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /* Görünüm seçimi (kullanıcı isteği 7 Aralık 2026): Sistem · Açık · Koyu. Yalnız renkler değişir, işlevler aynı.
@@ -16,7 +16,12 @@ let mode: AppearanceMode = 'system';
 const listeners = new Set<(m: AppearanceMode) => void>();
 const valid = (v: unknown): v is AppearanceMode => v === 'system' || v === 'light' || v === 'dark';
 
+// Android: renkler henüz yalnız açık (src/theme.ts'te DynamicColorIOS yalnız iOS); sistem öğeleri de açık kalsın diye
+// seçim uygulanmaz ve Hesap › Görünüm Android'de gösterilmez (docs/android/README.md, aşama 3).
+export const APPEARANCE_SUPPORTED = Platform.OS !== 'android';
+
 function apply(m: AppearanceMode) {
+  if (!APPEARANCE_SUPPORTED) { try { Appearance.setColorScheme('light'); } catch { /* eski sürüm */ } return; }
   try { Appearance.setColorScheme(m === 'system' ? 'unspecified' : m); } catch { /* eski sürüm: sistemle kalır */ }
 }
 

@@ -24,6 +24,8 @@ bugün satın alma görünmez. Aşama 3'te yapılacaklar aşağıda.
 
 ## Aşama 3'te yapılacaklar (kod)
 
+Yapıldı (14 Aralık 2026): geri tuşu (6), koyu görünüm Android'de kapalı (3), satın alma açılana kadar yönlendirme metni yok ve düğme yerinde "Yakında" (1'in Play kuralı kısmı). Kalan: 1–2 (Google Play satın alma ve metinler), 4, 5.
+
 1. **Üyelik metinleri:** `MembershipScreen`, `membership/ManageSheet.tsx`, `StoreNotices.tsx`, `cancelFlow.ts` Apple'ı anıyor
    ("Apple hesabından iptal", "Satın alımları geri yükle" vb.). Android'de Google Play diliyle. **Play kuralı:** Android
    uygulamasında "iPhone'dan satın al" gibi başka ödeme yoluna yönlendiren metin olmamalı (web metni Android'e düşmemeli).
