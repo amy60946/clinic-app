@@ -164,6 +164,9 @@ export function seedBehaviors(x: Row) {
     duration_min: 6, count: 1, strategy: 'Sakin bekledim', response: 3 });
   inc(null, null, at(2, 8, 20), { other_behavior: 'Okula giderken ayakkabı giymeyi reddetme', antecedent: 'Servis gelmek üzereydi', consequence: 'Babası yardım etti',
     duration_min: 10, count: 2, strategy: '', response: 2 });
+  // öneri motoru (13 Aralık 2026): aynı davranışın ikinci ayrı günü → Hedef davranışlar'da "Önerilen" kartı
+  inc(null, null, at(4, 19, 40), { other_behavior: 'Oyun bitince kendini yere atıp ağladı', antecedent: 'Tablet süresi bitti', consequence: 'Yanında sakince beklendi',
+    duration_min: 5, count: 1, strategy: 'Sakin bekledim', response: 3 });
   x.behaviorsSeeded = true;
   seedTwoTypes(x);
   syncLogTypes(x);
