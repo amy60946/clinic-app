@@ -15,7 +15,7 @@ Aynı kod; `expo prebuild --platform android` + Gradle, GitHub Actions'ta Linux 
 | --- | --- |
 | `app.json` › `android` | paket `com.clinicapp.uzman` (kullanıcı kararı 11 Aralık 2026; Play'de ilk yayından sonra değişmez), bildirim izni, mikrofon ve kamera kapalı |
 | `app.config.js` | derlemede `versionCode` ve varsa `google-services.json` |
-| `src/lib/notifications.ts` | Android bildirim kanalı `default` |
+| `src/lib/notifications.ts` | Android bildirim kanalı `default`; `pushData` FCM verisini iOS biçimine getirir |
 | `src/components/Glass.tsx` | Android'de cam yüzey yarı saydam düz dolgu |
 | `src/lib/storeRevenueCat.ts` | eski `store.ios.ts`'in gövdesi, iOS ve Android ortak; `store.ios.ts` ve `store.android.ts` bunu dışa aktarır. Android'de anahtar `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (`goog_…`), abonelik yönetimi Play sayfası, Play kimliğindeki `:temel plan` eki atılır |
 
