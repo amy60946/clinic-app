@@ -46,6 +46,10 @@ import { fillSlots } from '../../lib/behaviorSuggest';
 import { MAX_OPTIONS } from '../../lib/behaviors';
 import { childBand } from '../../lib/routineCore';
 import TopicCard from '../../components/TopicCard';
+import RecCard from '../../components/RecCard';
+import { LIBRARY } from '../../lib/behaviorLibrary';
+import { behaviorRecs, type BehaviorRec } from '../../lib/recEngine';
+import { useRecHidden } from '../../lib/recHidden';
 import { behaviorPill, type BehaviorPill } from '../../lib/behaviorPill';
 import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
@@ -88,7 +92,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const [picked, setPicked] = useState<string | null>(null);  // telefonda penceresi açık, geniş ekranda sağda gösterilen hedef davranış
   const [hl, setHl] = useState<string | null>(null);         // vurgulanan satır (bildirimden gelen kayıt)
   const [lost, setLost] = useState(false);                    // bildirimdeki kayıt bulunamadı
-  const [sheet, setSheet] = useState<null | { edit: TargetBehavior | null } | 'preview'>(null);
+  // prefill: öneri motorundan "Ekle" (ad ve yön dolu gelir; formdaki öneri kutuları gerisini önerir)
+  const [sheet, setSheet] = useState<null | { edit: TargetBehavior | null; prefill?: Prefill } | 'preview'>(null);
   const [phaseSheet, setPhaseSheet] = useState<null | { behavior: TargetBehavior; edit: BehaviorPhase | null; kind: PhaseKind; label?: string }>(null);
   const [menu, openMenu] = useActionMenu();
   // Kayıt türü çoklu seçim: Moyo güncellenene dek kapalı (eski Moyo çok türlü davranışa olay gönderemez; ortak akislar.md 27.3)
@@ -131,6 +136,24 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const shown = useMemo(() => (list ?? []).filter((b) => !b.archived), [list]);
   const archived = useMemo(() => (list ?? []).filter((b) => b.archived), [list]);
   const others = useMemo(() => otherRows(incidents, list ?? [], abc), [incidents, list, abc]);
+  // Öneri motoru (13 Aralık 2026; src/lib/recEngine.ts): ailenin hedefe bağlamadan bildirdikleri ve azaltılacak hedefin karşı davranışı.
+  // Yalnız bu cihazda hesaplanır; "Gösterme" danışan başına bu cihazda saklanır. Örnek ailede yok.
+  const [recHidden, hideRec] = useRecHidden(sample ? null : client.link_id);
+  const recs = useMemo(() => (got && !sample ? behaviorRecs({ library: LIBRARY, targets: got.list, incidents: got.incidents, abc: got.abc, hidden: recHidden, today }) : []),
+    [got, sample, recHidden, today]);
+  const addFromRec = (r: { key: string; item: BehaviorRec }) => {
+    setSheet({ edit: null, prefill: { key: r.key, title: r.item.name, direction: r.item.direction } });
+    track('behavior.add_open', { from: 'rec' });
+  };
+  const recCard = recs.length > 0 && tab === 'targets' && (
+    <RecCard surface="behavior" testID="behavior-recs" onHide={hideRec}
+      info="Ailenin bildirdiği olaylardan ve hedef davranışlardan bu cihazda hesaplanır; sen eklemedikçe bir şey değişmez."
+      rows={recs.map((r) => ({
+        key: r.key, title: r.item.name, reasons: r.reasons, source: r.source, icon: r.source === 'pair' ? 'swap-horizontal-outline' : 'chatbubble-ellipses-outline',
+        kind: r.item.direction === 'increase' ? 'Artırılacak davranış' : 'Azaltılacak davranış',
+        action: { label: 'Ekle', a11y: `Hedef davranış olarak ekle: ${r.item.name}`, onPress: () => addFromRec(r) },
+      }))} />
+  );
   const otherCols = useMemo(() => otherColumns(goals, parents), [goals, parents]);
 
   // Yüzen "+" (telefon ve iPad görünümü): danışan ekranı çizer, alt çubuğun üstünde; her sekmede yeni hedef davranış formunu açar.
@@ -187,7 +210,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const run = async (fn: () => Promise<unknown>) => { try { await fn(); await reload(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } };
   const phasesOf = (id: string) => (phases ?? []).filter((p) => p.behavior_id === id);
   // Kaydet: hedef davranış, sonra istenmişse bugün "yeni dönem" işareti (işaret kaydedilemezse davranış yine kaydedilmiş kalır)
-  const saveSheet = (edit: TargetBehavior | null) => (d: BehaviorDraft, period: string | null) => run(async () => {
+  const saveSheet = (edit: TargetBehavior | null, prefill?: Prefill) => (d: BehaviorDraft, period: string | null) => run(async () => {
     await saveBehavior({ ...d, id: edit?.id, clinic_id: client.clinic_id, link_id: client.link_id });
     if (period && edit) {
       try {
@@ -195,6 +218,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
       } catch (e) { Alert.alert('Yeni dönem işaretlenemedi', errorText(e)); }
     }
     if (!edit) setTab('targets');
+    if (!edit && prefill) track('rec.accept', { surface: 'behavior', key: prefill.key, same: d.title.trim() === prefill.title });
   });
   // Yeni dönem › "Adım bağla" (kullanıcı kararı 7 Aralık 2026, üçüncü tur): dönem ailede olan bir ya da birkaç adıma bağlanır
   // (task_ids; ortak proposed/20261207100000_phase_task_ids.sql). Sunucu listeyi tutmuyorsa savePhase tek adımdan fazlasını reddeder.
@@ -306,8 +330,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
       {sheet && typeof sheet === 'object' && (
         <BehaviorSheet behavior={sheet.edit} others={previewOf(shown.filter((x) => x.id !== sheet.edit?.id))} childName={client.child_name}
           multi={multiType} p2={p2} periodOk={!!phases && !!sheet.edit && !phasesOf(sheet.edit.id).some((p) => p.starts_on === today)}
-          routine={{ client, me, data }}
-          onClose={() => setSheet(null)} onSave={saveSheet(sheet.edit)} />
+          routine={{ client, me, data }} prefill={sheet.prefill}
+          onClose={() => setSheet(null)} onSave={saveSheet(sheet.edit, sheet.prefill)} />
       )}
       {phaseSheet && (
         <PhaseSheet behaviorTitle={phaseSheet.behavior.title} edit={phaseSheet.edit} kind={phaseSheet.kind} defaultLabel={phaseSheet.label}
@@ -338,11 +362,12 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         <PillTabs options={tabs} value={tab} onChange={(to) => pickTab(to, 'tap')} label="Davranışlar ve Olaylar"
           right={<Cta label="+ Hedef davranış ekle" onPress={add} style={HEAD_BTN} />} />
         {tab === 'other' && <View style={{ gap: 10 }}>{otherBody}</View>}
-        {tab !== 'other' && tabList.length === 0 && (tab === 'targets' ? emptyTargets : emptyArch)}
+        {tab !== 'other' && tabList.length === 0 && (tab === 'targets' ? <>{recCard}{emptyTargets}</> : emptyArch)}
         {tab !== 'other' && tabList.length > 0 && (
           <View style={[styles.split, stack && styles.splitStack]}>
             <View style={[styles.listCol, stack && styles.listStack]}>
               {tab === 'archive' && archNote}
+              {recCard}
               {tabList.map(row)}
               {tab === 'targets' && <View style={{ marginTop: 4 }}>{previewLink}</View>}
             </View>
@@ -375,6 +400,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         {hint}
         {tab === 'targets' && (
           <>
+            {recCard}
             {shown.length === 0 ? emptyTargets : shown.map(row)}
             <View style={{ marginTop: 2 }}>{previewLink}</View>
           </>
@@ -623,12 +649,13 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
 // Öneriler (7 Aralık 2026; SuggestParts.tsx, ortak akislar.md 24.4): ad yazıldıkça cihazda kütüphaneyle eşleşir; ilgili alanın altında
 // leylak kutu, "Kullan" / "Ekle" ile gelir, hiçbiri kendiliğinden uygulanmaz. Düzenlemede yalnız ad değiştirilince başlar.
 // routine: alışkanlık gibi görünen adda standart rutin önerisi penceresini açmak için (danışan, uzman, danışan verisi).
-function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, onClose, onSave }: {
+type Prefill = { key: string; title: string; direction: Direction };
+function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, prefill, onClose, onSave }: {
   behavior: TargetBehavior | null; others: PreviewBehavior[]; childName: string; multi: boolean; p2: Phase2; periodOk: boolean;
-  routine: RoutineCtx;
+  routine: RoutineCtx; prefill?: Prefill;
   onClose: () => void; onSave: (d: BehaviorDraft, period: string | null) => void;
 }) {
-  const [title, setTitle] = useState(behavior?.title ?? '');
+  const [title, setTitle] = useState(behavior?.title ?? prefill?.title ?? '');
   const [typed, setTyped] = useState(!behavior);
   const { sug, clean, text: sugText } = useBehaviorSuggest(typed ? title : '');
   const entry = sug?.entry ?? null;
@@ -637,7 +664,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
   const [logging, setLogging] = useState(behavior?.parent_logging ?? true);
   const [types, setTypes] = useState<LogType[]>(behavior?.log_types.length ? behavior.log_types : ['frequency']);
   const multi = multiFlag || (behavior?.log_types.length ?? 0) > 1;
-  const [direction, setDirection] = useState<Direction>(behavior?.direction ?? 'decrease');
+  const [direction, setDirection] = useState<Direction>(behavior?.direction ?? prefill?.direction ?? 'decrease');
   const [ants, setAnts] = useState<string[]>(behavior?.antecedent_options ?? []);
   const [cons, setCons] = useState<string[]>(behavior?.consequence_options ?? []);
   const [period, setPeriod] = useState(true);   // strateji listesi değişince açık gelir (7 Aralık 2026, C3); kapatılabilir

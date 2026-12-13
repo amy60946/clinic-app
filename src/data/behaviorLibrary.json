@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "entries": [
   {
    "key": "ofke-nobeti",
@@ -25,6 +25,10 @@
     "kendini"
    ],
    "direction": "decrease",
+   "pair": [
+    "sakinlesme",
+    "duygu-sozle"
+   ],
    "log": "abc",
    "logWhy": "Ne tetikliyor, sonra ne oluyor: ABC",
    "description": "Ağlama, bağırma ya da yere atılmanın birlikte görüldüğü an. Çocuk sakinleşip yaptığı işe dönünce biter. Kısa bir itiraz cümlesi sayılmaz.",
@@ -73,6 +77,10 @@
     "market"
    ],
    "direction": "decrease",
+   "pair": [
+    "istek-sozle",
+    "duygu-sozle"
+   ],
    "log": "abc",
    "logWhy": "Hangi anlarda olduğunu görmek için: ABC",
    "description": "Bir isteği karşılanmadığında başlayan ağlama ya da sızlanma. Çocuk sakinleşince biter. Canı yandığında, korktuğunda ya da hastayken ağlaması sayılmaz.",
@@ -116,6 +124,9 @@
     "yüksek"
    ],
    "direction": "decrease",
+   "pair": [
+    "istek-sozle"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Ev içinde konuşurken ya da bir şey isterken sesini belirgin biçimde yükseltmesi. Oyunda neşeyle bağırması ve dışarıda seslenmesi sayılmaz.",
@@ -167,6 +178,10 @@
     "kavga"
    ],
    "direction": "decrease",
+   "pair": [
+    "sakinlesme",
+    "duygu-sozle"
+   ],
    "log": "abc",
    "logWhy": "Neden olduğunu görmek için: ABC",
    "description": "Eliyle, ayağıyla ya da bir eşyayla başka birine vurması, tekme atması ya da itmesi. Kurallı oyunda kazara değmesi sayılmaz. Kendine vurması ayrı hedef olarak izlenir.",
@@ -220,6 +235,12 @@
     "bebek"
    ],
    "direction": "decrease",
+   "themes": [
+    "family"
+   ],
+   "pair": [
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Kavgayı neyin başlattığı önemli: ABC",
    "description": "Kardeşine eliyle, ayağıyla ya da bir eşyayla vurması, çimdiklemesi ya da itmesi. Birlikte oynarken kazara değmesi sayılmaz.",
@@ -259,6 +280,10 @@
     "el"
    ],
    "direction": "decrease",
+   "pair": [
+    "istek-sozle",
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Hangi anlarda olduğunu görmek için: ABC",
    "description": "Başka birini dişleriyle ısırması ya da ısırmaya kalkması. Yemek ya da oyuncak ısırması sayılmaz. Kendini ısırması ayrı hedef olarak izlenir.",
@@ -302,6 +327,9 @@
     "duvar"
    ],
    "direction": "decrease",
+   "pair": [
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Ne tetikliyor, sonra ne oluyor: ABC",
    "description": "Bir eşyayı ya da oyuncağı birine, duvara ya da yere atması. Top gibi atılmak için yapılmış oyuncakla oynaması sayılmaz.",
@@ -348,6 +376,9 @@
     "ad"
    ],
    "direction": "decrease",
+   "pair": [
+    "nezaket"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Birine ya da bir durum için küfür, hakaret ya da aşağılayıcı bir ad kullanması. Bir sözcüğü anlamını bilmeden tekrar etmesi ayrı tutulur.",
@@ -394,6 +425,9 @@
     "sözünü"
    ],
    "direction": "decrease",
+   "pair": [
+    "ilk-soyleyiste"
+   ],
    "log": "abc",
    "logWhy": "Hangi istekte zorlandığını görmek için: ABC",
    "description": "Kendisine açıkça söylenen bir isteği kısa bir süre içinde (ör. bir dakika) yapmaya başlamaması. Söylenen işi duymadığı ya da anlamadığı durumlar sayılmaz.",
@@ -446,6 +480,12 @@
     "vermi"
    ],
    "direction": "decrease",
+   "themes": [
+    "evening"
+   ],
+   "pair": [
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Öncesi ve sonrası önemli: ABC",
    "description": "Ekran süresi bitince ağlaması, itiraz etmesi ya da cihazı vermemesi. Ekranı kapatma isteğiyle başlar, çocuk başka bir işe geçince biter.",
@@ -494,6 +534,9 @@
     "pazarlık"
    ],
    "direction": "decrease",
+   "themes": [
+    "evening"
+   ],
    "log": "duration",
    "logWhy": "Ne kadar sürdüğü önemli: Süre",
    "description": "Yatma saati söylendikten sonra yatağa gitmemesi, yataktan kalkması ya da uzun pazarlık etmesi. Yatma saatinin söylenmesiyle başlar, çocuk yatakta kalınca biter.",
@@ -540,6 +583,9 @@
     "kapı"
    ],
    "direction": "decrease",
+   "themes": [
+    "morning"
+   ],
    "log": "duration",
    "logWhy": "Ne kadar sürdüğü önemli: Süre",
    "description": "Sabah kalktıktan sonra hazırlanma işlerine (giyinme, kahvaltı, çanta, ayakkabı) başlamaması ya da sık sık bırakması. Kalkışla başlar, kapıdan çıkınca biter.",
@@ -586,6 +632,12 @@
     "oyalan"
    ],
    "direction": "decrease",
+   "themes": [
+    "afterschool"
+   ],
+   "pair": [
+    "gorevi-surdurme"
+   ],
    "log": "duration",
    "logWhy": "Başlaması ne kadar sürüyor: Süre",
    "description": "Ödev saati söylendikten sonra masaya oturup ilk işe başlamaması. Ödev saatinin söylenmesiyle başlar, ilk işe başlayınca biter.",
@@ -629,6 +681,9 @@
     "masa"
    ],
    "direction": "decrease",
+   "themes": [
+    "evening"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez kalktığı yeterli: Sıklık",
    "description": "Yemek bitmeden ve izin almadan masadan kalkması. Tuvalete gitmek için izin isteyip kalkması sayılmaz.",
@@ -767,6 +822,9 @@
     "oyun"
    ],
    "direction": "decrease",
+   "pair": [
+    "sira-bekleme"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Oyunda ya da bir işte sırası gelmeden araya girmesi, başkasının sırasını alması. Sırasını sözle istemesi sayılmaz.",
@@ -807,6 +865,9 @@
     "araya"
    ],
    "direction": "decrease",
+   "pair": [
+    "sira-bekleme"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Başkası konuşurken araya girip kendi konuşmaya başlaması. Acil bir durumu haber vermesi sayılmaz.",
@@ -844,6 +905,12 @@
     "verme"
    ],
    "direction": "decrease",
+   "themes": [
+    "family"
+   ],
+   "pair": [
+    "paylasma"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Ortak oyunda bir oyuncağı istendiğinde vermeyi reddetmesi, saklaması ya da elinden çekip alması. Çok özel bir eşyasını vermek istememesi ayrı tutulur.",
@@ -885,6 +952,9 @@
     "sakla"
    ],
    "direction": "decrease",
+   "pair": [
+    "istek-sozle"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Başkasına ait bir eşyayı sormadan alması, kullanması ya da saklaması. Ortak kullanılan eşyalar sayılmaz.",
@@ -1002,6 +1072,9 @@
     "kazanam"
    ],
    "direction": "decrease",
+   "pair": [
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Hangi oyunlarda olduğunu görmek için: ABC",
    "description": "Bir oyunu kaybettiğinde bağırması, oyunu dağıtması ya da ağlaması. Kısa bir hayal kırıklığı sözü sayılmaz.",
@@ -1049,6 +1122,13 @@
     "kıskan"
    ],
    "direction": "decrease",
+   "themes": [
+    "family"
+   ],
+   "pair": [
+    "paylasma",
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Kavgayı neyin başlattığı önemli: ABC",
    "description": "Kardeşiyle bağırarak tartışması, birbirine laf atması ya da bir eşya için çekişmesi. Vurma ve itme ayrı hedef olarak izlenir. Şakalaşma sayılmaz.",
@@ -1103,6 +1183,9 @@
     "öfke"
    ],
    "direction": "decrease",
+   "pair": [
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Hangi anlarda olduğunu görmek için: ABC",
    "description": "Bir eşyayı bilerek kırması, yırtması, bozması ya da duvara, mobilyaya karalaması. Oyun sırasında kazara kırılması sayılmaz.",
@@ -1153,6 +1236,10 @@
     "kendi"
    ],
    "direction": "decrease",
+   "pair": [
+    "istek-sozle",
+    "yardim-isteme"
+   ],
    "log": "abc",
    "logWhy": "Ne zaman ve neden olduğunu görmek için: ABC",
    "description": "Kendi başına, yüzüne ya da bedenine vurması, başını bir yere çarpması, kendini ısırması ya da saçını çekmesi. Kazara çarpması sayılmaz. Yaralanma olursa ya da sıklaşırsa uzmanınla hemen konuş.",
@@ -1240,6 +1327,9 @@
     "büyük"
    ],
    "direction": "decrease",
+   "pair": [
+    "nezaket"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Kendisine bir şey söylendiğinde alaycı, kaba ya da sert bir sesle karşılık vermesi. Fikrini sakin bir sesle söylemesi ya da itiraz etmesi sayılmaz.",
@@ -1294,6 +1384,9 @@
     "izli"
    ],
    "direction": "decrease",
+   "themes": [
+    "evening"
+   ],
    "log": "duration",
    "logWhy": "Ne kadar sürdüğü önemli: Süre",
    "description": "Tablet, telefon, televizyon ya da bilgisayarı evde birlikte belirlenen süreden uzun kullanması. Ödev için kullandığı süre ayrı tutulur.",
@@ -1341,6 +1434,12 @@
     "istem"
    ],
    "direction": "decrease",
+   "themes": [
+    "afterschool"
+   ],
+   "pair": [
+    "sakinlesme"
+   ],
    "log": "abc",
    "logWhy": "Hangi geçişlerde zorlandığını görmek için: ABC",
    "description": "Bir etkinlikten ötekine geçmesi istendiğinde (parktan eve, oyundan yemeğe) itiraz etmesi, oyalanması ya da ağlaması. Geçişin söylenmesiyle başlar, yeni etkinliğe başlayınca biter.",
@@ -1392,6 +1491,9 @@
     "kapı"
    ],
    "direction": "decrease",
+   "pair": [
+    "duygu-sozle"
+   ],
    "log": "duration",
    "logWhy": "Ne kadar sürdüğü önemli: Süre",
    "description": "Okula ya da kreşe bırakılırken ebeveyninden ayrılmak istememesi, ağlaması ya da sarılıp bırakmaması. Vedalaşmayla başlar, sınıfta bir etkinliğe katılınca biter.",
@@ -1438,6 +1540,12 @@
     "bitir"
    ],
    "direction": "decrease",
+   "themes": [
+    "evening"
+   ],
+   "pair": [
+    "kendi-yemek"
+   ],
    "log": "duration",
    "logWhy": "Ne kadar sürdüğü önemli: Süre",
    "description": "Yemek sırasında yemeyi bırakıp oyalanması, oynaması ya da yemeği çok uzatması. Yemeğe oturmasıyla başlar, yemeyi bitirince biter. Yavaş ama sürekli yemesi sayılmaz.",
@@ -1487,6 +1595,9 @@
     "otur"
    ],
    "direction": "decrease",
+   "pair": [
+    "gorevi-surdurme"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez olduğu yeterli: Sıklık",
    "description": "Ders ya da masa başı etkinlik sırasında izin almadan yerinden kalkması ya da sınıfta dolaşması. İzin isteyip kalkması ve etkinliğin gerektirdiği kalkışlar sayılmaz.",
@@ -1636,6 +1747,9 @@
     "arkadaş"
    ],
    "direction": "increase",
+   "themes": [
+    "family"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
    "description": "Ortak oyunda istendiğinde ya da kendiliğinden bir oyuncağını başkasına vermesi ya da sırayla kullanması. Yetişkin elinden aldığı için vermesi sayılmaz.",
@@ -1719,6 +1833,9 @@
     "kızgın"
    ],
    "direction": "increase",
+   "themes": [
+    "family"
+   ],
    "log": "frequency",
    "logWhy": "Kaç kez yaptığı yeterli: Sıklık",
    "description": "Üzüldüğünde, kızdığında ya da korktuğunda bunu bir sözcükle söylemesi (ör. Kızdım). Yetişkin sorunca söylemesi de sayılır.",
@@ -1844,6 +1961,9 @@
     "başında"
    ],
    "direction": "increase",
+   "themes": [
+    "afterschool"
+   ],
    "log": "duration",
    "logWhy": "Ne kadar sürdürdüğü önemli: Süre",
    "description": "Masa başında ya da oyunda başladığı bir işi, yetişkin yeniden yönlendirmeden sürdürmesi. İşe başlamasıyla başlar, işi bırakınca ya da bitirince biter. Kısa bir soru sorması sayılmaz.",
@@ -2153,6 +2273,10 @@
     "hareket"
    ],
    "direction": "increase",
+   "themes": [
+    "weekend",
+    "family"
+   ],
    "log": "frequency",
    "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
    "description": "Gün içinde koşma, zıplama, dans, bisiklet ya da yürüyüş gibi bedenini hareket ettiren bir etkinlik yapması. Kısa süreli olması da sayılır.",
@@ -2205,6 +2329,10 @@
     "diş"
    ],
    "direction": "increase",
+   "themes": [
+    "morning",
+    "evening"
+   ],
    "log": "frequency",
    "logWhy": "Günde kaç kez yaptığı yeterli: Sıklık",
    "description": "Sabah ve yatmadan önce dişlerini fırçalaması. Hatırlatmayla başlaması da sayılır.",
@@ -2255,6 +2383,10 @@
     "gün"
    ],
    "direction": "increase",
+   "themes": [
+    "evening",
+    "weekend"
+   ],
    "log": "duration",
    "logWhy": "Ne kadar okuduğu önemli: Süre",
    "description": "Kendi okuyarak ya da bir büyüğüyle birlikte kitap okuması. Ödev için okuduğu metinler ayrı tutulabilir.",
@@ -2304,6 +2436,9 @@
     "yerine"
    ],
    "direction": "increase",
+   "themes": [
+    "chores"
+   ],
    "log": "frequency",
    "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
    "description": "Oyun bitince ya da günün belli bir saatinde oyuncaklarını yerlerine koyması. Birlikte toplaması da sayılır.",
@@ -2351,6 +2486,9 @@
     "aynı"
    ],
    "direction": "increase",
+   "themes": [
+    "afterschool"
+   ],
    "log": "frequency",
    "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
    "description": "Ödevini her gün belirlenen saatte ve yerde yapmaya başlaması. Saatinden biraz sonra başlaması da sayılır.",
@@ -2401,6 +2539,9 @@
     "uyu"
    ],
    "direction": "increase",
+   "themes": [
+    "evening"
+   ],
    "log": "frequency",
    "logWhy": "Hangi akşamlar yaptığı yeterli: Sıklık",
    "description": "Belirlenen yatma saatinde (birkaç dakika farkla) yatağında olması.",
@@ -2449,6 +2590,9 @@
     "sabah"
    ],
    "direction": "increase",
+   "themes": [
+    "morning"
+   ],
    "log": "frequency",
    "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
    "description": "Kıyafetlerini büyük ölçüde kendisi giymesi. Düğme ya da fermuar gibi küçük yardımlar sayılır.",
@@ -2581,6 +2725,9 @@
     "unut"
    ],
    "direction": "increase",
+   "themes": [
+    "afterschool"
+   ],
    "log": "frequency",
    "logWhy": "Hangi akşamlar yaptığı yeterli: Sıklık",
    "description": "Ertesi günün kitap ve eşyalarını akşamdan çantasına koyması. Bir büyüğün kontrol etmesi sayılır.",
@@ -2630,6 +2777,9 @@
     "çalar"
    ],
    "direction": "increase",
+   "themes": [
+    "morning"
+   ],
    "log": "frequency",
    "logWhy": "Hangi sabahlar yaptığı yeterli: Sıklık",
    "description": "Sabah çalar saatle ya da bir kez seslenince yatağından kalkması.",
@@ -2688,6 +2838,9 @@
     "baba"
    ],
    "direction": "increase",
+   "themes": [
+    "evening"
+   ],
    "log": "frequency",
    "logWhy": "Hangi geceler yaptığı yeterli: Sıklık",
    "description": "Gece kendi yatağında uykuya dalması ve sabaha kadar yatağında kalması. Gece kısa bir süre kalkıp yatağına dönmesi sayılır.",
@@ -2740,6 +2893,9 @@
     "her"
    ],
    "direction": "increase",
+   "themes": [
+    "chores"
+   ],
    "log": "frequency",
    "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
    "description": "Sofrayı kurma, çamaşır ayırma ya da çöpü çıkarma gibi yaşına uygun bir ev işini yapması ya da yapılmasına katılması. Birlikte yapması sayılır.",
@@ -2793,6 +2949,9 @@
     "temizlik"
    ],
    "direction": "increase",
+   "themes": [
+    "morning"
+   ],
    "log": "frequency",
    "logWhy": "Hangi günler yaptığı yeterli: Sıklık",
    "description": "Sabah ve akşam yüzünü yıkama, saçını tarama, pijamasını giyme gibi öz bakım adımlarını büyük ölçüde kendisi yapması. Küçük yardımlar sayılır.",

@@ -18,6 +18,8 @@ export type LibraryEntry = {
   log: LogKind; logWhy: string; description: string;
   strategies: string[]; antecedents: string[]; consequences: string[];
   routine?: { note: string; find: string[] };
+  themes?: string[];                 // ilişkili hazır rutin konuları (sürüm 3; öneri motoru, src/lib/recEngine.ts)
+  pair?: string[];                   // azaltılacak davranışın yerine öğretilebilecek karşı davranış kayıtları (sürüm 3)
 };
 export type Library = { version: number; entries: LibraryEntry[] };
 export type Intent = { habit: boolean; direction: Dir | null; aim: boolean };
