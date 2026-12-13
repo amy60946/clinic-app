@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator, RefreshControl, Platform, AppState, ScrollView } from 'react-native';
+import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator, RefreshControl, Platform, AppState, ScrollView, BackHandler } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -193,6 +193,23 @@ export default function HomeScreen() {
     nudgeInvites, trainingOn ? nudgeTrainings : null);
   // "Hatırlatmalar ve ipuçları" tercihi sunucudan (başka cihazda değişmiş olabilir; işlev yoksa sessiz)
   useEffect(() => { if (userId && config.status === 'ok' && nudgesOn) syncNudgePref(userId); }, [userId, config.status, nudgesOn]);
+
+  // Android geri tuşu (gezinme kütüphanesi yok, ekranlar durumla seçiliyor): en üstteki katman kapanır; hiçbiri açık
+  // değilse sistemin davranışı (uygulamadan çıkış). Pencereler (Modal) kendi onRequestClose'larıyla kapanır.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (drawer) { setDrawer(false); return true; }
+      if (settings && settings.page) { setSettings({ page: null, key: settings.key }); return true; }
+      if (settings) { setSettings(false); return true; }
+      if (calendar) { setCalendar(null); return true; }
+      if (library) { setLibrary(false); return true; }
+      if (sampleOpen) { setSampleOpen(false); return true; }
+      if (selected) { setSelected(null); return true; }
+      return false;
+    });
+    return () => sub.remove();
+  }, [drawer, settings, calendar, library, sampleOpen, selected]);
 
   const refreshToday = useCallback(() => {
     const d = trDay(new Date().toISOString());

@@ -13,6 +13,7 @@ import { colors, shadow } from '../theme';
  * verilmez: UIVisualEffectView saydam bir üst görünümün içinde bulanıklığı çizmez. */
 
 const WEB = Platform.OS === 'web';
+const ANDROID = Platform.OS === 'android';
 const BLUR = 'blur(22px) saturate(180%)';
 
 export const glassSurface: ViewStyle = WEB
@@ -28,8 +29,15 @@ export function GlassFill({ radius }: { radius: number }) {
   if (WEB) return null; // web'de bulanıklık ve dolgu yüzeyin kendi stilinde
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
-      <BlurView tint="systemUltraThinMaterial" intensity={80} style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.glassTint }]} />
+      {ANDROID ? (
+        // Android: expo-blur'un bulanıklığı deneysel ve yavaş; aynı açık camı yarı saydam düz dolguyla çizer
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, opacity: 0.92 }]} />
+      ) : (
+        <>
+          <BlurView tint="systemUltraThinMaterial" intensity={80} style={StyleSheet.absoluteFill} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.glassTint }]} />
+        </>
+      )}
       <View style={[StyleSheet.absoluteFill, { borderRadius: radius, borderTopWidth: 1, borderColor: colors.glassShine }]} />
     </View>
   );

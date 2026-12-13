@@ -10,7 +10,7 @@ import type { FamilyInvite } from '../lib/invites';
 import { useWorkspace } from '../lib/workspace';
 import { billingStatus, packageName, familyUsage, FREE_FAMILIES } from '../lib/billing';
 import { MenuButton, useShell } from '../lib/shell';
-import { useAppearance, APPEARANCE_OPTIONS, type AppearanceMode } from '../lib/appearance';
+import { useAppearance, APPEARANCE_OPTIONS, APPEARANCE_SUPPORTED, type AppearanceMode } from '../lib/appearance';
 import { tick } from '../lib/haptics';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
@@ -157,8 +157,8 @@ export default function SettingsScreen({
       { key: 'invites', icon: 'mail-outline', title: 'Davetlerim', value: waiting > 0 ? `${waiting} yanıt bekliyor` : undefined, on: () => go('invites') },
       { key: 'clients', icon: 'people-outline', title: 'Danışanlar', value: `${clients.length}`, on: () => go('clients') },
       // Görünüm (7 Aralık 2026): renk seçimi her platformda; iPad'de ayrıca web / iPad düzeni
-      { key: 'layout', icon: 'contrast-outline', title: 'Görünüm', value: isPad ? `${appearanceLabel} · ${mode === 'web' ? 'Web' : 'iPad'}` : appearanceLabel,
-        on: () => go('layout'), testID: 'account-row-layout' },
+      ...(APPEARANCE_SUPPORTED || isPad ? [{ key: 'layout', icon: 'contrast-outline' as const, title: 'Görünüm', value: isPad ? `${appearanceLabel} · ${mode === 'web' ? 'Web' : 'iPad'}` : appearanceLabel,
+        on: () => go('layout'), testID: 'account-row-layout' }] : []),
     ],
     [
       { key: 'help', icon: 'help-circle-outline', title: 'Yardım', on: () => go('help') },
