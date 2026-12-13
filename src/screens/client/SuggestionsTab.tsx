@@ -13,17 +13,26 @@ import SuggestionEditor, { repeatSummary } from './SuggestionEditor';
 import type { ClientCtx } from './ClientScreen';
 import { useClientConfig, CARE_PLAN_FLAG } from '../../lib/clientConfig';
 import { track } from '../../lib/track';
-import { skillName } from '../../skills';
+import { skillName, SKILL_LABEL } from '../../skills';
 import { InheritedSuggestions } from './History';
 import RoutineSheet, { RoutineGoal } from './RoutineSheet';
 import RoutineEditor from './RoutineEditor';
-import { Routine, OwnRoutine, routinesFor, childBand, ownToRoutine, agesText, fitsAge, AGE_LABEL } from '../../lib/routines';
+import { Routine, OwnRoutine, routinesFor, childBand, ownToRoutine, agesText, fitsAge, AGE_LABEL, ROUTINES } from '../../lib/routines';
 import { loadPlan, domainLabel } from '../../lib/plan';
 import { Segmented } from '../../components/ui';
 import { errorText } from '../../lib/errors';
 import StepPicker, { PickBar, PickBarState, titleKey } from './StepPicker';
 import { templates, Template } from '../../templates';
 import { hScrollGuard } from '../../lib/tabSwipe';
+import RecCard, { RecRow } from '../../components/RecCard';
+import { planRecs } from '../../lib/recEngine';
+import { useRecHidden } from '../../lib/recHidden';
+import { loadBehaviors, type TargetBehavior } from '../../lib/behaviors';
+import { taskSetRate, isoDate } from '../../lib/metrics';
+import { LIBRARY } from '../../lib/behaviorLibrary';
+
+// Öneri motoru şablonu bekler (anahtar = katalog kimliği)
+const catalogTemplates = templates.map((t) => ({ ...t, key: t.id }));
 
 const STATUS: Record<Suggestion['status'], { label: string; fg: string; bg: string; icon: keyof typeof Ionicons.glyphMap }> = {
   draft: { label: 'Taslak · Takip Planı\'ndan "Aileye gönder" ile gider', fg: colors.medium.fg, bg: colors.medium.bg, icon: 'document-text-outline' },
@@ -85,6 +94,45 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   const routineList = (routineTab === 'own' && own !== null ? ownRoutines : catalog).filter((r) => !q || r.title.toLocaleLowerCase('tr').includes(q));
   const showRoutines = !q || routineList.length > 0;
 
+  // Öneri motoru (13 Aralık 2026; src/lib/recEngine.ts): hedef davranışlar, ailedeki adımların son 14 günü ve önceki öneriler.
+  // Cihazda hesaplanır; arama yazılınca ve örnek ailede görünmez. "Gösterme" danışan başına bu cihazda saklanır.
+  const [targets, setTargets] = useState<TargetBehavior[] | null>(null);
+  useEffect(() => {
+    if (section === 'sent' || data.sample) return;
+    loadBehaviors(client.link_id).then(setTargets).catch(() => setTargets([]));
+  }, [client.link_id, section, data.sample]);
+  const [recHidden, hideRec] = useRecHidden(data.sample ? null : client.link_id);
+  const recs = useMemo(() => {
+    if (!items || !targets || data.sample) return null;
+    const today = isoDate(new Date());
+    const rates = Object.fromEntries(data.tasks.map((t) => {
+      const r = taskSetRate(data.tasks, data.completions, [t.id], today, 14);
+      return [t.id, { planned: r.planned, approved: r.approved }];
+    }));
+    return planRecs({
+      library: LIBRARY, band, targets, routines: ROUTINES, templates: catalogTemplates, tasks: data.tasks, rates, hidden: recHidden, today,
+      suggestions: items.map((x) => ({ title: x.title, status: x.status, template_key: x.template_key, routine_key: x.routine?.key || null, decided_at: x.decided_at, created_at: x.created_at })),
+    });
+  }, [items, targets, data.sample, data.tasks, data.completions, band, recHidden]);
+  const recFrom = useRef<{ routine: string | null; steps: Set<string> }>({ routine: null, steps: new Set() });
+  const recRows: RecRow[] = !recs ? [] : [
+    ...recs.routines.map((r): RecRow => {
+      const full = ROUTINES.find((x) => x.key === r.key)!;
+      return {
+        key: r.key, title: full.title, reasons: r.reasons, source: r.source, icon: full.icon as RecRow['icon'], kind: `Rutin · ${full.tasks.length} adım`,
+        action: { label: 'Aç', a11y: `Rutini aç: ${full.title}`, onPress: () => { recFrom.current.routine = full.key; setRoutine(full); } },
+      };
+    }),
+    ...recs.steps.map((r): RecRow => {
+      const t = r.item.template;
+      const on = picked.includes(t.key);
+      return {
+        key: r.key, title: t.title, reasons: r.reasons, source: r.source, emoji: t.emoji, kind: `Adım · ${SKILL_LABEL[t.skill as keyof typeof SKILL_LABEL] ?? ''}`.replace(/ · $/, ''),
+        action: { label: on ? 'Seçildi' : 'Seç', on, a11y: `Adımı seç: ${t.title}`, onPress: () => { if (!on) recFrom.current.steps.add(t.key); toggle(t.key); } },
+      };
+    }),
+  ];
+
   const loadOwn = useCallback(() => { listOwnRoutines().then(setOwn).catch(() => setOwn(null)); }, []);
   useEffect(() => {
     loadOwn();
@@ -107,6 +155,9 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       throw e;
     }
     track('suggestion.routine', { routine: list[0]?.routine?.key ?? '', n: list.length, grouped, goal: !!list[0]?.goal_id });
+    const rk = list[0]?.routine?.key ?? '';
+    if (rk && rk === recFrom.current.routine) track('rec.accept', { surface: 'plan', key: rk, n: list.length });
+    recFrom.current.routine = null;
     setRoutine(null);
     load();
     Alert.alert('Rutin önerildi', grouped
@@ -155,6 +206,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       } else {
         await addSuggestions(client, me.id, list);
         track('suggestion.send', { n: list.length });
+        list.forEach((x) => { if (x.template_key && recFrom.current.steps.has(x.template_key)) track('rec.accept', { surface: 'plan', key: x.template_key, n: 1 }); });
+        recFrom.current.steps.clear();
         sent = list.length;
       }
     } catch (e) {
@@ -192,6 +245,12 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         )}
       </View>
       <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; eklerse çocuğun listesine düşer.</Text>
+      {!q && recRows.length > 0 && (
+        <View style={{ marginBottom: 6 }}>
+          <RecCard surface="plan" rows={recRows} onHide={hideRec} testID="plan-recs"
+            info="Hedef davranışlardan, ailedeki adımların son 14 gününden ve önceki önerilerden bu cihazda hesaplanır." />
+        </View>
+      )}
 
       {showRoutines && (<>
       <Label>Rutinler</Label>

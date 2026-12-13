@@ -76,7 +76,7 @@ const BANNED_WORD = ['tanı', 'tanısı', 'tanılı'];
 const SAFETY = ['vurma', 'kardese-vurma', 'isirma', 'esya-firlatma', 'esyaya-zarar', 'kendine-zarar', 'elinden-kacma'];
 
 test('kütüphane: alanlar, sınırlar, yasak sözcükler', () => {
-  assert.equal(lib.version, 2);
+  assert.equal(lib.version, 3);   // sürüm 3: themes ve pair (öneri motoru; tests/recEngine.test.mjs)
   assert.ok(lib.entries.length >= 55 && lib.entries.length <= 70, `${lib.entries.length} kayıt`);
   const keys = new Set();
   for (const e of lib.entries) {

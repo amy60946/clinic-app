@@ -63,6 +63,57 @@ function napLine(A: number[], Z: number[], downGood: boolean, keep: (...xs: (str
   keep(v, pairs);
   return `NAP %${v}: ${pairs} önce-sonra hafta çiftinde sonrası hedef yönünde (%50 fark yok, %100 tam ayrışma).`;
 }
+// Muhafazakâr çift ölçüt (CDC; Fisher, Kelley ve Lomas 2003, JABA 36(3); scan R paketi cdc()): önceki dönemin ortalama ve
+// en küçük kareler eğilim çizgileri sonraki döneme uzatılır, ikisi de beklenen yöne önceki dönemin 0,25 standart sapması kadar
+// kaydırılır; sonraki dönemde iki çizginin de ötesinde kalan hafta sayısı tek yönlü binom testinde (p = ,5) p < ,05 ise değişim
+// "sistematik" sayılır. Önceki dönemde zaten süren eğilimi değişim saymaz (ortanca farkının yapamadığı). Öneri motoru (13 Aralık 2026).
+export type Cdc = { beyond: number; n: number; need: number; met: boolean; baseTrend: 'good' | 'bad' | 'flat' };
+export function binomNeed(n: number, alpha = 0.05): number {
+  // en küçük k: P(X ≥ k | n, 0,5) < alpha; yoksa n + 1 (ölçüt karşılanamaz)
+  let tail = 0;
+  const comb = (a: number, b: number) => { let c = 1; for (let i = 1; i <= b; i++) c = (c * (a - b + i)) / i; return c; };
+  for (let k = n; k >= 0; k--) {
+    const t = tail + comb(n, k) / 2 ** n;
+    if (t >= alpha) return k + 1;
+    tail = t;
+  }
+  return 0;
+}
+export function cdc(A: number[], B: number[], downGood: boolean): Cdc | null {
+  const a = A.length, n = B.length;
+  if (a < 3 || !n) return null;
+  const mx = (a - 1) / 2, my = A.reduce((s, x) => s + x, 0) / a;
+  let sxy = 0, sxx = 0, ss = 0;
+  A.forEach((y, x) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; ss += (y - my) ** 2; });
+  const slope = sxx ? sxy / sxx : 0;
+  const sd = Math.sqrt(ss / (a - 1));
+  const shift = (downGood ? -1 : 1) * 0.25 * sd;
+  let beyond = 0;
+  B.forEach((y, j) => {
+    const x = a + j;
+    const mean = my + shift, trend = my + slope * (x - mx) + shift;
+    if (downGood ? y < mean && y < trend : y > mean && y > trend) beyond += 1;
+  });
+  const need = binomNeed(n);
+  // önceki dönemin kendi eğilimi: dönem boyunca toplam değişim ortalamanın %20'sinden ve 1 birimden azsa yatay
+  const total = slope * (a - 1);
+  const flat = Math.abs(total) < 1 || (my > 0 && Math.abs(total) / my < 0.2);
+  return { beyond, n, need, met: beyond >= need, baseTrend: flat ? 'flat' : (total < 0) === downGood ? 'good' : 'bad' };
+}
+function cdcLine(c: Cdc, r2: boolean, keep: (...xs: (string | number | null | undefined)[]) => void): string {
+  keep(c.beyond, c.n, c.need);
+  return `Çift ölçüt (CDC): ${r2 ? 'müdahale sonrası' : 'son'} ${c.n} haftanın ${c.beyond} tanesi önceki dönemin ortalama ve eğilim çizgilerinin ötesinde; sistematik değişim için en az ${c.need} gerekir (${c.met ? 'karşılandı' : 'karşılanmadı'}).`;
+}
+// İki eşit uzunlukta dönemin olay sayısı farkı rastlantı mı (13 Aralık 2026, öneri motoru): iki Poisson oranının koşullu kesin
+// testi; toplam n + m olay sabitken, oranlar eşitse az olan dönemin sayısı Bin(n + m, 0,5) dağılır. Tek yönlü p (küçük olan tarafta).
+// Hedef davranış kartının hapı (behaviorPill) ve seans hazırlığının Bak satırı (prepCore) kullanır.
+export function countShift(n: number, m: number): number {
+  const N = n + m, k = Math.min(n, m);
+  if (!N) return 1;
+  let p = 0, c = 1;   // c = C(N, i)
+  for (let i = 0; i <= k; i++) { p += c; c = (c * (N - i)) / (i + 1); }
+  return Math.min(1, p / 2 ** N);
+}
 export const WEEK_OPTIONS = [2, 4, 8, 12, 16, 26];   // 2 hafta: kısa dönem (kullanıcı isteği 12 Aralık 2026)
 export const DEFAULT_WEEKS = 12;
 
@@ -81,6 +132,8 @@ export type BehaviorCard = {
   medians: [number, number] | null;    // R2a ilk yarı / son yarı ortancası
   split: number | null;                // ilk yarının son haftasının indeksi (grafikte ortanca çizgileri)
   tag: Tag; result: 'good' | 'bad' | 'same' | 'few';
+  // Bulgunun kanıt düzeyi (CDC): 'systematic' çift ölçüt karşılandı, 'tentative' yön var ama ölçüt karşılanmadı; null karşılaştırma yok
+  evidence: 'systematic' | 'tentative' | null;
   evaluation: string[]; advice: string[]; details: Detail[]; family: string;
   r4: { side: 'above' | 'below'; k: number; since: number | null } | null;
   incidents: number;
@@ -414,7 +467,20 @@ export function buildTrend(r: TrendInput): TrendReport {
       : tagOf(dir, downGood);
     const sustained = !flat && (slope < 0) === downGood;   // seyir olumlu yönde sürüyor
     const change = downGood ? 'Artış' : 'Azalma';
-    if (result === 'good' && r2) advice.push('Müdahaleyi sürdürün.');
+    // Kanıt düzeyi (CDC, en az 3 + 5 hafta; WWC evre ölçüsü): yön olumluysa olumlu yönde, olumsuzsa olumsuz yönde sınanır.
+    // Sistematik değilse olumlu Bulgu çekinceyle yazılır ve "sürdürün" önerisi izlemeyle birlikte gelir. Olumsuz bulgu çekincesiz
+    // kalır (ölçüt yalnız Ayrıntı'da): kötüleşmeyi geç fark etmek, iyileşmeyi geç onaylamaktan pahalıdır.
+    const cdcRes = compared && (dir === 'down' || dir === 'up') && after.length >= 5 ? cdc(before, after, dir === 'down') : null;
+    const evidence: BehaviorCard['evidence'] = cdcRes ? (cdcRes.met ? 'systematic' : 'tentative') : null;
+    if (cdcRes && !cdcRes.met && result === 'good') {
+      keep(cdcRes.beyond, cdcRes.n, cdcRes.need);
+      const what = isDur ? (dir === 'down' ? 'kısalma' : 'uzama') : dir === 'down' ? 'azalma' : 'artış';
+      evaluation.push(cdcRes.baseTrend === 'good'
+        ? `Bu ${what} henüz kesin değil: ${r2 ? 'müdahale öncesinde de' : 'ilk haftalarda da'} ${what} vardı; o eğilimin sürmesi olabilir.`
+        : `Bu ${what} henüz kesin değil: ${r2 ? 'müdahale sonrası' : 'son'} ${cdcRes.n} haftanın ${poss(cdcRes.beyond)} önceki düzeyin ve eğilimin ötesinde (en az ${cdcRes.need} gerekir).`);
+    }
+    if (result === 'good' && evidence === 'tentative') advice.push(`${r2 ? 'Müdahaleyi' : 'Bugünkü yaklaşımı'} sürdürün; değişimin oturduğunu görmek için kaydı 2–3 hafta daha izleyin.`);
+    else if (result === 'good' && r2) advice.push('Müdahaleyi sürdürün.');
     else if (result === 'good' && sustained) advice.push('Bugünkü yaklaşımı sürdürün.');
     else if (result === 'good') advice.push('Bugünkü yaklaşımı sürdürün; seyri sonraki haftalarda izleyin.');
     if (result === 'bad') {
@@ -493,6 +559,7 @@ export function buildTrend(r: TrendInput): TrendReport {
         ? `Örtüşmeyen hafta: müdahale sonrası ${r2.b} haftanın ${poss(k)}, önceki en ${downGood ? 'kısa' : 'uzun'} haftadan (${half(edge)} dk) daha ${downGood ? 'kısa' : 'uzun'}.`
         : `Örtüşmeyen hafta: müdahale sonrası ${r2.b} haftanın ${poss(k)}, önceki dönemin en ${downGood ? 'düşük' : 'yüksek'} haftasından (${half(edge)}) daha ${downGood ? 'düşük' : 'yüksek'}.`);
       lines.push(napLine(before, after, downGood, keep));
+      if (cdcRes) lines.push(cdcLine(cdcRes, !!r2, keep));
       if (r2.a < 5) lines.push(`Başlangıç ölçümü ${r2.a} hafta: karşılaştırma için yeterli (en az 3) ama kısa.`);
       lines.push(`Dalgalanma: müdahale öncesi ${range(before)}, sonrası ${range(after)}, son 4 hafta ${range(vv.slice(Math.max(0, n - 4)))}${isDur ? ' dakika' : ''}.`);
       keep(range(before), range(after), range(vv.slice(Math.max(0, n - 4))));
@@ -500,6 +567,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       const l4 = vv.slice(Math.max(0, n - 4));
       lines.push(`Dalgalanma: ilk ${h} hafta ${range(before)}, son ${h} hafta ${range(after)}, son 4 hafta ${range(l4)}${isDur ? ' dakika' : ''}.`);
       lines.push(napLine(before, after, downGood, keep));
+      if (cdcRes) lines.push(cdcLine(cdcRes, !!r2, keep));
       keep(range(before), range(after), range(l4));
     }
     if (merged.length && !r2) lines.push('Müdahale işareti var ama önce / sonra karşılaştırması için kayıt az (önce en az 3, sonra en az 5 hafta); ilk yarı ile son yarı karşılaştırıldı.');
@@ -541,7 +609,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     }
     return {
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
-      band, medians, split, tag, result, evaluation, advice, details, family, r4, incidents: inc.length,
+      band, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
       downGood, phases: merged, periods, r2,
     };
   }
@@ -1104,7 +1172,9 @@ export function buildTrend(r: TrendInput): TrendReport {
   const bigNote = (c: (typeof rc)[number]) => (c === big ? `${roundHalfUp(Math.abs(c.diff as number))} yüzde puan ${(c.diff as number) > 0 ? 'arttı' : 'azaldı'}` : null);
   type Item = { name: string; note: string | null; section: 1 | 2 | 3 | 4 };
   const good: Item[] = [], bad: Item[] = [], same: Item[] = [];
-  for (const c of goods) if (!r4Bad(c)) good.push({ name: c.title, note: keyNote(c), section: 1 });
+  // kanıt düzeyi (CDC) karşılanmadıysa ad çekinceyle ("henüz kesin değil")
+  const sure = (c: BehaviorCard, note: string | null) => (c.evidence === 'tentative' ? (note ? `${note}, henüz kesin değil` : 'henüz kesin değil') : note);
+  for (const c of goods) if (!r4Bad(c)) good.push({ name: c.title, note: sure(c, keyNote(c)), section: 1 });
   for (const c of ups) good.push({ name: rNom(c.title), section: 2,
     note: dip.includes(c) ? `${c.negRun!.h1}.–${c.negRun!.h2}. haftalarda azaldı, yeniden artıyor` : bigNote(c) });
   for (const c of cards) if (r4Bad(c)) bad.push({ name: c.title, section: 1,

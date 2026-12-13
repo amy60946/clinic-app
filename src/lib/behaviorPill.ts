@@ -5,6 +5,8 @@
 // Literatür: tek-denekli tasarımda bir evre için en az 3 ölçüm (WWC, Kratochwill ve ark. 2010); burada "ön bulgu".
 import { addDays } from './metrics.ts';
 import { possLoc, q } from './trendText.ts';
+import { countShift } from './trendCore.ts';
+export { countShift };
 
 export type PillIncident = { occurred_at: string; response: number | null; strategy: string };
 export type BehaviorPill = {
@@ -18,6 +20,7 @@ const WINDOW = 14;
 const MIN = 3;            // bir dönemde yorum için en az olay / tepki
 const SHIFT = 0.3;        // renkli yön için iki dönem arası en az göreli fark
 const day = (iso: string) => iso.slice(0, 10);
+const ALPHA = 0.05;
 
 export function behaviorPill(incidents: PillIncident[], today: string, downGood: boolean, logging = true): BehaviorPill {
   const from = addDays(today, -(WINDOW - 1)), prevFrom = addDays(today, -(2 * WINDOW - 1));
@@ -28,7 +31,7 @@ export function behaviorPill(incidents: PillIncident[], today: string, downGood:
   const pos = resp.filter((i) => (i.response as number) >= 4).length;
 
   let tone: BehaviorPill['tone'] = 'neutral';
-  if (n >= MIN && m >= MIN && Math.abs(n - m) / Math.max(n, m) >= SHIFT) tone = (n < m) === downGood ? 'good' : 'bad';
+  if (n >= MIN && m >= MIN && Math.abs(n - m) / Math.max(n, m) >= SHIFT && countShift(n, m) < ALPHA) tone = (n < m) === downGood ? 'good' : 'bad';
   const tier = !incidents.length ? 'Kayıt yok' : n + m >= 2 * MIN && m > 0 ? 'Erken sinyal' : 'İlk izlenim';
 
   const parts = [`Son 2 hafta: ${n} olay${m > 0 ? ` (önceki 2 hafta ${m})` : ''}`];
@@ -43,7 +46,7 @@ export function behaviorPill(incidents: PillIncident[], today: string, downGood:
     return { line, tone, tier, evaluation, advice };
   }
   evaluation.push(m > 0
-    ? `Son 2 haftada ${n} olay; önceki 2 haftada ${m}.${tone === 'neutral' ? '' : tone === 'good' ? ' Hedef yönünde.' : ' Hedefin tersi yönünde.'}`
+    ? `Son 2 haftada ${n} olay; önceki 2 haftada ${m}.${tone === 'neutral' ? (n >= MIN && m >= MIN && n !== m ? ' Fark rastlantıyla açıklanabilecek kadar küçük.' : '') : tone === 'good' ? ' Hedef yönünde.' : ' Hedefin tersi yönünde.'}`
     : `Son 2 haftada ${n} olay.`);
   if (resp.length >= MIN) evaluation.push(`Tepki işaretlenen ${resp.length} olayın ${possLoc(pos)} çocuğun tepkisi iyi ya da çok iyi.`);
 

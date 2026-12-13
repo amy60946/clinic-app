@@ -133,7 +133,8 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   // Özet ve öneriler: etiketli satırlar, sıra Olumlu · Olumsuz · Değişmedi · (Kayıt az) · Örüntü · Seansta
   assert.deepEqual(t.digest.map((r) => r.label), ['Olumlu', 'Olumsuz', 'Değişmedi', 'Örüntü', 'Seansta']);
   // Aşama 1: R2 yok → tek anahtar sayı en büyük rutin puan farkı
-  assert.equal(dg(t).Olumlu, 'Ekranı kapatırken ağlama, Yatma saati direnci, Sabah rutini (19 yüzde puan arttı), Akşam rutini');
+  // CDC (13 Aralık 2026): örnekte iki davranış ilk yarıda da azalıyordu → olumlu ama "henüz kesin değil"
+  assert.equal(dg(t).Olumlu, 'Ekranı kapatırken ağlama (henüz kesin değil), Yatma saati direnci (henüz kesin değil), Sabah rutini (19 yüzde puan arttı), Akşam rutini');
   assert.equal(dg(t).Olumsuz, 'Kardeşine vurma (8. haftadan beri artıyor)');
   assert.equal(dg(t).Değişmedi, 'Çanta hazırlama adımı');
   assert.equal(dg(t).Örüntü, 'Olaylar en çok hafta içi akşamları. "Önceden 5 dakika uyarısı" olumlu tepkiyle genelden daha sık birlikte görüldü.');
@@ -714,7 +715,8 @@ test('R2 tam örnek: en çok 3 kart, kartlarda sayı yok, satır numaraları tab
   assert.ok(p.look.filter((l) => l.open).length <= 5);
   assert.equal(p.look[0].change, '↑ aralığın üstünde, olumsuz');
   assert.equal(p.ask.length, p.cards.length);
-  assert.ok(p.look.some((l) => l.name === 'Ekranı kapatırken ağlama' && l.good === true && /olumlu$/.test(l.change)), JSON.stringify(p.look));
+  // 14 günde 4'e karşı önceki 14 günde 8 olay: koşullu binom testinde p ≈ ,19 → yön yazılmaz (13 Aralık 2026, gürültüden soru düşmesin)
+  assert.ok(p.look.some((l) => l.name === 'Ekranı kapatırken ağlama' && l.good === null && l.change === '= değişmedi'), JSON.stringify(p.look));
 });
 
 test('başlık rozeti: hedef davranış sayımı ondan küçükse yazıyla', () => {
