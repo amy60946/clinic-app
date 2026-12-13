@@ -70,7 +70,7 @@ const BAR = W < 900;
 const BAR_LABEL = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', 'Ebeveyn Eğitimi': 'Eğitim', 'Takip Planı': 'Plan', Notlar: 'Notlar', 'Gelişim': 'Gelişim' };
 const barTab = (p, label) => p.locator(`[role="tab"][aria-label^="${label}"]`).filter({ visible: true });
 async function sec(p, label, opt = {}) {
-  if (!BAR) return tap(p, label, opt);
+  if (!BAR) return tap(p, { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış' }[label] || label, opt);   // web menüsü 12 Aralık 2026'dan beri uygulamanın adlarıyla
   if (label === 'Danışan Bilgileri') return tap(p, p.locator('[aria-label$="Danışan Bilgileri"]').filter({ visible: true }), opt);
   if (label === 'Rapor') { await tap(p, barTab(p, 'Gelişim'), opt); return tap(p, 'Rapor', opt); }
   // Seanslar dar düzende çubukta değil: "Sıradaki seans" şeridi alttan pencere açar (5.b A)
@@ -453,7 +453,7 @@ async function login(b, who) {
       await step(p, 'routines-step', async () => { await tap(p, p.getByRole('button', { name: /Ayrıntıyı aç$/ }).filter({ visible: true }).first()); }, 'gün gün');
       await closeTop(p);
       // Kart sadeleşti (7 Aralık 2026): "Kutular …" paragrafı ve "Raporda aç" yok; "Bugün sayılmaz" açık kartın göstergelerinde
-      await step(p, 'routines-legend', async () => { for (const t of [/Raporda aç/, /^Kutular /]) if (await p.getByText(t).filter({ visible: true }).count()) throw new Error(`duruyor: ${t}`); }, 'Bugün sayılmaz');
+      await step(p, 'routines-legend', async () => { for (const t of [/Raporda aç/, /^Kutular /]) if (await p.getByText(t).filter({ visible: true }).count()) throw new Error(`duruyor: ${t}`); }, 'Plansız');
       // "Örnek veri": örnek danışan Deniz'in rutinleri pencerede (örnek gösterim satırlarının yerine)
       await step(p, 'routines-sample-data', async () => { await tap(p, p.locator('[data-testid="sample-data-routines"]').filter({ visible: true }), { wait: 2500 }); if (!(await p.locator('[data-testid="sample-data-window"]').filter({ visible: true }).count())) throw new Error('örnek veri penceresi yok'); }, 'Örnek veri · Deniz');
       await closeTop(p);

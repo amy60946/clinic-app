@@ -24,7 +24,8 @@ const clean = (r) => {
 
 test('boş veri: dört bölüm, hepsi az veri', () => {
   const r = routineInsights([], [], TODAY);
-  assert.equal(r.weeks, 12);
+  assert.equal(r.weeks, 0);   // 13 Aralık 2026: başlık gerçek veri süresini yazar
+  for (const s of r.sections) assert.equal(s.stage.text, 'Kayıt yok');
   assert.deepEqual(r.sections.map((s) => s.key), ['skill', 'motivation', 'decline', 'reject']);
   for (const s of r.sections) {
     assert.equal(s.enough, false);
@@ -80,12 +81,12 @@ test('beceri: ilk 4 hafta yetersizse karşılaştırma ve etiket yok; son 4 haft
   const comps = days(LAST4, 28).map((d) => C('a', d));
   const s = sec(routineInsights(tasks, comps, TODAY), 'skill');
   assert.equal(s.enough, true);
-  assert.deepEqual(s.rows, [{ label: 'Diğer', value: '%100', note: '' }]);
+  assert.deepEqual(s.rows.map((r) => ({ label: r.label, value: r.value, note: r.note })), [{ label: 'Diğer', value: '%100', note: '' }]);
   assert.deepEqual(s.evaluation, ['İlk 4 haftayla karşılaştırmak için yeterli planlı gün yok; son 4 haftanın oranları aşağıda.']);
   assert.equal(s.tag, null);
   // ilk 4 haftada birkaç planlı gün olsa da (10'dan az) "%0 → %100" yazılmaz
   const part = sec(routineInsights([T('c', { start_date: addDays(LAST4, -3) })], days(LAST4, 28).map((d) => C('c', d)), TODAY), 'skill');
-  assert.deepEqual(part.rows, [{ label: 'Diğer', value: '%100', note: '' }]);
+  assert.deepEqual(part.rows.map((r) => ({ label: r.label, value: r.value, note: r.note })), [{ label: 'Diğer', value: '%100', note: '' }]);
   // son 4 haftada 10'dan az planlı gün → bölüm az veri
   const few = sec(routineInsights([T('b', { start_date: addDays(LAST4, 20) })], [], TODAY), 'skill');
   assert.equal(few.enough, false);
@@ -202,4 +203,15 @@ test('onaylanmayanlar: sayım, en çok üç adım, notlar yeniden eskiye', () =>
   assert.deepEqual(plain.evaluation, ['Ebeveyn 3 kez onaylamadı; hiç not yazmadı.']);
   assert.deepEqual(plain.advice, ['Onaylanmayan adımlarda beklentiyi seansta netleştirin.']);
   assert.equal(sec(routineInsights(tasks, comps.slice(0, 2), TODAY), 'reject').enough, false);
+});
+
+test('veri süresi etiketi: kart başına hafta ve kademe', async () => {
+  const { dataStage, spanWeeks } = await import('../src/lib/dataStage.ts');
+  assert.deepEqual(dataStage(1, 5), { label: 'İlk izlenim', weeks: 1, text: 'İlk izlenim · 1 hafta', early: true });
+  assert.equal(dataStage(3, 5).text, 'Erken sinyal · 3 hafta');
+  assert.equal(dataStage(8, 5).text, 'Eğilim · 8 hafta');
+  assert.equal(dataStage(5, 6).label, 'Erken sinyal');
+  assert.equal(spanWeeks('2026-12-01', '2026-12-06', 12), 1);
+  assert.equal(spanWeeks('2026-11-23', '2026-12-06', 12), 2);
+  assert.equal(spanWeeks('2025-01-01', '2026-12-06', 12), 12);
 });

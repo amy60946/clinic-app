@@ -4,6 +4,7 @@
 // (trendWindow(today, 12): son 12 tam hafta, geçen pazara kadar). Saf hesap, kural tabanlı metin; çocuğun adı geçmez.
 // Testleri tests/routineInsights.test.mjs.
 import { addDays, isoDow, occursOn, timeOfDay, DECLINE_LABELS, type Completion, type DeclineReason } from './metrics.ts';
+import { dataStage, spanWeeks, type Stage } from './dataStage.ts';
 import { trendWindow, rateDir, countDir, tagOf, type Dir, type Tag, type TTask } from './trendCore.ts';
 import { roundHalfUp, q } from './trendText.ts';
 import { skillName } from '../skills.ts';
@@ -31,14 +32,17 @@ export const REJECT_ROWS = 3;
 
 /* ---------- Çıktı ---------- */
 export type InsightKey = 'skill' | 'motivation' | 'decline' | 'reject';
-export type InsightRow = { label: string; value: string; note?: string };
+// bar: 0–1 çubuk boyu (ekranda yatay çubuk), prev: karşılaştırmanın ilk ucu (0–1, ince işaret),
+// tone: çubuğun veri rengi (olumlu yeşil, dikkat kırmızı, nötr gri). Ekran dışındaki kullanımlar (rapor, test) yok sayabilir.
+export type InsightRow = { label: string; value: string; note?: string; bar?: number; prev?: number | null; tone?: 'good' | 'bad' | 'neutral' };
 export type InsightNote = { date: string; step: string; text: string };
 export type Section = {
   key: InsightKey; title: string; headline: string; headlineNote: string; tag: Tag | null;
   evaluation: string[]; advice: string[]; rows: InsightRow[]; notes?: InsightNote[];
   enough: boolean; need: string;
 };
-export type RoutineInsights = { weeks: number; sections: Section[] };
+// weeks: gerçek veri süresi (en çok 12); kartta `stage` (İlk izlenim · Erken sinyal · Eğilim, hafta sayısıyla; 13 Aralık 2026)
+export type RoutineInsights = { weeks: number; sections: (Section & { stage: Stage })[] };
 
 type Part = 'sabah' | 'öğle' | 'akşam' | 'gece';
 const PART_OF: Record<string, Part | null> = { morning: 'sabah', noon: 'öğle', evening: 'akşam', night: 'gece', any: null };
@@ -100,6 +104,9 @@ function skillSection(tasks: TTask[], comp: Map<string, Completion>, W: ReturnTy
       label: s.name,
       value: both ? `%${a} → %${b}` : b !== null ? `%${b}` : a !== null ? `%${a} → –` : '–',
       note: dir === 'few' && s.p2 >= SKILL_MIN_PLANNED ? '' : tag.text,
+      bar: b !== null ? b / 100 : undefined,
+      prev: both ? a! / 100 : null,
+      tone: b === null ? 'neutral' : dir === 'down' || b < SKILL_LOW ? 'bad' : dir === 'up' || b >= SKILL_HIGH ? 'good' : 'neutral',
     };
   });
   const need = `Bir beceri alanında son 4 haftada en az ${SKILL_MIN_PLANNED} planlı adım günü olunca görünür.`;
@@ -148,7 +155,12 @@ function motivationSection(byTask: Map<string, TTask>, comps: Completion[], W: R
   const medium = ans.filter((c) => c.motivation === 3).length;
   const hardOnes = ans.filter((c) => c.motivation! >= 4);
   const hard = hardOnes.length, answered = ans.length;
-  const rows: InsightRow[] = [{ label: 'Kolay', value: String(easy) }, { label: 'Orta', value: String(medium) }, { label: 'Zor', value: String(hard) }];
+  const share = (k: number) => (ans.length ? k / ans.length : 0);
+  const rows: InsightRow[] = [
+    { label: 'Kolay', value: String(easy), bar: share(easy), tone: 'good' },
+    { label: 'Orta', value: String(medium), bar: share(medium), tone: 'neutral' },
+    { label: 'Zor', value: String(hard), bar: share(hard), tone: 'bad' },
+  ];
   const need = `Ebeveyn incelemede bu soruyu en az ${MOT_MIN} kez yanıtlayınca görünür.`;
   const base = { key: 'motivation' as const, title: 'Motive etme zorluğu', headline: `${hard} / ${answered}`, headlineNote: 'zor yanıt', rows, need };
   if (answered < MOT_MIN) return { ...base, tag: null, evaluation: [need], advice: [], enough: false };
@@ -224,7 +236,7 @@ function declineSection(byTask: Map<string, TTask>, comps: Completion[], W: Retu
   const counts = new Map<DeclineReason | 'unknown', number>();
   for (const c of list) { const r = c.decline_reason ?? 'unknown'; counts.set(r, (counts.get(r) ?? 0) + 1); }
   const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  const rows: InsightRow[] = sorted.map(([r, k]) => ({ label: DECLINE_LABELS[r], value: `${k} kez` }));
+  const rows: InsightRow[] = sorted.map(([r, k]) => ({ label: DECLINE_LABELS[r], value: `${k} kez`, bar: n ? k / n : 0, tone: 'neutral' as const }));
   const need = `En az ${DECLINE_MIN} "Yapamam" kaydı olunca görünür.`;
   const base = { key: 'decline' as const, title: '"Yapamam" nedenleri', headline: `${n} kez`, headlineNote: '"Yapamam"', rows, need };
   if (n < DECLINE_MIN) return { ...base, tag: null, evaluation: [need], advice: [], enough: false };
@@ -248,7 +260,7 @@ function rejectSection(byTask: Map<string, TTask>, comps: Completion[], W: Retur
   const per = new Map<string, number>();
   for (const c of list) if (byTask.has(c.task_id)) per.set(c.task_id, (per.get(c.task_id) ?? 0) + 1);
   const rows: InsightRow[] = [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, REJECT_ROWS)
-    .map(([id, k]) => ({ label: byTask.get(id)!.title, value: `${k} kez` }));
+    .map(([id, k]) => ({ label: byTask.get(id)!.title, value: `${k} kez`, bar: n ? k / n : 0, tone: 'neutral' as const }));
   const withNote = list.filter((c) => (c.parent_note ?? '').trim());
   const notes: InsightNote[] = [...withNote].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, NOTES_MAX)
     .map((c) => ({ date: c.date, step: byTask.get(c.task_id)?.title ?? 'Adım', text: c.parent_note!.trim() }));
@@ -272,13 +284,22 @@ export function routineInsights(tasks: TTask[], completions: Completion[], today
   const byTask = new Map(tasks.map((t) => [t.id, t]));
   const inWin = completions.filter((c) => between(c.date, W.start, W.end));
   const comp = new Map(inWin.map((c) => [`${c.task_id}|${c.date}`, c]));
-  return {
-    weeks: INSIGHT_WEEKS,
-    sections: [
-      skillSection(tasks, comp, W),
-      motivationSection(byTask, inWin, W),
-      declineSection(byTask, inWin, W),
-      rejectSection(byTask, inWin, W),
-    ],
+  // Her kartın veri süresi: Beceri alanı için en eski adımın başlangıcı, ötekiler için kendi kayıtlarının ilki
+  const firstOf = (xs: string[]) => xs.reduce((m, d) => (m && m < d ? m : d), '');
+  const clampFrom = (d: string) => (d && d < W.start ? W.start : d);
+  const span = (d: string) => spanWeeks(clampFrom(d), W.end, INSIGHT_WEEKS);
+  const skillFrom = firstOf(inWin.length || tasks.length ? [...tasks.map((t) => t.start_date), ...inWin.map((c) => c.date)] : []);
+  const spans = {
+    skill: span(skillFrom),
+    motivation: span(firstOf(inWin.filter((c) => typeof c.motivation === 'number').map((c) => c.date))),
+    decline: span(firstOf(inWin.filter((c) => c.status === 'declined').map((c) => c.date))),
+    reject: span(firstOf(inWin.filter((c) => c.status === 'rejected' || c.status === 'retry').map((c) => c.date))),
   };
+  const sections = [
+    skillSection(tasks, comp, W),
+    motivationSection(byTask, inWin, W),
+    declineSection(byTask, inWin, W),
+    rejectSection(byTask, inWin, W),
+  ].map((x) => ({ ...x, stage: dataStage(spans[x.key], 5) }));
+  return { weeks: Math.max(...Object.values(spans)), sections };
 }

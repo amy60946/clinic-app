@@ -62,11 +62,13 @@ const SECTIONS: { id: Section; label: string; icon: keyof typeof Ionicons.glyphM
   { id: 'goals', label: 'Takip Planı', icon: 'flag-outline', group: 'plan' },
   { id: 'sessions', label: 'Seanslar', icon: 'calendar-outline', group: 'plan' },
   { id: 'notes', label: 'Notlar', icon: 'create-outline', group: 'plan' },
-  { id: 'report', label: 'Rapor', icon: 'print-outline', group: 'plan' },
   { id: 'details', label: 'Danışan Bilgileri', icon: 'person-circle-outline', group: 'plan' },
-  { id: 'behaviors', label: 'Davranışlar ve Olaylar', icon: 'locate-outline', group: 'watch' },
-  { id: 'routine', label: 'Ev Rutinleri', icon: 'repeat-outline', group: 'watch' },
+  // 12 Aralık 2026 (kullanıcı isteği): web menüsündeki adlar uygulamanın alt çubuğuyla aynı (Rutin, Davranış, Gelişim);
+  // Rapor Takip grubunda, Gelişim'in hemen altında (uygulamada Gelişim'in içinde)
+  { id: 'routine', label: 'Rutin', icon: 'repeat-outline', group: 'watch' },
+  { id: 'behaviors', label: 'Davranış', icon: 'locate-outline', group: 'watch' },
   { id: 'summary', label: 'Gelişim', icon: 'grid-outline', group: 'watch' },
+  { id: 'report', label: 'Rapor', icon: 'print-outline', group: 'watch' },
 ];
 
 export { MAX_WEEKS };
