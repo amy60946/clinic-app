@@ -22,18 +22,34 @@ test('azalan davranış: iki dönem, tepki ve strateji', () => {
   ];
   const p = behaviorPill(inc, TODAY, true);
   assert.equal(p.tier, 'Erken sinyal');
-  assert.equal(p.tone, 'good');
+  // 8'e 13 fark %30'un üstünde ama iki Poisson oranının kesin testinde p ≈ ,19: rastlantı dışı sayılmaz, renk yok (13 Aralık 2026)
+  assert.equal(p.tone, 'neutral');
   assert.equal(p.line, "Son 2 hafta: 8 olay (önceki 2 hafta 13) · olumlu tepki 8 olayın üçünde");
-  assert.ok(p.evaluation[0].endsWith('Hedef yönünde.'));
+  assert.ok(p.evaluation[0].endsWith('Fark rastlantıyla açıklanabilecek kadar küçük.'));
   assert.match(p.evaluation.join(' '), /"Zamanlayıcı" uygulandığında/);
   assert.match(p.advice[0], /"Zamanlayıcı" stratejisini sürdürmeyi/);
 });
 
 test('artırılacak davranışta azalma kırmızı; kısa veride renk yok', () => {
-  const inc = [...[1, 2, 3].map((d) => I(d)), ...[15, 16, 17, 18, 19, 20].map((d) => I(d))];
+  const inc = [...[1, 2, 3].map((d) => I(d)), ...Array.from({ length: 12 }, (_, k) => I(15 + k))];
   assert.equal(behaviorPill(inc, TODAY, false).tone, 'bad');
+  // 3'e 6: %50 fark ama p ≈ ,25 → renk yok
+  assert.equal(behaviorPill([...[1, 2, 3].map((d) => I(d)), ...[15, 16, 17, 18, 19, 20].map((d) => I(d))], TODAY, false).tone, 'neutral');
   assert.equal(behaviorPill([I(1), I(2)], TODAY, true).tone, 'neutral');
   assert.equal(behaviorPill([I(1), I(2)], TODAY, true).tier, 'İlk izlenim');
+});
+
+test('iki dönemin sayı farkı: koşullu binom testi', async () => {
+  const { countShift } = await import('../src/lib/behaviorPill.ts');
+  assert.ok(Math.abs(countShift(3, 15) - 988 / 262144) < 1e-12);
+  assert.ok(countShift(8, 13) > 0.15 && countShift(8, 13) < 0.2);
+  assert.equal(countShift(0, 0), 1);
+  assert.equal(countShift(5, 5) > 0.5, true);
+});
+
+test('azalan davranış: belirgin düşüş yeşil', () => {
+  const inc = [...[1, 2, 3].map((d) => I(d)), ...Array.from({ length: 15 }, (_, k) => I(15 + (k % 13)))];
+  assert.equal(behaviorPill(inc, TODAY, true).tone, 'good');
 });
 
 test('NAP: tam ayrışma 100, değişim yok 50, eşitlik yarım', async () => {
