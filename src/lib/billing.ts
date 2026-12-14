@@ -27,12 +27,13 @@ const DEFAULT_PLANS: BillingPlan[] = [
 ];
 
 // Paketler: ad ve kime göre. İçerik listesi 1 Aralık 2026'da kalktı; üyelik ekranında yerine karşılaştırma tablosu (compareRows).
-export { PRO } from './planName.ts';
-import { PRO } from './planName.ts';
+export { PRO, BRAND } from './planName.ts';
+import { PRO, BRAND } from './planName.ts';
 
-export const PACKAGES: Record<PackageId, { title: string; who: string }> = {
-  solo: { title: PRO.name, who: 'Tek başına çalışan uzman için' },
-  clinic: { title: 'Klinik', who: 'Ekiple çalışan klinikler için · 10 uzmana kadar' },
+// title: kısa ad (düğme, durum satırı); full: mağazadaki ad (paket kutusu, abonelik özeti)
+export const PACKAGES: Record<PackageId, { title: string; full: string; who: string }> = {
+  solo: { title: PRO.name, full: `${BRAND} ${PRO.name}`, who: 'Tek başına çalışan uzman için' },
+  clinic: { title: 'Klinik', full: `${BRAND} Klinik`, who: 'Ekiple çalışan klinikler için · 10 uzmana kadar' },
 };
 
 // Üyelik ekranının karşılaştırma tablosu (30112026, Moyo Mercek: 9.4; kullanıcı kararı 1 Aralık 2026): fark tek satır (Aile),
