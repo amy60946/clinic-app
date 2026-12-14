@@ -4,6 +4,7 @@
 import { occursOn, addDays, isoDow, parseDate, MASTERY_RATE } from './metrics.ts';
 import type { Task, Completion, DeclineReason } from './metrics.ts';
 import { trDay, trMinutes } from './sessionCore.ts';
+import { dailyDays, behaviorDaily, routineDaily, isShort } from './daily.ts';
 import {
   andList, cap, cnt, Cnt, poss, possLoc, numCase, nameCase, wordCase, half, one, roundHalfUp, q,
   routineGen, routineLoc, routineLocKi, routineNom, PARTS, PART_PL, PART_PL_LOC, PART_GEN, PART_EXAMPLE, partOfMinutes,
@@ -141,9 +142,14 @@ export type BehaviorCard = {
   // Aşama 2 müdahale işaretleri (pencere içinde, haftaya göre birleşik) ve dönem ortancaları (grafikte gri çizgi)
   phases: { index: number; label: string; starts_on: string; kind: 'intervention' | 'change'; task_id: string | null; task_ids: string[] }[];
   periods: { from: number; to: number; m: number }[];
+  // Kısa dönem görünümü (§2.5, 14 Aralık 2026): haftalık değeri en çok 2 ise son 14 gün gün gün (bugün dahil); değilse null.
+  // values: olay sayısı (süre türünde toplam dakika), null = kayıt yok. marks: aralıktaki müdahale başlangıçları. Yalnız grafik.
+  daily: DailySeries | null;
   r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; task_ids: string[]; kind: 'intervention' | 'change' } | null;
 };
-export type RoutineLine = { id: string; title: string; rates: (number | null)[]; planned: number; style: 'solid' | 'dash' | 'dot' | 'dashdot'; adds: { week: number; step: string }[] };
+export type DailySeries = { days: string[]; values: (number | null)[]; sessions: boolean[]; marks: { index: number; label: string }[] };
+// daily: kısa dönemde (haftalık değeri en çok 2) TrendReport.dailyDays boyunca gün gün onay oranı; değilse null (§2.5)
+export type RoutineLine = { id: string; title: string; rates: (number | null)[]; planned: number; style: 'solid' | 'dash' | 'dot' | 'dashdot'; adds: { week: number; step: string }[]; daily: (number | null)[] | null };
 export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Değişmedi';
 export type StepRow = {
   id: string; title: string; routine: string; first: number | null; last: number | null; cls: StepClass | null;
@@ -193,6 +199,9 @@ export type TrendReport = {
   digest: DigestRow[]; family: string[];
   behaviors: BehaviorCard[]; emptyBehaviors: string[]; noBehaviors: boolean;
   routines: RoutineSection | null;
+  today: string;
+  dailyDays: string[];   // rutinlerin kısa dönem görünümünün günleri (bugün dahil son 14 gün, rutin yeni başladıysa başladığı günden)
+  dailySessions: boolean[];
   time: TimeSection | null;
   strategy: StrategySection | null;
   footer: { u: string; a: string };
@@ -294,6 +303,16 @@ export function buildTrend(r: TrendInput): TrendReport {
   const hollow = perWeekAction.map((n) => n < 4);
   const hollowCount = hollow.filter(Boolean).length;
   const sessionWeeks = w.cols.map((c) => r.sessions.some((s) => s.status === 'done' && trDay(s.starts_at) >= c.start && trDay(s.starts_at) <= c.end));
+  // Kısa dönem görünümü (§2.5): gün gün seri; izleme başladığı günden (en az 7, en çok 14 gün), bugün dahil
+  const sessionOn = (d: string) => r.sessions.some((s) => s.status === 'done' && trDay(s.starts_at) === d);
+  function dailyOf(b: TBehavior, main: LogKind): DailySeries {
+    const start = trDay(b.started_at);
+    const days = dailyDays(r.today, start);
+    const incs = r.incidents.filter((i) => i.behavior_id === b.id).map((i) => ({ day: trDay(i.occurred_at), count: i.count, duration_min: i.duration_min }));
+    const marks = (r.phases ?? []).filter((p) => p.behavior_id === b.id && days.includes(p.starts_on))
+      .map((p) => ({ index: days.indexOf(p.starts_on), label: p.label })).sort((a, b2) => a.index - b2.index);
+    return { days, values: behaviorDaily(main, incs, action, days, start), sessions: days.map(sessionOn), marks };
+  }
 
   const active = r.behaviors.filter((b) => !b.archived).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const winInc = r.incidents.filter((i) => inWin(trDay(i.occurred_at)));
@@ -610,15 +629,18 @@ export function buildTrend(r: TrendInput): TrendReport {
     return {
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
       band, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
-      downGood, phases: merged, periods, r2,
+      downGood, phases: merged, periods, r2, daily: isShort(values) ? dailyOf(b, main) : null,
     };
   }
 
   /* --- Bölüm 2 · Rutin adımları --- */
+  // Kısa dönem görünümünün günleri: bugün dahil son 14 gün; adımlar daha yeni başladıysa ilk adımın başladığı günden (§2.5)
+  let routineDays = dailyDays(r.today);
   const routines = routineSection();
   function routineSection(): RoutineSection | null {
     const steps = r.tasks.filter((t) => w.cols.some((c) => { for (let d = c.start; d <= c.end; d = addDays(d, 1)) if (occursOn(t, d)) return true; return false; }));
     if (!steps.length) return null;
+    routineDays = dailyDays(r.today, steps.map((t) => t.start_date).sort()[0]);
     const comp = new Map(r.completions.map((c) => [`${c.task_id}|${c.date}`, c]));
     // adım × hafta: planlı ve onaylı gün
     const grid = new Map<string, { planned: number[]; approved: number[] }>();
@@ -643,7 +665,9 @@ export function buildTrend(r: TrendInput): TrendReport {
       const pw = w.cols.map((_, k) => g.steps.reduce((s, t) => s + grid.get(t.id)!.planned[k], 0));
       const aw = w.cols.map((_, k) => g.steps.reduce((s, t) => s + grid.get(t.id)!.approved[k], 0));
       const adds = g.steps.filter((t) => t.start_date > w.start && t.start_date <= w.end).map((t) => ({ week: weekOf(t.start_date), step: t.title }));
-      return { id, title: g.title, rates: pw.map((p, k) => pct(aw[k], p)), planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds };
+      const rates = pw.map((p, k) => pct(aw[k], p));
+      const daily = isShort(rates) ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
+      return { id, title: g.title, rates, planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds, daily };
     }).sort((a, b) => b.planned - a.planned);
     const lines = all.slice(0, 4).map((l, i) => ({ ...l, style: STYLES[i] }));
     const hidden = all.slice(4);
@@ -1250,6 +1274,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     digest, family: family.slice(0, 4),
     behaviors: cards, emptyBehaviors, noBehaviors: !active.length,
     routines, time, strategy,
+    today: r.today, dailyDays: routineDays, dailySessions: routineDays.map(sessionOn),
     footer: {
       u: 'Ailenin uygulamada bıraktığı kayıtların özetidir; tanı ya da değerlendirme değildir. Karşılaştırma yalnız çocuğun kendi önceki haftalarıyladır.',
       a: 'Sizin Moyo\'da bıraktığınız kayıtların özetidir; tanı ya da değerlendirme değildir.',

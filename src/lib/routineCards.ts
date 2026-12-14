@@ -22,6 +22,7 @@ export type RoutineCard = {
   // Son 14 tam gün, gün gün onay oranı (havuzlu; planlı gün yoksa null) ve iki yarısı: 3 haftadan az veride kartın çizgisi
   // bundan çizilir (kullanıcı isteği 12 Aralık 2026: "2 haftalık data olmasına rağmen çizgi görünmüyor").
   days: (number | null)[]; prev7: number | null; last7: number | null;
+  daily: (number | null)[];   // kısa dönem görünümü (§2.5): bugün dahil son 14 gün (bugün içi boş çizilir; gün bitmedi)
 };
 export type RoutineBoard = {
   dates: string[];            // son 7 tam gün (dün dahil), eskiden yeniye
@@ -95,6 +96,8 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
       days.push(pct(a, p));
       if (i > 7) { pa += a; pp += p; } else { la += a; lp += p; }
     }
+    let ta = 0, tp = 0;
+    for (const task of sorted) if (occursOn(task, today)) { tp++; if (comp.get(`${task.id}|${today}`)?.status === 'approved') ta++; }
     const li = lines.findIndex((l) => l.id === id);
     const cmp = li >= 0 ? R!.compare[li] : undefined;
     return {
@@ -103,7 +106,7 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
       rates: li >= 0 ? lines[li].rates.map((x) => (x === null ? null : roundHalfUp(x))) : [],
       first: cmp && cmp.a !== null && cmp.a !== undefined ? roundHalfUp(cmp.a) : null,
       last: cmp && cmp.b !== null && cmp.b !== undefined ? roundHalfUp(cmp.b) : null,
-      days, prev7: pct(pa, pp), last7: pct(la, lp),
+      days, prev7: pct(pa, pp), last7: pct(la, lp), daily: [...days.slice(1), pct(ta, tp)],
     };
   });
   const support = cards.flatMap((c) => c.steps.filter((s) => s.cls === 'Desteğe ihtiyaç duyan'));

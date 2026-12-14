@@ -80,15 +80,16 @@ function SparkRow({ topic, showTag }: { topic: Topic; showTag: boolean }) {
 }
 
 // Ölçeksiz küçük çizgi (yanında değerler yazılı). Oranlarda ortada %50 çizgisi; sayılarda taban çizgisi.
-export function Spark({ topic, width, height }: { topic: Pick<Topic, 'series' | 'scale'>; width: number; height: number }) {
+export function Spark({ topic, width, height }: { topic: Pick<Topic, 'series' | 'scale' | 'hollowLast'>; width: number; height: number }) {
   const s = sparkPath(sparkValues(topic), width, height, 4);
+  const hollow = !!topic.hollowLast && topic.series[topic.series.length - 1] !== null;   // bugün: gün bitmedi
   const guide = topic.scale === 'pct' ? s.mid : height - 4;
   return (
     <Svg width={width} height={height}>
       <Line x1={4} x2={width - 4} y1={guide} y2={guide} stroke={colors.faint} strokeWidth={1} strokeDasharray="1 3" />
       {!!s.d && <Path d={s.d} fill="none" stroke={colors.ink} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" />}
       {s.dots.map((p) => <Circle key={p.x} cx={p.x} cy={p.y} r={1.6} fill={colors.ink} />)}
-      {s.last && <Circle cx={s.last.x} cy={s.last.y} r={3} fill={colors.ink} />}
+      {s.last && <Circle cx={s.last.x} cy={s.last.y} r={3} fill={hollow ? colors.card : colors.ink} stroke={colors.ink} strokeWidth={hollow ? 1.5 : 0} />}
     </Svg>
   );
 }

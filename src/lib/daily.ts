@@ -1,0 +1,72 @@
+// Kısa dönem görünümü: günlük (ortak sozlesme/rapor.md §2.5 "Kısa dönem görünümü: günlük"; kullanıcı isteği 14 Aralık 2026).
+// Grafiğin gösterdiği aralık en çok 14 günse x ekseni gündür: haftalık değeri en çok 2 olan konu (kaydın ilk iki haftası ya da
+// raporda "son 2 hafta" seçimi). Aralık 14 günü geçince grafik haftalıktır; bir grafik iki ölçeği karışık göstermez.
+// Günlük noktalardan cümle, eğilim ya da yön rengi üretilmez: yalnız görsel. Baskı (PDF) ve aile sürümü haftalık kalır.
+// Saf işlevler (node testleri: tests/daily.test.mjs).
+import { addDays, isoDow, occursOn, type Task } from './metrics.ts';
+import { roundHalfUp } from './trendText.ts';
+
+export const DAILY_DAYS = 14;     // günlük görünümün en uzun aralığı
+const MIN_DAYS = 7;               // izleme yeni başladıysa bile en az bir hafta gösterilir
+
+// Haftalık değeri en çok 2 olan seri günlük çizilir (§2.5: İlk izlenim, Erken sinyal · 2 hafta, "son 2 hafta" seçimi)
+export const isShort = (weekly: (number | null)[]) => weekly.filter((v) => v !== null).length <= 2;
+
+// Günler: bugün dahil son 14 gün; izleme daha yeni başladıysa başladığı günden (en az 7 gün)
+export function dailyDays(today: string, start?: string | null): string[] {
+  let from = addDays(today, -(DAILY_DAYS - 1));
+  if (start && start > from) from = start > addDays(today, -(MIN_DAYS - 1)) ? addDays(today, -(MIN_DAYS - 1)) : start;
+  const out: string[] = [];
+  for (let d = from; d <= today; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+type Inc = { day: string; count: number | null; duration_min: number | null };
+export type DailyKind = 'frequency' | 'abc' | 'duration';
+
+// Hedef davranış: gün başına olay sayısı (sıklıkta sayıların toplamı, süre türünde toplam dakika).
+// Ebeveynin o gün hiç işlemi yoksa ve olay da yoksa "kayıt yok" (null); işlemi var, olay yoksa 0. İzleme başlamadan önceki gün null.
+export function behaviorDaily(main: DailyKind, incidents: Inc[], action: Set<string>, days: string[], start?: string | null): (number | null)[] {
+  return days.map((d) => {
+    if (start && d < start) return null;
+    const xs = incidents.filter((i) => i.day === d);
+    if (!xs.length) return action.has(d) ? 0 : null;
+    if (main === 'frequency') return xs.reduce((s, i) => s + (i.count ?? 1), 0);
+    if (main === 'abc') return xs.length;
+    return xs.reduce((s, i) => s + (i.duration_min ?? 0), 0);
+  });
+}
+
+// Rutin: gün başına onay oranı (onaylanan / planlanan adım, %0–100); planlı adım yoksa null
+export function routineDaily(steps: Task[], approved: (taskId: string, day: string) => boolean, days: string[]): (number | null)[] {
+  return days.map((d) => {
+    let a = 0, p = 0;
+    for (const t of steps) if (occursOn(t, d)) { p++; if (approved(t.id, d)) a++; }
+    return p > 0 ? roundHalfUp((a / p) * 100) : null;
+  });
+}
+
+const DOW = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+// "Pzt 8 Ara"
+export const dayLabel = (d: string) => `${DOW[isoDow(d) - 1]} ${Number(d.slice(8, 10))} ${MON[Number(d.slice(5, 7)) - 1]}`;
+// Ekran okuyucu için uzun ad: "8 Aralık Pazartesi"
+const DOW_LONG = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const MON_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+export const dayLong = (d: string) => `${Number(d.slice(8, 10))} ${MON_LONG[Number(d.slice(5, 7)) - 1]} ${DOW_LONG[isoDow(d) - 1]}`;
+
+// x ekseninde yazılan günler: ilk gün, her pazartesi ve bugün (son gün). Birbirine `gap` günden yakın olan pazartesi düşer.
+export function dayTicks(days: string[], gap = 3): number[] {
+  const n = days.length;
+  if (!n) return [];
+  const out = [0];
+  days.forEach((d, k) => { if (k > 0 && k < n - 1 && isoDow(d) === 1 && k - out[out.length - 1] >= gap && n - 1 - k >= gap) out.push(k); });
+  if (n > 1) out.push(n - 1);
+  return out;
+}
+
+// Ekran okuyucu metni: her gün ve değeri; boş gün "kayıt yok" (rutinde "planlı adım yok"); bugün "bugün, gün bitmedi"
+export function dailyAlt(title: string, unit: 'olay' | 'dk' | '%', days: string[], values: (number | null)[], today: string): string {
+  const val = (v: number | null) => (v === null ? (unit === '%' ? 'planlı adım yok' : 'kayıt yok') : unit === '%' ? `yüzde ${v}` : `${String(v).replace('.', ',')} ${unit === 'dk' ? 'dakika' : 'olay'}`);
+  return `${title}, son ${days.length} gün, günlük: ${days.map((d, k) => `${dayLong(d)}${d === today ? ' (bugün, gün bitmedi)' : ''} ${val(values[k])}`).join('; ')}.`;
+}

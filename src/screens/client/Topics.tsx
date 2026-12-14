@@ -12,8 +12,8 @@ import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '..
 import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
 import { routineBoard, type RoutineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
-import { routineChart } from '../../lib/trendCharts';
-import { BehaviorView, EvalAdvice, Dumbbells } from './report/TrendView';
+import { routineChart, dailyRoutineChart } from '../../lib/trendCharts';
+import { BehaviorView, EvalAdvice, Dumbbells, ScaleNote } from './report/TrendView';
 import ChartView from './report/ChartView';
 import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
@@ -115,7 +115,9 @@ export function TopicBody({ topic, d }: { topic: Topic; d: TopicData }) {
       <Strip topic={topic} />
       <View style={st.card}>
         {!any && <Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text>}
-        {chart && <ChartView make={(w) => routineChart([{ ...line!, style: 'solid' }], d.trend.weeks, w)} />}
+        {/* kısa dönem (§2.5): rutin en çok 2 haftalıksa gün gün */}
+        {chart && <ScaleNote daily={!!line!.daily} t={d.trend} />}
+        {chart && <ChartView make={(w) => (line!.daily ? dailyRoutineChart([{ ...line!, style: 'solid' }], d.trend.dailyDays, d.trend.today, w) : routineChart([{ ...line!, style: 'solid' }], d.trend.weeks, w))} />}
         {!!cmp && <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} />}
         {steps.length > 0 && <Dumbbells steps={steps} view="u" />}
       </View>

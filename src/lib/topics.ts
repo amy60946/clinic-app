@@ -18,11 +18,12 @@ export type Topic = {
   scale: 'pct' | 'max';             // rutin 0–100; davranış kendi en büyük değerine göre
   change: string | null;            // "5 → 2" | "%40 → %62"; null = karşılaştırma için kayıt az
   weeks: number;
-  span?: string;                    // çizginin süresi başka ise ("14 gün"); yoksa "<weeks> hafta"
+  span?: string;                    // çizginin süresi başka ise ("14 gün · günlük"); yoksa "<weeks> hafta"
   tag: Tag | null;
   stage?: Stage;                    // kaç hafta kayıt var: İlk izlenim · Erken sinyal · Eğilim (13 Aralık 2026)
   good: boolean | null;             // etiketin rengi (olumlu / olumsuz / nötr)
   label: string;                    // ekran okuyucu
+  hollowLast?: boolean;             // günlük çizgide son nokta bugün: içi boş (gün bitmedi; §2.5)
 };
 
 const KIND_NAME: Record<LogKind, string> = { frequency: 'Sıklık', abc: 'ABC', duration: 'Süre' };
@@ -35,9 +36,12 @@ export function behaviorTopic(c: BehaviorCard, weeks: number): Topic {
   const change = pair ? `${bare(c, pair[0])} → ${bare(c, pair[1])}` : null;
   const value = last === null ? '–' : num(c, last);
   const sub = `${c.kinds.map((k) => KIND_NAME[k]).join(' · ')} · ${c.downGood ? 'azaltılacak' : 'artırılacak'}`;
+  // kısa dönem (§2.5): haftalık değeri en çok 2 ise küçük çizgi son 14 gün, gün gün (yeni cümle ya da yön yok)
+  const dly = c.daily && c.daily.values.filter((v) => v !== null).length >= 3 ? c.daily : null;
   return {
     id: `b:${c.id}`, kind: 'behavior', ref: c.id, title: c.title, sub, value, valueNote: 'son hafta',
-    series: c.values, scale: 'max', change, weeks, tag: c.tag, good: c.tag.good,
+    series: dly ? dly.values : c.values, scale: 'max', change, weeks, tag: c.tag, good: c.tag.good,
+    ...(dly ? { span: `${dly.days.length} gün · günlük`, hollowLast: dly.values[dly.values.length - 1] !== null } : {}),
     stage: dataStage(c.values.filter((v) => v !== null).length, 6, true),   // hedef davranış tanımlı: izleme başladı
     label: `${c.title}, ${sub}, son hafta ${last === null ? 'kayıt yok' : value}${change ? `, ${weeks} haftada haftalık ortanca ${change.replace(' → ', ', sonra ')}` : ''}, ${c.tag.text}`,
   };
@@ -47,14 +51,15 @@ export function routineTopics(t: TrendReport, board: RoutineBoard): Topic[] {
   return board.cards.map((card) => {
     const cmp = t.routines?.compare.find((x) => x.id === card.id) ?? null;
     const value = card.week === null ? '–' : `%${card.week}`;
-    // 3 haftadan az haftalık değer varsa son 14 gün, gün gün (yön etiketi yok: kısa veride eğilim söylenmez)
+    // 3 haftadan az haftalık değer varsa son 14 gün, gün gün, bugün dahil (yön etiketi yok: kısa veride eğilim söylenmez; §2.5)
     const weekly = card.rates.filter((v) => v !== null).length;
-    const daily = weekly < 3 && card.days.filter((v) => v !== null).length >= 3;
+    const daily = weekly < 3 && card.daily.filter((v) => v !== null).length >= 3;
     if (daily) {
       const ch = card.prev7 !== null && card.last7 !== null ? `%${card.prev7} → %${card.last7}` : null;
       return {
         id: `r:${card.id}`, kind: 'routine' as const, ref: card.id, title: card.title, sub: card.sub, value, valueNote: 'son 7 gün',
-        series: card.days, scale: 'pct' as const, change: ch, weeks: board.weeks, span: '14 gün', tag: null, good: null,
+        series: card.daily, scale: 'pct' as const, change: ch, weeks: board.weeks, span: '14 gün · günlük', tag: null, good: null,
+        hollowLast: card.daily[card.daily.length - 1] !== null,
         stage: dataStage(weekly, 5, card.steps.length > 0),
         label: `${card.title}, ${card.sub}, son 7 gün ${card.week === null ? 'planlı gün yok' : `yüzde ${card.week}`}${ch ? `, onay oranı önceki 7 gün yüzde ${card.prev7}, son 7 gün yüzde ${card.last7}` : ''}`,
       };

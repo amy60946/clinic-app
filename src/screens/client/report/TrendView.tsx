@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, shadow } from '../../../theme';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, KitState, DigestRow } from '../../../lib/trendCore';
-import { behaviorChart, routineChart, routineDash, KIND } from '../../../lib/trendCharts';
+import { behaviorChart, routineChart, routineDash, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import ChartView from './ChartView';
 
@@ -30,6 +30,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
   strategyPick?: (behaviorId: string) => void;              // bölüm 4: uzman başka hedef davranışı seçer
 }) {
   const u = view === 'u';
+  const rDaily = !!t.routines?.lines.length && t.routines.lines.every((l) => !!l.daily);
   return (
     <View style={{ gap: 18 }}>
       {u && (
@@ -81,7 +82,9 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
                 </View>
               ))}
             </View>
-            <ChartView make={(w) => routineChart(t.routines!.lines, t.weeks, w)} />
+            {/* kısa dönem (§2.5): bütün çizgiler en çok 2 haftalıksa gün gün; bir grafik iki ölçeği karışık göstermez */}
+            <ScaleNote daily={rDaily} t={t} />
+            <ChartView make={(w) => (rDaily ? dailyRoutineChart(t.routines!.lines, t.dailyDays, t.today, w) : routineChart(t.routines!.lines, t.weeks, w))} />
             {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
               : t.routines.family.length > 0 && <Family lines={t.routines.family} />}
             <Dumbbells steps={t.routines.steps} view={view} />
@@ -195,7 +198,8 @@ function Kinds({ kinds }: { kinds: BehaviorCard['kinds'] }) {
 // head={false}: konu penceresinde ad ve etiket pencere başlığında ve değer şeridinde yazılı, burada yinelenmez
 export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: TrendReport; view: View_; head?: boolean }) {
   const u = view === 'u';
-  const chart = c.values.filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
+  const dly = c.daily;   // kısa dönem (§2.5): haftalık değeri en çok 2 ise son 14 gün gün gün
+  const chart = (dly ? dly.values : c.values).filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
   return (
     <View style={st.card}>
       {(head || chart) && (
@@ -210,7 +214,7 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
           {chart && <Kinds kinds={c.kinds} />}
         </View>
       )}
-      {chart && <><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
+      {chart && <><ScaleNote daily={!!dly} t={t} days={dly?.days.length} /><ChartView make={(w) => (dly ? dailyBehaviorChart(c, dly, t.today, w) : behaviorChart(c, t.weeks, view, w))} /><ChartKey c={c} u={u} today={t.today} /></>}
       {u ? <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
         : <Family lines={[c.family]} />}
       {u && <Details details={c.details} />}
@@ -218,7 +222,23 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
   );
 }
 
-function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
+// Grafiğin ölçeği başlıkta (§2.5): "Son 14 gün · günlük" / "Son 12 hafta · haftalık"
+export function ScaleNote({ daily, t, days }: { daily: boolean; t: TrendReport; days?: number }) {
+  return <Text style={st.key}>{daily ? `Son ${days ?? t.dailyDays.length} gün · günlük` : `Son ${t.n} hafta · haftalık`}</Text>;
+}
+
+function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string }) {
+  const d = c.daily;
+  if (d) {
+    // günlük grafikte haftalık ögeler (ortanca, eksik kayıt haftası, bant) yok
+    const k = [
+      d.marks.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
+      d.sessions.some(Boolean) ? '▲ yapılan seans' : null,
+      d.days[d.days.length - 1] === today && d.values[d.values.length - 1] !== null ? 'içi boş: bugün (gün bitmedi)' : null,
+      d.values.some((v) => v === null) ? 'boş gün: kayıt yok' : null,
+    ].filter(Boolean);
+    return k.length ? <Text style={st.key}>{k.join(' · ')}</Text> : null;
+  }
   const items = [
     c.periods.length ? (u ? 'kesikli gri: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: dönemlerin tipik değeri')
       : c.medians ? (u ? 'kesikli gri: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
