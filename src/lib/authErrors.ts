@@ -26,6 +26,9 @@ export function isWrongPassword(e: unknown): boolean {
   return err?.code === 'invalid_credentials' || (typeof err?.message === 'string' && /invalid login credentials/i.test(err.message));
 }
 
+export const CURRENT_PASSWORD_WRONG = 'Mevcut şifren yanlış.';
+export const PASSWORD_CHANGED = 'Şifren değişti. Öteki cihazlardaki oturumların kapatıldı.';
+
 const TOO_MANY = 'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.';
 
 // Supabase hata kodlarını sade Türkçe mesajlara çevir. Tanınmayan kodda ham (İngilizce) sunucu metni gösterilmez: `errorText`
@@ -38,7 +41,10 @@ export function authErrorText(e: unknown): string {
     case 'user_already_exists':
     case 'email_exists': return 'Bu e-posta kullanımda. Başka bir e-posta yaz ya da giriş yap.';
     case 'weak_password': return weakPasswordText(err.reasons);
-    case 'same_password': return 'Yeni şifre eskisinden farklı olmalı.';
+    case 'same_password': return 'Yeni şifre eskisiyle aynı olamaz.';
+    // Şifre değiştirme (ortak akislar.md 31): Supabase "Require current password when updating" açıkken
+    case 'current_password_mismatch':
+    case 'current_password_required': return CURRENT_PASSWORD_WRONG;
     case 'email_address_invalid':
     case 'validation_failed': return 'Geçerli bir e-posta adresi yaz.';
     case 'over_email_send_rate_limit':

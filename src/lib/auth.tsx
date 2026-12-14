@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { storeLogOut } from './store';
-import { authErrorText, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
+import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
 import {
   AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type OtpLink,
 } from './authLink';
@@ -54,6 +54,8 @@ type Auth = {
   resendConfirmation: (email: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
+  // Hesap › Şifre değiştir (ortak akislar.md 31): mevcut şifre sorulur, öteki cihazların oturumu kapanır
+  changePassword: (current: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   // Uzman hesabı olmayan oturum (ör. ParentApp hesabı): kapatılır, kayıt ekranı açılır
   noAccount: boolean;
@@ -238,6 +240,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setPasswordChange(false);
   }, []);
 
+  const changePassword = useCallback(async (current: string, password: string) => {
+    const { data: cur } = await supabase.auth.getSession();
+    const email = cur.session?.user.email;
+    if (!email) throw new Error('Oturum bulunamadı');
+    // Mevcut şifre önce denetlenir: Supabase'deki "Require current password" ayarı kapalı kalsa da yanlış şifreyle değişmesin
+    // (aynı hesaba yeniden giriş; oturum bu cihazda sürer)
+    const check = await supabase.auth.signInWithPassword({ email, password: current });
+    if (check.error) {
+      if (isWrongPassword(check.error)) throw Object.assign(new Error(CURRENT_PASSWORD_WRONG), { code: 'current_password_mismatch' });
+      throw check.error;
+    }
+    const { error } = await supabase.auth.updateUser({ password, current_password: current });
+    if (error) throw error;
+    // Sunucu öteki oturumları kapatır; eski sunucuda da kapansın diye ayrıca (bu cihaz açık kalır)
+    await supabase.auth.signOut({ scope: 'others' }).catch(() => {});
+  }, []);
+
   const signOut = useCallback(async () => {
     setRecovery(false);
     setPasswordChange(false);
@@ -257,7 +276,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={{
       session, loading, recovery, signIn, signUp, resendConfirmation, sendPasswordReset, updatePassword, signOut,
       noAccount, rejectAccount, clearNoAccount, passwordChange, cancelPasswordChange,
-      pendingLink, confirmLink, dismissLink, confirmedEmail, clearConfirmed,
+      pendingLink, confirmLink, dismissLink, confirmedEmail, clearConfirmed, changePassword,
     }}>
       {children}
     </Ctx.Provider>

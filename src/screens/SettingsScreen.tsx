@@ -20,6 +20,7 @@ import TeamCard, { PersonalCodeCard } from './TeamCard';
 import { WorkspaceSheet, PERSONAL_LABEL } from './WorkspaceSheet';
 import { NudgeSettings } from './NudgeParts';
 import InvitesCard from './invite/InvitesCard';
+import PasswordChange from './PasswordChange';
 import { errorText } from '../lib/errors';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -36,9 +37,9 @@ export function planText(me: ClinicianMe) {
 }
 
 // Hesap ekranının alt sayfaları (aynı ekranda, geri okuyla döner; yeni pencere açılmaz)
-export type AccountPage = 'profile' | 'clinic' | 'notifications' | 'invites' | 'clients' | 'layout' | 'help';
+export type AccountPage = 'profile' | 'password' | 'clinic' | 'notifications' | 'invites' | 'clients' | 'layout' | 'help';
 const PAGE_TITLE: Record<AccountPage, string> = {
-  profile: 'Profil', clinic: 'Klinik ve ekip', notifications: 'Bildirimler', invites: 'Davetlerim',
+  profile: 'Profil', password: 'Şifre değiştir', clinic: 'Klinik ve ekip', notifications: 'Bildirimler', invites: 'Davetlerim',
   clients: 'Danışanlar', layout: 'Görünüm', help: 'Yardım',
 };
 
@@ -148,6 +149,8 @@ export default function SettingsScreen({
   const groups: Row[][] = [
     [
       { key: 'profile', icon: 'person-outline', title: 'Profil', value: me.title || 'Ad ve unvan', on: () => go('profile') },
+      // Şifre değiştir (ortak akislar.md 31, 14 Aralık 2026)
+      { key: 'password', icon: 'key-outline', title: 'Şifre değiştir', on: () => go('password'), testID: 'account-row-password' },
       ...(hasClinic ? [{ key: 'clinic', icon: 'business-outline' as const, title: 'Klinik ve ekip',
         value: !solo ? `${me.clinic} · ${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
       { key: 'plan', icon: 'ribbon-outline', title: 'Üyelik', value: planText(me), on: onPlans },
@@ -239,6 +242,8 @@ export default function SettingsScreen({
             </View>
           </>
         );
+      case 'password':
+        return <PasswordChange email={email} />;
       case 'clinic':
         return (
           <>
