@@ -9,8 +9,12 @@ import { roundHalfUp } from './trendText.ts';
 export const DAILY_DAYS = 14;     // günlük görünümün en uzun aralığı
 const MIN_DAYS = 7;               // izleme yeni başladıysa bile en az bir hafta gösterilir
 
-// Haftalık değeri en çok 2 olan seri günlük çizilir (§2.5: İlk izlenim, Erken sinyal · 2 hafta, "son 2 hafta" seçimi)
-export const isShort = (weekly: (number | null)[]) => weekly.filter((v) => v !== null).length <= 2;
+// Günlük mü (§2.5): raporun hafta sütunlarından izlemenin kapsadığı en çok 2 ise (kaydın ilk iki haftası ya da "son 2 hafta"
+// seçimi). `first`: izlemenin başladığı haftanın sütun indeksi (pencereden önce başladıysa 0). Dolu haftalık değer sayısına
+// bakılmaz: süre türünde süresi yazılmamış hafta boş kalır ve 3 haftalık konu yanlışlıkla günlük çizilirdi (önizleme incelemesi
+// 14 Aralık 2026). Başlayalı 15–20 gün olan konuda günlük çizgi son 14 günü gösterir (aralık en çok 14 gün); haftalık değerler
+// Ayrıntı tablosunda kalır.
+export const isShort = (windowWeeks: number, first: number) => windowWeeks - Math.max(0, first) <= 2;
 
 // Günler: bugün dahil son 14 gün; izleme daha yeni başladıysa başladığı günden (en az 7 gün)
 export function dailyDays(today: string, start?: string | null): string[] {
@@ -33,7 +37,9 @@ export function behaviorDaily(main: DailyKind, incidents: Inc[], action: Set<str
     if (!xs.length) return action.has(d) ? 0 : null;
     if (main === 'frequency') return xs.reduce((s, i) => s + (i.count ?? 1), 0);
     if (main === 'abc') return xs.length;
-    return xs.reduce((s, i) => s + (i.duration_min ?? 0), 0);
+    // süre türünde süresi yazılmamış olay "0 dakika" değildir: o gün süre kaydı yok (haftalık ortancadaki gibi)
+    const ds = xs.map((i) => i.duration_min).filter((x): x is number => x !== null && x !== undefined);
+    return ds.length ? ds.reduce((s, x) => s + x, 0) : null;
   });
 }
 

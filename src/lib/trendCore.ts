@@ -629,7 +629,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     return {
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
       band, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
-      downGood, phases: merged, periods, r2, daily: isShort(values) ? dailyOf(b, main) : null,
+      downGood, phases: merged, periods, r2, daily: isShort(N, first) ? dailyOf(b, main) : null,
     };
   }
 
@@ -666,7 +666,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       const aw = w.cols.map((_, k) => g.steps.reduce((s, t) => s + grid.get(t.id)!.approved[k], 0));
       const adds = g.steps.filter((t) => t.start_date > w.start && t.start_date <= w.end).map((t) => ({ week: weekOf(t.start_date), step: t.title }));
       const rates = pw.map((p, k) => pct(aw[k], p));
-      const daily = isShort(rates) ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
+      const daily = isShort(N, weekOf(g.steps.map((t) => t.start_date).sort()[0])) ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
       return { id, title: g.title, rates, planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds, daily };
     }).sort((a, b) => b.planned - a.planned);
     const lines = all.slice(0, 4).map((l, i) => ({ ...l, style: STYLES[i] }));

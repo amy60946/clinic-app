@@ -52,8 +52,10 @@ export function routineTopics(t: TrendReport, board: RoutineBoard): Topic[] {
     const cmp = t.routines?.compare.find((x) => x.id === card.id) ?? null;
     const value = card.week === null ? '–' : `%${card.week}`;
     // 3 haftadan az haftalık değer varsa son 14 gün, gün gün, bugün dahil (yön etiketi yok: kısa veride eğilim söylenmez; §2.5)
+    // karar raporun rutin çizgisiyle aynı (RoutineLine.daily: pencere en çok 2 hafta ya da adımlar başlayalı en çok 14 gün)
     const weekly = card.rates.filter((v) => v !== null).length;
-    const daily = weekly < 3 && card.daily.filter((v) => v !== null).length >= 3;
+    const line = t.routines ? [...t.routines.lines, ...t.routines.hidden].find((l) => l.id === card.id) : undefined;
+    const daily = (line ? !!line.daily : weekly < 3) && card.daily.filter((v) => v !== null).length >= 3;
     if (daily) {
       const ch = card.prev7 !== null && card.last7 !== null ? `%${card.prev7} → %${card.last7}` : null;
       return {

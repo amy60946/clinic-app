@@ -40,7 +40,8 @@ function marker(kind: LogKind, x: number, y: number, hollow: boolean): Shape {
   const c = KIND[kind].color;
   const fill = hollow ? '#FFFFFF' : c;
   if (kind === 'abc') return { t: 'poly', points: `${x},${y - 5} ${x + 5},${y} ${x},${y + 5} ${x - 5},${y}`, fill, stroke: c, sw: 1.6 };
-  if (kind === 'duration') return { t: 'rect', x: x - 4, y: y - 4, w: 8, h: 8, fill: hollow ? '#FFFFFF' : c };
+  // içi boş kare kenar çizgisiyle (dolgusu beyaz dikdörtgen zeminde görünmüyordu: eksik kayıt haftası, günlükte bugün)
+  if (kind === 'duration') return hollow ? { t: 'poly', points: `${x - 4},${y - 4} ${x + 4},${y - 4} ${x + 4},${y + 4} ${x - 4},${y + 4}`, fill, stroke: c, sw: 1.6 } : { t: 'rect', x: x - 4, y: y - 4, w: 8, h: 8, fill: c };
   return { t: 'circle', cx: x, cy: y, r: 4.2, fill, stroke: c, sw: 1.6 };
 }
 
@@ -119,7 +120,8 @@ export function dailyBehaviorChart(c: Pick<BehaviorCard, 'title' | 'main'>, dly:
   const H = 178, base = H - 34;
   const { days, values: vals } = dly;
   const n = days.length;
-  const top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null)) * 1.1);
+  let top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null)) * 1.1);
+  if (c.main !== 'duration' && top % 2) top += 1;   // olay sayısında ara çizgi tam sayı olsun (5 → 6: 0 · 3 · 6)
   const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
   const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / top);
   const s: Shape[] = [];
@@ -144,8 +146,12 @@ export function dailyBehaviorChart(c: Pick<BehaviorCard, 'title' | 'main'>, dly:
   dly.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
   dayAxis(s, days, x, H - 4);
+  // son değer: bugünse gün bitmedi, kalın değil soluk yazılır
   const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
-  if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
+  if (lastK !== undefined) {
+    const now = days[lastK] === today;
+    s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: now ? NEUTRAL : INK, anchor: 'start', weight: now ? '400' : '700' });
+  }
   const marks = dly.marks.length ? ` Müdahale: ${dly.marks.map((m) => `${dayLabel(days[m.index])} "${m.label}"`).join('; ')}.` : '';
   const sess = dly.sessions.some(Boolean) ? ` Yapılan seans: ${days.filter((_, k) => dly.sessions[k]).map(dayLabel).join(', ')}.` : '';
   return { w: W, h: H, shapes: s, alt: `${dailyAlt(c.title, c.main === 'duration' ? 'dk' : 'olay', days, vals, today)}${marks}${sess}` };
@@ -164,7 +170,7 @@ export function dailyRoutineChart(lines: Pick<RoutineLine, 'title' | 'style' | '
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: `%${t}`, size: 11, fill: NEUTRAL, anchor: 'end' });
   }
   s.push({ t: 'text', x: 2, y: 12, s: 'Günlük onay %', size: 10, fill: NEUTRAL, anchor: 'start' });
-  const ends: { x: number; y: number; s: string }[] = [];
+  const ends: { x: number; y: number; s: string; now: boolean }[] = [];
   for (const l of lines) {
     const v = l.daily ?? [];
     let d = '';
@@ -172,10 +178,10 @@ export function dailyRoutineChart(lines: Pick<RoutineLine, 'title' | 'style' | '
     if (d) s.push({ t: 'path', d: d.trim(), stroke: NEUTRAL, w: 2, dash: DASH[l.style] });
     v.forEach((r, k) => { if (r !== null) s.push({ t: 'circle', cx: x(k), cy: y(r), r: 3, fill: days[k] === today ? '#FFFFFF' : NEUTRAL, stroke: NEUTRAL, sw: 1.4 }); });
     const last = v.map((r, k) => (r === null ? -1 : k)).filter((k) => k >= 0).pop();
-    if (last !== undefined) ends.push({ x: x(last) + 8, y: y(v[last] as number) + 4, s: `%${roundHalfUp(v[last] as number)}` });
+    if (last !== undefined) ends.push({ x: x(last) + 8, y: y(v[last] as number) + 4, s: `%${roundHalfUp(v[last] as number)}`, now: days[last] === today });
   }
   ends.sort((a, b) => a.y - b.y).forEach((e, i, xs) => { if (i && e.y - xs[i - 1].y < 13) e.y = xs[i - 1].y + 13; });
-  for (const e of ends) s.push({ t: 'text', x: e.x, y: e.y, s: e.s, size: 11.5, fill: INK, anchor: 'start', weight: '700' });
+  for (const e of ends) s.push({ t: 'text', x: e.x, y: e.y, s: e.s, size: 11.5, fill: e.now ? NEUTRAL : INK, anchor: 'start', weight: e.now ? '400' : '700' });
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
   dayAxis(s, days, x, H - 4);
   const alt = lines.map((l) => dailyAlt(l.title, '%', days, l.daily ?? days.map(() => null), today)).join(' ');

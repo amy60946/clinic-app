@@ -16,10 +16,13 @@ test('günler: bugün dahil son 14 gün; yeni izlemede başladığı günden, en
   assert.equal(dailyDays(today, '2026-11-01').length, 14);       // eski izlemede 14 gün
 });
 
-test('isShort: haftalık değeri en çok 2 olan seri günlük', () => {
-  assert.equal(isShort([null, null, 3, 0]), true);
-  assert.equal(isShort([2, 3, 4]), false);
-  assert.equal(isShort([null, 0]), true);
+test('isShort: izlemenin kapsadığı hafta sütunu en çok 2 ise günlük', () => {
+  assert.equal(isShort(2, 0), true);      // "son 2 hafta" seçimi
+  assert.equal(isShort(12, 10), true);    // son iki sütunda başladı
+  assert.equal(isShort(12, 9), false);    // 3 sütun: haftalık
+  assert.equal(isShort(12, 0), false);
+  assert.equal(isShort(12, 12), true);    // bu hafta başladı (pencereden sonra)
+  assert.equal(isShort(4, -3), false);    // pencereden önce başladı
 });
 
 test('hedef davranış: kayıt yok (null) ile 0 ayrı; sıklık toplamı, ABC sayısı, süre toplam dakika', () => {
@@ -32,7 +35,7 @@ test('hedef davranış: kayıt yok (null) ile 0 ayrı; sıklık toplamı, ABC sa
   const action = new Set(['2026-12-12']);
   assert.deepEqual(behaviorDaily('frequency', inc, action, days), [null, 4, 0, 2]);
   assert.deepEqual(behaviorDaily('abc', inc, action, days), [null, 2, 0, 1]);
-  assert.deepEqual(behaviorDaily('duration', inc, action, days), [null, 10, 0, 0]);
+  assert.deepEqual(behaviorDaily('duration', inc, action, days), [null, 10, 0, null]);   // süresi yazılmamış olay 0 dk değil
   // izleme başlamadan önceki gün kayıt yok sayılır
   assert.deepEqual(behaviorDaily('abc', inc, new Set(['2026-12-10', '2026-12-12']), days, '2026-12-11'), [null, 2, 0, 1]);
 });
