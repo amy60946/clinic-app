@@ -158,7 +158,21 @@ export function dailyBehaviorChart(c: Pick<BehaviorCard, 'title' | 'main'>, dly:
 }
 
 // Rutin başına günlük onay oranı (%0–100): rutinler çizgi deseniyle ayrılır; noktalar küçük, bugün içi boş
-export function dailyRoutineChart(lines: Pick<RoutineLine, 'title' | 'style' | 'daily'>[], days: string[], today: string, W = PRINT_W): Chart {
+// "{adım} eklendi" kesikli dikey çizgi; grafiğin sağ yarısında yazı çizginin soluna. Tek adımda adı yazılır, yanında kalan yere
+// sığdığı kadar; sığmıyorsa ya da birden çok adımda sayı ("2 adım eklendi"); adlar Ayrıntı'daki tabloda
+function addMarks(s: Shape[], marks: [number, string[]][], W: number, base: number, titleW = 0) {
+  marks.forEach(([mx, steps], k) => {
+    const right = mx > W * 0.6;
+    // sol üstte eksen başlığı varsa (günlük) ilk satırdaki yazı onun üstüne binmesin
+    const i = !right && k % 2 === 0 && mx + 4 < titleW ? 1 : k;
+    const max = fitChars(right ? mx - 4 : W - mx - 4) - ' eklendi'.length;
+    const label = steps.length > 1 || max < 8 ? `${steps.length} adım eklendi` : `${steps[0].length > max ? `${steps[0].slice(0, max - 1)}…` : steps[0]} eklendi`;
+    s.push({ t: 'line', x1: mx, y1: 4 + (i % 2) * 13, x2: mx, y2: base, stroke: MED, w: 1.2, dash: '4 4' });
+    s.push({ t: 'text', x: mx + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
+  });
+}
+
+export function dailyRoutineChart(lines: (Pick<RoutineLine, 'title' | 'style' | 'daily'> & { addDays?: RoutineLine['addDays'] })[], days: string[], today: string, W = PRINT_W): Chart {
   const H = 196, base = H - 30;
   const TOP = PAD_T + 14;
   const n = days.length;
@@ -170,6 +184,10 @@ export function dailyRoutineChart(lines: Pick<RoutineLine, 'title' | 'style' | '
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: `%${t}`, size: 11, fill: NEUTRAL, anchor: 'end' });
   }
   s.push({ t: 'text', x: 2, y: 12, s: 'Günlük onay %', size: 10, fill: NEUTRAL, anchor: 'start' });
+  // aynı gün eklenen adımlar tek işaret; yalnız aralığın içindekiler (haftalıktaki gibi)
+  const adds = new Map<number, string[]>();
+  for (const l of lines) for (const a of l.addDays ?? []) { const k = days.indexOf(a.day); if (k > 0) adds.set(k, [...(adds.get(k) ?? []), a.step]); }
+  addMarks(s, [...adds.entries()].sort((a, b) => a[0] - b[0]).map(([k, steps]) => [x(k), steps]), W, base, 84);
   const ends: { x: number; y: number; s: string; now: boolean }[] = [];
   for (const l of lines) {
     const v = l.daily ?? [];
@@ -201,17 +219,10 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
     s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: `%${t}`, size: 11, fill: NEUTRAL, anchor: 'end' });
   }
-  // aynı haftada eklenen adımlar tek işaret ("2 adım eklendi"); grafiğin sağ yarısında yazı çizginin soluna
+  // aynı haftada eklenen adımlar tek işaret ("2 adım eklendi")
   const adds = new Map<number, string[]>();
   for (const l of lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
-  [...adds.entries()].forEach(([wk, steps], i) => {
-    // tek adımda adı yazılır, yanında kalan yere sığdığı kadar; sığmıyorsa ya da birden çok adımda sayı ("2 adım eklendi"); adlar Ayrıntı'daki tabloda
-    const right = x(wk) > W * 0.6;
-    const max = fitChars(right ? x(wk) - 4 : W - x(wk) - 4) - ' eklendi'.length;
-    const label = steps.length > 1 || max < 8 ? `${steps.length} adım eklendi` : `${steps[0].length > max ? `${steps[0].slice(0, max - 1)}…` : steps[0]} eklendi`;
-    s.push({ t: 'line', x1: x(wk), y1: 4 + (i % 2) * 13, x2: x(wk), y2: base, stroke: MED, w: 1.2, dash: '4 4' });
-    s.push({ t: 'text', x: x(wk) + (right ? -4 : 4), y: 12 + (i % 2) * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
-  });
+  addMarks(s, [...adds.entries()].map(([wk, steps]) => [x(wk), steps]), W, base);
   const ends: { x: number; y: number; s: string }[] = [];
   for (const l of lines) {
     let d = '';

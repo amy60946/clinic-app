@@ -96,3 +96,20 @@ test('rapor modeli: 2 haftalık pencerede grafikler günlük, 12 haftalıkta haf
   assert.match(rc.alt, /Rutin başına günlük onay oranı/);
   assert.ok(rc.shapes.some((s) => s.t === 'text' && s.s === 'Günlük onay %'));
 });
+
+test('günlük rutin grafiği: aralıkta eklenen adım kesikli çizgiyle, aralık dışındaki ve ilk gün çizilmez', async () => {
+  const { dailyRoutineChart } = await import('../src/lib/trendCharts.ts');
+  const days = dailyDays('2026-12-14');
+  const line = { title: 'Sabah rutini', style: 'solid', daily: days.map(() => 50),
+    addDays: [{ day: '2026-12-04', step: 'Kitap oku' }, { day: days[0], step: 'İlk' }, { day: '2026-11-20', step: 'Eski' }] };
+  const ch = dailyRoutineChart([line], days, '2026-12-14');
+  const labels = ch.shapes.filter((s) => s.t === 'text' && / eklendi$/.test(s.s)).map((s) => s.s);
+  assert.deepEqual(labels, ['Kitap oku eklendi']);
+  const lab = ch.shapes.find((s) => s.t === 'text' && s.s === 'Kitap oku eklendi');
+  assert.ok(lab.x >= 84 || lab.y === 25);   // sol üstteki "Günlük onay %" başlığına binmez
+  const near = dailyRoutineChart([{ ...line, addDays: [{ day: days[1], step: 'Diş fırçala' }] }], days, '2026-12-14', 320);
+  const nl = near.shapes.find((s) => s.t === 'text' && / eklendi$/.test(s.s));
+  assert.ok(nl.x < 84 && nl.y === 25);   // başlığın altındaki satıra iner
+  const none = dailyRoutineChart([{ ...line, addDays: [] }], days, '2026-12-14');
+  assert.ok(!none.shapes.some((s) => s.t === 'text' && / eklendi$/.test(s.s)));
+});

@@ -150,7 +150,7 @@ export type BehaviorCard = {
 };
 export type DailySeries = { days: string[]; values: (number | null)[]; sessions: boolean[]; marks: { index: number; label: string }[] };
 // daily: kısa dönemde (haftalık değeri en çok 2) TrendReport.dailyDays boyunca gün gün onay oranı; değilse null (§2.5)
-export type RoutineLine = { id: string; title: string; rates: (number | null)[]; planned: number; style: 'solid' | 'dash' | 'dot' | 'dashdot'; adds: { week: number; step: string }[]; daily: (number | null)[] | null };
+export type RoutineLine = { id: string; title: string; rates: (number | null)[]; planned: number; style: 'solid' | 'dash' | 'dot' | 'dashdot'; adds: { week: number; step: string }[]; daily: (number | null)[] | null; addDays: { day: string; step: string }[] };
 export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Değişmedi';
 export type StepRow = {
   id: string; title: string; routine: string; first: number | null; last: number | null; cls: StepClass | null;
@@ -668,7 +668,9 @@ export function buildTrend(r: TrendInput): TrendReport {
       const adds = g.steps.filter((t) => t.start_date > w.start && t.start_date <= w.end).map((t) => ({ week: weekOf(t.start_date), step: t.title }));
       const rates = pw.map((p, k) => pct(aw[k], p));
       const daily = isShort(N, weekOf(g.steps.map((t) => t.start_date).sort()[0])) || rates.filter((x) => x !== null).length < 2 ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
-      return { id, title: g.title, rates, planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds, daily };
+      // günlük grafikte "{adım} eklendi" çizgisi gün üstünde (haftalıktaki adds'in karşılığı; yalnız aralığın içindeyse)
+      const addDays = daily ? g.steps.filter((t) => t.start_date > routineDays[0] && t.start_date <= routineDays[routineDays.length - 1]).map((t) => ({ day: t.start_date, step: t.title })) : [];
+      return { id, title: g.title, rates, planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds, daily, addDays };
     }).sort((a, b) => b.planned - a.planned);
     const lines = all.slice(0, 4).map((l, i) => ({ ...l, style: STYLES[i] }));
     const hidden = all.slice(4);
