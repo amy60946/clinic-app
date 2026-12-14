@@ -142,7 +142,8 @@ export type BehaviorCard = {
   // Aşama 2 müdahale işaretleri (pencere içinde, haftaya göre birleşik) ve dönem ortancaları (grafikte gri çizgi)
   phases: { index: number; label: string; starts_on: string; kind: 'intervention' | 'change'; task_id: string | null; task_ids: string[] }[];
   periods: { from: number; to: number; m: number }[];
-  // Kısa dönem görünümü (§2.5, 14 Aralık 2026): haftalık değeri en çok 2 ise son 14 gün gün gün (bugün dahil); değilse null.
+  // Kısa dönem görünümü (§2.5, 14 Aralık 2026): izleme en çok 2 hafta sütunu kapsıyorsa (ya da haftalık grafik için 2 değer yoksa)
+  // son 14 gün gün gün (bugün dahil); değilse null.
   // values: olay sayısı (süre türünde toplam dakika), null = kayıt yok. marks: aralıktaki müdahale başlangıçları. Yalnız grafik.
   daily: DailySeries | null;
   r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; task_ids: string[]; kind: 'intervention' | 'change' } | null;
@@ -629,7 +630,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     return {
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
       band, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
-      downGood, phases: merged, periods, r2, daily: isShort(N, first) ? dailyOf(b, main) : null,
+      downGood, phases: merged, periods, r2, daily: isShort(N, first) || vv.length < 2 ? dailyOf(b, main) : null,   // haftalık grafik 2 değer ister; yoksa günlük
     };
   }
 
@@ -666,7 +667,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       const aw = w.cols.map((_, k) => g.steps.reduce((s, t) => s + grid.get(t.id)!.approved[k], 0));
       const adds = g.steps.filter((t) => t.start_date > w.start && t.start_date <= w.end).map((t) => ({ week: weekOf(t.start_date), step: t.title }));
       const rates = pw.map((p, k) => pct(aw[k], p));
-      const daily = isShort(N, weekOf(g.steps.map((t) => t.start_date).sort()[0])) ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
+      const daily = isShort(N, weekOf(g.steps.map((t) => t.start_date).sort()[0])) || rates.filter((x) => x !== null).length < 2 ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
       return { id, title: g.title, rates, planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds, daily };
     }).sort((a, b) => b.planned - a.planned);
     const lines = all.slice(0, 4).map((l, i) => ({ ...l, style: STYLES[i] }));

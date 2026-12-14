@@ -56,8 +56,10 @@ test('etiketler: "Pzt 7 Ara"; ilk gün, pazartesiler ve bugün; ekran okuyucu me
   const days = dailyDays(today);   // 1 Ara Sal … 14 Ara Pzt
   assert.deepEqual(dayTicks(days).map((k) => days[k]), ['2026-12-01', '2026-12-07', '2026-12-14']);
   // ilk güne çok yakın pazartesi yazılmaz
-  const d2 = dailyDays('2026-12-12');   // 29 Kas Paz … 12 Ara Cmt; 30 Kas pazartesisi ilk güne çok yakın
-  assert.deepEqual(dayTicks(d2).map((k) => d2[k]), ['2026-11-29', '2026-12-07', '2026-12-12']);
+  const d2 = dailyDays('2026-12-12');   // 29 Kas Paz … 12 Ara Cmt
+  assert.deepEqual(dayTicks(d2).map((k) => d2[k]), ['2026-11-29', '2026-11-30', '2026-12-07', '2026-12-12']);
+  assert.deepEqual(dayTicks(d2, 3).map((k) => d2[k]), ['2026-11-29', '2026-12-07', '2026-12-12']);   // ilk güne yakın pazartesi düşer
+  assert.match(dailyAlt('Uyku', 'dk', ['2026-12-14'], [null], today), /kayıt yok ya da süre yazılmamış/);
   const alt = dailyAlt('Vurma', 'olay', ['2026-12-13', '2026-12-14'], [null, 2], today);
   assert.match(alt, /13 Aralık Pazar kayıt yok/);
   assert.match(alt, /14 Aralık Pazartesi \(bugün, gün bitmedi\) 2 olay/);

@@ -198,7 +198,7 @@ function Kinds({ kinds }: { kinds: BehaviorCard['kinds'] }) {
 // head={false}: konu penceresinde ad ve etiket pencere başlığında ve değer şeridinde yazılı, burada yinelenmez
 export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: TrendReport; view: View_; head?: boolean }) {
   const u = view === 'u';
-  const dly = c.daily;   // kısa dönem (§2.5): haftalık değeri en çok 2 ise son 14 gün gün gün
+  const dly = c.daily;   // kısa dönem (§2.5): izleme en çok 2 hafta sütunu ya da haftalık değer 2'den az ise son 14 gün, gün gün
   const chart = (dly ? dly.values : c.values).filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
   return (
     <View style={st.card}>
@@ -235,7 +235,7 @@ function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string 
       d.marks.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
       d.sessions.some(Boolean) ? '▲ yapılan seans' : null,
       d.days[d.days.length - 1] === today && d.values[d.values.length - 1] !== null ? 'içi boş: bugün (gün bitmedi)' : null,
-      d.values.some((v) => v === null) ? 'boş gün: kayıt yok' : null,
+      d.values.some((v) => v === null) ? (c.main === 'duration' ? 'boş gün: kayıt yok ya da süre yazılmamış' : 'boş gün: kayıt yok') : null,
     ].filter(Boolean);
     return k.length ? <Text style={st.key}>{k.join(' · ')}</Text> : null;
   }

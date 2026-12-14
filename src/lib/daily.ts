@@ -61,8 +61,9 @@ const DOW_LONG = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cuma
 const MON_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 export const dayLong = (d: string) => `${Number(d.slice(8, 10))} ${MON_LONG[Number(d.slice(5, 7)) - 1]} ${DOW_LONG[isoDow(d) - 1]}`;
 
-// x ekseninde yazılan günler: ilk gün, her pazartesi ve bugün (son gün). Birbirine `gap` günden yakın olan pazartesi düşer.
-export function dayTicks(days: string[], gap = 3): number[] {
+// x ekseninde yazılan günler: ilk gün, her pazartesi ve bugün (son gün). Çakışan yazıyı grafik piksel aralığıyla eler
+// (trendCharts dayAxis); `gap` günden yakın pazartesi burada da düşürülebilir (varsayılan: düşürülmez).
+export function dayTicks(days: string[], gap = 1): number[] {
   const n = days.length;
   if (!n) return [];
   const out = [0];
@@ -73,6 +74,6 @@ export function dayTicks(days: string[], gap = 3): number[] {
 
 // Ekran okuyucu metni: her gün ve değeri; boş gün "kayıt yok" (rutinde "planlı adım yok"); bugün "bugün, gün bitmedi"
 export function dailyAlt(title: string, unit: 'olay' | 'dk' | '%', days: string[], values: (number | null)[], today: string): string {
-  const val = (v: number | null) => (v === null ? (unit === '%' ? 'planlı adım yok' : 'kayıt yok') : unit === '%' ? `yüzde ${v}` : `${String(v).replace('.', ',')} ${unit === 'dk' ? 'dakika' : 'olay'}`);
+  const val = (v: number | null) => (v === null ? (unit === '%' ? 'planlı adım yok' : unit === 'dk' ? 'kayıt yok ya da süre yazılmamış' : 'kayıt yok') : unit === '%' ? `yüzde ${v}` : `${String(v).replace('.', ',')} ${unit === 'dk' ? 'dakika' : 'olay'}`);
   return `${title}, son ${days.length} gün, günlük: ${days.map((d, k) => `${dayLong(d)}${d === today ? ' (bugün, gün bitmedi)' : ''} ${val(values[k])}`).join('; ')}.`;
 }
