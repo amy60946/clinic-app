@@ -47,7 +47,8 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
       })
       .subscribe();
     // Ön plana dönünce eşitle (arka plandayken kaçan olaylar); web'de Realtime yoksa da arada bir yenile
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') reload(); });
+    // Bildirim izni telefon ayarlarından sonradan açılırsa anahtar da kaydolsun (sistem penceresi burada açılmaz).
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') { reload(); registerForPush({ prompt: false }); } });
     const timer = setInterval(reload, 60_000);
     return () => { supabase.removeChannel(channel); sub.remove(); clearInterval(timer); };
   }, [userId, reload]);
