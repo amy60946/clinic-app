@@ -5,7 +5,9 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, shadow } from '../theme';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
-import { useAuth, authErrorText } from '../lib/auth';
+import * as Linking from 'expo-linking';
+import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
+import { APP_AUTH_URL, appLinkFor, linkCopy } from '../lib/authLink';
 import { WEAK_PASSWORD_RULE } from '../lib/authErrors';
 import { signupVersions, openLegal } from '../lib/legal';
 
@@ -284,6 +286,46 @@ export function NewPasswordScreen() {
       <Input value={again} onChangeText={setAgain} placeholder="Yeni şifre (tekrar)" secure
         autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
       <Cta label="Şifreyi kaydet" onPress={submit} busy={busy} />
+    </Layout>
+  );
+}
+
+/* ---------- E-posta bağlantısı (web; ortak akislar.md 30) ---------- */
+
+// Bağlantı açılınca hemen doğrulanmaz: "Devam et" (e-posta tarayıcıları tek kullanımlık anahtarı tüketmesin).
+// Telefonun / tabletin tarayıcısında bağlantıyı uygulamaya aktarma seçeneği de var (uygulama yüklüyse açılır).
+export function LinkConfirmScreen() {
+  const { pendingLink, confirmLink, dismissLink } = useAuth();
+  const [busy, setBusy] = useState(false);
+  if (!pendingLink) return null;
+  const copy = linkCopy(pendingLink.type);
+  const go = async () => {
+    setBusy(true);
+    try { await confirmLink(); } finally { setBusy(false); }
+  };
+  return (
+    <Layout title={copy.title} subtitle={copy.text}>
+      <Cta label="Devam et" onPress={go} busy={busy} />
+      {mobileBrowser() && (
+        <LinkText onPress={() => { Linking.openURL(appLinkFor(pendingLink)).catch(() => {}); dismissLink(); }}>Uygulama yüklüyse uygulamada aç</LinkText>
+      )}
+      <LinkText onPress={dismissLink}>Vazgeç</LinkText>
+    </Layout>
+  );
+}
+
+// Bağlantıyla e-posta onaylandı: hesabın e-postası yazar (başkasının bağlantısıyla girildiyse fark edilsin)
+export function EmailConfirmedScreen() {
+  const { confirmedEmail, clearConfirmed, signOut } = useAuth();
+  const web = Platform.OS === 'web';
+  return (
+    <Layout title="E-postan onaylandı"
+      subtitle={`${confirmedEmail || 'Hesabın'} hesabı hazır.${web && mobileBrowser() ? ' Uygulamada e-posta ve şifrenle giriş yapabilirsin.' : ''}`}>
+      <Cta label={web ? "Web'de devam et" : 'Devam et'} onPress={clearConfirmed} />
+      {web && mobileBrowser() && (
+        <LinkText onPress={() => { Linking.openURL(APP_AUTH_URL).catch(() => {}); }}>Uygulamada devam et</LinkText>
+      )}
+      <LinkText onPress={() => { clearConfirmed(); signOut(); }}>Bu e-posta senin değilse çıkış yap</LinkText>
     </Layout>
   );
 }
