@@ -41,3 +41,9 @@ test('şifre yanlış: kod ya da (eski sunucuda) metin', () => {
   assert.equal(isWrongPassword({ status: 429, message: 'Too many requests' }), false);
   assert.equal(isWrongPassword(null), false);
 });
+
+test('şifre değiştirme hataları (ortak akislar.md 31)', () => {
+  assert.equal(authErrorText({ code: 'current_password_mismatch', message: 'Current password is incorrect' }), 'Mevcut şifren yanlış.');
+  assert.equal(authErrorText({ code: 'current_password_required', message: 'x' }), 'Mevcut şifren yanlış.');
+  assert.equal(authErrorText({ code: 'same_password', message: 'x' }), 'Yeni şifre eskisiyle aynı olamaz.');
+});

@@ -27,4 +27,16 @@ cat > "$OUT/_headers" <<BASLIK
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 BASLIK
+# iPhone / iPad Universal Link (ortak akislar.md 30): e-postadaki https://uzman.moyoapp.com.tr/auth bağlantısı uygulama yüklüyse
+# uygulamayı açar. APPLE_TEAM_ID (10 karakter; gizli değil, dosya herkese açık) Cloudflare › moyo-uzman › Settings › Build ›
+# Variables'a girilir; yoksa dosya yazılmaz, bağlantı tarayıcıda web sayfasını açar. Dosya Cloudflare Access kilidinin dışında olmalı.
+TEAM="${APPLE_TEAM_ID:-}"
+if [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]]; then
+  mkdir -p "$OUT/.well-known"
+  printf '{\n  "applinks": {\n    "details": [\n      { "appIDs": ["%s.com.clinicapp.uzman"], "components": [{ "/": "/auth", "comment": "E-posta bağlantıları" }] }\n    ]\n  }\n}\n' "$TEAM" > "$OUT/.well-known/apple-app-site-association"
+  printf '\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n  Cache-Control: max-age=3600\n' >> "$OUT/_headers"
+  echo "AASA: $TEAM.com.clinicapp.uzman"
+else
+  echo "UYARI: APPLE_TEAM_ID yok; Universal Link dosyası yazılmadı (e-posta bağlantısı iPhone / iPad'de tarayıcıda açılır)." >&2
+fi
 echo "Hazır: $OUT"

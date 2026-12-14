@@ -810,9 +810,13 @@ const auth = {
     save(); emit('SIGNED_IN');
     return { data: { session: sess() }, error: null };
   },
-  async signOut() { sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
-  async updateUser({ password }: { password?: string }) {
+  // scope 'others': öteki cihazlar kapanır, bu oturum sürer (önizlemede tek cihaz var)
+  async signOut(opts?: { scope?: string }) { if (opts?.scope === 'others') return { error: null }; sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
+  async updateUser({ password, current_password }: { password?: string; current_password?: string }) {
     const u = db.users.find((x) => x.id === sess()?.user.id);
+    // Supabase "Require current password when updating" açık (ortak akislar.md 31)
+    if (u && password && current_password !== undefined && current_password !== u.password) return fail('Current password is incorrect', 'current_password_mismatch');
+    if (u && password && u.password === password) return fail('New password should be different from the old password.', 'same_password');
     if (password && demoFlag('demo.password_rules') && weakReasons(password).length) return { data: {}, error: weakFail(weakReasons(password)).error };
     if (u && password) u.password = password;
     save();

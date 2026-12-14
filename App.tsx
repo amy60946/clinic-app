@@ -6,7 +6,7 @@ import { loadAppearance } from './src/lib/appearance';
 import { AuthProvider, useAuth } from './src/lib/auth';
 import { colors } from './src/theme';
 import {
-  LoginScreen, SignUpScreen, ForgotPasswordScreen, NewPasswordScreen, AuthRoute,
+  LoginScreen, SignUpScreen, ForgotPasswordScreen, NewPasswordScreen, LinkConfirmScreen, EmailConfirmedScreen, AuthRoute,
 } from './src/screens/AuthScreens';
 import HomeScreen from './src/screens/HomeScreen';
 import { NotificationsProvider } from './src/lib/notificationsContext';
@@ -45,10 +45,13 @@ function AuthFlow() {
 }
 
 function Root() {
-  const { session, loading, recovery, passwordChange, signOut } = useAuth();
+  const { session, loading, recovery, passwordChange, signOut, pendingLink, confirmedEmail } = useAuth();
   if (loading) return <Loading />;
+  // E-posta bağlantısı web'de "Devam et"le doğrulanır (ortak akislar.md 30); açık oturum olsa da önce bu ekran
+  if (pendingLink) return <LinkConfirmScreen />;
   // Yeni şifre ekranı: e-postadaki bağlantıdan (recovery) ya da girişteki "şifren güvenli değil" önerisinden (passwordChange)
   if ((recovery || passwordChange) && session) return <NewPasswordScreen />;
+  if (confirmedEmail !== null && session) return <EmailConfirmedScreen />;
   if (!session) return <AuthFlow />;
   return (
     <ClientConfigProvider key={session.user.id}>

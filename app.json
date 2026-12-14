@@ -11,6 +11,9 @@
     "ios": {
       "bundleIdentifier": "com.clinicapp.uzman",
       "supportsTablet": true,
+      "associatedDomains": [
+        "applinks:uzman.moyoapp.com.tr"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "tr",
