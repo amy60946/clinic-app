@@ -19,12 +19,12 @@ const SCREENS = {
     await wait(p, 600);
   },
   '02': async () => {},   // pano ekrana sığıyor: kaydırma yok
-  '03': async (p, o = {}) => { await openDeniz(p); await section(p, 'Ev Rutinleri');
+  '03': async (p, o = {}) => { await openDeniz(p); await section(p, 'Rutin');
     if (!o.explore) await fitIn(p, 'Sabah rutini', E('D03', 0), E('R03', 40)); },
   // Davranışlar ve Olaylar: liste + seçilen davranışın ayrıntısı (ilk davranış seçili)
-  '04': async (p, o = {}) => { await openDeniz(p); await section(p, 'Davranışlar ve Olaylar');
+  '04': async (p, o = {}) => { await openDeniz(p); await section(p, 'Davranış');
     if (!o.explore) await fitIn(p, 'Hedef davranışlar', E('D04', 0), E('R04', 80)); },
-  '05': async (p, o = {}) => { await openDeniz(p); await section(p, 'Davranışlar ve Olaylar');
+  '05': async (p, o = {}) => { await openDeniz(p); await section(p, 'Davranış');
     await p.getByText('+ Hedef davranış ekle').filter({ visible: true }).first().click(); await wait(p, 1500);
     await p.getByLabel('Hedef davranış', { exact: true }).fill('Ödeve oturmayı erteleme');
     await p.getByLabel('Açıklama', { exact: true }).fill('Ödev saati söylendikten sonra masaya oturup ilk işe başlamaması. Ödev saatinin söylenmesiyle başlar, ilk işe başlayınca biter.');

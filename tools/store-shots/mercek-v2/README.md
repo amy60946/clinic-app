@@ -44,3 +44,8 @@ ile saydamlıksız PNG yazar. Son dosyalar depoda `tools/magaza/ekran/` (`iphone
 OUT_DIR=<klasör>/render node tools/store-shots/mercek-v2/render.js iphone69 ipad
 OUT_DIR=<klasör>/render SLICE_DIR=tools/magaza/ekran SLICE_FMT=png python3 tools/store-shots/mercek-v2/slice.py
 ```
+
+- iPad bölüm adları 12–13 Aralık'tan beri "Rutin", "Davranış" (`capture-ipad.js`). Telefon 03'te rutin analizi kartları önde: rutin kartını üste
+  almak için `A03='1 rutin · 12 adım' D03=749 R03=4` (14 Aralık setinde böyle çekildi).
+- Ödeme ekranı (abonelik inceleme görseli) `tools/magaza/odeme-ekrani.png` (Yıllık) ve `odeme-ekrani-aylik.png`: önizlemede `demo.store_ios`
+  açık, iPad 1024 × 1366 ×2, Hesap › Üyelik, "Ekibin mi var?" ile Klinik kutusu açık, çerez bandı kapalı.

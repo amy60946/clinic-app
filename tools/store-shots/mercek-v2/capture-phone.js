@@ -31,7 +31,7 @@ const SCREENS = {
     if (!o.explore) await fitIn(p, '6 danışan', E('D02', 0), E('R02', 0), { cards: false }); },   // son kart alt kenarda kesilir (metin değil)
   // Ev Rutinleri: kartlı tek sayfa, ilk rutin kartı açık
   '03': async (p, o = {}) => { await section(p, 'Rutin');
-    if (!o.explore) await fitIn(p, 'Sabah rutini', E('D03', 0), E('R03', 40), { bar: undefined, cards: false }); },   // ikinci kart yüzen cam çubuğun arkasına girer (bkz. README)
+    if (!o.explore) await fitIn(p, process.env.A03 || 'Sabah rutini', E('D03', 0), E('R03', 40), { bar: undefined, cards: false }); },   // 14 Aralık 2026: rutin analizi önde; A03='1 rutin' rutin kartını üste alır   // ikinci kart yüzen cam çubuğun arkasına girer (bkz. README)
   // Davranışlar ve Olaylar: hedef davranışa dokununca alttan pencere (açıklama, stratejiler, dönemler, olay kartları)
   '04': async (p, o = {}) => { await section(p, 'Davranış');
     await p.getByRole('button', { name: new RegExp(`^${B04()},`) }).filter({ visible: true }).first().click(); await wait(p, 1600);
