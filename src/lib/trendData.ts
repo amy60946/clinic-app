@@ -98,7 +98,7 @@ export async function loadPrepExtra(linkId: string, sessions: TSession[], sessio
 // Örnek aile (Mercek sample.ts): rapor örnek veriden; sunucuya gidilmez, aileye gönderme yok. Aşama 2 parçaları (yön, listeler,
 // müdahale işareti, "bugün olmadı") yalnız sunucu da destekliyorsa (gerçek danışanla aynı ekran; loadSampleSource yoklar)
 export function sampleSource(today: string, phase2 = false): TrendSource {
-  const { today: _t, weeks: _w, child: _c, ...rest } = sampleTrendInput(today, 'Deniz', { phase2 });
+  const { today: _t, weeks: _w, child: _c, ...rest } = sampleTrendInput(today, 'Deniz', { phase2, latest: true });
   return rest;
 }
 export const loadSampleSource = (today: string): Promise<TrendSource> =>

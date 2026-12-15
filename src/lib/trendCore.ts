@@ -4,6 +4,7 @@
 import { occursOn, addDays, isoDow, parseDate, MASTERY_RATE } from './metrics.ts';
 import type { Task, Completion, DeclineReason } from './metrics.ts';
 import { trDay, trMinutes } from './sessionCore.ts';
+import { behaviorStrip, type BehaviorStrip } from './behaviorStrip.ts';
 import { dailyDays, behaviorDaily, routineDaily, isShort, behaviorDayCount, stepMarks, markCount, DAILY_DAYS, type StepMark } from './daily.ts';
 import {
   andList, cap, cnt, Cnt, poss, possLoc, numCase, nameCase, wordCase, half, one, roundHalfUp, q,
@@ -149,6 +150,7 @@ export type BehaviorCard = {
   // son 14 gün gün gün (bugün dahil); değilse null.
   // values: olay sayısı (süre türünde toplam dakika), null = kayıt yok. marks: aralıktaki müdahale başlangıçları. Yalnız grafik.
   daily: DailySeries | null;
+  strip: BehaviorStrip;                // HD1: son 14 gün ↔ önceki 14 gün, gün şeridi (Özet kartı, pencere, Davranış menüsü, Hazırlık, hap)
   fresh: boolean;   // izleme pencerenin son iki hafta sütununda başladı (yeni konu): kısa görünüm ve "İlk izlenim" buna bakar
   r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; task_ids: string[]; kind: 'intervention' | 'change' } | null;
 };
@@ -735,7 +737,8 @@ export function buildTrend(r: TrendInput): TrendReport {
     return {
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
       band, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
-      downGood, phases: merged, periods, r2, daily: isShort(N, first) || vv.length < 2 ? dailyOf(b, main) : null,   // haftalık grafik 2 değer ister; yoksa günlük
+      downGood, phases: merged, periods, r2, daily: isShort(N, first) || vv.length < 2 ? dailyOf(b, main) : null,
+      strip: behaviorStrip(main, r.incidents.filter((i) => i.behavior_id === b.id).map((i) => ({ day: trDay(i.occurred_at), count: i.count, duration_min: i.duration_min })), action, trDay(b.started_at), r.today, downGood),   // haftalık grafik 2 değer ister; yoksa günlük
       fresh: fresh(trDay(b.started_at)),
     };
   }

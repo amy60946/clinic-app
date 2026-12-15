@@ -17,7 +17,7 @@ export const SAMPLE_BEHAVIORS = {
   screen: 'sample-b-screen', hit: 'sample-b-hit', bed: 'sample-b-bed',
 };
 
-export function sampleTrendInput(today: string, child = 'Deniz', opts: { phase2?: boolean } = {}): TrendInput {
+export function sampleTrendInput(today: string, child = 'Deniz', opts: { phase2?: boolean; latest?: boolean } = {}): TrendInput {
   const r = rng(20261201);
   const w = trendWindow(today, 26);         // 26 haftalık veri: uzman pencereyi büyütünce de görünsün
   const w12 = trendWindow(today, 12);
@@ -95,7 +95,54 @@ export function sampleTrendInput(today: string, child = 'Deniz', opts: { phase2?
   const events: TEvent[] = [];
   const sessions: TSession[] = [0, 2, 4, 6, 8, 10].map((k) => ({ id: `sample-s-${k}`, starts_at: at(addDays(start12, k * 7 + 2), 15), status: 'done' }));
   const input: TrendInput = { today, weeks: 12, child, behaviors, incidents, abc, tasks, completions, events, sessions };
-  return opts.phase2 ? withPhase2(input, start12) : input;
+  const out = opts.phase2 ? withPhase2(input, start12) : input;
+  return opts.latest ? withLatest(out) : out;
+}
+
+// "Örnek veri" penceresi (kullanıcı isteği 15 Aralık 2026: "son güncelleme hizasıyla yenileyelim"): G1 ve HD1 gösterimlerinin
+// bütün işaretleri örnekte görünsün. Testlerdeki temel örnek değişmez; yalnız uygulamanın örnek kaynağı bunu ister.
+// - Son 14 günde ebeveynin hiç işlem yapmadığı 3 gün: hedef davranışta "kayıt yok" çizgisi, rutinde onaysız planlı gün.
+// - Yatma saati direnci: son 14 günde süre kısalır (HD1 etiketi "Olumlu · kısalıyor").
+// - 17 gün önce eklenen hedef davranış (verisi 4 haftadan az: açılan pencerede haftalık çizgi yok, karşılaştırma yok).
+// - Hafta içi "Okul dönüşü" rutini ve hafta sonu adımı (G1'de planlı olmayan gün kısa çizgi).
+export const SAMPLE_HOMEWORK = 'sample-b-homework';
+function withLatest(x: TrendInput): TrendInput {
+  const r = rng(20261215);
+  const off = new Set([3, 8, 11].map((k) => addDays(x.today, -k)));
+  const inc = x.incidents
+    .filter((i) => !off.has(trDay(i.occurred_at)))
+    .map((i) => (i.behavior_id === SAMPLE_BEHAVIORS.bed && trDay(i.occurred_at) >= addDays(x.today, -14) && i.duration_min !== null
+      ? { ...i, duration_min: Math.max(4, i.duration_min - 4) } : i));
+  const hwStart = addDays(x.today, -17);
+  const behaviors: TBehavior[] = [...x.behaviors, { id: SAMPLE_HOMEWORK, title: 'Ödev başında masadan kalkma', strategies: ['Kısa mola', 'Zamanlayıcı'],
+    parent_logging: true, log_types: ['frequency'], started_at: at(hwStart, 16), archived: false, created_at: at(hwStart, 16, 5),
+    ...(x.behaviors[0] && 'direction' in x.behaviors[0] ? { direction: 'decrease' as const, antecedent_options: [], consequence_options: [] } : {}) }];
+  for (let d = hwStart; d < x.today; d = addDays(d, 1)) {
+    if (off.has(d) || isoDow(d) >= 6) continue;
+    const n = r() < 0.35 ? 0 : r() < 0.7 ? 1 : r() < 0.92 ? 2 : 5;
+    if (n) inc.push({ behavior_id: SAMPLE_HOMEWORK, occurred_at: at(d, 17, Math.floor(r() * 50)), count: n, duration_min: null,
+      strategy: r() < 0.6 ? 'Kısa mola' : 'Zamanlayıcı', response: r() < 0.5 ? 4 : 3, created_at: at(d, 18, 10) });
+  }
+  const base = { emoji: '⭐', skill: 'self_care', end_date: null, recurring: true, requires_review: true };
+  const schoolStart = addDays(x.today, -70);
+  const tasks: TTask[] = [...x.tasks,
+    { ...base, id: 'sample-t-shoes', title: 'Ayakkabıları dolaba koyma', start_date: schoolStart, reminder: '15:30', repeat_kind: 'weekly', repeat_days: [1, 2, 3, 4, 5], routine_id: 'sample-r-school', routine_title: 'Okul dönüşü' },
+    { ...base, id: 'sample-t-snack', title: 'Ara öğün', start_date: schoolStart, reminder: '15:45', repeat_kind: 'weekly', repeat_days: [1, 2, 3, 4, 5], routine_id: 'sample-r-school', routine_title: 'Okul dönüşü' },
+    { ...base, id: 'sample-t-room', title: 'Odayı toplama', start_date: schoolStart, reminder: '20:15', repeat_kind: 'weekly', repeat_days: [6, 7], routine_id: 'sample-r-evening', routine_title: 'Akşam rutini' },
+  ];
+  const added = new Set(['sample-t-shoes', 'sample-t-snack', 'sample-t-room']);
+  const completions: Completion[] = x.completions.filter((c) => !off.has(c.date));
+  for (let d = schoolStart; d < x.today; d = addDays(d, 1)) {
+    if (off.has(d)) continue;
+    for (const t of tasks) {
+      if (!added.has(t.id) || !t.repeat_days.includes(isoDow(d))) continue;
+      const p = t.id === 'sample-t-snack' ? 0.8 : t.id === 'sample-t-shoes' ? 0.5 + Math.min(0.3, (Date.parse(d) - Date.parse(schoolStart)) / 864e5 / 250) : 0.55;
+      if (r() >= p) continue;
+      completions.push({ task_id: t.id, date: d, status: 'approved', child_done_at: at(d, 16), reviewed_at: at(d, 21, 5), decline_reason: null, parent_note: null });
+    }
+  }
+  const noneDays = (x.noneDays ?? []).filter((n) => !off.has(n.day));
+  return { ...x, behaviors, incidents: inc, tasks, completions, ...(x.noneDays ? { noneDays } : {}) };
 }
 
 // Aşama 2 (rapor.md §7): yön, tetikleyici / sonuç listeleri ve seçimleri, müdahale işaretleri, "bugün olmadı" günleri.
