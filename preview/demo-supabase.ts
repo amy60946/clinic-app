@@ -200,6 +200,57 @@ function seedNazliRoutine(x: Db) {
   });
 }
 
+// Yeni danışan (15 Aralık 2026, rapor kısa görünüm): izleme 10 gün önce başladı; bir hedef davranış (ABC, liste tanımsız) ve
+// "Akşam rutini" (3 adım, hafta içi). Rapor kısa görünümle açılır. Bir kez kurulur (x.newClientSeeded); var olan veriye dokunmaz.
+function seedNewClient(x: Db) {
+  if (x.newClientSeeded) return;
+  x.newClientSeeded = true;
+  const F = 'demo-family-yeni', U = 'demo-parent-yeni', C = 'c-omer', L = 'demo-link-yeni', R = 'c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f';
+  if (!x.clinics?.some((k: Row) => k.id === 'demo-clinic') || x.children.some((c: Row) => c.id === C)) return;
+  x.families.push({ id: F, name: 'Ailem', created_at: ago(11 * 1440) });
+  x.profiles.push({ id: U, family_id: F, nickname: 'Baba', name: 'Selim', avatar: 'erkek', created_at: ago(11 * 1440) });
+  x.children.push({ id: C, family_id: F, name: 'Ömer', avatar: 'keçi', gender: 'erkek', birthday: '2019-06-20', age_band: 'A', user_id: null, coins_spent: 0, created_at: ago(11 * 1440) });
+  x.clinic_links.push({ id: L, clinic_id: 'demo-clinic', clinician_id: 'demo-clinician', family_id: F, child_id: C, label: '', status: 'active', consent_by: U,
+    consent_at: ago(10 * 1440), revoked_at: null, created_at: ago(10 * 1440) });
+  const when = (d: number, h: number, m: number) => { const t = new Date(); t.setDate(t.getDate() - d); t.setHours(h, m, 0, 0); return t.toISOString(); };
+  const B = uuid();
+  x.clinic_target_behaviors?.push({ id: B, clinic_id: 'demo-clinic', link_id: L, archived: false, created_by: 'demo-clinician', updated_at: null,
+    title: 'Ödev başında masadan kalkma', description: 'Ödev sırasında masadan kalkıp odadan çıkma. Olduğu her seferi öncesi ve sonrasıyla kaydedin.',
+    strategies: ['Kısa mola kartı', 'Ödevi küçük parçalara böl'], status: 'baselining', parent_logging: true, log_type: 'abc', log_types: ['abc'],
+    direction: 'decrease', antecedent_options: [], consequence_options: [], started_at: ago(10 * 1440), created_at: ago(10 * 1440) });
+  const inc = (d: number, h: number, m: number, antecedent: string, consequence: string, strategy: string, response: number | null) => x.behavior_incidents?.push({
+    id: uuid(), link_id: L, family_id: F, child_id: C, behavior_id: B, log_type: 'abc', log_types: ['abc'], other_behavior: '', occurred_at: when(d, h, m), count: null, duration_min: null,
+    antecedent, consequence, antecedent_choice: null, consequence_choice: null, strategy, response, reporter_id: U, reporter_name: 'Selim', created_at: when(d, h, m) });
+  inc(9, 17, 30, 'Matematik ödevi verildi', 'Geri çağrıldı, 10 dakika sonra oturdu', '', 2);
+  inc(8, 17, 45, 'Yazı ödevi uzun geldi', 'Mola verildi, sonra döndü', 'Kısa mola kartı', 4);
+  inc(7, 18, 10, 'Kardeşi odaya girdi', 'Ödev yarım kaldı', '', null);
+  inc(6, 17, 20, 'Matematik ödevi verildi', 'İlk parçayı bitirdi', 'Ödevi küçük parçalara böl', 4);
+  inc(3, 17, 40, 'Okuma ödevi', 'Mola verildi, sonra döndü', 'Kısa mola kartı', 5);
+  inc(3, 19, 5, 'Yazı ödevi uzun geldi', 'Geri çağrıldı, söylendi', 'Kısa mola kartı', 2);
+  inc(2, 17, 35, 'Matematik ödevi verildi', 'İlk parçayı bitirdi', 'Ödevi küçük parçalara böl', 4);
+  inc(1, 18, 0, 'Yazı ödevi uzun geldi', 'Mola verildi, sonra döndü', 'Kısa mola kartı', 3);
+  const steps: string[][] = [
+    ['k-y-canta', 'Çantanı boşalt', '🎒', 'Sorumluluk', '17:00', 'AAAAAAAA'],
+    ['k-y-odev', 'Ödevini bitir', '📘', 'Sorumluluk', '17:30', 'AUAUAAUA'],
+    ['k-y-toparla', 'Masanı toparla', '🧹', 'Sorumluluk', '18:30', 'UUAUUAAU'],
+  ];
+  const dow = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return (d.getDay() + 6) % 7; };
+  steps.forEach(([id, title, emoji, skill, reminder, pattern], pos) => {
+    x.tasks.push({ id, family_id: F, title, emoji, skill, description: '', start_date: day(-10), recurring: true, end_date: null, reminder,
+      requires_review: true, created_at: ago(10 * 1440 - pos), repeat_kind: 'weekly', repeat_days: [1, 2, 3, 4, 5], sort_order: x.tasks.length,
+      routine_id: R, routine_title: 'Akşam rutini', routine_icon: 'moon-outline', routine_position: pos });
+    x.task_assignments.push({ task_id: id, child_id: C, family_id: F, difficulty: 'easy', coins: 5 });
+    let k = 0;
+    for (let n = 10; n >= 1; n--) {
+      if (dow(n) > 4) continue;
+      const ok = pattern[k++ % pattern.length] === 'A';
+      if (!ok) continue;
+      x.completions.push({ id: uuid(), family_id: F, task_id: id, child_id: C, date: day(-n), status: 'approved', created_at: now(),
+        child_done_at: when(n, 18, 0), decline_reason: null, reviewed_at: when(n, 19, 0), parent_note: null });
+    }
+  });
+}
+
 /* ---------- ClinicApp eklemeleri: ekip üyesi deneme hesabı, uzman bildirimleri ---------- */
 
 const MEMBER = 'demo-clinician-2';
@@ -308,6 +359,7 @@ function upgrade(x: Db): Db {
   seedParentRecords(x);
   // Ev Rutinleri'nde rutin kartı (7 Aralık 2026, kullanıcı: "rutin örneği göremedim"): Nazlı'ya "Sabah rutini" (4 adım, 12 hafta)
   seedNazliRoutine(x);
+  seedNewClient(x);
   // Dönem birden çok adıma bağlı (7 Aralık 2026, üçüncü tur): Sabah rutininin iki adımı
   seedPhaseSteps(x);
   // Motive etmek (ortak 20261027130000): örnek ailenin onaylı görevlerine ebeveyn gözlemi (eskiler zor, yeniler kolay; bazıları yanıtsız)

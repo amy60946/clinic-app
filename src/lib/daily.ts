@@ -50,9 +50,9 @@ export function behaviorDayCount(main: DailyKind, incidents: Inc[], action: Set<
   let events = 0, recorded = 0, empty = 0;
   for (const d of days) {
     if (start && d < start) continue;
+    if (d === today) continue;   // bugün sayılmaz (rutin sayımı ve zaman bölümüyle aynı)
     const xs = incidents.filter((i) => i.day === d);
     events += main === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length;
-    if (d === today) continue;
     if (xs.length || action.has(d)) recorded++; else empty++;
   }
   return { events, recorded, empty };

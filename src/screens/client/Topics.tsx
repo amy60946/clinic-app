@@ -12,8 +12,8 @@ import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '..
 import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
 import { routineBoard, type RoutineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
-import { routineChart, dailyRoutineChart } from '../../lib/trendCharts';
-import { BehaviorView, EvalAdvice, Dumbbells, ScaleNote } from './report/TrendView';
+import { routineChart, dailyRoutineChart, dailyBehaviorChart } from '../../lib/trendCharts';
+import { BehaviorView, EvalAdvice, ScaleNote, Steps, StepMarks, RoutineCounts, CountLine, CountBars } from './report/TrendView';
 import ChartView from './report/ChartView';
 import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
@@ -24,7 +24,8 @@ import { behaviorPill } from '../../lib/behaviorPill';
 // danışanın bütün bölümlerinde alt çubuğun üstünde ve seans penceresinde küçük bir hap olarak durur. Pencerenin içeriği rapordaki
 // kartın aynısıdır (grafik, Bulgu, Öneri, Ayrıntı); yeni hesap yok. İğne cihazda saklanır (lib/pins.ts).
 // incidents / today: az veride hedef davranışın son 14 günlük ön bulgusu için (Davranış sayfasındaki hapla aynı hesap; 13 Aralık 2026)
-export type TopicData = { trend: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[]; incidents?: TrendInput['incidents']; today?: string };
+// recent: aynı kaynaktan son 2 hafta (uzun izlenen danışanda açılan kartın günlük grafiği, sayımı ve adım işaretleri; 15 Aralık 2026)
+export type TopicData = { trend: TrendReport; recent?: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[]; incidents?: TrendInput['incidents']; today?: string };
 export type TopicArgs = { linkId: string; childId: string; child: string; today: string; abc: TrendInput['abc']; sample?: boolean };
 
 // Rapor, Ev Rutinleri ve Hazırlık'la aynı veri (getTrendSource 2 dakika bellekte); args null ise yüklemez.
@@ -32,7 +33,8 @@ export type TopicArgs = { linkId: string; childId: string; child: string; today:
 const topicsOf = (src: Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strategyBehavior'>, args: TopicArgs): TopicData => {
   const trend = buildTrend({ ...src, today: args.today, weeks: DEFAULT_WEEKS, child: args.child });
   const board = routineBoard(src.tasks, src.completions, trend, args.today);
-  return { trend, board, ...trendTopics(trend, board), incidents: src.incidents, today: args.today };
+  const recent = trend.short ? undefined : buildTrend({ ...src, today: args.today, weeks: 2, child: args.child });
+  return { trend, recent, board, ...trendTopics(trend, board), incidents: src.incidents, today: args.today };
 };
 export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | null {
   const [v, setV] = useState<TopicData | null>(() => {
@@ -92,14 +94,49 @@ function EarlyBehavior({ c, d }: { c: TrendReport['behaviors'][number]; d: Topic
   );
 }
 
-export function TopicBody({ topic, d }: { topic: Topic; d: TopicData }) {
+function ReportLink({ n, onPress }: { n: number; onPress: () => void }) {
+  return (
+    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" style={st.reportLink} testID="topic-report">
+      <Text style={st.reportText}>{`Raporda ${n} hafta ›`}</Text>
+    </Pressable>
+  );
+}
+
+// Açılan kart (kullanıcı kararı 15 Aralık 2026): yeni konuda kısa görünüm (günlük grafik, sayım, adım işaretleri). Uzun izlenen
+// konuda son 14 gün (recent) + rapor dönemin Bulgu / Önerisi + "Raporda n hafta ›"; haftalık grafik ve Ayrıntı raporda.
+export function TopicBody({ topic, d, onReport }: { topic: Topic; d: TopicData; onReport?: () => void }) {
   if (topic.kind === 'behavior') {
     const c = d.trend.behaviors.find((x) => x.id === topic.ref);
+    const c2 = c && !c.daily ? d.recent?.behaviors.find((x) => x.id === topic.ref) : undefined;
+    const dl = c2?.daily;
+    const S = d.trend.strategy;
+    if (c && c2 && dl && dl.values.filter((v) => v !== null).length >= 2) {
+      return (
+        <View style={{ gap: 12 }}>
+          <Strip topic={topic} />
+          <View style={st.card}>
+            <ScaleNote daily t={d.recent!} days={dl.days.length} />
+            <ChartView make={(w) => dailyBehaviorChart(c2, dl, d.recent!.today, w)} />
+            <CountLine strong={`${dl.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}`} rest={` · ${dl.count.recorded} kayıtlı gün${dl.count.empty ? ` · ${dl.count.empty} gün kayıt yok` : ''}`} />
+            <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={c.evaluation} advice={c.advice} />
+            {!!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
+          </View>
+        </View>
+      );
+    }
     return (
       <View style={{ gap: 12 }}>
         <Strip topic={topic} />
-        {!!c && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}
+        {!!c && !c.daily && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}
         {c ? <BehaviorView c={c} t={d.trend} view="u" head={false} /> : null}
+        {!!c?.daily && S?.early && S.behaviorId === c.id && (
+          <View style={st.card}>
+            <Text style={st.earlyHead}>{`Stratejiler · son ${c.daily.days.length} gün`}</Text>
+            <CountBars rows={S.early.rows.map((r) => ({ label: r.label, k: r.positive, n: r.responded, unit: 'olumlu', extra: `${r.events} olay` }))} />
+            <Text style={st.small}>Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz.</Text>
+          </View>
+        )}
+        {!!c && !c.daily && !!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
       </View>
     );
   }
@@ -108,6 +145,24 @@ export function TopicBody({ topic, d }: { topic: Topic; d: TopicData }) {
   const cmp = R?.compare.find((x) => x.id === topic.ref);
   const ids = new Set(d.board.cards.find((c) => c.id === topic.ref)?.steps.map((s) => s.task.id) ?? []);
   const steps = R?.steps.filter((s) => ids.has(s.id)) ?? [];
+  const R2 = line && !line.daily ? d.recent?.routines : undefined;
+  const line2 = R2 ? [...R2.lines, ...R2.hidden].find((l) => l.id === topic.ref) : undefined;
+  if (line && line2?.daily && line2.daily.filter((v) => v !== null).length >= 2) {
+    const steps2 = R2!.steps.filter((s) => ids.has(s.id) && s.marks);
+    return (
+      <View style={{ gap: 12 }}>
+        <Strip topic={topic} />
+        <View style={st.card}>
+          <ScaleNote daily t={d.recent!} />
+          <ChartView make={(w) => dailyRoutineChart([{ ...line2, style: 'solid' }], d.recent!.dailyDays, d.recent!.today, w)} />
+          <RoutineCounts lines={[line2]} />
+          {!!cmp && <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} />}
+          {steps2.length > 0 && <StepMarks steps={steps2} days={d.recent!.dailyDays} today={d.recent!.today} />}
+          {!!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
+        </View>
+      </View>
+    );
+  }
   const chart = !!line && hasLine(topic);
   const any = chart || !!cmp?.evaluation.length || !!cmp?.advice.length || steps.length > 0;
   return (
@@ -118,8 +173,10 @@ export function TopicBody({ topic, d }: { topic: Topic; d: TopicData }) {
         {/* kısa dönem (§2.5): rutin en çok 2 haftalıksa gün gün */}
         {chart && <ScaleNote daily={!!line!.daily} t={d.trend} />}
         {chart && <ChartView make={(w) => (line!.daily ? dailyRoutineChart([{ ...line!, style: 'solid' }], d.trend.dailyDays, d.trend.today, w) : routineChart([{ ...line!, style: 'solid' }], d.trend.weeks, w))} />}
+        {chart && !!line!.daily && <RoutineCounts lines={[line!]} />}
         {!!cmp && <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} />}
-        {steps.length > 0 && <Dumbbells steps={steps} view="u" />}
+        {steps.length > 0 && <Steps steps={steps} t={d.trend} />}
+        {!line?.daily && !!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
       </View>
     </View>
   );
@@ -160,9 +217,9 @@ function PinButton({ on, onPress }: { on: boolean; onPress: () => void }) {
 
 /* ---------- Alttan pencere (danışan sayfası) ---------- */
 
-export function TopicSheet({ d, id, onChange, onClose, pin, onPin }: {
+export function TopicSheet({ d, id, onChange, onClose, pin, onPin, onReport }: {
   d: TopicData; id: string; onChange: (id: string) => void; onClose: () => void;
-  pin?: string | null; onPin?: (id: string | null) => void;
+  pin?: string | null; onPin?: (id: string | null) => void; onReport?: () => void;
 }) {
   const topic = d.all.find((x) => x.id === id);
   useEffect(() => { if (topic) track('topic.open', { kind: topic.kind }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -172,7 +229,7 @@ export function TopicSheet({ d, id, onChange, onClose, pin, onPin }: {
     <BottomSheet title={topic.title} sub={topic.sub} onClose={onClose} testID="topic-sheet"
       right={onPin ? <PinButton on={pinned} onPress={() => { onPin(pinned ? null : id); track('topic.pin', { on: !pinned, kind: topic.kind }); }} /> : undefined}>
       <SwipeTabs ids={d.all.map((x) => x.id)} value={id} onChange={onChange} name="topic" style={{ gap: 12, minHeight: 220 }}>
-        <TopicBody topic={topic} d={d} />
+        <TopicBody topic={topic} d={d} onReport={onReport} />
       </SwipeTabs>
       <Pager d={d} id={id} onChange={onChange} />
     </BottomSheet>
@@ -240,6 +297,8 @@ const st = StyleSheet.create({
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12, ...shadow.card },
+  reportLink: { minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  reportText: { fontSize: 14, fontWeight: '700', color: colors.text },
   pager: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pagerBtn: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
   pagerText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.text },

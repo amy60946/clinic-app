@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, shadow } from '../../../theme';
-import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, KitSection, KitState, DigestRow } from '../../../lib/trendCore';
+import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
 import { behaviorChart, routineChart, routineDash, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import ChartView from './ChartView';
@@ -44,7 +44,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
 
       {u ? (
         <View style={[st.summary, { gap: 0, paddingBottom: 0, overflow: 'hidden' }]}>
-          <Text style={[st.summaryTitle, { paddingBottom: 8 }]}>{DIGEST_TITLE}<Text style={st.summarySub}>{`  ·  son ${t.n} hafta`}</Text></Text>
+          <Text style={[st.summaryTitle, { paddingBottom: 8 }]}>{DIGEST_TITLE}{!t.short && <Text style={st.summarySub}>{`  ·  son ${t.n} hafta`}</Text>}</Text>
           <DigestRows rows={t.digest} onJump={onJump} bleed={16} />
         </View>
       ) : (
@@ -85,11 +85,12 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
             {/* kısa dönem (§2.5): bütün çizgiler en çok 2 haftalıksa gün gün; bir grafik iki ölçeği karışık göstermez */}
             <ScaleNote daily={rDaily} t={t} />
             <ChartView make={(w) => (rDaily ? dailyRoutineChart(t.routines!.lines, t.dailyDays, t.today, w) : routineChart(t.routines!.lines, t.weeks, w))} />
+            {u && rDaily && <RoutineCounts lines={t.routines.lines} />}
             {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
               : t.routines.family.length > 0 && <Family lines={t.routines.family} />}
-            <Dumbbells steps={t.routines.steps} view={view} />
+            {u ? <Steps steps={t.routines.steps} t={t} /> : <Dumbbells steps={t.routines.steps} view={view} />}
             {u && <EvalAdvice evaluation={t.routines.stepEvaluation} advice={t.routines.stepAdvice} />}
-            {u && <Details details={t.routines.details} />}
+            {u && !t.short && <Details details={t.routines.details} />}
           </View>
         )}
       </Section>
@@ -98,7 +99,13 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
       {!t.noBehaviors && t.time && (
         <Section n={3} onSection={onSection}>
           <View style={st.card}>
-            {!t.time.enough ? <Text style={st.body}>{t.time.line}</Text> : u ? (
+            {!t.time.enough ? (u && t.time.early ? (
+              <>
+                <Text style={st.key}>{`${t.time.total} olay · gün × gün bölümü`}</Text>
+                <Heat grid={t.time.grid} level={t.time.level} hot={t.time.hot} plain />
+                <EvalAdvice evaluation={t.time.early.evaluation} advice={t.time.early.advice} />
+              </>
+            ) : <Text style={st.body}>{t.time.line}</Text>) : u ? (
               <>
                 <Heat grid={t.time.grid} level={t.time.level} hot={t.time.hot} />
                 <EvalAdvice evaluation={t.time.evaluation} advice={t.time.advice} />
@@ -123,7 +130,14 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
                 ))}
               </View>
             )}
-            {t.strategy.line ? <Text style={st.body}>{t.strategy.line}</Text> : (
+            {t.strategy.line ? (u && t.strategy.early ? (
+              <>
+                {!(t.strategy.choices.length > 1 && strategyPick) && <Text style={st.cardSub}>{t.strategy.behaviorTitle}</Text>}
+                <CountBars rows={t.strategy.early.rows.map((r) => ({ label: r.label, k: r.positive, n: r.responded, unit: 'olumlu', extra: `${r.events} olay` }))} />
+                <Text style={st.small}>Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz.</Text>
+                <EvalAdvice evaluation={t.strategy.early.evaluation} advice={t.strategy.early.advice} />
+              </>
+            ) : <Text style={st.body}>{t.strategy.line}</Text>) : (
               <>
                 {!(u && t.strategy.choices.length > 1 && strategyPick) && <Text style={st.cardSub}>{t.strategy.behaviorTitle}</Text>}
                 <Bars rows={t.strategy.rows} general={t.strategy.general} view={view} />
@@ -137,6 +151,12 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick }: 
 
       {/* 4b Veri kiti (Aşama 2, yalnız uzman) */}
       {u && !t.noBehaviors && t.strategy?.kit && <KitView k={t.strategy.kit} />}
+      {u && !t.noBehaviors && t.strategy && !t.strategy.kit && !!t.strategy.kitNote && (
+        <View style={{ gap: 10 }}>
+          <KitHead title="Veri kiti" />
+          <View style={[st.evalBox, { backgroundColor: colors.inset }]}><Text style={st.body}>{t.strategy.kitNote}</Text></View>
+        </View>
+      )}
 
       <Text style={st.footer}>{u ? t.footer.u : t.footer.a}</Text>
     </View>
@@ -215,9 +235,10 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
         </View>
       )}
       {chart && <><ScaleNote daily={!!dly} t={t} days={dly?.days.length} /><ChartView make={(w) => (dly ? dailyBehaviorChart(c, dly, t.today, w) : behaviorChart(c, t.weeks, view, w))} /><ChartKey c={c} u={u} today={t.today} /></>}
-      {u ? <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={c.advice} />
+      {u && dly && <CountLine strong={`${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}`} rest={` · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}`} />}
+      {u ? <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={dly?.advice ? [...c.advice, dly.advice] : c.advice} />
         : <Family lines={[c.family]} />}
-      {u && <Details details={c.details} />}
+      {u && !t.short && <Details details={c.details} />}
     </View>
   );
 }
@@ -353,7 +374,142 @@ function DashSample({ dash }: { dash?: string }) {
   return <View style={{ width: 24, height: 2.5 }}>{out}</View>;
 }
 
-// Adım dambılı: ○ ilk 4 hafta → ● son 4 hafta, %0–100
+// Kısa görünümün sayım satırı: "8 olay · 12 kayıtlı gün · 2 gün kayıt yok"
+export function CountLine({ strong, rest }: { strong: string; rest: string }) {
+  return <Text style={st.countLine}><Text style={st.countStrong}>{strong}</Text>{rest}</Text>;
+}
+export function RoutineCounts({ lines }: { lines: NonNullable<TrendReport['routines']>['lines'] }) {
+  const xs = lines.filter((l) => l.count);
+  if (!xs.length) return null;
+  return (
+    <View style={{ gap: 2 }}>
+      {xs.map((l) => <CountLine key={l.id} strong={`${l.count!.a} / ${l.count!.p}`} rest={` adım-günü onaylandı · ${l.count!.days} planlı gün${xs.length > 1 ? ` · ${l.title}` : ''}`} />)}
+    </View>
+  );
+}
+
+// Adımlar (kullanıcı kararları 15 Aralık 2026). Rutini kısa görünümdeyse R2: gün gün işaret; değilse L1: hafta başına bir daire.
+// Tek vurgu yeşil (onay); öteki işaretler nötr. Satırlar aralıklı, bir atlayarak çok açık gri zeminli. Aile görünümü ve baskı dambılda kalır.
+const CELL = 17, MARK = 11, PIE = 14, WEEKS_MAX = 16, WEEKS_SHOWN = 12;
+const isMonday = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() === 1;
+const STEP_TONE: Record<string, { bg: string; fg: string }> = {
+  'Yerleşen': { bg: colors.okBg, fg: colors.ok }, 'Gelişen': { bg: colors.okBg, fg: colors.ok },
+  'Desteğe ihtiyaç duyan': { bg: colors.amberBg, fg: colors.amber }, 'Değişmedi': { bg: colors.inset, fg: colors.muted },
+};
+export function Steps({ steps, t }: { steps: StepRow[]; t: TrendReport }) {
+  const daily = steps.filter((s) => s.marks), weekly = steps.filter((s) => !s.marks);
+  return (
+    <View style={{ gap: 14 }}>
+      {daily.length > 0 && <StepMarks steps={daily} days={t.dailyDays} today={t.today} />}
+      {weekly.length > 0 && <StepWeeks steps={weekly} n={t.n} />}
+    </View>
+  );
+}
+function Mark({ m, today }: { m: 'ok' | 'miss' | 'off'; today?: boolean }) {
+  if (today) return <View style={[st.mkToday, m === 'ok' && { backgroundColor: colors.ok, borderColor: colors.ok }]} />;
+  return <View style={m === 'ok' ? st.mkOk : m === 'miss' ? st.mkMiss : st.mkOff} />;
+}
+export function StepMarks({ steps, days, today, title = true }: { steps: StepRow[]; days: string[]; today: string; title?: boolean }) {
+  const gap = (k: number) => (k > 0 && isMonday(days[k]) ? { marginLeft: 9 } : null);
+  return (
+    <View style={{ gap: 4 }}>
+      {title && <Text style={st.stepsTitle}>{`Adımlar · son ${days.length} gün`}</Text>}
+      <View style={st.stepHead} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {days.map((d, k) => <Text key={d} style={[st.stepDay, gap(k), d === today && st.stepDayNow]}>{Number(d.slice(8, 10))}</Text>)}
+      </View>
+      {steps.map((s, i) => (
+        <View key={s.id} style={[st.stepRow, i % 2 === 1 && st.stepStripe]} accessible
+          accessibilityLabel={`${s.title}: planlı ${s.markCount?.p ?? 0} günün ${s.markCount?.a ?? 0} tanesi onaylandı`}>
+          <View style={st.stepTop}>
+            <Text style={st.stepName} numberOfLines={2}>{s.title}</Text>
+            {s.markCount && <Text style={st.stepCount}>{`${s.markCount.a} / ${s.markCount.p}`}</Text>}
+          </View>
+          <View style={st.stepMarks}>
+            {s.marks!.map((m, k) => <View key={k} style={[st.stepCell, gap(k)]}><Mark m={m} today={days[k] === today} /></View>)}
+          </View>
+        </View>
+      ))}
+      <View style={st.stepLegend}>
+        <View style={st.legendItem}><View style={st.mkOk} /><Text style={st.key}>Onaylandı</Text></View>
+        <View style={st.legendItem}><View style={st.mkMiss} /><Text style={st.key}>Planlı, onay yok</Text></View>
+        <View style={st.legendItem}><View style={st.mkOff} /><Text style={st.key}>Planlı değil</Text></View>
+        {days.includes(today) && <View style={st.legendItem}><View style={st.mkToday} /><Text style={st.key}>Bugün (sayılmaz)</Text></View>}
+      </View>
+    </View>
+  );
+}
+// Çeyrek dolan daire: çerçeve / çizgi yok; boş kısım çok açık gri, dolu kısım yeşil (saat 12'den saat yönünde)
+function Pie({ rate }: { rate: number }) {
+  const q = Math.max(0, Math.min(4, Math.round(rate / 25)));
+  const h = PIE / 2;
+  const pos = [{ top: 0, left: h }, { top: h, left: h }, { top: h, left: 0 }, { top: 0, left: 0 }];
+  return (
+    <View style={st.pie}>
+      <View style={st.pieBase} />
+      {pos.slice(0, q).map((p, i) => <View key={i} style={[st.pieQ, p]} />)}
+    </View>
+  );
+}
+export function StepWeeks({ steps, n }: { steps: StepRow[]; n: number }) {
+  const from = n > WEEKS_MAX ? n - WEEKS_SHOWN : 0, shown = n - from;
+  const gap = (k: number) => (k > 0 && k % 4 === 0 ? { marginLeft: 7 } : null);
+  const label = (k: number) => (k === 0 || k === shown - 1 ? String(from + k + 1) : '');
+  return (
+    <View style={{ gap: 4 }}>
+      <Text style={st.stepsTitle}>{`Adımlar · ${from ? `son ${shown} hafta` : `${n} hafta`}`}</Text>
+      <View style={st.stepHead} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {Array.from({ length: shown }, (_, k) => <Text key={k} style={[st.stepDay, gap(k)]}>{label(k)}</Text>)}
+        <Text style={st.stepUnit} numberOfLines={1}>hafta</Text>
+      </View>
+      {steps.map((s, i) => {
+        const ab = s.first !== null && s.last !== null ? `ilk 4 hafta %${Math.round(s.first)} → son 4 hafta %${Math.round(s.last)}` : null;
+        return (
+          <View key={s.id} style={[st.stepRow, i % 2 === 1 && st.stepStripe]} accessible
+            accessibilityLabel={`${s.title}${s.cls ? `, ${s.cls}` : ''}${ab ? `, ${ab.replace(/%/g, 'yüzde ').replace('→', ',')}` : ''}`}>
+            <View style={st.stepTop}>
+              <Text style={st.stepName} numberOfLines={2}>{s.title}</Text>
+              {s.cls ? <View style={[st.tag, { backgroundColor: STEP_TONE[s.cls].bg, alignSelf: 'center' }]}><Text style={[st.tagText, { color: STEP_TONE[s.cls].fg }]}>{s.cls}</Text></View>
+                : <Text style={st.key}>az veri</Text>}
+            </View>
+            <View style={st.stepMarks}>
+              {s.weekRates.slice(from).map((r, k) => <View key={k} style={[st.stepCell, gap(k)]}>{r === null ? <View style={st.mkOff} /> : <Pie rate={r} />}</View>)}
+            </View>
+            {!!ab && <Text style={st.stepAb}>{ab}</Text>}
+          </View>
+        );
+      })}
+      <View style={st.stepLegend}>
+        {([[0, 'hiç'], [25, '¼'], [50, 'yarı'], [75, '¾'], [100, 'tamamı']] as const).map(([r, l]) => (
+          <View key={l} style={st.legendItem}><Pie rate={r} /><Text style={st.key}>{l}</Text></View>
+        ))}
+        <View style={st.legendItem}><View style={st.mkOff} /><Text style={st.key}>planlı değil</Text></View>
+      </View>
+      <Text style={st.key}>{`Her daire bir hafta: planlı günlerin ne kadarı onaylandı.${from ? ` Daireler son ${shown} haftayı gösterir.` : ''}`}</Text>
+    </View>
+  );
+}
+
+// Eşik altı sayım çubuğu: "3 / 4 olumlu · 4 olay"; yüzde, etiket ve genel çizgisi yok
+export function CountBars({ rows }: { rows: { label: string; k: number; n: number; unit: string; extra?: string }[] }) {
+  return (
+    <View style={{ gap: 10 }}>
+      {rows.map((r) => (
+        <View key={r.label} style={{ gap: 5 }} accessible accessibilityLabel={`${r.label}: ${r.n ? `${r.n} olayın ${r.k} tanesi ${r.unit}` : 'tepki işaretlenmedi'}${r.extra ? `, ${r.extra}` : ''}`}>
+          <View style={st.stepTop}>
+            <Text style={[st.body, { flex: 1, minWidth: 0 }]} numberOfLines={2}>{r.label}</Text>
+            <Text style={st.key}><Text style={st.stepCount}>{r.n ? `${r.k} / ${r.n}` : '—'}</Text>{`${r.n ? ` ${r.unit}` : ''}${r.extra ? ` · ${r.extra}` : ''}`}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 3 }}>
+            {r.n ? Array.from({ length: Math.min(r.n, 12) }, (_, i) => <View key={i} style={[st.seg, i < Math.round((r.k / r.n) * Math.min(r.n, 12)) && { backgroundColor: colors.ink }]} />)
+              : <View style={[st.seg, { opacity: 0.5 }]} />}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Adım dambılı: ○ ilk 4 hafta → ● son 4 hafta, %0–100 (aile görünümü)
 export function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['routines']>['steps']; view: View_ }) {
   const [w, setW] = useState(0);
   return (
@@ -388,7 +544,9 @@ export function Dumbbells({ steps, view }: { steps: NonNullable<TrendReport['rou
 }
 
 // Isı haritası: 7 gün × 4 gün bölümü; ton hücrenin ortalamaya oranından, öne çıkan hücre koyu ve kalın
-function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: boolean[][] }) {
+function Heat({ grid, level, hot, plain = false }: { grid: number[][]; level: number[][]; hot: boolean[][]; plain?: boolean }) {
+  // plain (eşik altı): ton yalnız sayıyı izler (1 · 2 · 3+), öne çıkan hücre ve efsane yok
+  const lv = (d: number, p: number) => (plain ? Math.min(3, grid[d][p]) : level[d][p]);
   const legend = [['< 0,5×', HEAT[0]], ['< 1×', HEAT[1]], ['< 1,5×', HEAT[2]], ['≥ 1,5× ortalama', HEAT[3]], ['öne çıkan: 2× ve en az 5 olay', 1]] as const;
   return (
     <View style={{ gap: 4 }} accessible accessibilityLabel={`Olayların gün ve gün bölümüne dağılımı: ${grid.map((r, d) => `${DAY_SHORT[d]} ${r.map((v, p) => `${PARTS[p]} ${v}`).join(', ')}`).join('; ')}`}>
@@ -401,20 +559,20 @@ function Heat({ grid, level, hot }: { grid: number[][]; level: number[][]; hot: 
           <Text style={[st.small, st.heatDay]}>{DAY_SHORT[d]}</Text>
           {row.map((v, p) => (
             <View key={p} style={[st.heatCell, hot[d][p] && { backgroundColor: colors.ink }]}>
-              {!hot[d][p] && <View style={[st.heatFill, { opacity: HEAT[level[d][p]] }]} />}
+              {!hot[d][p] && <View style={[st.heatFill, { opacity: plain && !v ? 0.03 : HEAT[lv(d, p)] }]} />}
               <Text style={[st.heatText, hot[d][p] && { color: colors.onInk, fontWeight: '800' }]}>{v || ''}</Text>
             </View>
           ))}
         </View>
       ))}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+      {!plain && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
         {legend.map(([l, c]) => (
           <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <View style={st.heatKey}><View style={[st.heatFill, { opacity: c }]} /></View>
             <Text style={st.key}>{l}</Text>
           </View>
         ))}
-      </View>
+      </View>}
     </View>
   );
 }
@@ -496,19 +654,32 @@ function KitBars({ head, rows, refPct }: { head: [string, string, string]; rows:
   );
 }
 const pctS = (x: number | null) => (x === null ? '—' : `%${Math.round(x)}`);
+function KitHead({ title }: { title: string }) {
+  return (
+    <View style={st.secHead}>
+      <View style={[st.secNum, { width: 34 }]}><Text style={st.secNumText}>4b</Text></View>
+      <Text style={[st.secTitle, { flex: 1 }]} accessibilityRole="header">{title}</Text>
+    </View>
+  );
+}
+function TriggerEarly({ e }: { e: NonNullable<KitTriggers['early']> }) {
+  return (
+    <>
+      <CountBars rows={e.rows.map((r) => ({ label: r.label, k: r.events, n: e.chosen, unit: 'olay' }))} />
+      <EvalAdvice evaluation={e.evaluation} advice={[]} />
+    </>
+  );
+}
 function KitView({ k }: { k: KitSection }) {
   const T = k.triggers, C = k.consequence, S = k.states;
   return (
     <View style={{ gap: 10 }}>
-      <View style={st.secHead}>
-        <View style={[st.secNum, { width: 34 }]}><Text style={st.secNumText}>4b</Text></View>
-        <Text style={[st.secTitle, { flex: 1 }]} accessibilityRole="header">Veri kiti: hangi tetikleyici, hangi strateji?</Text>
-      </View>
+      <KitHead title="Veri kiti: hangi tetikleyici, hangi strateji?" />
       {T && (
         <View style={st.card}>
           <Text style={st.cardTitle}>Tetikleyici: davranıştan hemen önce ne oldu?</Text>
           <Text style={st.cardSub}>{k.behaviorTitle}</Text>
-          {T.line ? <Text style={st.body}>{T.line}</Text> : (
+          {T.line ? (T.early ? <TriggerEarly e={T.early} /> : <Text style={st.body}>{T.line}</Text>) : (
             <>
               <KitBars head={['Tetikleyici', 'Olayların payı', 'Olay']} refPct={null}
                 rows={T.rows.map((r) => ({ key: r.label, label: r.label, pct: r.pct, cells: [pctS(r.pct), String(r.events)], dim: r.dim }))} />
@@ -640,6 +811,30 @@ const st = StyleSheet.create({
   th: { fontSize: 11.5, fontWeight: '700', color: colors.muted, textAlign: 'right' },
   td: { fontSize: 13, color: colors.text, paddingRight: 6 },
   num: { width: 52, textAlign: 'right', fontVariant: ['tabular-nums'], paddingRight: 6, paddingLeft: 8 } as object,
+  countLine: { fontSize: 13.5, color: colors.muted, lineHeight: 19 },
+  countStrong: { fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] } as object,
+  stepsTitle: { fontSize: 12.5, fontWeight: '700', color: colors.muted, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, marginBottom: 4 },
+  stepHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10 },
+  stepDay: { width: CELL, textAlign: 'center', fontSize: 9.5, color: colors.muted, fontVariant: ['tabular-nums'] } as object,
+  stepUnit: { marginLeft: 6, fontSize: 9.5, color: colors.muted },
+  stepDayNow: { color: colors.text, fontWeight: '800' },
+  stepRow: { paddingHorizontal: 10, paddingTop: 9, paddingBottom: 10, borderRadius: 8, minHeight: 58, gap: 7 },
+  stepStripe: { backgroundColor: colors.soft },
+  stepTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  stepName: { flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: '600', color: colors.text },
+  stepCount: { fontSize: 13.5, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] } as object,
+  stepMarks: { flexDirection: 'row', alignItems: 'center', height: 14 },
+  stepCell: { width: CELL, alignItems: 'center', justifyContent: 'center' },
+  stepAb: { fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] } as object,
+  stepLegend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, marginTop: 4 },
+  mkOk: { width: MARK, height: MARK, borderRadius: MARK / 2, backgroundColor: colors.ok },
+  mkMiss: { width: MARK, height: MARK, borderRadius: MARK / 2, borderWidth: 1.5, borderColor: colors.muted },
+  mkOff: { width: 7, height: 2, borderRadius: 1, backgroundColor: colors.faint },
+  mkToday: { width: MARK, height: MARK, borderRadius: 3, borderWidth: 1, borderColor: colors.faint },
+  pie: { width: PIE, height: PIE, borderRadius: PIE / 2, overflow: 'hidden' },
+  pieBase: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.faint, opacity: 0.5 },   // boş kısım: açık gri dolgu (şeritli satırda da seçilsin), çerçeve yok
+  pieQ: { position: 'absolute', width: PIE / 2, height: PIE / 2, backgroundColor: colors.ok },
+  seg: { flex: 1, maxWidth: 44, height: 10, borderRadius: 4, backgroundColor: colors.inset },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   legendText: { fontSize: 12.5, color: colors.text, flexShrink: 1 },

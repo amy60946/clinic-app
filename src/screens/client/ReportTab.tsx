@@ -186,13 +186,18 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
         </View>
       </View>
 
+      {!!t?.short && (
+        <View style={styles.shortNote} accessibilityRole="text" testID="report-short">
+          <Text style={styles.shortText}>{`Veri ${Math.max(1, Math.ceil(t.dailyDays.length / 7))} hafta: kısa görünüm`}</Text>
+        </View>
+      )}
       <View style={styles.controls}>
         <View style={styles.weekRow} accessibilityRole="radiogroup" accessibilityLabel="Dönem (hafta)">
           <Text style={styles.small}>Son</Text>
           {WEEK_OPTIONS.map((w) => (
-            <Pressable key={w} onPress={() => { setWeeks(w); track('report.trend_weeks', { weeks: w }); }} accessibilityRole="radio" accessibilityState={{ selected: w === weeks }}
-              style={[styles.week, w === weeks && styles.weekOn]}>
-              <Text style={[styles.weekText, w === weeks && { color: colors.onInk }]}>{w}</Text>
+            <Pressable key={w} onPress={() => { setWeeks(w); track('report.trend_weeks', { weeks: w }); }} accessibilityRole="radio" accessibilityState={{ selected: w === weeks && !t?.short }}
+              style={[styles.week, w === weeks && !t?.short && styles.weekOn]}>
+              <Text style={[styles.weekText, w === weeks && !t?.short && { color: colors.onInk }]}>{w}</Text>
             </Pressable>
           ))}
           <Text style={styles.small}>hafta</Text>
@@ -321,6 +326,8 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   week: { borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card, minWidth: 44, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   weekOn: { backgroundColor: colors.ink },
+  shortNote: { backgroundColor: colors.ink, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 9 },
+  shortText: { color: colors.onInk, fontSize: 13.5, fontWeight: '700' },
   weekText: { fontSize: 13, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18, flexShrink: 1 },

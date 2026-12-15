@@ -64,7 +64,7 @@ function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
           <View style={{ width: 360 }}>{list}</View>
           <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
             <Text style={styles.pickedTitle}>{picked.title}</Text>
-            <TopicBody topic={picked} d={topics} />
+            <TopicBody topic={picked} d={topics} onReport={openReport} />
           </View>
         </View>
       ) : list}

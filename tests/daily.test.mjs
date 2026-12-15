@@ -120,8 +120,8 @@ test('sayım satırı ve adım işaretleri: bugün sayılmaz, başlangıçtan ö
   const days = ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14'];
   const inc = [{ day: '2026-12-11', count: 3, duration_min: null }, { day: '2026-12-14', count: 1, duration_min: null }];
   const c = behaviorDayCount('frequency', inc, new Set(['2026-12-12']), days, '2026-12-14', '2026-12-11');
-  assert.deepEqual(c, { events: 4, recorded: 2, empty: 1 });   // 10 Ara başlamadan önce; 13 Ara kayıtsız; bugün sayılmaz
-  assert.equal(behaviorDayCount('abc', inc, new Set(), days, '2026-12-14').events, 2);
+  assert.deepEqual(c, { events: 3, recorded: 2, empty: 1 });   // 10 Ara başlamadan önce; 13 Ara kayıtsız; bugün sayılmaz
+  assert.equal(behaviorDayCount('abc', inc, new Set(), days, '2026-12-14').events, 1);
   const t = { id: 'a', start_date: '2026-12-10', end_date: null, recurring: true, repeat_kind: 'daily', repeat_days: [] };
   const ok = new Set(['a|2026-12-10', 'a|2026-12-14']);
   const m = stepMarks(t, (id, d) => ok.has(`${id}|${d}`), days);
@@ -161,4 +161,27 @@ test('rapor veriye göre: 2 hafta seçenekte yok; kısa görünümde R2, uzunda 
   assert.equal(l.time.early, null);
   const f = buildTrend({ ...sampleTrendInput(today), weeks: 4 });
   assert.match(f.time.early.evaluation[0], /^Bu dönemde /);   // uzun izlenen danışanda "İlk izlenim" yazılmaz
+});
+
+test('kısa görünümde dönem, rozetler ve özet izlemenin başladığı günden düne kadar', async () => {
+  const { buildTrend } = await import('../src/lib/trendCore.ts');
+  const { sampleTrendInput } = await import('../src/lib/trendSample.ts');
+  const today = '2026-12-15', since = '2026-12-05';
+  const inp = sampleTrendInput(today);
+  const fresh = { ...inp,
+    behaviors: inp.behaviors.map((b) => ({ ...b, started_at: since + 'T09:00:00+03:00' })),
+    incidents: inp.incidents.filter((i) => i.occurred_at.slice(0, 10) >= since),
+    tasks: inp.tasks.map((t) => ({ ...t, start_date: t.start_date < since ? since : t.start_date })) };
+  const s = buildTrend({ ...fresh, weeks: 12 });
+  assert.equal(s.short, true);
+  assert.match(s.period, /, 10 gün$/);
+  assert.match(s.adequacy.badges[1], /^Ebeveyn 10 günün /);
+  const few = s.digest.find((x) => x.key === 'few');
+  assert.equal(few.parts.map((p) => p.text).join(''), 'Kayıt 10 gün; karşılaştırma yok, ilk sayımlar gösteriliyor.');
+  assert.ok(!s.adequacy.warnings.includes('Haftaların yarısından çoğunda kayıt az'));
+  assert.ok(!s.routines.stepEvaluation.some((x) => /Adım sınıfı için kayıt az/.test(x)));
+  // zaman bölümü kartlarla aynı aralıktan sayar: izlemenin başladığı günden düne kadar
+  const ids = new Set(fresh.behaviors.filter((b) => !b.archived).map((b) => b.id));
+  const want = fresh.incidents.filter((i) => ids.has(i.behavior_id) && i.occurred_at.slice(0, 10) < today).length;
+  assert.equal(s.time.total, want);
 });
