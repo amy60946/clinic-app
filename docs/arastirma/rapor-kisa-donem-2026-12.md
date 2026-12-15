@@ -229,3 +229,10 @@ Cümle olmayan yeni arayüz metinleri: "Veri 2 hafta: kısa görünüm"; sayım 
 
 - §3.3 (c) adım dambılı yerine L1 ya da L2: **kullanıcı kararını bekliyor.** Seçilirse baskı ve aile içerik v2'deki `dumbbell` bölümü için ayrı karar gerekir (bu önizleme yalnız ekranı çizer).
 - Kısa görünümde adımlar R2 (ikinci tur madde 3'teki "R1 ya da R2" → R2), renk ve satır kuralları yukarıdaki gibi.
+
+## İleride (kullanıcı notu, 15 Aralık 2026; bugün yapılmıyor)
+
+Kullanıcı uzmana bir anda çok işlev sunmak istemiyor; özellikler adım adım eklenecek.
+
+1. **Konuyu gün gün inceleme:** haftalık verisi olan bir rutin ya da hedef davranışta (ör. 9 hafta) eğilim değişince uzman o konuyu gün gün açabilsin. Bugün "Gün" görünümünde yalnız verisi 4 haftadan az olan konular listelenir; haftalık verisi olanlar listelenmez.
+2. **Trend tuşu:** rutinler için 4 haftalık kayan birleşik onay oranı (onaylanan adım-günü ÷ planlı adım-günü), %90 ustalık çizgisi kesikli, yön etiketi Bulgu ile aynı eşiklerden; Gelişim › Özet listesinin başında "Şimdi | Trend". En az 5 haftalık veri ister; adı "onay oranı seyri", puan değildir.
