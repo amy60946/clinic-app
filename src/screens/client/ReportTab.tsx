@@ -11,7 +11,7 @@ import { progressNote } from '../../lib/progressNote';
 import { Goal, listGoals } from '../../lib/clinic';
 import { contentBytes } from '../../lib/report';
 import { loadSentReports, shareReport, type SentReport } from '../../lib/reportShare';
-import { buildTrend, WEEK_OPTIONS, DEFAULT_WEEKS } from '../../lib/trendCore';
+import { buildTrend, buildDayView, dataAge, WEEK_OPTIONS, DEFAULT_WEEKS } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource, peekTrendSource, type TrendSource } from '../../lib/trendData';
 import { buildTrendHtml } from '../../lib/trendHtml';
 import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare';
@@ -56,7 +56,10 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
     const s = data.sample ? undefined : peekTrendSource(client.link_id, today, data.abc);
     return s ? { state: 'ok', src: s } : { state: 'loading' };
   });
-  const [weeks, setWeeks] = useState(DEFAULT_WEEKS);
+  // Dönem: "Gün" (son 14 gün, gün gün) ya da hafta sayısı. Seçilmediyse veri 4 haftadan azken Gün, değilse 12 hafta
+  // (kullanıcı kararı 15 Aralık 2026). Haftalık görünüm 4 haftalık veriyle açılır; o zamana dek hafta seçenekleri soluk.
+  const [sel, setSel] = useState<'days' | number | null>(null);
+  const [locked, setLocked] = useState(false);
   const [view, setView] = useState<'u' | 'a'>('u');
   const [pick, setPick] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,9 +74,18 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!data.sample) markReportSeen(me.id); track('report.trend_open', { weeks: DEFAULT_WEEKS }); }, []);
 
-  const t = useMemo(() => (src.state === 'ok'
-    ? buildTrend({ ...src.src, today, weeks, child: childLabel, strategyBehavior: pick })
-    : null), [src, today, weeks, childLabel, pick]);
+  const age = useMemo(() => (src.state === 'ok' ? dataAge({ today, behaviors: src.src.behaviors, tasks: src.src.tasks }) : null), [src, today]);
+  const weeklyOk = !age || age.weeklyOk;
+  const mode: 'days' | number = !weeklyOk ? 'days' : sel ?? DEFAULT_WEEKS;
+  const weeks = mode === 'days' ? DEFAULT_WEEKS : mode;
+  const built = useMemo(() => {
+    if (src.state !== 'ok') return { t: null, partial: false };
+    if (mode === 'days') { const d = buildDayView({ ...src.src, today, child: childLabel, strategyBehavior: pick }); return { t: d.trend, partial: d.partial }; }
+    return { t: buildTrend({ ...src.src, today, weeks: mode, child: childLabel, strategyBehavior: pick }), partial: false };
+  }, [src, today, mode, childLabel, pick]);
+  const t = built.t;
+  const partial = mode === 'days' && built.partial;   // yalnız verisi 4 haftadan az konular (ya da hiçbiri): aileye gönderilmez
+  const dayLabel = `${age && age.days < 14 ? Math.max(1, age.days) : 14} gün`;
 
   // Uzmanın aileye notu ve aile için yorum taslağı (bayrak `report_ai_family_note`, tanımsızsa kapalı; §3.7)
   const [familyNote, setFamilyNote] = useState('');
@@ -91,7 +103,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
       track('report.print', { report: 'trend', view });
       await printReport(buildTrendHtml(t, {
         view, child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
-        prepared: today, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null,
+        prepared: today, partial, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null,
       }));
       setSeenKey(viewKey);
       emit('report_action');
@@ -108,7 +120,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const [confirm, setConfirm] = useState(false);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
-  const viewKey = `${client.link_id}|${weeks}|${today}`;
+  const viewKey = `${client.link_id}|${mode}|${today}`;
   const previewed = seenKey === viewKey || view === 'a';
   const canShare = !data.sample && (sent.state === 'ok' || sent.state === 'error');
 
@@ -154,7 +166,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
     listGoals(client.link_id).then(setGoals).catch(() => setGoals([]));
   }, [noteOpen, client.link_id, data]);
   // not, danışan verisinin penceresinden (en çok 8 hafta): seçili pencereye yakın olan
-  const noteWeeks = weeks <= 4 ? 4 : 8;
+  const noteWeeks = mode === 'days' || weeks <= 4 ? 4 : 8;
   const note = useMemo(() => (noteOpen ? progressNote({ childLabel, tasks: data.tasks, completions: data.completions, abc: data.abc, goals, today, weeks: noteWeeks }) : ''),
     [noteOpen, childLabel, data, goals, today, noteWeeks]);
   const [copied, setCopied] = useState(false);
@@ -181,35 +193,53 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
         <View style={styles.headButtons}>
-          <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy} /></CoachTarget>
+          <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || (src.state === 'ok' && !t)} /></CoachTarget>
           {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
         </View>
       </View>
 
-      {!!t?.short && (
-        <View style={styles.shortNote} accessibilityRole="text" testID="report-short">
-          <Text style={styles.shortText}>{`Veri ${Math.max(1, Math.ceil(t.dailyDays.length / 7))} hafta: kısa görünüm`}</Text>
-        </View>
+      {!!age && !age.weeklyOk && !data.sample && (
+        <Text style={[styles.small, { marginBottom: 10 }]} testID="report-sample-note">Örnek veri: veri biriktiğinde raporun nasıl görüneceğini örnek aileyle gösterir.</Text>
       )}
       <View style={styles.controls}>
-        <View style={styles.weekRow} accessibilityRole="radiogroup" accessibilityLabel="Dönem (hafta)">
-          <Text style={styles.small}>Son</Text>
+        <View style={styles.weekRow} accessibilityRole="radiogroup" accessibilityLabel="Dönem">
+          <Pressable onPress={() => { setSel('days'); setLocked(false); track('report.trend_weeks', { weeks: 0 }); }} accessibilityRole="radio" accessibilityLabel={`Son ${dayLabel}, gün gün`}
+            accessibilityState={{ selected: mode === 'days' }} style={[styles.week, mode === 'days' && styles.weekOn]} testID="report-days">
+            <Text style={[styles.weekText, mode === 'days' && { color: colors.onInk }]}>{dayLabel}</Text>
+          </Pressable>
+          <View style={styles.divider} />
           {WEEK_OPTIONS.map((w) => (
-            <Pressable key={w} onPress={() => { setWeeks(w); track('report.trend_weeks', { weeks: w }); }} accessibilityRole="radio" accessibilityState={{ selected: w === weeks && !t?.short }}
-              style={[styles.week, w === weeks && !t?.short && styles.weekOn]}>
-              <Text style={[styles.weekText, w === weeks && !t?.short && { color: colors.onInk }]}>{w}</Text>
+            <Pressable key={w} onPress={() => { if (!weeklyOk) { setLocked(true); return; } setSel(w); track('report.trend_weeks', { weeks: w }); }}
+              accessibilityRole="radio" accessibilityLabel={`${w} hafta`} accessibilityState={{ selected: w === mode }}
+              accessibilityHint={weeklyOk ? undefined : `Haftalık görünüm 4 haftalık veriyle açılır, ${age?.left ?? 0} gün kaldı`}
+              style={[styles.week, w === mode && styles.weekOn, !weeklyOk && styles.weekDim]} testID={`report-week-${w}`}>
+              <Text style={[styles.weekText, w === mode && { color: colors.onInk }]}>{w}</Text>
             </Pressable>
           ))}
-          <Text style={styles.small}>hafta</Text>
+          <Text style={[styles.small, !weeklyOk && { opacity: 0.6 }]}>hafta</Text>
         </View>
+        {locked && !weeklyOk && (
+          <View style={styles.info} accessibilityRole="text" accessibilityLiveRegion="polite" testID="report-weekly-locked">
+            <Text style={styles.infoText}>{`Haftalık görünüm 4 haftalık veriyle açılır · ${age?.left ?? 0} gün kaldı.`}</Text>
+          </View>
+        )}
+        {mode !== 'days' && !!t && t.requested > t.n && (
+          <Text style={styles.small} testID="report-data-note">{`Veri ${t.n} hafta: grafikler yalnız veri olan haftaları gösterir.`}</Text>
+        )}
         {FAMILY_VIEW && <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />}
       </View>
 
       {src.state === 'loading' ? <Card><Text style={styles.body}>Rapor hazırlanıyor…</Text></Card>
         : src.state === 'error' ? <Card style={{ gap: 10 }}><Text style={styles.body}>{src.text}</Text><SmallButton label="Yeniden dene" onPress={() => load(true)} /></Card>
-        : t && <TrendView t={t} view={view} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />}
+        : !t ? <Card><Text style={styles.body} testID="report-days-empty">Verisi 4 haftadan az rutin ya da hedef davranış yok.</Text></Card>
+        : (
+          <>
+            {partial && <Text style={styles.partial} accessibilityRole="header" testID="report-partial">Verisi 4 haftadan az olan konular</Text>}
+            <TrendView t={t} view={view} partial={partial} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />
+          </>
+        )}
 
-      {t && (
+      {t && !partial && (
         <>
           {ai && view === 'a' && (
             <>
@@ -264,27 +294,28 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
             </>
           )}
 
-          {canShare && (
-            <>
-              <Label>Gönderilen raporlar</Label>
-              <Card style={{ gap: 0 }}>
-                {sent.state === 'error' ? <Empty text={sent.text} />
-                  : sent.state === 'ok' && !sent.rows.length ? <Empty text="Henüz rapor göndermedin." />
-                  : sent.state === 'ok' && sent.rows.map((r, i) => (
-                    <View key={r.id} style={[styles.sentRow, i > 0 && styles.sentLine]}>
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={styles.sentTitle}>{r.title}</Text>
-                        <Text style={styles.small}>
-                          {[r.period_start && r.period_end ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
-                            r.mine ? null : r.clinician_name || null].filter(Boolean).join(' · ')}
-                        </Text>
-                      </View>
-                      {!!r.seen_at && <View style={styles.seen}><Text style={styles.seenText}>Açıldı</Text></View>}
-                    </View>
-                  ))}
-              </Card>
-            </>
-          )}
+        </>
+      )}
+
+      {canShare && (
+        <>
+          <Label>Gönderilen raporlar</Label>
+          <Card style={{ gap: 0 }}>
+            {sent.state === 'error' ? <Empty text={sent.text} />
+              : sent.state === 'ok' && !sent.rows.length ? <Empty text="Henüz rapor göndermedin." />
+              : sent.state === 'ok' && sent.rows.map((r, i) => (
+                <View key={r.id} style={[styles.sentRow, i > 0 && styles.sentLine]}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.sentTitle}>{r.title}</Text>
+                    <Text style={styles.small}>
+                      {[r.period_start && r.period_end ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
+                        r.mine ? null : r.clinician_name || null].filter(Boolean).join(' · ')}
+                    </Text>
+                  </View>
+                  {!!r.seen_at && <View style={styles.seen}><Text style={styles.seenText}>Açıldı</Text></View>}
+                </View>
+              ))}
+          </Card>
         </>
       )}
 
@@ -292,7 +323,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
       <Card style={{ gap: 10 }}>
         {!noteOpen ? (
           <View style={{ alignItems: 'flex-start', gap: 8 }}>
-            <Text style={styles.small}>{`Son ${noteWeeks} haftanın kayıtlarından kopyalanabilir kısa not${weeks > 8 ? ' (not en çok 8 haftayı kapsar)' : ''}.`}</Text>
+            <Text style={styles.small}>{`Son ${noteWeeks} haftanın kayıtlarından kopyalanabilir kısa not${mode !== 'days' && weeks > 8 ? ' (not en çok 8 haftayı kapsar)' : ''}.`}</Text>
             <SmallButton label="Not oluştur" onPress={() => setNoteOpen(true)} />
           </View>
         ) : (
@@ -323,11 +354,14 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '800', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 },
   controls: { gap: 10, marginBottom: 16 },
-  weekRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  week: { borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card, minWidth: 44, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  weekRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
+  week: { borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card, minWidth: 40, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   weekOn: { backgroundColor: colors.ink },
-  shortNote: { backgroundColor: colors.ink, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 9 },
-  shortText: { color: colors.onInk, fontSize: 13.5, fontWeight: '700' },
+  weekDim: { opacity: 0.45 },
+  divider: { width: StyleSheet.hairlineWidth * 2, height: 22, backgroundColor: colors.faint, marginHorizontal: 3 },
+  info: { backgroundColor: colors.inset, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 9 },
+  infoText: { fontSize: 13, color: colors.text, lineHeight: 18 },
+  partial: { fontSize: 13.5, fontWeight: '700', color: colors.text, marginBottom: 10 },
   weekText: { fontSize: 13, fontWeight: '700', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18, flexShrink: 1 },

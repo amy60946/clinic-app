@@ -410,7 +410,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   const winSteps = r.tasks.filter((t) => w.cols.some((c) => { for (let d = c.start; d <= c.end; d = addDays(d, 1)) if (occursOn(t, d)) return true; return false; }));
   const shortView = daysMode || (active.length + winSteps.length > 0 && active.every((b) => fresh(trDay(b.started_at))) && winSteps.every((t) => fresh(t.start_date)));
   const yday = addDays(r.today, -1);
-  const first14 = addDays(r.today, -(DAILY_DAYS - 1));
+  const first14 = addDays(r.today, -DAILY_DAYS);
   const minStart = [...active.map((b) => trDay(b.started_at)), ...winSteps.map((t) => t.start_date)].sort()[0] ?? first14;
   const spanStart = shortView ? (minStart > first14 ? minStart : first14) : w.start;
   const spanEnd = shortView ? yday : w.end;

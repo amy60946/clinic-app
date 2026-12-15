@@ -29,7 +29,7 @@ export type RoutineCard = {
   daily: (number | null)[];   // kısa dönem görünümü (§2.5): bugün dahil son 14 gün (bugün içi boş çizilir; gün bitmedi)
   // G1 (kullanıcı kararları 15 Aralık 2026). short: rutinin verisi 4 haftadan az (açılan kartta gün gün, değilse haftalık).
   short: boolean;
-  strip: { date: string; a: number; p: number }[];        // bugün dahil son 14 gün (rutin yeniyse başladığı günden), gün başına onaylanan / planlı
+  strip: { date: string; a: number; p: number }[];        // tamamlanmış son 14 gün + bugün (rutin yeniyse başladığı günden), gün başına onaylanan / planlı
   prevAP: { a: number; p: number }; lastAP: { a: number; p: number };   // önceki 7 gün → son 7 gün (bugünsüz)
   weekAP: { start: string; a: number; p: number }[];      // izlenen haftalar (rapor penceresi, rutinin başladığı haftadan)
   thisWeek: { a: number; p: number; days: number } | null;   // rapor penceresinden sonra düne kadar ("bu hafta"; karşılaştırmaya girmez)
@@ -90,9 +90,9 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
     const sorted = [...g.steps].sort((a, b) => (a.reminder ?? '99').localeCompare(b.reminder ?? '99') || a.start_date.localeCompare(b.start_date));
     const start = id === NONE ? sorted.map((t) => t.start_date).sort()[0] : (groupStart.get(id) ?? sorted.map((t) => t.start_date).sort()[0]);
     const span = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 864e5);
-    const from14 = addDays(today, -13);
+    const from14 = addDays(today, -14);
     const stripDays: string[] = [];
-    for (let d = start > from14 ? (start > addDays(today, -6) ? addDays(today, -6) : start) : from14; d <= today; d = addDays(d, 1)) stripDays.push(d);
+    for (let d = start > from14 ? (start > addDays(today, -7) ? addDays(today, -7) : start) : from14; d <= today; d = addDays(d, 1)) stripDays.push(d);
     const k0 = trend ? Math.max(0, trend.weeks.findIndex((c) => c.end >= start)) : 0;
     let wa = 0, wp = 0;
     const steps: StepLine[] = sorted.map((task) => {

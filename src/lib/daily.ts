@@ -16,10 +16,10 @@ const MIN_DAYS = 7;               // izleme yeni başladıysa bile en az bir haf
 // Ayrıntı tablosunda kalır.
 export const isShort = (windowWeeks: number, first: number) => windowWeeks - Math.max(0, first) <= 2;
 
-// Günler: bugün dahil son 14 gün; izleme daha yeni başladıysa başladığı günden (en az 7 gün)
+// Günler: tamamlanmış son 14 gün + bugün (bugün sayılmaz, kesikli çizilir); izleme daha yeni başladıysa başladığı günden (en az 7 gün + bugün)
 export function dailyDays(today: string, start?: string | null): string[] {
-  let from = addDays(today, -(DAILY_DAYS - 1));
-  if (start && start > from) from = start > addDays(today, -(MIN_DAYS - 1)) ? addDays(today, -(MIN_DAYS - 1)) : start;
+  let from = addDays(today, -DAILY_DAYS);
+  if (start && start > from) from = start > addDays(today, -MIN_DAYS) ? addDays(today, -MIN_DAYS) : start;
   const out: string[] = [];
   for (let d = from; d <= today; d = addDays(d, 1)) out.push(d);
   return out;

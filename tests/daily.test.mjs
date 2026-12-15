@@ -5,15 +5,15 @@ import { dailyDays, behaviorDaily, routineDaily, dayLabel, dayTicks, dailyAlt, i
 
 const today = '2026-12-14';   // Pazartesi
 
-test('günler: bugün dahil son 14 gün; yeni izlemede başladığı günden, en az 7 gün', () => {
+test('günler: tamamlanmış son 14 gün + bugün; yeni izlemede başladığı günden, en az 7 gün + bugün', () => {
   const all = dailyDays(today);
-  assert.equal(all.length, DAILY_DAYS);
-  assert.equal(all[0], '2026-12-01');
-  assert.equal(all[13], today);
+  assert.equal(all.length, DAILY_DAYS + 1);
+  assert.equal(all[0], '2026-11-30');
+  assert.equal(all[14], today);
   assert.deepEqual(dailyDays(today, '2026-12-05').slice(0, 1), ['2026-12-05']);
   assert.equal(dailyDays(today, '2026-12-05').length, 10);
-  assert.equal(dailyDays(today, '2026-12-12').length, 7);        // en az bir hafta
-  assert.equal(dailyDays(today, '2026-11-01').length, 14);       // eski izlemede 14 gün
+  assert.equal(dailyDays(today, '2026-12-12').length, 8);        // en az bir hafta + bugün
+  assert.equal(dailyDays(today, '2026-11-01').length, 15);       // eski izlemede 14 gün + bugün
 });
 
 test('isShort: izlemenin kapsadığı hafta sütunu en çok 2 ise günlük', () => {
@@ -53,12 +53,12 @@ test('etiketler: "Pzt 7 Ara"; ilk gün, pazartesiler ve bugün; ekran okuyucu me
   assert.equal(dayLabel('2026-12-07'), 'Pzt 7 Ara');
   assert.equal(dayLabel('2026-12-14'), 'Pzt 14 Ara');
   assert.equal(dayLabel('2026-01-04'), 'Paz 4 Oca');
-  const days = dailyDays(today);   // 1 Ara Sal … 14 Ara Pzt
-  assert.deepEqual(dayTicks(days).map((k) => days[k]), ['2026-12-01', '2026-12-07', '2026-12-14']);
+  const days = dailyDays(today);   // 30 Kas Pzt … 14 Ara Pzt
+  assert.deepEqual(dayTicks(days).map((k) => days[k]), ['2026-11-30', '2026-12-07', '2026-12-14']);
   // ilk güne çok yakın pazartesi yazılmaz
-  const d2 = dailyDays('2026-12-12');   // 29 Kas Paz … 12 Ara Cmt
-  assert.deepEqual(dayTicks(d2).map((k) => d2[k]), ['2026-11-29', '2026-11-30', '2026-12-07', '2026-12-12']);
-  assert.deepEqual(dayTicks(d2, 3).map((k) => d2[k]), ['2026-11-29', '2026-12-07', '2026-12-12']);   // ilk güne yakın pazartesi düşer
+  const d2 = dailyDays('2026-12-12');   // 28 Kas Cmt … 12 Ara Cmt
+  assert.deepEqual(dayTicks(d2).map((k) => d2[k]), ['2026-11-28', '2026-11-30', '2026-12-07', '2026-12-12']);
+  assert.deepEqual(dayTicks(d2, 3).map((k) => d2[k]), ['2026-11-28', '2026-12-07', '2026-12-12']);   // ilk güne yakın pazartesi düşer
   assert.match(dailyAlt('Uyku', 'dk', ['2026-12-14'], [null], today), /kayıt yok ya da süre yazılmamış/);
   const alt = dailyAlt('Vurma', 'olay', ['2026-12-13', '2026-12-14'], [null, 2], today);
   assert.match(alt, /13 Aralık Pazar kayıt yok/);
@@ -81,7 +81,7 @@ test('rapor modeli: 2 haftalık pencerede grafikler günlük, 12 haftalıkta haf
   for (const c of t2.behaviors) {
     assert.ok(c.daily, c.title);
     assert.equal(c.daily.days[c.daily.days.length - 1], today);
-    assert.ok(c.daily.days.length <= 14);
+    assert.ok(c.daily.days.length <= 15);
     const ch = dailyBehaviorChart(c, c.daily, today);
     const texts = ch.shapes.filter((s) => s.t === 'text').map((s) => s.s);
     assert.ok(!texts.some((x) => /hafta/.test(x)), 'günlük grafikte hafta etiketi yok');
@@ -228,11 +228,11 @@ test('rutin kartı G1: şerit, önceki / son 7 gün, izlenen haftalar, ilk planl
   const t = buildTrend({ ...inp, weeks: 12 });
   const b = routineBoard(inp.tasks, inp.completions, t, today);
   for (const c of b.cards) {
-    assert.equal(c.strip.length, 14); assert.equal(c.strip[13].date, today);
+    assert.equal(c.strip.length, 15); assert.equal(c.strip[14].date, today);
     assert.equal(c.short, false);
     assert.ok(c.weekAP.length >= 1 && c.weekAP.length <= t.n);
     assert.equal(c.prevAP.a + c.lastAP.a <= c.prevAP.p + c.lastAP.p, true);
-    for (const s of c.steps) { assert.equal(s.marks.length, 14); assert.ok(s.count14.a <= s.count14.p); }
+    for (const s of c.steps) { assert.equal(s.marks.length, 15); assert.ok(s.count14.a <= s.count14.p); }
   }
   // haftada bir gün ve son 7 günde planlı gün yok: ilk planlı gün
   const once = { ...inp.tasks[0], id: 'tek', title: 'Ailece', routine_id: 'r-tek', routine_title: 'Ailece bir hafta', start_date: '2026-12-14', recurring: true, repeat_kind: 'weekly', repeat_days: [6] };
