@@ -1,0 +1,2 @@
+Moyo Mercek: clinic-app claude/gunluk-eksen 1076a5ab78d264609e87da66f6af55cd4539ceb2
+Moyo Ebeveyn: parent-app main 7df46c6c55ac772a9d13c4cb0c2ee621c6a6570a

@@ -1,0 +1,46 @@
+SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: mercek-site cati-mercek mercek-magaza cati-moyo moyo-magaza moyo-kayit mercek-kayit mercek-kayit-d 
+36
+
+=== mercek-onizleme (site/assets) (18:04:27)
+pano işaretleri (1440 × 900): {"cipler":{"x":256,"y":192,"w":230,"h":28},"yeni":{"baslik":{"x":256,"y":231,"w":126,"h":16},"kartlar":{"x":256,"y":253,"w":960,"h":293}},"sessiz":{"baslik":{"x":256,"y":557,"w":113,"h":16},"kartlar":{"x":256,"y":579,"w":960,"h":200}}}
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText(/Kahvaltını yap$/).visible().first()
+
+    at /home/runner/work/clinic-app/clinic-app/tools/mercek-onizleme/cek.js:62:78 {
+  log: [ '  - waiting for getByText(/Kahvaltını yap$/).visible().first()' ],
+  name: 'TimeoutError'
+}
+--- çıkış kodu 1 (18:05:09)
+
+=== cati cek mercek (18:05:09)
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-pano.webp 1440x900
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin.webp 1440x900
+ok k-h-uzman 880x561 {"x":520,"y":8,"w":912,"h":581}
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('Davranışlar ve Olaylar', { exact: true }).visible().first()
+
+    at section (/home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/cek/mercek.js:34:65)
+    at run (/home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/cek/mercek.js:91:13)
+    at async /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/cek/mercek.js:130:84 {
+  log: [
+    "  - waiting for getByText('Davranışlar ve Olaylar', { exact: true }).visible().first()"
+  ],
+  name: 'TimeoutError'
+}
+--- çıkış kodu 1 (18:05:53)
+
+=== cati cek mercek -m (18:05:53)
+Error: telefonda danışan sayfası açılmadı
+    at run (/home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/cek/mercek.js:62:111)
+    at async /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/cek/mercek.js:131:83
+--- çıkış kodu 1 (18:06:02)
+
+=== mağaza telefon (18:06:02)
+phone 01 tamam     
+phone 02 HATA metin yok: 6 danışan
+phone 03 HATA locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[role="tab"][aria-label^="Rutin"]').visible().first()
+
