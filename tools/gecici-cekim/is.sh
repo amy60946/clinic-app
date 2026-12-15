@@ -1,24 +1,54 @@
 #!/usr/bin/env bash
-# Geçici çekim işi: her adım kendi başına; biri düşerse ötekiler sürer. Çıktı günlüğü out/log.txt.
+# Geçici çekim işi. Hangi bölümlerin çalışacağı istek.txt'nin ilk satırında (boşlukla ayrılmış): mercek-site cati-mercek mercek-magaza
+# mercek-kayit mercek-kayit-d cati-moyo moyo-kayit moyo-magaza. Her adım kendi başına; biri düşerse ötekiler sürer.
 set -u
 K="$(cd "$(dirname "$0")" && pwd)"; KOK="$(cd "$K/../.." && pwd)"; cd "$KOK"
-echo "SHOT_URL=$SHOT_URL"
 O="$K/out"; mkdir -p "$O"
-adim() { echo; echo "=== $1"; shift; "$@"; echo "--- çıkış kodu $?"; }
+BOLUM=" $(head -1 "$K/istek.txt") "
+var() { case "$BOLUM" in *" $1 "*) return 0;; *) return 1;; esac; }
+SURE=2400
+adim() { echo; echo "=== $1 ($(date -u +%H:%M:%S))"; shift; timeout $SURE "$@"; echo "--- çıkış kodu $? ($(date -u +%H:%M:%S))"; }
+echo "SHOT_URL=$SHOT_URL PARENT_APP=${PARENT_APP:-} bölümler:$BOLUM"
 
-# Poppins (mağaza kareleri)
 ( mkdir -p /tmp/poppins && cd /tmp/poppins && npm pack @fontsource/poppins@5.2.5 >/dev/null 2>&1 && tar xzf fontsource-poppins-5.2.5.tgz && ls package/files | grep -c woff2 )
 export STORE_FONTS=/tmp/poppins/package/files
 
-adim "mercek-onizleme (site/assets)" node tools/mercek-onizleme/cek.js
-adim "cati cek mercek" node tools/cati-sayfa/cek/mercek.js
-adim "cati cek mercek -m" env CEK_H=700 CEK_EK=-m node tools/cati-sayfa/cek/mercek.js mercek-rutin-tel
-
-S="$O/magaza"; mkdir -p "$S"
-adim "mağaza telefon" env A03='1 rutin · 12 adım' D03=749 R03=4 node tools/store-shots/mercek-v2/run.js phone "$S/iphone"
-adim "mağaza ipad" node tools/store-shots/mercek-v2/run.js ipad "$S/ipad"
-adim "mağaza render" env SHOTS_DIR="$S" OUT_DIR="$S/render" node tools/store-shots/mercek-v2/render.js iphone iphone69 ipad
-adim "mağaza dilim" env OUT_DIR="$S/render" SLICE_DIR="$S/kare" SLICE_FMT=png python3 tools/store-shots/mercek-v2/slice.py
-rm -f "$S"/render/*.html
-ls -la "$S" "$S/kare" 2>/dev/null
-git status --short | head -60
+if var mercek-site; then adim "mercek-onizleme (site/assets)" node tools/mercek-onizleme/cek.js; fi
+if var cati-mercek; then
+  adim "cati cek mercek" node tools/cati-sayfa/cek/mercek.js
+  adim "cati cek mercek -m" env CEK_H=700 CEK_EK=-m node tools/cati-sayfa/cek/mercek.js mercek-rutin-tel
+fi
+if var mercek-magaza; then
+  S="$O/mercek-magaza"; mkdir -p "$S"
+  adim "mağaza telefon" env A03='1 rutin · 12 adım' D03=749 R03=4 node tools/store-shots/mercek-v2/run.js phone "$S/iphone"
+  adim "mağaza ipad" node tools/store-shots/mercek-v2/run.js ipad "$S/ipad"
+  adim "mağaza render" env SHOTS_DIR="$S" OUT_DIR="$S/render" node tools/store-shots/mercek-v2/render.js iphone iphone69 ipad
+  adim "mağaza dilim" env OUT_DIR="$S/render" SLICE_DIR="$S/kare" SLICE_FMT=png python3 tools/store-shots/mercek-v2/slice.py
+  rm -f "$S"/render/*.html "$S"/render/pano-*.png
+fi
+if var mercek-kayit; then
+  SURE=5400
+  adim "kayıt masaüstü" env MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js akis rutin davranis seans rapor
+  mkdir -p "$O/kayit"; cp tools/landing-motion/out/*.mp4 tools/landing-motion/out/*.webp tools/landing-motion/out/manifest.json "$O/kayit/" 2>/dev/null
+fi
+if var mercek-kayit-d; then
+  SURE=5400
+  adim "kayıt dikey" env MOTION_DEVICE=dikey MOTION_FORMAT=jpeg MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js akis rutin davranis seans rapor
+  mkdir -p "$O/kayit-d"; cp tools/landing-motion/out/*-d.mp4 tools/landing-motion/out/*-d.webp "$O/kayit-d/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit-d/manifest.json" 2>/dev/null
+fi
+SURE=2400
+if var cati-moyo; then
+  adim "cati cek moyo" node tools/cati-sayfa/cek/moyo.js
+  adim "cati cek moyo -m" env CEK_H=700 CEK_EK=-m CEK_GEN=820 node tools/cati-sayfa/cek/moyo.js moyo-ekle moyo-onay moyo-gelisim moyo-uzman-oneri
+  adim "kirp" python3 tools/cati-sayfa/cek/kirp.py
+  ( cd tools/cati-sayfa && adim "e-odul" python3 e-odul.py )
+fi
+if var moyo-kayit; then
+  adim "moyo kayıt" node tools/landing-motion/ebeveyn.js
+  mkdir -p "$O/kayit"; cp tools/landing-motion/out/aile* "$O/kayit/" 2>/dev/null
+fi
+if var moyo-magaza; then
+  adim "moyo mağaza" bash "$PARENT_APP/store/dongu/build.sh"
+  mkdir -p "$O/moyo-magaza"; cp -r "$PARENT_APP"/store/out/dongu/iphone "$PARENT_APP"/store/out/dongu/iphone69 "$PARENT_APP"/store/out/dongu/ipad "$O/moyo-magaza/" 2>/dev/null
+fi
+echo; echo "=== değişen dosyalar"; git status --short | head -80
