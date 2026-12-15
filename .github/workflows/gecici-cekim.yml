@@ -1,0 +1,50 @@
+name: Geçici çekim (tanıtım ve mağaza görselleri)
+
+# GEÇİCİ: tanıtım sitesi ve mağaza görsellerini güncel önizlemeden yeniden çeker (tools/gecici-cekim/is.sh).
+# Yalnız claude/project-thread-vytuos dalında, tools/gecici-cekim/istek.txt değişince çalışır; çıktıları aynı dala yazar.
+# Ana dala alınmaz; iş bitince silinir.
+on:
+  push:
+    branches: ['claude/project-thread-vytuos']
+    paths: ['tools/gecici-cekim/istek.txt']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gecici-cekim
+  cancel-in-progress: false
+
+jobs:
+  cekim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tarayıcı, yazı tipleri, araçlar
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-inter ffmpeg python3-pil python3-numpy webp > /dev/null
+          npm i -g playwright@1.63.0 > /dev/null
+          playwright install --with-deps chromium > /dev/null
+          mkdir -p ~/.config/fontconfig
+          cp tools/gecici-cekim/fonts.conf ~/.config/fontconfig/fonts.conf
+          fc-cache -f > /dev/null
+          fc-match system-ui; fc-match sans-serif; fc-list | grep -ci inter
+      - name: Çekim
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          bash tools/gecici-cekim/is.sh > tools/gecici-cekim/out/log.txt 2>&1 || echo "is.sh hata kodu $?" >> tools/gecici-cekim/out/log.txt
+          tail -40 tools/gecici-cekim/out/log.txt
+      - name: Çıktıları dala yaz
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tools/gecici-cekim/out site/assets tools/cati-sayfa/img tools/magaza 2>/dev/null || true
+          git commit -q -m "Geçici çekim çıktıları [skip ci]" || echo "değişiklik yok"
+          git pull -q --rebase origin claude/project-thread-vytuos || true
+          git push -q origin HEAD:claude/project-thread-vytuos

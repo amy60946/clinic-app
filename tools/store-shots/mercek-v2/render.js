@@ -1,5 +1,5 @@
 // Moyo Mercek App Store seti v3 (8 Aralık 2026, yeni tasarım dili: docs/tasarim/tanitim-sayfalari-dil.md "Mağaza görselleri"): 6 kare panorama → slice.py.
-// iPhone 6,3": 6×402×874 @3 → 1206×2622 kare; iPad 13": 6×1032×1376 @2 → 2064×2752 kare.
+// iPhone 6,3": 6×402×874 @3 → 1206×2622 kare; iPhone 6,9" (iphone69): aynı yerleşim @3,28 → 1320×2868; iPad 13": 6×1032×1376 @2 → 2064×2752 kare.
 // Girdi: SHOTS_DIR/iphone|ipad/01–06.png (run.js), STORE_FONTS/poppins-latin(-ext)-700|800-normal.woff2 (npm @fontsource/poppins@5).
 // Çıktı: OUT_DIR/pano-<cihaz>.png (+ .html); varsayılan bu klasör. Zemin #F7F7F8, başlık #171717, alt satır #5C5C5C, nötr cihaz çerçevesi;
 // lacivert zemin, renkli leke ve şerit yok. Metinler ve yerleşim v2 ile aynı.
@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const FONTS = path.resolve(process.env.STORE_FONTS || path.join(__dirname, 'out/fonts'));
 const SHOTS_DIR = path.resolve(process.env.SHOTS_DIR || path.join(__dirname, 'out/shots'));
-const SHOTS = { iphone: path.join(SHOTS_DIR, 'iphone'), ipad: path.join(SHOTS_DIR, 'ipad') };
+const SHOTS = { iphone: path.join(SHOTS_DIR, 'iphone'), iphone69: path.join(SHOTS_DIR, 'iphone'), ipad: path.join(SHOTS_DIR, 'ipad') };
 const OUT_DIR = path.resolve(process.env.OUT_DIR || __dirname);
 const { execFileSync } = require('child_process');
 // iPhone ekranının üstüne durum çubuğu (Moyo setiyle aynı çizim): renk ekranın üst renginden
@@ -25,6 +25,8 @@ const DEV = {
   // v6 (6 kare): iPhone başlık kutusu 370 px ("Süreç gözlem raporunu" 366 px), iPad başlık bloğu 4 px yukarıdan başlar (2+2 satır sığsın); yazı boyutları aynı
   // iPhone: telefon düzeni ekranı 390×844 nokta + 54 noktalık durum çubuğu, 276 px genişlikte; iPad: 900×1000 ekran 840 px
   iphone: { FW: 402, FH: 874, dpr: 3, h: 31, s: 15, sMax: 330, hMax: 370, scrW: 276, bw: 6, rad: 32, scrY: 190, top: 30, phone: true },
+  // iPhone 6,9" (App Store'un zorunlu iPhone boyu, 14 Aralık 2026): aynı yerleşim, 1320/402 ölçekle → 1320×2870, slice.py 1320×2868'e kırpar (alttaki 2 px zemin)
+  iphone69: { FW: 402, FH: 874, dpr: 1320 / 402, h: 31, s: 15, sMax: 330, hMax: 370, scrW: 276, bw: 6, rad: 32, scrY: 190, top: 30, phone: true },
   ipad: { FW: 1032, FH: 1376, dpr: 2, h: 60, s: 27, sMax: 860, scrW: 840, bw: 10, rad: 40, scrY: 300, top: 40 },
 };
 const font = (w) => ['latin', 'latin-ext'].map((sub) => `@font-face{font-family:Poppins;font-weight:${w};src:url('file://${FONTS}/poppins-${sub}-${w}-normal.woff2') format('woff2')${sub === 'latin' ? ';unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F' : ';unicode-range:U+0100-0130,U+0132-02FF,U+1E00-1EFF'}}`).join('\n');
