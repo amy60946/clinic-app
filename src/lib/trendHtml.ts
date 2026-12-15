@@ -9,6 +9,9 @@ import { behaviorChart, dailyBehaviorChart, routineChart, chartSvg, routineDash,
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
 import { dayCells, markCells, type G1Cell } from './g1.ts';
 
+// Günlük görünümde gün sayısı bugünsüz (bugün kesikli çizilir, sayılmaz)
+const doneDays = (days: string[], today: string) => days.filter((d) => d !== today).length;
+
 export type TrendHtmlOptions = {
   view: 'u' | 'a';               // uzman ya da aile görünümü
   child: string;                 // çocuğun Moyo'daki adı
@@ -93,7 +96,7 @@ function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRe
   // "Gün" görünümü (t.mode 'days'): son 14 gün, gün gün; grafik en az iki değerle çizilir (ekrandaki kural)
   const dly = t.mode === 'days' ? c.daily : null;
   const fig = dly
-    ? `${dly.values.filter((v) => v !== null).length >= 2 ? `<p class="dip">Son ${dly.days.length} gün · günlük</p><figure class="grafik">${chartSvg(dailyBehaviorChart(c, dly, t.today))}</figure>` : ''}${
+    ? `${dly.values.filter((v) => v !== null).length >= 2 ? `<p class="dip">Son ${doneDays(dly.days, t.today)} gün · günlük</p><figure class="grafik">${chartSvg(dailyBehaviorChart(c, dly, t.today))}</figure>` : ''}${
       view === 'u' ? `<p class="sayim"><b>${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}</b> · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}</p>` : ''}`
     : `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
   const body = view === 'u'
@@ -169,7 +172,7 @@ function routinesDaySection(R: RoutineSection, t: TrendReport, view: 'u' | 'a'):
   const cards = R.lines.map((l) => {
     const strip = l.dayAP
       ? g1Svg(dayCells(days.map((d, k) => ({ date: d, a: l.dayAP![k]?.a ?? 0, p: l.dayAP![k]?.p ?? 0 })), t.today), true,
-        `${l.title}, son ${days.length} gün${l.count ? `: planlı ${l.count.p} adımdan ${l.count.a} tanesi onaylandı` : ''}`)
+        `${l.title}, son ${doneDays(days, t.today)} gün${l.count ? `: planlı ${l.count.p} adımdan ${l.count.a} tanesi onaylandı` : ''}`)
       : '';
     const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün</p>` : '';
     // adım satırı rutinine adla bağlanır (StepRow'da rutin kimliği yok); rutin dışı adımların çizgi adı "Rutin dışı adımlar"
@@ -177,7 +180,7 @@ function routinesDaySection(R: RoutineSection, t: TrendReport, view: 'u' | 'a'):
     const rows = steps.map((s) => `<div class="g1r"><div class="ad">${esc(s.title)}</div><div>${
       g1Svg(markCells(s.marks!, days, t.today), false, `${s.title}: planlı ${s.markCount?.p ?? 0} günün ${s.markCount?.a ?? 0} tanesi onaylandı`)}</div><div class="n">${
       s.markCount && s.markCount.p > 0 ? `${s.markCount.a} / ${s.markCount.p}` : '—'}</div></div>`).join('');
-    return `<div class="g1k"><h4>${esc(l.title)}</h4><div class="alt">Son ${days.length} gün · gün gün</div>${strip}${count}${
+    return `<div class="g1k"><h4>${esc(l.title)}</h4><div class="alt">Son ${doneDays(days, t.today)} gün · gün gün</div>${strip}${count}${
       rows ? `<div class="g1l"><div class="g1r hd"><div>Adım</div><div></div><div class="n">Onaylanan / planlı gün</div></div>${rows}</div>` : ''}</div>`;
   }).join('');
   const text = view === 'u'
@@ -490,7 +493,7 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
       t.adequacy.warnings.map((w) => `<span class="rozet uyari">${esc(w)}</span>`).join('')}</div></div>`
     : '';
   const summary = view === 'u'
-    ? (t.digest.length ? `<div class="ozet"><div class="lbl">Özet ve öneriler · son ${t.mode === 'days' ? `${t.dailyDays.length} gün` : `${t.n} hafta`}</div><table class="dg">${t.digest.map((r) =>
+    ? (t.digest.length ? `<div class="ozet"><div class="lbl">Özet ve öneriler · son ${t.mode === 'days' ? `${doneDays(t.dailyDays, t.today)} gün` : `${t.n} hafta`}</div><table class="dg">${t.digest.map((r) =>
       `<tr${r.key === 'session' ? ' class="sn"' : ''}><th>${esc(r.label)}</th><td>${r.parts.map((x) => (x.section ? `<b>${esc(x.text)}</b>` : esc(x.text))).join('')}</td></tr>`).join('')}</table></div>` : '')
     : (t.family.length ? `<div class="ozet"><div class="lbl">Kısaca</div><ul>${t.family.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
 
