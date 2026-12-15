@@ -142,3 +142,63 @@ Yalnız arama özetinden (sayfa açılmadı, doğrulanmadı):
 Açılamayan (ağ izni yok): ies.ed.gov (WWC ölçütleri), www.ncbi.nlm.nih.gov, en.wikipedia.org, asdnetwork.unl.edu, support.apple.com, files.eric.ed.gov.
 
 Genel bilgi, kaynak açılmadı: küçük sayıda yüzde yerine "n / N" yazma alışkanlığı; günlük veri noktası ve evre çizgisi gelenekleri (Cooper, Heron ve Heward); alışkanlık uygulamalarının (Joon, Streaks, Loop) kısa dönemde gün gün ızgara kullanması. ABA veri uygulamalarının (Catalyst, Motivity) ekranları incelenemedi.
+
+## İkinci tur (kullanıcı kararları 15 Aralık 2026)
+
+Önizleme: `tools/tasarim-alternatif/rapor-kisa-donem-2.html` (telefon ekranı biçiminde 9 ekran; ilk turun A / B / C bölümleri yok). Ürün kodu değişmedi.
+
+### Kararlar
+
+| Konu | Karar |
+|---|---|
+| Nerede | 2 haftalık gösterimler Gelişim › Özet'teki açılan kartların içinde de aynı |
+| Bulgu ve Öneri | Kalır. Kısa veride bugünkü "İlk izlenim: …" / "Erken sinyal (ön bulgu): …" cümleleri; yeni yazılanlar "taslak metin" etiketli |
+| Rutin adımları | İki seçenek çizildi: R1 "Dolu çubuk", R2 "Moyo K1 tarzı". Seçim kullanıcıda |
+| Zaman dağılımı | Öneri B: 7 gün × 4 gün bölümü, hücrede sayı; kısa görünümde eşik ve koyu "öne çıkan" hücre yok |
+| Strateji ve tepki | B'nin satır düzeni, değer "3 / 4 olumlu" (sayım çubuğu, yüzde yok) |
+| 4b Veri kiti | Liste yokken yalnız bilgi notu, düğme ve yönlendirme yok; liste varken "n / N" sayımı |
+| Sade | Kısa görünümde "ilk 4 hafta · son 4 hafta" açıklaması, dambıl ve boş Ayrıntı tablosu yok |
+
+### R1 ve R2
+
+- **R1 "Dolu çubuk" (önerim):** adım başına 14 hücrelik tek çubuk. Dolu = onaylandı, açık gri = planlı ama onay yok, boşluk = planlı değil; sonda "7 / 9". Satır tek bakışta "ne kadar dolu" diye okunur; hafta sonu boşluğu haftaları kendiliğinden ayırır.
+- **R2 "Moyo K1 tarzı":** dolu daire, boş halka, kısa çizgi + "7 / 9". Moyo'daki kartla aynı dil; dört satırda 56 küçük işaret R1'e göre daha dağınık okunuyor, 390 px'te işaretler 10 pt'nin altına iniyor.
+- İkisinde de bugünün hücresi ayrı (ince çerçeveli, sayılmaz); bu dördüncü bir görünüm, istenirse kaldırılıp bugün hiç çizilmeyebilir.
+
+### Değerlendirme: seçiciye göre değil, veriye göre
+
+1. Rapor seçici 4 · 8 · 12 · 16 · 26 (2 kalkar; varsayılan 12).
+2. Danışanın verisi en çok 2 haftaysa rapor kendiliğinden kısa görünümle açılır; seçicinin üstünde "Veri 2 hafta: kısa görünüm".
+3. Uzun izlenen danışanda "son 2 hafta" Gelişim › Özet kartlarında; kartın altında "Raporda 12 hafta ›".
+
+| Seçenek | Artı | Eksi |
+|---|---|---|
+| Veriye göre (önerim) | Aynı dönem için iki yerde iki farklı cevap olmaz; raporda boş bölüm kalmaz; ekran ile PDF aynı ölçekte | Uzun izlenen danışanda raporda "son 2 hafta" seçilemez, Özet'e gitmek gerekir |
+| İkisinde de 2 hafta | Seçici bugünkü gibi kalır | Rapor 2 haftada Özet'in kopyası olur; PDF ve aile sürümü haftalık kaldığı için ekran ile baskı farklı |
+
+### Taslak metinler (Koordinatör onayı ister)
+
+1. Öneri (hedef davranış): Kayıt olmayan iki günü aileye sorun: olay olmadıysa "Bugün olmadı" işaretlenebilir.
+2. Bulgu (strateji): İlk izlenim: strateji yazılan 6 olayın 4'ünde tepki "iyi" ya da "çok iyi" işaretlendi. Karşılaştırma için en az 10 stratejili olay gerekir.
+3. Öneri (strateji): Hangi stratejinin hangi durumda seçildiğini seansta sorun.
+4. Bulgu (zaman): İlk izlenim: 11 olayın 8'i akşam saatlerinde kaydedildi. Saat örüntüsü için en az 15 olay ve 4 haftadan uzun kayıt gerekir.
+5. Öneri (zaman): Akşam olaylarının öncesinde ne olduğunu seansta sorun.
+6. Bulgu (veri kiti): İlk izlenim: listeden seçim yapılan 6 olayın 4'ünde tetikleyici "Ekran süresi bitince". Pay için en az 10 seçimli olay gerekir.
+
+Cümle olmayan yeni arayüz metinleri: "Veri 2 hafta: kısa görünüm"; sayım satırları ("8 olay · 12 kayıtlı gün · 2 gün kayıt yok", "26 / 36 adım-günü onaylandı · 9 planlı gün"); strateji dipnotu (Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz.); ısı haritası notu ("Her hafta günü bu dönemde 2 kez var; 2 gün kayıt yok."); veri kiti bilgi notu (Bu hedef davranış için hesaplanmıyor: tetikleyici ve sonuç listesi tanımlı değil. Listeler kayıt türünde ABC seçiliyken tanımlanır.); "Raporda 12 hafta ›".
+
+### rapor.md için güncel maddeler (Koordinatör)
+
+1. §3 dönem seçici 4 · 8 · 12 · 16 · 26; 2 hafta seçenekten çıkar.
+2. Yeni kural: danışanın verisi en çok 2 haftaysa rapor kısa görünümle açılır, üstte "Veri 2 hafta: kısa görünüm". (Eşik 2 mi, "3 haftadan az" mı: bugünkü kodda günlük çizgi 3 haftadan az haftalık değerde; tek eşik seçilmeli.)
+3. Kısa görünümde gösterimler: bölüm 1 günlük çizgi + sayım satırı; bölüm 2 günlük onay yüzdesi + sayım satırı + adımlar (R1 ya da R2); bölüm 3 sayılı 7 × 4 ısı haritası, eşiksiz, yoğunlaşma cümlesi yok; bölüm 4 "n / N olumlu" sayım çubuğu, etiket ve genel çizgisi yok; 4b liste yokken bilgi notu, liste varken "n / N".
+4. Kısa görünümde yok: dambıl, "ilk 4 · son 4" açıklaması, boş Ayrıntı.
+5. Gelişim › Özet'teki açılan kart aynı gösterimleri kullanır; uzun izlenen danışanda son 14 gün + "Raporda 12 hafta ›".
+6. PDF ve aile sürümü haftalık kalır (içerik v2 değişmez); kısa görünümde aileye gönderim ayrı karar.
+7. İlk turdaki not sürüyor: R10 eşiği §3.4 "30 gün", §8 "< 30", §11 "28"; kod 28.
+
+### Emin olunmayanlar
+
+- Hap adı: kod 2 haftada "Erken sinyal · 2 hafta" verir ("İlk izlenim" 2 haftadan az veride); çizimler koda uydu.
+- Isı haritasında kayıt olmayan gün ile olaysız gün aynı görünür; altındaki not satırıyla telafi edildi.
+- Sayılar elle kurulmuş örnektir; telefon kabuğu yaklaşık çizimdir.
