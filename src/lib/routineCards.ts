@@ -13,6 +13,10 @@ export type StepLine = {
   // Tek seferlik adım (tekrarı yok): 7 kutu yerine tek durum hapı (kullanıcı isteği 12 Aralık 2026). Son kaydın günü ve durumu;
   // kayıt yoksa planlandığı gün. Tekrarlayan adımda null.
   once: { date: string; state: CellState } | null;
+  // G1 (kullanıcı kararı 15 Aralık 2026): kısa dönemde gün gün ikili işaret (kartın strip günleri, bugün dahil) ve sayımı (bugünsüz);
+  // uzun dönemde izlenen haftalar ve son 4 hafta (raporla aynı)
+  marks: ('ok' | 'miss' | 'off')[]; count14: { a: number; p: number };
+  weeks: { a: number; p: number }[]; a4: number | null; p4: number | null;
 };
 export type RoutineCard = {
   id: string; title: string; sub: string; steps: StepLine[];
@@ -23,6 +27,13 @@ export type RoutineCard = {
   // bundan çizilir (kullanıcı isteği 12 Aralık 2026: "2 haftalık data olmasına rağmen çizgi görünmüyor").
   days: (number | null)[]; prev7: number | null; last7: number | null;
   daily: (number | null)[];   // kısa dönem görünümü (§2.5): bugün dahil son 14 gün (bugün içi boş çizilir; gün bitmedi)
+  // G1 (kullanıcı kararları 15 Aralık 2026). short: rutinin verisi 4 haftadan az (açılan kartta gün gün, değilse haftalık).
+  short: boolean;
+  strip: { date: string; a: number; p: number }[];        // bugün dahil son 14 gün (rutin yeniyse başladığı günden), gün başına onaylanan / planlı
+  prevAP: { a: number; p: number }; lastAP: { a: number; p: number };   // önceki 7 gün → son 7 gün (bugünsüz)
+  weekAP: { start: string; a: number; p: number }[];      // izlenen haftalar (rapor penceresi, rutinin başladığı haftadan)
+  thisWeek: { a: number; p: number; days: number } | null;   // rapor penceresinden sonra düne kadar ("bu hafta"; karşılaştırmaya girmez)
+  nextPlanned: string | null;                              // son 7 günde planlı gün yoksa ilk planlı gün (bugün dahil, 60 gün içinde)
 };
 export type RoutineBoard = {
   dates: string[];            // son 7 tam gün (dün dahil), eskiden yeniye
@@ -51,10 +62,15 @@ export function routineSub(steps: TTask[]): string {
 
 export function routineBoard(tasks: TTask[], completions: Completion[], trend: TrendReport | null, today: string): RoutineBoard {
   const dates = Array.from({ length: 7 }, (_, i) => addDays(today, i - 7));
+  const groupStart = new Map<string, string>();
+  for (const t of tasks) if (t.routine_id) { const s0 = groupStart.get(t.routine_id); if (!s0 || t.start_date < s0) groupStart.set(t.routine_id, t.start_date); }
+  const ok = (id: string, d: string) => comp.get(`${id}|${d}`)?.status === 'approved';
   const comp = new Map(completions.map((c) => [`${c.task_id}|${c.date}`, c]));
   // Kartta yalnız süren adımlar: son 4 haftada (bugün dahil) en az bir planlı günü olanlar. Biten adım raporda kalır.
   const from = addDays(today, -28);
-  const active = tasks.filter((t) => { for (let d = from; d <= today; d = addDays(d, 1)) if (occursOn(t, d)) return true; return false; });
+  // Yeni eklenip ilk planlı günü henüz gelmemiş adım da kartta (kullanıcı kararı 15 Aralık 2026: "Planlı gün yok · İlk planlı gün: …")
+  const soon = (t: TTask) => t.start_date >= from && Array.from({ length: 60 }, (_, i) => addDays(today, i + 1)).some((d) => occursOn(t, d));
+  const active = tasks.filter((t) => { for (let d = from; d <= today; d = addDays(d, 1)) if (occursOn(t, d)) return true; return soon(t); });
   const R = trend?.routines ?? null;
   const rowOf = new Map((R?.steps ?? []).map((s) => [s.id, s]));
   const lines = R ? [...R.lines, ...R.hidden] : [];
@@ -72,6 +88,12 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
   const cards: RoutineCard[] = ids.map((id) => {
     const g = groups.get(id)!;
     const sorted = [...g.steps].sort((a, b) => (a.reminder ?? '99').localeCompare(b.reminder ?? '99') || a.start_date.localeCompare(b.start_date));
+    const start = id === NONE ? sorted.map((t) => t.start_date).sort()[0] : (groupStart.get(id) ?? sorted.map((t) => t.start_date).sort()[0]);
+    const span = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 864e5);
+    const from14 = addDays(today, -13);
+    const stripDays: string[] = [];
+    for (let d = start > from14 ? (start > addDays(today, -6) ? addDays(today, -6) : start) : from14; d <= today; d = addDays(d, 1)) stripDays.push(d);
+    const k0 = trend ? Math.max(0, trend.weeks.findIndex((c) => c.end >= start)) : 0;
     let wa = 0, wp = 0;
     const steps: StepLine[] = sorted.map((task) => {
       const cells = dates.map((date) => {
@@ -85,7 +107,11 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
         const own = completions.filter((c) => c.task_id === task.id && c.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0];
         once = own ? { date: own.date, state: dayCell(task, own, own.date, today) } : { date: task.start_date, state: dayCell(task, undefined, task.start_date, today) };
       }
-      return { task, routine: g.title, cls: row?.cls ?? null, cells, rate4: row ? pct(row.approved, row.planned) : null, once };
+      const marks = stripDays.map((d) => (!occursOn(task, d) ? 'off' as const : ok(task.id, d) ? 'ok' as const : 'miss' as const));
+      const count14 = { a: 0, p: 0 };
+      stripDays.forEach((d, k) => { if (d === today || marks[k] === 'off') return; count14.p++; if (marks[k] === 'ok') count14.a++; });
+      return { task, routine: g.title, cls: row?.cls ?? null, cells, rate4: row ? pct(row.approved, row.planned) : null, once,
+        marks, count14, weeks: row ? row.weekAP.slice(k0) : [], a4: row ? row.approved : null, p4: row ? row.planned : null };
     });
     const days: (number | null)[] = [];
     let pa = 0, pp = 0, la = 0, lp = 0;
@@ -100,6 +126,15 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
     for (const task of sorted) if (occursOn(task, today)) { tp++; if (comp.get(`${task.id}|${today}`)?.status === 'approved') ta++; }
     const li = lines.findIndex((l) => l.id === id);
     const cmp = li >= 0 ? R!.compare[li] : undefined;
+    const apOn = (d: string) => { let a = 0, p = 0; for (const task of sorted) if (occursOn(task, d)) { p++; if (ok(task.id, d)) a++; } return { a, p }; };
+    const strip = stripDays.map((d) => ({ date: d, ...apOn(d) }));
+    let thisWeek: RoutineCard['thisWeek'] = null;
+    if (trend && addDays(trend.end, 1) <= addDays(today, -1)) {
+      thisWeek = { a: 0, p: 0, days: 0 };
+      for (let d = addDays(trend.end, 1); d < today; d = addDays(d, 1)) { const x = apOn(d); thisWeek.a += x.a; thisWeek.p += x.p; thisWeek.days++; }
+    }
+    let nextPlanned: string | null = null;
+    if (wp === 0) for (let i = 0; i <= 60 && !nextPlanned; i++) { const d = addDays(today, i); if (sorted.some((t) => occursOn(t, d))) nextPlanned = d; }
     return {
       id, title: g.title, sub: id === NONE ? `${sorted.length} adım` : routineSub(sorted), steps,
       week: pct(wa, wp), weekApproved: wa, weekPlanned: wp,
@@ -107,6 +142,9 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
       first: cmp && cmp.a !== null && cmp.a !== undefined ? roundHalfUp(cmp.a) : null,
       last: cmp && cmp.b !== null && cmp.b !== undefined ? roundHalfUp(cmp.b) : null,
       days, prev7: pct(pa, pp), last7: pct(la, lp), daily: [...days.slice(1), pct(ta, tp)],
+      short: span < 28, strip, prevAP: { a: pa, p: pp }, lastAP: { a: la, p: lp },
+      weekAP: li >= 0 && trend ? lines[li].weekAP.slice(k0).map((x, k) => ({ start: trend.weeks[k0 + k].start, ...x })) : [],
+      thisWeek, nextPlanned,
     };
   });
   const support = cards.flatMap((c) => c.steps.filter((s) => s.cls === 'Desteğe ihtiyaç duyan'));

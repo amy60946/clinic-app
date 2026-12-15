@@ -185,3 +185,58 @@ test('kısa görünümde dönem, rozetler ve özet izlemenin başladığı günd
   const want = fresh.incidents.filter((i) => ids.has(i.behavior_id) && i.occurred_at.slice(0, 10) < today).length;
   assert.equal(s.time.total, want);
 });
+
+test('Gün görünümü: yeni danışanda tam rapor, uzun izlenende yalnız verisi 4 haftadan az konular', async () => {
+  const { buildDayView, dataAge, buildTrend } = await import('../src/lib/trendCore.ts');
+  const { sampleTrendInput } = await import('../src/lib/trendSample.ts');
+  const today = '2026-12-15', since = '2026-12-05';
+  const inp = sampleTrendInput(today);
+  // uzun izlenen örnek aile: az verili konu yok
+  const age = dataAge(inp);
+  assert.equal(age.weeklyOk, true);
+  const none = buildDayView(inp);
+  assert.equal(none.trend, null); assert.equal(none.partial, true);
+  // yeni danışan: bütün konular 10 günlük
+  const fresh = { ...inp,
+    behaviors: inp.behaviors.map((b) => ({ ...b, started_at: since + 'T09:00:00+03:00' })),
+    incidents: inp.incidents.filter((i) => i.occurred_at.slice(0, 10) >= since),
+    tasks: inp.tasks.map((t) => ({ ...t, start_date: t.start_date < since ? since : t.start_date })) };
+  const fa = dataAge(fresh);
+  assert.deepEqual(fa, { days: 10, weeklyOk: false, left: 18 });
+  const f = buildDayView(fresh);
+  assert.equal(f.partial, false); assert.equal(f.trend.mode, 'days'); assert.equal(f.trend.short, true);
+  assert.match(f.trend.period, /, 10 gün$/);
+  // uzun izlenen danışana yeni bir hedef davranış: yalnız o listelenir
+  const nb = { ...inp.behaviors[0], id: 'yeni', title: 'Yeni davranış', started_at: since + 'T09:00:00+03:00', created_at: since + 'T09:00:00+03:00' };
+  const mixed = { ...inp, behaviors: [...inp.behaviors, nb],
+    incidents: [...inp.incidents, { ...inp.incidents.find((i) => i.behavior_id === inp.behaviors[0].id), id: 'yi', behavior_id: 'yeni', occurred_at: '2026-12-10T18:00:00+03:00', created_at: '2026-12-10T18:05:00+03:00' }] };
+  const m = buildDayView(mixed);
+  assert.equal(m.partial, true);
+  assert.deepEqual(m.trend.behaviors.map((c) => c.id), ['yeni']);
+  assert.equal(m.trend.routines, null);
+  // haftalık pencere verinin süresine göre kısalmaz (örnek aile 12 hafta), seçilen dönem kaydedilir
+  const w = buildTrend({ ...inp, weeks: 26 });
+  assert.equal(w.requested, 26); assert.ok(w.n <= 26 && w.n >= 12);
+});
+
+test('rutin kartı G1: şerit, önceki / son 7 gün, izlenen haftalar, ilk planlı gün', async () => {
+  const { buildTrend } = await import('../src/lib/trendCore.ts');
+  const { routineBoard } = await import('../src/lib/routineCards.ts');
+  const { sampleTrendInput } = await import('../src/lib/trendSample.ts');
+  const today = '2026-12-15';
+  const inp = sampleTrendInput(today);
+  const t = buildTrend({ ...inp, weeks: 12 });
+  const b = routineBoard(inp.tasks, inp.completions, t, today);
+  for (const c of b.cards) {
+    assert.equal(c.strip.length, 14); assert.equal(c.strip[13].date, today);
+    assert.equal(c.short, false);
+    assert.ok(c.weekAP.length >= 1 && c.weekAP.length <= t.n);
+    assert.equal(c.prevAP.a + c.lastAP.a <= c.prevAP.p + c.lastAP.p, true);
+    for (const s of c.steps) { assert.equal(s.marks.length, 14); assert.ok(s.count14.a <= s.count14.p); }
+  }
+  // haftada bir gün ve son 7 günde planlı gün yok: ilk planlı gün
+  const once = { ...inp.tasks[0], id: 'tek', title: 'Ailece', routine_id: 'r-tek', routine_title: 'Ailece bir hafta', start_date: '2026-12-14', recurring: true, repeat_kind: 'weekly', repeat_days: [6] };
+  const b2 = routineBoard([...inp.tasks, once], inp.completions, t, today);
+  const c2 = b2.cards.find((c) => c.id === 'r-tek');
+  assert.equal(c2.week, null); assert.equal(c2.nextPlanned, '2026-12-19'); assert.equal(c2.short, true);
+});
