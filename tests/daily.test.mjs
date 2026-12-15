@@ -113,3 +113,52 @@ test('günlük rutin grafiği: aralıkta eklenen adım kesikli çizgiyle, aralı
   const none = dailyRoutineChart([{ ...line, addDays: [] }], days, '2026-12-14');
   assert.ok(!none.shapes.some((s) => s.t === 'text' && / eklendi$/.test(s.s)));
 });
+
+// Rapor kısa dönem kararları (kullanıcı, 15 Aralık 2026): veriye göre kısa görünüm, R2 / L1, eşik altında sayı
+test('sayım satırı ve adım işaretleri: bugün sayılmaz, başlangıçtan önceki gün yok', async () => {
+  const { behaviorDayCount, stepMarks, markCount } = await import('../src/lib/daily.ts');
+  const days = ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14'];
+  const inc = [{ day: '2026-12-11', count: 3, duration_min: null }, { day: '2026-12-14', count: 1, duration_min: null }];
+  const c = behaviorDayCount('frequency', inc, new Set(['2026-12-12']), days, '2026-12-14', '2026-12-11');
+  assert.deepEqual(c, { events: 4, recorded: 2, empty: 1 });   // 10 Ara başlamadan önce; 13 Ara kayıtsız; bugün sayılmaz
+  assert.equal(behaviorDayCount('abc', inc, new Set(), days, '2026-12-14').events, 2);
+  const t = { id: 'a', start_date: '2026-12-10', end_date: null, recurring: true, repeat_kind: 'daily', repeat_days: [] };
+  const ok = new Set(['a|2026-12-10', 'a|2026-12-14']);
+  const m = stepMarks(t, (id, d) => ok.has(`${id}|${d}`), days);
+  assert.deepEqual(m, ['ok', 'miss', 'miss', 'miss', 'ok']);
+  assert.deepEqual(markCount(m, days, '2026-12-14'), { a: 1, p: 4 });
+});
+
+test('rapor veriye göre: 2 hafta seçenekte yok; kısa görünümde R2, uzunda L1; eşik altında sayı ve taslak cümle', async () => {
+  const { buildTrend, WEEK_OPTIONS, KIT_NOTE } = await import('../src/lib/trendCore.ts');
+  const { sampleTrendInput } = await import('../src/lib/trendSample.ts');
+  assert.ok(!WEEK_OPTIONS.includes(2) && WEEK_OPTIONS[0] === 4);
+  const today = '2026-12-14';
+  const inp = sampleTrendInput(today);
+  const long2 = buildTrend({ ...inp, weeks: 2 });   // Gelişim › Özet'in açılan kartı bu pencereyi kullanır
+  assert.equal(long2.short, false);   // uzun izlenen danışan 2 haftalık pencerede "yeni" sayılmaz
+  assert.match(long2.time.early.evaluation[0], /^Bu dönemde /);
+  const since = '2026-12-04';   // yeni danışan: izleme son iki hafta sütununda başladı
+  const fresh = { ...inp,
+    behaviors: inp.behaviors.map((b) => ({ ...b, started_at: since + 'T09:00:00+03:00' })),
+    tasks: inp.tasks.map((t) => ({ ...t, start_date: t.start_date < since ? since : t.start_date })) };
+  const s = buildTrend({ ...fresh, weeks: 2 });
+  assert.equal(s.short, true);
+  for (const c of s.behaviors) assert.ok(c.daily.count.recorded + c.daily.count.empty <= c.daily.days.length - 1);
+  for (const l of s.routines.lines) assert.ok(l.count && l.count.a <= l.count.p);
+  for (const st of s.routines.steps) {
+    assert.equal(st.marks.length, s.dailyDays.length);
+    assert.ok(st.markCount.p <= s.dailyDays.length - 1);
+  }
+  assert.equal(s.time.enough, false);
+  assert.match(s.time.early.evaluation[0], /^İlk izlenim: /);
+  assert.match(s.strategy.line, /kayıt az/);   // baskı aynı
+  assert.ok(s.strategy.early.rows.every((r) => r.pct === null && r.tag === null));
+  assert.equal(s.strategy.kitNote, KIT_NOTE);
+  const l = buildTrend({ ...sampleTrendInput(today), weeks: 12 });
+  assert.equal(l.short, false);
+  for (const st of l.routines.steps) { assert.equal(st.marks, null); assert.equal(st.weekRates.length, 12); }
+  assert.equal(l.time.early, null);
+  const f = buildTrend({ ...sampleTrendInput(today), weeks: 4 });
+  assert.match(f.time.early.evaluation[0], /^Bu dönemde /);   // uzun izlenen danışanda "İlk izlenim" yazılmaz
+});

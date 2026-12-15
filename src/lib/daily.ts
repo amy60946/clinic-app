@@ -43,6 +43,33 @@ export function behaviorDaily(main: DailyKind, incidents: Inc[], action: Set<str
   });
 }
 
+// Kısa görünümün sayım satırı (rapor kısa dönem kararları, 15 Aralık 2026): "8 olay · 12 kayıtlı gün · 2 gün kayıt yok".
+// events: aralıktaki olaylar (sıklıkta sayıların toplamı); recorded: ebeveyn işlemi ya da olayı olan gün; empty: kayıtsız gün.
+// Bugün sayılmaz (gün bitmedi); izleme başlamadan önceki gün de sayılmaz.
+export function behaviorDayCount(main: DailyKind, incidents: Inc[], action: Set<string>, days: string[], today: string, start?: string | null) {
+  let events = 0, recorded = 0, empty = 0;
+  for (const d of days) {
+    if (start && d < start) continue;
+    const xs = incidents.filter((i) => i.day === d);
+    events += main === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length;
+    if (d === today) continue;
+    if (xs.length || action.has(d)) recorded++; else empty++;
+  }
+  return { events, recorded, empty };
+}
+
+// Adımın gün gün işareti (R2): onaylandı · planlı ama onay yok · planlı değil. Bugün de işaretlenir; sayıma girmez.
+export type StepMark = 'ok' | 'miss' | 'off';
+export function stepMarks(t: Task, approved: (taskId: string, day: string) => boolean, days: string[]): StepMark[] {
+  return days.map((d) => (!occursOn(t, d) ? 'off' : approved(t.id, d) ? 'ok' : 'miss'));
+}
+// "7 / 9": bugün hariç onaylanan / planlı gün
+export function markCount(marks: StepMark[], days: string[], today: string) {
+  let a = 0, p = 0;
+  marks.forEach((m, k) => { if (days[k] === today || m === 'off') return; p++; if (m === 'ok') a++; });
+  return { a, p };
+}
+
 // Rutin: gün başına onay oranı (onaylanan / planlanan adım, %0–100); planlı adım yoksa null
 export function routineDaily(steps: Task[], approved: (taskId: string, day: string) => boolean, days: string[]): (number | null)[] {
   return days.map((d) => {
