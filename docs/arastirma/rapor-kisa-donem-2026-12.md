@@ -202,3 +202,30 @@ Cümle olmayan yeni arayüz metinleri: "Veri 2 hafta: kısa görünüm"; sayım 
 - Hap adı: kod 2 haftada "Erken sinyal · 2 hafta" verir ("İlk izlenim" 2 haftadan az veride); çizimler koda uydu.
 - Isı haritasında kayıt olmayan gün ile olaysız gün aynı görünür; altındaki not satırıyla telafi edildi.
 - Sayılar elle kurulmuş örnektir; telefon kabuğu yaklaşık çizimdir.
+
+## Üçüncü tur (kullanıcı kararı 15 Aralık 2026)
+
+Önizleme aynı dosya: `tools/tasarim-alternatif/rapor-kisa-donem-2.html` (11 ekran; R1 ekranı ve R1 / R2 karşılaştırması çıktı).
+
+### Adımlar: R2
+
+- Kullanıcı R2'yi seçti ("Moyo K1 tarzı" işaretler). Kullanıldığı yerler: Gelişim › Özet'te açılan rutin kartı (ekran 3) ve yeni danışanın kısa raporu bölüm 2 (ekran 5). Ev Rutinleri sayfası değişmez.
+- **Renk:** tek vurgu yeşil. Dolu daire (onaylandı) `PALETTE.ok` açık değeri `#2F7D4A`; boş halka (planlı, onay yok) gri `#8E8E94` 1,5 px; kısa çizgi (planlı değil) `#C9C9CC`; bugün ince çerçeveli köşeli kutu, sayılmaz; "7 / 9" nötr.
+- **Satır:** adım adı + sayım üstte, 14 işaret altta; satır en az 44 px (çizimde ~60 px), iç boşluk 9–10 px, köşe 8 px; satırlar bir atlayarak `#F6F6F7` zeminli. İşaret 11 px, hücre 17 px (aralık 6 px); pazartesiden önce 9 px ek boşluk. 14 işaret 256 px tutar, 390 px'lik ekranda sığar.
+
+### Uzun dönem (4 hafta ve üstü), bölüm 2: dambıl yerine?
+
+- **L1 (önerim):** adım başına 12 daire, her daire bir hafta; onay oranına göre çeyrek çeyrek dolar (hiç · ¼ · yarı · ¾ · tamamı; yeşil dolgu, gri çerçeve). Üstte sınıf hapı (koddaki adlar: Yerleşen · Gelişen · Değişmedi · Desteğe ihtiyaç duyan), altta tek satır "ilk 4 hafta %a → son 4 hafta %b". 4 haftada bir ek boşluk.
+- **L2:** kısa görünümün son 14 günlük işaretleri + sınıf hapı + aynı yazı; 12 haftanın seyri yalnız rutin çizgisinde.
+
+| Seçenek | Artı | Eksi |
+|---|---|---|
+| L1 | 12 haftanın izi adım adım görünür; seçilen dönemle aynı ölçek, kısa görünümle aynı dil | Çeyrek dolgu yeni bir işaret, açıklama satırı ister; oran çeyreğe yuvarlanır (haftada 5 planlı günde %40 ile %60 aynı "yarı" görünür) |
+| L2 | Kısa görünümle bire bir aynı, yeni işaret yok; gün gün kayıt görünür | 12 haftalık raporda adımın 10 haftası görünmez; hap ve yüzde 12 haftayı, işaretler 2 haftayı anlatır |
+
+26 haftalık seçimde L1 son 12 haftayı gösterir, altında "26 haftanın hepsi Ayrıntı'da"; "ilk 4 → son 4" yazısı seçilen dönemin tamamından gelir.
+
+### rapor.md güncellemesi (Koordinatör)
+
+- §3.3 (c) adım dambılı yerine L1 ya da L2: **kullanıcı kararını bekliyor.** Seçilirse baskı ve aile içerik v2'deki `dumbbell` bölümü için ayrı karar gerekir (bu önizleme yalnız ekranı çizer).
+- Kısa görünümde adımlar R2 (ikinci tur madde 3'teki "R1 ya da R2" → R2), renk ve satır kuralları yukarıdaki gibi.
