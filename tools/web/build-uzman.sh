@@ -30,7 +30,7 @@ BASLIK
 # iPhone / iPad Universal Link (ortak akislar.md 30): e-postadaki https://uzman.moyoapp.com.tr/auth bağlantısı uygulama yüklüyse
 # uygulamayı açar. APPLE_TEAM_ID (10 karakter; gizli değil, dosya herkese açık) Cloudflare › moyo-uzman › Settings › Build ›
 # Variables'a girilir; yoksa dosya yazılmaz, bağlantı tarayıcıda web sayfasını açar. Dosya Cloudflare Access kilidinin dışında olmalı.
-TEAM="${APPLE_TEAM_ID:-}"
+TEAM="${APPLE_TEAM_ID:-GZQ35LWMF4}"   # Team ID gizli değil (kök AASA'da herkese açık); Koordinatör iletisi 14 Aralık 2026
 if [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]]; then
   mkdir -p "$OUT/.well-known"
   printf '{\n  "applinks": {\n    "details": [\n      { "appIDs": ["%s.com.clinicapp.uzman"], "components": [{ "/": "/auth", "comment": "E-posta bağlantıları" }] }\n    ]\n  }\n}\n' "$TEAM" > "$OUT/.well-known/apple-app-site-association"
