@@ -93,8 +93,14 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
                 label: `${l.name}, son ${p.days} gün ${l.value}, ${l.change}` };
           return (
             <View key={`${l.name}-${i}`} style={i > 0 && st.lookLine}>
+              {/* hedef davranışın bütünü: HD1 kartı (sayı ve şerit son 14 gün, kartla aynı kaynak); Bak'ın kendi değişim satırı altında */}
+              {base?.kind === 'behavior' && base.strip ? (
+                <TopicCard flat topic={{ ...base, title: l.name, stage: undefined }} note={{ text: `Son ${p.days} gün: ${l.value} · ${l.change}`, good: l.good }}
+                  accessory={onTopic ? 'forward' : 'none'} onPress={onTopic ? () => onTopic(base.id) : undefined} testID="prep-look" />
+              ) : (
               <TopicCard flat topic={topic} line={!!base && hasLine(base)} sample={false} accessory={base && onTopic ? 'forward' : 'none'}
                 onPress={base && onTopic ? () => onTopic(base.id) : undefined} testID="prep-look" />
+              )}
             </View>
           );
         })}

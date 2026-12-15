@@ -324,7 +324,8 @@ async function login(b, who) {
   // alanda (ilk davranış seçili, satırlar açık); "+" telefonda yüzen düğme, genişte sekme satırının sağında
   const btab = (name) => p.locator(`[role="tab"][aria-label^="${name}"]`).filter({ visible: true });
   // Hedef davranış satırı 7 Aralık 2026'dan beri konu kartı (testID behavior-row); arşivdekiler eski satır
-  const brow = (name) => p.locator('[data-testid="behavior-row"]').filter({ hasText: name }).or(p.getByRole('button', { name, exact: true })).filter({ visible: true });
+  // HD1 (15 Aralık 2026): kartın ortasında gün şeridi var (sütuna dokunmak ipucu gösterir, kartı açmaz); başlık düğmesine dokunulur
+  const brow = (name) => p.locator('[data-testid="behavior-row"]').filter({ hasText: name }).locator('[role="button"]').first().or(p.getByRole('button', { name, exact: true })).filter({ visible: true });
   const fold = (name) => p.locator(`[aria-label^="${name},"]`).filter({ visible: true });
   const shut = async () => { if (BAR) { await closeTop(p); await ensureClosed(p); } };
   await step(p, 'behaviors', async () => { await sec(p, 'Davranışlar ve Olaylar', { wait: 2000 }); }, 'Hedef davranışlar');
@@ -432,7 +433,7 @@ async function login(b, who) {
       const tid = (id) => p.locator(`[data-testid="${id}"]`).filter({ visible: true });
       await step(p, 'summary-watch', async () => { if (!(await tid('topic-behavior').count())) throw new Error('konu kartı yok'); }, 'Hedef davranışlar');
       if (BAR) {
-        await step(p, 'topic-sheet', async () => { await tap(p, tid('topic-behavior').first(), { wait: 1500 }); }, 'İğnele');
+        await step(p, 'topic-sheet', async () => { await tap(p, tid('topic-behavior').first().locator('[role="button"]').first(), { wait: 1500 }); }, 'İğnele');   // başlık: kartın ortası gün şeridi (HD1)
         await step(p, 'topic-pin', async () => { await tap(p, tid('topic-pin'), { last: true }); if (!(await p.locator('[aria-label="İğneyi kaldır"]').filter({ visible: true }).count())) throw new Error('iğne açılmadı'); });
         await closeTop(p); await ensureClosed(p);
         await step(p, 'topic-pill', async () => { if (!(await tid('topic-pill').count())) throw new Error('hap yok'); });

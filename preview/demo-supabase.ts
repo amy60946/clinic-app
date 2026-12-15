@@ -10,7 +10,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SESSION_TABLES, seedSessions, sessionVisible, sessionRpc } from './demo-sessions';
 import { TRAINING_TABLES, TRAINING_DEFAULTS, seedTraining, trainingVisible, trainingRpc } from './demo-training';
-import { BEHAVIOR_TABLES, BEHAVIOR_DEFAULTS, seedBehaviors, seedParentRecords, seedPhaseSteps, behaviorNotifications, behaviorVisible } from './demo-behaviors';
+import { BEHAVIOR_TABLES, BEHAVIOR_DEFAULTS, seedBehaviors, seedLongBehavior, seedParentRecords, seedPhaseSteps, behaviorNotifications, behaviorVisible } from './demo-behaviors';
 import { getWorkspace } from './workspace';
 
 type Row = Record<string, any>;
@@ -394,6 +394,7 @@ function upgrade(x: Db): Db {
   seedNazliRoutine(x);
   seedNewClient(x);
   seedG1Routines(x);
+  seedLongBehavior(x);
   // Dönem birden çok adıma bağlı (7 Aralık 2026, üçüncü tur): Sabah rutininin iki adımı
   seedPhaseSteps(x);
   // Motive etmek (ortak 20261027130000): örnek ailenin onaylı görevlerine ebeveyn gözlemi (eskiler zor, yeniler kolay; bazıları yanıtsız)

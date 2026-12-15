@@ -12,10 +12,10 @@ import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '..
 import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
 import { routineBoard, type RoutineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
-import { dailyBehaviorChart } from '../../lib/trendCharts';
-import { BehaviorView, EvalAdvice, ScaleNote, CountLine, CountBars } from './report/TrendView';
+import { BehaviorView, EvalAdvice, CountBars } from './report/TrendView';
+import { HDStrip, HDValue, HDCaption, HDLegend } from '../../components/HDStrip';
+import { stripValue } from '../../lib/behaviorStrip';
 import { RoutineValue, RoutineBar, RoutineBody, routineLong } from '../../components/RoutineG1';
-import ChartView from './report/ChartView';
 import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
 import { behaviorPill } from '../../lib/behaviorPill';
@@ -26,7 +26,7 @@ import { routineHead } from '../../lib/g1';
 // danışanın bütün bölümlerinde alt çubuğun üstünde ve seans penceresinde küçük bir hap olarak durur. Pencerenin içeriği rapordaki
 // kartın aynısıdır (grafik, Bulgu, Öneri, Ayrıntı); yeni hesap yok. İğne cihazda saklanır (lib/pins.ts).
 // incidents / today: az veride hedef davranışın son 14 günlük ön bulgusu için (Davranış sayfasındaki hapla aynı hesap; 13 Aralık 2026)
-// recent: aynı kaynaktan son 2 hafta (uzun izlenen danışanda açılan kartın günlük grafiği, sayımı ve adım işaretleri; 15 Aralık 2026)
+// recent: artık hesaplanmıyor (hedef davranışta son 14 günü HD1 şeridi gösterir; 15 Aralık 2026); alan eski çağıranlar için duruyor
 export type TopicData = { trend: TrendReport; recent?: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[]; incidents?: TrendInput['incidents']; today?: string };
 export type TopicArgs = { linkId: string; childId: string; child: string; today: string; abc: TrendInput['abc']; sample?: boolean };
 
@@ -35,8 +35,7 @@ export type TopicArgs = { linkId: string; childId: string; child: string; today:
 const topicsOf = (src: Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strategyBehavior'>, args: TopicArgs): TopicData => {
   const trend = buildTrend({ ...src, today: args.today, weeks: DEFAULT_WEEKS, child: args.child });
   const board = routineBoard(src.tasks, src.completions, trend, args.today);
-  const recent = trend.short ? undefined : buildTrend({ ...src, today: args.today, weeks: 2, child: args.child });
-  return { trend, recent, board, ...trendTopics(trend, board), incidents: src.incidents, today: args.today };
+  return { trend, board, ...trendTopics(trend, board), incidents: src.incidents, today: args.today };
 };
 export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | null {
   const [v, setV] = useState<TopicData | null>(() => {
@@ -58,7 +57,9 @@ export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | nu
 // yön etiketi veri rengi: olumlu yeşil, olumsuz kırmızı, değişmedi gri (TopicCard ile aynı)
 const toneOf = (good: boolean | null) => (good === true ? colors.ok : good === false ? colors.danger : colors.muted);
 const d0 = (c: NonNullable<Topic['routine']>) => c.strip[c.strip.length - 1]?.date ?? '';
-const arrow = (t: Topic) => (t.tag && t.tag.dir !== 'few' ? t.tag.text.charAt(0) : '');
+// HD1 hapında yön oku yalnız renkli etikette (olumlu / olumsuz); eski kartta etiketin ilk işareti
+const arrow = (t: Topic) => (t.strip ? (t.strip.tone === 'good' || t.strip.tone === 'bad' ? ((t.strip.last ?? 0) > (t.strip.prev ?? 0) ? '↑' : '↓') : '') : t.tag && t.tag.dir !== 'few' ? t.tag.text.charAt(0) : '');
+const pillValue = (t: Topic) => (t.strip ? `${stripValue(t.strip)}${t.strip.kind === 'n' ? ' olay' : ''}` : t.value === '–' ? 'kayıt yok' : t.value);
 
 /* ---------- Pencerenin içeriği: konunun rapordaki bölümü ---------- */
 
@@ -88,10 +89,10 @@ function Strip({ topic }: { topic: Topic }) {
 // yalnız iki dönemde de en az 3 olay ve %30 farkla. Haftalık rapor kartı altında aynen durur.
 function EarlyBehavior({ c, d }: { c: TrendReport['behaviors'][number]; d: TopicData }) {
   const p = behaviorPill((d.incidents ?? []).filter((i) => i.behavior_id === c.id).map((i) => ({ occurred_at: i.occurred_at, response: i.response, strategy: i.strategy ?? '' })),
-    d.today!, c.downGood);
+    d.today!, c.downGood, true, c.strip);
   return (
     <View style={st.card}>
-      <Text style={st.earlyHead}>{`Ön bulgu · son 2 hafta`}</Text>
+      <Text style={st.earlyHead}>{`Ön bulgu · son ${c.strip?.span ?? 14} gün`}</Text>
       <EvalAdvice good={p.tone === 'good' ? true : p.tone === 'bad' ? false : null} evaluation={p.evaluation} advice={p.advice} />
     </View>
   );
@@ -107,23 +108,42 @@ function ReportLink({ n, onPress }: { n: number; onPress: () => void }) {
 
 // Açılan kart (kullanıcı kararı 15 Aralık 2026): yeni konuda kısa görünüm (günlük grafik, sayım, adım işaretleri). Uzun izlenen
 // konuda son 14 gün (recent) + rapor dönemin Bulgu / Önerisi + "Raporda n hafta ›"; haftalık grafik ve Ayrıntı raporda.
+// Hedef davranışta HD1 (15 Aralık 2026): üstte sayı + gün şeridi, altında "Rapor · son n hafta" bölümü (şeridi olmayan konu eski görünümde).
 export function TopicBody({ topic, d, onReport }: { topic: Topic; d: TopicData; onReport?: () => void }) {
   if (topic.kind === 'behavior') {
     const c = d.trend.behaviors.find((x) => x.id === topic.ref);
-    const c2 = c && !c.daily ? d.recent?.behaviors.find((x) => x.id === topic.ref) : undefined;
-    const dl = c2?.daily;
     const S = d.trend.strategy;
-    if (c && c2 && dl && dl.values.filter((v) => v !== null).length >= 2) {
+    const s = topic.strip;
+    if (c && s) {
+      // HD1 (kullanıcı kararı 15 Aralık 2026): üstte karttaki sayı + gün şeridi + açıklama + etiket; altında raporun bölümü.
+      // Verisi 4 haftadan azsa (s.weekly false) çizgi grafik yok: üstteki şerit yeter, Bulgu / Öneri kalır.
+      const advice = c.daily?.advice ? [...c.advice, c.daily.advice] : c.advice;
       return (
         <View style={{ gap: 12 }}>
-          <Strip topic={topic} />
-          <View style={st.card}>
-            <ScaleNote daily t={d.recent!} days={dl.days.length} />
-            <ChartView make={(w) => dailyBehaviorChart(c2, dl, d.recent!.today, w)} />
-            <CountLine strong={`${dl.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}`} rest={` · ${dl.count.recorded} kayıtlı gün${dl.count.empty ? ` · ${dl.count.empty} gün kayıt yok` : ''}`} />
-            <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={c.evaluation} advice={c.advice} />
-            {!!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
+          <View style={[st.card, { gap: 10 }]} testID="topic-hd">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} accessible accessibilityLabel={topic.label}>
+              <View style={{ flex: 1, minWidth: 0 }}><HDValue strip={s} align="left" big /></View>
+              {topic.stage && <StagePill stage={topic.stage} />}
+            </View>
+            <HDStrip strip={s} />
+            <HDLegend kind={s.kind} />
+            <HDCaption strip={s} />
           </View>
+          {!c.daily && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}
+          <Text style={st.section} accessibilityRole="header">{`Rapor · ${d.trend.short ? `son ${d.trend.dailyDays.filter((x) => x !== d.trend.today).length} gün` : `son ${d.trend.n} hafta`}`}</Text>
+          {s.weekly ? <BehaviorView c={c} t={d.trend} view="u" head={false} /> : (
+            <View style={st.card} testID="topic-report-short">
+              <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={c.evaluation} advice={advice} />
+            </View>
+          )}
+          {!!c.daily && S?.early && S.behaviorId === c.id && (
+            <View style={st.card}>
+              <Text style={st.earlyHead}>{`Stratejiler · son ${c.daily.days.length} gün`}</Text>
+              <CountBars rows={S.early.rows.map((r) => ({ label: r.label, k: r.positive, n: r.responded, unit: 'olumlu', extra: `${r.events} olay` }))} />
+              <Text style={st.small}>Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz.</Text>
+            </View>
+          )}
+          {!c.daily && !!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
         </View>
       );
     }
@@ -268,15 +288,16 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
       <Ionicons name="pin" size={13} color={colors.ink} />
       <Text style={st.pillTitle} numberOfLines={1}>{topic.title}</Text>
       {/* rutinde kapalı kartın sayısı (yüzde ya da kesir), çizgi yok */}
-      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? 'planlı gün yok') : topic.value === '–' ? 'kayıt yok' : topic.value}</Text>
+      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? 'planlı gün yok') : pillValue(topic)}</Text>
       {!!a && <Text style={[st.pillVal, { color: toneOf(topic.good) }]}>{a}</Text>}
-      {!topic.routine && hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
+      {!topic.routine && !topic.strip && hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
       <Ionicons name="chevron-up" size={15} color={colors.muted} />
     </Pressable>
   );
 }
 
 const st = StyleSheet.create({
+  section: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 2 },
   earlyHead: { fontSize: 12, fontWeight: '700', color: colors.blue },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...shadow.card },
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },

@@ -8,6 +8,7 @@ import { sparkPath } from '../lib/routineCards';
 import { hasLine, sparkValues, type Topic } from '../lib/topics';
 import StagePill from './StagePill';
 import { RoutineValue, RoutineBar } from './RoutineG1';
+import { HDStrip, HDValue, HDCaption } from './HDStrip';
 
 // Konu kartı: uygulamadaki tek "kapalı kart" biçimi (kullanıcı kararı 7 Aralık 2026). Ev Rutinleri'ndeki kapalı rutin kartı
 // örnek alındı: solda ad + alt satır, sağda son dönemin değeri; altında 12 haftalık küçük çizgi, "ilk → son" ve yön etiketi.
@@ -16,7 +17,7 @@ import { RoutineValue, RoutineBar } from './RoutineG1';
 // Yön etiketi veri rengidir: olumlu yeşil, olumsuz kırmızı, değişmedi gri (baskıdaki TAG_FG'nin ekran karşılığı)
 const toneOf = (good: boolean | null) => (good === true ? colors.ok : good === false ? colors.danger : colors.muted);
 
-export default function TopicCard({ topic, onPress, accessory = 'forward', line = true, selected, flat, expanded, children, right, style, testID }: {
+export default function TopicCard({ topic, onPress, accessory = 'forward', line = true, selected, flat, expanded, children, right, note, style, testID }: {
   topic: Topic; onPress?: () => void;
   accessory?: 'forward' | 'down' | 'up' | 'none';
   line?: boolean;               // false: küçük çizgi satırı yok (etiket adın altında)
@@ -25,12 +26,15 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
   expanded?: boolean;           // açılır kart (Ev Rutinleri): ekran okuyucuya durum
   children?: React.ReactNode;   // kartın açık içeriği
   right?: React.ReactNode;      // değer sütununun yerine (ör. "Geri al")
+  note?: { text: string; good: boolean | null };   // HD1 kartının altında ek satır (Hazırlık › Bak'ın kendi değişim satırı)
   style?: StyleProp<ViewStyle>; testID?: string;
   sample?: boolean;             // eski ("Örnek gösterim" kalktı); kullanılmıyor, PrepView hâlâ geçiriyor
 }) {
   // Rutin kartı V1 (kullanıcı kararı 15 Aralık 2026): büyük sayı + "15 / 27 adım · son 7 gün" + ince yeşil çubuk; çizgi yok
   const routine = topic.routine;
-  const drawn = !routine && line && hasLine(topic);
+  // Hedef davranış kartı HD1 (kullanıcı kararı 15 Aralık 2026): büyük sayı + gün şeridi + açıklama + etiket hapı; her yerde aynı
+  const hd = !routine ? topic.strip : undefined;
+  const drawn = !routine && !hd && line && hasLine(topic);
   const showTag = !!topic.tag && topic.tag.dir !== 'few';
   const press = ({ pressed }: { pressed: boolean }) => [st.head, pressed && !!onPress && { backgroundColor: colors.inset }];
   return (
@@ -41,9 +45,9 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
           <Text style={st.title} numberOfLines={2}>{topic.title}</Text>
           {!!topic.sub && <Text style={st.small} numberOfLines={1}>{topic.sub}</Text>}
           {topic.stage && <View style={{ marginTop: 4 }}><StagePill stage={topic.stage} /></View>}
-          {!line && showTag && <Text style={[st.tag, { color: toneOf(topic.good), marginTop: 2 }]} numberOfLines={1}>{topic.tag!.text}</Text>}
+          {!line && !hd && showTag && <Text style={[st.tag, { color: toneOf(topic.good), marginTop: 2 }]} numberOfLines={1}>{topic.tag!.text}</Text>}
         </View>
-        {right ?? (routine ? <RoutineValue card={routine} /> : (
+        {right ?? (routine ? <RoutineValue card={routine} /> : hd ? <HDValue strip={hd} /> : (
           <View style={{ alignItems: 'flex-end' }}>
             {topic.value === '–' ? <Text style={st.none}>{topic.stage?.label === 'İlk izlenim' && topic.stage.weeks === 0 ? 'Hafta dolmadı' : 'Kayıt yok'}</Text> : <Text style={st.big}>{topic.value}</Text>}
             <Text style={st.small}>{topic.valueNote}</Text>
@@ -55,6 +59,14 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
       </Pressable>
       {!!routine && (
         <Pressable onPress={onPress} disabled={!onPress} accessible={false} importantForAccessibility="no" style={st.barRow}><RoutineBar card={routine} /></Pressable>
+      )}
+      {!!hd && (
+        <Pressable onPress={onPress} disabled={!onPress} accessible={false} importantForAccessibility="no" style={st.hd}>
+          {/* sütuna dokununca günün değeri; şeridin dışı (boşluk, açıklama, etiket) kartı açar */}
+          <HDStrip strip={hd} />
+          <HDCaption strip={hd} />
+          {!!note && <Text style={[st.tag, { color: toneOf(note.good) }]}>{note.text}</Text>}
+        </Pressable>
       )}
       {drawn && (
         <Pressable onPress={onPress} disabled={!onPress} accessible={false} importantForAccessibility="no" style={st.sparkRow}>
@@ -110,6 +122,7 @@ const st = StyleSheet.create({
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
   none: { fontSize: 13, fontWeight: '600', color: colors.muted, lineHeight: 26 },
   barRow: { paddingHorizontal: 16, paddingBottom: 14 },
+  hd: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
   sparkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   change: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },

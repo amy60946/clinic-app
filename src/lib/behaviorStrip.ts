@@ -22,7 +22,8 @@ export type BehaviorStrip = {
   today: string;
   span: number;                                   // sayının kapsadığı tamamlanmış gün (en çok 14)
   last: number | null; prev: number | null;       // n: olay toplamı; dk: ortalama dakika (süreli olay yoksa null)
-  lastEvents: number; prevEvents: number;         // dönemdeki olay (dk: süresi yazılı olay)
+  lastEvents: number; prevEvents: number;         // dönemdeki olay (sıklıkta sayı toplamı; dk: bütün olaylar)
+  lastTimed: number; prevTimed: number;           // dk: süresi yazılmış olay (ortalama ve renk bunlardan); n: olayla aynı
   hasPrev: boolean;
   recorded: number; missing: number;              // sayının kapsadığı günlerde kayıtlı / kayıtsız gün
   tone: StripTone | null;                         // null: etiket yok (az veri ya da karşılaştırma yok)
@@ -55,17 +56,17 @@ export function behaviorStrip(main: DailyKind, incs: StripInc[], action: Set<str
   const L = inP(lo, yday), P = hasPrev ? inP(prevFrom, addDays(from, -1)) : [];
   const total = (xs: StripInc[]) => (main === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length);
   const durs = (xs: StripInc[]) => xs.map((i) => i.duration_min).filter((x): x is number => x !== null && x !== undefined);
-  let last: number | null, prev: number | null, lastEvents: number, prevEvents: number;
+  let last: number | null, prev: number | null, lastEvents: number, prevEvents: number, lastTimed: number, prevTimed: number;
   if (kind === 'dk') {
     const a = durs(L), b = durs(P);
     last = a.length ? r1(a.reduce((s, x) => s + x, 0) / a.length) : null;
     prev = b.length ? r1(b.reduce((s, x) => s + x, 0) / b.length) : null;
-    lastEvents = a.length; prevEvents = b.length;
+    lastEvents = L.length; prevEvents = P.length; lastTimed = a.length; prevTimed = b.length;
   } else {
-    last = total(L); prev = hasPrev ? total(P) : null; lastEvents = last; prevEvents = prev ?? 0;
+    last = total(L); prev = hasPrev ? total(P) : null; lastEvents = last; prevEvents = prev ?? 0; lastTimed = lastEvents; prevTimed = prevEvents;
   }
   let tone: StripTone | null = null;
-  if (hasPrev && lastEvents >= MIN && prevEvents >= MIN && last !== null && prev !== null) {
+  if (hasPrev && lastTimed >= MIN && prevTimed >= MIN && last !== null && prev !== null) {
     const big = Math.abs(last - prev) / Math.max(last, prev) >= SHIFT;
     const sig = kind === 'dk' ? true : shiftP(last, prev) < ALPHA;
     tone = big && sig ? ((last < prev) === downGood ? 'good' : 'bad') : 'neutral';
@@ -74,7 +75,7 @@ export function behaviorStrip(main: DailyKind, incs: StripInc[], action: Set<str
   const verb = kind === 'dk' ? (up ? 'uzuyor' : 'kısalıyor') : (up ? 'artıyor' : 'azalıyor');
   const tag = tone === null ? null : tone === 'neutral' ? 'Değişmedi' : `${tone === 'good' ? 'Olumlu' : 'Olumsuz'} · ${verb}`;
   return {
-    kind, days: days.map((d, k) => ({ date: d, v: vals[k] })), today, span, last, prev, lastEvents, prevEvents, hasPrev,
+    kind, days: days.map((d, k) => ({ date: d, v: vals[k] })), today, span, last, prev, lastEvents, prevEvents, lastTimed, prevTimed, hasPrev,
     recorded, missing: span - recorded, tone, tag, weekly: start <= addDays(today, -28),
   };
 }
@@ -88,11 +89,13 @@ export function stripValue(s: BehaviorStrip): string {
 export function stripUnit(s: BehaviorStrip): string {
   return s.kind === 'dk' ? 'ort. / olay' : `olay · ${s.span} gün`;
 }
+// Süre türünde olay sayısı; süresi yazılmamış olay varsa söylenir (ortalama yalnız süreli olaylardan)
+export const stripEvents = (s: BehaviorStrip) => (s.lastTimed < s.lastEvents ? `${s.lastEvents} olay, ${s.lastTimed} tanesinde süre` : `${s.lastEvents} olay`);
 // "önceki 14 gün 9 → son 14 gün 5 · 2 gün kayıt yok" ya da "10 günde 8 olay · 3 gün kayıt yok"
 export function stripCaption(s: BehaviorStrip): string {
   const miss = s.missing ? ` · ${s.missing} gün kayıt yok` : '';
   if (s.kind === 'dk') {
-    const ev = `${s.lastEvents} olay`;
+    const ev = stripEvents(s);
     if (s.hasPrev && s.prev !== null) return `önceki 14 gün ort. ${dec(s.prev)} dk → son 14 gün ${s.last === null ? '–' : `${dec(s.last)} dk`} (${ev})${miss}`;
     return `${s.span} günde ${ev}${s.last === null ? '' : `, ort. ${dec(s.last)} dk`}${miss}`;
   }

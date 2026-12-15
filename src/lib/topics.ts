@@ -9,6 +9,7 @@ import type { RoutineBoard, RoutineCard } from './routineCards.ts';
 import { routineHead } from './g1.ts';
 import { half, roundHalfUp } from './trendText.ts';
 import { dataStage, type Stage } from './dataStage.ts';
+import { stripAlt, stripUnit, stripValue, type BehaviorStrip } from './behaviorStrip.ts';
 
 export type Topic = {
   id: string;                       // 'b:<hedef davranış>' | 'r:<rutin>' (rutin dışı adımlar: 'r:__none')
@@ -27,6 +28,8 @@ export type Topic = {
   hollowLast?: boolean;             // günlük çizgide son nokta bugün: içi boş (gün bitmedi; §2.5)
   // Rutin konusunda kartın kendisi (yalnız sunum: kapalı kart V1 = sayı + çubuk, açılınca G1 şeritleri; kullanıcı kararı 15 Aralık 2026)
   routine?: RoutineCard;
+  // Hedef davranışta HD1 özeti (kullanıcı kararı 15 Aralık 2026): kart, pencere, Davranış menüsü, Hazırlık ve hap sayıyı buradan alır
+  strip?: BehaviorStrip;
 };
 
 const KIND_NAME: Record<LogKind, string> = { frequency: 'Sıklık', abc: 'ABC', duration: 'Süre' };
@@ -41,6 +44,17 @@ export function behaviorTopic(c: BehaviorCard, weeks: number): Topic {
   const sub = `${c.kinds.map((k) => KIND_NAME[k]).join(' · ')} · ${c.downGood ? 'azaltılacak' : 'artırılacak'}`;
   // kısa dönem (§2.5): haftalık değeri en çok 2 ise küçük çizgi son 14 gün, gün gün (yeni cümle ya da yön yok)
   const dly = c.daily && c.daily.values.filter((v) => v !== null).length >= 3 ? c.daily : null;
+  // HD1: değer, birim ve etiket son 14 günün şeridinden (bugün sayılmaz); haftalık çizgi kartta yok
+  const s = c.strip;
+  if (s) {
+    const tag: Tag | null = s.tag && s.tone ? { dir: s.tone === 'neutral' ? 'same' : (s.last ?? 0) > (s.prev ?? 0) ? 'up' : 'down', good: s.tone === 'good' ? true : s.tone === 'bad' ? false : null, text: s.tag } : null;
+    return {
+      id: `b:${c.id}`, kind: 'behavior', ref: c.id, title: c.title, sub, value: stripValue(s), valueNote: stripUnit(s), strip: s,
+      series: dly ? dly.values : c.values, scale: 'max', change, weeks, tag, good: tag?.good ?? null,
+      stage: dataStage(c.values.filter((v) => v !== null).length, 6, true),
+      label: stripAlt(`${c.title}, ${sub}`, s),
+    };
+  }
   return {
     id: `b:${c.id}`, kind: 'behavior', ref: c.id, title: c.title, sub, value, valueNote: 'son hafta',
     series: dly ? dly.values : c.values, scale: 'max', change, weeks, tag: c.tag, good: c.tag.good,

@@ -38,7 +38,8 @@ test('HD1: karşılaştırma yalnız izleme iki dönemi kapsıyorsa; az veride e
 test('HD1: süre türünde olay başına ortalama dakika; artırılacak davranışta yön tersine', () => {
   const incs = [inc(2, 1, 10), inc(5, 1, 14), inc(9, 1, 12), inc(12, 1, null), inc(16, 1, 20), inc(19, 1, 24), inc(22, 1, 22)];
   const s = behaviorStrip('duration', incs, new Set(), d(50), today, true);
-  assert.equal(s.kind, 'dk'); assert.equal(s.last, 12); assert.equal(s.prev, 22); assert.equal(s.lastEvents, 3);
+  assert.equal(s.kind, 'dk'); assert.equal(s.last, 12); assert.equal(s.prev, 22); assert.equal(s.lastEvents, 4); assert.equal(s.lastTimed, 3);
+  assert.match(stripCaption(s), /\(4 olay, 3 tanesinde süre\)/);
   assert.equal(stripValue(s), '12 dk'); assert.equal(s.tag, 'Olumlu · kısalıyor');
   const u = behaviorStrip('abc', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 18, 20].map((k) => inc(k)), new Set(), d(40), today, false);
   assert.equal(u.tag, 'Olumlu · artıyor');

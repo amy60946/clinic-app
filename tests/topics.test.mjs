@@ -6,6 +6,7 @@ import { sampleTrendInput } from '../src/lib/trendSample.ts';
 import { routineBoard } from '../src/lib/routineCards.ts';
 import { buildPrep } from '../src/lib/prepCore.ts';
 import { trendTopics, sparkValues, hasLine, pinnedTopic, neighbor } from '../src/lib/topics.ts';
+import { stripValue, stripUnit, stripAlt } from '../src/lib/behaviorStrip.ts';
 
 const TODAY = '2026-12-02';
 const input = sampleTrendInput(TODAY);
@@ -20,9 +21,13 @@ test('örnek aile: hedef davranışlar önce, rutinler sonra; sayılar rapor ve 
   topics.behaviors.forEach((t, i) => {
     const c = trend.behaviors[i];
     assert.equal(t.title, c.title);
-    assert.equal(t.tag, c.tag);
-    assert.equal(t.good, c.tag.good);
-    assert.equal(t.valueNote, 'son hafta');
+    // HD1 (15 Aralık 2026): değer, birim ve etiket son 14 günün şeridinden (kart, pencere, Davranış menüsü ve hap aynı kaynak)
+    assert.equal(t.strip, c.strip);
+    assert.equal(t.value, stripValue(c.strip));
+    assert.equal(t.valueNote, stripUnit(c.strip));
+    assert.equal(t.tag?.text ?? null, c.strip.tag);
+    assert.equal(t.good, c.strip.tone === 'good' ? true : c.strip.tone === 'bad' ? false : null);
+    assert.equal(t.label, stripAlt(`${c.title}, ${t.sub}`, c.strip));
     assert.match(t.sub, /(Sıklık|ABC|Süre).* · (azaltılacak|artırılacak)$/);
     const pair = c.r2 ? [c.r2.m0, c.r2.m1] : c.medians;
     assert.equal(t.change === null, !pair);
