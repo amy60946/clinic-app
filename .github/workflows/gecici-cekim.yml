@@ -24,6 +24,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Uygulamanın son hâli (Moyo Mercek penceresinin dalı)
+        uses: actions/checkout@v4
+        with:
+          ref: claude/gunluk-eksen
+          path: app-src
+          persist-credentials: false
+      - id: surum
+        run: echo "sha=$(git -C app-src rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: onizleme
+        with:
+          path: app-src/preview/out
+          key: onizleme-${{ steps.surum.outputs.sha }}
+      - name: Önizleme derlemesi
+        if: steps.onizleme.outputs.cache-hit != 'true'
+        run: |
+          cd app-src
+          npm ci > /dev/null
+          bash preview/build.sh > /tmp/onizleme.log 2>&1 || (tail -40 /tmp/onizleme.log; exit 1)
+          ls -la preview/out
       - name: Tarayıcı, yazı tipleri, araçlar
         run: |
           sudo apt-get update -qq
@@ -37,6 +57,9 @@ jobs:
       - name: Çekim
         run: |
           export NODE_PATH="$(npm root -g)"
+          export SHOT_URL="file://$GITHUB_WORKSPACE/app-src/preview/out/clinic.html"
+          mkdir -p tools/gecici-cekim/out
+          echo "uygulama: claude/gunluk-eksen ${{ steps.surum.outputs.sha }}" > tools/gecici-cekim/out/surum.txt
           bash tools/gecici-cekim/is.sh > tools/gecici-cekim/out/log.txt 2>&1 || echo "is.sh hata kodu $?" >> tools/gecici-cekim/out/log.txt
           tail -40 tools/gecici-cekim/out/log.txt
       - name: Çıktıları dala yaz

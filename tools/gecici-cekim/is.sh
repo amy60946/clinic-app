@@ -2,7 +2,7 @@
 # Geçici çekim işi: her adım kendi başına; biri düşerse ötekiler sürer. Çıktı günlüğü out/log.txt.
 set -u
 K="$(cd "$(dirname "$0")" && pwd)"; KOK="$(cd "$K/../.." && pwd)"; cd "$KOK"
-export SHOT_URL="file://$K/clinic.html"
+echo "SHOT_URL=$SHOT_URL"
 O="$K/out"; mkdir -p "$O"
 adim() { echo; echo "=== $1"; shift; "$@"; echo "--- çıkış kodu $?"; }
 
