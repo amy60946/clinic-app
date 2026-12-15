@@ -7,6 +7,7 @@ import { Sized } from './charts';
 import { sparkPath } from '../lib/routineCards';
 import { hasLine, sparkValues, type Topic } from '../lib/topics';
 import StagePill from './StagePill';
+import { RoutineValue, RoutineBar } from './RoutineG1';
 
 // Konu kartı: uygulamadaki tek "kapalı kart" biçimi (kullanıcı kararı 7 Aralık 2026). Ev Rutinleri'ndeki kapalı rutin kartı
 // örnek alındı: solda ad + alt satır, sağda son dönemin değeri; altında 12 haftalık küçük çizgi, "ilk → son" ve yön etiketi.
@@ -27,7 +28,9 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
   style?: StyleProp<ViewStyle>; testID?: string;
   sample?: boolean;             // eski ("Örnek gösterim" kalktı); kullanılmıyor, PrepView hâlâ geçiriyor
 }) {
-  const drawn = line && hasLine(topic);
+  // Rutin kartı V1 (kullanıcı kararı 15 Aralık 2026): büyük sayı + "15 / 27 adım · son 7 gün" + ince yeşil çubuk; çizgi yok
+  const routine = topic.routine;
+  const drawn = !routine && line && hasLine(topic);
   const showTag = !!topic.tag && topic.tag.dir !== 'few';
   const press = ({ pressed }: { pressed: boolean }) => [st.head, pressed && !!onPress && { backgroundColor: colors.inset }];
   return (
@@ -40,16 +43,19 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
           {topic.stage && <View style={{ marginTop: 4 }}><StagePill stage={topic.stage} /></View>}
           {!line && showTag && <Text style={[st.tag, { color: toneOf(topic.good), marginTop: 2 }]} numberOfLines={1}>{topic.tag!.text}</Text>}
         </View>
-        {right ?? (
+        {right ?? (routine ? <RoutineValue card={routine} /> : (
           <View style={{ alignItems: 'flex-end' }}>
             {topic.value === '–' ? <Text style={st.none}>{topic.stage?.label === 'İlk izlenim' && topic.stage.weeks === 0 ? 'Hafta dolmadı' : 'Kayıt yok'}</Text> : <Text style={st.big}>{topic.value}</Text>}
             <Text style={st.small}>{topic.valueNote}</Text>
           </View>
-        )}
+        ))}
         {accessory !== 'none' && (
           <Ionicons name={accessory === 'forward' ? 'chevron-forward' : accessory === 'down' ? 'chevron-down' : 'chevron-up'} size={18} color={colors.muted} />
         )}
       </Pressable>
+      {!!routine && (
+        <Pressable onPress={onPress} disabled={!onPress} accessible={false} importantForAccessibility="no" style={st.barRow}><RoutineBar card={routine} /></Pressable>
+      )}
       {drawn && (
         <Pressable onPress={onPress} disabled={!onPress} accessible={false} importantForAccessibility="no" style={st.sparkRow}>
           <SparkRow topic={topic} showTag={showTag} />
@@ -103,6 +109,7 @@ const st = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
   none: { fontSize: 13, fontWeight: '600', color: colors.muted, lineHeight: 26 },
+  barRow: { paddingHorizontal: 16, paddingBottom: 14 },
   sparkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   change: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },

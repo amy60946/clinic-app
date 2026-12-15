@@ -860,7 +860,7 @@ export function buildTrend(r: TrendInput): TrendReport {
           // Kısa görünüm: sayım satırıyla aynı aralık (yarım ilk hafta yerine izlemenin başladığı günden düne kadar)
           const rate = roundHalfUp((l.count.a / l.count.p) * 100);
           keep(l.count.p, l.count.a, rate);
-          evaluation.push(`${l.fresh ? 'İlk izlenim: ' : `Son ${cnt(routineDays.length - 1)} günde `}${nameGen} planlı ${l.count.p} adım gününün ${possLoc(l.count.a)} onay var (%${rate}). Eğilim için en az 5 haftalık kayıt gerekir.`);
+          evaluation.push(`${l.fresh ? 'İlk izlenim: ' : `Son ${cnt(routineDays.length - 1)} günde `}${nameGen} planlı ${cnt(l.count.p)} adımından ${poss(l.count.a)} onaylandı (%${rate}). Eğilim için en az 5 haftalık kayıt gerekir.`);
         } else if (withData.length <= 1) {
           evaluation.push(all1.rate === null
             ? `İlk izlenim: ${isNone ? 'Rutin dışı adımlar' : routineNom(l.title)} için henüz tam hafta kaydı yok.`

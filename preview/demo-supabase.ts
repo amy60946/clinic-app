@@ -251,6 +251,39 @@ function seedNewClient(x: Db) {
   });
 }
 
+// Rutin gösterimi örnekleri (15 Aralık 2026, G1): Ömer'e hafta sonu rutini (2 adım, 10 gün), ilk planlı günü ileride olan haftada
+// 1 gün rutini ve iki tek seferlik adım; Nazlı'ya haftada 1 gün rutini (24 gün; uzun izlenen danışanda az verili rutin).
+// Bir kez kurulur (x.g1Seeded); var olan veriye dokunmaz.
+function seedG1Routines(x: Db) {
+  if (x.g1Seeded) return;
+  x.g1Seeded = true;
+  const isoDowOf = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return ((d.getDay() + 6) % 7) + 1; };   // 1 = Pzt … 7 = Paz
+  const at = (n: number, h: number) => { const t = new Date(); t.setDate(t.getDate() + n); t.setHours(h, 0, 0, 0); return t.toISOString(); };
+  const add = (F: string, C: string, id: string, title: string, emoji: string, start: number, days: number[] | null, reminder: string,
+    routine: [string, string, string, number] | null, approved: number[]) => {
+    if (x.tasks.some((t: Row) => t.id === id)) return;
+    x.tasks.push({ id, family_id: F, title, emoji, skill: 'Sorumluluk', description: '', start_date: day(start), recurring: !!days, end_date: null, reminder,
+      requires_review: true, created_at: ago(-start * 1440), repeat_kind: days ? 'weekly' : 'daily', repeat_days: days ?? [], sort_order: x.tasks.length,
+      ...(routine ? { routine_id: routine[0], routine_title: routine[1], routine_icon: routine[2], routine_position: routine[3] } : {}) });
+    x.task_assignments.push({ task_id: id, child_id: C, family_id: F, difficulty: 'easy', coins: 5 });
+    for (const n of approved) x.completions.push({ id: uuid(), family_id: F, task_id: id, child_id: C, date: day(n), status: 'approved', created_at: now(),
+      child_done_at: at(n, 11), decline_reason: null, reviewed_at: at(n, 12), parent_note: null });
+  };
+  if (x.children.some((c: Row) => c.id === 'c-omer')) {
+    const F = 'demo-family-yeni', C = 'c-omer';
+    const WE = 'd3e5f7a9-2b4c-4d6e-9f8a-0b1c2d3e4f5a', WALK = 'e4f6a8b0-3c5d-4e7f-8a9b-1c2d3e4f5a6b';
+    const weekend = (ok: (k: number) => boolean) => { const out: number[] = []; let k = 0; for (let n = -10; n <= -1; n++) if (isoDowOf(n) >= 6 && ok(k++)) out.push(n); return out; };
+    add(F, C, 'k-g1-oda', 'Odanı topla', '🧸', -10, [6, 7], '10:00', [WE, 'Hafta sonu keyfi', 'sunny-outline', 0], weekend((k) => k % 2 === 0));
+    add(F, C, 'k-g1-park', 'Parkta yürüyüş', '🌳', -10, [6, 7], '11:00', [WE, 'Hafta sonu keyfi', 'sunny-outline', 1], weekend((k) => k === 0));
+    add(F, C, 'k-g1-yuruyus', 'Ailece yürüyüş', '🥾', -1, [isoDowOf(4)], '10:00', [WALK, 'Hafta sonu yürüyüşü', 'walk-outline', 0], []);
+    add(F, C, 'k-g1-disci', 'Dişçi randevusu', '🦷', -3, null, '15:00', null, [-3]);
+    add(F, C, 'k-g1-kitap', 'Kütüphane kitabını geri ver', '📚', -2, null, '16:00', null, []);
+  }
+  if (x.children.some((c: Row) => c.id === 'c-nazli')) {
+    add('demo-family', 'c-nazli', 'k-g1-oyun', 'Ailece masa oyunu', '🎲', -24, [isoDowOf(-3)], '19:00', ['f5a7b9c1-4d6e-4f8a-9b0c-2d3e4f5a6b7c', 'Ailece bir hafta', 'people-outline', 0], [-24, -10, -3]);
+  }
+}
+
 /* ---------- ClinicApp eklemeleri: ekip üyesi deneme hesabı, uzman bildirimleri ---------- */
 
 const MEMBER = 'demo-clinician-2';
@@ -360,6 +393,7 @@ function upgrade(x: Db): Db {
   // Ev Rutinleri'nde rutin kartı (7 Aralık 2026, kullanıcı: "rutin örneği göremedim"): Nazlı'ya "Sabah rutini" (4 adım, 12 hafta)
   seedNazliRoutine(x);
   seedNewClient(x);
+  seedG1Routines(x);
   // Dönem birden çok adıma bağlı (7 Aralık 2026, üçüncü tur): Sabah rutininin iki adımı
   seedPhaseSteps(x);
   // Motive etmek (ortak 20261027130000): örnek ailenin onaylı görevlerine ebeveyn gözlemi (eskiler zor, yeniler kolay; bazıları yanıtsız)

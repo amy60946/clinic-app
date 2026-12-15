@@ -5,7 +5,8 @@
 // Davranış › Hedef davranışlar (çizgisiz), iğnelenen konu hapı. Sayılar raporla aynı kaynaktan (buildTrend, routineBoard);
 // burada yeni hesap yok, yalnız biçim.
 import type { BehaviorCard, LogKind, Tag, TrendReport } from './trendCore.ts';
-import type { RoutineBoard } from './routineCards.ts';
+import type { RoutineBoard, RoutineCard } from './routineCards.ts';
+import { routineHead } from './g1.ts';
 import { half, roundHalfUp } from './trendText.ts';
 import { dataStage, type Stage } from './dataStage.ts';
 
@@ -24,6 +25,8 @@ export type Topic = {
   good: boolean | null;             // etiketin rengi (olumlu / olumsuz / nötr)
   label: string;                    // ekran okuyucu
   hollowLast?: boolean;             // günlük çizgide son nokta bugün: içi boş (gün bitmedi; §2.5)
+  // Rutin konusunda kartın kendisi (yalnız sunum: kapalı kart V1 = sayı + çubuk, açılınca G1 şeritleri; kullanıcı kararı 15 Aralık 2026)
+  routine?: RoutineCard;
 };
 
 const KIND_NAME: Record<LogKind, string> = { frequency: 'Sıklık', abc: 'ABC', duration: 'Süre' };
@@ -51,6 +54,7 @@ export function routineTopics(t: TrendReport, board: RoutineBoard): Topic[] {
   return board.cards.map((card) => {
     const cmp = t.routines?.compare.find((x) => x.id === card.id) ?? null;
     const value = card.week === null ? '–' : `%${card.week}`;
+    const head = routineHead(card, card.strip[card.strip.length - 1]?.date ?? '').label;   // ekran okuyucu: "son 7 günde 27 adımdan 15'i onaylandı, yüzde 56"
     // 3 haftadan az haftalık değer varsa son 14 gün, gün gün, bugün dahil (yön etiketi yok: kısa veride eğilim söylenmez; §2.5)
     // karar raporun rutin çizgisiyle aynı (RoutineLine.daily: pencere en çok 2 hafta ya da adımlar başlayalı en çok 14 gün)
     const weekly = card.rates.filter((v) => v !== null).length;
@@ -59,19 +63,19 @@ export function routineTopics(t: TrendReport, board: RoutineBoard): Topic[] {
     if (daily) {
       const ch = card.prev7 !== null && card.last7 !== null ? `%${card.prev7} → %${card.last7}` : null;
       return {
-        id: `r:${card.id}`, kind: 'routine' as const, ref: card.id, title: card.title, sub: card.sub, value, valueNote: 'son 7 gün',
+        id: `r:${card.id}`, kind: 'routine' as const, ref: card.id, routine: card, title: card.title, sub: card.sub, value, valueNote: 'son 7 gün',
         series: card.daily, scale: 'pct' as const, change: ch, weeks: board.weeks, span: '14 gün · günlük', tag: null, good: null,
         hollowLast: card.daily[card.daily.length - 1] !== null,
         stage: dataStage(weekly, 5, card.steps.length > 0),
-        label: `${card.title}, ${card.sub}, son 7 gün ${card.week === null ? 'planlı gün yok' : `yüzde ${card.week}`}${ch ? `, onay oranı önceki 7 gün yüzde ${card.prev7}, son 7 gün yüzde ${card.last7}` : ''}`,
+        label: `${card.title}, ${card.sub}, ${head}${ch ? `, onay oranı önceki 7 gün yüzde ${card.prev7}, son 7 gün yüzde ${card.last7}` : ''}`,
       };
     }
     const change = card.first !== null && card.last !== null ? `%${card.first} → %${card.last}` : null;
     return {
-      id: `r:${card.id}`, kind: 'routine' as const, ref: card.id, title: card.title, sub: card.sub, value, valueNote: 'son 7 gün',
+      id: `r:${card.id}`, kind: 'routine' as const, ref: card.id, routine: card, title: card.title, sub: card.sub, value, valueNote: 'son 7 gün',
       series: card.rates, scale: 'pct' as const, change, weeks: board.weeks, tag: cmp?.tag ?? null, good: cmp?.tag.good ?? null,
       stage: dataStage(weekly, 5, card.steps.length > 0),
-      label: `${card.title}, ${card.sub}, son 7 gün ${card.week === null ? 'planlı gün yok' : `yüzde ${card.week}`}${change ? `, ${board.weeks} haftada onay oranı ilk 4 hafta yüzde ${card.first}, son 4 hafta yüzde ${card.last}` : ''}${cmp ? `, ${cmp.tag.text}` : ''}`,
+      label: `${card.title}, ${card.sub}, ${head}${change ? `, ${board.weeks} haftada onay oranı ilk 4 hafta yüzde ${card.first}, son 4 hafta yüzde ${card.last}` : ''}${cmp ? `, ${cmp.tag.text}` : ''}`,
     };
   });
 }

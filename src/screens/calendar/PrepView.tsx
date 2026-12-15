@@ -88,7 +88,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
           const base = l.ref ? topics.get(l.ref) : undefined;
           const tag: Tag = { dir: l.good === null ? 'same' : 'up', good: l.good, text: l.change };
           const topic: Topic = base
-            ? { ...base, title: l.name, value: l.value, valueNote: `son ${p.days} gün`, change: '', tag, good: l.good, label: `${l.name}, son ${p.days} gün ${l.value}, ${l.change}` }
+            ? { ...base, routine: undefined, title: l.name, value: l.value, valueNote: `son ${p.days} gün`, change: '', tag, good: l.good, label: `${l.name}, son ${p.days} gün ${l.value}, ${l.change}` }
             : { id: `look:${i}`, kind: 'behavior', ref: '', title: l.name, sub: '', value: l.value, valueNote: `son ${p.days} gün`, series: [], scale: 'max', change: null, weeks: 12, tag, good: l.good,
                 label: `${l.name}, son ${p.days} gün ${l.value}, ${l.change}` };
           return (

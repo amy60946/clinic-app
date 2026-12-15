@@ -12,12 +12,14 @@ import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '..
 import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
 import { routineBoard, type RoutineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
-import { routineChart, dailyRoutineChart, dailyBehaviorChart } from '../../lib/trendCharts';
-import { BehaviorView, EvalAdvice, ScaleNote, Steps, StepMarks, RoutineCounts, CountLine, CountBars } from './report/TrendView';
+import { dailyBehaviorChart } from '../../lib/trendCharts';
+import { BehaviorView, EvalAdvice, ScaleNote, CountLine, CountBars } from './report/TrendView';
+import { RoutineValue, RoutineBar, RoutineBody, routineLong } from '../../components/RoutineG1';
 import ChartView from './report/ChartView';
 import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
 import { behaviorPill } from '../../lib/behaviorPill';
+import { routineHead } from '../../lib/g1';
 
 // Konular (kullanıcı kararı 7 Aralık 2026; 6. tur "T1 → C, T2 → Evet"): hedef davranışlar ve rutinler tek listede (Gelişim › Özet),
 // satıra dokununca o konunun rapordaki bölümü alttan pencerede açılır (yana kaydırınca sıradaki konu), "İğnele" denirse konu
@@ -55,6 +57,7 @@ export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | nu
 
 // yön etiketi veri rengi: olumlu yeşil, olumsuz kırmızı, değişmedi gri (TopicCard ile aynı)
 const toneOf = (good: boolean | null) => (good === true ? colors.ok : good === false ? colors.danger : colors.muted);
+const d0 = (c: NonNullable<Topic['routine']>) => c.strip[c.strip.length - 1]?.date ?? '';
 const arrow = (t: Topic) => (t.tag && t.tag.dir !== 'few' ? t.tag.text.charAt(0) : '');
 
 /* ---------- Pencerenin içeriği: konunun rapordaki bölümü ---------- */
@@ -140,43 +143,27 @@ export function TopicBody({ topic, d, onReport }: { topic: Topic; d: TopicData; 
       </View>
     );
   }
-  const R = d.trend.routines;
-  const line = R ? [...R.lines, ...R.hidden].find((l) => l.id === topic.ref) : undefined;
-  const cmp = R?.compare.find((x) => x.id === topic.ref);
-  const ids = new Set(d.board.cards.find((c) => c.id === topic.ref)?.steps.map((s) => s.task.id) ?? []);
-  const steps = R?.steps.filter((s) => ids.has(s.id)) ?? [];
-  const R2 = line && !line.daily ? d.recent?.routines : undefined;
-  const line2 = R2 ? [...R2.lines, ...R2.hidden].find((l) => l.id === topic.ref) : undefined;
-  if (line && line2?.daily && line2.daily.filter((v) => v !== null).length >= 2) {
-    const steps2 = R2!.steps.filter((s) => ids.has(s.id) && s.marks);
-    return (
-      <View style={{ gap: 12 }}>
-        <Strip topic={topic} />
-        <View style={st.card}>
-          <ScaleNote daily t={d.recent!} />
-          <ChartView make={(w) => dailyRoutineChart([{ ...line2, style: 'solid' }], d.recent!.dailyDays, d.recent!.today, w)} />
-          <RoutineCounts lines={[line2]} />
-          {!!cmp && <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} />}
-          {steps2.length > 0 && <StepMarks steps={steps2} days={d.recent!.dailyDays} today={d.recent!.today} />}
-          {!!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
-        </View>
-      </View>
-    );
-  }
-  const chart = !!line && hasLine(topic);
-  const any = chart || !!cmp?.evaluation.length || !!cmp?.advice.length || steps.length > 0;
+  // Rutin (kullanıcı kararı 15 Aralık 2026): üstte kapalı kartın aynı sayısı ve çubuğu; altında G1 şeridi (kısa dönem gün gün,
+  // uzun dönem hafta hafta + "bu hafta"), Bulgu / Öneri ve hizalı adım satırları. Rutin çizgisi pencerede yok (raporda).
+  const card = topic.routine ?? d.board.cards.find((c) => c.id === topic.ref);
+  const cmp = d.trend.routines?.compare.find((x) => x.id === topic.ref);
+  if (!card) return <View style={st.card}><Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text></View>;
   return (
     <View style={{ gap: 12 }}>
-      <Strip topic={topic} />
-      <View style={st.card}>
-        {!any && <Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text>}
-        {/* kısa dönem (§2.5): rutin en çok 2 haftalıksa gün gün */}
-        {chart && <ScaleNote daily={!!line!.daily} t={d.trend} />}
-        {chart && <ChartView make={(w) => (line!.daily ? dailyRoutineChart([{ ...line!, style: 'solid' }], d.trend.dailyDays, d.trend.today, w) : routineChart([{ ...line!, style: 'solid' }], d.trend.weeks, w))} />}
-        {chart && !!line!.daily && <RoutineCounts lines={[line!]} />}
-        {!!cmp && <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} />}
-        {steps.length > 0 && <Steps steps={steps} t={d.trend} />}
-        {!line?.daily && !!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
+      <View style={[st.card, { gap: 10 }]} accessible accessibilityLabel={topic.label}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, minWidth: 0 }}><RoutineValue card={card} align="left" /></View>
+          {topic.stage && <StagePill stage={topic.stage} />}
+        </View>
+        <RoutineBar card={card} />
+      </View>
+      <View style={[st.card, { gap: 0 }]}>
+        {card.steps.length === 0 ? <Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text> : (
+          <RoutineBody card={card} testID="topic-routine-body"
+            middle={cmp && (cmp.evaluation.length > 0 || cmp.advice.length > 0)
+              ? <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} /> : undefined} />
+        )}
+        {routineLong(card) && !!onReport && <View style={{ marginTop: 12 }}><ReportLink n={d.trend.n} onPress={onReport} /></View>}
       </View>
     </View>
   );
@@ -280,9 +267,10 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
       style={({ pressed }) => [st.pill, pressed && { transform: [{ scale: 0.98 }] }]}>
       <Ionicons name="pin" size={13} color={colors.ink} />
       <Text style={st.pillTitle} numberOfLines={1}>{topic.title}</Text>
-      <Text style={st.pillVal}>{topic.value === '–' ? 'kayıt yok' : topic.value}</Text>
+      {/* rutinde kapalı kartın sayısı (yüzde ya da kesir), çizgi yok */}
+      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? 'planlı gün yok') : topic.value === '–' ? 'kayıt yok' : topic.value}</Text>
       {!!a && <Text style={[st.pillVal, { color: toneOf(topic.good) }]}>{a}</Text>}
-      {hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
+      {!topic.routine && hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
       <Ionicons name="chevron-up" size={15} color={colors.muted} />
     </Pressable>
   );
