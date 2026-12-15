@@ -12,19 +12,22 @@ import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '..
 import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
 import { routineBoard, type RoutineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
-import { routineChart } from '../../lib/trendCharts';
-import { BehaviorView, EvalAdvice, Dumbbells } from './report/TrendView';
-import ChartView from './report/ChartView';
+import { BehaviorView, EvalAdvice, CountBars } from './report/TrendView';
+import { HDStrip, HDValue, HDCaption, HDLegend } from '../../components/HDStrip';
+import { stripValue } from '../../lib/behaviorStrip';
+import { RoutineValue, RoutineBar, RoutineBody, routineLong } from '../../components/RoutineG1';
 import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
 import { behaviorPill } from '../../lib/behaviorPill';
+import { routineHead } from '../../lib/g1';
 
 // Konular (kullanıcı kararı 7 Aralık 2026; 6. tur "T1 → C, T2 → Evet"): hedef davranışlar ve rutinler tek listede (Gelişim › Özet),
 // satıra dokununca o konunun rapordaki bölümü alttan pencerede açılır (yana kaydırınca sıradaki konu), "İğnele" denirse konu
 // danışanın bütün bölümlerinde alt çubuğun üstünde ve seans penceresinde küçük bir hap olarak durur. Pencerenin içeriği rapordaki
 // kartın aynısıdır (grafik, Bulgu, Öneri, Ayrıntı); yeni hesap yok. İğne cihazda saklanır (lib/pins.ts).
 // incidents / today: az veride hedef davranışın son 14 günlük ön bulgusu için (Davranış sayfasındaki hapla aynı hesap; 13 Aralık 2026)
-export type TopicData = { trend: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[]; incidents?: TrendInput['incidents']; today?: string };
+// recent: artık hesaplanmıyor (hedef davranışta son 14 günü HD1 şeridi gösterir; 15 Aralık 2026); alan eski çağıranlar için duruyor
+export type TopicData = { trend: TrendReport; recent?: TrendReport; board: RoutineBoard; behaviors: Topic[]; routines: Topic[]; all: Topic[]; incidents?: TrendInput['incidents']; today?: string };
 export type TopicArgs = { linkId: string; childId: string; child: string; today: string; abc: TrendInput['abc']; sample?: boolean };
 
 // Rapor, Ev Rutinleri ve Hazırlık'la aynı veri (getTrendSource 2 dakika bellekte); args null ise yüklemez.
@@ -53,7 +56,10 @@ export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | nu
 
 // yön etiketi veri rengi: olumlu yeşil, olumsuz kırmızı, değişmedi gri (TopicCard ile aynı)
 const toneOf = (good: boolean | null) => (good === true ? colors.ok : good === false ? colors.danger : colors.muted);
-const arrow = (t: Topic) => (t.tag && t.tag.dir !== 'few' ? t.tag.text.charAt(0) : '');
+const d0 = (c: NonNullable<Topic['routine']>) => c.strip[c.strip.length - 1]?.date ?? '';
+// HD1 hapında yön oku yalnız renkli etikette (olumlu / olumsuz); eski kartta etiketin ilk işareti
+const arrow = (t: Topic) => (t.strip ? (t.strip.tone === 'good' || t.strip.tone === 'bad' ? ((t.strip.last ?? 0) > (t.strip.prev ?? 0) ? '↑' : '↓') : '') : t.tag && t.tag.dir !== 'few' ? t.tag.text.charAt(0) : '');
+const pillValue = (t: Topic) => (t.strip ? `${stripValue(t.strip)}${t.strip.kind === 'n' ? ' olay' : ''}` : t.value === '–' ? 'kayıt yok' : t.value);
 
 /* ---------- Pencerenin içeriği: konunun rapordaki bölümü ---------- */
 
@@ -83,41 +89,101 @@ function Strip({ topic }: { topic: Topic }) {
 // yalnız iki dönemde de en az 3 olay ve %30 farkla. Haftalık rapor kartı altında aynen durur.
 function EarlyBehavior({ c, d }: { c: TrendReport['behaviors'][number]; d: TopicData }) {
   const p = behaviorPill((d.incidents ?? []).filter((i) => i.behavior_id === c.id).map((i) => ({ occurred_at: i.occurred_at, response: i.response, strategy: i.strategy ?? '' })),
-    d.today!, c.downGood);
+    d.today!, c.downGood, true, c.strip);
   return (
     <View style={st.card}>
-      <Text style={st.earlyHead}>{`Ön bulgu · son 2 hafta`}</Text>
+      <Text style={st.earlyHead}>{`Ön bulgu · son ${c.strip?.span ?? 14} gün`}</Text>
       <EvalAdvice good={p.tone === 'good' ? true : p.tone === 'bad' ? false : null} evaluation={p.evaluation} advice={p.advice} />
     </View>
   );
 }
 
-export function TopicBody({ topic, d }: { topic: Topic; d: TopicData }) {
+function ReportLink({ n, onPress }: { n: number; onPress: () => void }) {
+  return (
+    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" style={st.reportLink} testID="topic-report">
+      <Text style={st.reportText}>{`Raporda ${n} hafta ›`}</Text>
+    </Pressable>
+  );
+}
+
+// Açılan kart (kullanıcı kararı 15 Aralık 2026): yeni konuda kısa görünüm (günlük grafik, sayım, adım işaretleri). Uzun izlenen
+// konuda son 14 gün (recent) + rapor dönemin Bulgu / Önerisi + "Raporda n hafta ›"; haftalık grafik ve Ayrıntı raporda.
+// Hedef davranışta HD1 (15 Aralık 2026): üstte sayı + gün şeridi, altında "Rapor · son n hafta" bölümü (şeridi olmayan konu eski görünümde).
+export function TopicBody({ topic, d, onReport }: { topic: Topic; d: TopicData; onReport?: () => void }) {
   if (topic.kind === 'behavior') {
     const c = d.trend.behaviors.find((x) => x.id === topic.ref);
+    const S = d.trend.strategy;
+    const s = topic.strip;
+    if (c && s) {
+      // HD1 (kullanıcı kararı 15 Aralık 2026): üstte karttaki sayı + gün şeridi + açıklama + etiket; altında raporun bölümü.
+      // Verisi 4 haftadan azsa (s.weekly false) çizgi grafik yok: üstteki şerit yeter, Bulgu / Öneri kalır.
+      const advice = c.daily?.advice ? [...c.advice, c.daily.advice] : c.advice;
+      return (
+        <View style={{ gap: 12 }}>
+          <View style={[st.card, { gap: 10 }]} testID="topic-hd">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} accessible accessibilityLabel={topic.label}>
+              <View style={{ flex: 1, minWidth: 0 }}><HDValue strip={s} align="left" big /></View>
+              {topic.stage && <StagePill stage={topic.stage} />}
+            </View>
+            <HDStrip strip={s} />
+            <HDLegend kind={s.kind} />
+            <HDCaption strip={s} />
+          </View>
+          {!c.daily && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}
+          <Text style={st.section} accessibilityRole="header">{`Rapor · ${d.trend.short ? `son ${d.trend.dailyDays.filter((x) => x !== d.trend.today).length} gün` : `son ${d.trend.n} hafta`}`}</Text>
+          {s.weekly ? <BehaviorView c={c} t={d.trend} view="u" head={false} /> : (
+            <View style={st.card} testID="topic-report-short">
+              <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={c.evaluation} advice={advice} />
+            </View>
+          )}
+          {!!c.daily && S?.early && S.behaviorId === c.id && (
+            <View style={st.card}>
+              <Text style={st.earlyHead}>{`Stratejiler · son ${c.daily.days.length} gün`}</Text>
+              <CountBars rows={S.early.rows.map((r) => ({ label: r.label, k: r.positive, n: r.responded, unit: 'olumlu', extra: `${r.events} olay` }))} />
+              <Text style={st.small}>Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz.</Text>
+            </View>
+          )}
+          {!c.daily && !!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
+        </View>
+      );
+    }
     return (
       <View style={{ gap: 12 }}>
         <Strip topic={topic} />
-        {!!c && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}
+        {!!c && !c.daily && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}
         {c ? <BehaviorView c={c} t={d.trend} view="u" head={false} /> : null}
+        {!!c?.daily && S?.early && S.behaviorId === c.id && (
+          <View style={st.card}>
+            <Text style={st.earlyHead}>{`Stratejiler · son ${c.daily.days.length} gün`}</Text>
+            <CountBars rows={S.early.rows.map((r) => ({ label: r.label, k: r.positive, n: r.responded, unit: 'olumlu', extra: `${r.events} olay` }))} />
+            <Text style={st.small}>Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz.</Text>
+          </View>
+        )}
+        {!!c && !c.daily && !!onReport && <ReportLink n={d.trend.n} onPress={onReport} />}
       </View>
     );
   }
-  const R = d.trend.routines;
-  const line = R ? [...R.lines, ...R.hidden].find((l) => l.id === topic.ref) : undefined;
-  const cmp = R?.compare.find((x) => x.id === topic.ref);
-  const ids = new Set(d.board.cards.find((c) => c.id === topic.ref)?.steps.map((s) => s.task.id) ?? []);
-  const steps = R?.steps.filter((s) => ids.has(s.id)) ?? [];
-  const chart = !!line && hasLine(topic);
-  const any = chart || !!cmp?.evaluation.length || !!cmp?.advice.length || steps.length > 0;
+  // Rutin (kullanıcı kararı 15 Aralık 2026): üstte kapalı kartın aynı sayısı ve çubuğu; altında G1 şeridi (kısa dönem gün gün,
+  // uzun dönem hafta hafta + "bu hafta"), Bulgu / Öneri ve hizalı adım satırları. Rutin çizgisi pencerede yok (raporda).
+  const card = topic.routine ?? d.board.cards.find((c) => c.id === topic.ref);
+  const cmp = d.trend.routines?.compare.find((x) => x.id === topic.ref);
+  if (!card) return <View style={st.card}><Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text></View>;
   return (
     <View style={{ gap: 12 }}>
-      <Strip topic={topic} />
-      <View style={st.card}>
-        {!any && <Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text>}
-        {chart && <ChartView make={(w) => routineChart([{ ...line!, style: 'solid' }], d.trend.weeks, w)} />}
-        {!!cmp && <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} />}
-        {steps.length > 0 && <Dumbbells steps={steps} view="u" />}
+      <View style={[st.card, { gap: 10 }]} accessible accessibilityLabel={topic.label}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, minWidth: 0 }}><RoutineValue card={card} align="left" /></View>
+          {topic.stage && <StagePill stage={topic.stage} />}
+        </View>
+        <RoutineBar card={card} />
+      </View>
+      <View style={[st.card, { gap: 0 }]}>
+        {card.steps.length === 0 ? <Text style={st.body}>Bu rutin için henüz yeterli kayıt yok.</Text> : (
+          <RoutineBody card={card} testID="topic-routine-body"
+            middle={cmp && (cmp.evaluation.length > 0 || cmp.advice.length > 0)
+              ? <EvalAdvice good={cmp.tag.dir === 'few' ? null : cmp.tag.good} evaluation={cmp.evaluation} advice={cmp.advice} /> : undefined} />
+        )}
+        {routineLong(card) && !!onReport && <View style={{ marginTop: 12 }}><ReportLink n={d.trend.n} onPress={onReport} /></View>}
       </View>
     </View>
   );
@@ -158,9 +224,9 @@ function PinButton({ on, onPress }: { on: boolean; onPress: () => void }) {
 
 /* ---------- Alttan pencere (danışan sayfası) ---------- */
 
-export function TopicSheet({ d, id, onChange, onClose, pin, onPin }: {
+export function TopicSheet({ d, id, onChange, onClose, pin, onPin, onReport }: {
   d: TopicData; id: string; onChange: (id: string) => void; onClose: () => void;
-  pin?: string | null; onPin?: (id: string | null) => void;
+  pin?: string | null; onPin?: (id: string | null) => void; onReport?: () => void;
 }) {
   const topic = d.all.find((x) => x.id === id);
   useEffect(() => { if (topic) track('topic.open', { kind: topic.kind }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -170,7 +236,7 @@ export function TopicSheet({ d, id, onChange, onClose, pin, onPin }: {
     <BottomSheet title={topic.title} sub={topic.sub} onClose={onClose} testID="topic-sheet"
       right={onPin ? <PinButton on={pinned} onPress={() => { onPin(pinned ? null : id); track('topic.pin', { on: !pinned, kind: topic.kind }); }} /> : undefined}>
       <SwipeTabs ids={d.all.map((x) => x.id)} value={id} onChange={onChange} name="topic" style={{ gap: 12, minHeight: 220 }}>
-        <TopicBody topic={topic} d={d} />
+        <TopicBody topic={topic} d={d} onReport={onReport} />
       </SwipeTabs>
       <Pager d={d} id={id} onChange={onChange} />
     </BottomSheet>
@@ -221,15 +287,17 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
       style={({ pressed }) => [st.pill, pressed && { transform: [{ scale: 0.98 }] }]}>
       <Ionicons name="pin" size={13} color={colors.ink} />
       <Text style={st.pillTitle} numberOfLines={1}>{topic.title}</Text>
-      <Text style={st.pillVal}>{topic.value === '–' ? 'kayıt yok' : topic.value}</Text>
+      {/* rutinde kapalı kartın sayısı (yüzde ya da kesir), çizgi yok */}
+      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? 'planlı gün yok') : pillValue(topic)}</Text>
       {!!a && <Text style={[st.pillVal, { color: toneOf(topic.good) }]}>{a}</Text>}
-      {hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
+      {!topic.routine && !topic.strip && hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
       <Ionicons name="chevron-up" size={15} color={colors.muted} />
     </Pressable>
   );
 }
 
 const st = StyleSheet.create({
+  section: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 2 },
   earlyHead: { fontSize: 12, fontWeight: '700', color: colors.blue },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...shadow.card },
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
@@ -238,6 +306,8 @@ const st = StyleSheet.create({
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12, ...shadow.card },
+  reportLink: { minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  reportText: { fontSize: 14, fontWeight: '700', color: colors.text },
   pager: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pagerBtn: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
   pagerText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.text },

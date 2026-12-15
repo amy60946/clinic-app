@@ -5,8 +5,12 @@
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
 import type { TrendReport, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
 import type { PrepReport, PrepRow } from './prepCore.ts';
-import { behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
+import { behaviorChart, dailyBehaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
+import { dayCells, markCells, type G1Cell } from './g1.ts';
+
+// Günlük görünümde gün sayısı bugünsüz (bugün kesikli çizilir, sayılmaz)
+const doneDays = (days: string[], today: string) => days.filter((d) => d !== today).length;
 
 export type TrendHtmlOptions = {
   view: 'u' | 'a';               // uzman ya da aile görünümü
@@ -17,6 +21,7 @@ export type TrendHtmlOptions = {
   familyNote?: string;           // uzmanın aileye notu (aile görünümü, "Uzmanınızın notu")
   aiComment?: string | null;     // aile için yorum, yalnız eklendiyse ("Uzmanınızın yorumu")
   prep?: PrepReport | null;      // verilirse (yalnız uzman) R2 yeni sayfada eklenir
+  partial?: boolean;             // "Gün" görünümünde yalnız verisi 4 haftadan az konular: zaman, strateji ve veri kiti bölümleri basılmaz
 };
 
 const esc = (s: string | number) =>
@@ -88,7 +93,12 @@ function behaviorLegend(view: 'u' | 'a', phases: boolean): string {
 
 function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
   const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>`;
-  const fig = `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
+  // "Gün" görünümü (t.mode 'days'): son 14 gün, gün gün; grafik en az iki değerle çizilir (ekrandaki kural)
+  const dly = t.mode === 'days' ? c.daily : null;
+  const fig = dly
+    ? `${dly.values.filter((v) => v !== null).length >= 2 ? `<p class="dip">Son ${doneDays(dly.days, t.today)} gün · günlük</p><figure class="grafik">${chartSvg(dailyBehaviorChart(c, dly, t.today))}</figure>` : ''}${
+      view === 'u' ? `<p class="sayim"><b>${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}</b> · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}</p>` : ''}`
+    : `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
   const body = view === 'u'
     ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(c.advice.length > 1 ? 'Öneriler' : 'Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
     : block('Bu dönemde', [c.family]);
@@ -102,7 +112,9 @@ function behaviorsSection(t: TrendReport, view: 'u' | 'a', ekRef: (title: string
   }
   const cards = t.behaviors.map((c) => behaviorCardHtml(c, t, view, ekRef));
   const empties = t.emptyBehaviors.length ? `<div class="blok bos">${t.emptyBehaviors.map((x) => `<p class="satir">${esc(x)}</p>`).join('')}</div>` : '';
-  const legend = cards.length ? behaviorLegend(view, t.behaviors.some((c) => c.phases.length > 0)) : '';
+  const legend = !cards.length ? '' : t.mode === 'days'
+    ? `<div class="lejant"><span>${SYM.session} ${view === 'u' ? 'yapılan seans' : 'uzmanınızla seans yapılan gün'}</span><span>içi boş işaret: bugün (gün bitmedi)</span><span>boş gün: kayıt yok</span></div>`
+    : behaviorLegend(view, t.behaviors.some((c) => c.phases.length > 0));
   if (!cards.length) return section('1', 'Hedef davranışlar', empties);
   return section('1', 'Hedef davranışlar', `${legend}${cards[0]}`, cards.slice(1).join(''), empties);
 }
@@ -125,8 +137,62 @@ function dumbbell(steps: StepRow[], view: 'u' | 'a'): string {
   return `<div class="lst" style="--c:${cols};--m:${colsM}">${head}${rows}</div>`;
 }
 
+// G1 mini sütun şeridi, baskı (ekrandaki components/G1.tsx ile aynı işaret; renkler açık görünümün değerleri = PALETTE.x[0]):
+// gri zemin = planlı, yeşil dolgu = onay payı, boş zemin = onay yok, tabanda kısa çizgi = planlı değil, kesikli çerçeve = bugün.
+const G1C = { track: '#E4E4E7', ok: '#2F7D4A', dash: '#8E8E94', off: '#C9C9CC', num: '#5C5C5C', now: '#171717' };
+const G1_SLOT = 17, G1_BAR = 7, G1_H = 13, G1_GAP = 9;
+function g1Mark(x: number, y: number, c: Pick<G1Cell, 'v' | 'today'>): string {
+  const bx = (x + (G1_SLOT - G1_BAR) / 2).toFixed(1);
+  if (c.today) return `<rect x="${(Number(bx) + 0.5).toFixed(1)}" y="${y + 0.5}" width="${G1_BAR - 1}" height="${G1_H - 1}" rx="2" fill="none" stroke="${G1C.dash}" stroke-width="1" stroke-dasharray="2 1.5"/>`;
+  if (c.v === null) return `<rect x="${bx}" y="${y + G1_H - 2}" width="${G1_BAR}" height="2" rx="1" fill="${G1C.off}"/>`;
+  const h = c.v >= 1 ? G1_H : c.v <= 0 ? 0 : Math.max(2, Math.round(c.v * G1_H * 10) / 10);
+  return `<rect x="${bx}" y="${y}" width="${G1_BAR}" height="${G1_H}" rx="2" fill="${G1C.track}"/>${
+    h > 0 ? `<rect x="${bx}" y="${(y + G1_H - h).toFixed(1)}" width="${G1_BAR}" height="${h}" rx="${h >= G1_H ? 2 : 1}" fill="${G1C.ok}"/>` : ''}`;
+}
+function g1Svg(cells: G1Cell[], numbers: boolean, alt: string): string {
+  const top = numbers ? 13 : 0, H = top + G1_H + 2;
+  let x = 0;
+  const parts: string[] = [];
+  for (const c of cells) {
+    if (c.gap) x += G1_GAP;
+    if (numbers && c.num) parts.push(`<text x="${x + G1_SLOT / 2}" y="9" text-anchor="middle" font-size="8.5" font-family="Helvetica,Arial,sans-serif" fill="${c.today ? G1C.now : G1C.num}"${c.today ? ' font-weight="700"' : c.weekend ? ' opacity="0.6"' : ''}>${esc(c.num)}</text>`);
+    parts.push(g1Mark(x, top + 1, c));
+    x += G1_SLOT;
+  }
+  return `<svg class="g1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x} ${H}" width="${x}" height="${H}" role="img" aria-label="${esc(alt)}">${parts.join('')}</svg>`;
+}
+const g1Key = (c: Pick<G1Cell, 'v' | 'today'>, text: string) =>
+  `<span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${G1_SLOT} ${G1_H + 2}" width="${G1_SLOT}" height="${G1_H + 2}" aria-hidden="true">${g1Mark(0, 1, c)}</svg> ${text}</span>`;
+
+// "Gün" görünümünün bölüm 2'si: rutin başına gün şeridi + sayım, altında adım satırları (ikili işaret, sayı kesirle "a / b")
+function routinesDaySection(R: RoutineSection, t: TrendReport, view: 'u' | 'a'): string {
+  const days = t.dailyDays, hasToday = days.includes(t.today);
+  const legend = `<div class="lejant">${g1Key({ v: 1 }, 'hepsi onaylandı')}${g1Key({ v: 0.5 }, 'bir kısmı')}${g1Key({ v: 0 }, 'planlı, onay yok')}${g1Key({ v: null }, 'planlı değil')}${
+    hasToday ? g1Key({ v: null, today: true }, 'bugün (sayılmaz)') : ''}</div>`;
+  const cards = R.lines.map((l) => {
+    const strip = l.dayAP
+      ? g1Svg(dayCells(days.map((d, k) => ({ date: d, a: l.dayAP![k]?.a ?? 0, p: l.dayAP![k]?.p ?? 0 })), t.today), true,
+        `${l.title}, son ${doneDays(days, t.today)} gün${l.count ? `: planlı ${l.count.p} adımdan ${l.count.a} tanesi onaylandı` : ''}`)
+      : '';
+    const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün</p>` : '';
+    // adım satırı rutinine adla bağlanır (StepRow'da rutin kimliği yok); rutin dışı adımların çizgi adı "Rutin dışı adımlar"
+    const steps = R.steps.filter((s) => (s.routine === l.title || (s.routine === 'Rutin dışı' && l.title === 'Rutin dışı adımlar')) && s.marks);
+    const rows = steps.map((s) => `<div class="g1r"><div class="ad">${esc(s.title)}</div><div>${
+      g1Svg(markCells(s.marks!, days, t.today), false, `${s.title}: planlı ${s.markCount?.p ?? 0} günün ${s.markCount?.a ?? 0} tanesi onaylandı`)}</div><div class="n">${
+      s.markCount && s.markCount.p > 0 ? `${s.markCount.a} / ${s.markCount.p}` : '—'}</div></div>`).join('');
+    return `<div class="g1k"><h4>${esc(l.title)}</h4><div class="alt">Son ${doneDays(days, t.today)} gün · gün gün</div>${strip}${count}${
+      rows ? `<div class="g1l"><div class="g1r hd"><div>Adım</div><div></div><div class="n">Onaylanan / planlı gün</div></div>${rows}</div>` : ''}</div>`;
+  }).join('');
+  const text = view === 'u'
+    ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}${
+      block(R.stepEvaluation.length > 1 ? 'Adımlar · bulgular' : 'Adımlar · bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Adımlar · öneriler' : 'Adımlar · öneri', R.stepAdvice)}`
+    : block('Bu dönemde', R.family);
+  return section('2', 'Rutin adımları', `<div class="kart"><div class="kbas"><div class="kad"><h3>Rutin başına gün gün onay</h3><div class="alt">Her sütun bir gün: onaylanan adım ÷ planlı adım. Bugün sayılmaz.</div></div></div>${legend}${cards}${text}</div>`);
+}
+
 function routinesSection(R: RoutineSection | null, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
   if (!R) return section('2', 'Rutin adımları', '<p class="satir">Rutin yok.</p>');
+  if (t.mode === 'days' && R.lines.length > 0 && R.lines.every((l) => !!l.dayAP)) return routinesDaySection(R, t, view);
   const anyAdd = R.lines.some((l) => l.adds.length);
   const legend = `<div class="lejant">${R.lines.map((l) => `<span>${SYM.line(routineDash(l.style))} ${esc(l.title)}</span>`).join('')}${anyAdd ? `<span>${SYM.added} adım eklendi</span>` : ''}</div>`;
   const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks))}</figure>` : '';
@@ -334,6 +400,14 @@ figure svg{display:block;width:100%;height:auto}
 .dip{color:#5A6274;font-size:8.5pt;margin:6px 0 2px}
 .dip b{color:#4A4670}
 .satir{color:#5A6274;margin:0 0 4px}
+.sayim{color:#5A6274;font-size:9.5pt;margin:4px 0 6px}.sayim b{color:#16113A}
+svg.g1{display:block;max-width:100%;height:auto}
+.g1k{margin:10px 0 12px;break-inside:avoid;page-break-inside:avoid}.g1k h4{margin:0;font-size:10.5pt}.g1k .alt{margin-bottom:5px}
+.g1l{margin-top:6px}
+.g1r{display:grid;grid-template-columns:minmax(0,1fr) auto 124px;column-gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid #EEF0F4}
+.g1r.hd{font-size:8.5pt;color:#5A6274;font-weight:600;border-bottom:1px solid #D9DCE3}
+.g1r .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lejant svg{vertical-align:-3px}
 .ekref{margin-top:7px;padding-top:5px;border-top:1px dashed #E1E0EB;font-size:9pt;color:#5A6274}
 .lst{margin:4px 0 2px}
 .lst .row{display:grid;grid-template-columns:var(--c);column-gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #EEF0F4}
@@ -403,7 +477,7 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
   const eks: Ek[] = [];
   // Ayrıntı kutusu basılmaz; yerinde ek numarası, içerik sonda (Y3). Numara rapordaki sırayla verilir.
   const ekRef = (title: string, details: Detail[]) => {
-    if (view !== 'u' || !details.length) return '';
+    if (view !== 'u' || !details.length || t.mode === 'days') return '';   // "Gün" görünümünde Ayrıntı yok (ekrandaki gibi)
     const n = eks.length + 1;
     eks.push({ n, title, details });
     return `<div class="ekref">Ayrıntı ekte · Ek ${n}</div>`;
@@ -419,15 +493,16 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
       t.adequacy.warnings.map((w) => `<span class="rozet uyari">${esc(w)}</span>`).join('')}</div></div>`
     : '';
   const summary = view === 'u'
-    ? (t.digest.length ? `<div class="ozet"><div class="lbl">Özet ve öneriler · son ${t.n} hafta</div><table class="dg">${t.digest.map((r) =>
+    ? (t.digest.length ? `<div class="ozet"><div class="lbl">Özet ve öneriler · son ${t.mode === 'days' ? `${doneDays(t.dailyDays, t.today)} gün` : `${t.n} hafta`}</div><table class="dg">${t.digest.map((r) =>
       `<tr${r.key === 'session' ? ' class="sn"' : ''}><th>${esc(r.label)}</th><td>${r.parts.map((x) => (x.section ? `<b>${esc(x.text)}</b>` : esc(x.text))).join('')}</td></tr>`).join('')}</table></div>` : '')
     : (t.family.length ? `<div class="ozet"><div class="lbl">Kısaca</div><ul>${t.family.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
 
   const s1 = behaviorsSection(t, view, ekRef);
   const s2 = routinesSection(t.routines, t, view, ekRef);
-  const s3 = timeSection(t.time, t, view, ekRef);
-  const s4 = strategySection(t.strategy, t, view, o.child, ekRef);
-  const s4b = view === 'u' && t.strategy?.kit ? kitSection(t.strategy.kit, ekRef) : '';
+  const s3 = o.partial ? '' : timeSection(t.time, t, view, ekRef);
+  const s4 = o.partial ? '' : strategySection(t.strategy, t, view, o.child, ekRef);
+  const s4b = !o.partial && view === 'u' && t.strategy?.kit ? kitSection(t.strategy.kit, ekRef) : '';
+  const part = o.partial ? '<p class="sayim"><b>Verisi 4 haftadan az olan konular</b></p>' : '';
 
   let closing = '';
   if (view === 'u') {
@@ -446,5 +521,5 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
     : '';
   const r2 = view === 'u' && o.prep ? `<div class="yeni">${buildPrepHtml(o.prep, o.child)}</div>` : '';
 
-  return doc(`${t.title} – ${o.child}`, `${head}${adequacy}${summary}${s1}${s2}${s3}${s4}${s4b}${closing}${footer}${annex}${r2}`);
+  return doc(`${t.title} – ${o.child}`, `${head}${part}${adequacy}${summary}${s1}${s2}${s3}${s4}${s4b}${closing}${footer}${annex}${r2}`);
 }

@@ -108,7 +108,12 @@ test('kısa veri: 3 haftadan az haftalık değerde çizgi son 14 günden, tek se
   assert.equal(card.prev7, 50);
   assert.equal(card.last7, Math.floor((7 + 5) / 14 * 100 + 0.5));
   const topic = routineTopics(trend, b).find((t) => t.ref === 'r1');
-  assert.equal(topic.span, '14 gün');
+  assert.equal(topic.span, '14 gün · günlük');   // §2.5 kısa dönem: başlıkta ölçek
+  // günlük çizgi bugün dahil: dün sondan bir önceki gün, bugün (onay yok, adımlar planlı) %0 ve içi boş
+  assert.equal(card.daily.length, 14);
+  assert.equal(card.daily[12], 100);
+  assert.equal(card.daily[13], 0);
+  assert.equal(topic.hollowLast, true);
   assert.equal(topic.tag, null);
   assert.ok(hasLine(topic));
   const once = b.cards.find((c) => c.id === '__none').steps[0].once;

@@ -243,3 +243,28 @@ function toneWav(seconds: number): string {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return `data:audio/wav;base64,${btoa(bin)}`;
 }
+
+// HD1 (15 Aralık 2026): Nazlı'da uzun süredir izlenen bir hedef davranış olsun (açılan pencerede haftalık çizgi ve dönem
+// çizgisi görünsün). "Ekranı kapatırken ağlama" (ABC + Süre) 10 hafta önce başlamış sayılır; eski haftalarda sayısı ve süresi azalan olaylar eklenir.
+// Kendi bayrağıyla bir kez çalışır (önceden kurulmuş önizleme deposunda da).
+export function seedLongBehavior(x: Row) {
+  if (x.longBehaviorSeeded) return;
+  const link = x.clinic_links.find((l: Row) => l.id === 'demo-link');
+  const b = link && x.clinic_target_behaviors.find((t: Row) => t.link_id === link.id && t.title === 'Ekranı kapatırken ağlama');
+  if (!b) return;
+  x.longBehaviorSeeded = true;
+  b.started_at = ago(70 * 1440); b.created_at = ago(70 * 1440);
+  const parent = x.profiles.filter((p: Row) => p.family_id === link.family_id)
+    .sort((a: Row, c: Row) => String(a.created_at).localeCompare(String(c.created_at)))[0];
+  const perWeek = [6, 6, 5, 5, 4, 4, 3, 3];          // 10 hafta önce … 3 hafta önce
+  const pre = ['Tablet süresi bitti', 'Çizgi film bitince televizyon kapatıldı', 'Yemeğe çağrıldı'];
+  perWeek.forEach((n, w) => {
+    for (let i = 0; i < n; i++) {
+      const day = 70 - w * 7 - [0, 2, 4, 1, 3, 5][i % 6];
+      const occurred = at(day, 18 + (i % 3), 10 * i);
+      x.behavior_incidents.push({ id: uid(), link_id: link.id, family_id: link.family_id, child_id: link.child_id, behavior_id: b.id, log_type: 'abc',
+        other_behavior: '', occurred_at: occurred, count: null, duration_min: Math.max(4, 16 - w - (i % 3)), antecedent: pre[i % 3], consequence: 'Ağladı, sonra sakinleşti',
+        strategy: i % 2 ? '5 dakika önce uyar' : '', response: i % 2 ? 4 : 2, reporter_id: parent?.id ?? null, reporter_name: parent?.name ?? '', created_at: occurred });
+    }
+  });
+}

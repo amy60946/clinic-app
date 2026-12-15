@@ -42,7 +42,7 @@ function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
   );
   const list = (
     <View style={{ gap: 18 }}>
-      {group(`Hedef davranışlar · son ${topics.trend.n} hafta`, topics.behaviors, "Hedef davranış yok; Davranış bölümünden ekleyebilirsin.")}
+      {group(topics.behaviors.some((t) => t.strip) ? 'Hedef davranışlar · son 14 gün' : `Hedef davranışlar · son ${topics.trend.n} hafta`, topics.behaviors, "Hedef davranış yok; Davranış bölümünden ekleyebilirsin.")}
       {group('Rutinler', topics.routines, data.sample ? 'Rutin yok.' : "Son 4 haftada planlı adım yok.")}
       {!!openReport && (
         <Pressable onPress={() => { track('summary.trend_open'); openReport(); }} accessibilityRole="link" hitSlop={6} style={{ alignSelf: 'flex-start' }}>
@@ -64,7 +64,7 @@ function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
           <View style={{ width: 360 }}>{list}</View>
           <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
             <Text style={styles.pickedTitle}>{picked.title}</Text>
-            <TopicBody topic={picked} d={topics} />
+            <TopicBody topic={picked} d={topics} onReport={openReport} />
           </View>
         </View>
       ) : list}

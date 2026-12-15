@@ -494,7 +494,8 @@ export default function ClientScreen({
         </View>
       )}
       {!!ctx && !!topics && !!topicOpen && (
-        <TopicSheet d={topics} id={topicOpen} onChange={setTopicOpen} onClose={() => setTopicOpen(null)} pin={pin} onPin={setPin} />
+        <TopicSheet d={topics} id={topicOpen} onChange={setTopicOpen} onClose={() => setTopicOpen(null)} pin={pin} onPin={setPin}
+          onReport={() => { setTopicOpen(null); go('report'); }} />
       )}
       {!!footer && <View pointerEvents="box-none" style={[styles.footer, sidebar && { left: SIDE_W }, bar && { bottom: TAB_BAR_CLEARANCE }]}>{footer}</View>}
       {overlay}
