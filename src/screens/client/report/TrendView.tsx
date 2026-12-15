@@ -114,6 +114,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
               <>
                 <Text style={st.key}>{`${t.time.total} olay · gün × gün bölümü`}</Text>
                 <Heat grid={t.time.grid} level={t.time.level} hot={t.time.hot} plain />
+                <Text style={st.small}>{t.time.early.note}</Text>
                 <EvalAdvice evaluation={t.time.early.evaluation} advice={t.time.early.advice} />
               </>
             ) : <Text style={st.body}>{t.time.line}</Text>) : u ? (
@@ -145,7 +146,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
               <>
                 {!(t.strategy.choices.length > 1 && strategyPick) && <Text style={st.cardSub}>{t.strategy.behaviorTitle}</Text>}
                 <CountBars rows={t.strategy.early.rows.map((r) => ({ label: r.label, k: r.positive, n: r.responded, unit: 'olumlu', extra: `${r.events} olay` }))} />
-                <Text style={st.small}>Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz.</Text>
+                <Text style={st.small}>Olumlu: tepkisi "iyi" ya da "çok iyi" işaretlenen olay. Tepkisi işaretlenmeyen sayılmaz. Pay ve "genelin üzerinde / altında" etiketi en az 10 stratejili olayla yazılır.</Text>
                 <EvalAdvice evaluation={t.strategy.early.evaluation} advice={t.strategy.early.advice} />
               </>
             ) : <Text style={st.body}>{t.strategy.line}</Text>) : (
@@ -683,6 +684,7 @@ function TriggerEarly({ e }: { e: NonNullable<KitTriggers['early']> }) {
   return (
     <>
       <CountBars rows={e.rows.map((r) => ({ label: r.label, k: r.events, n: e.chosen, unit: 'olay' }))} />
+      <Text style={st.small}>Pay, önce / sonra ve durum başına strateji en az 10 listeden seçimli olayla yazılır.</Text>
       <EvalAdvice evaluation={e.evaluation} advice={[]} />
     </>
   );

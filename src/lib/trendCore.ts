@@ -185,7 +185,7 @@ export type TimeSection = {
   evaluation: string[]; advice: string[]; family: string | null; details: Detail[];
   focus: { cluster: 'hafta içi' | 'hafta sonu'; part: Part; k: number } | null;
   // Eşik altında ekranda sayılı ısı haritası + taslak Bulgu / Öneri (yalnız ekran; baskıda `line`)
-  early: { evaluation: string[]; advice: string[] } | null;
+  early: { evaluation: string[]; advice: string[]; note: string } | null;
 };
 export type StrategyRow = { label: string; events: number; responded: number; positive: number; pct: number | null; tag: 'above' | 'below' | null; dim: boolean };
 export type StrategySection = {
@@ -304,7 +304,7 @@ const rate2 = (a: number, b: number) => (b > 0 ? (a / b).toFixed(2).replace('.',
 // "%32'si", "%30'u" (iyelik)
 const pctPoss = (x: number) => { const n = roundHalfUp(x); return n >= 10 ? `%${poss(n)}` : `%${n}'${['ı', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'][n]}`; };
 const OTHER = 'Diğer';
-export const KIT_NOTE = 'Veri kiti hesaplanmıyor: hedef davranışlarda tetikleyici ve sonuç listesi tanımlı değil. Listeler kayıt türünde ABC seçiliyken tanımlanır.';
+export const KIT_NOTE = 'Bu hedef davranış için hesaplanmıyor: tetikleyici ve sonuç listesi tanımlı değil. Listeler kayıt türünde ABC seçiliyken tanımlanır.';   // rapor.md §13.6
 const NO_STRATEGY = 'Strateji yazılmadı', OFF_LIST = 'Diğer (listede yok)';
 const strategyOf = (b: TBehavior, i: TIncident) => { const s = (i.strategy ?? '').trim(); return !s ? NO_STRATEGY : b.strategies.includes(s) ? s : OFF_LIST; };
 const choiceOf = (s: string | null | undefined) => { const t = (s ?? '').trim(); return t || null; };
@@ -860,10 +860,10 @@ export function buildTrend(r: TrendInput): TrendReport {
         const all1 = pooled(ids, withData);
         keep(...shown, withData.length, Math.max(0, 5 - withData.length), all1.p, all1.a);
         if (shortView && l.count && l.count.p > 0) {
-          // Kısa görünüm: sayım satırıyla aynı aralık (yarım ilk hafta yerine izlemenin başladığı günden düne kadar)
+          // Kısa görünüm: sayım satırıyla aynı aralık (yarım ilk hafta yerine izlemenin başladığı günden düne kadar); cümle rapor.md §13.6 (Koordinatör, 15 Aralık 2026)
           const rate = roundHalfUp((l.count.a / l.count.p) * 100);
           keep(l.count.p, l.count.a, rate);
-          evaluation.push(`${l.fresh ? 'İlk izlenim: ' : `Son ${cnt(routineDays.length - 1)} günde `}${nameGen} planlı ${cnt(l.count.p)} adımından ${poss(l.count.a)} onaylandı (%${rate}). Eğilim için en az 5 haftalık kayıt gerekir.`);
+          evaluation.push(`${l.fresh ? 'İlk izlenim: ' : `Son ${cnt(routineDays.length - 1)} günde `}${l.title} için planlanan ${cnt(l.count.p)} adımın ${poss(l.count.a)} onaylandı (%${rate}). Eğilim için en az 5 haftalık kayıt gerekir.`);
         } else if (withData.length <= 1) {
           evaluation.push(all1.rate === null
             ? `İlk izlenim: ${isNone ? 'Rutin dışı adımlar' : routineNom(l.title)} için henüz tam hafta kaydı yok.`
@@ -994,17 +994,24 @@ export function buildTrend(r: TrendInput): TrendReport {
   // Eşik altı (kullanıcı kararı 15 Aralık 2026: "Öneri B", hücrede sayı): taslak Bulgu / Öneri (Koordinatör onayı bekliyor).
   // Bir gün bölümü olayların en az yarısını ve en az 3 olayı taşıyorsa adı geçer; yoğunlaşma ya da yön cümlesi yok.
   // "İlk izlenim" yalnız bütün hedef davranışlar kısa görünümdeyse (yeni danışan); değilse "Bu dönemde". Eksik koşul adıyla yazılır.
-  function timeEarly(grid: number[][], total: number, span: number): TimeSection['early'] {
+  function timeEarly(grid: number[][], total: number): TimeSection['early'] {
     if (!total) return null;
     const byPart = PARTS.map((_, p) => grid.reduce((s, row) => s + row[p], 0));
     const k = Math.max(...byPart), part = PARTS[byPart.indexOf(k)];
     const lead = k >= 3 && k / total >= 0.5;
-    const miss = [total < 15 ? 'en az 15 olay' : '', span < 28 ? 'ilk ile son kayıt arasında en az 28 gün' : ''].filter(Boolean);
-    const need = `Saat örüntüsü için ${miss.join(' ve ')} gerekir.`;
-    const head = cards.length && cards.every((c) => c.fresh) ? 'İlk izlenim: ' : 'Bu dönemde ';
+    const need = 'Saat örüntüsü için en az 15 olay ve 4 haftadan uzun kayıt gerekir.';   // rapor.md §13.7 (Koordinatör onayı 15 Aralık 2026)
+    // Not (rapor.md §13.6): her hafta günü dönemde kaç kez var, kaç gün hiç kayıt yok (olay ya da "Bugün olmadı")
+    const dows = DAY_NAMES.map(() => 0), rec = new Set(linked.map((i) => trDay(i.occurred_at)));
+    for (const x of r.noneDays ?? []) if (x.behavior_id && active.some((b) => b.id === x.behavior_id) && x.day >= spanStart && x.day <= spanEnd) rec.add(x.day);
+    let empty = 0;
+    for (let d = spanStart; d <= spanEnd; d = addDays(d, 1)) { dows[isoDow(d) - 1]++; if (!rec.has(d)) empty++; }
+    const lo = Math.min(...dows), hi = Math.max(...dows);
+    const note = `${lo === hi ? `Her hafta günü bu dönemde ${lo} kez var` : `Hafta günleri bu dönemde ${lo} ya da ${hi} kez var`}${empty ? `; ${empty} gün kayıt yok` : ''}. Yoğunlaşma değerlendirmesi 8 haftalık kayıtla yazılır.`;
+    const head = cards.length && cards.every((c) => c.fresh) ? 'İlk izlenim: ' : shortView ? `Son ${cnt(spanDays)} günde ` : 'Bu dönemde ';
     return {
       evaluation: [lead ? `${head}${cnt(total)} olayın ${poss(k)} ${part} saatlerinde kaydedildi. ${need}` : `${head}${cnt(total)} olay kaydedildi. ${need}`],
       advice: lead ? [`${cap(part)} olaylarının öncesinde ne olduğunu seansta sorun.`] : [],
+      note,
     };
   }
   function timeSection(): TimeSection | null {
@@ -1033,7 +1040,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     const ds = linked.map((i) => trDay(i.occurred_at)).sort();
     const span = ds.length ? days(ds[0], ds[ds.length - 1]) : 0;
     if (span < 28 || total < 15) {
-      return { enough: false, line: `Zaman dağılımı için kayıt az (hedef davranışlara bağlı ${total} olay; en az 15 olay ve ilk ile son kayıt arasında 28 gün gerekir).`, grid, hot, level, total, evaluation: [], advice: [], family: null, details, focus: null, early: timeEarly(grid, total, span) };
+      return { enough: false, line: `Zaman dağılımı için kayıt az (hedef davranışlara bağlı ${total} olay; en az 15 olay ve ilk ile son kayıt arasında 28 gün gerekir).`, grid, hot, level, total, evaluation: [], advice: [], family: null, details, focus: null, early: timeEarly(grid, total) };
     }
     const avg = total / 28;
     for (let d = 0; d < 7; d++) for (let p = 0; p < 4; p++) {
