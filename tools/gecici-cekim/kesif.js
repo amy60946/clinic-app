@@ -24,6 +24,7 @@ const tryClick = async (p, loc, name) => { try { await loc.first().click({ timeo
         await tryClick(p, p.getByText('Rutin', { exact: true }).filter({ visible: true }), 'Rutin');
         if (await tryClick(p, p.getByText(/Kahvalt/).filter({ visible: true }), 'kahvalti')) await dump(p, dev + '-20-adim');
       } else {
+        await tryClick(p, p.getByText('Mira', { exact: true }).filter({ visible: true }), 'Mira'); await dump(p, dev + '-01-danisan');
         const tabs = await p.getByRole('tab').all(); console.log('sekmeler', await Promise.all(tabs.map((t) => t.getAttribute('aria-label'))));
         let i = 1;
         for (const t of tabs) { try { if (await t.isVisible()) { await t.click({ timeout: 4000 }); await dump(p, `${dev}-${String(i).padStart(2, '0')}-sekme`); } } catch (e) {} i++; }

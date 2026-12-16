@@ -59,7 +59,7 @@ async function kirp(p, name, x, y, w = 640, h = 250) {
     await openClient(p, 'Mira');
     if (want('neden-kayit')) {
       // adım ayrıntısı: "Son 12 hafta, gün gün" listesi (adın başında simge var, bu yüzden sondan eşleşir)
-      await p.getByText(/Kahvaltını yap$/).filter({ visible: true }).first().click(); await p.waitForTimeout(1500);
+      await p.getByRole('button', { name: /^Kahvaltını (yap|bitir),/ }).filter({ visible: true }).first().click(); await p.waitForTimeout(1500);
       const b = await box(p.getByText(/^Son \d+ hafta, gün gün$/).filter({ visible: true }));
       await kirp(p, 'neden-kayit', b.x - 6, b.y - 4);              // başlık + dört gün, alt kenar satır sınırında
       await p.locator('[aria-label="Kapat"]').filter({ visible: true }).last().click(); await p.waitForTimeout(900);

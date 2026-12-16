@@ -12,7 +12,9 @@ const barEdges = (p) => p.evaluate(() => { const e = [...document.querySelectorA
 const fitIn = async (p, anchor, pref, span, o = {}) => { const bar = await barEdges(p);
   return fitScroll(p, anchor, { cards: true, pref, lo: pref - span, hi: pref + span, ...(bar ? { bar } : {}), ...o }); };
 const menu = async (p, id) => { await tid(p, 'menu-button').click(); await wait(p, 900); await tid(p, id).first().click(); await wait(p, 2000); };
-const section = async (p, label) => { await p.locator(`[role="tab"][aria-label^="${label}"]`).filter({ visible: true }).first().click(); await wait(p, 1800); };
+const openKid = async (p) => { if (await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count()) return;
+  await vis(p, 'Deniz').first().click(); await wait(p, 2000); };   // 16 Aralık 2026: telefon Danışanlar listesiyle açılıyor
+const section = async (p, label) => { await openKid(p); await p.locator(`[role="tab"][aria-label^="${label}"]`).filter({ visible: true }).first().click(); await wait(p, 1800); };
 const B04 = () => process.env.B04 || 'Ekranı kapatırken ağlama';
 
 const SCREENS = {
@@ -28,7 +30,7 @@ const SCREENS = {
   },
   // Danışanlar (pano): başlıktan başlar; alt kenarda kesilen kart yok
   '02': async (p, o = {}) => { await menu(p, 'drawer-clients');
-    if (!o.explore) await fitIn(p, '6 danışan', E('D02', 0), E('R02', 0), { cards: false }); },   // son kart alt kenarda kesilir (metin değil)
+    if (!o.explore) await fitIn(p, process.env.A02 || '7 danışan', E('D02', 0), E('R02', 0), { cards: false }); },   // son kart alt kenarda kesilir (metin değil)
   // Ev Rutinleri: kartlı tek sayfa, ilk rutin kartı açık
   '03': async (p, o = {}) => { await section(p, 'Rutin');
     if (!o.explore) await fitIn(p, process.env.A03 || 'Sabah rutini', E('D03', 0), E('R03', 40), { bar: undefined, cards: false }); },   // 14 Aralık 2026: rutin analizi önde; A03='1 rutin' rutin kartını üste alır   // ikinci kart yüzen cam çubuğun arkasına girer (bkz. README)

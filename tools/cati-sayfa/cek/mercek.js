@@ -59,7 +59,10 @@ async function run(device, tel) {
     if (!tel && want('mercek-pano')) { await park(p, tel); await shot(p, 'mercek-pano', 1440); }
     // yeni görünüm (7 Aralık 2026): web'de solda yan panel, danışan Ev Rutinleri'yle açılır; telefonda uygulama son açılan danışanla açılır
     if (!tel) await openClient(p, CHILD);
-    else if (!(await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count())) throw new Error('telefonda danışan sayfası açılmadı');
+    else if (!(await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count())) {
+      await openClient(p, CHILD);   // 16 Aralık 2026: telefon artık Danışanlar listesiyle açılıyor
+      if (!(await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count())) throw new Error('telefonda danışan sayfası açılmadı');
+    }
     if (want(tel ? 'mercek-rutin-tel' : 'mercek-rutin')) {
       await park(p, tel); await shot(p, tel ? 'mercek-rutin-tel' + CEK_EK : 'mercek-rutin', tel ? (CEK_EK ? 820 : 600) : 1440);
     }
@@ -88,7 +91,7 @@ async function run(device, tel) {
       console.log('e-nz-uzman "Yatağını topla" satırı (nokta: y, yükseklik):', JSON.stringify(await satir()));
     }
     if (!tel && (want('mercek-davranis') || want('c-davranis') || want('k-uzman'))) {
-      await section(p, 'Davranışlar ve Olaylar');   // genişte ilk hedef davranış seçili gelir, ayrıntısı sağda
+      await section(p, 'Davranış');   // genişte ilk hedef davranış seçili gelir, ayrıntısı sağda
       if (want('mercek-davranis')) { await park(p, tel); await shot(p, 'mercek-davranis', 1440); }
       // çatı 3. kart: seçili davranışın ayrıntı kartının sol üstü (ad, başlangıç, açıklama, stratejiler), 407 × 353
       if (want('c-davranis')) {
