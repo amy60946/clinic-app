@@ -31,7 +31,7 @@ fi
 if var mercek-kayit; then
   SURE=5400
   mkdir -p "$O/kayit"
-  for sahne in ${SAHNELER:-akis rutin davranis seans rapor}; do
+  for sahne in ${SAHNELER:-akis rutin seans}; do
     adim "kayıt masaüstü $sahne" env MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
     cp tools/landing-motion/out/$sahne.mp4 tools/landing-motion/out/$sahne.webp "$O/kayit/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit/manifest-$sahne.json" 2>/dev/null
   done
@@ -39,7 +39,7 @@ fi
 if var mercek-kayit-d; then
   SURE=5400
   mkdir -p "$O/kayit-d"
-  for sahne in ${SAHNELER:-akis rutin davranis seans rapor}; do
+  for sahne in ${SAHNELER:-akis rutin seans}; do
     adim "kayıt dikey $sahne" env MOTION_DEVICE=dikey MOTION_FORMAT=jpeg MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
     cp tools/landing-motion/out/$sahne-d.mp4 tools/landing-motion/out/$sahne-d.webp "$O/kayit-d/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit-d/manifest-$sahne.json" 2>/dev/null
   done
@@ -56,6 +56,8 @@ if var moyo-kayit; then
   mkdir -p "$O/kayit"; cp tools/landing-motion/out/aile* "$O/kayit/" 2>/dev/null
 fi
 if var moyo-magaza; then
+  # yalnız bu çekim kopyasında: iPhone başlığı 24 → ${MOYO_H:-23.2} px (Chromium sürümüyle uzun başlık satırı taşıyordu; depoya yazılmaz)
+  sed -i "s/pad: '52px 24px 0', gap: 10, h: 24,/pad: '52px 24px 0', gap: 10, h: ${MOYO_H:-23.2},/" "$PARENT_APP/store/dongu/render.js"; grep -c "h: ${MOYO_H:-23.2}," "$PARENT_APP/store/dongu/render.js"
   adim "moyo mağaza" bash "$PARENT_APP/store/dongu/build.sh"
   mkdir -p "$O/moyo-magaza"; ls -la "$PARENT_APP/store/out/dongu" 2>/dev/null
   for f in "$PARENT_APP"/store/out/dongu/*.png; do [ -f "$f" ] && python3 -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.thumbnail((4200,1400));im.save(sys.argv[2],quality=80)" "$f" "$O/moyo-magaza/$(basename "$f" .png).jpg"; done

@@ -40,6 +40,7 @@ module.exports = {
     await h.click(vis('+ Hedef davranış ekle'), { after: 1200 });
     await h.click(p.getByPlaceholder('ör. Ekranı kapatırken ağlama').filter({ visible: true }), { after: 400 });
     await h.type('Ödeve oturmayı erteleme', { after: 1300 });                   // kütüphane önerisi çıkar
+    await h.click(p.getByRole('radio', { name: /^Azaltılacak/ }).filter({ visible: true }).first(), { after: 700 });   // 16 Aralık 2026: Yön seçimi zorunlu
     await h.click(p.getByRole('button', { name: 'Açıklamayı ekle', exact: true }).filter({ visible: true }).first(), { after: 1000 });   // önerilen açıklama
     const zaman = p.getByText('Görsel zamanlayıcı kullan', { exact: true }).filter({ visible: true }).first();
     await h.scrollTo(zaman, h.H * 0.55, { ms: 900, after: 600 });
