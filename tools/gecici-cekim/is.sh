@@ -15,6 +15,7 @@ export STORE_FONTS=/tmp/poppins/package/files
 
 if var kesif; then adim "keşif" node tools/gecici-cekim/kesif.js; fi
 if var kesif2; then adim "keşif 2" node tools/gecici-cekim/kesif2.js; fi
+if var kesif3; then adim "keşif 3" node tools/gecici-cekim/kesif3.js; fi
 if var mercek-site; then adim "mercek-onizleme (site/assets)" node tools/mercek-onizleme/cek.js; fi
 if var cati-mercek; then
   adim "cati cek mercek" node tools/cati-sayfa/cek/mercek.js
@@ -31,7 +32,7 @@ fi
 if var mercek-kayit; then
   SURE=5400
   mkdir -p "$O/kayit"
-  for sahne in ${SAHNELER:-akis rutin seans}; do
+  for sahne in ${SAHNELER:-akis rutin}; do
     adim "kayıt masaüstü $sahne" env MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
     cp tools/landing-motion/out/$sahne.mp4 tools/landing-motion/out/$sahne.webp "$O/kayit/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit/manifest-$sahne.json" 2>/dev/null
   done
@@ -39,7 +40,7 @@ fi
 if var mercek-kayit-d; then
   SURE=5400
   mkdir -p "$O/kayit-d"
-  for sahne in ${SAHNELER:-akis rutin seans}; do
+  for sahne in ${SAHNELER:-akis rutin}; do
     adim "kayıt dikey $sahne" env MOTION_DEVICE=dikey MOTION_FORMAT=jpeg MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
     cp tools/landing-motion/out/$sahne-d.mp4 tools/landing-motion/out/$sahne-d.webp "$O/kayit-d/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit-d/manifest-$sahne.json" 2>/dev/null
   done

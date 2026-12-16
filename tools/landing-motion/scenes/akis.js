@@ -48,7 +48,9 @@ module.exports = {
     await h.click(p.getByText('Kaydet', { exact: true }).filter({ visible: true }).last(), { after: 900 });
     const yeni = p.getByText(/^Ödeve oturmayı erteleme/).filter({ visible: true }).first();
     await yeni.waitFor({ timeout: 8000 });
-    await h.hover(yeni, { ms: 900, after: 1500 });
+    await p.waitForTimeout(600);
+    await h.scrollTo(yeni, h.H * 0.45, { ms: 900, after: 300 });   // 16 Aralık 2026: yeni kart listenin altında kalabiliyor
+    await h.hover(yeni, { ms: 900, after: 1500, force: true });
 
     h.beat('4 · Raporu aileye gönder');
     if (dikey) await h.click(p.getByRole('button', { name: /Menüyü aç$/ }).filter({ visible: true }).first(), { after: 900 });
