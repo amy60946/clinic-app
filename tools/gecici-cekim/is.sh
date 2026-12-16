@@ -30,13 +30,19 @@ if var mercek-magaza; then
 fi
 if var mercek-kayit; then
   SURE=5400
-  adim "kayıt masaüstü" env MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js akis rutin davranis seans rapor
-  mkdir -p "$O/kayit"; cp tools/landing-motion/out/*.mp4 tools/landing-motion/out/*.webp tools/landing-motion/out/manifest.json "$O/kayit/" 2>/dev/null
+  mkdir -p "$O/kayit"
+  for sahne in ${SAHNELER:-akis rutin davranis seans rapor}; do
+    adim "kayıt masaüstü $sahne" env MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
+    cp tools/landing-motion/out/$sahne.mp4 tools/landing-motion/out/$sahne.webp "$O/kayit/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit/manifest-$sahne.json" 2>/dev/null
+  done
 fi
 if var mercek-kayit-d; then
   SURE=5400
-  adim "kayıt dikey" env MOTION_DEVICE=dikey MOTION_FORMAT=jpeg MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js akis rutin davranis seans rapor
-  mkdir -p "$O/kayit-d"; cp tools/landing-motion/out/*-d.mp4 tools/landing-motion/out/*-d.webp "$O/kayit-d/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit-d/manifest.json" 2>/dev/null
+  mkdir -p "$O/kayit-d"
+  for sahne in ${SAHNELER:-akis rutin davranis seans rapor}; do
+    adim "kayıt dikey $sahne" env MOTION_DEVICE=dikey MOTION_FORMAT=jpeg MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
+    cp tools/landing-motion/out/$sahne-d.mp4 tools/landing-motion/out/$sahne-d.webp "$O/kayit-d/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit-d/manifest-$sahne.json" 2>/dev/null
+  done
 fi
 SURE=2400
 if var cati-moyo; then
@@ -51,6 +57,8 @@ if var moyo-kayit; then
 fi
 if var moyo-magaza; then
   adim "moyo mağaza" bash "$PARENT_APP/store/dongu/build.sh"
-  mkdir -p "$O/moyo-magaza"; cp -r "$PARENT_APP"/store/out/dongu/iphone "$PARENT_APP"/store/out/dongu/iphone69 "$PARENT_APP"/store/out/dongu/ipad "$O/moyo-magaza/" 2>/dev/null
+  mkdir -p "$O/moyo-magaza"; ls -la "$PARENT_APP/store/out/dongu" 2>/dev/null
+  for f in "$PARENT_APP"/store/out/dongu/*.png; do [ -f "$f" ] && python3 -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.thumbnail((4200,1400));im.save(sys.argv[2],quality=80)" "$f" "$O/moyo-magaza/$(basename "$f" .png).jpg"; done
+  cp -r "$PARENT_APP"/store/out/dongu/iphone "$PARENT_APP"/store/out/dongu/iphone69 "$PARENT_APP"/store/out/dongu/ipad "$O/moyo-magaza/" 2>/dev/null
 fi
 echo; echo "=== değişen dosyalar"; git status --short | head -80
