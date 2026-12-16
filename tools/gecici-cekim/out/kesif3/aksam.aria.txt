@@ -1,0 +1,214 @@
+- navigation "Ana menü":
+  - heading "moyo Mercek" [level=1]
+  - button "Paneli daralt":
+    - img
+  - button "Danışanlar, 7":  Danışanlar 7
+  - button "Takvim, Bugün 1 seans":  Takvim Bugün 1 seans
+  - button "Hesap":  Hesap
+  - button "Hızlı erişim": Hızlı erişim 
+  - button "Mira": M Mira
+  - button "Defne, yeni kayıt var": D Defne
+  - button "Duru, yeni kayıt var": D Duru
+  - button "Ege": E Ege
+  - button "Kerem": K Kerem
+  - button "Ömer": Ö Ömer
+  - 'button "Hesap: Elif Örnek, Örnek Danışmanlık Merkezi · Klinik"': EÖ Elif Örnek Örnek Danışmanlık Merkezi · Klinik 
+- button " Tüm danışanlar"
+- button "Menüyü kapat": 
+- button "Danışan değiştir": Mira 
+- text: "8 yaş · Ebeveyn: Ayşe · Onay 28.10.2026 Uzman: sen Planla"
+- tab " Seanslar"
+- tab " Notlar"
+- tab " Danışan Bilgileri"
+- text: Takip
+- tab " Rutin"
+- tab " Davranış"
+- tab " Gelişim"
+- tab " Rapor"
+- button "Sıradaki seans. 9 Ara Çar · 15:00–15:45 · 4 yapılan seans. Seanslar":  Sıradaki seans 9 Ara Çar · 15:00–15:45 · 4 yapılan seans 
+- button "Yenile": 
+- button "Bildirimler": 
+- button "Önerdiklerin, 5":  Önerdiklerin (5)
+- button " Aileye öner"
+- text: Rutin analizi · eldeki veri 12 hafta
+- 'button "Beceri alanı, Eğilim · 12 hafta, %73 Odak. Güç: onay oranı ilk 4 haftada %43, son 4 haftada %79: arttı (olumlu)."': " Beceri alanı Eğilim · 12 hafta %73 Odak  Güç: onay oranı ilk 4 haftada %43, son 4 haftada %79: arttı (olumlu)."
+- 'button "Motive etme zorluğu, Eğilim · 12 hafta, 115 / 290 zor yanıt, ↓ Kolaylaşıyor · olumlu. Ebeveyn 290 incelemede yanıt verdi: 95 kolay, 80 orta, 115 zor."': " Motive etme zorluğu Eğilim · 12 hafta ↓ Kolaylaşıyor · olumlu 115 / 290 zor yanıt  Ebeveyn 290 incelemede yanıt verdi: 95 kolay, 80 orta, 115 zor."
+- 'button "\"Yapamam\" nedenleri, Eğilim · 12 hafta, 34 kez \"Yapamam\", ↑ Arttı · olumsuz. Çocuk 34 kez \"Yapamam\" dedi; en sık neden: zor geldi (21)."': " \"Yapamam\" nedenleri Eğilim · 12 hafta ↑ Arttı · olumsuz 34 kez \"Yapamam\"  Çocuk 34 kez \"Yapamam\" dedi; en sık neden: zor geldi (21)."
+- button "Ebeveynin onaylamadıkları, Eğilim · 12 hafta, 8 kez onaylanmadı, az veri. Ebeveyn 8 kez onaylamadı; 2 tanesinde not yazdı.":  Ebeveynin onaylamadıkları Eğilim · 12 hafta 8 kez onaylanmadı  Ebeveyn 8 kez onaylamadı; 2 tanesinde not yazdı.
+- text: 2 rutin · 13 adım
+- button "Örnek veri":  Örnek veri
+- button "Sabah rutini, 4 adım, her gün, son 7 günde 28 adımdan 22'si onaylandı, yüzde 79, 12 haftada onay oranı ilk 4 hafta yüzde 41, son 4 hafta yüzde 71, ↑ Arttı · olumlu": Sabah rutini 4 adım, her gün Eğilim · 12 hafta %79 22 / 28 adım · son 7 gün 
+- text: 12 hafta
+- button "14 Eylül haftası, 28 adımdan dokuzu onaylandı"
+- button "21 Eylül haftası, 28 adımdan 12'si onaylandı"
+- button "28 Eylül haftası, 28 adımdan 12'si onaylandı"
+- button "5 Ekim haftası, 28 adımdan 13'ü onaylandı"
+- button "12 Ekim haftası, 28 adımdan 14'ü onaylandı"
+- button "19 Ekim haftası, 28 adımdan 14'ü onaylandı"
+- button "26 Ekim haftası, 28 adımdan 17'si onaylandı"
+- button "2 Kasım haftası, 28 adımdan 19'u onaylandı"
+- button "9 Kasım haftası, 28 adımdan 19'u onaylandı"
+- button "16 Kasım haftası, 28 adımdan 19'u onaylandı"
+- button "23 Kasım haftası, 28 adımdan 20'si onaylandı"
+- button "30 Kasım haftası, 28 adımdan 22'si onaylandı"
+- text: ilk 4 hafta %41 → son 4 hafta %71 Adımlar · 12 hafta son 4 hafta
+- radiogroup "Sayı biçimi":
+  - radio "Yüzde": "%"
+  - radio "Sayı": ½
+- button "Yüzünü yıka, Gelişen, son 4 hafta 28 günden 21'i onaylandı. Ayrıntıyı aç": 🧼 Yüzünü yıka Gelişen %75
+- button "14 Eylül haftası, 7 günden üçü onaylandı"
+- button "21 Eylül haftası, 7 günden dördü onaylandı"
+- button "28 Eylül haftası, 7 günden üçü onaylandı"
+- button "5 Ekim haftası, 7 günden dördü onaylandı"
+- button "12 Ekim haftası, 7 günden üçü onaylandı"
+- button "19 Ekim haftası, 7 günden dördü onaylandı"
+- button "26 Ekim haftası, 7 günden beşi onaylandı"
+- button "2 Kasım haftası, 7 günden dördü onaylandı"
+- button "9 Kasım haftası, 7 günden beşi onaylandı"
+- button "16 Kasım haftası, 7 günden beşi onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden altısı onaylandı"
+- button "Kahvaltını bitir, Gelişen, son 4 hafta 28 günden 21'i onaylandı. Ayrıntıyı aç": 🥣 Kahvaltını bitir Gelişen %75
+- button "14 Eylül haftası, 7 günden ikisi onaylandı"
+- button "21 Eylül haftası, 7 günden üçü onaylandı"
+- button "28 Eylül haftası, 7 günden dördü onaylandı"
+- button "5 Ekim haftası, 7 günden üçü onaylandı"
+- button "12 Ekim haftası, 7 günden beşi onaylandı"
+- button "19 Ekim haftası, 7 günden dördü onaylandı"
+- button "26 Ekim haftası, 7 günden dördü onaylandı"
+- button "2 Kasım haftası, 7 günden altısı onaylandı"
+- button "9 Kasım haftası, 7 günden beşi onaylandı"
+- button "16 Kasım haftası, 7 günden beşi onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden altısı onaylandı"
+- button "Giyin, Gelişen, son 4 hafta 28 günden 19'u onaylandı. Ayrıntıyı aç": 👕 Giyin Gelişen %68
+- button "14 Eylül haftası, 7 günden üçü onaylandı"
+- button "21 Eylül haftası, 7 günden üçü onaylandı"
+- button "28 Eylül haftası, 7 günden ikisi onaylandı"
+- button "5 Ekim haftası, 7 günden dördü onaylandı"
+- button "12 Ekim haftası, 7 günden üçü onaylandı"
+- button "19 Ekim haftası, 7 günden dördü onaylandı"
+- button "26 Ekim haftası, 7 günden dördü onaylandı"
+- button "2 Kasım haftası, 7 günden dördü onaylandı"
+- button "9 Kasım haftası, 7 günden beşi onaylandı"
+- button "16 Kasım haftası, 7 günden dördü onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden beşi onaylandı"
+- button "Çantanı hazırla, Gelişen, son 4 hafta 28 günden 19'u onaylandı. Ayrıntıyı aç": 🎒 Çantanı hazırla Gelişen %68
+- button "14 Eylül haftası, 7 günden biri onaylandı"
+- button "21 Eylül haftası, 7 günden ikisi onaylandı"
+- button "28 Eylül haftası, 7 günden üçü onaylandı"
+- button "5 Ekim haftası, 7 günden ikisi onaylandı"
+- button "12 Ekim haftası, 7 günden üçü onaylandı"
+- button "19 Ekim haftası, 7 günden ikisi onaylandı"
+- button "26 Ekim haftası, 7 günden dördü onaylandı"
+- button "2 Kasım haftası, 7 günden beşi onaylandı"
+- button "9 Kasım haftası, 7 günden dördü onaylandı"
+- button "16 Kasım haftası, 7 günden beşi onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden beşi onaylandı"
+- text: Hepsi Yarısı Onay yok Planlı gün yok
+- button "Rutin dışı adımlar, 8 adım, son 7 günde 50 adımdan 42'si onaylandı, yüzde 84, 12 haftada onay oranı ilk 4 hafta yüzde 39, son 4 hafta yüzde 79, ↑ Arttı · olumlu": Rutin dışı adımlar 8 adım Eğilim · 9 hafta %84 42 / 50 adım · son 7 gün 
+- button "Ailece bir hafta, 1 adım, haftada 1 gün, son 7 günde 1 adım onaylandı, az veri": Ailece bir hafta 1 adım, haftada 1 gün Erken sinyal · 4 hafta 1 / 1 adım · son 7 gün 
+- text: Son 15 gün
+- button "23 Kasım Pazartesi, planlı değil"
+- button "24 Kasım Salı, planlı değil"
+- button "25 Kasım Çarşamba, planlı değil"
+- button "26 Kasım Perşembe, planlı değil"
+- button "27 Kasım Cuma, 1 adım onaylandı"
+- button "28 Kasım Cumartesi, planlı değil"
+- button "29 Kasım Pazar, planlı değil"
+- button "30 Kasım Pazartesi, planlı değil"
+- button "1 Aralık Salı, planlı değil"
+- button "2 Aralık Çarşamba, planlı değil"
+- button "3 Aralık Perşembe, planlı değil"
+- button "4 Aralık Cuma, 1 adım onaylandı"
+- button "5 Aralık Cumartesi, planlı değil"
+- button "6 Aralık Pazar, planlı değil"
+- button "7 Aralık Pazartesi, bugün, sayılmaz, planlı değil"
+- text: önceki 7 gün 1 / 1 → son 7 gün 1 / 1 Adımlar · son 15 gün
+- radiogroup "Sayı biçimi":
+  - radio "Yüzde": "%"
+  - radio "Sayı": ½
+- button "Ailece masa oyunu, son 15 gün 2 günün hepsi onaylandı. Ayrıntıyı aç": 🎲 Ailece masa oyunu %100
+- button "23 Kasım Pazartesi, planlı değil"
+- button "24 Kasım Salı, planlı değil"
+- button "25 Kasım Çarşamba, planlı değil"
+- button "26 Kasım Perşembe, planlı değil"
+- button "27 Kasım Cuma, onaylandı"
+- button "28 Kasım Cumartesi, planlı değil"
+- button "29 Kasım Pazar, planlı değil"
+- button "30 Kasım Pazartesi, planlı değil"
+- button "1 Aralık Salı, planlı değil"
+- button "2 Aralık Çarşamba, planlı değil"
+- button "3 Aralık Perşembe, planlı değil"
+- button "4 Aralık Cuma, onaylandı"
+- button "5 Aralık Cumartesi, planlı değil"
+- button "6 Aralık Pazar, planlı değil"
+- button "7 Aralık Pazartesi, bugün, sayılmaz, planlı değil"
+- text: Hepsi onaylandı Bir kısmı Planlı, onay yok Planlı değil Bugün (sayılmaz)
+- dialog:
+  - text:  Mira · Aileye öneriler Öner Önerdiklerin (5) 
+  - textbox "Adım ya da rutin ara"
+  - text: Ebeveyn öneriyi Moyo'da görür; eklerse çocuğun listesine düşer. 
+  - heading "Önerilen" [level=1]
+  - text: " Rutin · 6 adım Sakin bir akşam Hedef davranış: \"Ekranı kapatırken ağlama\", \"Yatma saati direnci\" 5 adımı ailede yok, çocuğun yaşına uygun"
+  - 'button "Rutini aç: Sakin bir akşam"': Aç
+  - 'button "Bu öneriyi gösterme: Sakin bir akşam"': 
+  - text: " Rutin · 5 adım Ailece bir hafta Hedef davranış: \"Kardeşine vurma\" 5 adım, çocuğun yaşına uygun"
+  - 'button "Rutini aç: Ailece bir hafta"': Aç
+  - 'button "Bu öneriyi gösterme: Ailece bir hafta"': 
+  - text: Hedef davranışlardan, ailedeki adımların son 14 gününden ve önceki önerilerden bu cihazda hesaplanır. Rutinler Hazır rutinler Rutinlerim (0)
+  - 'button "Rutin: Sabah rutini, 6 adım"':  Sabah rutini Okul sabahları · 6 adım
+  - 'button "Rutin: Okul dönüşü, 5 adım"':  Okul dönüşü Öğleden sonra · 5 adım
+  - 'button "Rutin: Sakin bir akşam, 6 adım"':  Sakin bir akşam Uyku öncesi · 6 adım
+  - 'button "Rutin: Haftalık ev işleri, 5 adım"':  Haftalık ev işleri Her gün bir iş · 5 adım
+  - 'button "Rutin: Ailece bir hafta, 5 adım"':  Ailece bir hafta Her akşam birlikte · 5 adım
+  - 'button "Rutin: Hafta sonu keyfi, 4 adım"':  Hafta sonu keyfi Cumartesi ve Pazar · 4 adım
+  - button "Bütün yaş gruplarını göster"
+  - text: Adımlar
+  - tab " Tüm adımlar"
+  - tab "🏠 Ev İşleri"
+  - tab "🌈 Ruh Sağlığı"
+  - tab "📚 Öğrenme ve Eğitim"
+  - tab "💪 Sağlık ve Spor"
+  - tab "🎯 Odak ve Öz Denetim"
+  - tab "🤝 İlişki Kurma"
+  - tab "Tüm yaşlar"
+  - tab "5 ve altı"
+  - tab "6–8"
+  - tab "9–12"
+  - tab "13 ve üstü"
+  - text: Birden fazla adım seçip tek seferde önerebilirsin.
+  - checkbox "Akşam yemeğinden sonra toplamaya yardım et": 🍽️ Akşam yemeğinden sonra toplamaya yardım et Orta · 10 Takım Çalışması
+  - checkbox "Akşam yemeğini hazırlamaya yardım et": 🍲 Akşam yemeğini hazırlamaya yardım et Kolay · 5 Takım Çalışması
+  - checkbox "Anne ya da babana bugün neye yardım edebileceğini sor": 🙋 Anne ya da babana bugün neye yardım edebileceğini sor Kolay · 5 Takım Çalışması
+  - checkbox "Annen ya da baban isteyince yardım et": 🙋 Annen ya da baban isteyince yardım et Orta · 10 Takım Çalışması
+  - checkbox "Annen ya da babanla bahçedeki yaprakları topla": 🍁 Annen ya da babanla bahçedeki yaprakları topla Kolay · 5 Takım Çalışması
+  - checkbox "Araba yıkamaya yardım et": 🚗 Araba yıkamaya yardım et Kolay · 5 Takım Çalışması
+  - checkbox "Ayakkabılarını yerine koy": 👟 Ayakkabılarını yerine koy Kolay · 5 Takım Çalışması
+  - checkbox "Bahçede yardım et": 🌱 Bahçede yardım et Orta · 10 Takım Çalışması
+  - checkbox "Banyo çöp kutusunu boşalt": 🗑️ Banyo çöp kutusunu boşalt Kolay · 5 Takım Çalışması
+  - checkbox "Banyodaki havluları as": 🧻 Banyodaki havluları as Kolay · 5 Takım Çalışması
+  - checkbox "Banyoyu temizle": 🛁 Banyoyu temizle Zor · 20 Takım Çalışması
+  - checkbox "Basit bir yemeği hazırlamaya yardım et": 🥘 Basit bir yemeği hazırlamaya yardım et Kolay · 5 Takım Çalışması
+  - checkbox "Başkası konuşurken sözünü kesmeden bekle": ✋ Başkası konuşurken sözünü kesmeden bekle Kolay · 5 Takım Çalışması
+  - checkbox "Bulaşık makinesini boşalt": 🍽️ Bulaşık makinesini boşalt Orta · 10 Takım Çalışması
+  - checkbox "Bulaşık makinesini doldur": 🍽️ Bulaşık makinesini doldur Kolay · 5 Takım Çalışması
+  - checkbox "Büyüklerinin söylediğini tartışmadan yap": 👂 Büyüklerinin söylediğini tartışmadan yap Kolay · 5 Takım Çalışması
+  - checkbox "Camları sil": 🪟 Camları sil Kolay · 5 Takım Çalışması
+  - checkbox "Elektrik süpürgesi çekmeye yardım et": 🧹 Elektrik süpürgesi çekmeye yardım et Zor · 20 Takım Çalışması
+  - checkbox "Ev işlerine yardım etmeyi teklif et": 🙌 Ev işlerine yardım etmeyi teklif et Kolay · 5 Takım Çalışması
+  - checkbox "Evcil hayvanına mama ve su ver": 🐾 Evcil hayvanına mama ve su ver Kolay · 5 Takım Çalışması
+  - checkbox "Evdeki küçük tamirlere yardım et": 🔨 Evdeki küçük tamirlere yardım et Kolay · 5 Takım Çalışması
+  - checkbox "Eve gelince arabadan eşyaları taşı": 🚙 Eve gelince arabadan eşyaları taşı Orta · 10 Takım Çalışması
+  - checkbox "Evin genel düzenine yardım et": 🏠 Evin genel düzenine yardım et Orta · 10 Takım Çalışması
+  - checkbox "Garajı ya da depoyu temizlemeye yardım et": 🧰 Garajı ya da depoyu temizlemeye yardım et Kolay · 5 Takım Çalışması
+  - checkbox "Geri dönüşüm kutusunu çıkar": ♻️ Geri dönüşüm kutusunu çıkar Orta · 10 Takım Çalışması
+  - checkbox "Geri dönüşüm ve çöpü ayır": ♻️ Geri dönüşüm ve çöpü ayır Kolay · 5 Takım Çalışması
+  - checkbox "Hafif market poşetlerini taşımaya yardım et": 🛍️ Hafif market poşetlerini taşımaya yardım et Kolay · 5 Takım Çalışması
+  - checkbox "Haftalık ev temizliğine yardım et": 🧽 Haftalık ev temizliğine yardım et Zor · 20 Takım Çalışması
+  - checkbox "Her yemekten sonra tabağını lavaboya bırak": 🥣 Her yemekten sonra tabağını lavaboya bırak Kolay · 5 Takım Çalışması
+  - checkbox "Kahvaltıdan sonra toplamaya yardım et": 🍳 Kahvaltıdan sonra toplamaya yardım et Orta · 10 Takım Çalışması
+  - button "Daha fazla göster, 236 adım": Daha fazla göster (236)
+  - button "Kendi adımını yaz":  Kendi adımını yaz Aradığını bulamadıysan adı ve kategoriyi sen belirle. 
