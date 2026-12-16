@@ -28,7 +28,7 @@ module.exports = {
     await h.click(p.locator('[aria-label="Kapat"]').filter({ visible: true }).last(), { after: 900 });
 
     h.beat('2 · Davranış kayıtlarına bak');
-    await h.click(vis('Davranışlar ve Olaylar'), { after: 1300 });
+    await h.click(vis('Davranış'), { after: 1300 });
     if (dikey) await h.click(p.getByRole('button', { name: 'Menüyü kapat', exact: true }), { after: 900 });
     await h.hover(card(p, /^Ekranı kapatırken ağlama/).first(), { fx: 0.3, ms: 900, after: 900 });
     await h.hover(vis('Stratejiler'), { ms: 900, after: 1000 });

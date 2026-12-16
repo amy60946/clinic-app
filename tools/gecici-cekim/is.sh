@@ -21,7 +21,7 @@ if var cati-mercek; then
 fi
 if var mercek-magaza; then
   S="$O/mercek-magaza"; mkdir -p "$S"
-  adim "mağaza telefon" env A03='1 rutin · 12 adım' D03=749 R03=4 node tools/store-shots/mercek-v2/run.js phone "$S/iphone"
+  adim "mağaza telefon" env A03='2 rutin · 13 adım' D03=749 R03=40 node tools/store-shots/mercek-v2/run.js phone "$S/iphone"
   adim "mağaza ipad" node tools/store-shots/mercek-v2/run.js ipad "$S/ipad"
   adim "mağaza render" env SHOTS_DIR="$S" OUT_DIR="$S/render" node tools/store-shots/mercek-v2/render.js iphone iphone69 ipad
   adim "mağaza dilim" env OUT_DIR="$S/render" SLICE_DIR="$S/kare" SLICE_FMT=png python3 tools/store-shots/mercek-v2/slice.py
