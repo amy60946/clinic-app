@@ -275,7 +275,7 @@ pan = ''.join(f'''        <div class="nc-p" role="tabpanel" id="nc-p{k}" aria-la
 NZ = {
     'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (388, 140)},
     'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (386, 103)},
-    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 62)},
+    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 65)},
 }
 TEL_G, TEL_Y, KENAR, CIKMA = 418, 872, 14, 1.18
 ND, NE = E['neden_kartlar'], E['neden_ekran']

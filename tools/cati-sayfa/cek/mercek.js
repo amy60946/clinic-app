@@ -64,6 +64,10 @@ async function run(device, tel) {
       if (!(await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count())) throw new Error('telefonda danışan sayfası açılmadı');
     }
     if (want(tel ? 'mercek-rutin-tel' : 'mercek-rutin')) {
+      if (tel) {   // 16 Aralık 2026: telefonda rutin analizi kartları önde; rutin kartı üste alınır
+        const sb = await p.getByText('Sabah rutini', { exact: true }).filter({ visible: true }).first().boundingBox();
+        if (sb) { await p.mouse.move(195, 400); await p.mouse.wheel(0, sb.y - 130); await p.waitForTimeout(900); }
+      }
       await park(p, tel); await shot(p, tel ? 'mercek-rutin-tel' + CEK_EK : 'mercek-rutin', tel ? (CEK_EK ? 820 : 600) : 1440);
     }
     // Hakkımızda açılış kolajı: Ev Rutinleri'nin sağ bölümü (seans şeridi, düğmeler, iki rutin kartının başı), 880 × 561
@@ -72,7 +76,7 @@ async function run(device, tel) {
       if (!k) throw new Error('rutin kartı yok');
       const sag = await p.getByText('Aileye öner', { exact: true }).filter({ visible: true }).last().boundingBox();
       const w = sag.x + sag.width + 26 - (k.x - 8);   // kartın solundan "Aileye öner" düğmesinin sağına (iki yanda 8 nokta zemin)
-      await park(p, tel); await kirp(p, 'k-h-uzman', { x: k.x - 8, y: 8, w, h: w * 561 / 880 }, 880, 561);
+      await park(p, tel); await kirp(p, 'k-h-uzman', { x: k.x - 8, y: Math.max(8, k.y - 8), w, h: w * 561 / 880 }, 880, 561);   // 16 Aralık 2026: rutin analizi kartları önde, kırpım rutin kartından başlar
     }
     // Moyo Ebeveyn sayfası "Neden Moyo" uzman paneli: telefon ekranı 780 × 1688 (yap_m.py NZ "uzman"; çıkma şeridi "Yatağını topla" satırı).
     // Satır "Rutin dışı adımlar" kartında; sayfa satırın üstü 492 noktaya gelecek kadar kaydırılır, son yeri yazılır.
@@ -113,7 +117,7 @@ async function run(device, tel) {
           let row = th; while (row.parentElement && row.parentElement.getBoundingClientRect().height < 80) row = row.parentElement;
           let body = row.parentElement; while (body.parentElement && Math.abs(body.parentElement.getBoundingClientRect().width - row.getBoundingClientRect().width) < 4) body = body.parentElement;
           const rows = [...row.parentElement.children];
-          rows.slice(3).forEach((e) => { e.style.display = 'none'; });
+          rows.slice(2).forEach((e) => { e.style.display = 'none'; });   // 16 Aralık 2026: sütunlar daraldı, satırlar uzadı; tabloda tek olay
           const col = (t) => { const e = [...row.querySelectorAll('div')].find((x) => x.childElementCount === 0 && x.textContent.trim() === t); return e.getBoundingClientRect(); };
           const b = body.getBoundingClientRect();
           return { x: b.left, y: b.top, w: b.width, alt: rows[2].getBoundingClientRect().bottom, oncul: col('Öncül').left, sure: col('Süre').left };
