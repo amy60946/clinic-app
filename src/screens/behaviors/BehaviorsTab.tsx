@@ -245,7 +245,9 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     parent_logging: b.parent_logging, antecedent_options: b.antecedent_options, consequence_options: b.consequence_options }));
   const incidentsOf = (id: string) => incidents.filter((i) => i.behavior_id === id);
   // kartın hap özeti (12 Aralık 2026): son 14 gün ve önceki 14 gün, olumlu tepki payı, Bulgu / Öneri
-  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, b.direction !== 'increase', b.parent_logging);
+  // HD1 (15 Aralık 2026): rapor verisi geldiyse sayılar kartın şeridinden (tek kaynak); yoksa eski hesap
+  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, b.direction !== 'increase', b.parent_logging,
+    b.archived ? undefined : topics?.behaviors.find((t) => t.ref === b.id)?.strip);
   const abcCount = others.filter((r) => r.kind === 'abc').length;
 
   const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
@@ -277,9 +279,9 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     const topic = b.archived ? undefined : topics?.behaviors.find((t) => t.ref === b.id);
     if (topic) {
       return (
-        <TopicCard key={b.id} topic={{ ...topic, sub: `${topic.sub}${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}` }} line={false} onPress={() => open(b)}
+        <TopicCard key={b.id} topic={{ ...topic, sub: `${topic.sub}${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}` }} onPress={() => open(b)}
           selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row">
-          <PillLine p={pillOf(b)} onPress={() => open(b)} />
+          <PillLine p={pillOf(b)} strip={!!topic.strip} onPress={() => open(b)} />
         </TopicCard>
       );
     }
@@ -446,10 +448,13 @@ type FoldId = 'strategies' | 'phases' | 'incidents';
 // Kapalı kartın hap satırı: kademe etiketi + tek satır sayı (renk yalnız veride)
 const PILL_FG = { good: colors.ok, bad: colors.danger, neutral: colors.muted };
 const PILL_BG = { good: colors.okBg, bad: colors.dangerBg, neutral: colors.inset };
-function PillLine({ p, onPress }: { p: BehaviorPill; onPress: () => void }) {
+// strip: kart sayıyı zaten gösteriyor (HD1); satır yalnız "olumlu tepki …" kısmını söyler, o da yoksa satır yok
+function PillLine({ p, onPress, strip }: { p: BehaviorPill; onPress: () => void; strip?: boolean }) {
+  const text = strip ? p.resp : p.line;
+  if (!text) return null;
   return (
-    <Pressable onPress={onPress} accessibilityLabel={p.line} style={styles.pillLine}>
-      <Text style={styles.pillText} numberOfLines={2}>{p.line}</Text>
+    <Pressable onPress={onPress} accessibilityLabel={text} style={styles.pillLine}>
+      <Text style={styles.pillText} numberOfLines={2}>{text}</Text>
     </Pressable>
   );
 }

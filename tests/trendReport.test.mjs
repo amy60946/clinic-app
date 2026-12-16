@@ -219,7 +219,9 @@ test('§8.2 üç haftalık veri: erken sinyal ve öneri yok', () => {
     incidents: freq('x', [null, null, null, null, null, null, null, null, null, 3, 4, 5]),
   }));
   const c = card(t, 'x');
-  assert.deepEqual(c.values, [null, null, null, null, null, null, null, null, null, 3, 4, 5]);   // önceki haftalar 0 değil, kayıt yok
+  // 15 Aralık 2026: pencere verinin süresine göre kısalır (yalnız izlenen haftalar, en az 4); önceki hafta 0 değil, kayıt yok
+  assert.equal(t.n, 4); assert.equal(t.requested, 12);
+  assert.deepEqual(c.values, [null, 3, 4, 5]);
   assert.deepEqual(c.evaluation, ['Erken sinyal (ön bulgu): son üç haftada haftalık olay sayısı 3 → 4 → 5. Eğilim için üç hafta daha kayıt gerekir.']);   // 12 Aralık 2026: kısa veride kademeli ön bilgi
   assert.deepEqual(c.advice, []);
   assert.equal(c.result, 'few');
@@ -424,9 +426,10 @@ test('§8.10 tek sayıda hafta: R2a h = 3, ortadaki hafta iki yarıya da girmez'
     incidents: freq('x', [null, null, null, null, null, 10, 12, 14, 30, 4, 6, 8]),
   }));
   const c = card(t, 'x');
-  assert.deepEqual(c.values.slice(0, 5), [null, null, null, null, null]);
+  assert.equal(t.n, 7);                   // 15 Aralık 2026: yalnız izlenen 7 hafta
+  assert.deepEqual(c.values, [10, 12, 14, 30, 4, 6, 8]);
   assert.deepEqual(c.medians, [12, 6]);   // ortadaki 30 girseydi [13, 7]
-  assert.equal(c.split, 7);               // ilk yarının son haftası (8. hafta)
+  assert.equal(c.split, 2);               // ilk yarının son haftası (izlenen 3. hafta)
   assert.equal(c.evaluation[0], 'Haftalık olay sayısının ortancası ilk 3 haftada 12, son 3 haftada 6: azaldı (olumlu yönde).');
   assert.equal(c.band, null);             // R4 en az 8 hafta ister
   assert.equal(c.result, 'good');

@@ -6,7 +6,7 @@ import { colors, radius, shadow } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES } from '../lib/billing';
+  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
 import { track } from '../lib/track';
@@ -198,7 +198,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     ? (p.period === 'yearly' ? 'Yıllığa geç' : 'Aylığa geç')
     : p.package === 'solo' ? `${PRO.dat} geç` : "Klinik'e geç");
   const paid = (p: BillingPlan, lead: string, icon: keyof typeof Ionicons.glyphMap) => (
-    <PaidCard plan={p} title={PACKAGES[p.package].title} lead={lead} icon={icon} price={priceOf(p)} perMonth={perMonth(p)}
+    <PaidCard plan={p} title={PACKAGES[p.package].full} short={PACKAGES[p.package].title} lead={lead} icon={icon} price={priceOf(p)} perMonth={perMonth(p)}
       current={current(p)} loading={shop && prices === undefined} canBuy={shop && !!storePrice(p)} cta={ctaOf(p)} web={!ios}
       busy={busy === p.id} disabled={!!busy && busy !== p.id} onChoose={() => choose(p)} />
   );
@@ -301,14 +301,20 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
               {ios && (
                 // Apple'ın istediği en kısa hâl (30112026, Moyo Mercek: 9.1; App Store İnceleme Kuralları 3.1.2): ad, dönem ve fiyat paket
                 // kutusunda; burada tek satır, altında Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik bağlantıları.
-                <Text style={styles.legal}>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</Text>
+                <>
+                  <Text style={styles.legal}>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</Text>
+                  {/* hukuk/50 §6.2 son cümle (Koordinatör iletisi 14 Aralık 2026); sayı sunucudan (family_limit), yoksa FREE_FAMILIES */}
+                  <Text style={[styles.legal, { marginTop: 6 }]}>
+                    Üyelik bitince ücretsiz plana dönersin: ilk bağlanan {me.family_limit ?? FREE_FAMILIES} aile açık kalır, öteki aileler kilitlenir; verilerin silinmez.
+                  </Text>
+                </>
               )}
             </>
           )}
           <View style={styles.links}>
             {ios && owner && <Pressable onPress={() => Linking.openURL(APPLE_EULA)} hitSlop={8}><Text style={styles.smallLink}>Kullanım Koşulları (EULA)</Text></Pressable>}
-            {legalOn && <Pressable onPress={() => openLegal('sozlesme-uzman')} hitSlop={8}><Text style={styles.smallLink}>Uzman Hizmet Sözleşmesi</Text></Pressable>}
-            {legalOn ? <Pressable onPress={() => openLegal('gizlilik')} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>
+            {(legalOn || ios) && <Pressable onPress={() => openLegal('sozlesme-uzman')} hitSlop={8}><Text style={styles.smallLink}>Uzman Hizmet Sözleşmesi</Text></Pressable>}
+            {(legalOn || ios) ? <Pressable onPress={() => openLegal('gizlilik')} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>
               : !!PRIVACY_URL && <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>}
           </View>
           {footer}
@@ -318,7 +324,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
         <ManageSheet
           visible={manageOpen} web={!ios} onClose={() => setManageOpen(false)}
           summary={{
-            name: PACKAGES[myPkg].title, period: myPeriod, seats: myPlan?.seat_limit ?? null, price: myPlan ? priceOf(myPlan) : null,
+            name: PACKAGES[myPkg].full, period: myPeriod, seats: myPlan?.seat_limit ?? null, price: myPlan ? priceOf(myPlan) : null,
             until: sub ? sub.expiresAt : me.period_end ?? null,
             willRenew: sub ? sub.willRenew : me.period_end && typeof me.auto_renew === 'boolean' ? me.auto_renew : null,
           }}
@@ -429,7 +435,10 @@ function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
   return (
     <View style={[styles.box, current && styles.boxFree]}>
       <View style={styles.boxBody}>
-        <Text style={styles.boxName}>Ücretsiz</Text>
+        <View accessible accessibilityLabel="Ücretsiz plan">
+          <Text style={styles.boxBrand}>{BRAND}</Text>
+          <Text style={styles.boxName}>Ücretsiz</Text>
+        </View>
         <View style={[styles.lead, styles.leadFree]}>
           <Ionicons name="people" size={16} color={colors.ok} />
           <Text style={[styles.leadText, { color: colors.ok }]} numberOfLines={1}>{`${limit} aile`}</Text>
@@ -449,14 +458,18 @@ function FreeCard({ me, current }: { me: ClinicianMe; current: boolean }) {
 }
 
 // Ücretli paket (Pro ya da Klinik): satın alma düğmesi kutunun alt kenarına ve yanlarına yapışık, kutunun parçası
-function PaidCard({ plan, title, lead, icon, price, perMonth, current, loading, canBuy, cta, busy, disabled, onChoose, web }: {
-  plan: BillingPlan; title: string; lead: string; icon: keyof typeof Ionicons.glyphMap; price: string | null; perMonth: string | null;
+function PaidCard({ plan, title, short, lead, icon, price, perMonth, current, loading, canBuy, cta, busy, disabled, onChoose, web }: {
+  plan: BillingPlan; title: string; short: string; lead: string; icon: keyof typeof Ionicons.glyphMap; price: string | null; perMonth: string | null;
   current: boolean; loading: boolean; canBuy: boolean; cta: string; busy: boolean; disabled: boolean; onChoose: () => void; web?: boolean;
 }) {
   return (
     <View style={[styles.box, styles.boxPro]}>
       <View style={styles.boxBody}>
-        <Text style={styles.boxName}>{title}</Text>
+        {/* mağazadaki ad "Moyo Mercek Pro" iki satırda: marka küçük, paket büyük (dar telefonda kutu taşmasın) */}
+        <View accessible accessibilityLabel={title}>
+          <Text style={styles.boxBrand}>{BRAND}</Text>
+          <Text style={styles.boxName}>{short}</Text>
+        </View>
         <View style={[styles.lead, styles.leadPro]}>
           <Ionicons name={icon} size={16} color={colors.onInk} />
           <Text style={[styles.leadText, { color: colors.onInk }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{lead}</Text>
@@ -518,7 +531,8 @@ const styles = StyleSheet.create({
   boxFree: { borderColor: colors.ok, borderWidth: 2 },
   boxPro: { borderColor: colors.ink, borderWidth: 2 },
   boxBody: { flex: 1, padding: 14, gap: 4 },
-  boxName: { fontSize: 22, fontWeight: '800', color: colors.text },
+  boxBrand: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: colors.muted, letterSpacing: 0.4, marginBottom: 4 },
+  boxName: { fontSize: 22, lineHeight: 28, fontWeight: '800', color: colors.text },
   lead: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6, marginTop: 6, maxWidth: '100%' },
   leadFree: { backgroundColor: colors.okBg },
   leadPro: { backgroundColor: colors.ink },

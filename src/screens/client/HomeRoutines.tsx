@@ -5,9 +5,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../../theme';
 import { Card, Label, Empty, IconButton, Segmented, SmallButton } from '../../components/ui';
 import TopicCard from '../../components/TopicCard';
+import { RoutineBody } from '../../components/RoutineG1';
 import { routineTopics, type Topic } from '../../lib/topics';
 import {
-  CellState, Task, Completion, timeOfDay, TIME_OF_DAY_LABEL, instances, parseDate, addDays, DECLINE_LABELS, isoDow,
+  CellState, Task, Completion, timeOfDay, TIME_OF_DAY_LABEL, instances, parseDate, addDays, DECLINE_LABELS,
 } from '../../lib/metrics';
 import { skillName } from '../../skills';
 import { repeatSummary } from './SuggestionEditor';
@@ -19,46 +20,26 @@ import SuggestionsTab from './SuggestionsTab';
 import { PickBar, PickBarState } from './StepPicker';
 import { listSuggestions } from '../../lib/clinic';
 import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
-import { buildTrend, DEFAULT_WEEKS, type StepClass } from '../../lib/trendCore';
+import { buildTrend, DEFAULT_WEEKS } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource, peekTrendSource, type TrendSource } from '../../lib/trendData';
 import { routineBoard, NO_ROUTINE, type RoutineCard, type StepLine } from '../../lib/routineCards';
 import { errorText } from '../../lib/errors';
 import { track } from '../../lib/track';
 
 // Ev Rutinleri (uzman), kullanıcı seçimi 2 Aralık 2026 "R2 + dikkat satırı" (ortak rapor.md §3.3a): sekme yok, tek sayfa.
-// Her rutin bir kart: son 7 günün onay oranı, 12 haftalık çizgi (ilk 4 hafta → son 4 hafta) ve adım satırları (adım sınıfı,
-// son 7 gün kutuları, son 4 haftanın oranı). Başta tek satır: "Desteğe ihtiyaç duyan adımlar" (raporun adım sınıfı; puanla
+// Her rutin bir kart (15 Aralık 2026'dan beri): kapalıyken son 7 günün sayısı ve çubuğu, açılınca G1 şeridi ve adım satırları
+// (components/RoutineG1; Gelişim › Özet penceresiyle aynı gövde). Başta tek satır: "Desteğe ihtiyaç duyan adımlar" (raporun adım sınıfı; puanla
 // sıralama yok, yoksa satır da yok). Sayılar raporla aynı veriden (getTrendSource); adıma dokununca gün gün geçmişi açılır.
 // Adım eklemek uzmanın önerisidir; ebeveyn Moyo'da onaylayınca çocuğa gider.
 export type RoutineView = 'week' | 'suggest';
 
-const DAY_FULL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-// ekran okuyucu için tam gün adı ("Salı, 1 Aralık")
-const dayName = (d: string) => `${DAY_FULL[isoDow(d) - 1]}, ${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
-
-// Ekran okuyucu metni. Gün simgesi hem haftalık kutularda hem adım ayrıntısının gün gün listesinde aynı (Box, BOX).
-const CELL: Record<CellState, { label: string }> = {
-  approved: { label: 'Yaptı, ebeveyn onayladı' },
-  waiting: { label: '"Yaptım" dedi, ebeveyn incelemedi' },
-  declined: { label: '"Yapamam" dedi' },
-  rejected: { label: 'Ebeveyn onaylamadı' },
-  retry: { label: 'Ebeveyn "Tekrar dene" dedi' },
-  missed: { label: 'Planlıydı, kayıt yok' },
-  today: { label: 'Bugün, henüz kayıt yok' },
-  off: { label: 'Planlı değil' },
-};
-
-// Son 7 gün kutusu (yeni görünüm 7 Aralık 2026, renk veride): yeşil dolu = onaylandı, sarı dolu = onay bekliyor, gri dolu =
+// Gün simgesi (adım ayrıntısının gün gün listesinde; rutin kartlarında 15 Aralık 2026'dan beri G1 şeritleri var)
+// (yeni görünüm 7 Aralık 2026, renk veride): yeşil dolu = onaylandı, sarı dolu = onay bekliyor, gri dolu =
 // kayıt yok, kırmızı çerçeve = "Yapamam" / ret, küçük soluk nokta = planlı değil, ince düz halka = bugün (henüz sayılmaz).
 // 12 Aralık 2026 (kullanıcı: "koyu kesikli yuvarlaklar neyi ifade ediyor?"): önce bugün ve planlı olmayan gün aynı kesikli
 // çerçeveydi; kesikli çizgi büyük kutuda koyu görünüp "kayıt eksik" sanılıyordu. Planlı olmayan gün artık yalnız nokta.
 type BoxKind = 'done' | 'wait' | 'none' | 'no' | 'today' | 'off';
 const BOX: Record<CellState, BoxKind> = { approved: 'done', waiting: 'wait', declined: 'no', rejected: 'no', retry: 'no', missed: 'none', today: 'today', off: 'off' };
-const LEGEND: { kind: BoxKind; label: string }[] = [
-  { kind: 'done', label: 'Onaylandı' }, { kind: 'wait', label: 'Bekliyor' }, { kind: 'none', label: 'Yok' },
-  { kind: 'no', label: 'Yapamam / ret' }, { kind: 'off', label: 'Plansız' }, { kind: 'today', label: 'Bugün (sayılmaz)' },
-];
 function Box({ kind, size }: { kind: BoxKind; size: number }) {
   const base = { width: size, height: size, borderRadius: 4 };
   if (kind === 'done') return <View style={[base, { backgroundColor: colors.ok }]} />;
@@ -73,16 +54,6 @@ function Box({ kind, size }: { kind: BoxKind; size: number }) {
     </View>
   );
 }
-
-// Her adımda bir etiket (satırlar eşit yükseklikte): sınıf renkli, "Değişmedi" ve "Az veri" nötr gri
-const FEW = { bg: colors.inset, fg: colors.muted };
-const CLS: Record<StepClass, { bg: string; fg: string }> = {
-  'Yerleşen': { bg: colors.okBg, fg: colors.ok },
-  'Gelişen': { bg: colors.okBg, fg: colors.ok },
-  'Desteğe ihtiyaç duyan': { bg: colors.amberBg, fg: colors.amber },
-  'Değişmedi': FEW,
-};
-const pc = (v: number | null) => (v === null ? '–' : `%${v}`);
 
 // example: "Örnek veri" penceresinde örnek danışanın salt okunur hâli (öneri, adım ayrıntısı, tur hedefi yok)
 export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onView: (v: RoutineView) => void; example?: boolean }) {
@@ -139,7 +110,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   const realCards = cards.filter((c) => c.id !== NO_ROUTINE).length;
   const card = (c: RoutineCard, i: number) => (
     <RoutineCardView key={c.id} card={c} topic={built!.topics.get(c.id)!} open={isOpen(c, i)} onToggle={() => toggle(c, i)} first={i === 0}
-      narrow={!two && width < 420} tight={!two && width > 0 && width < 352} onStep={example ? undefined : (s) => setOpen(s.task)} coach={!example} today={today} />
+      onStep={example ? undefined : (s) => setOpen(s.task)} coach={!example} />
   );
   return (
     <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== width) setWidth(w); }}>
@@ -246,69 +217,18 @@ function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => v
 
 /* ---------- Rutin kartı ---------- */
 
-const ONCE: Record<CellState, string> = {
-  approved: 'onaylandı', waiting: 'onay bekliyor', declined: 'Yapamam', rejected: 'onaylanmadı', retry: 'tekrar dene',
-  missed: 'kayıt yok', today: 'bugün', off: 'planlı değil',
-};
-const onceText = (o: { date: string; state: CellState }, today: string) =>
-  `${shortDay(o.date)} · ${o.state === 'today' && o.date > today ? 'planlı' : ONCE[o.state]}`;
-const shortDay = (d: string) => parseDate(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
-
-function RoutineCardView({ card, topic, open, onToggle, first, narrow, tight, onStep, coach, today }: {
-  today: string;
-  card: RoutineCard; topic: Topic; open: boolean; onToggle: () => void; first: boolean; narrow: boolean; tight: boolean;
+// Kapalıyken Gelişim › Özet'teki kartın aynısı (sayı + çubuk), açıkken açılan pencereyle aynı gövde (components/RoutineG1;
+// kullanıcı kararı 15 Aralık 2026: 12 haftalık çizgi ve 7 günlük kutular kalktı, yerine G1 şeritleri ve "% | ½" tuşu).
+function RoutineCardView({ card, topic, open, onToggle, first, onStep, coach }: {
+  card: RoutineCard; topic: Topic; open: boolean; onToggle: () => void; first: boolean;
   onStep?: (s: StepLine) => void;   // yoksa (örnek veri penceresi) adım satırı dokunulmaz
   coach: boolean;                   // yardım turunun hedefi (örnek veri penceresinde yok)
 }) {
-  // Küçük telefonda (≤ 390 px) kutular biraz küçülür: "Desteğe ihtiyaç duyan" etiketi ad sütununa tek satır sığsın
-  const size = tight ? 11 : narrow ? 13 : 16, gap = tight ? 2 : 3;
-  const cellsW = 7 * size + 6 * gap;
   return (
-    <TopicCard topic={topic} onPress={onToggle} accessory={open ? 'up' : 'down'} expanded={open}>
+    <TopicCard topic={topic} onPress={onToggle} accessory={open ? 'up' : 'down'} expanded={open} testID="routine-card">
       {open && (
-        <View>
-          <View style={[styles.stepRow, styles.stepHead]}>
-            <Text style={[styles.th, { flex: 1 }]}>ADIM</Text>
-            <Text style={[styles.th, { width: cellsW, textAlign: 'center' }]}>SON 7 GÜN</Text>
-            <Text style={[styles.th, { width: 62, textAlign: 'right' }]} numberOfLines={1}>4 HAFTA</Text>
-          </View>
-          {card.steps.map((s, i) => {
-            const cls = s.cls ? CLS[s.cls] : FEW;   // sınıf için kayıt yetmiyorsa rapordaki gibi "az veri"
-            const clsName = s.cls ?? 'Az veri';
-            const row = (
-              <Pressable onPress={onStep && (() => onStep(s))} disabled={!onStep} accessibilityRole={onStep ? 'button' : undefined}
-                accessibilityLabel={`${s.task.title}, ${clsName}, son 4 hafta ${s.rate4 === null ? 'kayıt yok' : `yüzde ${s.rate4}`}${onStep ? '. Ayrıntıyı aç' : ''}`}
-                style={({ pressed }) => [styles.stepRow, styles.rowLine, pressed && !!onStep && { backgroundColor: colors.inset }]}>
-                <View style={{ flex: 1, minWidth: 0, gap: 4, alignItems: 'flex-start' }}>
-                  <Text style={styles.step} numberOfLines={2}>{s.task.emoji ? `${s.task.emoji} ` : ''}{s.task.title}</Text>
-                  <Text style={[styles.pill, { backgroundColor: cls.bg, color: cls.fg }]} numberOfLines={1}>{clsName}</Text>
-                </View>
-                {s.once ? (
-                  // tek seferlik adım: 7 kutu yerine tek durum hapı (12 Aralık 2026)
-                  <View style={[styles.once, { width: cellsW }]} accessibilityLabel={`Tek seferlik, ${onceText(s.once, today)}`}>
-                    <Box kind={BOX[s.once.state]} size={10} />
-                    <Text style={styles.onceText} numberOfLines={1}>{onceText(s.once, today)}</Text>
-                  </View>
-                ) : (
-                  <View style={{ width: cellsW, flexDirection: 'row', gap }}>
-                    {s.cells.map((c) => (
-                      <View key={c.date} accessibilityLabel={`${dayName(c.date)}: ${CELL[c.state].label}`}><Box kind={BOX[c.state]} size={size} /></View>
-                    ))}
-                  </View>
-                )}
-                <Text style={styles.rate}>{pc(s.rate4)}</Text>
-              </Pressable>
-            );
-            return coach
-              ? <CoachTarget key={s.task.id} id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>{row}</CoachTarget>
-              : <React.Fragment key={s.task.id}>{row}</React.Fragment>;
-          })}
-          <View style={[styles.legend, styles.rowLine]} accessible accessibilityLabel="Gün simgeleri: yeşil dolu onaylandı, sarı dolu bekliyor, gri dolu kayıt yok, kırmızı çerçeve yapamam ya da ret, küçük nokta planlı değil, ince halka bugün; bugün sayılmaz">
-            {LEGEND.map((l) => (
-              <View key={l.kind} style={styles.legendItem}><Box kind={l.kind} size={10} /><Text style={styles.legendText}>{l.label}</Text></View>
-            ))}
-          </View>
-        </View>
+        <RoutineBody card={card} inset onStep={onStep} testID="routine-body"
+          wrapRow={coach ? (row, _s, i) => <CoachTarget id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>{row}</CoachTarget> : undefined} />
       )}
     </TopicCard>
   );
@@ -412,19 +332,8 @@ const styles = StyleSheet.create({
   ghostText: { color: colors.text, fontSize: 13, fontWeight: '600' },
   support: { marginTop: 14, backgroundColor: colors.amberBg, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13.5, lineHeight: 20, color: colors.amber },
   supportLink: { fontWeight: '700', textDecorationLine: 'underline', color: colors.amber },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
-  stepHead: { paddingVertical: 7 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  th: { fontSize: 12, fontWeight: '600', color: colors.muted, letterSpacing: 0.4 },
-  step: { fontSize: 14, fontWeight: '600', color: colors.text, lineHeight: 19 },
-  pill: { fontSize: 11, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
-  rate: { width: 62, textAlign: 'right', fontSize: 14, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, paddingHorizontal: 16, paddingVertical: 10 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  legendText: { fontSize: 11, color: colors.muted, lineHeight: 15 },
-  once: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 4 },
-  onceText: { flexShrink: 1, fontSize: 12, fontWeight: '600', color: colors.text },
   histRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 10 },
 });

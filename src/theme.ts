@@ -34,6 +34,11 @@ export const PALETTE = {
   orangeBg: ['#FDEEDD', '#3A2612'],
   purple: ['#6B4FC0', '#B7A4F5'],      // grafik: süre
   purpleBg: ['#EEE9FB', '#2A2344'],
+  // G1 mini sütun (rutin gösterimi, kullanıcı kararı 15 Aralık 2026): planlı günün gri zemini ve "bu hafta" kesikli çerçevesi
+  g1Track: ['#E4E4E7', '#3A3A3E'],
+  g1Dash: ['#8E8E94', '#7C7C83'],
+  // HD1 hedef davranış gün şeridi (kullanıcı kararı 15 Aralık 2026): olay kutusu / süre sütunu, nötr gri (renk yalnız etikette)
+  hdBar: ['#6E6E73', '#A1A1A6'],
   // "yalnız sen görürsün" (aileye gitmeyen): bej
   privateFg: ['#7A5A1E', '#D9BB7E'],
   privateBg: ['#FBF7EF', '#2A2519'],
