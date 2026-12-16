@@ -1,0 +1,23 @@
+SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: kesif 
+36
+
+=== keşif (05:14:03)
+kesif desktop-00-acilis
+kesif desktop-01-danisan
+kesif desktop-02-Rutin
+kesif desktop-03-Davranış
+kesif desktop-04-Gelişim
+kesif desktop-05-Rapor
+kesif desktop-06-Seanslar
+kesif desktop-07-Notlar
+kesif desktop-08-Danışan Bilgileri
+kesif desktop-20-adim
+kesif tel-00-acilis
+sekmeler []
+kesif tel-10-cekmece
+--- çıkış kodu 0 (05:14:35)
+
+=== değişen dosyalar
+?? app-src/
+?? parent-app/
+?? tools/gecici-cekim/out/

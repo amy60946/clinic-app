@@ -1,0 +1,2 @@
+Moyo Mercek: clinic-app main 5634d7e56dbeb02e247bf3a2d5c420b5a19688e7
+Moyo Ebeveyn: parent-app main 7df46c6c55ac772a9d13c4cb0c2ee621c6a6570a

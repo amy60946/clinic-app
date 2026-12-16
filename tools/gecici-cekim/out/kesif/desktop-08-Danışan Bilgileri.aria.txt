@@ -1,0 +1,33 @@
+- navigation "Ana menü":
+  - heading "moyo Mercek" [level=1]
+  - button "Paneli daralt":
+    - img
+  - button "Danışanlar, 7":  Danışanlar 7
+  - button "Takvim, Bugün 1 seans":  Takvim Bugün 1 seans
+  - button "Hesap":  Hesap
+  - button "Hızlı erişim": Hızlı erişim 
+  - button "Mira": M Mira
+  - button "Defne, yeni kayıt var": D Defne
+  - button "Duru, yeni kayıt var": D Duru
+  - button "Ege": E Ege
+  - button "Kerem": K Kerem
+  - button "Ömer": Ö Ömer
+  - 'button "Hesap: Elif Örnek, Örnek Danışmanlık Merkezi · Klinik"': EÖ Elif Örnek Örnek Danışmanlık Merkezi · Klinik 
+- button " Tüm danışanlar"
+- button "Menüyü kapat": 
+- button "Danışan değiştir": Mira 
+- text: "8 yaş · Ebeveyn: Ayşe · Onay 28.10.2026 Uzman: sen Planla"
+- tab " Seanslar"
+- tab " Notlar"
+- tab " Danışan Bilgileri"
+- text: Takip
+- tab " Rutin"
+- tab " Davranış"
+- tab " Gelişim"
+- tab " Rapor"
+- button "Sıradaki seans. 9 Ara Çar · 15:00–15:45 · 4 yapılan seans. Seanslar":  Sıradaki seans 9 Ara Çar · 15:00–15:45 · 4 yapılan seans 
+- button "Yenile": 
+- button "Bildirimler": 
+- text: Danışan Adı Mira Yaşı 8 yaş Yaş grubu 6–8 Ebeveyn ve bakım verenler Ayşe Paylaşım Ebeveyn onayı 28 Ekim 2026 Ebeveyn paylaşımı Moyo'dan istediği an durdurabilir; o an erişimin biter. Klinisyenler Uzman Elif Örnek (sen)
+- button "Ekip erişimini yönet"
+- button "Paylaşımı sonlandır"

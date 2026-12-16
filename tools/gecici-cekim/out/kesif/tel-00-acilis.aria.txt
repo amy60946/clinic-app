@@ -1,0 +1,35 @@
+- button "Menüyü aç, başka danışanda yeni kayıt var":
+  - img
+- button "Bildirimler, 1 okunmamış":  1
+- heading "Danışanlar" [level=1]
+- text: 7 danışan
+- button "Aileyi davet et": 
+- text: 
+- textbox "Çocuk ya da ebeveyn adı ara"
+- radiogroup "Uzmana göre süz":
+  - radio "Hepsi"
+  - radio "Benim"
+  - radio "Mert Örnek"
+- 'button "Ebeveynden yeni: açıklama"': Ebeveynden yeni · 3 
+- 'button "M Mira Ebeveyn: Ayşe  1 davranış kaydı · 3 gün önce  1 öneri ebeveyn kararı bekliyor Mira: gördüm 1 okunmamış bildirim "':
+  - text: "M Mira Ebeveyn: Ayşe  1 davranış kaydı · 3 gün önce  1 öneri ebeveyn kararı bekliyor"
+  - 'button "Mira: gördüm"': Gördüm
+  - img "1 okunmamış bildirim":  1
+  - text: 
+- 'button "D Defne Ebeveyn: Selin, Murat  2 davranış kaydı · bugün Defne: gördüm Uzman: Mert Örnek Yeni kayıt var "':
+  - text: "D Defne Ebeveyn: Selin, Murat  2 davranış kaydı · bugün"
+  - 'button "Defne: gördüm"': Gördüm
+  - text: "Uzman: Mert Örnek"
+  - img "Yeni kayıt var": 
+  - text: 
+- 'button "D Duru Ebeveyn: Esra  2 davranış kaydı · dün Duru: gördüm Yeni kayıt var "':
+  - text: "D Duru Ebeveyn: Esra  2 davranış kaydı · dün"
+  - 'button "Duru: gördüm"': Gördüm
+  - img "Yeni kayıt var": 
+  - text: 
+- 'button "Sessiz kalanlar: açıklama"': Sessiz kalanlar · 2 
+- 'button "E Ege Ebeveyn: Zeynep  8 gündür kayıt yok  "'
+- 'button "P Poyraz Ebeveyn: Emre, Gizem  11 gündür kayıt yok Uzman: Mert Örnek  "'
+- 'button "Diğer danışanlar: açıklama"': Diğer danışanlar · 2 
+- 'button "Ö Ömer Ebeveyn: Selim Ebeveyn onayı: 27 Kasım 2026  "'
+- 'button "K Kerem Ebeveyn: Burak Ebeveyn onayı: 1 Aralık 2026  "'

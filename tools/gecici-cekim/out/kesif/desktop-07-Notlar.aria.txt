@@ -1,0 +1,38 @@
+- navigation "Ana menü":
+  - heading "moyo Mercek" [level=1]
+  - button "Paneli daralt":
+    - img
+  - button "Danışanlar, 7":  Danışanlar 7
+  - button "Takvim, Bugün 1 seans":  Takvim Bugün 1 seans
+  - button "Hesap":  Hesap
+  - button "Hızlı erişim": Hızlı erişim 
+  - button "Mira": M Mira
+  - button "Defne, yeni kayıt var": D Defne
+  - button "Duru, yeni kayıt var": D Duru
+  - button "Ege": E Ege
+  - button "Kerem": K Kerem
+  - button "Ömer": Ö Ömer
+  - 'button "Hesap: Elif Örnek, Örnek Danışmanlık Merkezi · Klinik"': EÖ Elif Örnek Örnek Danışmanlık Merkezi · Klinik 
+- button " Tüm danışanlar"
+- button "Menüyü kapat": 
+- button "Danışan değiştir": Mira 
+- text: "8 yaş · Ebeveyn: Ayşe · Onay 28.10.2026 Uzman: sen Planla"
+- tab " Seanslar"
+- tab " Notlar"
+- tab " Danışan Bilgileri"
+- text: Takip
+- tab " Rutin"
+- tab " Davranış"
+- tab " Gelişim"
+- tab " Rapor"
+- button "Sıradaki seans. 9 Ara Çar · 15:00–15:45 · 4 yapılan seans. Seanslar":  Sıradaki seans 9 Ara Çar · 15:00–15:45 · 4 yapılan seans 
+- button "Yenile": 
+- button "Bildirimler": 
+- text: Yeni not
+- textbox "Seans notu, gözlem, müdahale değişikliği (ör. ödül değişti)…"
+- button "Notu kaydet"
+- text: Notlar (2) 28 Kasım 2026 09:40 · Elif Örnek
+- button "Sil"
+- text: Yatak toplama hatırlatmayla düzenli hale geliyor. Kitap okumada "zor" yanıtları var; süre 5 dakikaya inebilir. 28 Ekim 2026 09:40 · Elif Örnek
+- button "Sil"
+- text: İlk görüşme. Aile sabah rutini ve ekran geçişlerinde zorlandığını belirtti. Hedefler birlikte belirlendi.
