@@ -18,7 +18,7 @@ module.exports = {
     const vis = (t) => p.getByText(t, { exact: true }).filter({ visible: true }).first();
     const dikey = !!h.d.from;
     await h.sleep(350);
-    await h.click('Davranışlar ve Olaylar', { beat: 'Davranışlar ve Olaylar', after: 1300 });
+    await h.click(p.getByText('Davranış', { exact: true }).filter({ visible: true }).first(), { beat: 'Davranışlar ve Olaylar', after: 1300 });
     if (dikey) await h.click(p.getByRole('button', { name: 'Menüyü kapat', exact: true }), { beat: 'Menüyü kapat: liste ve ayrıntı tam genişlikte', after: 900 });
     await h.hover(card(p, /^Ekranı kapatırken ağlama/).first(), { fx: 0.3, beat: 'Hedef davranış: stratejiler, dönemler, olaylar', ms: 900, after: 900 });
     h.poster();

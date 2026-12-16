@@ -23,6 +23,8 @@ const SCREENS = {
     if (!o.explore) await fitIn(p, 'Sabah rutini', E('D03', 0), E('R03', 40)); },
   // Davranışlar ve Olaylar: liste + seçilen davranışın ayrıntısı (ilk davranış seçili)
   '04': async (p, o = {}) => { await openDeniz(p); await section(p, 'Davranış');
+    // 16 Aralık 2026: "Önerilen" bloğu karede olay kayıtlarının yerini alıyordu; öneriler kapatılır (yalnız bu çekimde)
+    for (let i = 0; i < 4; i++) { const x = p.getByRole('button', { name: /^Bu öneriyi gösterme/ }).filter({ visible: true }); if (!(await x.count())) break; await x.first().click(); await wait(p, 500); }
     if (!o.explore) await fitIn(p, 'Hedef davranışlar', E('D04', 0), E('R04', 80)); },
   '05': async (p, o = {}) => { await openDeniz(p); await section(p, 'Davranış');
     await p.getByText('+ Hedef davranış ekle').filter({ visible: true }).first().click(); await wait(p, 1500);
@@ -34,7 +36,9 @@ const SCREENS = {
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
     await wait(p, 900);
     await scrollBy(p, 'Yön', -1e5);   // seçim pencereyi aşağı kaydırıyor: başa dön
-    if (!o.explore) await fitIn(p, 'Yön', E('D05', 0), E('R05', 60)); },
+    if (!o.explore) await fitIn(p, 'Yön', E('D05', 0), E('R05', 60));
+    // 16 Aralık 2026: altta yarım görünen "Öneri" kutusu boş duruyordu; form, kutunun içeriği görünecek kadar kaydırılır
+    if (!o.explore && E('S05', 170)) { await scrollBy(p, 'Yön', E('S05', 170)); await wait(p, 600); } },
   // Rapor (sol menüde Planla › Rapor): başlık, pencere seçimi, "Özet ve öneriler", ilk bölüm
   '06': async (p, o = {}) => { await openDeniz(p); await section(p, 'Rapor'); await wait(p, 800);
     if (!o.explore) await fitIn(p, 'Yazdır / PDF', E('D06', 0), E('R06', 60)); },

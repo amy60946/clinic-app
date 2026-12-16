@@ -28,29 +28,35 @@ module.exports = {
     await h.click(p.locator('[aria-label="Kapat"]').filter({ visible: true }).last(), { after: 900 });
 
     h.beat('2 · Davranış kayıtlarına bak');
-    await h.click(vis('Davranışlar ve Olaylar'), { after: 1300 });
+    await h.click(vis('Davranış'), { after: 1300 });
     if (dikey) await h.click(p.getByRole('button', { name: 'Menüyü kapat', exact: true }), { after: 900 });
     await h.hover(card(p, /^Ekranı kapatırken ağlama/).first(), { fx: 0.3, ms: 900, after: 900 });
+    if (dikey) await h.scrollTo(vis('Stratejiler'), 420, { ms: 900, after: 500 });   // 16 Aralık 2026: "Önerilen" bloğu listeyi aşağı itti
     await h.hover(vis('Stratejiler'), { ms: 900, after: 1000 });
-    if (!dikey) await h.hover(vis('Olaylar'), { ms: 900, after: 1200 });
-    else await h.hover(card(p, /^Kardeşine vurma/).first(), { fx: 0.3, ms: 900, after: 1200 });
+    if (await h.has(vis('Olaylar'))) await h.hover(vis('Olaylar'), { ms: 900, after: 1200 });
 
     h.beat('3 · Hedef davranış ekle');
+    if (dikey) await h.scrollTo(vis('+ Hedef davranış ekle'), 200, { ms: 900, after: 500 });
     await h.click(vis('+ Hedef davranış ekle'), { after: 1200 });
     await h.click(p.getByPlaceholder('ör. Ekranı kapatırken ağlama').filter({ visible: true }), { after: 400 });
     await h.type('Ödeve oturmayı erteleme', { after: 1300 });                   // kütüphane önerisi çıkar
-    await h.click(p.getByText('Ekle', { exact: true }).filter({ visible: true }).first(), { after: 1000 });   // önerilen açıklama
+    await h.click(p.getByRole('radio', { name: /^Azaltılacak/ }).filter({ visible: true }).first(), { after: 700 });   // 16 Aralık 2026: Yön seçimi zorunlu
+    await h.click(p.getByRole('button', { name: 'Açıklamayı ekle', exact: true }).filter({ visible: true }).first(), { after: 1000 });   // önerilen açıklama
     const zaman = p.getByText('Görsel zamanlayıcı kullan', { exact: true }).filter({ visible: true }).first();
     await h.scrollTo(zaman, h.H * 0.55, { ms: 900, after: 600 });
-    await h.click(p.getByText('+ Ekle', { exact: true }).filter({ visible: true }).nth(2), { after: 1100 });   // önerilen strateji: Görsel zamanlayıcı kullan
+    await h.click(p.getByRole('button', { name: 'Strateji ekle: Görsel zamanlayıcı kullan', exact: true }).filter({ visible: true }).first(), { after: 1100 });   // önerilen strateji: Görsel zamanlayıcı kullan
     await h.click(p.getByText('Kaydet', { exact: true }).filter({ visible: true }).last(), { after: 900 });
     const yeni = p.getByText(/^Ödeve oturmayı erteleme/).filter({ visible: true }).first();
     await yeni.waitFor({ timeout: 8000 });
-    await h.hover(yeni, { ms: 900, after: 1500 });
+    await p.waitForTimeout(600);
+    await h.scrollTo(yeni, h.H * 0.45, { ms: 900, after: 300 });   // 16 Aralık 2026: yeni kart listenin altında kalabiliyor
+    await h.hover(yeni, { ms: 900, after: 1500, force: true });
 
+    await h.scrollTo(p.getByRole('tablist', { name: 'Davranışlar ve Olaylar' }), 200, { ms: 900, after: 400 });   // 16 Aralık 2026: menüye dönmek için yukarı
     h.beat('4 · Raporu aileye gönder');
     if (dikey) await h.click(p.getByRole('button', { name: /Menüyü aç$/ }).filter({ visible: true }).first(), { after: 900 });
     await h.click(vis('Rapor'), { after: 1700 });
+    await h.scrollTo(vis('Yazdır / PDF'), 220, { ms: 700, after: 300 });
     await h.click(vis('Yazdır / PDF'), { after: 2000 });
     await h.click(p.getByText('Kapat', { exact: true }).filter({ visible: true }).last(), { after: 800 });
     const send = p.getByText('Aileye gönder', { exact: true }).filter({ visible: true }).last();

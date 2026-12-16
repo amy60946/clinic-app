@@ -15,7 +15,7 @@ const inject = require('./inject');
 const PARENT = process.env.PARENT_APP || path.resolve(__dirname, '../../../parent-app');
 process.env.PREVIEW_APP_HTML = process.env.PREVIEW_APP_HTML || path.join(PARENT, 'preview/out/app.html');
 const { prep } = require('./ebeveyn_prep');
-const KEY = 'pofi-onizleme-v4';   // güncel önizlemenin depo anahtarı (8 Aralık 2026; önce v14)
+const KEY = process.env.MOYO_KEY || 'pofi-onizleme-v14';   // önizlemenin depo anahtarı (parent-app preview/demo-supabase.ts KEY; PREVIEW_SHARED=1 derlemesinde v4)
 const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-family:BlinkMacSystemFont;src:local('${['Inter', 'Inter Medium', 'Inter SemiBold', 'Inter Bold', 'Inter ExtraBold', 'Inter Black'][i]}');font-weight:${w}}`).join('\n');
 
 async function open() {

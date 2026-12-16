@@ -59,8 +59,15 @@ async function run(device, tel) {
     if (!tel && want('mercek-pano')) { await park(p, tel); await shot(p, 'mercek-pano', 1440); }
     // yeni görünüm (7 Aralık 2026): web'de solda yan panel, danışan Ev Rutinleri'yle açılır; telefonda uygulama son açılan danışanla açılır
     if (!tel) await openClient(p, CHILD);
-    else if (!(await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count())) throw new Error('telefonda danışan sayfası açılmadı');
+    else if (!(await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count())) {
+      await openClient(p, CHILD);   // 16 Aralık 2026: telefon artık Danışanlar listesiyle açılıyor
+      if (!(await p.locator('[role="tab"][aria-label^="Rutin"]').filter({ visible: true }).count())) throw new Error('telefonda danışan sayfası açılmadı');
+    }
     if (want(tel ? 'mercek-rutin-tel' : 'mercek-rutin')) {
+      if (tel) {   // 16 Aralık 2026: telefonda rutin analizi kartları önde; rutin kartı üste alınır
+        const sb = await p.getByText('Sabah rutini', { exact: true }).filter({ visible: true }).first().boundingBox();
+        if (sb) { await p.mouse.move(195, 400); await p.mouse.wheel(0, sb.y - 130); await p.waitForTimeout(900); }
+      }
       await park(p, tel); await shot(p, tel ? 'mercek-rutin-tel' + CEK_EK : 'mercek-rutin', tel ? (CEK_EK ? 820 : 600) : 1440);
     }
     // Hakkımızda açılış kolajı: Ev Rutinleri'nin sağ bölümü (seans şeridi, düğmeler, iki rutin kartının başı), 880 × 561
@@ -69,7 +76,11 @@ async function run(device, tel) {
       if (!k) throw new Error('rutin kartı yok');
       const sag = await p.getByText('Aileye öner', { exact: true }).filter({ visible: true }).last().boundingBox();
       const w = sag.x + sag.width + 26 - (k.x - 8);   // kartın solundan "Aileye öner" düğmesinin sağına (iki yanda 8 nokta zemin)
-      await park(p, tel); await kirp(p, 'k-h-uzman', { x: k.x - 8, y: 8, w, h: w * 561 / 880 }, 880, 561);
+      // 16 Aralık 2026: rutin analizi kartları önde; sayfa rutin kartı üste gelecek kadar kaydırılır, kırpım karttan başlar
+      await p.mouse.move(k.x + 200, 500); await p.mouse.wheel(0, Math.max(0, k.y - 90)); await p.waitForTimeout(900);
+      const k2 = await kart(p, '^Sabah rutini$');
+      await park(p, tel); await kirp(p, 'k-h-uzman', { x: k.x - 8, y: Math.max(8, k2.y - 8), w, h: w * 561 / 880 }, 880, 561);
+      await p.mouse.move(k.x + 200, 500); await p.mouse.wheel(0, -1e5); await p.waitForTimeout(700);
     }
     // Moyo Ebeveyn sayfası "Neden Moyo" uzman paneli: telefon ekranı 780 × 1688 (yap_m.py NZ "uzman"; çıkma şeridi "Yatağını topla" satırı).
     // Satır "Rutin dışı adımlar" kartında; sayfa satırın üstü 492 noktaya gelecek kadar kaydırılır, son yeri yazılır.
@@ -88,7 +99,7 @@ async function run(device, tel) {
       console.log('e-nz-uzman "Yatağını topla" satırı (nokta: y, yükseklik):', JSON.stringify(await satir()));
     }
     if (!tel && (want('mercek-davranis') || want('c-davranis') || want('k-uzman'))) {
-      await section(p, 'Davranışlar ve Olaylar');   // genişte ilk hedef davranış seçili gelir, ayrıntısı sağda
+      await section(p, 'Davranış');   // genişte ilk hedef davranış seçili gelir, ayrıntısı sağda
       if (want('mercek-davranis')) { await park(p, tel); await shot(p, 'mercek-davranis', 1440); }
       // çatı 3. kart: seçili davranışın ayrıntı kartının sol üstü (ad, başlangıç, açıklama, stratejiler), 407 × 353
       if (want('c-davranis')) {
@@ -116,10 +127,11 @@ async function run(device, tel) {
           return { x: b.left, y: b.top, w: b.width, alt: rows[2].getBoundingClientRect().bottom, oncul: col('Öncül').left, sure: col('Süre').left };
         });
         await park(p, tel);
-        const W = g.w + 2, H = Math.round(W * 273 / 940);
-        await kirp(p, 'k-uzman', { x: g.x - 1, y: g.y - 1, w: W, h: H }, 940, 273);
-        const w2 = g.sure - g.oncul + 2, h2 = Math.round(w2 * 273 / 356);
-        await kirp(p, 'k-uzman-dar', { x: g.oncul - 14, y: g.y - 1, w: w2, h: h2 }, 356, 273);
+        // 16 Aralık 2026: satırlar uzadı; kırpım iki olayın sonunda biter, çıktı yüksekliği buna göre (sayfada kutuya sığdırılır)
+        const W = g.w + 2, H = Math.round(g.alt - g.y + 2);
+        await kirp(p, 'k-uzman', { x: g.x - 1, y: g.y - 1, w: W, h: H }, 940, Math.round(940 * H / W));
+        const w2 = g.sure - g.oncul + 2;
+        await kirp(p, 'k-uzman-dar', { x: g.oncul - 14, y: g.y - 1, w: w2, h: H }, 356, Math.round(356 * H / w2));
       }
     }
     if (p.errors.length) console.log('sayfa hataları:', JSON.stringify(p.errors.slice(0, 3)));
