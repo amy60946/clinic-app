@@ -52,9 +52,11 @@ module.exports = {
     await h.scrollTo(yeni, h.H * 0.45, { ms: 900, after: 300 });   // 16 Aralık 2026: yeni kart listenin altında kalabiliyor
     await h.hover(yeni, { ms: 900, after: 1500, force: true });
 
+    await h.scrollTo(p.getByRole('tablist', { name: 'Davranışlar ve Olaylar' }), 200, { ms: 900, after: 400 });   // 16 Aralık 2026: menüye dönmek için yukarı
     h.beat('4 · Raporu aileye gönder');
     if (dikey) await h.click(p.getByRole('button', { name: /Menüyü aç$/ }).filter({ visible: true }).first(), { after: 900 });
     await h.click(vis('Rapor'), { after: 1700 });
+    await h.scrollTo(vis('Yazdır / PDF'), 220, { ms: 700, after: 300 });
     await h.click(vis('Yazdır / PDF'), { after: 2000 });
     await h.click(p.getByText('Kapat', { exact: true }).filter({ visible: true }).last(), { after: 800 });
     const send = p.getByText('Aileye gönder', { exact: true }).filter({ visible: true }).last();

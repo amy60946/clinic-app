@@ -33,7 +33,7 @@ fi
 if var mercek-kayit; then
   SURE=5400
   mkdir -p "$O/kayit"
-  for sahne in ${SAHNELER:-akis rutin}; do
+  for sahne in ${SAHNELER:-akis}; do
     adim "kayıt masaüstü $sahne" env MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
     cp tools/landing-motion/out/$sahne.mp4 tools/landing-motion/out/$sahne.webp "$O/kayit/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit/manifest-$sahne.json" 2>/dev/null
   done
@@ -41,7 +41,7 @@ fi
 if var mercek-kayit-d; then
   SURE=5400
   mkdir -p "$O/kayit-d"
-  for sahne in ${SAHNELER:-akis rutin}; do
+  for sahne in ${SAHNELER:-akis}; do
     adim "kayıt dikey $sahne" env MOTION_DEVICE=dikey MOTION_FORMAT=jpeg MOTION_IMLEC=sonra MOTION_TRIES=1 MOTION_WEBM=0 node tools/landing-motion/record.js $sahne
     cp tools/landing-motion/out/$sahne-d.mp4 tools/landing-motion/out/$sahne-d.webp "$O/kayit-d/" 2>/dev/null; cp tools/landing-motion/out/manifest.json "$O/kayit-d/manifest-$sahne.json" 2>/dev/null
   done
