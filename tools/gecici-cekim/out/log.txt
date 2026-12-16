@@ -1,87 +1,116 @@
-SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: moyo-magaza mercek-kayit mercek-kayit-d 
+SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: cati-mercek mercek-magaza moyo-magaza mercek-kayit mercek-kayit-d 
 36
 
-=== kayıt masaüstü akis (06:33:32)
+=== cati cek mercek (06:58:24)
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-pano.webp 1440x900
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin.webp 1440x900
+ok k-h-uzman 880x561 {"x":520,"y":182,"w":912,"h":581}
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-davranis.webp 1440x900
+ok c-davranis 407x353 {"x":864,"y":170,"w":407,"h":353}
+ok k-uzman 940x308 {"x":513,"y":186,"w":814,"h":267}
+ok k-uzman-dar 356x309 {"x":682,"y":186,"w":308,"h":267}
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin-tel.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-nz-uzman.webp 780x1688
+e-nz-uzman "Yatağını topla" satırı (nokta: y, yükseklik): [492,65]
+--- çıkış kodu 0 (06:59:05)
+
+=== cati cek mercek -m (06:59:05)
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin-tel-m.webp 820x1472
+--- çıkış kodu 0 (06:59:18)
+
+=== mağaza telefon (06:59:18)
+phone 01 tamam     
+  fit: geçerli kaydırma yok 7 danışan {"cards":false,"pref":0,"lo":0,"hi":0}
+phone 02 tamam KESİK üst/alt: P [832-849] |  [832-850] |  [832-848]    
+  fit 2 rutin · 13 adım: d=768 (tercih 749; geçerli 8: 768,769,770,771,772,773…)
+phone 03 tamam     
+  fit: geçerli kaydırma yok Stratejiler {"cards":true,"pref":0,"lo":-120,"hi":120}
+phone 04 tamam KESİK üst/alt: Önce–sonra cümlesi kur [832-847] | Tepki: İyi 4/5 [832-847]    
+  fit Yön: d=110 (tercih 90; geçerli 9: 110,111,112,113,114,53…)
+phone 05 tamam     
+  fit Yazdır / PDF: d=15 (tercih 0; geçerli 21: 15,16,17,18,19,20…)
+phone 06 tamam     
+--- çıkış kodu 0 (07:01:04)
+
+=== mağaza ipad (07:01:04)
+ipad 01 tamam     
+ipad 02 tamam     
+  fit: geçerli kaydırma yok Sabah rutini {"cards":true,"pref":0,"lo":-40,"hi":40}
+ipad 03 tamam KESİK üst/alt: 🥣 Kahvaltını bitir [986-1002] | %75 [986-1002]    
+  fit Hedef davranışlar: d=8 (tercih 0; geçerli 15: 8,9,10,11,12,13…)
+ipad 04 tamam     
+  fit: geçerli kaydırma yok Yön {"cards":true,"pref":0,"lo":-60,"hi":60}
+ipad 05 tamam     
+  fit: geçerli kaydırma yok Yazdır / PDF {"cards":true,"pref":0,"lo":-60,"hi":60}
+ipad 06 tamam KESİK üst/alt: Bulgular [991-1006]    
+--- çıkış kodu 0 (07:02:43)
+
+=== mağaza render (07:02:43)
+TAŞIYOR iphone 6: başlık 148/141, ekran altı 837
+ok iphone
+TAŞIYOR iphone69 6: başlık 148/141, ekran altı 837
+ok iphone69
+ok ipad
+--- çıkış kodu 0 (07:02:49)
+
+=== mağaza dilim (07:02:49)
+iphone ok /home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/kare
+iphone69 ok /home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/kare
+ipad ok /home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/kare
+--- çıkış kodu 0 (07:02:57)
+
+=== kayıt masaüstü akis (07:02:57)
 Error: hedef yok ya da görünmüyor: getByText(/^Ödeve oturmayı erteleme/).visible().first()
     at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
     at async Human.hover (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:196:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:50:5)
+    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:51:5)
     at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
     at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
     at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (06:34:18)
+--- çıkış kodu 1 (07:03:45)
 
-=== kayıt masaüstü rutin (06:34:18)
-Error: hedef yok ya da görünmüyor: getByText('Yatmadan önce kitap oku', { exact: true }).visible().first()
+=== kayıt masaüstü rutin (07:03:45)
+Error: hedef yok ya da görünmüyor: getByText(/Yatmadan önce kitap oku$/).visible().first()
     at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
     at async Human.click (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:218:16)
     at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/rutin.js:25:5)
     at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
     at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
     at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (06:34:38)
+--- çıkış kodu 1 (07:04:05)
 
-=== kayıt masaüstü davranis (06:34:38)
-davranis: 16.37 sn · 1440x900 @ 30/1 · mp4 386470 (crf 24) · webm yok (crf 99) · yakalanan 75 kare (hareket sırasında ~34 kare/sn) · kaçan hareket adımı 113/162
-  davranis: saklanan deneme 113/162 kaçan adım · adımlar [1.6,4,4.9,8,11.5]
---- çıkış kodu 0 (06:35:39)
+=== kayıt masaüstü seans (07:04:05)
+seans: 16.23 sn · 1440x900 @ 30/1 · mp4 240653 (crf 24) · webm yok (crf 99) · yakalanan 39 kare (hareket sırasında ~61 kare/sn) · kaçan hareket adımı 135/139
+  seans: saklanan deneme 135/139 kaçan adım · adımlar [0.5,3.5,6.3,10.1,12.9]
+--- çıkış kodu 0 (07:04:55)
 
-=== kayıt masaüstü seans (06:35:39)
-Error: hedef yok ya da görünmüyor: getByText('Kardeşine vurma', { exact: true }).visible().last()
-    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
-    at async Human.hover (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:196:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/seans.js:24:5)
-    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
-    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
-    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (06:35:56)
-
-=== kayıt masaüstü rapor (06:35:56)
-rapor: 25.43 sn · 1440x900 @ 30/1 · mp4 1302084 (crf 24) · webm yok (crf 99) · yakalanan 133 kare (hareket sırasında ~35 kare/sn) · kaçan hareket adımı 175/262
-  rapor: saklanan deneme 175/262 kaçan adım · adımlar [1.5,6.2,13.8,19.2,21.7]
---- çıkış kodu 0 (06:37:20)
-
-=== kayıt dikey akis (06:37:20)
+=== kayıt dikey akis (07:04:55)
 Error: hedef yok ya da görünmüyor: getByText(/^Ödeve oturmayı erteleme/).visible().first()
     at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
     at async Human.hover (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:196:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:50:5)
+    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:51:5)
     at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
     at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
     at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (06:38:11)
+--- çıkış kodu 1 (07:05:49)
 
-=== kayıt dikey rutin (06:38:11)
-Error: hedef yok ya da görünmüyor: getByText('Yatmadan önce kitap oku', { exact: true }).visible().first()
+=== kayıt dikey rutin (07:05:49)
+Error: hedef yok ya da görünmüyor: getByText(/Yatmadan önce kitap oku$/).visible().first()
     at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
     at async Human.click (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:218:16)
     at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/rutin.js:25:5)
     at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
     at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
     at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (06:38:31)
+--- çıkış kodu 1 (07:06:08)
 
-=== kayıt dikey davranis (06:38:31)
-davranis-d: 20 sn · 900x1000 @ 30/1 · mp4 653659 (crf 24) · webm yok (crf 99) · yakalanan 110 kare (hareket sırasında ~33 kare/sn) · kaçan hareket adımı 124/207
-  davranis: saklanan deneme 124/207 kaçan adım · adımlar [1.6,4.4,6.4,7.3,10.4,15]
---- çıkış kodu 0 (06:39:12)
+=== kayıt dikey seans (07:06:08)
+seans-d: 15.97 sn · 900x1000 @ 30/1 · mp4 216572 (crf 24) · webm yok (crf 99) · yakalanan 34 kare (hareket sırasında ~61 kare/sn) · kaçan hareket adımı 132/132
+  seans: saklanan deneme 132/132 kaçan adım · adımlar [0.5,3.3,6.1,9.9,12.7]
+--- çıkış kodu 0 (07:06:43)
+1
 
-=== kayıt dikey seans (06:39:12)
-Error: hedef yok ya da görünmüyor: getByText('Kardeşine vurma', { exact: true }).visible().last()
-    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
-    at async Human.hover (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:196:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/seans.js:24:5)
-    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
-    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
-    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (06:39:29)
-
-=== kayıt dikey rapor (06:39:29)
-rapor-d: 25.1 sn · 900x1000 @ 30/1 · mp4 1246887 (crf 24) · webm yok (crf 99) · yakalanan 136 kare (hareket sırasında ~35 kare/sn) · kaçan hareket adımı 167/253
-  rapor: saklanan deneme 167/253 kaçan adım · adımlar [1.5,6.1,13.6,18.9,21.3]
---- çıkış kodu 0 (06:40:19)
-
-=== moyo mağaza (06:40:19)
+=== moyo mağaza (07:06:43)
 npm notice
 npm notice 📦  @fontsource/poppins@5.2.5
 npm notice Tarball Contents
@@ -248,20 +277,14 @@ ok ipad davranis 95
 ok ipad uzman 69
 ok ipad oduller 88
 › Panorama
-  iphone kare 1 başlık 2 satır en geniş 329 px · alt başlık 2 satır 210 px, ekrana 18.6 px · u=1 · kart 198x183 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 9 · kart nokta [222–508, 416–680]
-  iphone kare 2 başlık 2 satır en geniş 206 px · alt başlık 2 satır 215 px, ekrana 18.6 px · u=1.45 · kart 270x151 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
-  iphone kare 3 başlık 3 satır en geniş 239 px · alt başlık 2 satır 309 px, ekrana -7.8 px · u=1.30 · kart 347x161 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 19 · kart nokta [7–508, 2–234]
-  iphone kare 4 başlık 2 satır en geniş 144 px · alt başlık 2 satır 244 px, ekrana 18.6 px · u=1.3 · kart 347x109 · ["Hafta sonu parka gitmek","10 Güneş Taşı","D","Deniz","10"] · örtülen öğe 0 · kart nokta [7–508, 516–673]
-  iphone kare 5 başlık 2 satır en geniş 155 px · alt başlık 2 satır 313 px, ekrana 18.6 px · u=1.12 · kart 347x208 · ["Rutin ve adım önerileri","Yatmadan önce kitap oku","Yatmadan önce 10 dakika birlikte kitap okuyun.","Şimdilik değil","Rutinlere ekle"] · dipnot 327 px geniş, cihazın 23.1 px altında, kare altına 23.1 px · örtülen öğe 16 · kart nokta [7–508, 122–423]
-  iphone kare 6 başlık 3 satır en geniş 276 px · alt başlık 2 satır 244 px, ekrana -7.8 px · u=1.05 · kart 347x134 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 20 · kart nokta [7–508, 443–637]
-  iphone kare 7 başlık 2 satır en geniş 175 px · alt başlık 2 satır 226 px, ekrana 18.6 px · u=1.30 · kart 347x301 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 33 · kart nokta [7–508, 456–890]
-✗ iphone kare 3: başlık hizası farklı (3 satır)
-✗ iphone kare 3: alt başlık ekrana çok yakın
-✗ iphone kare 3: başlık 3 satır (en çok 2; parçalar 2+1)
-✗ iphone kare 6: başlık hizası farklı (3 satır)
-✗ iphone kare 6: alt başlık ekrana çok yakın
-✗ iphone kare 6: başlık 3 satır (en çok 2; parçalar 1+2)
-✗ iphone
+  iphone kare 1 başlık 2 satır en geniş 320 px · alt başlık 2 satır 210 px, ekrana 20.4 px · u=1 · kart 198x183 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 9 · kart nokta [222–508, 416–680]
+  iphone kare 2 başlık 2 satır en geniş 198 px · alt başlık 2 satır 215 px, ekrana 20.4 px · u=1.45 · kart 270x151 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
+  iphone kare 3 başlık 2 satır en geniş 347 px · alt başlık 2 satır 309 px, ekrana 20.4 px · u=1.30 · kart 347x161 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 19 · kart nokta [7–508, 2–234]
+  iphone kare 4 başlık 2 satır en geniş 141 px · alt başlık 2 satır 244 px, ekrana 20.4 px · u=1.3 · kart 347x109 · ["Hafta sonu parka gitmek","10 Güneş Taşı","D","Deniz","10"] · örtülen öğe 0 · kart nokta [7–508, 516–673]
+  iphone kare 5 başlık 2 satır en geniş 150 px · alt başlık 2 satır 313 px, ekrana 20.4 px · u=1.12 · kart 347x208 · ["Rutin ve adım önerileri","Yatmadan önce kitap oku","Yatmadan önce 10 dakika birlikte kitap okuyun.","Şimdilik değil","Rutinlere ekle"] · dipnot 327 px geniş, cihazın 23.1 px altında, kare altına 23.1 px · örtülen öğe 16 · kart nokta [7–508, 122–423]
+  iphone kare 6 başlık 2 satır en geniş 344 px · alt başlık 2 satır 244 px, ekrana 20.4 px · u=1.05 · kart 347x134 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 20 · kart nokta [7–508, 443–637]
+  iphone kare 7 başlık 2 satır en geniş 168 px · alt başlık 2 satır 226 px, ekrana 20.4 px · u=1.30 · kart 347x301 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 33 · kart nokta [7–508, 456–890]
+✓ iphone
   ipad kare 1 başlık 2 satır en geniş 711 px · alt başlık 2 satır 365 px, ekrana 23.8 px · u=1.47 · kart 881x178 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 0 · kart nokta [12–931, 666–852]
   ipad kare 2 başlık 2 satır en geniş 436 px · alt başlık 2 satır 373 px, ekrana 23.8 px · u=3.05 · kart 547x316 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
   ipad kare 3 başlık 2 satır en geniş 762 px · alt başlık 2 satır 536 px, ekrana 23.8 px · u=2.70 · kart 881x343 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 15 · kart nokta [12–931, 52–410]
@@ -270,42 +293,64 @@ ok ipad oduller 88
   ipad kare 6 başlık 2 satır en geniş 751 px · alt başlık 2 satır 422 px, ekrana 23.8 px · u=2.70 · kart 881x368 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 40 · kart nokta [12–931, 443–827]
   ipad kare 7 başlık 2 satır en geniş 372 px · alt başlık 2 satır 393 px, ekrana 23.8 px · u=2.70 · kart 881x595 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 45 · kart nokta [12–931, 432–1053]
 ✓ ipad
-  iphone69 kare 1 başlık 2 satır en geniş 329 px · alt başlık 2 satır 210 px, ekrana 18.6 px · u=1 · kart 198x183 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 9 · kart nokta [222–508, 416–680]
-  iphone69 kare 2 başlık 2 satır en geniş 206 px · alt başlık 2 satır 215 px, ekrana 18.6 px · u=1.45 · kart 270x151 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
-  iphone69 kare 3 başlık 3 satır en geniş 239 px · alt başlık 2 satır 309 px, ekrana -7.8 px · u=1.30 · kart 347x161 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 19 · kart nokta [7–508, 2–234]
-  iphone69 kare 4 başlık 2 satır en geniş 144 px · alt başlık 2 satır 244 px, ekrana 18.6 px · u=1.3 · kart 347x109 · ["Hafta sonu parka gitmek","10 Güneş Taşı","D","Deniz","10"] · örtülen öğe 0 · kart nokta [7–508, 516–673]
-  iphone69 kare 5 başlık 2 satır en geniş 155 px · alt başlık 2 satır 313 px, ekrana 18.6 px · u=1.12 · kart 347x208 · ["Rutin ve adım önerileri","Yatmadan önce kitap oku","Yatmadan önce 10 dakika birlikte kitap okuyun.","Şimdilik değil","Rutinlere ekle"] · dipnot 327 px geniş, cihazın 23.1 px altında, kare altına 23.1 px · örtülen öğe 16 · kart nokta [7–508, 122–423]
-  iphone69 kare 6 başlık 3 satır en geniş 276 px · alt başlık 2 satır 244 px, ekrana -7.8 px · u=1.05 · kart 347x134 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 20 · kart nokta [7–508, 443–637]
-  iphone69 kare 7 başlık 2 satır en geniş 175 px · alt başlık 2 satır 226 px, ekrana 18.6 px · u=1.30 · kart 347x301 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 33 · kart nokta [7–508, 456–890]
-✗ iphone69 kare 3: başlık hizası farklı (3 satır)
-✗ iphone69 kare 3: alt başlık ekrana çok yakın
-✗ iphone69 kare 3: başlık 3 satır (en çok 2; parçalar 2+1)
-✗ iphone69 kare 6: başlık hizası farklı (3 satır)
-✗ iphone69 kare 6: alt başlık ekrana çok yakın
-✗ iphone69 kare 6: başlık 3 satır (en çok 2; parçalar 1+2)
-✗ iphone69
---- çıkış kodu 1 (06:42:57)
-total 7248
-drwxr-xr-x 3 runner runner    4096 Dec 16 06:42 .
-drwxr-xr-x 4 runner runner    4096 Dec 16 06:40 ..
--rw-r--r-- 1 runner runner   24843 Dec 16 06:42 panorama-ipad.html
--rw-r--r-- 1 runner runner 2724380 Dec 16 06:42 panorama-ipad.png
--rw-r--r-- 1 runner runner   24649 Dec 16 06:42 panorama-iphone.html
--rw-r--r-- 1 runner runner 2149778 Dec 16 06:42 panorama-iphone.png
--rw-r--r-- 1 runner runner   24651 Dec 16 06:42 panorama-iphone69.html
--rw-r--r-- 1 runner runner 2443550 Dec 16 06:42 panorama-iphone69.png
-drwxr-xr-x 4 runner runner    4096 Dec 16 06:41 real
+  iphone69 kare 1 başlık 2 satır en geniş 320 px · alt başlık 2 satır 210 px, ekrana 20.4 px · u=1 · kart 198x183 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 9 · kart nokta [222–508, 416–680]
+  iphone69 kare 2 başlık 2 satır en geniş 198 px · alt başlık 2 satır 215 px, ekrana 20.4 px · u=1.45 · kart 270x151 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
+  iphone69 kare 3 başlık 2 satır en geniş 347 px · alt başlık 2 satır 309 px, ekrana 20.4 px · u=1.30 · kart 347x161 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 19 · kart nokta [7–508, 2–234]
+  iphone69 kare 4 başlık 2 satır en geniş 141 px · alt başlık 2 satır 244 px, ekrana 20.4 px · u=1.3 · kart 347x109 · ["Hafta sonu parka gitmek","10 Güneş Taşı","D","Deniz","10"] · örtülen öğe 0 · kart nokta [7–508, 516–673]
+  iphone69 kare 5 başlık 2 satır en geniş 150 px · alt başlık 2 satır 313 px, ekrana 20.4 px · u=1.12 · kart 347x208 · ["Rutin ve adım önerileri","Yatmadan önce kitap oku","Yatmadan önce 10 dakika birlikte kitap okuyun.","Şimdilik değil","Rutinlere ekle"] · dipnot 327 px geniş, cihazın 23.1 px altında, kare altına 23.1 px · örtülen öğe 16 · kart nokta [7–508, 122–423]
+  iphone69 kare 6 başlık 2 satır en geniş 344 px · alt başlık 2 satır 244 px, ekrana 20.4 px · u=1.05 · kart 347x134 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 20 · kart nokta [7–508, 443–637]
+  iphone69 kare 7 başlık 2 satır en geniş 168 px · alt başlık 2 satır 226 px, ekrana 20.4 px · u=1.30 · kart 347x301 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 33 · kart nokta [7–508, 456–890]
+✓ iphone69
+› Kareler
+✓ iphone 7 kare 1206x2622 RGB
+✓ iphone69 7 kare 1320x2868 RGB
+✓ ipad 7 kare 2064x2752 RGB
+✓ store/out/dongu/: iphone/01–07.png (6,3"), iphone69/01–07.png (6,9"), ipad/01–07.png, onizleme/
+--- çıkış kodu 0 (07:09:31)
+total 7196
+drwxr-xr-x 7 runner runner    4096 Dec 16 07:09 .
+drwxr-xr-x 4 runner runner    4096 Dec 16 07:06 ..
+drwxr-xr-x 2 runner runner    4096 Dec 16 07:09 ipad
+drwxr-xr-x 2 runner runner    4096 Dec 16 07:09 iphone
+drwxr-xr-x 2 runner runner    4096 Dec 16 07:09 iphone69
+drwxr-xr-x 2 runner runner    4096 Dec 16 07:09 onizleme
+-rw-r--r-- 1 runner runner   24843 Dec 16 07:09 panorama-ipad.html
+-rw-r--r-- 1 runner runner 2724380 Dec 16 07:09 panorama-ipad.png
+-rw-r--r-- 1 runner runner   24651 Dec 16 07:09 panorama-iphone.html
+-rw-r--r-- 1 runner runner 2115902 Dec 16 07:09 panorama-iphone.png
+-rw-r--r-- 1 runner runner   24653 Dec 16 07:09 panorama-iphone69.html
+-rw-r--r-- 1 runner runner 2407903 Dec 16 07:09 panorama-iphone69.png
+drwxr-xr-x 4 runner runner    4096 Dec 16 07:07 real
 
 === değişen dosyalar
+ M tools/cati-sayfa/img/k-h-uzman.webp
+ M tools/cati-sayfa/img/k-uzman-dar.webp
+ M tools/cati-sayfa/img/k-uzman.webp
+ M tools/gecici-cekim/out/kayit-d/manifest-akis.json
+ M tools/gecici-cekim/out/kayit-d/manifest-rutin.json
+ M tools/gecici-cekim/out/kayit-d/manifest-seans.json
+ M tools/gecici-cekim/out/kayit/manifest-seans.json
  M tools/gecici-cekim/out/log.txt
+ M tools/gecici-cekim/out/mercek-magaza/ipad/04.lay.txt
+ M tools/gecici-cekim/out/mercek-magaza/ipad/04.png
+ M tools/gecici-cekim/out/mercek-magaza/ipad/04.txt
+ M tools/gecici-cekim/out/mercek-magaza/ipad/04.vis.txt
+ M tools/gecici-cekim/out/mercek-magaza/ipad/05.lay.txt
+ M tools/gecici-cekim/out/mercek-magaza/ipad/05.png
+ M tools/gecici-cekim/out/mercek-magaza/ipad/05.vis.txt
+ M tools/gecici-cekim/out/mercek-magaza/iphone/06.png
+ M tools/gecici-cekim/out/mercek-magaza/kare/ipad_04.png
+ M tools/gecici-cekim/out/mercek-magaza/kare/ipad_05.png
+ M tools/gecici-cekim/out/mercek-magaza/kare/iphone69_06.png
+ M tools/gecici-cekim/out/mercek-magaza/kare/iphone_06.png
+ M tools/gecici-cekim/out/moyo-magaza/panorama-iphone.jpg
+ M tools/gecici-cekim/out/moyo-magaza/panorama-iphone69.jpg
 ?? app-src/
 ?? parent-app/
-?? tools/gecici-cekim/out/kayit-d/
-?? tools/gecici-cekim/out/kayit/davranis.mp4
-?? tools/gecici-cekim/out/kayit/davranis.webp
-?? tools/gecici-cekim/out/kayit/manifest-davranis.json
-?? tools/gecici-cekim/out/kayit/manifest-rapor.json
-?? tools/gecici-cekim/out/kayit/manifest-seans.json
-?? tools/gecici-cekim/out/kayit/rapor.mp4
-?? tools/gecici-cekim/out/kayit/rapor.webp
-?? tools/gecici-cekim/out/moyo-magaza/
+?? tools/gecici-cekim/out/kayit-d/seans-d.mp4
+?? tools/gecici-cekim/out/kayit-d/seans-d.webp
+?? tools/gecici-cekim/out/kayit/seans.mp4
+?? tools/gecici-cekim/out/kayit/seans.webp
+?? tools/gecici-cekim/out/moyo-magaza/ipad/
+?? tools/gecici-cekim/out/moyo-magaza/iphone/
+?? tools/gecici-cekim/out/moyo-magaza/iphone69/

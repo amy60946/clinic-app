@@ -1,33 +1,33 @@
 [
  {
-  "id": "davranis",
-  "title_tr": "Davranışlar ve Olaylar: ebeveynin bildirdiği olaylar",
-  "duration_s": 16.37,
+  "id": "seans",
+  "title_tr": "Takvim ve seans hazırlığı: ücret, son haftada evde olanlar, seans gündemi",
+  "duration_s": 16.23,
   "width": 1440,
   "height": 900,
-  "mp4_bytes": 386470,
+  "mp4_bytes": 240653,
   "webm_bytes": 0,
-  "poster": "davranis.webp",
+  "poster": "seans.webp",
   "beats": [
    {
-    "t": 1.6,
-    "what": "Davranışlar ve Olaylar"
+    "t": 0.5,
+    "what": "Takvim: haftanın seansları"
    },
    {
-    "t": 4,
-    "what": "Hedef davranış: stratejiler, dönemler, olaylar"
+    "t": 3.5,
+    "what": "Seansı aç: ücret, oda, aile gelecek"
    },
    {
-    "t": 4.9,
-    "what": "Olay tablosu: öncül, sonuç, süre"
+    "t": 6.3,
+    "what": "Bak: son günlerde evde olanlar"
    },
    {
-    "t": 8,
-    "what": "Sağa kaydır: uygulanan strateji, çocuğun tepkisi"
+    "t": 10.1,
+    "what": "Sor: soruyu seans gündemine ekle"
    },
    {
-    "t": 11.5,
-    "what": "Süre kaydı tutulan davranış: sütunlar değişir"
+    "t": 12.9,
+    "what": "Seans notları: yalnız uzman görür"
    }
   ]
  }

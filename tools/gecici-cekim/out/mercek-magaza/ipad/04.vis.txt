@@ -44,27 +44,6 @@ Diğer olaylar
 Arşiv
 1
 + Hedef davranış ekle
-
-Önerilen
-
-Artırılacak davranış
-Kendi kendine giyinme
-Aile son 8 haftada 2 ayrı gün bildirdi, en son 5 Ara
-Ekle
-
-
-Azaltılacak davranış
-Öfke nöbeti (ağlayıp yere atılma)
-Aile son 8 haftada 2 ayrı gün bildirdi, en son 3 Ara
-Ekle
-
-
-Artırılacak davranış
-Kızınca sakinleşme yolunu kullanma
-"Ekranı kapatırken ağlama" azalırken yerine öğretilecek davranış
-Ekle
-
-Ailenin bildirdiği olaylardan ve hedef davranışlardan bu cihazda hesaplanır; sen eklemedikçe bir şey değişmez.
 Ekranı kapatırken ağlama
 ABC · Süre · azaltılacak
 Eğilim · 11 hafta
@@ -110,3 +89,30 @@ olay · 14 gün
 önceki 14 gün 7 → son 14 gün 10
 Değişmedi
 olumlu tepki 4 olayın birinde
+Yatma saati direnci
+Süre · azaltılacak
+Eğilim · 11 hafta
+20 dk
+ort. / olay
+23
+24
+25
+26
+27
+28
+29
+30
+1
+2
+3
+4
+5
+6
+7
+önceki 14 gün ort. 20,5 dk → son 14 gün 20 dk (2 olay)
+olumlu tepki 2 olayın birinde
+
+Ebeveyn deneyimini önizle
+Ekranı kapatırken ağlama
+Başlangıç: 12 Eyl · 71 olay
+
