@@ -14,13 +14,14 @@ echo "SHOT_URL=$SHOT_URL PARENT_APP=${PARENT_APP:-} bölümler:$BOLUM"
 export STORE_FONTS=/tmp/poppins/package/files
 
 if var kesif; then adim "keşif" node tools/gecici-cekim/kesif.js; fi
+if var kesif2; then adim "keşif 2" node tools/gecici-cekim/kesif2.js; fi
 if var mercek-site; then adim "mercek-onizleme (site/assets)" node tools/mercek-onizleme/cek.js; fi
 if var cati-mercek; then
   adim "cati cek mercek" node tools/cati-sayfa/cek/mercek.js
   adim "cati cek mercek -m" env CEK_H=700 CEK_EK=-m node tools/cati-sayfa/cek/mercek.js mercek-rutin-tel
 fi
 if var mercek-magaza; then
-  S="$O/mercek-magaza"; mkdir -p "$S"
+  S="$O/mercek-magaza"; mkdir -p "$S/render"
   adim "mağaza telefon" env A03='2 rutin · 13 adım' D03=749 R03=40 node tools/store-shots/mercek-v2/run.js phone "$S/iphone"
   adim "mağaza ipad" node tools/store-shots/mercek-v2/run.js ipad "$S/ipad"
   adim "mağaza render" env SHOTS_DIR="$S" OUT_DIR="$S/render" node tools/store-shots/mercek-v2/render.js iphone iphone69 ipad

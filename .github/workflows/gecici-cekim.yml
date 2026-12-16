@@ -77,6 +77,8 @@ jobs:
           python3 -c "from PIL import Image, features; print('PIL', Image.__version__, 'webp', features.check('webp'))"
           mkdir -p ~/.config/fontconfig
           cp tools/gecici-cekim/fonts.conf ~/.config/fontconfig/fonts.conf
+          # Inter 4 (Inter Display dahil; mağaza ve Moyo görselleri bununla, 8 Aralık ortamıyla aynı)
+          curl -sSfL -o /tmp/inter.zip https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip && mkdir -p ~/.local/share/fonts/inter && unzip -q -o /tmp/inter.zip 'extras/otf/*' -d /tmp/inter && cp /tmp/inter/extras/otf/*.otf ~/.local/share/fonts/inter/ && sudo apt-get remove -y -qq fonts-inter > /dev/null || true
           fc-cache -f > /dev/null
           fc-match system-ui; fc-match sans-serif; fc-list | grep -ci inter
       - name: Çekim
