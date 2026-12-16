@@ -1,0 +1,34 @@
+[
+ {
+  "id": "davranis",
+  "title_tr": "Davranışlar ve Olaylar: ebeveynin bildirdiği olaylar",
+  "duration_s": 16.37,
+  "width": 1440,
+  "height": 900,
+  "mp4_bytes": 386470,
+  "webm_bytes": 0,
+  "poster": "davranis.webp",
+  "beats": [
+   {
+    "t": 1.6,
+    "what": "Davranışlar ve Olaylar"
+   },
+   {
+    "t": 4,
+    "what": "Hedef davranış: stratejiler, dönemler, olaylar"
+   },
+   {
+    "t": 4.9,
+    "what": "Olay tablosu: öncül, sonuç, süre"
+   },
+   {
+    "t": 8,
+    "what": "Sağa kaydır: uygulanan strateji, çocuğun tepkisi"
+   },
+   {
+    "t": 11.5,
+    "what": "Süre kaydı tutulan davranış: sütunlar değişir"
+   }
+  ]
+ }
+]
