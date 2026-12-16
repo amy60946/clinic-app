@@ -1,0 +1,18 @@
+- button "Menüyü aç, başka danışanda yeni kayıt var":
+  - img
+- 'button "Mira: Danışan Bilgileri"': Mira 
+- button "Bildirimler": 
+- button "Sıradaki seans. 9 Ara Çar · 15:00–15:45 · 4 yapılan seans. Seanslar":  Sıradaki seans 9 Ara Çar · 15:00–15:45 · 4 yapılan seans 
+- tablist "Davranışlar ve Olaylar":
+  - tab "Hedef davranışlar, 3": Hedef davranışlar 3
+  - tab "Diğer olaylar, 18": Diğer olaylar 18
+  - tab "Arşiv, 1" [selected]: Arşiv 1
+- text: Ebeveyn arşivlenen davranışlar için olay bildiremez; kaydedilen olaylar durur. "Geri al" ile etkin listeye döner.
+- button "Yemekte masadan kalkma": "Yemekte masadan kalkma Başlangıç: 7 Kas · 3 olay"
+- 'button "Yemekte masadan kalkma: arşivden geri al"':  Geri al
+- tablist:
+  - tab "Rutin":  Rutin
+  - tab "Davranış" [selected]:  Davranış
+  - tab "Gelişim":  Gelişim
+  - tab "Notlar":  Notlar
+- button "Hedef davranış ekle": 

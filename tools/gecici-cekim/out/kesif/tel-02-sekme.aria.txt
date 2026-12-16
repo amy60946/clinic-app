@@ -1,0 +1,79 @@
+- button "Menüyü aç, başka danışanda yeni kayıt var":
+  - img
+- 'button "Mira: Danışan Bilgileri"': Mira 
+- button "Bildirimler": 
+- button "Sıradaki seans. 9 Ara Çar · 15:00–15:45 · 4 yapılan seans. Seanslar":  Sıradaki seans 9 Ara Çar · 15:00–15:45 · 4 yapılan seans 
+- tablist "Davranışlar ve Olaylar":
+  - tab "Hedef davranışlar, 3" [selected]: Hedef davranışlar 3
+  - tab "Diğer olaylar, 18": Diğer olaylar 18
+  - tab "Arşiv, 1": Arşiv 1
+- text: 
+- heading "Önerilen" [level=1]
+- text:  Artırılacak davranış Kendi kendine giyinme Aile son 8 haftada 2 ayrı gün bildirdi, en son 5 Ara
+- 'button "Hedef davranış olarak ekle: Kendi kendine giyinme"': Ekle
+- 'button "Bu öneriyi gösterme: Kendi kendine giyinme"': 
+- text:  Azaltılacak davranış Öfke nöbeti (ağlayıp yere atılma) Aile son 8 haftada 2 ayrı gün bildirdi, en son 3 Ara
+- 'button "Hedef davranış olarak ekle: Öfke nöbeti (ağlayıp yere atılma)"': Ekle
+- 'button "Bu öneriyi gösterme: Öfke nöbeti (ağlayıp yere atılma)"': 
+- text:  Artırılacak davranış Kızınca sakinleşme yolunu kullanma "Ekranı kapatırken ağlama" azalırken yerine öğretilecek davranış
+- 'button "Hedef davranış olarak ekle: Kızınca sakinleşme yolunu kullanma"': Ekle
+- 'button "Bu öneriyi gösterme: Kızınca sakinleşme yolunu kullanma"': 
+- text: Ailenin bildirdiği olaylardan ve hedef davranışlardan bu cihazda hesaplanır; sen eklemedikçe bir şey değişmez.
+- 'button "Ekranı kapatırken ağlama, ABC · Süre · azaltılacak. 6,5 dk ort. / olay. önceki 14 gün ort. 8,3 dk → son 14 gün 6,5 dk (4 olay, 2 tanesinde süre) · 2 gün kayıt yok. Gün gün: 23 Kasım Pazartesi: 0 dk; 24 Kasım Salı: kayıt yok; 25 Kasım Çarşamba: 0 dk; 26 Kasım Perşembe: 0 dk; 27 Kasım Cuma: 0 dk; 28 Kasım Cumartesi: kayıt yok; 29 Kasım Pazar: 0 dk; 30 Kasım Pazartesi: 0 dk; 1 Aralık Salı: 0 dk; 2 Aralık Çarşamba: 9 dk; 3 Aralık Perşembe: 0 dk; 4 Aralık Cuma: 0 dk; 5 Aralık Cumartesi: 0 dk; 6 Aralık Pazar: 4 dk; 7 Aralık Pazartesi: bugün, sayılmaz."': Ekranı kapatırken ağlama ABC · Süre · azaltılacak Eğilim · 11 hafta 6,5 dk ort. / olay 
+- 'button "23 Kasım Pazartesi: 0 dk"'
+- 'button "24 Kasım Salı: kayıt yok"'
+- 'button "25 Kasım Çarşamba: 0 dk"'
+- 'button "26 Kasım Perşembe: 0 dk"'
+- 'button "27 Kasım Cuma: 0 dk"'
+- 'button "28 Kasım Cumartesi: kayıt yok"'
+- 'button "29 Kasım Pazar: 0 dk"'
+- 'button "30 Kasım Pazartesi: 0 dk"'
+- 'button "1 Aralık Salı: 0 dk"'
+- 'button "2 Aralık Çarşamba: 9 dk"'
+- 'button "3 Aralık Perşembe: 0 dk"'
+- 'button "4 Aralık Cuma: 0 dk"'
+- 'button "5 Aralık Cumartesi: 0 dk"'
+- 'button "6 Aralık Pazar: 4 dk"'
+- 'button "7 Aralık Pazartesi: bugün, sayılmaz"'
+- text: önceki 14 gün ort. 8,3 dk → son 14 gün 6,5 dk (4 olay, 2 tanesinde süre) · 2 gün kayıt yok olumlu tepki 4 olayın ikisinde
+- 'button "Kardeşine vurma, Sıklık · azaltılacak. 10 olay · 14 gün. önceki 14 gün 7 → son 14 gün 10. Değişmedi. Gün gün: 23 Kasım Pazartesi: 0 olay; 24 Kasım Salı: 0 olay; 25 Kasım Çarşamba: 0 olay; 26 Kasım Perşembe: 0 olay; 27 Kasım Cuma: 0 olay; 28 Kasım Cumartesi: 0 olay; 29 Kasım Pazar: 3 olay; 30 Kasım Pazartesi: 0 olay; 1 Aralık Salı: 0 olay; 2 Aralık Çarşamba: 0 olay; 3 Aralık Perşembe: 2 olay; 4 Aralık Cuma: 0 olay; 5 Aralık Cumartesi: 1 olay; 6 Aralık Pazar: 4 olay; 7 Aralık Pazartesi: bugün, sayılmaz."': Kardeşine vurma Sıklık · azaltılacak Eğilim · 12 hafta 10 olay · 14 gün 
+- 'button "23 Kasım Pazartesi: 0 olay"'
+- 'button "24 Kasım Salı: 0 olay"'
+- 'button "25 Kasım Çarşamba: 0 olay"'
+- 'button "26 Kasım Perşembe: 0 olay"'
+- 'button "27 Kasım Cuma: 0 olay"'
+- 'button "28 Kasım Cumartesi: 0 olay"'
+- 'button "29 Kasım Pazar: 3 olay"'
+- 'button "30 Kasım Pazartesi: 0 olay"'
+- 'button "1 Aralık Salı: 0 olay"'
+- 'button "2 Aralık Çarşamba: 0 olay"'
+- 'button "3 Aralık Perşembe: 2 olay"'
+- 'button "4 Aralık Cuma: 0 olay"'
+- 'button "5 Aralık Cumartesi: 1 olay"'
+- 'button "6 Aralık Pazar: 4 olay"'
+- 'button "7 Aralık Pazartesi: bugün, sayılmaz"'
+- text: önceki 14 gün 7 → son 14 gün 10 Değişmedi olumlu tepki 4 olayın birinde
+- 'button "Yatma saati direnci, Süre · azaltılacak. 20 dk ort. / olay. önceki 14 gün ort. 20,5 dk → son 14 gün 20 dk (2 olay). Gün gün: 23 Kasım Pazartesi: 0 dk; 24 Kasım Salı: 0 dk; 25 Kasım Çarşamba: 0 dk; 26 Kasım Perşembe: 0 dk; 27 Kasım Cuma: 0 dk; 28 Kasım Cumartesi: 0 dk; 29 Kasım Pazar: 0 dk; 30 Kasım Pazartesi: 0 dk; 1 Aralık Salı: 25 dk; 2 Aralık Çarşamba: 0 dk; 3 Aralık Perşembe: 0 dk; 4 Aralık Cuma: 15 dk; 5 Aralık Cumartesi: 0 dk; 6 Aralık Pazar: 0 dk; 7 Aralık Pazartesi: bugün, sayılmaz."': Yatma saati direnci Süre · azaltılacak Eğilim · 11 hafta 20 dk ort. / olay 
+- 'button "23 Kasım Pazartesi: 0 dk"'
+- 'button "24 Kasım Salı: 0 dk"'
+- 'button "25 Kasım Çarşamba: 0 dk"'
+- 'button "26 Kasım Perşembe: 0 dk"'
+- 'button "27 Kasım Cuma: 0 dk"'
+- 'button "28 Kasım Cumartesi: 0 dk"'
+- 'button "29 Kasım Pazar: 0 dk"'
+- 'button "30 Kasım Pazartesi: 0 dk"'
+- 'button "1 Aralık Salı: 25 dk"'
+- 'button "2 Aralık Çarşamba: 0 dk"'
+- 'button "3 Aralık Perşembe: 0 dk"'
+- 'button "4 Aralık Cuma: 15 dk"'
+- 'button "5 Aralık Cumartesi: 0 dk"'
+- 'button "6 Aralık Pazar: 0 dk"'
+- 'button "7 Aralık Pazartesi: bugün, sayılmaz"'
+- text: önceki 14 gün ort. 20,5 dk → son 14 gün 20 dk (2 olay) olumlu tepki 2 olayın birinde
+- button " Ebeveyn deneyimini önizle"
+- tablist:
+  - tab "Rutin":  Rutin
+  - tab "Davranış" [selected]:  Davranış
+  - tab "Gelişim":  Gelişim
+  - tab "Notlar":  Notlar
+- button "Hedef davranış ekle": 

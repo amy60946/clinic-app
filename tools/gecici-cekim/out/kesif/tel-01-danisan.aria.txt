@@ -1,0 +1,92 @@
+- button "Menüyü aç, başka danışanda yeni kayıt var":
+  - img
+- 'button "Mira: Danışan Bilgileri"': Mira 
+- button "Bildirimler": 
+- button "Sıradaki seans. 9 Ara Çar · 15:00–15:45 · 4 yapılan seans. Seanslar":  Sıradaki seans 9 Ara Çar · 15:00–15:45 · 4 yapılan seans 
+- button "Önerdiklerin, 5":  Önerdiklerin (5)
+- button " Aileye öner"
+- text: Rutin analizi · eldeki veri 12 hafta
+- 'button "Beceri alanı, Eğilim · 12 hafta, %73 Odak. Güç: onay oranı ilk 4 haftada %43, son 4 haftada %79: arttı (olumlu)."': " Beceri alanı Eğilim · 12 hafta %73 Odak  Güç: onay oranı ilk 4 haftada %43, son 4 haftada %79: arttı (olumlu)."
+- 'button "Motive etme zorluğu, Eğilim · 12 hafta, 115 / 290 zor yanıt, ↓ Kolaylaşıyor · olumlu. Ebeveyn 290 incelemede yanıt verdi: 95 kolay, 80 orta, 115 zor."': " Motive etme zorluğu Eğilim · 12 hafta ↓ Kolaylaşıyor · olumlu 115 / 290 zor yanıt  Ebeveyn 290 incelemede yanıt verdi: 95 kolay, 80 orta, 115 zor."
+- 'button "\"Yapamam\" nedenleri, Eğilim · 12 hafta, 34 kez \"Yapamam\", ↑ Arttı · olumsuz. Çocuk 34 kez \"Yapamam\" dedi; en sık neden: zor geldi (21)."': " \"Yapamam\" nedenleri Eğilim · 12 hafta ↑ Arttı · olumsuz 34 kez \"Yapamam\"  Çocuk 34 kez \"Yapamam\" dedi; en sık neden: zor geldi (21)."
+- button "Ebeveynin onaylamadıkları, Eğilim · 12 hafta, 8 kez onaylanmadı, az veri. Ebeveyn 8 kez onaylamadı; 2 tanesinde not yazdı.":  Ebeveynin onaylamadıkları Eğilim · 12 hafta 8 kez onaylanmadı  Ebeveyn 8 kez onaylamadı; 2 tanesinde not yazdı.
+- text: 2 rutin · 13 adım
+- button "Örnek veri":  Örnek veri
+- button "Sabah rutini, 4 adım, her gün, son 7 günde 28 adımdan 22'si onaylandı, yüzde 79, 12 haftada onay oranı ilk 4 hafta yüzde 41, son 4 hafta yüzde 71, ↑ Arttı · olumlu": Sabah rutini 4 adım, her gün Eğilim · 12 hafta %79 22 / 28 adım · son 7 gün 
+- text: 12 hafta
+- button "14 Eylül haftası, 28 adımdan dokuzu onaylandı"
+- button "21 Eylül haftası, 28 adımdan 12'si onaylandı"
+- button "28 Eylül haftası, 28 adımdan 12'si onaylandı"
+- button "5 Ekim haftası, 28 adımdan 13'ü onaylandı"
+- button "12 Ekim haftası, 28 adımdan 14'ü onaylandı"
+- button "19 Ekim haftası, 28 adımdan 14'ü onaylandı"
+- button "26 Ekim haftası, 28 adımdan 17'si onaylandı"
+- button "2 Kasım haftası, 28 adımdan 19'u onaylandı"
+- button "9 Kasım haftası, 28 adımdan 19'u onaylandı"
+- button "16 Kasım haftası, 28 adımdan 19'u onaylandı"
+- button "23 Kasım haftası, 28 adımdan 20'si onaylandı"
+- button "30 Kasım haftası, 28 adımdan 22'si onaylandı"
+- text: ilk 4 hafta %41 → son 4 hafta %71 Adımlar · 12 hafta son 4 hafta
+- radiogroup "Sayı biçimi":
+  - radio "Yüzde": "%"
+  - radio "Sayı": ½
+- button "Yüzünü yıka, Gelişen, son 4 hafta 28 günden 21'i onaylandı. Ayrıntıyı aç": 🧼 Yüzünü yıka Gelişen %75
+- button "14 Eylül haftası, 7 günden üçü onaylandı"
+- button "21 Eylül haftası, 7 günden dördü onaylandı"
+- button "28 Eylül haftası, 7 günden üçü onaylandı"
+- button "5 Ekim haftası, 7 günden dördü onaylandı"
+- button "12 Ekim haftası, 7 günden üçü onaylandı"
+- button "19 Ekim haftası, 7 günden dördü onaylandı"
+- button "26 Ekim haftası, 7 günden beşi onaylandı"
+- button "2 Kasım haftası, 7 günden dördü onaylandı"
+- button "9 Kasım haftası, 7 günden beşi onaylandı"
+- button "16 Kasım haftası, 7 günden beşi onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden altısı onaylandı"
+- button "Kahvaltını bitir, Gelişen, son 4 hafta 28 günden 21'i onaylandı. Ayrıntıyı aç": 🥣 Kahvaltını bitir Gelişen %75
+- button "14 Eylül haftası, 7 günden ikisi onaylandı"
+- button "21 Eylül haftası, 7 günden üçü onaylandı"
+- button "28 Eylül haftası, 7 günden dördü onaylandı"
+- button "5 Ekim haftası, 7 günden üçü onaylandı"
+- button "12 Ekim haftası, 7 günden beşi onaylandı"
+- button "19 Ekim haftası, 7 günden dördü onaylandı"
+- button "26 Ekim haftası, 7 günden dördü onaylandı"
+- button "2 Kasım haftası, 7 günden altısı onaylandı"
+- button "9 Kasım haftası, 7 günden beşi onaylandı"
+- button "16 Kasım haftası, 7 günden beşi onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden altısı onaylandı"
+- button "Giyin, Gelişen, son 4 hafta 28 günden 19'u onaylandı. Ayrıntıyı aç": 👕 Giyin Gelişen %68
+- button "14 Eylül haftası, 7 günden üçü onaylandı"
+- button "21 Eylül haftası, 7 günden üçü onaylandı"
+- button "28 Eylül haftası, 7 günden ikisi onaylandı"
+- button "5 Ekim haftası, 7 günden dördü onaylandı"
+- button "12 Ekim haftası, 7 günden üçü onaylandı"
+- button "19 Ekim haftası, 7 günden dördü onaylandı"
+- button "26 Ekim haftası, 7 günden dördü onaylandı"
+- button "2 Kasım haftası, 7 günden dördü onaylandı"
+- button "9 Kasım haftası, 7 günden beşi onaylandı"
+- button "16 Kasım haftası, 7 günden dördü onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden beşi onaylandı"
+- button "Çantanı hazırla, Gelişen, son 4 hafta 28 günden 19'u onaylandı. Ayrıntıyı aç": 🎒 Çantanı hazırla Gelişen %68
+- button "14 Eylül haftası, 7 günden biri onaylandı"
+- button "21 Eylül haftası, 7 günden ikisi onaylandı"
+- button "28 Eylül haftası, 7 günden üçü onaylandı"
+- button "5 Ekim haftası, 7 günden ikisi onaylandı"
+- button "12 Ekim haftası, 7 günden üçü onaylandı"
+- button "19 Ekim haftası, 7 günden ikisi onaylandı"
+- button "26 Ekim haftası, 7 günden dördü onaylandı"
+- button "2 Kasım haftası, 7 günden beşi onaylandı"
+- button "9 Kasım haftası, 7 günden dördü onaylandı"
+- button "16 Kasım haftası, 7 günden beşi onaylandı"
+- button "23 Kasım haftası, 7 günden beşi onaylandı"
+- button "30 Kasım haftası, 7 günden beşi onaylandı"
+- text: Hepsi Yarısı Onay yok Planlı gün yok
+- button "Ailece bir hafta, 1 adım, haftada 1 gün, son 7 günde 1 adım onaylandı, az veri": Ailece bir hafta 1 adım, haftada 1 gün Erken sinyal · 4 hafta 1 / 1 adım · son 7 gün 
+- button "Rutin dışı adımlar, 8 adım, son 7 günde 50 adımdan 42'si onaylandı, yüzde 84, 12 haftada onay oranı ilk 4 hafta yüzde 39, son 4 hafta yüzde 79, ↑ Arttı · olumlu": Rutin dışı adımlar 8 adım Eğilim · 9 hafta %84 42 / 50 adım · son 7 gün 
+- tablist:
+  - tab "Rutin" [selected]:  Rutin
+  - tab "Davranış, yeni":  Davranış
+  - tab "Gelişim":  Gelişim
+  - tab "Notlar":  Notlar

@@ -1,0 +1,18 @@
+20-41 x132-152	
+20-40 x170-288	Aileyi davet et
+81-98 x130-683	Ebeveynin e-postasını yaz; davet senin adınla e-postayla gider. Davet 3 gün geçerli.
+81-103 x748-770	
+136-152 x130-262	Ebeveynin adı soyadı
+222-237 x130-426	Davetlerim listesinde bu adla görünür; aileye gitmez.
+270-286 x130-258	Ebeveynin e-postası
+356-371 x130-742	Bu adrese senin adına davet e-postası gider; çocuğun adı e-postada yer almaz. Aile yanıtlarsa yanıt senin e-posta adresine gelir. Daveti yalnız tanıdığın ve hizmet verdiğin aileye gönder.
+421-437 x130-295	Çocuğun adı (isteğe bağlı)
+534-550 x130-279	Yaş grubu (isteğe bağlı)
+579-595 x179-231	Belirtme
+579-595 x323-371	5 ve altı
+579-595 x463-486	6–8
+579-595 x579-607	9–12
+579-595 x699-721	13+
+613-628 x130-473	Yalnız daveti kabul eden ebeveyn görür. Sağlık bilgisi yazma.
+613-631 x752-770	
+673-692 x393-507	E-posta gönder

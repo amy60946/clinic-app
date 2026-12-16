@@ -1,0 +1,112 @@
+78-99 x22-42	
+130-151 x22-42	
+182-203 x22-42	
+246-260 x28-36	D
+290-304 x28-36	D
+334-348 x28-36	D
+378-392 x29-35	E
+422-436 x28-36	K
+466-480 x28-36	Ö
+961-975 x24-40	EÖ
+32-48 x102-118	
+32-49 x122-223	Tüm danışanlar
+31-49 x295-313	
+68-88 x106-153	Deniz
+70-86 x159-175	
+101-117 x106-247	8 yaş · Ebeveyn: Ayşe · Onay 28.10.2026
+139-155 x106-179	Uzman: sen
+187-203 x106-144	Planla
+218-236 x106-124	
+219-236 x134-191	Seanslar
+256-274 x106-124	
+257-274 x134-174	Notlar
+294-312 x106-124	
+295-312 x134-239	Danışan Bilgileri
+339-355 x106-140	Takip
+370-388 x106-124	
+371-388 x134-168	Rutin
+408-426 x106-124	
+409-426 x134-194	Davranış
+446-464 x106-124	
+447-464 x134-182	Gelişim
+484-502 x106-124	
+485-502 x134-173	Rapor
+24-42 x377-395	
+14-33 x418-524	Sıradaki seans
+35-51 x418-667	9 Ara Çar · 15:00–15:45 · 4 yapılan seans
+25-41 x742-758	
+24-42 x795-813	
+23-44 x848-868	
+111-128 x368-490	Hedef davranışlar
+112-127 x504-512	3
+159-176 x368-453	Diğer olaylar
+160-175 x467-484	18
+159-176 x531-566	Arşiv
+160-175 x580-588	1
+134-153 x705-864	+ Hedef davranış ekle
+215-231 x366-382	
+216-232 x388-442	Önerilen
+264-282 x374-392	
+246-260 x410-518	Artırılacak davranış
+262-281 x410-574	Kendi kendine giyinme
+284-299 x410-703	Aile son 8 haftada 2 ayrı gün bildirdi, en son 5 Ara
+265-281 x784-812	Ekle
+264-282 x839-857	
+339-357 x374-392	
+321-335 x410-522	Azaltılacak davranış
+337-356 x410-645	Öfke nöbeti (ağlayıp yere atılma)
+359-374 x410-704	Aile son 8 haftada 2 ayrı gün bildirdi, en son 3 Ara
+340-356 x784-812	Ekle
+339-357 x839-857	
+423-441 x374-392	
+396-410 x410-518	Artırılacak davranış
+412-431 x410-672	Kızınca sakinleşme yolunu kullanma
+434-449 x410-736	"Ekranı kapatırken ağlama" azalırken yerine öğretilecek davranış
+424-440 x784-812	Ekle
+423-441 x839-857	
+479-493 x366-866	Ailenin bildirdiği olaylardan ve hedef davranışlardan bu cihazda hesaplanır; sen eklemedikçe bir şey değişmez.
+542-562 x369-563	Ekranı kapatırken ağlama
+564-579 x369-500	ABC · Süre · azaltılacak
+586-600 x377-462	Eğilim · 11 hafta
+549-578 x790-863	6,5 dk
+579-593 x811-863	ort. / olay
+657-668 x372-383	23
+657-668 x389-400	24
+657-668 x406-417	25
+657-668 x423-434	26
+657-668 x440-451	27
+657-668 x457-468	28
+657-668 x474-485	29
+657-668 x491-502	30
+657-668 x511-516	1
+657-668 x528-533	2
+657-668 x545-550	3
+657-668 x562-567	4
+657-668 x579-584	5
+657-668 x596-601	6
+657-668 x613-618	7
+678-693 x369-842	önceki 14 gün ort. 8,3 dk → son 14 gün 6,5 dk (4 olay, 2 tanesinde süre) · 2 gün kayıt yok
+722-738 x369-546	olumlu tepki 4 olayın ikisinde
+779-799 x369-500	Kardeşine vurma
+801-816 x369-469	Sıklık · azaltılacak
+823-837 x377-464	Eğilim · 12 hafta
+786-815 x832-863	10
+816-830 x795-863	olay · 14 gün
+894-905 x372-383	23
+894-905 x389-400	24
+894-905 x406-417	25
+894-905 x423-434	26
+894-905 x440-451	27
+894-905 x457-468	28
+894-905 x474-485	29
+894-905 x491-502	30
+894-905 x511-516	1
+894-905 x528-533	2
+894-905 x545-550	3
+894-905 x562-567	4
+894-905 x579-584	5
+894-905 x596-601	6
+894-905 x613-618	7
+915-930 x369-570	önceki 14 gün 7 → son 14 gün 10
+940-954 x378-438	Değişmedi
+968-984 x369-542	olumlu tepki 4 olayın birinde

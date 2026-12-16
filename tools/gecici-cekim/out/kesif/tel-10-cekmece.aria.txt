@@ -3,11 +3,11 @@
 - button "Danışanlar, 7":  Danışanlar 7
 - button "Takvim, Bugün 1 seans":  Takvim Bugün 1 seans
 - button "Hızlı erişim": Hızlı erişim 
+- button "Mira": M Mira
 - button "Defne, yeni kayıt var": D Defne
 - button "Duru, yeni kayıt var": D Duru
 - button "Ege": E Ege
 - button "Kerem": K Kerem
-- button "Mira, yeni kayıt var": M Mira
 - button "Ömer": Ö Ömer
 - text: Daha fazla
 - button "Davetlerim":  Davetlerim
