@@ -24,10 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Uygulamanın son hâli (Moyo Mercek penceresinin dalı)
+      - name: Uygulamanın son hâli (clinic-app ana dal)
         uses: actions/checkout@v4
         with:
-          ref: claude/gunluk-eksen
+          ref: main
           path: app-src
           persist-credentials: false
       - id: surum
@@ -85,7 +85,7 @@ jobs:
           export SHOT_URL="file://$GITHUB_WORKSPACE/app-src/preview/out/clinic.html"
           mkdir -p tools/gecici-cekim/out
           export PARENT_APP="$GITHUB_WORKSPACE/parent-app"
-          printf 'Moyo Mercek: clinic-app claude/gunluk-eksen %s\nMoyo Ebeveyn: parent-app main %s\n' "${{ steps.surum.outputs.sha }}" "${{ steps.msurum.outputs.sha }}" > tools/gecici-cekim/out/surum.txt
+          printf 'Moyo Mercek: clinic-app main %s\nMoyo Ebeveyn: parent-app main %s\n' "${{ steps.surum.outputs.sha }}" "${{ steps.msurum.outputs.sha }}" > tools/gecici-cekim/out/surum.txt
           timeout 16000 bash tools/gecici-cekim/is.sh > tools/gecici-cekim/out/log.txt 2>&1 || echo "is.sh hata kodu $?" >> tools/gecici-cekim/out/log.txt
           cat tools/gecici-cekim/out/log.txt | cut -c1-600
       - name: Çıktıları dala yaz

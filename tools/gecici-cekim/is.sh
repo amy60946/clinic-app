@@ -13,6 +13,7 @@ echo "SHOT_URL=$SHOT_URL PARENT_APP=${PARENT_APP:-} bölümler:$BOLUM"
 ( mkdir -p /tmp/poppins && cd /tmp/poppins && npm pack @fontsource/poppins@5.2.5 >/dev/null 2>&1 && tar xzf fontsource-poppins-5.2.5.tgz && ls package/files | grep -c woff2 )
 export STORE_FONTS=/tmp/poppins/package/files
 
+if var kesif; then adim "keşif" node tools/gecici-cekim/kesif.js; fi
 if var mercek-site; then adim "mercek-onizleme (site/assets)" node tools/mercek-onizleme/cek.js; fi
 if var cati-mercek; then
   adim "cati cek mercek" node tools/cati-sayfa/cek/mercek.js
