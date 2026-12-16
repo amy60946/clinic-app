@@ -1,50 +1,23 @@
-SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: kesif4 mercek-kayit mercek-kayit-d 
+SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: mercek-kayit mercek-kayit-d 
 36
 
-=== keşif 4 (07:15:38)
-kesif4 kaydet-sonrasi
-kesif4 rapor
---- çıkış kodu 0 (07:16:02)
+=== kayıt masaüstü akis (07:21:44)
+akis: 60.73 sn · 1440x900 @ 30/1 · mp4 2453960 (crf 24) · webm yok (crf 99) · yakalanan 254 kare (hareket sırasında ~39 kare/sn) · kaçan hareket adımı 443/550
+  akis: saklanan deneme 443/550 kaçan adım · adımlar [0.8,8.5,17.1,41.2]
+--- çıkış kodu 0 (07:24:22)
 
-=== kayıt masaüstü akis (07:16:02)
-Error: hedef yok ya da görünmüyor: getByText('Yazdır / PDF', { exact: true }).visible().first()
-    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
-    at async Human.click (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:218:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:58:5)
-    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
-    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
-    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (07:16:56)
-
-=== kayıt masaüstü rutin (07:16:56)
-rutin: 27.13 sn · 1440x900 @ 30/1 · mp4 604813 (crf 24) · webm yok (crf 99) · yakalanan 99 kare (hareket sırasında ~53 kare/sn) · kaçan hareket adımı 215/224
-  rutin: saklanan deneme 215/224 kaçan adım · adımlar [0.4,3.8,6.7,9.5,11.9,15.5,18.4,23.6]
---- çıkış kodu 0 (07:18:08)
-
-=== kayıt dikey akis (07:18:08)
-Error: hedef yok ya da görünmüyor: getByRole('button', { name: /Menüyü aç$/ }).visible().first()
-    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
-    at async Human.click (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:218:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:56:16)
-    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
-    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
-    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (07:19:05)
-
-=== kayıt dikey rutin (07:19:05)
-rutin-d: 27.23 sn · 900x1000 @ 30/1 · mp4 582915 (crf 24) · webm yok (crf 99) · yakalanan 88 kare (hareket sırasında ~57 kare/sn) · kaçan hareket adımı 225/225
-  rutin: saklanan deneme 225/225 kaçan adım · adımlar [0.4,3.8,6.7,9.4,11.8,15.5,18.3,23.7]
---- çıkış kodu 0 (07:19:54)
+=== kayıt dikey akis (07:24:22)
+akis-d: 68.5 sn · 900x1000 @ 30/1 · mp4 2500181 (crf 24) · webm yok (crf 99) · yakalanan 316 kare (hareket sırasında ~37 kare/sn) · kaçan hareket adımı 479/639
+  akis: saklanan deneme 479/639 kaçan adım · adımlar [0.8,8.6,21.1,46.6]
+--- çıkış kodu 0 (07:26:09)
 
 === değişen dosyalar
  M tools/gecici-cekim/out/kayit-d/manifest-akis.json
- M tools/gecici-cekim/out/kayit-d/manifest-rutin.json
  M tools/gecici-cekim/out/log.txt
 ?? app-src/
 ?? parent-app/
-?? tools/gecici-cekim/out/kayit-d/rutin-d.mp4
-?? tools/gecici-cekim/out/kayit-d/rutin-d.webp
-?? tools/gecici-cekim/out/kayit/manifest-rutin.json
-?? tools/gecici-cekim/out/kayit/rutin.mp4
-?? tools/gecici-cekim/out/kayit/rutin.webp
-?? tools/gecici-cekim/out/kesif4/
+?? tools/gecici-cekim/out/kayit-d/akis-d.mp4
+?? tools/gecici-cekim/out/kayit-d/akis-d.webp
+?? tools/gecici-cekim/out/kayit/akis.mp4
+?? tools/gecici-cekim/out/kayit/akis.webp
+?? tools/gecici-cekim/out/kayit/manifest-akis.json

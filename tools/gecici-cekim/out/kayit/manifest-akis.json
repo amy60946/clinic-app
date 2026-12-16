@@ -1,0 +1,30 @@
+[
+ {
+  "id": "akis",
+  "title_tr": "Uzman ev rutinlerini görür, davranış kayıtlarına bakar, hedef davranış ekler, raporu aileye gönderir",
+  "duration_s": 60.73,
+  "width": 1440,
+  "height": 900,
+  "mp4_bytes": 2453960,
+  "webm_bytes": 0,
+  "poster": "akis.webp",
+  "beats": [
+   {
+    "t": 0.8,
+    "what": "1 · Ev rutinlerini gör"
+   },
+   {
+    "t": 8.5,
+    "what": "2 · Davranış kayıtlarına bak"
+   },
+   {
+    "t": 17.1,
+    "what": "3 · Hedef davranış ekle"
+   },
+   {
+    "t": 41.2,
+    "what": "4 · Raporu aileye gönder"
+   }
+  ]
+ }
+]

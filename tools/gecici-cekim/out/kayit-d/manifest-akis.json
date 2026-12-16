@@ -1,45 +1,57 @@
 [
  {
-  "id": "rutin",
-  "title_tr": "Ev rutinleri: rutin kartları, aileye rutin önerisi, adımın gün gün geçmişi",
-  "duration_s": 27.13,
+  "id": "akis",
+  "title_tr": "Uzman ev rutinlerini görür, davranış kayıtlarına bakar, hedef davranış ekler, raporu aileye gönderir",
+  "duration_s": 60.73,
   "width": 1440,
   "height": 900,
-  "mp4_bytes": 604813,
+  "mp4_bytes": 2453960,
   "webm_bytes": 0,
-  "poster": "rutin.webp",
+  "poster": "akis.webp",
   "beats": [
    {
-    "t": 0.4,
-    "what": "Rutin kartı: son 7 gün, 12 haftalık seyir, adımlar"
+    "t": 0.8,
+    "what": "1 · Ev rutinlerini gör"
    },
    {
-    "t": 3.8,
-    "what": "Aileye öner"
+    "t": 8.5,
+    "what": "2 · Davranış kayıtlarına bak"
    },
    {
-    "t": 6.7,
-    "what": "Hazır rutin: Sakin bir akşam"
+    "t": 17.1,
+    "what": "3 · Hedef davranış ekle"
    },
    {
-    "t": 9.5,
-    "what": "Bir adımı çıkar"
+    "t": 41.2,
+    "what": "4 · Raporu aileye gönder"
+   }
+  ]
+ },
+ {
+  "id": "akis-d",
+  "title_tr": "Uzman ev rutinlerini görür, davranış kayıtlarına bakar, hedef davranış ekler, raporu aileye gönderir",
+  "duration_s": 68.5,
+  "width": 900,
+  "height": 1000,
+  "mp4_bytes": 2500181,
+  "webm_bytes": 0,
+  "poster": "akis-d.webp",
+  "beats": [
+   {
+    "t": 0.8,
+    "what": "1 · Ev rutinlerini gör"
    },
    {
-    "t": 11.9,
-    "what": "Bütün saatleri 15 dk kaydır"
+    "t": 8.6,
+    "what": "2 · Davranış kayıtlarına bak"
    },
    {
-    "t": 15.5,
-    "what": "Rutini öner: ebeveyn Moyo Ebeveyn'de tek kartta görür"
+    "t": 21.1,
+    "what": "3 · Hedef davranış ekle"
    },
    {
-    "t": 18.4,
-    "what": "\"Rutin önerildi\""
-   },
-   {
-    "t": 23.6,
-    "what": "Adımın gün gün geçmişi: \"Yapamam\" nedeni, ebeveynin onayı"
+    "t": 46.6,
+    "what": "4 · Raporu aileye gönder"
    }
   ]
  }
