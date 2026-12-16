@@ -1,65 +1,21 @@
-SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: kesif mercek-site cati-mercek mercek-magaza 
+SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: mercek-magaza cati-moyo moyo-magaza moyo-kayit mercek-kayit mercek-kayit-d 
 36
 
-=== keşif (05:16:16)
-kesif desktop-00-acilis
-kesif desktop-01-danisan
-kesif desktop-02-Rutin
-kesif desktop-03-Davranış
-kesif desktop-04-Gelişim
-kesif desktop-05-Rapor
-kesif desktop-06-Seanslar
-kesif desktop-07-Notlar
-kesif desktop-08-Danışan Bilgileri
-kesif desktop-20-adim
-kesif tel-00-acilis
-kesif tel-01-danisan
-sekmeler [ 'Rutin', 'Davranış, yeni', 'Gelişim', 'Notlar' ]
-kesif tel-01-sekme
-kesif tel-02-sekme
-kesif tel-03-sekme
-kesif tel-04-sekme
-kesif tel-10-cekmece
---- çıkış kodu 0 (05:16:54)
-
-=== mercek-onizleme (site/assets) (05:16:54)
-pano işaretleri (1440 × 900): {"cipler":{"x":256,"y":192,"w":230,"h":28},"yeni":{"baslik":{"x":256,"y":231,"w":126,"h":16},"kartlar":{"x":256,"y":253,"w":960,"h":293}},"sessiz":{"baslik":{"x":256,"y":557,"w":113,"h":16},"kartlar":{"x":256,"y":579,"w":960,"h":200}}}
-ok neden-kayit
-ok neden-oneri
-ok neden-seans
---- çıkış kodu 0 (05:17:16)
-
-=== cati cek mercek (05:17:16)
-ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-pano.webp 1440x900
-ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin.webp 1440x900
-ok k-h-uzman 880x561 {"x":520,"y":8,"w":912,"h":581}
-ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-davranis.webp 1440x900
-ok c-davranis 407x353 {"x":864,"y":170,"w":407,"h":353}
-ok k-uzman 940x273 {"x":513,"y":186,"w":814,"h":236}
-ok k-uzman-dar 356x273 {"x":682,"y":186,"w":308,"h":236}
-ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin-tel.webp 600x1298
-ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-nz-uzman.webp 780x1688
-e-nz-uzman "Yatağını topla" satırı (nokta: y, yükseklik): [492,65]
---- çıkış kodu 0 (05:17:52)
-
-=== cati cek mercek -m (05:17:52)
-ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin-tel-m.webp 820x1472
---- çıkış kodu 0 (05:18:03)
-
-=== mağaza telefon (05:18:04)
+=== mağaza telefon (05:22:48)
 phone 01 tamam     
   fit: geçerli kaydırma yok 7 danışan {"cards":false,"pref":0,"lo":0,"hi":0}
 phone 02 tamam KESİK üst/alt: P [832-849] |  [832-850] |  [832-848]    
-phone 03 HATA metin yok: 1 rutin · 12 adım
+  fit 2 rutin · 13 adım: d=768 (tercih 749; geçerli 8: 768,769,770,771,772,773…)
+phone 03 tamam     
   fit: geçerli kaydırma yok Stratejiler {"cards":true,"pref":0,"lo":-120,"hi":120}
 phone 04 tamam KESİK üst/alt: Önce–sonra cümlesi kur [832-847] | Tepki: İyi 4/5 [832-847]    
   fit Yön: d=110 (tercih 90; geçerli 9: 110,111,112,113,114,53…)
 phone 05 tamam     
   fit Yazdır / PDF: d=15 (tercih 0; geçerli 21: 15,16,17,18,19,20…)
 phone 06 tamam     
---- çıkış kodu 0 (05:19:45)
+--- çıkış kodu 0 (05:24:35)
 
-=== mağaza ipad (05:19:45)
+=== mağaza ipad (05:24:35)
 ipad 01 tamam     
 ipad 02 tamam     
   fit: geçerli kaydırma yok Sabah rutini {"cards":true,"pref":0,"lo":-40,"hi":40}
@@ -70,102 +26,342 @@ ipad 04 tamam
 ipad 05 tamam     
   fit: geçerli kaydırma yok Yazdır / PDF {"cards":true,"pref":0,"lo":-60,"hi":60}
 ipad 06 tamam KESİK üst/alt: Bulgular [991-1006]    
---- çıkış kodu 0 (05:21:17)
+--- çıkış kodu 0 (05:26:11)
 
-=== mağaza render (05:21:17)
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;r,g,b=Image.open(sys.argv[1]).convert("RGB").getpixel((10,4));print("#%02X%02X%02X"%(r,g,b))
-                                           ~~~~~~~~~~^^^^^^^^^^^^^
-  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3518, in open
-    fp = builtins.open(filename, "rb")
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/iphone/03.png'
-node:internal/errors:983
-  const err = new Error(message);
-              ^
+=== mağaza render (05:26:11)
+node:fs:2430
+    return binding.writeFileUtf8(
+                   ^
 
-Error: Command failed: python3 -I -c import sys;from PIL import Image;r,g,b=Image.open(sys.argv[1]).convert("RGB").getpixel((10,4));print("#%02X%02X%02X"%(r,g,b)) /home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/iphone/03.png
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;r,g,b=Image.open(sys.argv[1]).convert("RGB").getpixel((10,4));print("#%02X%02X%02X"%(r,g,b))
-                                           ~~~~~~~~~~^^^^^^^^^^^^^
-  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3518, in open
-    fp = builtins.open(filename, "rb")
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/iphone/03.png'
-
-    at genericNodeError (node:internal/errors:983:15)
-    at wrappedFn (node:internal/errors:537:14)
-    at checkExecSyncError (node:child_process:916:11)
-    at execFileSync (node:child_process:952:15)
-    at topColor (/home/runner/work/clinic-app/clinic-app/tools/store-shots/mercek-v2/render.js:14:28)
-    at /home/runner/work/clinic-app/clinic-app/tools/store-shots/mercek-v2/render.js:37:50
-    at Array.map (<anonymous>)
-    at page (/home/runner/work/clinic-app/clinic-app/tools/store-shots/mercek-v2/render.js:35:20)
-    at /home/runner/work/clinic-app/clinic-app/tools/store-shots/mercek-v2/render.js:58:28 {
-  status: 1,
-  signal: null,
-  output: [
-    null,
-    Buffer(0) [Uint8Array] [],
-    Buffer(532) [Uint8Array] [
-       84, 114,  97,  99, 101,  98,  97,  99, 107,  32,  40, 109,
-      111, 115, 116,  32, 114, 101,  99, 101, 110, 116,  32,  99,
-       97, 108, 108,  32, 108,  97, 115, 116,  41,  58,  10,  32,
-       32,  70, 105, 108, 101,  32,  34,  60, 115, 116, 114, 105,
-      110, 103,  62,  34,  44,  32, 108, 105, 110, 101,  32,  49,
-       44,  32, 105, 110,  32,  60, 109, 111, 100, 117, 108, 101,
-       62,  10,  32,  32,  32,  32, 105, 109, 112, 111, 114, 116,
-       32, 115, 121, 115,  59, 102, 114, 111, 109,  32,  80,  73,
-       76,  32, 105, 109,
-      ... 432 more items
-    ]
-  ],
-  pid: 5867,
-  stdout: Buffer(0) [Uint8Array] [],
-  stderr: Buffer(532) [Uint8Array] [
-     84, 114,  97,  99, 101,  98,  97,  99, 107,  32,  40, 109,
-    111, 115, 116,  32, 114, 101,  99, 101, 110, 116,  32,  99,
-     97, 108, 108,  32, 108,  97, 115, 116,  41,  58,  10,  32,
-     32,  70, 105, 108, 101,  32,  34,  60, 115, 116, 114, 105,
-    110, 103,  62,  34,  44,  32, 108, 105, 110, 101,  32,  49,
-     44,  32, 105, 110,  32,  60, 109, 111, 100, 117, 108, 101,
-     62,  10,  32,  32,  32,  32, 105, 109, 112, 111, 114, 116,
-     32, 115, 121, 115,  59, 102, 114, 111, 109,  32,  80,  73,
-     76,  32, 105, 109,
-    ... 432 more items
-  ]
+Error: ENOENT: no such file or directory, open '/home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/render/pano-iphone.html'
+    at Object.writeFileSync (node:fs:2430:20)
+    at /home/runner/work/clinic-app/clinic-app/tools/store-shots/mercek-v2/render.js:58:8 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/render/pano-iphone.html'
 }
 
 Node.js v22.23.5
---- çıkış kodu 1 (05:21:18)
+--- çıkış kodu 1 (05:26:12)
 
-=== mağaza dilim (05:21:18)
---- çıkış kodu 0 (05:21:18)
+=== mağaza dilim (05:26:12)
+--- çıkış kodu 0 (05:26:12)
+
+=== kayıt masaüstü (05:26:12)
+Error: hedef yok ya da görünmüyor: getByText('Ekle', { exact: true }).visible().first()
+    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
+    at async Human.click (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:218:16)
+    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:42:5)
+    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
+    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
+    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
+--- çıkış kodu 1 (05:26:48)
+
+=== kayıt dikey (05:26:48)
+Error: hedef yok ya da görünmüyor: getByText('Stratejiler', { exact: true }).visible().first()
+    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
+    at async Human.hover (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:196:16)
+    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:34:5)
+    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
+    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
+    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
+--- çıkış kodu 1 (05:27:16)
+
+=== cati cek moyo (05:27:16)
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-bugun.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-rutinler.webp 600x1298
+UYARI moyo-ekle ekranda "macera" geçiyor: niz her rutin oyunda çocuğunuz için bir macera olur.
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-ekle.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-onay.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-gelisim.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-odul.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-uzman.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-oneri.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/c-baglan.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-uzman-oneri.webp 600x1298
+YER e-rutinler ^Dişlerini fırçala$ öğe nokta [66,481,190,73] piksel [102,740,394,852] · satır nokta [20,465,350,119] piksel [31,715,569,898]
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-rutinler.webp 600x1298
+YER e-onay ^Onayla$ öğe nokta [222,754,148,56] piksel [342,1160,569,1246] · satır nokta [20,739,350,71] piksel [31,1137,569,1246]
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-onay.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-davranis.webp 600x1298
+YER e-nz-not ^Ne yaşandı\?$ öğe nokta [16,395,358,16] piksel [32,790,748,822] · satır nokta [16,395,358,84] piksel [32,790,748,958]
+YER e-nz-not ^Sonrasında ne oldu\?$ öğe nokta [16,495,358,16] piksel [32,990,748,1022] · satır nokta [16,495,358,84] piksel [32,990,748,1158]
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-nz-not.webp 780x1688
+YER e-nz-plan ^07:00$ öğe nokta [283,409,75,30] piksel [566,818,716,878] · satır nokta [20,394,350,60] piksel [40,788,740,908]
+YER e-nz-plan ^07:05$ öğe nokta [284,477,74,30] piksel [568,954,716,1014] · satır nokta [20,462,350,60] piksel [40,924,740,1044]
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-nz-plan.webp 780x1688
+--- çıkış kodu 0 (05:31:22)
+
+=== cati cek moyo -m (05:31:22)
+UYARI moyo-ekle ekranda "macera" geçiyor: niz her rutin oyunda çocuğunuz için bir macera olur.
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-ekle-m.webp 820x1472
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-onay-m.webp 820x1472
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-gelisim-m.webp 820x1472
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-uzman-oneri-m.webp 820x1472
+--- çıkış kodu 0 (05:32:20)
+
+=== kirp (05:32:20)
+ok k-ebeveyn 600x730
+ok k-h-ebeveyn 480x688
+--- çıkış kodu 0 (05:32:20)
+
+=== e-odul (05:32:20)
+img/e-odul.webp (1200, 844)
+img/e-odul-m.webp (1200, 1691)
+--- çıkış kodu 0 (05:32:28)
+
+=== moyo kayıt (05:32:28)
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'clinic_sessions')
+    at eval (eval at evaluate (:311:30), <anonymous>:6:20)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at open (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/ebeveyn.js:45:14)
+    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/ebeveyn.js:130:15 {
+  log: []
+}
+
+Node.js v22.23.5
+--- çıkış kodu 1 (05:32:37)
+
+=== moyo mağaza (05:32:37)
+npm notice
+npm notice 📦  @fontsource/poppins@5.2.5
+npm notice Tarball Contents
+npm notice 906B 100-italic.css
+npm notice 906B 100.css
+npm notice 906B 200-italic.css
+npm notice 906B 200.css
+npm notice 906B 300-italic.css
+npm notice 906B 300.css
+npm notice 906B 400-italic.css
+npm notice 906B 400.css
+npm notice 906B 500-italic.css
+npm notice 906B 500.css
+npm notice 906B 600-italic.css
+npm notice 906B 600.css
+npm notice 906B 700-italic.css
+npm notice 906B 700.css
+npm notice 906B 800-italic.css
+npm notice 906B 800.css
+npm notice 906B 900-italic.css
+npm notice 906B 900.css
+npm notice 111B CHANGELOG.md
+npm notice 4.3kB LICENSE
+npm notice 2.5kB README.md
+npm notice 11.2kB files/poppins-latin-100-italic.woff
+npm notice 8.4kB files/poppins-latin-100-italic.woff2
+npm notice 10.0kB files/poppins-latin-100-normal.woff
+npm notice 7.5kB files/poppins-latin-100-normal.woff2
+npm notice 11.6kB files/poppins-latin-200-italic.woff
+npm notice 8.7kB files/poppins-latin-200-italic.woff2
+npm notice 10.5kB files/poppins-latin-200-normal.woff
+npm notice 7.9kB files/poppins-latin-200-normal.woff2
+npm notice 11.6kB files/poppins-latin-300-italic.woff
+npm notice 8.7kB files/poppins-latin-300-italic.woff2
+npm notice 10.5kB files/poppins-latin-300-normal.woff
+npm notice 7.8kB files/poppins-latin-300-normal.woff2
+npm notice 11.5kB files/poppins-latin-400-italic.woff
+npm notice 8.7kB files/poppins-latin-400-italic.woff2
+npm notice 10.5kB files/poppins-latin-400-normal.woff
+npm notice 7.9kB files/poppins-latin-400-normal.woff2
+npm notice 11.3kB files/poppins-latin-500-italic.woff
+npm notice 8.5kB files/poppins-latin-500-italic.woff2
+npm notice 10.4kB files/poppins-latin-500-normal.woff
+npm notice 7.7kB files/poppins-latin-500-normal.woff2
+npm notice 11.6kB files/poppins-latin-600-italic.woff
+npm notice 8.7kB files/poppins-latin-600-italic.woff2
+npm notice 10.6kB files/poppins-latin-600-normal.woff
+npm notice 8.0kB files/poppins-latin-600-normal.woff2
+npm notice 11.4kB files/poppins-latin-700-italic.woff
+npm notice 8.6kB files/poppins-latin-700-italic.woff2
+npm notice 10.4kB files/poppins-latin-700-normal.woff
+npm notice 7.8kB files/poppins-latin-700-normal.woff2
+npm notice 11.4kB files/poppins-latin-800-italic.woff
+npm notice 8.7kB files/poppins-latin-800-italic.woff2
+npm notice 10.4kB files/poppins-latin-800-normal.woff
+npm notice 7.8kB files/poppins-latin-800-normal.woff2
+npm notice 11.2kB files/poppins-latin-900-italic.woff
+npm notice 8.5kB files/poppins-latin-900-italic.woff2
+npm notice 10.2kB files/poppins-latin-900-normal.woff
+npm notice 7.6kB files/poppins-latin-900-normal.woff2
+npm notice 7.7kB files/poppins-latin-ext-100-italic.woff
+npm notice 5.7kB files/poppins-latin-ext-100-italic.woff2
+npm notice 7.2kB files/poppins-latin-ext-100-normal.woff
+npm notice 5.4kB files/poppins-latin-ext-100-normal.woff2
+npm notice 7.9kB files/poppins-latin-ext-200-italic.woff
+npm notice 6.0kB files/poppins-latin-ext-200-italic.woff2
+npm notice 7.4kB files/poppins-latin-ext-200-normal.woff
+npm notice 5.5kB files/poppins-latin-ext-200-normal.woff2
+npm notice 8.0kB files/poppins-latin-ext-300-italic.woff
+npm notice 6.0kB files/poppins-latin-ext-300-italic.woff2
+npm notice 7.4kB files/poppins-latin-ext-300-normal.woff
+npm notice 5.5kB files/poppins-latin-ext-300-normal.woff2
+npm notice 7.9kB files/poppins-latin-ext-400-italic.woff
+npm notice 6.0kB files/poppins-latin-ext-400-italic.woff2
+npm notice 7.5kB files/poppins-latin-ext-400-normal.woff
+npm notice 5.6kB files/poppins-latin-ext-400-normal.woff2
+npm notice 7.8kB files/poppins-latin-ext-500-italic.woff
+npm notice 5.9kB files/poppins-latin-ext-500-italic.woff2
+npm notice 7.4kB files/poppins-latin-ext-500-normal.woff
+npm notice 5.5kB files/poppins-latin-ext-500-normal.woff2
+npm notice 7.9kB files/poppins-latin-ext-600-italic.woff
+npm notice 6.0kB files/poppins-latin-ext-600-italic.woff2
+npm notice 7.4kB files/poppins-latin-ext-600-normal.woff
+npm notice 5.5kB files/poppins-latin-ext-600-normal.woff2
+npm notice 7.8kB files/poppins-latin-ext-700-italic.woff
+npm notice 5.9kB files/poppins-latin-ext-700-italic.woff2
+npm notice 7.3kB files/poppins-latin-ext-700-normal.woff
+npm notice 5.4kB files/poppins-latin-ext-700-normal.woff2
+npm notice 7.9kB files/poppins-latin-ext-800-italic.woff
+npm notice 5.9kB files/poppins-latin-ext-800-italic.woff2
+npm notice 7.4kB files/poppins-latin-ext-800-normal.woff
+npm notice 5.5kB files/poppins-latin-ext-800-normal.woff2
+npm notice 7.7kB files/poppins-latin-ext-900-italic.woff
+npm notice 5.8kB files/poppins-latin-ext-900-italic.woff2
+npm notice 7.2kB files/poppins-latin-ext-900-normal.woff
+npm notice 5.4kB files/poppins-latin-ext-900-normal.woff2
+npm notice 906B index.css
+npm notice 262B latin-100-italic.css
+npm notice 262B latin-100.css
+npm notice 262B latin-200-italic.css
+npm notice 262B latin-200.css
+npm notice 262B latin-300-italic.css
+npm notice 262B latin-300.css
+npm notice 262B latin-400-italic.css
+npm notice 262B latin-400.css
+npm notice 262B latin-500-italic.css
+npm notice 262B latin-500.css
+npm notice 262B latin-600-italic.css
+npm notice 262B latin-600.css
+npm notice 262B latin-700-italic.css
+npm notice 262B latin-700.css
+npm notice 262B latin-800-italic.css
+npm notice 262B latin-800.css
+npm notice 262B latin-900-italic.css
+npm notice 262B latin-900.css
+npm notice 274B latin-ext-100-italic.css
+npm notice 274B latin-ext-100.css
+npm notice 274B latin-ext-200-italic.css
+npm notice 274B latin-ext-200.css
+npm notice 274B latin-ext-300-italic.css
+npm notice 274B latin-ext-300.css
+npm notice 274B latin-ext-400-italic.css
+npm notice 274B latin-ext-400.css
+npm notice 274B latin-ext-500-italic.css
+npm notice 274B latin-ext-500.css
+npm notice 274B latin-ext-600-italic.css
+npm notice 274B latin-ext-600.css
+npm notice 274B latin-ext-700-italic.css
+npm notice 274B latin-ext-700.css
+npm notice 274B latin-ext-800-italic.css
+npm notice 274B latin-ext-800.css
+npm notice 274B latin-ext-900-italic.css
+npm notice 274B latin-ext-900.css
+npm notice 2.5kB latin-ext-italic.css
+npm notice 2.5kB latin-ext.css
+npm notice 2.4kB latin-italic.css
+npm notice 2.4kB latin.css
+npm notice 484B metadata.json
+npm notice 1.3kB package.json
+npm notice 840B scss/metadata.scss
+npm notice 6.0kB scss/mixins.scss
+npm notice 366B unicode.json
+npm notice Tarball Details
+npm notice name: @fontsource/poppins
+npm notice version: 5.2.5
+npm notice filename: fontsource-poppins-5.2.5.tgz
+npm notice package size: 559.6 kB
+npm notice unpacked size: 635.9 kB
+npm notice shasum: 038958aa6945f12875d37bda8f442eff54a2d636
+npm notice integrity: sha512-1S3k45pZOz2jq[...]W/yKt1w7hVRBQ==
+npm notice total files: 139
+npm notice
+› Gerçek ekranlar (deneme verisi, kurgusal adlar)
+ok iphone rutinler 129
+ok iphone onay 62
+ok iphone gelisim 73
+ok iphone davranis 74
+ok iphone uzman 62
+ok iphone oduller 64
+ok ipad rutinler 130
+ok ipad onay 63
+ok ipad gelisim 86
+ok ipad davranis 95
+ok ipad uzman 69
+ok ipad oduller 88
+› Panorama
+  iphone kare 1 başlık 2 satır en geniş 329 px · alt başlık 2 satır 210 px, ekrana 18.6 px · u=1 · kart 198x183 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 9 · kart nokta [222–508, 416–680]
+  iphone kare 2 başlık 2 satır en geniş 206 px · alt başlık 2 satır 215 px, ekrana 18.6 px · u=1.45 · kart 270x151 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
+  iphone kare 3 başlık 3 satır en geniş 239 px · alt başlık 2 satır 309 px, ekrana -7.8 px · u=1.30 · kart 347x161 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 19 · kart nokta [7–508, 2–234]
+  iphone kare 4 başlık 2 satır en geniş 144 px · alt başlık 2 satır 244 px, ekrana 18.6 px · u=1.3 · kart 347x109 · ["Hafta sonu parka gitmek","10 Güneş Taşı","D","Deniz","10"] · örtülen öğe 0 · kart nokta [7–508, 516–673]
+  iphone kare 5 başlık 2 satır en geniş 155 px · alt başlık 2 satır 313 px, ekrana 18.6 px · u=1.12 · kart 347x208 · ["Rutin ve adım önerileri","Yatmadan önce kitap oku","Yatmadan önce 10 dakika birlikte kitap okuyun.","Şimdilik değil","Rutinlere ekle"] · dipnot 327 px geniş, cihazın 23.1 px altında, kare altına 23.1 px · örtülen öğe 16 · kart nokta [7–508, 122–423]
+  iphone kare 6 başlık 3 satır en geniş 276 px · alt başlık 2 satır 244 px, ekrana -7.8 px · u=1.05 · kart 347x134 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 20 · kart nokta [7–508, 443–637]
+  iphone kare 7 başlık 2 satır en geniş 175 px · alt başlık 2 satır 226 px, ekrana 18.6 px · u=1.30 · kart 347x301 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 33 · kart nokta [7–508, 456–890]
+✗ iphone kare 3: başlık hizası farklı (3 satır)
+✗ iphone kare 3: alt başlık ekrana çok yakın
+✗ iphone kare 3: başlık 3 satır (en çok 2; parçalar 2+1)
+✗ iphone kare 6: başlık hizası farklı (3 satır)
+✗ iphone kare 6: alt başlık ekrana çok yakın
+✗ iphone kare 6: başlık 3 satır (en çok 2; parçalar 1+2)
+✗ iphone
+  ipad kare 1 başlık 2 satır en geniş 711 px · alt başlık 2 satır 365 px, ekrana 23.8 px · u=1.47 · kart 881x178 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 0 · kart nokta [12–931, 666–852]
+  ipad kare 2 başlık 2 satır en geniş 436 px · alt başlık 2 satır 373 px, ekrana 23.8 px · u=3.05 · kart 547x316 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
+  ipad kare 3 başlık 2 satır en geniş 762 px · alt başlık 2 satır 536 px, ekrana 23.8 px · u=2.70 · kart 881x343 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 15 · kart nokta [12–931, 52–410]
+  ipad kare 4 başlık 2 satır en geniş 306 px · alt başlık 2 satır 422 px, ekrana 23.8 px · u=2.7 · kart 881x221 · ["Hafta sonu parka gitmek","10 Güneş Taşı","D","Deniz","10"] · örtülen öğe 0 · kart nokta [12–931, 644–875]
+  ipad kare 5 başlık 2 satır en geniş 329 px · alt başlık 2 satır 543 px, ekrana 23.8 px · u=2.10 · kart 881x288 · ["Rutin ve adım önerileri","Yatmadan önce kitap oku","Yatmadan önce 10 dakika birlikte kitap okuyun.","Şimdilik değil","Rutinlere ekle"] · dipnot 554 px geniş, cihazın 18.5 px altında, kare altına 18.5 px · örtülen öğe 16 · kart nokta [12–931, 134–435]
+  ipad kare 6 başlık 2 satır en geniş 751 px · alt başlık 2 satır 422 px, ekrana 23.8 px · u=2.70 · kart 881x368 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 40 · kart nokta [12–931, 443–827]
+  ipad kare 7 başlık 2 satır en geniş 372 px · alt başlık 2 satır 393 px, ekrana 23.8 px · u=2.70 · kart 881x595 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 45 · kart nokta [12–931, 432–1053]
+✓ ipad
+  iphone69 kare 1 başlık 2 satır en geniş 329 px · alt başlık 2 satır 210 px, ekrana 18.6 px · u=1 · kart 198x183 · ["Rutinler","Sabah","Sabah yatağını topla","Ellerini yıka","Okul çantanı kaldır","Dişlerini fırçala"] · örtülen öğe 9 · kart nokta [222–508, 416–680]
+  iphone69 kare 2 başlık 2 satır en geniş 206 px · alt başlık 2 satır 215 px, ekrana 18.6 px · u=1.45 · kart 270x151 · ["Dişlerini fırçala","Yaptım","Ailen bakıyor"]
+  iphone69 kare 3 başlık 3 satır en geniş 239 px · alt başlık 2 satır 309 px, ekrana -7.8 px · u=1.30 · kart 347x161 · ["Dişlerini fırçala","Deniz","Yaptım dedi: 08:10","Tekrar dene","Onayla"] · örtülen öğe 19 · kart nokta [7–508, 2–234]
+  iphone69 kare 4 başlık 2 satır en geniş 144 px · alt başlık 2 satır 244 px, ekrana 18.6 px · u=1.3 · kart 347x109 · ["Hafta sonu parka gitmek","10 Güneş Taşı","D","Deniz","10"] · örtülen öğe 0 · kart nokta [7–508, 516–673]
+  iphone69 kare 5 başlık 2 satır en geniş 155 px · alt başlık 2 satır 313 px, ekrana 18.6 px · u=1.12 · kart 347x208 · ["Rutin ve adım önerileri","Yatmadan önce kitap oku","Yatmadan önce 10 dakika birlikte kitap okuyun.","Şimdilik değil","Rutinlere ekle"] · dipnot 327 px geniş, cihazın 23.1 px altında, kare altına 23.1 px · örtülen öğe 16 · kart nokta [7–508, 122–423]
+  iphone69 kare 6 başlık 3 satır en geniş 276 px · alt başlık 2 satır 244 px, ekrana -7.8 px · u=1.05 · kart 347x134 · ["21 Kasım 2026","Akşam","Öncesinde","Ekran süresi bitti","Ne oldu","Diş fırçalamak istemedi, banyoya gitmedi","Sonrasında","Birlikte fırçaladık"] · örtülen öğe 20 · kart nokta [7–508, 443–637]
+  iphone69 kare 7 başlık 2 satır en geniş 175 px · alt başlık 2 satır 226 px, ekrana 18.6 px · u=1.30 · kart 347x301 · ["Deniz'in","haftası","Pzt","4/4","Sal","4/4","Çar","4/4","Per","2/4","Cum","4/4","Cmt","4/4","Paz","4/4","▲ Geçen haftanın aynı günlerinden 3 adım fazla"] · örtülen öğe 33 · kart nokta [7–508, 456–890]
+✗ iphone69 kare 3: başlık hizası farklı (3 satır)
+✗ iphone69 kare 3: alt başlık ekrana çok yakın
+✗ iphone69 kare 3: başlık 3 satır (en çok 2; parçalar 2+1)
+✗ iphone69 kare 6: başlık hizası farklı (3 satır)
+✗ iphone69 kare 6: alt başlık ekrana çok yakın
+✗ iphone69 kare 6: başlık 3 satır (en çok 2; parçalar 1+2)
+✗ iphone69
+--- çıkış kodu 1 (05:35:13)
 
 === değişen dosyalar
- M site/assets/neden-kayit.webp
- M site/assets/neden-oneri.webp
- M site/assets/neden-seans.webp
- M tools/cati-sayfa/img/c-davranis.webp
- M tools/cati-sayfa/img/e-nz-uzman.webp
- M tools/cati-sayfa/img/k-uzman-dar.webp
- M tools/cati-sayfa/img/k-uzman.webp
- M tools/cati-sayfa/img/mercek-davranis.webp
- M tools/cati-sayfa/img/mercek-rutin-tel-m.webp
- M tools/cati-sayfa/img/mercek-rutin-tel.webp
- M tools/gecici-cekim/out/kesif/tel-10-cekmece.aria.txt
- M tools/gecici-cekim/out/kesif/tel-10-cekmece.jpg
+ M tools/cati-sayfa/img/c-baglan.webp
+ M tools/cati-sayfa/img/e-davranis.webp
+ M tools/cati-sayfa/img/e-nz-not.webp
+ M tools/cati-sayfa/img/e-nz-plan.webp
+ M tools/cati-sayfa/img/e-odul-m.webp
+ M tools/cati-sayfa/img/e-odul.webp
+ M tools/cati-sayfa/img/e-onay.webp
+ M tools/cati-sayfa/img/e-rutinler.webp
+ M tools/cati-sayfa/img/k-ebeveyn.webp
+ M tools/cati-sayfa/img/k-h-ebeveyn.webp
+ M tools/cati-sayfa/img/moyo-bugun.webp
+ M tools/cati-sayfa/img/moyo-ekle-m.webp
+ M tools/cati-sayfa/img/moyo-ekle.webp
+ M tools/cati-sayfa/img/moyo-gelisim-m.webp
+ M tools/cati-sayfa/img/moyo-gelisim.webp
+ M tools/cati-sayfa/img/moyo-odul.webp
+ M tools/cati-sayfa/img/moyo-onay-m.webp
+ M tools/cati-sayfa/img/moyo-onay.webp
+ M tools/cati-sayfa/img/moyo-oneri.webp
+ M tools/cati-sayfa/img/moyo-rutinler.webp
+ M tools/cati-sayfa/img/moyo-uzman-oneri-m.webp
+ M tools/cati-sayfa/img/moyo-uzman-oneri.webp
+ M tools/cati-sayfa/img/moyo-uzman.webp
  M tools/gecici-cekim/out/log.txt
+ M tools/gecici-cekim/out/mercek-magaza/iphone/06.png
 ?? app-src/
 ?? parent-app/
-?? tools/gecici-cekim/out/kesif/tel-01-danisan.aria.txt
-?? tools/gecici-cekim/out/kesif/tel-01-danisan.jpg
-?? tools/gecici-cekim/out/kesif/tel-01-sekme.aria.txt
-?? tools/gecici-cekim/out/kesif/tel-01-sekme.jpg
-?? tools/gecici-cekim/out/kesif/tel-02-sekme.aria.txt
-?? tools/gecici-cekim/out/kesif/tel-02-sekme.jpg
-?? tools/gecici-cekim/out/kesif/tel-03-sekme.aria.txt
-?? tools/gecici-cekim/out/kesif/tel-03-sekme.jpg
-?? tools/gecici-cekim/out/kesif/tel-04-sekme.aria.txt
-?? tools/gecici-cekim/out/kesif/tel-04-sekme.jpg
-?? tools/gecici-cekim/out/mercek-magaza/
+?? tools/gecici-cekim/out/mercek-magaza/iphone/03.lay.txt
+?? tools/gecici-cekim/out/mercek-magaza/iphone/03.png
+?? tools/gecici-cekim/out/mercek-magaza/iphone/03.txt
+?? tools/gecici-cekim/out/mercek-magaza/iphone/03.vis.txt
