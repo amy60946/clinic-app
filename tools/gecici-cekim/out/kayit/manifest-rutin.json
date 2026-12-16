@@ -1,0 +1,46 @@
+[
+ {
+  "id": "rutin",
+  "title_tr": "Ev rutinleri: rutin kartları, aileye rutin önerisi, adımın gün gün geçmişi",
+  "duration_s": 27.13,
+  "width": 1440,
+  "height": 900,
+  "mp4_bytes": 604813,
+  "webm_bytes": 0,
+  "poster": "rutin.webp",
+  "beats": [
+   {
+    "t": 0.4,
+    "what": "Rutin kartı: son 7 gün, 12 haftalık seyir, adımlar"
+   },
+   {
+    "t": 3.8,
+    "what": "Aileye öner"
+   },
+   {
+    "t": 6.7,
+    "what": "Hazır rutin: Sakin bir akşam"
+   },
+   {
+    "t": 9.5,
+    "what": "Bir adımı çıkar"
+   },
+   {
+    "t": 11.9,
+    "what": "Bütün saatleri 15 dk kaydır"
+   },
+   {
+    "t": 15.5,
+    "what": "Rutini öner: ebeveyn Moyo Ebeveyn'de tek kartta görür"
+   },
+   {
+    "t": 18.4,
+    "what": "\"Rutin önerildi\""
+   },
+   {
+    "t": 23.6,
+    "what": "Adımın gün gün geçmişi: \"Yapamam\" nedeni, ebeveynin onayı"
+   }
+  ]
+ }
+]

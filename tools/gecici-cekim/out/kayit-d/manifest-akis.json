@@ -1,33 +1,45 @@
 [
  {
-  "id": "seans",
-  "title_tr": "Takvim ve seans hazırlığı: ücret, son haftada evde olanlar, seans gündemi",
-  "duration_s": 16.23,
+  "id": "rutin",
+  "title_tr": "Ev rutinleri: rutin kartları, aileye rutin önerisi, adımın gün gün geçmişi",
+  "duration_s": 27.13,
   "width": 1440,
   "height": 900,
-  "mp4_bytes": 240653,
+  "mp4_bytes": 604813,
   "webm_bytes": 0,
-  "poster": "seans.webp",
+  "poster": "rutin.webp",
   "beats": [
    {
-    "t": 0.5,
-    "what": "Takvim: haftanın seansları"
+    "t": 0.4,
+    "what": "Rutin kartı: son 7 gün, 12 haftalık seyir, adımlar"
    },
    {
-    "t": 3.5,
-    "what": "Seansı aç: ücret, oda, aile gelecek"
+    "t": 3.8,
+    "what": "Aileye öner"
    },
    {
-    "t": 6.3,
-    "what": "Bak: son günlerde evde olanlar"
+    "t": 6.7,
+    "what": "Hazır rutin: Sakin bir akşam"
    },
    {
-    "t": 10.1,
-    "what": "Sor: soruyu seans gündemine ekle"
+    "t": 9.5,
+    "what": "Bir adımı çıkar"
    },
    {
-    "t": 12.9,
-    "what": "Seans notları: yalnız uzman görür"
+    "t": 11.9,
+    "what": "Bütün saatleri 15 dk kaydır"
+   },
+   {
+    "t": 15.5,
+    "what": "Rutini öner: ebeveyn Moyo Ebeveyn'de tek kartta görür"
+   },
+   {
+    "t": 18.4,
+    "what": "\"Rutin önerildi\""
+   },
+   {
+    "t": 23.6,
+    "what": "Adımın gün gün geçmişi: \"Yapamam\" nedeni, ebeveynin onayı"
    }
   ]
  }
