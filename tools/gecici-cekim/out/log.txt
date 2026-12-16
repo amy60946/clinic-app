@@ -1,7 +1,39 @@
-SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: mercek-magaza cati-moyo moyo-magaza moyo-kayit mercek-kayit mercek-kayit-d 
+SHOT_URL=file:///home/runner/work/clinic-app/clinic-app/app-src/preview/out/clinic.html PARENT_APP=/home/runner/work/clinic-app/clinic-app/parent-app bölümler: kesif2 mercek-site cati-mercek mercek-magaza cati-moyo moyo-magaza moyo-kayit 
 36
 
-=== mağaza telefon (05:22:48)
+=== keşif 2 (05:37:24)
+kesif2 desktop-davranis
+kesif2 desktop-form
+kesif2 dikey-davranis
+kesif2 dikey-davranis-menusuz
+kesif2 dikey-form
+--- çıkış kodu 0 (05:37:59)
+
+=== mercek-onizleme (site/assets) (05:37:59)
+pano işaretleri (1440 × 900): {"cipler":{"x":256,"y":192,"w":230,"h":28},"yeni":{"baslik":{"x":256,"y":231,"w":126,"h":16},"kartlar":{"x":256,"y":253,"w":960,"h":293}},"sessiz":{"baslik":{"x":256,"y":557,"w":113,"h":16},"kartlar":{"x":256,"y":579,"w":960,"h":200}}}
+ok neden-kayit
+ok neden-oneri
+ok neden-seans
+--- çıkış kodu 0 (05:38:22)
+
+=== cati cek mercek (05:38:22)
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-pano.webp 1440x900
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin.webp 1440x900
+ok k-h-uzman 880x561 {"x":520,"y":468,"w":912,"h":581}
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-davranis.webp 1440x900
+ok c-davranis 407x353 {"x":864,"y":170,"w":407,"h":353}
+ok k-uzman 940x273 {"x":513,"y":186,"w":814,"h":236}
+ok k-uzman-dar 356x273 {"x":682,"y":186,"w":308,"h":236}
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin-tel.webp 600x1298
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-nz-uzman.webp 780x1688
+e-nz-uzman "Yatağını topla" satırı (nokta: y, yükseklik): [492,65]
+--- çıkış kodu 0 (05:39:00)
+
+=== cati cek mercek -m (05:39:00)
+ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/mercek-rutin-tel-m.webp 820x1472
+--- çıkış kodu 0 (05:39:12)
+
+=== mağaza telefon (05:39:12)
 phone 01 tamam     
   fit: geçerli kaydırma yok 7 danışan {"cards":false,"pref":0,"lo":0,"hi":0}
 phone 02 tamam KESİK üst/alt: P [832-849] |  [832-850] |  [832-848]    
@@ -13,9 +45,9 @@ phone 04 tamam KESİK üst/alt: Önce–sonra cümlesi kur [832-847] | Tepki: İ
 phone 05 tamam     
   fit Yazdır / PDF: d=15 (tercih 0; geçerli 21: 15,16,17,18,19,20…)
 phone 06 tamam     
---- çıkış kodu 0 (05:24:35)
+--- çıkış kodu 0 (05:40:57)
 
-=== mağaza ipad (05:24:35)
+=== mağaza ipad (05:40:57)
 ipad 01 tamam     
 ipad 02 tamam     
   fit: geçerli kaydırma yok Sabah rutini {"cards":true,"pref":0,"lo":-40,"hi":40}
@@ -26,49 +58,23 @@ ipad 04 tamam
 ipad 05 tamam     
   fit: geçerli kaydırma yok Yazdır / PDF {"cards":true,"pref":0,"lo":-60,"hi":60}
 ipad 06 tamam KESİK üst/alt: Bulgular [991-1006]    
---- çıkış kodu 0 (05:26:11)
+--- çıkış kodu 0 (05:42:31)
 
-=== mağaza render (05:26:11)
-node:fs:2430
-    return binding.writeFileUtf8(
-                   ^
+=== mağaza render (05:42:31)
+TAŞIYOR iphone 6: başlık 148/141, ekran altı 837
+ok iphone
+TAŞIYOR iphone69 6: başlık 148/141, ekran altı 837
+ok iphone69
+ok ipad
+--- çıkış kodu 0 (05:42:37)
 
-Error: ENOENT: no such file or directory, open '/home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/render/pano-iphone.html'
-    at Object.writeFileSync (node:fs:2430:20)
-    at /home/runner/work/clinic-app/clinic-app/tools/store-shots/mercek-v2/render.js:58:8 {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '/home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/render/pano-iphone.html'
-}
+=== mağaza dilim (05:42:37)
+iphone ok /home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/kare
+iphone69 ok /home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/kare
+ipad ok /home/runner/work/clinic-app/clinic-app/tools/gecici-cekim/out/mercek-magaza/kare
+--- çıkış kodu 0 (05:42:44)
 
-Node.js v22.23.5
---- çıkış kodu 1 (05:26:12)
-
-=== mağaza dilim (05:26:12)
---- çıkış kodu 0 (05:26:12)
-
-=== kayıt masaüstü (05:26:12)
-Error: hedef yok ya da görünmüyor: getByText('Ekle', { exact: true }).visible().first()
-    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
-    at async Human.click (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:218:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:42:5)
-    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
-    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
-    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (05:26:48)
-
-=== kayıt dikey (05:26:48)
-Error: hedef yok ya da görünmüyor: getByText('Stratejiler', { exact: true }).visible().first()
-    at Human.point (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:186:11)
-    at async Human.hover (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/kit.js:196:16)
-    at async Object.run (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/scenes/akis.js:34:5)
-    at async record (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:50:5)
-    at async recordClean (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:93:15)
-    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/record.js:114:25
---- çıkış kodu 1 (05:27:16)
-
-=== cati cek moyo (05:27:16)
+=== cati cek moyo (05:42:44)
 ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-bugun.webp 600x1298
 ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-rutinler.webp 600x1298
 UYARI moyo-ekle ekranda "macera" geçiyor: niz her rutin oyunda çocuğunuz için bir macera olur.
@@ -91,44 +97,39 @@ ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-nz-not.webp 78
 YER e-nz-plan ^07:00$ öğe nokta [283,409,75,30] piksel [566,818,716,878] · satır nokta [20,394,350,60] piksel [40,788,740,908]
 YER e-nz-plan ^07:05$ öğe nokta [284,477,74,30] piksel [568,954,716,1014] · satır nokta [20,462,350,60] piksel [40,924,740,1044]
 ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/e-nz-plan.webp 780x1688
---- çıkış kodu 0 (05:31:22)
+--- çıkış kodu 0 (05:46:47)
 
-=== cati cek moyo -m (05:31:22)
+=== cati cek moyo -m (05:46:47)
 UYARI moyo-ekle ekranda "macera" geçiyor: niz her rutin oyunda çocuğunuz için bir macera olur.
 ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-ekle-m.webp 820x1472
 ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-onay-m.webp 820x1472
 ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-gelisim-m.webp 820x1472
 ok /home/runner/work/clinic-app/clinic-app/tools/cati-sayfa/img/moyo-uzman-oneri-m.webp 820x1472
---- çıkış kodu 0 (05:32:20)
+--- çıkış kodu 0 (05:47:44)
 
-=== kirp (05:32:20)
+=== kirp (05:47:44)
 ok k-ebeveyn 600x730
 ok k-h-ebeveyn 480x688
---- çıkış kodu 0 (05:32:20)
+--- çıkış kodu 0 (05:47:44)
 
-=== e-odul (05:32:20)
+=== e-odul (05:47:44)
 img/e-odul.webp (1200, 844)
 img/e-odul-m.webp (1200, 1691)
---- çıkış kodu 0 (05:32:28)
+--- çıkış kodu 0 (05:47:51)
 
-=== moyo kayıt (05:32:28)
-node:internal/process/promises:394
-    triggerUncaughtException(err, true /* fromPromise */);
-    ^
+=== moyo kayıt (05:47:51)
+aile-m: 690 kare · mp4 556488 · webm 476681 · kaçan hareket adımı 66/173 · adımlar [{"t":1.9,"what":"Uzmanım: randevu ve rutin önerisi"},{"t":7.1,"what":"Rutini ekle"},{"t":12,"what":"Bugün"},{"t":14.7,"what":"Onay bekleyen adım"},{"t":17.1,"what":"Adımı incele"},{"t":19.9,"what":"Onayla"}]
+  66 hareket adımı kaçtı, yeniden çekiliyor
+aile-m: 690 kare · mp4 557501 · webm 480718 · kaçan hareket adımı 74/173 · adımlar [{"t":1.9,"what":"Uzmanım: randevu ve rutin önerisi"},{"t":7.1,"what":"Rutini ekle"},{"t":12,"what":"Bugün"},{"t":14.7,"what":"Onay bekleyen adım"},{"t":17.1,"what":"Adımı incele"},{"t":19.9,"what":"Onayla"}]
+  74 hareket adımı kaçtı, yeniden çekiliyor
+aile-m: 688 kare · mp4 550964 · webm 478015 · kaçan hareket adımı 75/173 · adımlar [{"t":1.9,"what":"Uzmanım: randevu ve rutin önerisi"},{"t":7.1,"what":"Rutini ekle"},{"t":12,"what":"Bugün"},{"t":14.6,"what":"Onay bekleyen adım"},{"t":17.1,"what":"Adımı incele"},{"t":19.8,"what":"Onayla"}]
+  75 hareket adımı kaçtı, yeniden çekiliyor
+aile-m: 683 kare · mp4 565670 · webm 464761 · kaçan hareket adımı 11/173 · adımlar [{"t":1.9,"what":"Uzmanım: randevu ve rutin önerisi"},{"t":7,"what":"Rutini ekle"},{"t":11.9,"what":"Bugün"},{"t":14.5,"what":"Onay bekleyen adım"},{"t":16.9,"what":"Adımı incele"},{"t":19.6,"what":"Onayla"}]
+  aile-m: saklanan deneme 11 kaçan adım
+aile: geniş sürüm hazır
+--- çıkış kodu 0 (05:52:42)
 
-page.evaluate: TypeError: Cannot read properties of null (reading 'clinic_sessions')
-    at eval (eval at evaluate (:311:30), <anonymous>:6:20)
-    at UtilityScript.evaluate (<anonymous>:313:16)
-    at UtilityScript.<anonymous> (<anonymous>:1:44)
-    at open (/home/runner/work/clinic-app/clinic-app/tools/landing-motion/ebeveyn.js:45:14)
-    at async /home/runner/work/clinic-app/clinic-app/tools/landing-motion/ebeveyn.js:130:15 {
-  log: []
-}
-
-Node.js v22.23.5
---- çıkış kodu 1 (05:32:37)
-
-=== moyo mağaza (05:32:37)
+=== moyo mağaza (05:52:42)
 npm notice
 npm notice 📦  @fontsource/poppins@5.2.5
 npm notice Tarball Contents
@@ -331,37 +332,18 @@ ok ipad oduller 88
 ✗ iphone69 kare 6: alt başlık ekrana çok yakın
 ✗ iphone69 kare 6: başlık 3 satır (en çok 2; parçalar 1+2)
 ✗ iphone69
---- çıkış kodu 1 (05:35:13)
+--- çıkış kodu 1 (05:55:15)
 
 === değişen dosyalar
- M tools/cati-sayfa/img/c-baglan.webp
- M tools/cati-sayfa/img/e-davranis.webp
- M tools/cati-sayfa/img/e-nz-not.webp
- M tools/cati-sayfa/img/e-nz-plan.webp
- M tools/cati-sayfa/img/e-odul-m.webp
- M tools/cati-sayfa/img/e-odul.webp
- M tools/cati-sayfa/img/e-onay.webp
- M tools/cati-sayfa/img/e-rutinler.webp
- M tools/cati-sayfa/img/k-ebeveyn.webp
- M tools/cati-sayfa/img/k-h-ebeveyn.webp
- M tools/cati-sayfa/img/moyo-bugun.webp
- M tools/cati-sayfa/img/moyo-ekle-m.webp
- M tools/cati-sayfa/img/moyo-ekle.webp
- M tools/cati-sayfa/img/moyo-gelisim-m.webp
- M tools/cati-sayfa/img/moyo-gelisim.webp
- M tools/cati-sayfa/img/moyo-odul.webp
- M tools/cati-sayfa/img/moyo-onay-m.webp
- M tools/cati-sayfa/img/moyo-onay.webp
- M tools/cati-sayfa/img/moyo-oneri.webp
- M tools/cati-sayfa/img/moyo-rutinler.webp
- M tools/cati-sayfa/img/moyo-uzman-oneri-m.webp
- M tools/cati-sayfa/img/moyo-uzman-oneri.webp
- M tools/cati-sayfa/img/moyo-uzman.webp
+ M tools/cati-sayfa/img/k-h-uzman.webp
+ M tools/cati-sayfa/img/k-uzman-dar.webp
+ M tools/cati-sayfa/img/k-uzman.webp
+ M tools/cati-sayfa/img/mercek-rutin-tel-m.webp
+ M tools/cati-sayfa/img/mercek-rutin-tel.webp
  M tools/gecici-cekim/out/log.txt
  M tools/gecici-cekim/out/mercek-magaza/iphone/06.png
 ?? app-src/
 ?? parent-app/
-?? tools/gecici-cekim/out/mercek-magaza/iphone/03.lay.txt
-?? tools/gecici-cekim/out/mercek-magaza/iphone/03.png
-?? tools/gecici-cekim/out/mercek-magaza/iphone/03.txt
-?? tools/gecici-cekim/out/mercek-magaza/iphone/03.vis.txt
+?? tools/gecici-cekim/out/kayit/
+?? tools/gecici-cekim/out/kesif2/
+?? tools/gecici-cekim/out/mercek-magaza/kare/
