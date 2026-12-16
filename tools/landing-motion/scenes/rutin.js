@@ -21,7 +21,8 @@ module.exports = {
     h.poster();
     await h.hover(vis(/Yüzünü yıka$/), { dx: h.d.from ? 230 : 300, force: true, ms: 1000, after: 900 });
     await h.click(vis('Aileye öner'), { beat: 'Aileye öner', after: 1400 });
-    await h.click(vis('Sakin bir akşam'), { beat: 'Hazır rutin: Sakin bir akşam', after: 1400 });
+    await h.click(p.getByRole('button', { name: /^Rutin: Sakin bir akşam/ }).filter({ visible: true }).first(), {   // 16 Aralık 2026: adı "Önerilen" bloğunda da geçiyor
+       beat: 'Hazır rutin: Sakin bir akşam', after: 1400 });
     await h.click(vis(/Yatmadan önce kitap oku$/), { fx: 0.3, beat: 'Bir adımı çıkar', after: 800 });
     if (await h.has(vis(/^\+ ?15 dk$/))) await h.click(vis(/^\+ ?15 dk$/), { beat: 'Bütün saatleri 15 dk kaydır', after: 900 });
     const oner = vis(/^Rutini öner/);

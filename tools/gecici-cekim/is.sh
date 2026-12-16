@@ -16,6 +16,7 @@ export STORE_FONTS=/tmp/poppins/package/files
 if var kesif; then adim "keşif" node tools/gecici-cekim/kesif.js; fi
 if var kesif2; then adim "keşif 2" node tools/gecici-cekim/kesif2.js; fi
 if var kesif3; then adim "keşif 3" node tools/gecici-cekim/kesif3.js; fi
+if var kesif4; then adim "keşif 4" node tools/gecici-cekim/kesif4.js; fi
 if var mercek-site; then adim "mercek-onizleme (site/assets)" node tools/mercek-onizleme/cek.js; fi
 if var cati-mercek; then
   adim "cati cek mercek" node tools/cati-sayfa/cek/mercek.js
