@@ -100,7 +100,7 @@ def ust(sayfa):
     <a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a>
     <div class="menu" id="menu">
       <nav aria-label="Ana menü"><ul>
-        <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Moyo</a></li><li><a href="{a}#sss">SSS</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Moyo Ekosistemi</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
+        <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Moyo</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Moyo Ekosistemi</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
       </ul></nav>
       <div class="acts"><a class="pill pill-line" href="{APP}#giris">Giriş yap</a><a class="pill pill-cta" href="{APP}#kayit">Hemen başlayın</a></div>
     </div>
@@ -124,7 +124,7 @@ def alt(sayfa):
     <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Hemen başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{BLOG}">Blog</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>
     <div><h2 class="fh">Yasal</h2><ul><li><a href="{SITE}yasal/gizlilik">Gizlilik Politikası</a></li><li><a href="{SITE}yasal/kosullar-parentapp">Kullanım Koşulları</a></li><li><a href="{SITE}yasal/kvkk-basvuru">KVKK başvurusu</a></li><li><a href="{SITE}cerez-politikasi/">Çerez Politikası</a></li><li><button type="button" class="cerez-ayar" data-cerez-ayar>Çerez ayarları</button></li></ul></div>
-    <div class="legal"><span>© 2026 Moyo</span><span>Ekranlardaki adlar örnektir. Analiz ve pazarlama çerezleri onayınız olmadan çalışmaz.</span></div>
+    <div class="legal"><span>© 2026 Moyo</span></div>
   </div>
 </footer>
 <script src="m/site.js"></script>
