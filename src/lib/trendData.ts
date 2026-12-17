@@ -11,6 +11,7 @@ import { trendWindow, type TrendInput, type TTask, type TEvent, type TBehavior, 
 import type { PrepExtra } from './prepCore';
 import { sampleTrendInput } from './trendSample';
 import { fetchCached, peekCached, refreshCached } from './cacheCore';
+import { fetchAll } from './fetchAll';
 
 const TASK_COLS = 'id, title, emoji, skill, start_date, end_date, recurring, repeat_kind, repeat_days, reminder, requires_review';
 const missing = (e: { code?: string } | null) => !!e && ['42703', 'PGRST204', 'PGRST200', '42P01', 'PGRST205'].includes(e.code ?? '');
@@ -21,8 +22,11 @@ export type TrendSource = Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strate
 export async function loadTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc']): Promise<TrendSource> {
   const from = addDays(trendWindow(today, 26).start, -28);   // R2'nin önceki dönemi için biraz daha geri
   const tasksQ = (cols: string) => supabase.from('task_assignments').select(`tasks(${cols})`).eq('child_id', childId);
-  const compQ = supabase.from('completions').select('task_id, date, status, child_done_at, reviewed_at, decline_reason, parent_note').eq('child_id', childId).gte('date', from);
-  const evQ = supabase.from('completion_events').select('task_id, day, event, actor, old_status, at').eq('child_id', childId).gte('day', from);
+  // Sayfa sayfa (fetchAll): 30 haftada 1000 satırı aşan çocukta tek istek raporu sessizce eksik bırakıyordu
+  const compQ = fetchAll((a, b) => supabase.from('completions').select('task_id, date, status, child_done_at, reviewed_at, decline_reason, parent_note')
+    .eq('child_id', childId).gte('date', from).order('date').order('task_id').range(a, b));
+  const evQ = fetchAll((a, b) => supabase.from('completion_events').select('task_id, day, event, actor, old_status, at')
+    .eq('child_id', childId).gte('day', from).order('id').range(a, b));
   const [behaviors, incidents, tasksR, comps, events, sessions, phases, noneDays] = await Promise.all([
     loadBehaviors(linkId).catch(() => [] as TBehavior[]),
     loadIncidents(linkId).catch(() => [] as TIncident[]),
