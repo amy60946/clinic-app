@@ -9,6 +9,7 @@
 import { supabase } from './supabase';
 import { track } from './track';
 import { behaviorTypes, normLogTypes, cleanOptions } from './behaviorRows';
+import { fetchAll } from './fetchAll';
 
 export type BehaviorStatus = 'baselining' | 'stable' | 'improving' | 'regressing' | 'mastered';
 export type LogType = 'frequency' | 'abc' | 'duration';
@@ -87,7 +88,8 @@ export async function loadBehaviors(linkId: string): Promise<TargetBehavior[]> {
 }
 
 export async function loadIncidents(linkId: string): Promise<Incident[]> {
-  const { data, error } = await supabase.from('behavior_incidents').select('*').eq('link_id', linkId).order('occurred_at', { ascending: false });
+  const { data, error } = await fetchAll((a, b) => supabase.from('behavior_incidents').select('*').eq('link_id', linkId)
+    .order('occurred_at', { ascending: false }).order('id').range(a, b));   // sayfa sayfa: 1000 satır sınırı
   return check((data ?? []) as Incident[], error).sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
 }
 
@@ -199,7 +201,8 @@ export async function deletePhase(id: string) {
 
 // "Bugün olmadı": ebeveynin işaretlediği, hedef davranışın olmadığı günler (raporda ebeveyn işlem günü). Tablo yoksa null.
 export async function loadNoneDays(linkId: string): Promise<NoneDay[] | null> {
-  const { data, error } = await supabase.from('behavior_none_days').select('behavior_id, day').eq('link_id', linkId);
+  const { data, error } = await fetchAll((a, b) => supabase.from('behavior_none_days').select('behavior_id, day').eq('link_id', linkId)
+    .order('day').order('behavior_id').range(a, b));
   if (absent(error)) return null;
   return check((data ?? []) as NoneDay[], error);
 }

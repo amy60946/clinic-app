@@ -742,6 +742,8 @@ class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
   }
   private sortBy?: { col: string; asc: boolean };
   order(col: string, o?: { ascending?: boolean }) { this.sortBy = { col, asc: o?.ascending !== false }; return this; }
+  private rng?: [number, number];
+  range(from: number, to: number) { this.rng = [from, to]; return this; } // sayfa sayfa okuma (lib/fetchAll)
   maybeSingle() { this.one = true; return this; }
   insert(p: any) { this.op = 'insert'; this.payload = p; return this; }
   upsert(p: any, o?: { onConflict?: string }) { this.op = 'upsert'; this.payload = p; this.conflict = o?.onConflict?.split(','); return this; }
@@ -763,7 +765,9 @@ class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
       const { col, asc } = this.sortBy ?? { col: 'created_at', asc: true };
       out.sort((a, b) => String(a[col] ?? '').localeCompare(String(b[col] ?? '')) * (asc ? 1 : -1));
       if (this.head) return { data: null, error: null, count: out.length };
-      return { data: this.one ? out[0] ?? null : out, error: null, count: out.length };
+      const n = out.length;
+      if (this.rng) out = out.slice(this.rng[0], this.rng[1] + 1);
+      return { data: this.one ? out[0] ?? null : out, error: null, count: n };
     }
     let inserted: Row[] | null = null;
     if (this.op === 'insert' || this.op === 'upsert') {

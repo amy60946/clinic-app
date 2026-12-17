@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import type { Attention } from './attention';
 import type { Task, Completion, AbcEvent } from './metrics';
 import type { SamplePlan, SampleNote } from './sample';
+import { fetchAll } from './fetchAll';
 
 // Sunucu sözleşmesi: ortak/sozlesme/veritabani.md bölüm 4 (klinik önerisi).
 // Uzman yalnız ebeveynin rıza verdiği (clinic_links.status = 'active') çocuğu görür ve yalnız okur.
@@ -157,7 +158,9 @@ const COMP_COLS = 'task_id, date, status, child_done_at, reviewed_at, decline_re
 
 // motivation (ebeveynin "motive etmek ne kadar zordu" gözlemi, ortak 20261027130000) sunucuda yoksa onsuz okunur
 async function loadCompletions(childId: string, from: string) {
-  const q = (cols: string) => supabase.from('completions').select(cols).eq('child_id', childId).gte('date', from);
+  // sayfa sayfa (fetchAll): uzun dönemde 1000 satırı aşınca tek istek eksik dönüyordu
+  const q = (cols: string) => fetchAll((a, b) => supabase.from('completions').select(cols).eq('child_id', childId).gte('date', from)
+    .order('date').order('task_id').range(a, b));
   const r = await q(`${COMP_COLS}, motivation`);
   return r.error?.code === '42703' || r.error?.code === 'PGRST204' ? q(COMP_COLS) : r;
 }
