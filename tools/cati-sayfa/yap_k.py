@@ -420,7 +420,7 @@ govde_cz = f'''<main id="icerik">
   <div class="ic k-dar">
     <p class="k-etiket">Yasal</p>
     <h1 id="h1">Tanıtım Siteleri Çerez Politikası</h1>
-    <p class="k-alt">Sürüm 1 · Taslak · 11 Aralık 2026 · <button type="button" class="k-cerez-ac" data-cerez-ayar>Çerez ayarlarını aç</button></p>
+    <p class="k-alt">Yürürlük tarihi: 11 Aralık 2026 · <button type="button" class="k-cerez-ac" data-cerez-ayar>Çerez ayarlarını aç</button></p>
   </div>
 </section>
 <div class="ic k-dar k-cerez">

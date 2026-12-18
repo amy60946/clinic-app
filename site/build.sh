@@ -23,7 +23,7 @@ fi
 # Çerezsiz ziyaret sayımı (11 Aralık 2026; ortak sozlesme/admin.md "Tanıtım siteleri"): yalnız canlı derlemeye eklenir,
 # önizleme sayılmaz. Betik Supabase'deki site-beacon işlevine gönderir; CSP connect-src bu adrese izin verir.
 # Çerez bandı (hukuk/47): Google Analytics ve Meta kimlikleri Cloudflare derleme değişkenlerinden (gizli değil):
-# MOYO_GA_ID (G-…), MOYO_META_PIXEL_ID (rakam). Boşsa bant çıkmaz, yalnız çerezsiz sayım çalışır.
+# MOYO_GA_ID (G-…), MOYO_META_PIXEL_ID (rakam). Kimlikler boşken de bant gösterilir, yalnız çerezsiz sayım çalışır.
 cp "$ROOT/site/assets/olcum.js" "$OUT/assets/olcum.js"
 GA_ID="${MOYO_GA_ID:-}"; META_ID="${MOYO_META_PIXEL_ID:-}"
 [[ -z "$GA_ID" || "$GA_ID" =~ ^G-[A-Z0-9]{4,}$ ]] || { echo "MOYO_GA_ID biçimi hatalı (G-XXXXXXX)" >&2; exit 1; }
