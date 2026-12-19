@@ -13,6 +13,16 @@ Kullanıcı onayı 19 Aralık 2026: "Son versiyon video ve ekran görüntüleri 
 
 iPad önizleme videosu yalnız Moyo Oyun'da var (16 Aralık); Moyo ve Mercek iPad'de videosuz.
 
-Videolar: 886×1920 dikey, H.264 High 4.0, 30 kare/sn, ~10,4 Mbps, AAC stereo 48 kHz (sessiz), dokunuş işaretli; fiyat görünmez. Moyo ve Mercek'te video ilk sırada (App Preview), görseller ardından. Görseller saydamlıksız PNG.
+Videolar: 886×1920 dikey, H.264 High 4.0, 30 kare/sn, ~10,4 Mbps, AAC stereo 48 kHz, 256 kbps, arka plan müziği (19 Aralık 2026 kullanıcı isteği: "Preply'nin Apple videosundaki gibi"), dokunuş işaretli; fiyat görünmez. Moyo ve Mercek'te video ilk sırada (App Preview), görseller ardından. Görseller saydamlıksız PNG.
 
 Bilinenler: ekranlar ve videolar uygulamanın web önizlemesinden (aynı kod) kaydedildi, Apple 2.3.4 için küçük risk; Mercek 3. kare alt satırı "haftalık tabloda" ekrandaki rutin kartıyla birebir değil (8 Aralık metni). Yükleme Koordinatör'de, kullanıcı onayıyla.
+
+## Müzik (19 Aralık 2026)
+
+`muzik/muzik_uygulama.py` müziği tamamen kodla üretir (piyano akorları, telli arpej, bas, hafif davul; Moyo'da çan motifi). Örnek ses, döngü ya da başka bir eser kullanılmaz; telifsiz, ticari kullanıma açık. Ses yüksekliği -18 LUFS (ffmpeg loudnorm), video süresine göre biter.
+
+```bash
+python3 -I tools/magaza/muzik/muzik_uygulama.py moyo moyo.wav 27.4667
+ffmpeg -i moyo.wav -af loudnorm=I=-18:TP=-1.5:LRA=11 -ar 48000 moyo-n.wav
+ffmpeg -i video.mp4 -i moyo-n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -ar 48000 -ac 2 -shortest -movflags +faststart cikti.mp4
+```
