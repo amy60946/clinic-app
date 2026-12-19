@@ -22,7 +22,9 @@ Bilinenler: ekranlar ve videolar uygulamanın web önizlemesinden (aynı kod) ka
 `muzik/muzik_uygulama.py` müziği tamamen kodla üretir (piyano akorları, telli arpej, bas, hafif davul; Moyo'da çan motifi). Örnek ses, döngü ya da başka bir eser kullanılmaz; telifsiz, ticari kullanıma açık. Ses yüksekliği -18 LUFS (ffmpeg loudnorm), video süresine göre biter.
 
 ```bash
-python3 -I tools/magaza/muzik/muzik_uygulama.py moyo moyo.wav 27.4667
+python3 -I tools/magaza/muzik/muzik_uygulama.py <neseli|sakin|modern> moyo.wav 27.4667
 ffmpeg -i moyo.wav -af loudnorm=I=-18:TP=-1.5:LRA=11 -ar 48000 moyo-n.wav
 ffmpeg -i video.mp4 -i moyo-n.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -ar 48000 -ac 2 -shortest -movflags +faststart cikti.mp4
 ```
+
+Müzik seçenekleri (kullanıcı seçimi bekliyor): `video/muzik-secenek/` her uygulama için Neşeli, Sakin, Modern. Varsayılan (`video/*-onizleme-iphone.mp4`): Moyo Neşeli, Mercek Modern.
