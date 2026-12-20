@@ -39,4 +39,16 @@ if [[ "$TEAM" =~ ^[A-Z0-9]{10}$ ]]; then
 else
   echo "UYARI: APPLE_TEAM_ID yok; Universal Link dosyası yazılmadı (e-posta bağlantısı iPhone / iPad'de tarayıcıda açılır)." >&2
 fi
+# Android App Links (ortak android/README.md): aynı /auth bağlantısı Android'de de uygulamayı açsın. Parmak izleri gizli değil
+# (dosya herkese açık); virgülle ayrılır: yükleme anahtarı (CI günlüğü "Yükleme anahtarı SHA-256") + Play Console › Test et ve yayınla ›
+# Uygulama bütünlüğü › Uygulama imzalama anahtarı. Cloudflare değişkeni ANDROID_CERT_SHA256 verilirse varsayılanın yerine geçer.
+ANDROID_FPS="${ANDROID_CERT_SHA256:-}"
+if [ -n "$ANDROID_FPS" ]; then
+  mkdir -p "$OUT/.well-known"
+  fps=$(printf '%s' "$ANDROID_FPS" | tr -d ' ' | tr ',' '\n' | grep -E '^([0-9A-F]{2}:){31}[0-9A-F]{2}$' | sed 's/.*/"&"/' | paste -sd, -)
+  [ -n "$fps" ] || { echo "ANDROID_CERT_SHA256 biçimi hatalı (AA:BB:… 32 bayt, büyük harf)"; exit 1; }
+  printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.clinicapp.uzman","sha256_cert_fingerprints":[%s]}}]\n' "$fps" > "$OUT/.well-known/assetlinks.json"
+  printf '\n/.well-known/assetlinks.json\n  Content-Type: application/json\n  Cache-Control: max-age=3600\n' >> "$OUT/_headers"
+  echo "assetlinks: com.clinicapp.uzman"
+fi
 echo "Hazır: $OUT"
