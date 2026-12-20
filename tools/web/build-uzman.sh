@@ -41,8 +41,9 @@ else
 fi
 # Android App Links (ortak android/README.md): aynı /auth bağlantısı Android'de de uygulamayı açsın. Parmak izleri gizli değil
 # (dosya herkese açık); virgülle ayrılır: yükleme anahtarı (CI günlüğü "Yükleme anahtarı SHA-256") + Play Console › Test et ve yayınla ›
-# Uygulama bütünlüğü › Uygulama imzalama anahtarı. Cloudflare değişkeni ANDROID_CERT_SHA256 verilirse varsayılanın yerine geçer.
-ANDROID_FPS="${ANDROID_CERT_SHA256:-}"
+# Uygulama bütünlüğü › Uygulama imzalama anahtarı. Cloudflare değişkeni ANDROID_CERT_SHA256 (virgülle) varsayılana eklenir.
+# Varsayılan: Moyo Mercek'in yükleme anahtarı (Android derlemesi 67, 20 Aralık 2026); ANDROID_CERT_SHA256 verilirse ona eklenir.
+ANDROID_FPS="${ANDROID_CERT_SHA256:+$ANDROID_CERT_SHA256,}D0:BB:C3:EF:6F:FB:88:24:98:C6:34:32:F2:EE:E8:FF:F9:EF:D7:92:75:1A:5D:84:A2:4F:85:BD:4C:95:61:3A"
 if [ -n "$ANDROID_FPS" ]; then
   mkdir -p "$OUT/.well-known"
   fps=$(printf '%s' "$ANDROID_FPS" | tr -d ' ' | tr ',' '\n' | grep -E '^([0-9A-F]{2}:){31}[0-9A-F]{2}$' | sed 's/.*/"&"/' | paste -sd, -)
