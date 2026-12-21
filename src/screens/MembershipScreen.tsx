@@ -71,15 +71,16 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     const clinic = me.clinic_id;
     loadOrgPlan().then((plan) => { if (on) setOrgRes({ clinic, plan }); });
     return () => { on = false; };
-  }, [me.clinic_id]);
+  }, [me.clinic_id, me.plan, me.period_end, me.billing_source, me.seat_limit]);   // üyelik yenilenince de yeniden okunur
   const orgLoaded = orgRes?.clinic === me.clinic_id;
   const org = orgLoaded ? orgRes!.plan : null;
   const contract = storeBlocked(me, org);
+  const shownOrg = org?.active ? org : null;   // kurumun aboneliği bitmişse eski kurumun adı ve tarihleri gösterilmez
   const shop = ios && owner && store.storeEnabled && orgLoaded && !contract;
   // İptal öncesi akış (uzaktan ayar `cancel_flow`, yoksa kapalı): "Aboneliği yönet" önce kendi penceremizi açar
   // (membership/ManageSheet). Mağazadaki durum (yenileme kapatıldı / ödeme alınamadı) yalnız sahipte ve bayrak açıkken okunur.
   const cancelFlow = useClientConfig().flag(CANCEL_FLOW_FLAG);
-  const { sub, refresh: refreshSub } = useStoreSubscription(owner && !contract ? me.id : null, cancelFlow);
+  const { sub, refresh: refreshSub } = useStoreSubscription(owner && orgLoaded && !contract ? me.id : null, cancelFlow);
   const [manageOpen, setManageOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const packagesY = useRef(0);
@@ -250,12 +251,12 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           )}
           {/* Ücretsiz planda durum, Ücretsiz kutusunun içinde (aile sayısı ve çubuk); öteki durumlar (yenileme tarihi, bitti) üstte kart */}
           {(!owner || status !== 'free') && (
-            <StatusCard me={me} status={status} owner={owner} org={org} contract={contract}
+            <StatusCard me={me} status={status} owner={owner} org={shownOrg} contract={contract}
               store={cancelFlow && owner && sub ? { billing: !!sub.billingIssueAt, willRenew: sub.willRenew, until: sub.expiresAt } : null} />
           )}
 
           {contract ? (
-            <ContractCard me={me} org={org} owner={owner} />
+            <ContractCard me={me} org={shownOrg} owner={owner} />
           ) : owner && !orgLoaded ? (
             <ActivityIndicator style={{ marginTop: 24 }} color={colors.ink} />
           ) : !owner ? (
