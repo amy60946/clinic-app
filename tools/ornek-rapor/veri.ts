@@ -58,3 +58,23 @@ export function ornekGirdi(today: string, child: string): TrendInput {
   }
   return { ...x, behaviors: [...x.behaviors, ...add], incidents: inc, tasks: [...x.tasks, book], completions };
 }
+
+// Aynı örneğin kısa dönem sürümü: bütün konular `gun` gün önce başlamış gibi, yalnız son `gun` günün kayıtları kalır.
+// Verisi 28 günden az olduğu için Mercek raporu "Gün" görünümünde açar (ReportTab: dataAge → buildDayView).
+export function kisaGirdi(today: string, child: string, gun: number): TrendInput {
+  const x = ornekGirdi(today, child);
+  const start = addDays(today, -gun);
+  const day = (iso: string) => new Date(Date.parse(iso) + 3 * 3600e3).toISOString().slice(0, 10);
+  return {
+    ...x,
+    behaviors: x.behaviors.map((b) => ({ ...b, started_at: at(start, 10), created_at: at(start, 10) })),
+    tasks: x.tasks.map((t) => ({ ...t, start_date: t.start_date > start ? t.start_date : start })),
+    incidents: x.incidents.filter((i) => day(i.occurred_at) >= start),
+    abc: x.abc.filter((a) => day(a.occurred_at) >= start),
+    completions: x.completions.filter((c) => c.date >= start),
+    events: x.events ? x.events.filter((e) => e.day >= start) : x.events,
+    sessions: x.sessions.filter((s) => day(s.starts_at) >= start),
+    phases: x.phases ? x.phases.filter((p) => p.starts_on >= start) : x.phases,
+    noneDays: x.noneDays ? x.noneDays.filter((n) => n.day >= start) : x.noneDays,
+  };
+}
