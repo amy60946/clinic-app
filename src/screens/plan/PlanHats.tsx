@@ -24,7 +24,7 @@ import {
 import type { AgeGroup } from '../../templates';
 import { useDragSource, useDropZone } from '../../lib/dnd';
 import { RGroup, PubItem, groupSuggestions, visibleGroup, goalUnsent, moduleUnsent, goalWeek, lastRating, reviewDue, publishItems, goalSnapshot, moduleSnapshot } from '../../lib/planCore';
-import { useLayout } from '../../lib/layout';
+import { isPad, useLayout } from '../../lib/layout';
 import { useClientConfig } from '../../lib/clientConfig';
 import RoutineSheet, { RoutineGoal } from '../client/RoutineSheet';
 import SuggestionEditor from '../client/SuggestionEditor';
@@ -294,6 +294,19 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
       if (r?.goalId) setRoutineGoal(r, null).catch(fail('Bağ kaldırılamadı'));
     }
   };
+  const touchMove = isPad || Platform.OS === 'android' || (isWeb && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+  const moveButton = (payload: string, from?: string | null) => {
+    if (!touchMove || ro || (!from && !goals.length)) return null;
+    return <SmallButton label="Taşı" onPress={(e) => openMenu({
+      title: 'Nereye taşınsın?',
+      items: [
+        ...goals.filter((g) => g.id !== from).map((g) => ({
+          label: short(g.title, 48), icon: 'flag-outline' as const, onPress: () => onDropHat(g.id)(payload),
+        })),
+        ...(from ? [{ label: 'Bağlı olmayanlar', icon: 'unlink-outline' as const, onPress: () => onDropUnlinked(payload) }] : []),
+      ],
+    }, e)} />;
+  };
   const onDropPlan = (p: string) => {
     const [type, rest] = splitPayload(p);
     if (type === 'libgoal') { const gt = GOAL_TEMPLATES.find((g) => g.key === rest); if (gt) addGoalFromTemplate(gt); }
@@ -546,6 +559,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
         style={[styles.mini, (m.status === 'planned' || unsentMod(m)) && styles.miniPrivate]}>
         <View style={styles.miniHead}>
           <Text style={styles.miniTitle} numberOfLines={2}>{m.title}</Text>
+          {linkOK && moveButton(`module:${m.id}|${gid ?? '-'}`, gid)}
           {unsentMod(m) && <View style={styles.dot} accessibilityLabel="Aileye gönderilmedi" />}
           {!ro && <IconButton name="create-outline" label="Programı düzenle" size={16} onPress={() => setModuleSheet({ editing: m, goalId: gid })} />}
           {ro ? null : gid ? (
@@ -583,6 +597,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
           {r.single ? <Text style={{ fontSize: 16 }}>{r.emoji}</Text>
             : <Ionicons name={(r.icon || 'repeat-outline') as keyof typeof Ionicons.glyphMap} size={16} color={colors.ink} />}
           <Text style={styles.miniTitle} numberOfLines={2}>{r.title}</Text>
+          {moveButton(`routine:${r.key}`, r.goalId)}
           {r.goalId && !ro && <IconButton name="unlink-outline" label="Davranış hedefinden ayır" size={16} onPress={() => setRoutineGoal(r, null).catch(fail('Bağ kaldırılamadı'))} />}
         </View>
         <Text style={styles.tiny}>

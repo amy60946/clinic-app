@@ -26,8 +26,9 @@ export function PersonalCodeCard({ compact }: { compact?: boolean }) {
   const share = async () => {
     if (!code) return;
     track('team.code_copy', { share: true });
-    if (Platform.OS === 'web') return copy();
-    await Share.share({ message: `Moyo Mercek kişisel uzman kodum: ${code}\nKlinik sahibi Hesap › Klinik ve ekip › "Uzman ekle"ye yazınca ben onaylarım.` }).catch(() => {});
+    const message = `Moyo Mercek kişisel uzman kodum: ${code}\nKlinik sahibi Hesap › Klinik ve ekip › "Uzman ekle"ye yazınca ben onaylarım.`;
+    if (Platform.OS === 'web') await navigator.share({ text: message }).catch(() => {});
+    else await Share.share({ message }).catch(() => {});
   };
   const rotate = () => Alert.alert('Kod yenilensin mi?', 'Eski kod çalışmaz. Gönderilmiş istekler geçerli kalır.', [
     { text: 'Vazgeç', style: 'cancel' },
@@ -43,7 +44,13 @@ export function PersonalCodeCard({ compact }: { compact?: boolean }) {
         <Pressable onPress={copy} accessibilityLabel="Kodu kopyala" hitSlop={8} style={styles.iconBtn}>
           <Ionicons name="copy-outline" size={18} color={colors.ink} />
         </Pressable>
-        {Platform.OS !== 'web' && (
+        {Platform.OS === 'web' ? (
+          typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+            <Pressable onPress={share} accessibilityRole="button" hitSlop={8} disabled={!code}>
+              <Text style={styles.link}>Paylaş</Text>
+            </Pressable>
+          )
+        ) : (
           <Pressable onPress={share} accessibilityLabel="Kodu paylaş" hitSlop={8} style={styles.iconBtn}>
             <Ionicons name="share-outline" size={18} color={colors.ink} />
           </Pressable>

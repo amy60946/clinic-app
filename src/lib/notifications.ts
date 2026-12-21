@@ -1,3 +1,4 @@
+import type { PushResult } from './notificationState';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -56,10 +57,31 @@ async function ensureAndroidChannel() {
   });
 }
 
+// Kayıt sonucu tercihten ayrı tutulur. Geçici hatadan sonra ön plana dönüşte tekrar denenir.
+let registrationVersion = 0;
+let result: PushResult = Platform.OS === 'web' ? 'unavailable' : 'off';
+const listeners = new Set<() => void>();
+export const pushResult = () => result;
+export function subscribePush(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+function publishPush(next: PushResult) {
+  result = next;
+  listeners.forEach(listener => listener());
+}
+
 // Girişten sonra çağrılır: izin ister, anahtarı sunucuya kaydeder. Hata uygulamayı durdurmaz.
-// prompt: false → iOS izin penceresi AÇILMAZ; izin daha önce verildiyse anahtar kaydedilir, sorulmadıysa 'undetermined' döner
+// prompt: false → sistem izin penceresi AÇILMAZ; izin daha önce verildiyse anahtar kaydedilir, sorulmadıysa 'undetermined' döner
 // (`lifecycle_nudges` bayrağı açıkken izin girişte değil, ilk davetten sonra kendi açıklamamızla istenir: nudges.ts).
-export async function registerForPush(opts: { prompt?: boolean } = {}): Promise<'ok' | 'denied' | 'off' | 'unavailable' | 'undetermined'> {
+export async function registerForPush(opts: { prompt?: boolean } = {}): Promise<PushResult> {
+  const version = ++registrationVersion;
+  const next = await registerDevice(opts);
+  if (Platform.OS === 'android' && version === registrationVersion) publishPush(next);
+  return next;
+}
+
+async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
   if (Platform.OS === 'web') return 'unavailable';
   if (!(await pushEnabled())) return 'off';
   try {
@@ -94,6 +116,10 @@ export async function setPushEnabled(on: boolean) {
     return registerForPush();
   }
   await AsyncStorage.setItem(OFF_KEY, '1');
+  if (Platform.OS === 'android') {
+    registrationVersion++;
+    publishPush('off');
+  }
   await unregisterPush();
   return 'off' as const;
 }

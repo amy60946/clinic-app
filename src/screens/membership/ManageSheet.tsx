@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
 import { IconButton, Cta } from '../../components/ui';
 import { track } from '../../lib/track';
-import { MANAGE_URL } from '../../lib/store';
+import { subscriptionUrls } from '../../lib/platformRules';
 import type { Period } from '../../lib/billing';
 import { CancelAction, CancelPlan, CancelReason, SUPPORT_URL, alternativeFor, reasonsFor } from '../../lib/cancelFlow';
 
@@ -38,6 +38,7 @@ type Props = {
   visible: boolean;
   summary: ManageSummary;
   plan: CancelPlan;
+  source: keyof typeof subscriptionUrls | null;
   web: boolean;                                // mağaza yok: çıkışta Apple'ın sayfası yerine açıklama + bağlantı
   onClose: () => void;
   onPackages: (period?: Period) => void;       // pencere kapanır, üyelik ekranındaki paket listesi gösterilir
@@ -66,7 +67,7 @@ export default function ManageSheet(p: Props) {
   );
 }
 
-function Body({ summary, plan, web, onClose, onPackages, onRestore, onHelp, onExit, onResume, closeThen }: Props & { closeThen: (f: () => void) => void }) {
+function Body({ summary, plan, source, web, onClose, onPackages, onRestore, onHelp, onExit, onResume, closeThen }: Props & { closeThen: (f: () => void) => void }) {
   const [step, setStep] = useState<Step>('summary');
   const [reason, setReason] = useState<CancelReason | null>(null);
   const altSeen = useRef(false);
@@ -157,11 +158,15 @@ function Body({ summary, plan, web, onClose, onPackages, onRestore, onHelp, onEx
 
           {step === 'web' && (
             <>
-              <Text style={styles.lead}>{WEB_CANCEL_TEXT}</Text>
+              <Text style={styles.lead}>{source === 'app_store' ? WEB_CANCEL_TEXT : source === 'play_store'
+                ? 'Aboneliğini Google Play aboneliklerinden iptal edebilirsin.'
+                : 'Aboneliğini satın aldığın mağazanın abonelikler bölümünden iptal edebilirsin.'}</Text>
+              {source && <>
               <View style={styles.actions}>
-                <Second label="App Store aboneliklerini aç" icon="open-outline" link onPress={() => Linking.openURL(MANAGE_URL).catch(() => {})} />
+                <Second label={source === 'play_store' ? 'Google Play aboneliklerini aç' : 'App Store aboneliklerini aç'} icon="open-outline" link onPress={() => Linking.openURL(subscriptionUrls[source]).catch(() => {})} />
               </View>
-              <Text style={styles.small}>{MANAGE_URL.replace('https://', '')}</Text>
+              <Text style={styles.small}>{subscriptionUrls[source].replace('https://', '')}</Text>
+              </>}
             </>
           )}
         </ScrollView>

@@ -81,7 +81,8 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
   const moved = !editing || (!!when && Date.parse(when) !== Date.parse(editing.starts_at));
   const past = !!when && moved && Date.parse(when) <= Date.now();
   const minDay = !editing || trDay(editing.starts_at) >= today ? fromISO(today) : undefined;
-  const valid = timeOk && !past && (!!linkId || title.trim().length > 0) && feeVal !== undefined;
+  const offStep = Platform.OS === 'web' && timeOk && moved && Number(time.slice(3)) % 5 !== 0;
+  const valid = timeOk && !offStep && !past && (!!linkId || title.trim().length > 0) && feeVal !== undefined;
   const startsAt = valid ? when : null;
   const dates = startsAt ? seriesDates(startsAt, editing ? 'none' : repeat, count) : [];
   const shown = clients.filter((c) => !q || c.child_name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || (c.parents ?? '').toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
@@ -183,7 +184,9 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
               <DateField mode="time" live minuteInterval={5} value={timeOk ? time : undefined} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" />
             </View>
           </View>
-          {past && <Text style={[s.small, { color: colors.danger, marginTop: 6 }]} accessibilityRole="alert">Geçmiş bir tarih ya da saat seçilemez.</Text>}
+          {(past || offStep) && <Text style={[s.small, { color: colors.danger, marginTop: 6 }]} accessibilityRole="alert">
+            {past ? 'Geçmiş bir tarih ya da saat seçilemez.' : 'Saati 5 dakikalık aralıklarla seç.'}
+          </Text>}
           {!CALENDAR_EXTRAS ? null : busy === null ? <ActivityIndicator style={{ marginTop: 8, alignSelf: 'flex-start' }} color={colors.ink} />
             : free.length > 0 && (
               <View style={{ marginTop: 8 }}>

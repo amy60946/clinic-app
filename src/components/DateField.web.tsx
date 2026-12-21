@@ -20,7 +20,7 @@ type Props = {
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function DateField({ mode, value, onChange, clearable, maximumDate, minimumDate, minuteInterval }: Props) {
-  const max = maximumDate ? maximumDate.toISOString().slice(0, 10) : undefined;
+  const max = maximumDate ? ymd(maximumDate) : undefined;
   const min = minimumDate ? ymd(minimumDate) : undefined;
   return (
     <View style={{

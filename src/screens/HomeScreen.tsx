@@ -161,6 +161,7 @@ export default function HomeScreen() {
   const { desktop, windowWidth } = useLayout();
   // Kabuk (yeni görünüm, 7 Aralık 2026): dar düzende soldan çekmece, geniş düzende sol panel; alt ana menü kalktı
   const [drawer, setDrawer] = useState(false);
+  useEffect(() => { if (desktop) setDrawer(false); }, [desktop]);
   const [quickOpen, setQuickOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
   const [panelPeek, setPanelPeek] = useState(false);   // dar pencerede kullanıcı paneli kendisi açtıysa (saklanmaz)
@@ -346,7 +347,7 @@ export default function HomeScreen() {
     setInviteOpenCode(null);
     setInviteOpenKey(Date.now());
   };
-  // Davet gönderildi ve pencere kapandı: bayrak açıksa ve iOS izni hiç sorulmadıysa önce kendi açıklamamız (iOS'ta pencere kapanınca)
+  // Davet gönderildi ve pencere kapandı: bayrak açıksa ve bildirim izni henüz sorulmadıysa önce kendi açıklamamız (iOS'ta pencere kapanınca)
   const afterInvite = async () => {
     if (!nudgesOn || !userId || !(await primerDue(userId))) return;
     setTimeout(() => setPrimer(true), Platform.OS === 'ios' ? 500 : 0);
@@ -864,15 +865,12 @@ export default function HomeScreen() {
     else { setPanelOpen(next); AsyncStorage.setItem(PANEL_KEY, next ? '1' : '0').catch(() => {}); }
     track('panel.toggle', { open: next });
   };
-  const body = !shellOn ? screen : desktop ? (
-    <View style={styles.split}>
-      <SidePanel menu={menu!} open={panelShown} onToggle={togglePanel} />
-      <PanelInsetProvider value={panelW}>
-        <View style={styles.main}>{screen}</View>
-      </PanelInsetProvider>
-    </View>
-  ) : (
-    <AppDrawer open={drawer} onClose={() => setDrawer(false)} menu={menu!}>{screen}</AppDrawer>
+  // Boyut değişince yalnız menü değişir; açık formların üst bileşenleri sabit kalır.
+  const body = !shellOn ? screen : (
+    <AppDrawer open={!desktop && drawer} onClose={() => setDrawer(false)} menu={menu!}
+      panel={desktop ? <SidePanel menu={menu!} open={panelShown} onToggle={togglePanel} /> : null}>
+      <PanelInsetProvider value={desktop ? panelW : 0}>{screen}</PanelInsetProvider>
+    </AppDrawer>
   );
   return (
     <ShellProvider value={shellOn ? shell : null}>
@@ -913,8 +911,6 @@ function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => vo
 const styles = StyleSheet.create({
   inviteBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   root: { flex: 1, backgroundColor: colors.bg },
-  split: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
-  main: { flex: 1, minWidth: 0 },
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, flexGrow: 1 },
   scrollWide: { padding: 24 },
