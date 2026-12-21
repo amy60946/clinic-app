@@ -423,7 +423,10 @@ export function Table({ columns, rows }: { columns: string[]; rows: string[][] }
   const first = Math.min(200, Math.max(90, ...rows.map((r) => (r[0] ?? '').length * 6.5), longestWord(columns[0] ?? '') * 6.8 + 8));
   const widths = columns.map((c, i) => (i === 0 ? first
     : Math.min(230, Math.max(48, longestWord(c) * 6.8 + 16, ...rows.map((r) => (r[i] ?? '').length * 7.4 + 16)))));
+  const total = widths.reduce((a, b) => a + b, 0);
+  const [box, setBox] = useState(0);
   return (
+    <View onLayout={(e) => setBox(e.nativeEvent.layout.width)}>
     <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }} {...hScrollGuard}>
       <View style={{ flexGrow: 1 }}>
         <View style={[st.tr, st.trHead]}>
@@ -436,6 +439,8 @@ export function Table({ columns, rows }: { columns: string[]; rows: string[][] }
         ))}
       </View>
     </ScrollView>
+    {box > 0 && total > box + 4 && <Text style={[st.small, { textAlign: 'right', paddingTop: 4 }]}>Öteki sütunlar için sağa kaydır ›</Text>}
+    </View>
   );
 }
 const longestWord = (t: string) => Math.max(0, ...t.split(/[\s/]+/).map((w) => w.length));

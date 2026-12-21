@@ -59,12 +59,12 @@ function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
     <View style={{ gap: 16 }}>
       {plan.length > 0 ? (
         <View style={[styles.session, { gap: 8 }]} testID="summary-plan">
-          <Text style={styles.sessionLabel}>Seansta</Text>
+          <Text style={styles.sessionLabel}>{`Seansta · ${topics.trend.mode === 'days' ? 'son günlere' : `son ${topics.trend.weeks.length} haftaya`} göre`}</Text>
           {plan.map((x) => (
             <View key={x.kind + x.topic} style={{ gap: 1 }} accessible>
               <Text style={[styles.sessionText, { fontWeight: '700' }]}>{x.topic}</Text>
               <Text style={styles.sessionText}>{x.action}</Text>
-              <Text style={styles.small}>{`Yeniden bak: ${dayMonth(x.on)}`}</Text>
+              <Text style={styles.small}>{`${x.basis} Yeniden bak: ${dayMonth(x.on)}.`}</Text>
             </View>
           ))}
         </View>
