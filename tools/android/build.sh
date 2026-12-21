@@ -48,6 +48,10 @@ if [ -n "${ANDROID_KEYSTORE_B64:-}" ]; then
     ./gradlew --no-daemon bundleRelease assembleRelease
   art=app/build/outputs/bundle/release/app-release.aab
   bundle_path=base/assets/index.android.bundle
+  # İmza parmak izi (gizli değil; App Links için sitedeki .well-known/assetlinks.json'a yazılır, ortak android/README.md)
+  fp=$(keytool -list -v -keystore "$ks" -alias "$ANDROID_KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>/dev/null \
+    | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' | head -1)
+  if [ -n "$fp" ]; then echo "$fp" > "$OUT_DIR/yukleme-anahtari-sha256.txt"; echo "::notice::Yükleme anahtarı SHA-256: $fp"; fi
   # Aynı anahtarla imzalı APK da: telefona ya da emülatöre doğrudan kurulup denensin (Play'e AAB gider)
   cp app/build/outputs/apk/release/app-release.apk "$OUT_DIR/"
 else
