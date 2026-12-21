@@ -24,6 +24,7 @@ for g in ('yap_c.py', 'yap_m.py', 'yap_k.py', 'yap_b.py'):     # yap_k çatı sa
     if os.path.exists(g):
         subprocess.run([sys.executable, g], check=True, stdout=subprocess.DEVNULL)
 import yap_c  # noqa: E402  (önizleme adresleri için)
+import ai_sema  # noqa: E402  (JSON-LD: kurum ve uygulamalar)
 
 SAYFA = {'c.html': 'index.html', 'ebeveyn.html': 'ebeveyn/index.html',
          'hakkimizda.html': 'hakkimizda/index.html', 'guven.html': 'guven/index.html',
@@ -127,11 +128,11 @@ def cut(s, start, end_tag):
 def baglantilar(s):
     for dosya, yol in YOL.items():                    # sayfalar arası bağlantılar gerçek yollara
         s = s.replace(f'href="{dosya}#', f'href="{yol}#').replace(f'href="{dosya}"', f'href="{yol}"')
-    korunan = []                                      # blog: kanonik, og:url ve yapılandırılmış veri tam adresle kalır
-    if 'sayfa-b ' in s:
-        def sakla(m):
-            korunan.append(m.group(0)); return f'\x00{len(korunan) - 1}\x00'
-        s = re.sub(r'<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="application/ld\+json">.*?</script>', sakla, s, flags=re.S)
+    korunan = []                                      # bütün sayfalar: kanonik, og:url ve yapılandırılmış veri tam adresle kalır
+
+    def sakla(m):
+        korunan.append(m.group(0)); return f'\x00{len(korunan) - 1}\x00'
+    s = re.sub(r'<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="application/ld\+json">.*?</script>', sakla, s, flags=re.S)
     s = s.replace(yap_c.MERCEK, MERCEK).replace(yap_c.SITE, '/')
     s = re.sub(r'\x00(\d+)\x00', lambda m: korunan[int(m.group(1))], s)
     s = s.replace('href="#">Giriş yap</a>', f'href="{APP}#giris">Giriş yap</a>')
@@ -159,7 +160,8 @@ for ad in SAYFA:
         if 'name="description"' not in s:
             s = s.replace('</title>', '</title><meta name="description" content="Rutini kurun, davranışları kaydedin, ilerlemeyi görün; dilerseniz uzmanınızla paylaşın. Moyo Ebeveyn, Moyo Oyun ve Moyo Uzman.">', 1)
     s = re.sub(r'<!-- ONIZ:BAS -->.*?<!-- ONIZ:SON -->\s*', '', s, flags=re.S)   # yalnız önizleme (ör. ekip yer tutucusu)
-    s = baglantilar(canli(ad, s))
+    s = ai_sema.ekle(ad, baglantilar(canli(ad, s)))
+    assert re.search(r'<link rel="canonical" href="https://moyoapp\.com\.tr/', s), f'{ad}: canonical tam adres değil'
     assert 'claude.ai' not in s and 'Önizleme' not in s, f'{ad}: önizleme izi kaldı'
     assert 'href="#"' not in s, f'{ad}: boş bağlantı kaldı'
     assert 'fiyat.html' not in s and '/ebeveyn/fiyat' not in s, f'{ad}: kaldırılan fiyat sayfasına bağlantı kaldı'
