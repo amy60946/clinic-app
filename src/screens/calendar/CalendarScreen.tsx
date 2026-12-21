@@ -34,10 +34,9 @@ import { useCached } from '../../lib/cached';
 import { SESSION_STATIC_KEY, loadSessionStatic, type SessionStatic } from '../../lib/clientCache';
 
 // Takvim (ortak akislar.md 20). Yeni görünüm (kullanıcı kararları 7 Aralık 2026; çizimler R3-Takvim*, R3-WebTakvim*):
-// telefon / iPad görünümünde tek görünüm menüsü Liste · Gün · Çoklu gün (2 gün) · Ay, Liste ile açılır; web'de üstte dörtlü seçici
-// Gün · Hafta · Ay · Liste, Hafta ile açılır. Seçim cihazda (ikisi ayrı anahtar). Bugün siyah daire; renk yalnız seans durumunda.
+// telefon / iPad görünümünde tek görünüm menüsü Liste · Gün · Çoklu gün (2 gün) · Ay, Liste ile açılır; geniş düzende üstte beşli seçici
+// Gün · Çoklu gün · Hafta · Ay · Liste, Hafta ile açılır. Seçim cihazda (ikisi ayrı anahtar). Bugün siyah daire; renk yalnız seans durumunda.
 // 30 Kasım 2026 kuralları sürer: her görünüm parmakla kendi birimi kadar kayar (gün / 2 gün / hafta / ay), geçmiş güne seans açılmaz.
-type WebView = 'day' | 'week' | 'month' | 'list';
 type Kind = PhoneView | 'week';
 const NO_EXTERNAL: ExternalEvent[] = [];
 const NO_ROOMS: Room[] = [];
@@ -45,7 +44,7 @@ const NO_AVAIL: Availability[] = [];
 const NO_RECORDS: Record<string, SessionRecord> = {};
 const PHONE_KEY = 'clinic.calendar.view.v1';
 const WEB_KEY = 'clinic.calendar.view.web.v1';
-const WEB_VIEWS: { id: WebView; label: string }[] = [{ id: 'day', label: 'Gün' }, { id: 'week', label: 'Hafta' }, { id: 'month', label: 'Ay' }, { id: 'list', label: 'Liste' }];
+const WEB_VIEWS: { id: Kind; label: string }[] = [{ id: 'day', label: 'Gün' }, { id: 'multi', label: 'Çoklu gün' }, { id: 'week', label: 'Hafta' }, { id: 'month', label: 'Ay' }, { id: 'list', label: 'Liste' }];
 const STEP_LABEL: Record<Kind, [string, string]> = {
   list: ['Önceki hafta', 'Sonraki hafta'], week: ['Önceki hafta', 'Sonraki hafta'], day: ['Önceki gün', 'Sonraki gün'],
   multi: ['Önceki günler', 'Sonraki günler'], month: ['Önceki ay', 'Sonraki ay'],
@@ -60,8 +59,8 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const insets = useSafeAreaInsets();
   const today = trDay(new Date().toISOString());
   const [phoneView, setPhoneView] = useState<PhoneView>('list');
-  const [webView, setWebView] = useState<WebView>('week');
-  const kind: Kind = wide ? (webView === 'week' ? 'week' : webView) : phoneView;
+  const [webView, setWebView] = useState<Kind>('week');
+  const kind: Kind = wide ? webView : phoneView;
   const [anchor, setAnchor] = useState(today);
   const [who, setWho] = useState<string>('all');
   // ayarlar, odalar, çalışma saatleri: danışan › Seanslar ile ortak bellek ("Moyo Mercek: G2")
@@ -92,11 +91,11 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   useEffect(() => {
     AsyncStorage.multiGet([PHONE_KEY, WEB_KEY]).then(([[, p], [, w]]) => {
       if (p === 'list' || p === 'day' || p === 'multi' || p === 'month') setPhoneView(p);
-      if (w === 'day' || w === 'week' || w === 'month' || w === 'list') setWebView(w);
+      if (w === 'day' || w === 'multi' || w === 'week' || w === 'month' || w === 'list') setWebView(w);
     }).catch(() => {});
   }, []);
   const choosePhone = (v: PhoneView) => { setPhoneView(v); AsyncStorage.setItem(PHONE_KEY, v).catch(() => {}); track('calendar.view', { view: v, wide: false }); };
-  const chooseWeb = (v: WebView) => { if (v === webView) return; tick(); setWebView(v); AsyncStorage.setItem(WEB_KEY, v).catch(() => {}); track('calendar.view', { view: v, wide: true }); };
+  const chooseWeb = (v: Kind) => { if (v === webView) return; tick(); setWebView(v); AsyncStorage.setItem(WEB_KEY, v).catch(() => {}); track('calendar.view', { view: v, wide: true }); };
 
   // Görünen günler: Liste / Hafta = anchor'ın haftası, Gün = anchor, Çoklu gün = anchor + ertesi gün, Ay = ay ızgarası
   const week = useMemo(() => weekDaysOf(anchor), [anchor]);
@@ -300,7 +299,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
       ? <MonthGrid grid={grid} today={today} selected={anchor} sessions={inRange} nameOf={nameOf} asks={asks} onPick={(d) => { tick(); setAnchor(d); }} wide />
       : kind === 'list'
         ? <View style={{ gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' }}>{week.map((d) => <DayCard key={d} {...common} day={d} onNew={(x) => newAt(x, '10:00')} />)}</View>
-        : <TimeGrid {...common} days={kind === 'day' ? [anchor] : week} onNew={newAt} hourH={64} compact={kind === 'week'} header="week" minWidth={kind === 'week' ? 720 : undefined} />;
+        : <TimeGrid {...common} days={visible} onNew={newAt} hourH={64} compact={kind !== 'day'} header={kind === 'multi' ? 'multi' : 'week'} minWidth={kind === 'week' ? 720 : undefined} />;
     return (
       <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
         <StatusBar style="auto" />
