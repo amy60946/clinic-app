@@ -31,7 +31,9 @@ SAYFA = {'c.html': 'index.html', 'ebeveyn.html': 'ebeveyn/index.html',
          'cerez.html': 'cerez-politikasi/index.html'}
 YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/', 'cerez.html': '/cerez-politikasi/'}
 # Blog (10 Aralık 2026): blog.html → /blog/, blog-<slug>.html → /blog/<slug>/
-for _b in sorted(f for f in os.listdir('.') if re.fullmatch(r'blog(-[a-z0-9-]+)?\.html', f)):
+# Liste b-metin.json'dan: silinen ya da adı değişen yazının klasörde kalan eski HTML'i aktarılmaz (Codex incelemesi, 22 Aralık 2026)
+_BLOG = ['blog.html'] + [f'blog-{_y["slug"]}.html' for _y in json.load(open('b-metin.json', encoding='utf-8'))['yazilar']]
+for _b in _BLOG:
     _y = '/blog/' if _b == 'blog.html' else f'/blog/{_b[5:-5]}/'
     SAYFA[_b], YOL[_b] = _y.strip('/') + '/index.html', _y
 VARLIK = ('ortak.css', 'c.css', 'beyaz.css', 'v4.css', 'c-18.css', 'k.css', 'blog.css', 'eko.js', 'menu.js', 'c-18.js')

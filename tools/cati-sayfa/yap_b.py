@@ -148,8 +148,9 @@ def govde_html(y, sira):
                          + '</tbody></table></div>')
         elif 'indir' in b:
             d = b['indir']
-            assert os.path.exists(os.path.join('indir', d['dosya'])), f'indir/{d["dosya"]} yok'
-            parca.append(f'<p class="b-indir"><a href="indir/{d["dosya"]}" download>{e(d["ad"])} (PDF)</a><span>{e(d["not"])}</span></p>')
+            if not re.fullmatch(r'[a-z0-9-]+\.pdf', d['dosya']) or not os.path.isfile(os.path.join('indir', d['dosya'])):
+                raise SystemExit(f'{y["slug"]}: indir/{d["dosya"]} geçersiz ad ya da dosya yok')
+            parca.append(f'<p class="b-indir"><a href="indir/{e(d["dosya"])}" download>{e(d["ad"])} (PDF)</a><span>{e(d["not"])}</span></p>')
         else:
             raise SystemExit(f'{y["slug"]}: bilinmeyen blok {b}')
     return '\n      '.join(parca)
@@ -185,11 +186,15 @@ for y in YAZILAR:
         ld['dateModified'] = y['guncelleme']
     if sira:
         ld['citation'] = [f'https://doi.org/{KAYNAK[k]["doi"]}' for k in sira]
-    ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+    ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>\n'
     # aynı kategoriden ötekiler, sonra öteki kategorilerden biri: üç kart
     ayni = [x for x in YAZILAR if x['kategori'] == y['kategori'] and x is not y]
     baska = [x for x in YAZILAR if x['kategori'] != y['kategori']]
-    ilgili = [x for s_ in y.get('ilgili', []) for x in YAZILAR if x['slug'] == s_]   # yazıya özel öneriler önce
+    _ilgili = y.get('ilgili', [])
+    _bilinen = {x['slug'] for x in YAZILAR}
+    if any(s_ not in _bilinen or s_ == y['slug'] for s_ in _ilgili) or len(set(_ilgili)) != len(_ilgili):
+        raise SystemExit(f'{y["slug"]}: ilgili listesinde bilinmeyen, tekrarlanan ya da kendisini gösteren yazı: {_ilgili}')
+    ilgili = [x for s_ in _ilgili for x in YAZILAR if x['slug'] == s_]   # yazıya özel öneriler önce
     ayni, baska = [x for x in ayni if x not in ilgili], [x for x in baska if x not in ilgili]
     diger = (ilgili + ayni + baska[YAZILAR.index(y) % len(baska):] + baska)[:3]
     kaynak = f'\n    <div class="b-kaynak">{kaynak_blogu(sira)}</div>' if sira else ''
@@ -246,7 +251,7 @@ SUZGEC_JS = '''<script>/* kategori süzgeci: #ebeveyn, #uzman, #oyun; betik yoks
 ld = {'@context': 'https://schema.org', '@type': 'Blog', 'name': S['og_baslik'], 'description': S['aciklama'], 'url': S['kanonik'],
       'inLanguage': 'tr-TR', 'publisher': {'@type': 'Organization', 'name': 'Moyo', 'url': KOK},
       'blogPost': [{'@type': 'BlogPosting', 'headline': y['baslik'], 'url': f'{KOK}/blog/{y["slug"]}/'} for y in YAZILAR]}
-ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>\n'
 liste = bas('b-liste-sayfa', S['title'], S['aciklama'], S['kanonik'], S['og_baslik'], S['og_aciklama'], ek=ek) + f'''<main id="icerik">
   <section class="k-acilis k-sol b-liste-bas"><div class="ic">
     <p class="k-etiket">{e(S["etiket"])}</p>

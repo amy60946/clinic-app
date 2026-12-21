@@ -33,12 +33,22 @@ for d, _, ds in os.walk(KOK):
                 json.loads(b)
             except ValueError as e:
                 hata.append(f'{rel}: JSON-LD {i + 1} geçersiz: {e}')
+        bekl = SITE + '/' + (os.path.dirname(rel).replace(os.sep, '/') + '/' if os.path.dirname(rel) else '')
+        if f == 'index.html' and can[0] != bekl:
+            hata.append(f'{rel}: canonical dosya yoluyla uyuşmuyor ({can[0]} ≠ {bekl})')
+        if can[0] in sayfa:
+            hata.append(f'{rel}: canonical {sayfa[can[0]]} ile aynı ({can[0]})')
+        for i, b in enumerate(re.findall(r'"mainEntityOfPage"\s*:\s*"([^"]+)"', s)):
+            if b != can[0]:
+                hata.append(f'{rel}: mainEntityOfPage ({b}) canonical ile farklı')
         sayfa[can[0]] = rel
 
 harita = os.path.join(KOK, 'sitemap.xml')
 adresler = re.findall(r'<loc>([^<]+)</loc>', open(harita, encoding='utf-8').read()) if os.path.exists(harita) else []
 if not adresler:
     hata.append('sitemap.xml yok ya da boş')
+if len(set(adresler)) != len(adresler):
+    hata.append('site haritasında tekrarlanan adres var')
 for a in adresler:
     if a not in sayfa:
         hata.append(f'site haritasında sayfası olmayan adres: {a}')
