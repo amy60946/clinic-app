@@ -69,3 +69,14 @@
 @media (max-width: 639px) { .b-govde > p, .b-govde > ul { font-size: 17px; } .b-moyo { padding: 18px 20px; } }
 
 @media (prefers-reduced-motion: reduce) { .b-kart, .b-ok { transition: none; } .b-kart:hover { transform: none; } .b-kart:hover .b-ok { transform: none; } }
+
+/* 22 Aralık 2026: yazı içi tablo, indirilebilir şablon, yazı içi bağlantı */
+.b-govde > .b-tablo { margin-top: 20px; overflow-x: auto; }
+.b-tablo table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.b-tablo th, .b-tablo td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cizgi); min-width: 96px; }
+.b-tablo thead th { font-weight: 800; border-bottom-width: 2px; }
+.b-tablo tbody th { font-weight: 700; }
+.b-govde > .b-indir { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 18px 22px; border: 1px solid var(--cizgi); border-radius: 16px; }
+.b-indir a { font-weight: 700; }
+.b-indir span { font-size: 15px; color: var(--yazi-2); }
+.b-govde > p a, .b-govde > ul a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
