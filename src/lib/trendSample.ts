@@ -24,11 +24,11 @@ export function sampleTrendInput(today: string, child = 'Deniz', opts: { phase2?
   const start12 = w12.start;
   const startedAt = at(addDays(start12, -3), 10);
   const behaviors: TBehavior[] = [
-    { id: SAMPLE_BEHAVIORS.screen, title: 'Ekranı kapatırken ağlama', strategies: ['Önceden 5 dakika uyarısı', 'Zamanlayıcı', 'Sakin ses', 'Seçenek sunma'],
+    { id: SAMPLE_BEHAVIORS.screen, title: 'Ekranı kapatırken ağlama', description: 'Ekran kapatılması istendiğinde ya da ekran kapandığında başlayan, en az 10 saniye süren sesli ağlama. Mızmızlanma ve sözlü itiraz sayılmaz; 5 dakika içinde yeniden başlarsa aynı olaydır.', strategies: ['Önceden 5 dakika uyarısı', 'Zamanlayıcı', 'Sakin ses', 'Seçenek sunma'],
       parent_logging: true, log_types: ['frequency', 'abc'], started_at: startedAt, archived: false, created_at: at(addDays(start12, -3), 10, 0) },
-    { id: SAMPLE_BEHAVIORS.hit, title: 'Kardeşine vurma', strategies: ['Ayırma', 'Sakin ses'],
+    { id: SAMPLE_BEHAVIORS.hit, title: 'Kardeşine vurma', description: 'Eliyle, ayağıyla ya da bir eşyayla kardeşinin bedenine temas eden her vuruş. Aynı tartışmadaki vuruşlar tek olaydır; dokunma ve şakalaşma sayılmaz.', strategies: ['Ayırma', 'Sakin ses'],
       parent_logging: true, log_types: ['frequency'], started_at: startedAt, archived: false, created_at: at(addDays(start12, -3), 10, 1) },
-    { id: SAMPLE_BEHAVIORS.bed, title: 'Yatma saati direnci', strategies: ['Yatma kartı', 'Kum saati'],
+    { id: SAMPLE_BEHAVIORS.bed, title: 'Yatma saati direnci', description: '“Yatma zamanı” denmesinden yatakta kalmasına kadar geçen süre. Tuvalet ve su için kalkmalar süreye girer.', strategies: ['Yatma kartı', 'Kum saati'],
       parent_logging: true, log_types: ['duration'], started_at: startedAt, archived: false, created_at: at(addDays(start12, -3), 10, 2) },
   ];
   const incidents: TIncident[] = [];

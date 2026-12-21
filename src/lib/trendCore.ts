@@ -17,6 +17,7 @@ import {
 export type LogKind = 'frequency' | 'abc' | 'duration';
 export type TBehavior = {
   id: string; title: string; strategies: string[]; parent_logging: boolean; log_types: LogKind[];
+  description?: string | null;                                 // uzmanın gözlenebilir tanımı (rapor.md §14)
   started_at: string; archived: boolean; created_at: string;
   direction?: 'decrease' | 'increase';                          // Aşama 2 (§2.4); yoksa azaltılacak
   antecedent_options?: string[]; consequence_options?: string[];  // Aşama 2: uzmanın tetikleyici / sonuç listesi
@@ -150,6 +151,10 @@ export type BehaviorCard = {
   // son 14 gün gün gün (bugün dahil); değilse null.
   // values: olay sayısı (süre türünde toplam dakika), null = kayıt yok. marks: aralıktaki müdahale başlangıçları. Yalnız grafik.
   daily: DailySeries | null;
+  // Rapor standardı (rapor.md §14, 22 Aralık 2026): eylem planı, sayısal özet ve baskı bunları okur (reportPlan.ts)
+  definition: string; logging: boolean; started: string;
+  compared: { a: number[]; b: number[] } | null;   // karşılaştırılan iki dönemin haftalık değerleri
+  cdc: Cdc | null; written: { n: number; total: number };   // written: strateji yazılan olay / bütün olaylar
   strip: BehaviorStrip;                // HD1: son 14 gün ↔ önceki 14 gün, gün şeridi (Özet kartı, pencere, Davranış menüsü, Hazırlık, hap)
   fresh: boolean;   // izleme pencerenin son iki hafta sütununda başladı (yeni konu): kısa görünüm ve "İlk izlenim" buna bakar
   r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; task_ids: string[]; kind: 'intervention' | 'change' } | null;
@@ -744,6 +749,9 @@ export function buildTrend(r: TrendInput): TrendReport {
       downGood, phases: merged, periods, r2, daily: isShort(N, first) || vv.length < 2 ? dailyOf(b, main) : null,
       strip: behaviorStrip(main, r.incidents.filter((i) => i.behavior_id === b.id).map((i) => ({ day: trDay(i.occurred_at), count: i.count, duration_min: i.duration_min })), action, trDay(b.started_at), r.today, downGood),   // haftalık grafik 2 değer ister; yoksa günlük
       fresh: fresh(trDay(b.started_at)),
+      definition: (b.description ?? '').trim(), logging: b.parent_logging, started: trDay(b.started_at),
+      compared: compared ? { a: before, b: after } : null, cdc: cdcRes,
+      written: (() => { const xs = spanInc.filter((i) => i.behavior_id === b.id); return { n: xs.filter((i) => (i.strategy ?? '').trim()).length, total: xs.length }; })(),
     };
   }
 
@@ -1402,6 +1410,8 @@ export function buildTrend(r: TrendInput): TrendReport {
   for (const c of goods) if (!r4Bad(c)) good.push({ name: c.title, note: sure(c, keyNote(c)), section: 1 });
   for (const c of ups) good.push({ name: rNom(c.title), section: 2,
     note: dip.includes(c) ? `${c.negRun!.h1}.–${c.negRun!.h2}. haftalarda azaldı, yeniden artıyor` : bigNote(c) });
+  // Güçlü yanlar da yazılır: rutini listede olmayan yerleşen adımlar (en çok 2; rapor.md §14)
+  for (const x of (routines?.steps ?? []).filter((y) => y.cls === 'Yerleşen' && !ups.some((u) => u.title === y.routine)).slice(0, 2)) good.push({ name: x.title, note: 'adım', section: 2 });
   for (const c of cards) if (r4Bad(c)) bad.push({ name: c.title, section: 1,
     note: c.r4!.since ? `${c.r4!.since}. haftadan beri ${c.downGood ? 'artıyor' : 'azalıyor'}` : `başlangıç aralığının ${c.downGood ? 'üstünde' : 'altında'}` });
   for (const c of bads) if (!r4Bad(c)) bad.push({ name: c.title, note: keyNote(c) ?? moreText(c), section: 1 });

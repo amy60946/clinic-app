@@ -75,7 +75,7 @@ test('rapor modeli: 2 haftalık pencerede grafikler günlük, 12 haftalıkta haf
   assert.ok(t12.behaviors.every((c) => c.daily === null));
   assert.ok(t12.routines.lines.every((l) => l.daily === null));
   const weekly = behaviorChart(t12.behaviors[0], t12.weeks, 'u').shapes.filter((s) => s.t === 'text').map((s) => s.s);
-  assert.ok(weekly.includes('1. hafta'));
+  assert.ok(weekly.includes('Hafta') && weekly.includes('1') && weekly.includes('12'));
   const t2 = buildTrend({ ...sampleTrendInput(today), weeks: 2 });
   assert.ok(t2.behaviors.length > 0);
   for (const c of t2.behaviors) {
