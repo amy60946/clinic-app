@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import { pushSwitch } from '../lib/notificationState';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet, Switch, Alert, Platform, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 import { IconButton } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
-import { AppNotification, notificationChildren, pushEnabled, setPushEnabled } from '../lib/notifications';
+import { AppNotification, notificationChildren, pushEnabled, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
 import { track } from '../lib/track';
 
 const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -56,9 +57,11 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
   childName?: string;
 }) {
   const { items, markRead, remove } = useNotifications();
-  const [push, setPush] = useState(true);
+  const [iosPush, setPush] = useState(true);
+  const { enabled, disabled } = pushSwitch(useSyncExternalStore(subscribePush, pushResult));
+  const push = Platform.OS === 'ios' ? iosPush : enabled;
   useEffect(() => { if (visible) track('screen.notifications', { scope: childId ? 'child' : 'all' }); }, [visible, childId]);
-  useEffect(() => { pushEnabled().then(setPush); }, []);
+  useEffect(() => { if (Platform.OS === 'ios') pushEnabled().then(setPush); }, []);
 
   const list = childId ? items.filter((n) => notificationChildren(n).includes(childId)) : items;
   const listUnread = list.filter((n) => !n.readAt).map((n) => n.id);
@@ -93,16 +96,20 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
             </Pressable>
           </View>
 
-          {Platform.OS !== 'web' && (
-            <View style={styles.setting}>
-              <Ionicons name="notifications-outline" size={20} color={colors.ink} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.h}>Cihaza bildirim gönder</Text>
-                <Text style={styles.cap}>Kapalıyken bildirimler yalnız burada görünür.</Text>
-              </View>
-              <Switch value={push} onValueChange={togglePush} trackColor={{ true: colors.ink }} />
+          <View style={styles.setting}>
+            <Ionicons name="notifications-outline" size={20} color={colors.ink} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.h}>Cihaza bildirim gönder</Text>
+              <Text style={styles.cap}>{
+                disabled
+                  ? Platform.OS === 'web'
+                    ? 'Bu tarayıcıda anlık bildirim yok. Bildirimler uygulamadaki zilde görünür.'
+                    : 'Anlık bildirimler şu anda kullanılamıyor. Bildirimler uygulamadaki zilde görünür.'
+                  : 'Kapalıyken bildirimler yalnız burada görünür.'
+              }</Text>
             </View>
-          )}
+            <Switch value={push} disabled={disabled} onValueChange={togglePush} trackColor={{ true: colors.ink }} />
+          </View>
 
           <FlatList
             data={list}

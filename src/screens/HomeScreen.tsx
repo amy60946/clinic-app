@@ -346,7 +346,7 @@ export default function HomeScreen() {
     setInviteOpenCode(null);
     setInviteOpenKey(Date.now());
   };
-  // Davet gönderildi ve pencere kapandı: bayrak açıksa ve iOS izni hiç sorulmadıysa önce kendi açıklamamız (iOS'ta pencere kapanınca)
+  // Davet gönderildi ve pencere kapandı: bayrak açıksa ve bildirim izni henüz sorulmadıysa önce kendi açıklamamız (iOS'ta pencere kapanınca)
   const afterInvite = async () => {
     if (!nudgesOn || !userId || !(await primerDue(userId))) return;
     setTimeout(() => setPrimer(true), Platform.OS === 'ios' ? 500 : 0);

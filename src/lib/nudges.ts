@@ -16,7 +16,7 @@ import { track } from './track';
 // Faz 1: sunucu yok. Uygulama ön plana gelince ve ilgili işlerden sonra (davet, eğitim, satın alma) uzmanın durumu
 // nudgeCore.planNudges'a verilir; cihazdaki "nudge." ile başlayan yerel bildirimler silinip plan yeniden kurulur.
 // Geçmiş (ne zaman gönderildi, dokunuldu mu, amacı gerçekleşti mi) kullanıcı başına bu cihazda tutulur.
-// Yalnız bayrak açık + iPhone/iPad + bildirim izni varken çalışır; web'de hiçbir şey planlanmaz.
+// Yalnız bayrak açık + iOS/Android + bildirim izni varken çalışır; web'de hiçbir şey planlanmaz.
 // Bilinen sınır (sunucusuz): uygulama hiç açılmazsa durum değişse de planlı hatırlatma gelir (ör. aile daveti kabul etti).
 export { NUDGES_FLAG, serverNudgesOn, nudgeTarget } from './nudgeCore';
 export { nudgeDeviceOn } from './nudgeDevice';
@@ -191,7 +191,7 @@ export async function setNudgesEnabled(uid: string, on: boolean): Promise<void> 
   await serverPrefSet(uid, on);
 }
 
-/* İzin, yerinde (bildirim-benchmark M3): bayrak açıkken iOS izni girişte değil, uzman davet gönderdikten hemen sonra,
+/* İzin, yerinde (bildirim-benchmark M3): bayrak açıkken bildirim izni girişte değil, uzman davet gönderdikten hemen sonra,
    ne gönderileceğini söyleyen kendi açıklamamızın ardından istenir. "Şimdi değil" denirse yeniden yalnız Ayarlar'dan. */
 export async function primerDue(uid: string): Promise<boolean> {
   if (!nudgeDeviceOn) return false;
@@ -200,7 +200,7 @@ export async function primerDue(uid: string): Promise<boolean> {
 }
 export const primerAnswered = (uid: string) => AsyncStorage.setItem(PRIMER_KEY(uid), '1').catch(() => {});
 export const devicePermission = (): Promise<NudgePermission> => nudgePermission();
-// iOS izin penceresi; izin verilirse cihaz anahtarı kaydedilir (sunucu bildirimleri) ve plan kurulur
+// sistem izin penceresi; izin verilirse cihaz anahtarı kaydedilir (sunucu bildirimleri) ve plan kurulur
 export async function enableNotifications(): Promise<NudgePermission> {
   const s = await requestNudgePermission();
   if (s === 'granted') { registerForPush().catch(() => {}); nudgeSignal(); }

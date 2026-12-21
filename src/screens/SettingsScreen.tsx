@@ -52,7 +52,7 @@ export default function SettingsScreen({
   initialPage = null, invites, onInvites,
 }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; verified: boolean; legalOn: boolean;
-  nudges?: boolean;   // uzaktan ayar `lifecycle_nudges` açık: Bildirimler (yalnız iPhone / iPad'de)
+  nudges?: boolean;   // uzaktan ayar `lifecycle_nudges` açık: Bildirimler (iOS ve Android)
   onBack: () => void; onChanged: () => void; onPlans: () => void; onOpenClient: (c: Client) => void; onSample: () => void;
   onLegal: () => void; onGuide: () => void; onLogout: () => void; onDelete: () => void; onLeft: () => void;
   initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)

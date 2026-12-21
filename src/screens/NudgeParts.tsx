@@ -6,13 +6,13 @@ import { Card, Toggle, SmallButton } from '../components/ui';
 import { nudgeDeviceOn, nudgesEnabled, setNudgesEnabled, devicePermission, enableNotifications, primerAnswered, type NudgePermission } from '../lib/nudges';
 
 // Hatırlatmaların iki arayüz parçası (uzaktan ayar bayrağı `lifecycle_nudges`; docs/arastirma/bildirim-benchmark.md M3, 5.9):
-// izin açıklaması (ilk davetten sonra, iOS izin penceresinden önce) ve Ayarlar › Bildirimler.
+// izin açıklaması (ilk davetten sonra, sistem izin penceresinden önce) ve Ayarlar › Bildirimler.
 
 export const PRIMER_TEXT = 'Aile daveti kabul ettiğinde ve ebeveyn bir kaydı tamamladığında haber verelim mi? Gece ve hafta sonu hatırlatma göndermeyiz.';
 export const QUIET_TEXT = 'Hafta içi 08:30–19:00 dışında hatırlatma göndermeyiz.';
 const DENIED = () => Alert.alert('İzin gerekli', 'Cihazın Ayarlar › Moyo Mercek › Bildirimler bölümünden izin ver, sonra tekrar dene.');
 
-// İzin, yerinde: ne gönderileceğini söyler; "Bildirimleri aç" iOS izin penceresini açar, "Şimdi değil" kapatır
+// İzin, yerinde: ne gönderileceğini söyler; "Bildirimleri aç" sistem izin penceresini açar, "Şimdi değil" kapatır
 // (yeniden yalnız Ayarlar'dan sorulur). İki yanıt da kaydedilir, açıklama bir daha kendiliğinden çıkmaz.
 export function NudgePrimer({ visible, userId, onClose }: { visible: boolean; userId: string; onClose: () => void }) {
   const answer = (allow: boolean) => {
@@ -40,7 +40,7 @@ export function NudgePrimer({ visible, userId, onClose }: { visible: boolean; us
 }
 
 // Ayarlar › Bildirimler: tek anahtar (kullanıcı başına bu cihazda, varsayılan açık) + sessiz saat satırı. Hatırlatma yalnız
-// iPhone / iPad'de planlandığı için blok web'de görünmez. Cihaz izni yoksa buradan istenir.
+// mobil cihazlarda planlandığı için blok web'de görünmez. Cihaz izni yoksa buradan istenir.
 export function NudgeSettings({ userId }: { userId: string }) {
   const [on, setOn] = useState(true);
   const [perm, setPerm] = useState<NudgePermission | null>(null);
