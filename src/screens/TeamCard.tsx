@@ -181,7 +181,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
           </View>
         ) : (
           <Pressable onPress={onUpgrade} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-            <Text style={styles.link}>{seats <= 1 ? 'Bu pakette ekip yok. Klinik paketine geç (10 uzmana kadar)' : me.billing_source === 'manual' ? `Koltuklar dolu (${seats} uzman). Kurum paketini gör` : 'Koltuklar dolu. Paketleri gör'}</Text>
+            <Text style={styles.link}>{seats <= 1 ? 'Bu pakette ekip yok. Klinik paketine geç (10 uzmana kadar)' : me.billing_source === 'manual' ? `Koltuklar dolu (${seats} uzman). Üyeliği gör` : 'Koltuklar dolu. Paketleri gör'}</Text>
           </Pressable>
         ))}
 

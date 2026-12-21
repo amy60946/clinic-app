@@ -8,7 +8,7 @@ import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
   BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES,
-  OrgPlan, loadOrgPlan, isContractPlan, orgPlanName } from '../lib/billing';
+  OrgPlan, loadOrgPlan, storeBlocked, orgPlanName } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
 import { track } from '../lib/track';
@@ -64,14 +64,22 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   const android = Platform.OS === 'android';
   // Kurum paketi (ortak sozlesme/kurumsal.md §3): sözleşmeyle gelir, App Store'dan satılmaz; satın alma, geri yükleme ve
   // abonelik yönetimi gösterilmez, paket adı + koltuk + bitiş tarihi gösterilir. org null = kurum bağı yok ya da işlev yok.
-  const [org, setOrg] = useState<OrgPlan | null>(null);
-  useEffect(() => { let on = true; loadOrgPlan().then((o) => { if (on) setOrg(o); }); return () => { on = false; }; }, [me.clinic_id]);
-  const contract = isContractPlan(me, org);
-  const shop = ios && owner && store.storeEnabled && !contract;
+  // Sonuç klinik kimliğiyle saklanır: çalışma alanı değişince eski kurumun bilgisi görünmez, yeni sonuç gelene kadar mağaza kapalı
+  const [orgRes, setOrgRes] = useState<{ clinic: string; plan: OrgPlan | null } | null>(null);
+  useEffect(() => {
+    let on = true;
+    const clinic = me.clinic_id;
+    loadOrgPlan().then((plan) => { if (on) setOrgRes({ clinic, plan }); });
+    return () => { on = false; };
+  }, [me.clinic_id]);
+  const orgLoaded = orgRes?.clinic === me.clinic_id;
+  const org = orgLoaded ? orgRes!.plan : null;
+  const contract = storeBlocked(me, org);
+  const shop = ios && owner && store.storeEnabled && orgLoaded && !contract;
   // İptal öncesi akış (uzaktan ayar `cancel_flow`, yoksa kapalı): "Aboneliği yönet" önce kendi penceremizi açar
   // (membership/ManageSheet). Mağazadaki durum (yenileme kapatıldı / ödeme alınamadı) yalnız sahipte ve bayrak açıkken okunur.
   const cancelFlow = useClientConfig().flag(CANCEL_FLOW_FLAG);
-  const { sub, refresh: refreshSub } = useStoreSubscription(owner ? me.id : null, cancelFlow);
+  const { sub, refresh: refreshSub } = useStoreSubscription(owner && !contract ? me.id : null, cancelFlow);
   const [manageOpen, setManageOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const packagesY = useRef(0);
@@ -228,10 +236,10 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
             )}
           </View>
 
-          {cancelFlow && owner && !!sub?.billingIssueAt && (
+          {cancelFlow && owner && !contract && !!sub?.billingIssueAt && (
             <BillingBanner solo={myPkg === 'solo'} onFix={() => { track('membership.billing_fix'); openApple(); }} />
           )}
-          {cancelFlow && owner && !!sub && !sub.billingIssueAt && !sub.willRenew && !!sub.expiresAt && (
+          {cancelFlow && owner && !contract && !!sub && !sub.billingIssueAt && !sub.willRenew && !!sub.expiresAt && (
             <CancelledCard until={sub.expiresAt} onResume={() => { track('membership.resume'); openApple(); }} />
           )}
           {!!reason && (
@@ -248,6 +256,8 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
 
           {contract ? (
             <ContractCard me={me} org={org} owner={owner} />
+          ) : owner && !orgLoaded ? (
+            <ActivityIndicator style={{ marginTop: 24 }} color={colors.ink} />
           ) : !owner ? (
             <Text style={[styles.body, { marginTop: 12 }]}>
               Üyeliği klinik sahibi{me.owner_name ? ` (${me.owner_name})` : ''} yönetir.
@@ -383,13 +393,15 @@ function StatusCard({ me, status, owner, org, contract, store: st }: {
     title = 'Ekip erişimi kapalı';
     text = `Klinik ${PRO.name} pakete geçti; bu pakette yalnız klinik sahibi panele erişir. Klinik sahibi Klinik paketini seçince erişimin geri gelir.`;
   } else if (status === 'active' && contract) {
-    // Kurum paketi: yenileme yok, sözleşme bitişi (ends_on) ve erişimin kapandığı gün (period_end = access_until)
-    icon = 'business-outline';
-    title = orgPlanName(org, me);
+    // Sözleşmeli üyelik: yenileme yok. Kurum bilgisi varsa paket adı + anlaşma bitişi; geçiş döneminde (ended) erişim bitişi.
+    // Kurum bilgisi yoksa (işlev yok ya da yönetimin verdiği abonelik) paket adı ve erişim bitişi olduğu gibi.
+    icon = org ? 'business-outline' : 'checkmark-circle-outline';
+    title = org ? orgPlanName(org, me) : `${packageName(me)} · ${me.seat_limit} uzman`;
     const until = org?.access_until ?? me.period_end;
-    text = org?.stage === 'bitti'
+    text = org?.ended
       ? `Kurum anlaşması sona erdi.${until ? ` Erişim ${dateText(until)} tarihine kadar açık.` : ''}`
-      : org?.ends_on ? `Anlaşma ${dateText(org.ends_on)} tarihine kadar geçerli.` : until ? `${dateText(until)} tarihine kadar açık.` : 'Etkin';
+      : org?.ends_on ? `Anlaşma ${dateText(org.ends_on)} tarihine kadar geçerli.`
+      : until ? `${dateText(until)} tarihine kadar açık.` : 'Etkin';
   } else if (status === 'active') {
     icon = 'checkmark-circle-outline';
     title = `${packageName(me)}${me.billing_period ? ` · ${me.billing_period === 'yearly' ? 'Yıllık' : 'Aylık'}` : ''}`;
@@ -424,11 +436,18 @@ function ContractCard({ me, org, owner }: { me: ClinicianMe; org: OrgPlan | null
   const used = me.member_count ?? null;
   const rows: [string, string][] = [];
   if (org?.org) rows.push(['Kurum', org.org]);
+  if (!org) rows.push(['Paket', packageName(me)]);
   rows.push(['Uzman', used != null ? `${used} / ${seats}` : `${seats} uzmana kadar`]);
   rows.push(['Aile', 'Sınırsız']);
   if (org?.starts_on) rows.push(['Başlangıç', dateText(org.starts_on)]);
-  if (org?.ends_on) rows.push(['Anlaşma bitişi', dateText(org.ends_on)]);
-  if (org?.access_until) rows.push(['Erişim', `${dateText(org.access_until)} tarihine kadar`]);
+  if (org?.ends_on) rows.push([org.ended ? 'Anlaşma bitti' : 'Anlaşma bitişi', dateText(org.ends_on)]);
+  const until = org?.access_until ?? me.period_end;
+  if (until) rows.push(['Erişim', `${dateText(until)} tarihine kadar`]);
+  const note = org
+    ? (owner
+      ? 'Bu paket kurum anlaşmasıyla gelir; App Store\'dan satın alınmaz ve kendiliğinden yenilenmez. Uzatmak ya da uzman sayısını değiştirmek için kurumunla görüş.'
+      : `Paket kurum anlaşmasıyla gelir${me.owner_name ? `; klinik sahibi ${me.owner_name}` : ''}.`)
+    : 'Bu üyelik bir anlaşmayla verildi; App Store\'dan yönetilmez ve kendiliğinden yenilenmez.';
   return (
     <View style={styles.contract}>
       {rows.map(([k, v]) => (
@@ -437,11 +456,7 @@ function ContractCard({ me, org, owner }: { me: ClinicianMe; org: OrgPlan | null
           <Text style={styles.contractVal}>{v}</Text>
         </View>
       ))}
-      <Text style={[styles.small, { marginTop: 10 }]}>
-        {owner
-          ? 'Bu paket kurum anlaşmasıyla gelir; App Store\'dan satın alınmaz ve kendiliğinden yenilenmez. Uzatmak ya da uzman sayısını değiştirmek için kurumunla görüş.'
-          : `Paket kurum anlaşmasıyla gelir${me.owner_name ? `; klinik sahibi ${me.owner_name}` : ''}.`}
-      </Text>
+      <Text style={[styles.small, { marginTop: 10 }]}>{note}</Text>
     </View>
   );
 }

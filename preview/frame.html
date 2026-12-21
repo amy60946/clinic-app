@@ -202,6 +202,9 @@
   sinir.addEventListener('click', () => {
     try { if (localStorage.getItem('demo.family_limit') === '1') localStorage.removeItem('demo.family_limit'); else localStorage.setItem('demo.family_limit', '1'); } catch (e) { /* depolama kapalı */ }
     sinirMark();
+    document.getElementById('clinic').src = 'clinic.html?' + Date.now();
+  });
+  sinirMark();
 
   // Kurum paketi (preview/demo-supabase.ts demo.kurum)
   const kurum = document.getElementById('kurum');
@@ -212,9 +215,6 @@
     document.getElementById('clinic').src = 'clinic.html?' + Date.now();
   });
   kurumMark();
-    document.getElementById('clinic').src = 'clinic.html?' + Date.now();
-  });
-  sinirMark();
 
   const btn = document.getElementById('reset');
   let armed = false, timer;
@@ -233,7 +233,7 @@
       ['demo.membership', 'demo.store_ios', 'demo.nudges', 'demo.nudge_permission', 'demo.nudges_server', 'demo.family_limit', 'demo.kurum'].forEach((k) => localStorage.removeItem(k));
       Object.keys(localStorage).filter((k) => k.startsWith('clinic.nudge.')).forEach((k) => localStorage.removeItem(k));
     } catch (e) { /* depolama kapalı */ }
-    uyeMark(); sunucuMark(); sinirMark(); hatListe.hidden = true; hat.setAttribute('aria-pressed', 'false');
+    uyeMark(); sunucuMark(); sinirMark(); kurumMark(); hatListe.hidden = true; hat.setAttribute('aria-pressed', 'false');
     document.getElementById('clinic').src = 'clinic.html?' + Date.now();
     if (parent.src) parent.src = 'app.html?' + Date.now();
     armed = false; btn.textContent = 'Baştan başlat'; btn.classList.remove('confirm');

@@ -609,7 +609,7 @@ const kurumDay = (d: number) => { const t = new Date(Date.now() + d * 864e5); t.
 function demoOrgPlan(): Row | null {
   if (!demoKurum()) return null;
   return { plan_id: 'kurum_25', seat_limit: 25, org: 'Örnek Gelişim Merkezi', kind: 'merkez', stage: 'aktif',
-    starts_on: kurumDay(-60).slice(0, 10), ends_on: kurumDay(300).slice(0, 10), access_until: kurumDay(331) };
+    starts_on: kurumDay(-60).slice(0, 10), ends_on: kurumDay(300).slice(0, 10), ended: false, active: true, access_until: kurumDay(331) };
 }
 function demoMembership(): Row | null {
   const k = demoOrgPlan();

@@ -84,7 +84,7 @@ export const hasAccess = (me: ClinicianMe) => me.access ?? me.active;
 // plan 'trial': deneme kalktı (kullanıcı kararı 7 Aralık 2026); sunucu yine dönerse (free_plans SQL'i uygulanmamış sunucu ya da yönetimin
 // verdiği süre) sayaçsız "Sınırsız erişim" denir
 export const packageName = (me: ClinicianMe) =>
-  me.plan === 'solo' ? PRO.name : me.billing_source === 'manual' ? 'Kurum' : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Sınırsız erişim' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
+  me.plan === 'solo' ? PRO.name : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Sınırsız erişim' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
 // Ücretsiz plan özeti: "2 / 3 aile" (sunucu alanları yoksa boş)
 export const familyUsage = (me: ClinicianMe) => (me.family_limit ? `${me.family_count ?? 0} / ${me.family_limit} aile` : '');
 
@@ -136,6 +136,8 @@ export type OrgPlan = {
   stage: string;
   starts_on: string | null;
   ends_on: string | null;
+  ended?: boolean;          // aşama 'bitti' ya da sözleşme bitiş günü geçti (geçiş dönemi)
+  active?: boolean;         // kurumun abonelik satırı etkin
   access_until: string | null;
 };
 export async function loadOrgPlan(): Promise<OrgPlan | null> {
@@ -148,7 +150,9 @@ export async function loadOrgPlan(): Promise<OrgPlan | null> {
     return null;
   }
 }
-// Sözleşmeyle gelen üyelik: kurum bağı ya da sunucunun 'manual' kaynağı (işlev yokken de satın alma gösterilmez)
-export const isContractPlan = (me: ClinicianMe, org?: OrgPlan | null) => !!org || me.billing_source === 'manual';
+// Mağaza düğmeleri gizlenir: üyelik etkin ve ya kurum aboneliği etkin ya da kaynak 'manual' (kurum ya da yönetimin verdiği
+// abonelik; manual tek başına kurum demek değildir, kurum adı ve anlaşma metni yalnız clinic_org_plan sonucundan yazılır)
+export const storeBlocked = (me: ClinicianMe, org?: OrgPlan | null) =>
+  billingStatus(me) === 'active' && (me.billing_source === 'manual' || !!org?.active);
 export const orgPlanName = (org: OrgPlan | null | undefined, me: ClinicianMe) =>
   `Kurum paketi · ${org?.seat_limit ?? me.seat_limit ?? 10} uzman`;

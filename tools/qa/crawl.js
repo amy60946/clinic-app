@@ -229,15 +229,22 @@ async function login(b, who) {
   await p.evaluate(() => localStorage.removeItem('demo.membership'));
   }
   await closeTop(p); await closeTop(p, true);
-  // Kurum paketi (ortak sozlesme/kurumsal.md §3; önizlemede demo.kurum): paket adı + uzman sayısı + bitiş, satın alma yok
+  // Kurum paketi (ortak sozlesme/kurumsal.md §3; önizlemede demo.kurum): paket adı + uzman sayısı + bitiş, satın alma yok.
+  // Önce iPhone mağaza taklidiyle (demo.store_ios) satın alma düğmesinin normalde göründüğü doğrulanır, sonra kurumda yok olduğu.
+  await p.evaluate(() => localStorage.setItem('demo.store_ios', '1'));
+  await p.reload(); await p.waitForTimeout(2500);
+  await step(p, 'membership-ios', async () => { await account(p); await accountRow(p, 'Üyelik'); await p.waitForTimeout(1200); }, 'Pro\'ya geç');
+  await closeTop(p); await closeTop(p, true);
   await p.evaluate(() => localStorage.setItem('demo.kurum', '1'));
   await p.reload(); await p.waitForTimeout(2500);
   await step(p, 'membership-kurum', async () => {
-    await account(p); await accountRow(p, 'Üyelik');
+    await account(p); await accountRow(p, 'Üyelik'); await p.waitForTimeout(1500);
+    for (const t of ['Örnek Gelişim Merkezi', 'Anlaşma bitişi']) if (!(await visible(p, t).count())) throw new Error(`kurum paketinde "${t}" yok`);
+    if (!(await p.getByText(/^\d+ \/ 25$/).filter({ visible: true }).count())) throw new Error('uzman kullanımı (n / 25) yok');
     for (const t of ['Pro\'ya geç', 'Satın alımları geri yükle', 'Aboneliği yönet']) if (await visible(p, t).count()) throw new Error(`kurum paketinde "${t}" görünüyor`);
   }, 'Kurum paketi · 25 uzman');
   await closeTop(p); await closeTop(p, true);
-  await p.evaluate(() => localStorage.removeItem('demo.kurum'));
+  await p.evaluate(() => { localStorage.removeItem('demo.kurum'); localStorage.removeItem('demo.store_ios'); });
   await p.reload(); await p.waitForTimeout(2500);
   await step(p, 'calendar', async () => { await go(p, 'calendar'); });
   // Görünümler: telefonda tek düğmeli menü (Liste · Gün · Çoklu gün · Ay; Liste ile açılır), genişte dörtlü seçici
