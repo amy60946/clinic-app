@@ -482,7 +482,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     let dir: Dir = 'few';
     let medians: [number, number] | null = null;
     let split: number | null = null;
-    let h = 0;
+    let h = 0, recA = '', recB = '';     // yarılar takvimde bitişik değilse "kayıtlı" yazılır
     let ka: number[] = [], kz: number[] = [];      // o değerlerin hafta sıraları
     let before: number[] = [], after: number[] = [];   // karşılaştırılan iki dönemin haftalık değerleri (R2a: ilk / son yarı)
 
@@ -546,13 +546,14 @@ export function buildTrend(r: TrendInput): TrendReport {
     } else {
       h = Math.floor(n / 2);
       before = vv.slice(0, h); after = vv.slice(n - h); ka = valid.slice(0, h); kz = valid.slice(n - h);
+      recA = ka[h - 1] - ka[0] !== h - 1 ? 'kayıtlı ' : ''; recB = kz[0] !== N - h ? 'kayıtlı ' : '';
       const m0 = median(before), m1 = median(after);
       medians = [m0, m1]; split = valid[h - 1];
       dir = countDir(m0, m1);
       keep(h, half(m0), half(m1));
       evaluation.push(dir === 'same'
         ? `Haftalık ${measure} ortancası ${fmt(m0)} ve ${fmt(m1)}: belirgin değişim yok.`
-        : `Haftalık ${measure} ortancası ilk ${h} haftada ${fmt(m0)}, son ${h} haftada ${fmt(m1)}: ${dir === 'down' ? 'azaldı' : 'arttı'} (${goodWord((dir === 'down') === downGood)} yönde).`);
+        : `Haftalık ${measure} ortancası ilk ${h} ${recA}haftada ${fmt(m0)}, son ${h} ${recB}haftada ${fmt(m1)}: ${dir === 'down' ? 'azaldı' : 'arttı'} (${goodWord((dir === 'down') === downGood)} yönde).`);
     }
     const compared = !!r2 || n >= 6;
     // R4 başlangıç aralığı (≥ 8 hafta): son 4 haftanın en az 3'ü ilk 4 haftanın aralığı dışında
@@ -714,13 +715,13 @@ export function buildTrend(r: TrendInput): TrendReport {
       keep(range(before), range(after), range(vv.slice(Math.max(0, n - 4))));
     } else if (n >= 6) {
       const l4 = vv.slice(Math.max(0, n - 4));
-      lines.push(`Dalgalanma: ilk ${h} hafta ${range(before)}, son ${h} hafta ${range(after)}, son 4 ${rec4}hafta ${range(l4)}${isDur ? ' dakika' : ''}.`);
+      lines.push(`Dalgalanma: ilk ${h} ${recA}hafta ${range(before)}, son ${h} ${recB}hafta ${range(after)}, son 4 ${rec4}hafta ${range(l4)}${isDur ? ' dakika' : ''}.`);
       lines.push(napLine(before, after, downGood, keep));
       if (cdcRes) lines.push(cdcLine(cdcRes, !!r2, keep));
       keep(range(before), range(after), range(l4));
     }
     if (merged.length && !r2) lines.push('Müdahale işareti var ama önce / sonra karşılaştırması için kayıt az (önce en az 3, sonra en az 5 hafta); ilk yarı ile son yarı karşılaştırıldı.');
-    const miss = hollow.map((x, k) => (x && k >= first && (values[k] !== null || blank[k]) ? `${k + 1}.` : '')).filter(Boolean);
+    const miss = hollow.map((x, k) => (x && k >= first ? `${k + 1}.` : '')).filter(Boolean);
     lines.push(`Eksik kayıt haftası: ${miss.length ? `${miss.join(', ')} hafta` : 'yok'}.`);
     // "Bugün olmadı" (Aşama 2): olaysız gün kaydı; olay ÷ kayıtlı gün
     if (r.noneDays) {
@@ -747,7 +748,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       if (result === 'good' && !isDur) {
         family = r2
           ? `Müdahaleden önce haftada ${range(before)} kez, sonra ${range(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`
-          : `İlk ${h} haftada her hafta ${range(before)} kez, son ${h} haftada ${range(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`;
+          : `İlk ${h} ${recA}haftada her hafta ${range(before)} kez, son ${h} ${recB}haftada ${range(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`;
       } else if (result === 'good') {
         const l4 = range(vv.slice(Math.max(0, n - 4)));
         family = r2

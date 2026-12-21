@@ -134,3 +134,10 @@ test('grafik: dar genişlikte evre adları çakışmaz', () => {
     const [a, b] = s.map(box).sort((p, q) => p[0] - q[0]); assert.ok(a[1] <= b[0] + 1, `${W} ${index}`);
   }
 });
+
+test('yarılar arasında kayıtsız hafta varsa metin "kayıtlı hafta" der', () => {
+  const r = src(), b = { ...r.behaviors[0], started_at: '2026-01-01T09:00:00Z' }, w = long().weeks, vals = [10, 10, null, 10, 10, 3, 3, null, 3, 3, null, null];
+  const incidents = vals.flatMap((v, k) => (v ? [{ behavior_id: b.id, occurred_at: `${w[k].start}T15:00:00Z`, created_at: `${w[k].start}T15:00:00Z`, count: v, duration_min: null, strategy: null, response: null }] : []));
+  const c = buildTrend({ ...r, weeks: 12, behaviors: [b], incidents, completions: [], events: [], abc: [], noneDays: [], phases: [] }).behaviors[0];
+  assert.deepEqual(c.values, vals); assert.match(c.family, /son 4 kayıtlı haftada/); assert.match(c.evaluation[0], /son 4 kayıtlı haftada/);
+});
