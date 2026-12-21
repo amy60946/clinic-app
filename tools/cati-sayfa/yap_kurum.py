@@ -25,8 +25,13 @@ STIL = '''<style>
 .k-kurumlar .k-adim b { color: var(--yazi, #171717); display: block; }
 .k-kurumlar .k-iletisim { margin-top: 18px; padding: 22px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); border: 1px solid var(--cizgi, #EBEBEC); }
 .k-kurumlar .k-iletisim p { margin: 0 0 14px; font-size: 16px; line-height: 1.55; color: var(--yazi-2); }
-.k-kurumlar .k-dugme { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: #171717; color: #fff;
-  font-weight: 700; text-decoration: none; }
+.k-kurumlar .k-dugme { display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 16px; background: #171717; color: #fff;
+  font-weight: 700; text-decoration: none; text-align: left; }
+.k-kurumlar .k-dugme small { display: block; }
+.k-kurumlar h1 { text-wrap: balance; }
+.k-kurumlar .k-degil { text-wrap: wrap; }
+.k-kurumlar #degil { padding-block: clamp(24px, 3vw, 32px); }
+.k-kurumlar #iletisim { padding-bottom: clamp(48px, 6vw, 72px); }
 .k-kurumlar .k-dugme small { font-weight: 500; opacity: .8; }
 .k-kurumlar .k-pilot { margin-top: 14px; font-size: 14.5px; color: var(--yazi-2); }
 </style>'''
