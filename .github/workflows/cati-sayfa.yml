@@ -1,0 +1,40 @@
+# Tanıtım sayfaları (tools/cati-sayfa) tam derleme denetimi.
+# yap_c, yap_m, yap_k, yap_b Python 3.12+ ister; disa_aktar.py çıktısı parent-app site/moyo ile karşılaştırılır
+# ve "site-moyo" eseri olarak yüklenir (Ebeveyn penceresi bu çıktıyı yayına aktarır).
+name: cati-sayfa
+on:
+  pull_request:
+    paths: ['tools/cati-sayfa/**', '.github/workflows/cati-sayfa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: amy60946/parent-app
+          path: parent-app
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pillow
+      - name: Dışa aktar
+        working-directory: tools/cati-sayfa
+        run: python disa_aktar.py ../../parent-app/site/moyo
+      - name: Denetim (canonical, JSON-LD, site haritası)
+        run: python tools/cati-sayfa/denetle_cikti.py parent-app/site/moyo
+      - name: Fark
+        run: |
+          cd parent-app
+          git add -A site/moyo
+          git diff --cached --stat site/moyo | tail -40
+          git diff --cached site/moyo > ../site-moyo.diff || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-moyo
+          path: |
+            parent-app/site/moyo
+            site-moyo.diff

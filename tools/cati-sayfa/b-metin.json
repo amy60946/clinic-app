@@ -27,6 +27,250 @@
   },
   "yazilar": [
     {
+      "slug": "moyo-nedir",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-22",
+      "baslik": "Moyo nedir? Kimler için, nasıl çalışır, ücreti var mı?",
+      "ozet": "Moyo, çocuğun günlük rutinini oyuna bağlayan üç uygulamadır. Ne yaptığı, ne yapmadığı, ücreti ve gizliliği tek sayfada.",
+      "govde": [
+        {
+          "p": "Moyo, çocuğun günlük rutinini planlamak ve zorlandığı anları kaydetmek için hazırlanmış, birbirine bağlı üç Türkçe uygulamadır. Ebeveyn rutini Moyo Ebeveyn'de planlar. Çocuk adımı gerçek hayatta yapar, Moyo Oyun'da işaretler. Aile isterse kayıtlarını kendi uzmanıyla paylaşır. Moyo Oyun 6–12 yaş için tasarlandı; Moyo Ebeveyn'i yetişkinler kullanır."
+        },
+        {
+          "h2": "Üç uygulama ne iş yapar?"
+        },
+        {
+          "liste": [
+            "Moyo Ebeveyn: ebeveyn rutini ve saatlerini planlar, yapılan adımı onaylar, zor anı kısaca kaydeder, haftalık ilerlemeyi görür.",
+            "Moyo Oyun: rutinin her adımını çocuğa küçük bir macera olarak hatırlatır. Tek oyunculudur.",
+            "Moyo Uzman: ailenin çalıştığı uzman içindir ve isteğe bağlıdır. Uzman yalnız ebeveynin paylaştığı kayıtları okur, rutin önerir, rapor gönderir."
+          ]
+        },
+        {
+          "h2": "Bir gün nasıl geçer?"
+        },
+        {
+          "p": "Örneğin akşam rutinine \"Dişlerini fırçala\" adımını eklersiniz. Saati gelince adım oyunda görünür. Çocuğunuz dişini fırçalar, oyunda \"Yaptım\"a dokunur. Onay isteği size gelir. Onayladığınız adım oyunda Güneş Taşı olarak birikir. Taşların hangi ödüle karşılık geldiğini siz belirlersiniz."
+        },
+        {
+          "h2": "Ücreti var mı?"
+        },
+        {
+          "p": "Moyo Ebeveyn ve Moyo Oyun ücretsizdir. Abonelik, uygulama içi satın alma ve reklam yoktur. Uzman uygulaması 3 aileye kadar ücretsizdir, daha fazla aile için uzmanın aldığı ücretli paketler vardır."
+        },
+        {
+          "h2": "Uzman olmadan kullanılır mı?"
+        },
+        {
+          "p": "Evet. Rutin planlama, oyun ve kayıt uzman olmadan da çalışır. Bir uzmanla çalışıyorsanız onu davet koduyla bağlarsınız ve paylaşımı istediğiniz an durdurursunuz."
+        },
+        {
+          "h2": "Çocuğun bilgileri nasıl korunur?"
+        },
+        {
+          "liste": [
+            "Çocuğa ayrı hesap açılmaz. Oyun, ebeveynin oluşturduğu tek kullanımlık kodla bağlanır.",
+            "Çocuk oyunda yabancılarla iletişim kurmaz, yalnız ailesine mesaj gönderebilir.",
+            "Uygulamalarda reklam ağı ve veri satışı yoktur. Veriler Avrupa Birliği'nde, Frankfurt'ta barındırılır.",
+            "Hesabınızı ve verilerinizi uygulamadan silebilirsiniz."
+          ]
+        },
+        {
+          "h2": "Moyo ne değildir?"
+        },
+        {
+          "p": "Moyo bir takip aracıdır. Sağlık hizmeti sunmaz, tanı koymaz. Moyo'nun kendisi üzerine yapılmış bir araştırma henüz yoktur. Hakkımızda sayfasında anılan çalışmalar aile rutinleri ve kayıt tutma gibi genel yöntemler hakkındadır."
+        },
+        {
+          "h2": "Hangi Moyo?"
+        },
+        {
+          "p": "Moyo adını kullanan başka şirketler ve uygulamalar da var. Bu sayfadaki Moyo, moyoapp.com.tr adresindeki çocuk rutini ve davranış takibi uygulamalarıdır; ötekilerle ilgisi yoktur."
+        }
+      ],
+      "moyo": "Moyo Ebeveyn tarayıcıdan ebeveyn.moyoapp.com.tr adresinde açılır. Moyo Oyun'un güncel indirme bilgisi moyoapp.com.tr/oyun sayfasındadır. Sorularınızı moyoapp.com.tr/destek üzerinden yazabilirsiniz."
+    },
+    {
+      "slug": "cocuk-rutin-uygulamasi-secmek",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-22",
+      "baslik": "Çocuk için rutin uygulaması seçerken bakılacak 8 şey",
+      "ozet": "Görev ve ödül uygulamaları birbirine benzer görünür. İndirmeden önce sekiz soruyla hangisinin evinize uyduğunu görebilirsiniz.",
+      "govde": [
+        {
+          "p": "Çocuk için rutin uygulaması seçerken önce üç şeye bakın: adımı kim onaylıyor, uygulamada reklam ya da satın alma var mı ve çocuğun hangi bilgisi isteniyor. Bu üçü içinize sinmiyorsa öteki özelliklerin önemi azalır. Aşağıdaki liste hangi uygulamaya bakarsanız bakın işe yarar. Bu yazıyı bir rutin uygulaması olan Moyo'nun ekibi hazırladı, okurken bunu aklınızda tutun."
+        },
+        {
+          "h2": "1. İş gerçek hayatta mı bitiyor?"
+        },
+        {
+          "p": "Çocuk dişini fırçalamak yerine yalnız ekrana dokunup geçebiliyorsa uygulama rutini değil dokunmayı ödüllendirir. Ebeveyn onayı olup olmadığını kontrol edin."
+        },
+        {
+          "h2": "2. Adımlar bölünebiliyor mu?"
+        },
+        {
+          "p": "\"Hazırlan\" bir adım değildir. Yüzünü yıka, giyin, çantanı al gibi küçük adımlar yazabilmeli, sırasını ve saatini siz belirlemelisiniz. Düzenli aile rutinleri çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]. Bu bulgular rutinler hakkındadır, belirli bir uygulama hakkında değildir."
+        },
+        {
+          "h2": "3. Reklam ve satın alma var mı?"
+        },
+        {
+          "p": "Mağaza sayfasında \"Uygulama İçi Satın Alma\" satırına bakın. Çocuğun kullandığı ekranda reklam olup olmadığını indirdikten sonra kendiniz deneyin."
+        },
+        {
+          "h2": "4. Toplam ücret ne?"
+        },
+        {
+          "liste": [
+            "Ücretsiz sürümde kaç rutin ve kaç çocuk eklenebiliyor?",
+            "Deneme süresi bitince otomatik ödeme başlıyor mu?",
+            "Aylık ücret yıllığa vurunca ne ediyor?"
+          ]
+        },
+        {
+          "h2": "5. Çocuğun hangi bilgisi isteniyor?"
+        },
+        {
+          "p": "Çocuktan e-posta, fotoğraf ya da konum istenmesi için iyi bir neden olmalı. Gizlilik metninde verinin nerede tutulduğunu, kimlerle paylaşıldığını ve nasıl silindiğini arayın."
+        },
+        {
+          "h2": "6. Çocuk kiminle iletişim kurabiliyor?"
+        },
+        {
+          "p": "Sohbet, arkadaş ekleme ya da herkese açık sıralama varsa kapatılabildiğinden emin olun."
+        },
+        {
+          "h2": "7. Ödülü kim belirliyor?"
+        },
+        {
+          "p": "Ödülün ne olduğuna ve ne kadar çabaya karşılık geldiğine ebeveyn karar verebilmeli. Ebeveyn programlarında övgü gibi olumlu pekiştirme, daha güçlü etkiyle ilişkilendirilen ögeler arasında [[Leijten2019]]. Uygulamanın ödülü sizin sözlü övgünüzün yerine değil, yanına gelsin."
+        },
+        {
+          "h2": "8. Neyin zor gittiğini gösteriyor mu?"
+        },
+        {
+          "p": "Yalnız biten işleri sayan bir uygulama, hangi adımın neden takıldığını söylemez. Kısa not alabilmek, bir hafta sonra rutini değiştirirken işinize yarar."
+        },
+        {
+          "h2": "Bir hafta deneyin"
+        },
+        {
+          "p": "Tek bir rutin ve üç adımla başlayın. Hafta sonunda kendinize iki soru sorun: Daha az mı hatırlattım? Çocuğum adımları biliyor mu? Yanıt hayırsa önce adımları küçültün, uygulamayı sonra değiştirin."
+        }
+      ],
+      "moyo": "Moyo'da adımı ebeveyn onaylar, ödülü ebeveyn belirler. Reklam ve uygulama içi satın alma yoktur, çocuğa ayrı hesap açılmaz. Zor anlar için kısa kayıt tutulur."
+    },
+    {
+      "slug": "rutin-cizelgesi-mi-uygulama-mi",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-22",
+      "baslik": "Rutin çizelgesi mi, uygulama mı?",
+      "ozet": "Buzdolabındaki kâğıt çizelge pek çok evde yeterlidir. Hangi durumda kâğıdın, hangi durumda uygulamanın işe yaradığını karşılaştırdık.",
+      "govde": [
+        {
+          "p": "Tek çocuk, tek rutin ve evde hep aynı yetişkin varsa kâğıt çizelgeyle başlayın: ücretsizdir ve ekran gerektirmez. Birden çok rutin, iki ayrı yetişkin ya da haftalar boyu kayıt tutma ihtiyacı varsa uygulama işi kolaylaştırır."
+        },
+        {
+          "h2": "Kâğıt çizelge ne zaman yeterli?"
+        },
+        {
+          "liste": [
+            "Rutin kısa ve her gün aynıysa",
+            "Çocuk çizelgeyi kendisi görüp işaretleyebiliyorsa",
+            "Evde ekran süresini artırmak istemiyorsanız"
+          ]
+        },
+        {
+          "h2": "Uygulama ne zaman işe yarar?"
+        },
+        {
+          "liste": [
+            "Hafta içi ve hafta sonu farklı rutinler varsa",
+            "Hatırlatmayı sizin yerinize bir başkasının yapmasını istiyorsanız",
+            "Anne, baba ya da bakım veren aynı listeyi ayrı yerlerden görecekse",
+            "Hangi günlerin zor geçtiğine geriye dönüp bakmak istiyorsanız"
+          ]
+        },
+        {
+          "h2": "Beş adımda çizelge hazırlayın"
+        },
+        {
+          "liste": [
+            "Günün tek bir bölümünü seçin: sabah, ödev ya da akşam.",
+            "Üç ile beş adım yazın. Her adım tek bir iş olsun.",
+            "Okuma bilmeyen çocuk için her adıma küçük bir resim çizin.",
+            "Çizelgeyi işin yapıldığı yere, çocuğun göz hizasına asın.",
+            "Bir hafta sonra birlikte bakın, takılan adımı küçültün ya da saatini değiştirin."
+          ]
+        },
+        {
+          "h2": "Örnek akşam rutini"
+        },
+        {
+          "liste": [
+            "Oyuncakları kutuya koy",
+            "Pijamanı giy",
+            "Dişlerini fırçala",
+            "Yarının çantasını kapının yanına bırak",
+            "Birlikte bir kitap oku"
+          ]
+        },
+        {
+          "h2": "Hangisini seçerseniz seçin"
+        },
+        {
+          "p": "Düzenli aile rutinleri çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]. Araştırmalarda öne çıkan rutinin düzenli tekrarıdır; bu çalışmalar kâğıt ile uygulamayı karşılaştırmaz. Sürdürebileceğiniz yolu seçin. Kâğıtla başlayıp ihtiyaç doğunca uygulamaya geçmek de olur."
+        }
+      ],
+      "moyo": "Uygulamayı seçerseniz Moyo Ebeveyn'de aynı adımları gün ve saatiyle planlarsınız, hatırlatmayı Moyo Oyun yapar. Eşiniz de aynı aileden yönetebilir."
+    },
+    {
+      "slug": "ev-programi-takip-araci-secmek",
+      "kategori": "uzman",
+      "tarih": "2026-12-22",
+      "baslik": "Ev programı takip aracı seçerken uzmanın soracağı 7 soru",
+      "ozet": "Mesajlaşma, form ya da özel platform: aileyle çalışan uzmanın seanslar arası takip aracını seçerken bakabileceği yedi nokta.",
+      "govde": [
+        {
+          "p": "Ev programını takip edecek araçta üç şey belirleyicidir: ailenin gün içinde birkaç dokunuşla kayıt tutabilmesi, kaydın yalnız ebeveynin izniyle size açılması ve seans öncesinde özetin hazır olması. Bu yazıyı bu alanda bir araç geliştiren Moyo ekibi hazırladı. Sorular mesajlaşma, paylaşılan tablo ya da özel platform için aynıdır."
+        },
+        {
+          "h2": "Neden ayrı bir araç?"
+        },
+        {
+          "p": "Terapi araştırmalarında görüşme dışındaki uygulamaya uyum, daha iyi sonuçlarla ilişkili bulunmuş [[Mausbach2010]]. Olanı o anda kaydetmek de sonradan hatırlamanın yanılgılarını azaltmak için geliştirilmiş bir yöntem [[Shiffman2008]]. İkisi de yöntem hakkındadır, belirli bir ürünün etkisini göstermez."
+        },
+        {
+          "h2": "Yedi soru"
+        },
+        {
+          "liste": [
+            "Aile kaydı ne kadar sürede tutuyor? Uzun form ilk haftadan sonra boş kalabilir.",
+            "Paylaşıma ebeveyn mi karar veriyor, dilediğinde durdurabiliyor mu?",
+            "Yalnız paylaşılan çocuğun kaydını mı görüyorsunuz, kardeşlerin bilgisi ayrı mı?",
+            "Kayıtlar öncesi, davranış ve sonrası olarak düzenli mi, yoksa serbest mesaj mı?",
+            "Seanstan önce son görüşmeden bu yana olanları tek yerde görebiliyor musunuz?",
+            "Aileye rapor aynı yerden hazırlanıp gönderilebiliyor mu?",
+            "Veri nerede tutuluyor, çalışma bitince kayıtlara ne oluyor?"
+          ]
+        },
+        {
+          "h2": "Mesajlaşma uygulaması yeter mi?"
+        },
+        {
+          "p": "Az sayıda aileyle kısa süreli çalışırken yetebilir. Aile sayısı arttıkça kayıtlar sohbetin içinde dağılır, haftaları karşılaştırmak zorlaşır ve aile bilgisi kişisel mesajlarınızla aynı yerde durur."
+        },
+        {
+          "h2": "Küçük başlayın"
+        },
+        {
+          "p": "Bir aileyle, tek rutin ve tek hedef davranışla iki hafta deneyin. Aile kaç gün kayıt tuttu, siz seansa hazırlanırken ne kadar zaman ayırdınız? Kararı bu iki sayıya bakarak verin."
+        }
+      ],
+      "moyo": "Moyo Mercek'te ev rutinleri, ebeveynin davranış kayıtları, seanslar ve raporlar tek paneldedir. Aile kayıtları yalnız ebeveynin izniyle görünür. 3 aileye kadar ücretsizdir; güncel paketler mercek.moyoapp.com.tr/fiyat sayfasındadır."
+    },
+    {
       "slug": "sabah-rutini-kucuk-adimlar",
       "kategori": "ebeveyn",
       "baslik": "Sabah rutinini küçük adımlarla kurmak",

@@ -162,8 +162,9 @@ for y in YAZILAR:
     govde = govde_html(y, sira)
     kanonik = f'{KOK}/blog/{y["slug"]}/'
     ld = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': y['baslik'], 'description': y['ozet'],
-          'inLanguage': 'tr-TR', 'datePublished': TARIH, 'mainEntityOfPage': kanonik,
-          'author': {'@type': 'Organization', 'name': 'Moyo'}, 'publisher': {'@type': 'Organization', 'name': 'Moyo', 'url': KOK}}
+          'inLanguage': 'tr-TR', 'datePublished': y.get('tarih', TARIH), 'mainEntityOfPage': kanonik,
+          'author': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/hakkimizda/'},
+          'publisher': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/'}}
     if sira:
         ld['citation'] = [f'https://doi.org/{KAYNAK[k]["doi"]}' for k in sira]
     ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
@@ -245,7 +246,8 @@ open('blog.html', 'w', encoding='utf-8').write(liste)
 # ---------- yalnız blog için site haritası parçası (dışa aktarırken canlı sitemap.xml'e eklenir) ----------
 open('b-sitemap.xml', 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + ''.join(f'  <url><loc>{u}</loc><lastmod>{TARIH}</lastmod></url>\n'
-              for u in [S['kanonik']] + [f'{KOK}/blog/{y["slug"]}/' for y in YAZILAR])
+    + ''.join(f'  <url><loc>{u}</loc><lastmod>{t}</lastmod></url>\n'
+              for u, t in [(S['kanonik'], max(y.get('tarih', TARIH) for y in YAZILAR))]
+              + [(f'{KOK}/blog/{y["slug"]}/', y.get('tarih', TARIH)) for y in YAZILAR])
     + '</urlset>\n')
 print(f'ok · blog.html · {len(YAZILAR)} yazı · b-sitemap.xml')
