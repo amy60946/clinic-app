@@ -306,19 +306,20 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
         <StatusBar style="auto" />
         <View style={{ flex: 1, width: '100%', maxWidth: 1400, alignSelf: 'center' }}>
           <View style={L.webHead}>
-            <Text style={[L.title, { fontSize: 24, flexShrink: 1 }]} numberOfLines={1} accessibilityRole="header">{title}</Text>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              <Pressable onPress={() => { tick(); step(-1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][0]} testID="cal-prev" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
-                <Ionicons name="chevron-back" size={16} color={colors.ink} />
-              </Pressable>
-              <Pressable onPress={goToday} accessibilityRole="button" accessibilityLabel="Bugüne git" testID="cal-today" style={({ pressed }) => [L.webBtn, { width: 'auto', paddingHorizontal: 12 }, pressed && { opacity: 0.7 }]}>
-                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>Bugün</Text>
-              </Pressable>
-              <Pressable onPress={() => { tick(); step(1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][1]} testID="cal-next" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
-                <Ionicons name="chevron-forward" size={16} color={colors.ink} />
-              </Pressable>
+            <View style={[L.webDate, width < 1100 && { width: '100%' }]}>
+              <Text style={[L.title, { fontSize: 24, flexShrink: 1 }]} numberOfLines={1} accessibilityRole="header">{title}</Text>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <Pressable onPress={() => { tick(); step(-1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][0]} testID="cal-prev" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
+                  <Ionicons name="chevron-back" size={16} color={colors.ink} />
+                </Pressable>
+                <Pressable onPress={goToday} accessibilityRole="button" accessibilityLabel="Bugüne git" testID="cal-today" style={({ pressed }) => [L.webBtn, { width: 'auto', paddingHorizontal: 12 }, pressed && { opacity: 0.7 }]}>
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>Bugün</Text>
+                </Pressable>
+                <Pressable onPress={() => { tick(); step(1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][1]} testID="cal-next" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
+                  <Ionicons name="chevron-forward" size={16} color={colors.ink} />
+                </Pressable>
+              </View>
             </View>
-            <View style={{ flex: 1 }} />
             <View style={L.seg} accessibilityRole="tablist" accessibilityLabel="Görünüm">
               {WEB_VIEWS.map((o) => {
                 const on = webView === o.id;
@@ -502,7 +503,8 @@ const L = StyleSheet.create({
   whoText: { fontSize: 14, fontWeight: '600', color: colors.ink, flexShrink: 1 },
   fabToday: { position: 'absolute', left: 16, height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, justifyContent: 'center', ...shadow.float },
   fabAdd: { position: 'absolute', right: 16, height: 52, paddingLeft: 16, paddingRight: 20, borderRadius: 26, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6, ...shadow.float },
-  webHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 16 },
+  webDate: { flexDirection: 'row', alignItems: 'center', gap: 10, flexGrow: 1, minWidth: 0 },
+  webHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 16 },
   webBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
   seg: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: 10, padding: 3, gap: 2 },
   segItem: { height: 32, paddingHorizontal: 14, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
