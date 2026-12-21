@@ -3,6 +3,8 @@
 import { supabase } from './supabase';
 import type { Session, SessionRecord, SessionRequest, Room, Availability, SessionSettings, ExternalEvent, Busy, SessionKind, SessionMode, SessionStatus } from './sessionCore';
 import { DEFAULT_SETTINGS } from './sessionCore';
+import { probeOnce } from './probe';
+import { mergeRecord, type RecordPatch } from './sessionRecord';
 
 export class SessionsNotInstalled extends Error {}
 
@@ -73,15 +75,10 @@ export async function loadLinkSessions(linkId: string): Promise<Session[]> {
 export const feeSupported = () => OPTIONAL.fee;
 
 /* ---------- Ailenin saat önerisi ve aileye not (Moyo Mercek 2.a, 11; ortak akislar 20.1) ---------- */
-// Sunucu önerisi uygulanmadıysa (tablo yok) özellikler görünmez: tek yoklama, sonucu saklanır
-let changesOn: Promise<boolean> | null = null;
-export function sessionChangesSupported(): Promise<boolean> {
-  if (!changesOn) {
-    changesOn = Promise.resolve(supabase.from('clinic_session_requests').select('id').limit(1))
-      .then((r) => !r.error).catch(() => false);
-  }
-  return changesOn;
-}
+// Sunucu önerisi uygulanmadıysa (tablo yok) özellikler görünmez: tek yoklama, sonucu saklanır. Geçici hata (ağ) saklanmaz,
+// sonraki açılışta yeniden yoklanır.
+const changesProbe = probeOnce(() => supabase.from('clinic_session_requests').select('id').limit(1));
+export const sessionChangesSupported = (): Promise<boolean> => changesProbe();
 // Bekleyen öneriler (yanıt bekleyen + süresi dolmamış); sessionIds verilmezse görünen bütün seanslar
 export async function loadOpenRequests(sessionIds?: string[]): Promise<SessionRequest[]> {
   if (!(await sessionChangesSupported())) return [];
@@ -135,8 +132,22 @@ export async function deleteSession(id: string, scope: 'one' | 'following' = 'on
   const { data, error } = await supabase.rpc('clinic_session_delete', { p_id: id, p_scope: scope });
   return check(data as number, error);
 }
-export async function saveRecord(sessionId: string, r: Pick<SessionRecord, 'attendees' | 'observation' | 'worked' | 'next_step' | 'agenda' | 'homework'>): Promise<void> {
-  const { error } = await supabase.rpc('clinic_session_record_save', { p_session: sessionId, p: r });
+// Seans notlarının yalnız değişen alanlarını yazar (öteki cihazın yazdığı alan korunur). `seed`: kayıt hiç yokken ekranda duran
+// hazır gündem. Kısmi yazma işlevi (clinic_session_record_patch) sunucuda yoksa kayıt yazmadan hemen önce yeniden okunur ve
+// değişen alanlar üstüne konarak tam kayıt gönderilir (eski işlev gönderilmeyen alanı boşaltıyor). Okunamazsa yazılmaz, hata döner.
+let patchMissing = false;
+export async function saveRecordFields(sessionId: string, patch: RecordPatch, seed: RecordPatch = {}): Promise<void> {
+  const read = async () => (await loadRecords([sessionId]))[sessionId] ?? null;
+  let cur: SessionRecord | null | undefined;
+  if (Object.keys(seed).length) { cur = await read(); if (!cur) patch = { ...seed, ...patch }; }
+  if (!Object.keys(patch).length) return;
+  if (!patchMissing) {
+    const { error } = await supabase.rpc('clinic_session_record_patch', { p_session: sessionId, p: patch });
+    if (error?.code !== 'PGRST202') return check(undefined, error);
+    patchMissing = true;
+  }
+  if (cur === undefined) cur = await read();
+  const { error } = await supabase.rpc('clinic_session_record_save', { p_session: sessionId, p: mergeRecord(cur, patch) });
   check(null, error);
 }
 // Dolu saatler: seçili alandaki seanslar + ekibin başka çalışma alanlarındaki seansları (yalnız "dolu"; ortak akislar.md 21)

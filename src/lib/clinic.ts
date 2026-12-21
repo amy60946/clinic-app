@@ -166,9 +166,10 @@ async function loadCompletions(childId: string, from: string) {
 }
 
 // Ebeveynin davranış kayıtları (abc_events; Moyo › Davranış kaydı ekle), yeniden eskiye. Yalnız okuma: RLS "abc: bağlı klinik okur".
-const abcQuery = (childId: string) => supabase.from('abc_events')
+// Sayfa sayfa (fetchAll): 500 satırda kesiliyor, eski kayıtlar listeden ve sayımlardan sessizce düşüyordu
+const abcQuery = (childId: string) => fetchAll((a, b) => supabase.from('abc_events')
   .select('*')   // ses, gün bölümü ve grup alanları eski şemada yoksa da çalışsın
-  .eq('child_id', childId).order('occurred_at', { ascending: false }).limit(500);
+  .eq('child_id', childId).order('occurred_at', { ascending: false }).order('id').range(a, b));
 
 // Davranışlar ve Olaylar bölümü açılınca taze okur (bildirimden gelen kayıt danışan verisinden yeni olabilir)
 export async function loadAbcEvents(childId: string): Promise<AbcEvent[]> {
@@ -347,28 +348,28 @@ const legacy = (s: SuggestionInput): SuggestionInput => ({
 });
 
 // Dönüş: paket olarak gitti mi (rutin v2 sütunları sunucuda yoksa görevler ayrı öneri olarak gider) ve taslak mı.
-// draft: öneri taslak yazılır (aile görmez); "Aileye gönder" (care_plan_publish) gönderir. Sunucu taslağı bilmiyorsa
-// (eski sürüm: durum kısıtı ya da politika) öneri eskisi gibi hemen gider.
+// draft: öneri taslak yazılır (aile görmez); "Aileye gönder" (care_plan_publish) gönderir. Sunucu taslağı reddederse hiçbir
+// şey yazılmaz: uzmanın taslağı aileye kendiliğinden gitmez.
 const isDraftRejected = (e: { code?: string; message: string } | null) =>
   (e?.code === '23514' && e.message.includes('status_check')) || e?.code === '42501';
-export async function addSuggestions(c: Client, by: string, list: SuggestionInput[], opts: { draft?: boolean } = {}): Promise<{ grouped: boolean; draft: boolean }> {
-  let draft = !!opts.draft;
+export async function addSuggestions(c: Client, by: string, list: SuggestionInput[], opts: { draft?: boolean } = {}): Promise<{ grouped: boolean }> {
+  const draft = !!opts.draft;
   const insert = (items: SuggestionInput[]) => supabase.from('clinic_task_suggestions').insert(items.map((s) => ({
     link_id: c.link_id, clinic_id: c.clinic_id, family_id: c.family_id, child_id: c.child_id, created_by: by, ...payload(s),
     ...(draft ? { status: 'draft' } : {}),
   })));
   let items = list;
   let { error } = await insert(items);
-  if (draft && isDraftRejected(error)) { draft = false; ({ error } = await insert(items)); }
+  if (draft && isDraftRejected(error)) throw new Error('Taslak kaydedilemedi; aileye hiçbir şey gönderilmedi. Biraz sonra yeniden dene.');
   const grouped = list.some((s) => s.routine || s.goal_id);
   if (grouped && missingCol(error)) {
     items = list.map((s) => ({ ...s, routine: null, goal_id: null }));
     ({ error } = await insert(items));
-    if (!error) return { grouped: false, draft };
+    if (!error) return { grouped: false };
   }
   if (isCategoryCheck(error)) ({ error } = await insert(items.map(legacy)));
   checkSuggestion(null, error);
-  return { grouped, draft };
+  return { grouped };
 }
 
 // Ailede ekli göreve değişiklik önerisi (taslak; "Aileye gönder" ile gider). Görev başına tek açık öneri:

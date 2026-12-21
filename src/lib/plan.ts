@@ -239,7 +239,8 @@ export async function loadPublished(linkId: string): Promise<Published | null> {
     supabase.from('clinic_goals').select('id, pub').eq('link_id', linkId),
     supabase.from('care_modules').select('id, pub').eq('link_id', linkId),
   ]);
-  if (g.error || m.error) return null;
+  if (isMissing(g.error) || isMissing(m.error)) return null;   // eski sunucu: gönderilmiş sürüm yok
+  if (g.error || m.error) throw new Error((g.error ?? m.error)!.message);   // okunamadı: "eski sunucu" sanılıp her şey birden gönderilmesin
   const map = (rows: unknown) => Object.fromEntries(((rows ?? []) as { id: string; pub: Pub }[]).map((x) => [x.id, x.pub]));
   return { goals: map(g.data), modules: map(m.data) };
 }

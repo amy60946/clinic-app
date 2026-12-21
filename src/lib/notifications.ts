@@ -9,6 +9,7 @@ import { supabase } from './supabase';
 // Gönderimi Supabase Edge Function push-apns yapar (ortak/supabase/functions/push-apns, konu com.clinicapp.uzman).
 // ParentApp'in src/lib/notifications.ts dosyasıyla aynı; yalnız uygulama 'clinic'.
 const TOKEN_KEY = 'push-token';
+const STALE_KEY = 'push-token-stale'; // çıkışta sunucudan silinemeyen anahtar
 const OFF_KEY = 'push-off'; // uzman cihaza bildirimi kapattıysa '1'
 
 export type AppNotification = {
@@ -83,6 +84,7 @@ export async function registerForPush(opts: { prompt?: boolean } = {}): Promise<
 
 async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
   if (Platform.OS === 'web') return 'unavailable';
+  await dropStaleToken();
   if (!(await pushEnabled())) return 'off';
   try {
     await ensureAndroidChannel();
@@ -102,12 +104,24 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
   }
 }
 
+// Önceki çıkışta sunucudan silinemeyen anahtar: oturum açıkken yeniden denenir (silinene kadar saklanır)
+async function dropStaleToken() {
+  const stale = await AsyncStorage.getItem(STALE_KEY);
+  if (!stale) return;
+  const { error } = await supabase.rpc('unregister_push_token', { p_token: stale });
+  if (!error) await AsyncStorage.removeItem(STALE_KEY);
+}
+
 // Çıkışta ya da uzman kapatınca: bu cihaza artık push gitmez (uygulama içi liste sürer)
 export async function unregisterPush() {
   const token = await AsyncStorage.getItem(TOKEN_KEY);
   if (!token) return;
-  await supabase.rpc('unregister_push_token', { p_token: token });
+  const { error } = await supabase.rpc('unregister_push_token', { p_token: token });
+  if (!error) { await AsyncStorage.multiRemove([TOKEN_KEY, STALE_KEY]); return; }
+  // Sunucu silemedi (ağ yok): anahtar cihazda geçersiz kılınır, bu cihaza bildirim düşmez; sunucudaki satır sonraki açılışta silinir
+  await AsyncStorage.setItem(STALE_KEY, token);
   await AsyncStorage.removeItem(TOKEN_KEY);
+  await Notifications.unregisterForNotificationsAsync().catch(() => {});
 }
 
 export async function setPushEnabled(on: boolean) {

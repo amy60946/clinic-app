@@ -69,7 +69,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const load = useCallback(async (fresh = false) => {
     if (data.sample) { setSrc({ state: 'ok', src: await loadSampleSource(today) }); return; }
     setSrc((s) => (s.state === 'ok' ? s : { state: 'loading' }));
-    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) { setSrc((s) => (s.state === 'ok' ? s : { state: 'error', text: errorText(e) })); }
+    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) { setSrc((s) => (s.state === 'ok' ? s : { state: 'error', text: `Veri okunamadı, rapor gösterilmiyor. ${errorText(e)}` })); }
   }, [client.link_id, client.child_id, today, data]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!data.sample) markReportSeen(me.id); track('report.trend_open', { weeks: DEFAULT_WEEKS }); }, []);
@@ -193,7 +193,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
         <View style={styles.headButtons}>
-          <CoachTarget id="report.open"><SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || (src.state === 'ok' && !t)} /></CoachTarget>
+          <CoachTarget id="report.open">{src.state !== 'error' && <SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || (src.state === 'ok' && !t)} />}</CoachTarget>
           {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
         </View>
       </View>
@@ -281,7 +281,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
                     ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
                     : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
-                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed} />
+                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed || !t} />
                 {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
                   : !previewed ? <Text style={styles.small}>Göndermeden önce raporu aç.</Text> : null}
                 {result && (

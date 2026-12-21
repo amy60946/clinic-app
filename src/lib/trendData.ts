@@ -3,8 +3,8 @@
 import { supabase } from './supabase';
 import { addDays } from './metrics';
 import type { Completion } from './metrics';
-import { loadBehaviors, loadIncidents, loadPhases, loadNoneDays, phase2Supported } from './behaviors';
-import { loadLinkSessions, loadRecords, loadOpenRequests, sessionChangesSupported } from './sessions';
+import { BehaviorsNotInstalled, loadBehaviors, loadIncidents, loadPhases, loadNoneDays, phase2Supported } from './behaviors';
+import { SessionsNotInstalled, loadLinkSessions, loadRecords, loadOpenRequests, sessionChangesSupported } from './sessions';
 import { listSuggestions } from './clinic';
 import { loadSentReports } from './reportShare';
 import { trendWindow, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
@@ -18,6 +18,12 @@ const missing = (e: { code?: string } | null) => !!e && ['42703', 'PGRST204', 'P
 
 export type TrendSource = Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strategyBehavior'>;
 
+// Tablo sunucuda yoksa o kısım boştur; okunamayan veri ise hatadır (boş sayılırsa rapor "kayıt yok" der, aileye öyle giderdi).
+const notInstalled = <T,>(empty: T) => (e: unknown): T => {
+  if (e instanceof BehaviorsNotInstalled || e instanceof SessionsNotInstalled) return empty;
+  throw e;
+};
+
 // 26 haftalık veri bir kez okunur; pencere değişince yeniden okunmaz
 export async function loadTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc']): Promise<TrendSource> {
   const from = addDays(trendWindow(today, 26).start, -28);   // R2'nin önceki dönemi için biraz daha geri
@@ -28,17 +34,18 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
   const evQ = fetchAll((a, b) => supabase.from('completion_events').select('task_id, day, event, actor, old_status, at')
     .eq('child_id', childId).gte('day', from).order('id').range(a, b));
   const [behaviors, incidents, tasksR, comps, events, sessions, phases, noneDays] = await Promise.all([
-    loadBehaviors(linkId).catch(() => [] as TBehavior[]),
-    loadIncidents(linkId).catch(() => [] as TIncident[]),
+    loadBehaviors(linkId).catch(notInstalled([] as TBehavior[])),
+    loadIncidents(linkId).catch(notInstalled([] as TIncident[])),
     tasksQ(`${TASK_COLS}, routine_id, routine_title`).then(async (r) => (missing(r.error) ? tasksQ(TASK_COLS) : r)),
     compQ,
     evQ,
-    loadLinkSessions(linkId).catch(() => [] as TSession[]),
-    loadPhases(linkId).catch(() => null),        // Aşama 2: tablo yoksa null
-    loadNoneDays(linkId).catch(() => null),
+    loadLinkSessions(linkId).catch(notInstalled([] as TSession[])),
+    loadPhases(linkId),        // Aşama 2: tablo yoksa null döner
+    loadNoneDays(linkId),
   ]);
   if (tasksR.error) throw new Error(tasksR.error.message);
   if (comps.error) throw new Error(comps.error.message);
+  if (events.error && !missing(events.error)) throw new Error(events.error.message);
   return {
     behaviors: (behaviors as TBehavior[]).map((b) => ({ id: b.id, title: b.title, strategies: b.strategies ?? [], parent_logging: b.parent_logging, log_types: b.log_types,
       started_at: b.started_at, archived: b.archived, created_at: b.created_at,

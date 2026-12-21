@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 import { storeLogOut } from './store';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
 import {
-  AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type OtpLink,
+  openLinkGuarded, AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type OtpLink,
 } from './authLink';
 
 // E-postadaki bağlantıların dönüş adresi (ortak akislar.md 30): web'de sitenin /auth adresi, derlenmiş uygulamada da sabit
@@ -81,6 +81,17 @@ function clearAuthParams() {
   } catch { /* adres okunamazsa dokunma */ }
 }
 
+const ask = (title: string, message: string) => new Promise<boolean>((resolve) => Alert.alert(title, message, [
+  { text: 'Vazgeç', style: 'cancel', onPress: () => resolve(false) },
+  { text: 'Devam et', onPress: () => resolve(true) },
+], { cancelable: true, onDismiss: () => resolve(false) }));
+// Açık hesabın e-postası (yoksa null): bağlantı açılmadan önce sorulur (authLink.ts openLinkGuarded)
+const openEmail = async () => {
+  const u = (await supabase.auth.getSession()).data.session?.user;
+  return u ? u.email ?? '' : null;
+};
+const guarded = (open: () => Promise<void>) => openLinkGuarded({ current: openEmail, ask, open });
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Yeni biçim bağlantı (token_hash): isteği yapan cihaz gerekmez. Başarıda yeni şifre ya da "E-postan onaylandı" ekranı;
   // ikisi de hesabın e-postasını gösterir (başkasının hesabına sokan bağlantı fark edilsin; güvenlik denetimi 22 Kasım 2026).
-  const verifyLink = useCallback(async (link: OtpLink) => {
+  const verifyLink = useCallback((link: OtpLink) => guarded(async () => {
     try {
       const { data, error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
       if (error) throw error;
@@ -104,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const code = (e as { code?: string } | null)?.code;
       Alert.alert('Bağlantı açılamadı', code === 'otp_expired' ? LINK_EXPIRED : authErrorText(e));
     }
-  }, []);
+  }), []);
 
   // E-posta bağlantısından gelen oturumu kur (akislar.md 30). Anahtarlar adres çubuğundan hemen silinir (geçmişe, ekran
   // paylaşımına ve yer imine girmesin); bağlantıdaki metin gösterilmez (sahte uyarı yazdırılamasın).
@@ -118,10 +129,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Web'de hemen doğrulanmaz: Outlook Safe Links gibi e-posta tarayıcıları bağlantıyı önceden açıp tek kullanımlık
       // anahtarı tüketebilir; kullanıcı "Devam et"e basar. Uygulama açılışı bundan etkilenmez, uygulamada hemen doğrulanır.
       if (Platform.OS === 'web') return setPendingLink(link);
-      return verifyLink(link);
+      await verifyLink(link);
+      return;
     }
     // Eski biçim (PKCE kodu, geçiş süresince): kod yalnız isteğin yapıldığı tarayıcıda / cihazda çözülür.
-    try {
+    await guarded(async () => { try {
       const { error } = await supabase.auth.exchangeCodeForSession(link.code);
       if (error) {
         // E-postanın doğrulandığını bilemeyiz, öyle denmez. Telefonun tarayıcısında açıldıysa istek uygulamadan yapılmış olabilir.
@@ -138,7 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (link.type === 'recovery') setRecovery(true);
     } catch (e) {
       Alert.alert('Bağlantı açılamadı', authErrorText(e));
-    }
+    } });
   }, [verifyLink]);
 
   const confirmLink = useCallback(async () => {

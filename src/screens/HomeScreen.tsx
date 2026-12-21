@@ -248,8 +248,12 @@ export default function HomeScreen() {
     const onReturn = () => {
       const r = billingReturn();
       if (r) requested.current = true;
-      if (r === 'ok') { Alert.alert('Ödeme alındı', 'Üyeliğin başladı. Teşekkürler!'); setPlans(false); load(); }
-      if (r === 'fail') Alert.alert('Ödeme tamamlanmadı', 'Kartından ücret alınmadı. Tekrar deneyebilirsin.');
+      // Adres çubuğundaki yazı kanıt değildir: üyelik yalnız sunucudan okununca söylenir
+      if (r === 'ok') {
+        setPlans(false);
+        load().then((n) => { if (n.kind === 'ready' && billingStatus(n.me) === 'active') Alert.alert('Üyeliğin etkin', 'Paketin bu hesapta açık.'); });
+      }
+      if (r === 'fail') Alert.alert('Ödeme tamamlanmadı', 'Tekrar deneyebilirsin.');
     };
     onReturn();
     // Sayfa yeniden yüklenmeden dönüş (ödeme penceresi adresi değiştirip haber verir)

@@ -3,9 +3,11 @@
 // Seçim cihazda kalır (AsyncStorage). Alan değişince ana ekran baştan yüklenir (WorkspaceProvider anahtarı).
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { switchWorkspace, workspaceKey, type WorkspaceState } from './workspaceState';
 
-let current: string | null = null;
-export const getWorkspace = () => current;
+let current: WorkspaceState = { id: null, turn: 0 };
+export const getWorkspace = () => current.id;
+export const getWorkspaceKey = () => workspaceKey(current);   // bellek sahibi (cached.ts): her geçişte değişir
 
 const storeKey = (uid: string) => `clinic.workspace.v1.${uid}`;
 
@@ -19,29 +21,29 @@ const WorkspaceCtx = createContext<Ctx>({ id: null, switchTo: () => {}, takePend
 export const useWorkspace = () => useContext(WorkspaceCtx);
 
 export function WorkspaceProvider({ userId, children }: { userId: string; children: React.ReactNode }) {
-  const [id, setId] = useState<string | null | undefined>(undefined);   // undefined: cihazdaki seçim okunuyor
+  const [state, setState] = useState<WorkspaceState | undefined>(undefined);   // undefined: cihazdaki seçim okunuyor
   const pending = useRef<Pending>(null);
   useEffect(() => {
     let live = true;
     AsyncStorage.getItem(storeKey(userId)).catch(() => null).then((v) => {
       if (!live) return;
-      current = v || null;
-      setId(v || null);
+      current = switchWorkspace(current, v || null);
+      setState(current);
     });
-    return () => { live = false; current = null; };
+    return () => { live = false; current = switchWorkspace(current, null); };
   }, [userId]);
   const switchTo = useCallback((next: string | null, then?: Pending) => {
-    current = next;
+    current = switchWorkspace(current, next);
     pending.current = then ?? null;
     (next ? AsyncStorage.setItem(storeKey(userId), next) : AsyncStorage.removeItem(storeKey(userId))).catch(() => {});
-    setId(next);
+    setState(current);
   }, [userId]);
   const takePending = useCallback(() => { const p = pending.current; pending.current = null; return p; }, []);
-  const value = useMemo(() => ({ id: id ?? null, switchTo, takePending }), [id, switchTo, takePending]);
-  if (id === undefined) return null;
+  const value = useMemo(() => ({ id: state?.id ?? null, switchTo, takePending }), [state, switchTo, takePending]);
+  if (!state) return null;
   return (
     <WorkspaceCtx.Provider value={value}>
-      <React.Fragment key={id ?? 'default'}>{children}</React.Fragment>
+      <React.Fragment key={workspaceKey(state)}>{children}</React.Fragment>
     </WorkspaceCtx.Provider>
   );
 }

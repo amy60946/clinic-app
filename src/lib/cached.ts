@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useAuth } from './auth';
-import { getWorkspace } from './workspace';
+import { getWorkspaceKey } from './workspace';
 import { EMPTY, Snap, cacheOwner, cachedAge, hasCached, refreshCached, setCached, snapshot, subscribe } from './cacheCore';
 
 export { dropCached, fetchCached, mutateCached, peekCached, prefetch, refreshCached, setCached, staleCached } from './cacheCore';
@@ -8,7 +8,7 @@ export { dropCached, fetchCached, mutateCached, peekCached, prefetch, refreshCac
 // Belleğin sahibi: uzmanın kimliği + seçili hesap (çalışma alanı). Çıkışta ya da hesap değişince bellek boşalır.
 // Kanca dışından (ör. danışan açılmadan ön okuma) önbelleğe dokunan kod önce bunu çağırır.
 export function claimCache(uid: string | null | undefined) {
-  cacheOwner(uid ? `${uid}|${getWorkspace() ?? ''}` : null);
+  cacheOwner(uid ? `${uid}|${getWorkspaceKey()}` : null);
 }
 
 // Ekran kancası: önce eldeki veri, ekran her açıldığında arkada yenileme ("Moyo Mercek: G2", 7 Aralık 2026; kurallar cacheCore.ts).
