@@ -3,7 +3,7 @@ import { View, Text, Pressable, Modal, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 import { Card, Toggle, SmallButton } from '../components/ui';
-import { nudgeDeviceOn, nudgesEnabled, setNudgesEnabled, devicePermission, enableNotifications, primerAnswered, type NudgePermission } from '../lib/nudges';
+import { readServerTips, writeServerTips, nudgeDeviceOn, nudgesEnabled, setNudgesEnabled, devicePermission, enableNotifications, primerAnswered, type NudgePermission } from '../lib/nudges';
 
 // Hatırlatmaların iki arayüz parçası (uzaktan ayar bayrağı `lifecycle_nudges`; docs/arastirma/bildirim-benchmark.md M3, 5.9):
 // izin açıklaması (ilk davetten sonra, sistem izin penceresinden önce) ve Ayarlar › Bildirimler.
@@ -39,18 +39,48 @@ export function NudgePrimer({ visible, userId, onClose }: { visible: boolean; us
   );
 }
 
-// Ayarlar › Bildirimler: tek anahtar (kullanıcı başına bu cihazda, varsayılan açık) + sessiz saat satırı. Hatırlatma yalnız
-// mobil cihazlarda planlandığı için blok web'de görünmez. Cihaz izni yoksa buradan istenir.
+// Web'de cihaz izni ve yerel kopya yok. Tercihi doğrudan sunucudan oku.
+function ServerTips() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const load = async () => {
+    setBusy(true);
+    const value = await readServerTips();
+    setOn(value);
+    setFailed(value === null);
+    setBusy(false);
+  };
+  useEffect(() => { void load(); }, []);
+  const save = async (value: boolean) => {
+    setBusy(true);
+    const ok = await writeServerTips(value);
+    if (ok) setOn(value);
+    setFailed(!ok);
+    setBusy(false);
+  };
+  return <Card style={{ gap: 10 }}>
+    <View style={styles.row}>
+      <Text style={styles.label}>Hatırlatmalar ve ipuçları</Text>
+      {busy ? <Text style={styles.small}>Bekle…</Text> : on === null
+        ? <SmallButton label="Yeniden dene" onPress={load} />
+        : <Toggle value={on} onChange={save} />}
+    </View>
+    {failed && !busy && <Text style={styles.small}>{on === null ? 'Tercih yüklenemedi.' : 'Tercih kaydedilemedi. Yeniden dene.'}</Text>}
+  </Card>;
+}
+
 export function NudgeSettings({ userId }: { userId: string }) {
   const [on, setOn] = useState(true);
   const [perm, setPerm] = useState<NudgePermission | null>(null);
   useEffect(() => {
+    if (!nudgeDeviceOn) return;
     let live = true;
     nudgesEnabled(userId).then((v) => { if (live) setOn(v); });
     devicePermission().then((v) => { if (live) setPerm(v); });
     return () => { live = false; };
   }, [userId]);
-  if (!nudgeDeviceOn) return null;
+  if (!nudgeDeviceOn) return <ServerTips key={userId} />;
   const toggle = (v: boolean) => { setOn(v); setNudgesEnabled(userId, v); };
   const allow = async () => {
     if (perm === 'denied') return DENIED();

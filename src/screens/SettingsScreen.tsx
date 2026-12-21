@@ -14,8 +14,7 @@ import { useAppearance, APPEARANCE_OPTIONS, APPEARANCE_SUPPORTED, type Appearanc
 import { tick } from '../lib/haptics';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
-import { LayoutToggle, isPad, useLayout } from '../lib/layout';
-import { nudgeDeviceOn } from '../lib/nudges';
+import { LayoutToggle, isPad, tabletLabel, useLayout } from '../lib/layout';
 import TeamCard, { PersonalCodeCard } from './TeamCard';
 import { WorkspaceSheet, PERSONAL_LABEL } from './WorkspaceSheet';
 import { NudgeSettings } from './NudgeParts';
@@ -52,7 +51,7 @@ export default function SettingsScreen({
   initialPage = null, invites, onInvites,
 }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; verified: boolean; legalOn: boolean;
-  nudges?: boolean;   // uzaktan ayar `lifecycle_nudges` açık: Bildirimler (iOS ve Android)
+  nudges?: boolean;   // yerel veya sunucu hatırlatmaları açık
   onBack: () => void; onChanged: () => void; onPlans: () => void; onOpenClient: (c: Client) => void; onSample: () => void;
   onLegal: () => void; onGuide: () => void; onLogout: () => void; onDelete: () => void; onLeft: () => void;
   initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)
@@ -144,7 +143,7 @@ export default function SettingsScreen({
   const responsible = (c: Client) => (c.clinician_id ? (c.clinician_id === me.id ? 'sen' : c.clinician_name || team.find((m) => m.id === c.clinician_id)?.name || '') : '');
   const waiting = invites ? invites.filter((i) => ['sent', 'opened', 'claimed'].includes(i.status)).length : 0;
   const hasClinic = !solo || me.workspaces !== undefined;
-  const notifOn = !!nudges && nudgeDeviceOn;
+  const notifOn = !!nudges;
 
   const groups: Row[][] = [
     [
@@ -160,7 +159,7 @@ export default function SettingsScreen({
       { key: 'invites', icon: 'mail-outline', title: 'Davetlerim', value: waiting > 0 ? `${waiting} yanıt bekliyor` : undefined, on: () => go('invites') },
       { key: 'clients', icon: 'people-outline', title: 'Danışanlar', value: `${clients.length}`, on: () => go('clients') },
       // Görünüm (7 Aralık 2026): renk seçimi her platformda; iPad'de ayrıca web / iPad düzeni
-      ...(APPEARANCE_SUPPORTED || isPad ? [{ key: 'layout', icon: 'contrast-outline' as const, title: 'Görünüm', value: isPad ? `${appearanceLabel} · ${mode === 'web' ? 'Web' : 'iPad'}` : appearanceLabel,
+      ...(APPEARANCE_SUPPORTED || isPad ? [{ key: 'layout', icon: 'contrast-outline' as const, title: 'Görünüm', value: isPad ? `${APPEARANCE_SUPPORTED ? appearanceLabel + ' · ' : ''}${mode === 'web' ? 'Web' : tabletLabel}` : appearanceLabel,
         on: () => go('layout'), testID: 'account-row-layout' }] : []),
     ],
     [
@@ -316,6 +315,7 @@ export default function SettingsScreen({
       case 'layout':
         return (
           <>
+            {APPEARANCE_SUPPORTED && <>
             <Text style={[styles.section, styles.first]}>Renk</Text>
             <View style={styles.group} accessibilityRole="radiogroup">
               {APPEARANCE_OPTIONS.map((o, i) => {
@@ -333,12 +333,13 @@ export default function SettingsScreen({
               })}
             </View>
             <Text style={[styles.small, { marginTop: 8 }]}>Sistem: cihazının görünüm ayarını izler. Yalnız renkler değişir.</Text>
+            </>}
             {isPad && (
               <>
                 <Text style={styles.section}>Düzen</Text>
                 <Card style={{ gap: 10 }}>
                   <View style={{ alignItems: 'flex-start' }}><LayoutToggle /></View>
-                  <Text style={styles.small}>Web: solda menü. iPad: üstte bölüm seçici.</Text>
+                  <Text style={styles.small}>Web: solda menü. {tabletLabel}: üstte bölüm seçici.</Text>
                 </Card>
               </>
             )}

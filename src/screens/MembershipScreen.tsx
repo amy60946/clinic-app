@@ -1,3 +1,4 @@
+import { subscriptionStore, subscriptionUrls } from '../lib/platformRules';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,7 +22,7 @@ import { errorText } from '../lib/errors';
 const APPLE_EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-const SOURCE: Record<string, string> = { app_store: 'App Store', revenuecat: 'App Store', manual: 'klinik anlaşması' };
+const SOURCE: Record<string, string> = { app_store: 'App Store', play_store: 'Google Play', revenuecat: 'Üyelik', manual: 'klinik anlaşması' };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Web'de satış yok (kullanıcı kararı 22 Ekim 2026): fiyatların üstündeki bilgi
 const WEB_BUY_NOTE = 'Satın alma iPhone ya da iPad\'deki Moyo Mercek uygulamasından yapılır. Üyelik hesabına bağlıdır; web\'de de geçerli olur.';
@@ -163,13 +164,15 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     ?? (mine && (me.plan === 'solo' || me.plan === 'clinic') ? me.plan : null);
   const myPeriod: Period | null = subPlan?.period ?? periodOfProduct(sub?.productId) ?? (!sub && mine ? me.billing_period ?? null : null);
   const myPlan = subPlan ?? plans.find((p) => p.package === myPkg && p.period === myPeriod);
-  const appStoreMember = mine && (me.billing_source === 'app_store' || me.billing_source === 'revenuecat');
+  const source = sub ? subscriptionStore(store.storeKind, store.storeKind) : subscriptionStore(me.billing_source, store.storeKind);
+  const storeMember = mine && (!!source || me.billing_source === 'revenuecat');
   // Pencere yalnız yönetilecek bir App Store aboneliği varken açılır; yoksa (deneme, anlaşmalı klinik) eski davranış
-  const sheetReady = cancelFlow && owner && !!myPkg && (!!sub || appStoreMember);
+  const sheetReady = cancelFlow && owner && !!myPkg && (!!sub || storeMember);
 
   // Apple'ın abonelik sayfası (iptal, sürdürme, ödeme yöntemi); kapanınca mağaza durumu ve üyelik yeniden okunur
   const openApple = async () => {
-    await openAppleSubscriptions(me.id);
+    if (source && source !== store.storeKind && android) await Linking.openURL(subscriptionUrls[source]).catch(() => {});
+    else await openAppleSubscriptions(me.id);
     await refreshSub(true);
     onChanged();
   };
@@ -283,10 +286,16 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                 </View>
               )}
 
-              {status === 'active' && (me.billing_source === 'app_store' || me.billing_source === 'revenuecat') && !ios && (
+              {mine && source === 'app_store' && !ios && (
                 <Text style={[styles.small, { marginTop: 12 }]}>Üyeliğin App Store üzerinden alındı; iPhone/iPad'de Ayarlar › Apple Hesabı › Abonelikler'den yönetilir.</Text>
               )}
 
+              {mine && source === 'play_store' && (
+                <Text style={[styles.small, { marginTop: 12 }]}>Üyeliğini Google Play › Ödemeler ve abonelikler › Abonelikler bölümünden yönetebilirsin.</Text>
+              )}
+              {storeMember && !source && (
+                <Text style={[styles.small, { marginTop: 12 }]}>Üyeliğini satın aldığın mağazanın abonelikler bölümünden yönetebilirsin.</Text>
+              )}
               {(shop || sheetReady) && (
                 <View style={styles.links}>
                   {shop && (
@@ -322,7 +331,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
       </ScrollView>
       {sheetReady && !!myPkg && (
         <ManageSheet
-          visible={manageOpen} web={!ios} onClose={() => setManageOpen(false)}
+          visible={manageOpen} source={source} web={!ios} onClose={() => setManageOpen(false)}
           summary={{
             name: PACKAGES[myPkg].full, period: myPeriod, seats: myPlan?.seat_limit ?? null, price: myPlan ? priceOf(myPlan) : null,
             until: sub ? sub.expiresAt : me.period_end ?? null,
@@ -333,7 +342,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           onRestore={shop || store.storePreview ? restore : undefined}
           onHelp={onHelp}
           onExit={openApple}
-          onResume={() => { track('membership.resume'); openApple(); }}
+          onResume={source ? () => { track('membership.resume'); openApple(); } : undefined}
         />
       )}
     </SafeAreaView>
@@ -374,7 +383,7 @@ function StatusCard({ me, status, owner, store: st }: {
       : until ? (renews ? `${dateText(until)} tarihinde yenilenir` : `${dateText(until)} tarihine kadar açık; yenilenmeyecek`)
       : 'Etkin';
     // kaynak adı satır sonunda bölünmez ("App / Store"), satır "·" ile başlamaz
-    if (me.billing_source) text += `\u00a0· ${(SOURCE[me.billing_source] ?? me.billing_source).replace(/ /g, '\u00a0')}`;
+    if (me.billing_source) text += `\u00a0· ${(SOURCE[subscriptionStore(st ? store.storeKind : me.billing_source, store.storeKind) ?? me.billing_source] ?? me.billing_source).replace(/ /g, '\u00a0')}`;
   } else {
     icon = 'lock-closed-outline';
     title = 'Üyeliğin sona erdi';
