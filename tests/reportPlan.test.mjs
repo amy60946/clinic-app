@@ -1,7 +1,7 @@
 // Rapor standardı (ortak sozlesme/rapor.md §14): eylem planı, sayısal özet, NAP güven aralığı, evre kopması, baskı içeriği.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTrend, buildDayView, nap } from '../src/lib/trendCore.ts';
+import { buildTrend, buildDayView, cdc, nap } from '../src/lib/trendCore.ts';
 import { sampleTrendInput } from '../src/lib/trendSample.ts';
 import { behaviorChart } from '../src/lib/trendCharts.ts';
 import { buildTrendHtml } from '../src/lib/trendHtml.ts';
@@ -99,6 +99,21 @@ test('plan: olumsuz değişim düşmez, kapalı kayıtta kayıt sürdür denmez,
   assert.ok(!actionPlan(off).some((x) => /kayıt da aynı biçimde/.test(x.action)));
   const w4 = actionPlan(buildTrend({ ...src(), weeks: 4 })).filter((x) => x.kind === 'few');
   assert.ok(w4.some((x) => /Bu rapor 4 haftalık/.test(x.basis))); assert.ok(!w4.some((x) => /aksadığını/.test(x.action) ));
+});
+
+test('CDC boş haftalarda takvim konumunu kullanır; süren eğilim değişim sayılmaz', () => {
+  const c = cdc([10, 9, 8], [6, 5, 4, 3, 2], true, [0, 1, 2], [7, 8, 9, 10, 11]);
+  assert.equal(c.beyond, 0); assert.equal(c.baseTrend, 'good');
+  assert.deepEqual(cdc([8, 9, 8], [3, 3, 3, 3, 3], true), cdc([8, 9, 8], [3, 3, 3, 3, 3], true, [0, 1, 2], [3, 4, 5, 6, 7]));
+});
+
+test('"Bugün olmadı" işaretli davranış "kayıt yok" değildir; yedi olumsuz davranışın hepsi planda', () => {
+  const r = src(), id = r.behaviors[1].id;
+  const t = buildTrend({ ...r, weeks: 12, incidents: r.incidents.filter((i) => i.behavior_id !== id), noneDays: [{ day: '2026-12-01', behavior_id: id }, { day: '2026-12-02', behavior_id: id }] });
+  assert.ok(t.emptyBehaviors.some((x) => /2 gün "Bugün olmadı" işaretli/.test(x)));
+  const l = long(), bad = l.behaviors.find((c) => c.title === 'Kardeşine vurma');
+  const p = actionPlan({ ...l, behaviors: [...Array(8).keys()].map((k) => ({ ...bad, id: `b${k}`, title: `D${k}` })) });
+  assert.equal(p.length, PLAN_MAX); for (let k = 0; k < 8; k++) assert.ok(p.some((x) => x.topic.includes(`D${k}`)), `D${k}`);
 });
 
 test('gün görünümünün sayısal özeti yalnız raporun günlerini sayar', () => {

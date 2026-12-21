@@ -57,11 +57,13 @@ export function actionPlan(t: TrendReport): PlanRow[] {
     const u = unitOf(c), change = c.downGood ? 'artış' : 'azalma';
     if (c.result === 'bad' && strong(c)) {
       const r4 = c.r4 && c.r4.side === (c.downGood ? 'above' : 'below') ? c.r4 : null;
+      const vals = c.values.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0);
+      const rec4 = vals.length >= 4 && vals[vals.length - 4] !== c.values.length - 4 ? 'kayıtlı ' : '';
       const last4 = c.values.filter((v): v is number => v !== null).slice(-4);
       const since = r4?.since ?? null;
       const from = since ? t.weeks[since - 1]?.start : null;
       bad.push({ kind: 'bad', topic: c.title, section: 1,
-        basis: r4 && c.band ? `Haftalık değer ilk 4 haftada ${rng([...c.band])}, son 4 haftada ${rng(last4)} ${u}.`
+        basis: r4 && c.band ? `Haftalık değer ilk 4 haftada ${rng([...c.band])}, son 4 ${rec4}haftada ${rng(last4)} ${u}.`
           : `Haftalık ortanca ${half(median(c.compared!.a))} ${u}, sonra ${half(median(c.compared!.b))} ${u}.`,
         action: `${from ? `${cap(change)} ${longDate(from)} haftasında başladı: o` : 'O'} dönemde evde neyin değiştiğini aileyle çıkarın.${
           !c.logging ? ' Ebeveyn kaydını açın.' : !c.kinds.includes('abc') ? ' Olayın öncesini ve sonrasını görmek için ABC kaydını açın.' : ' ABC kayıtlarında olayın hemen öncesine birlikte bakın.'}`,
@@ -140,14 +142,21 @@ export function actionPlan(t: TrendReport): PlanRow[] {
   if (noDef.length) { why.push(`${noDef.length === 1 ? q(noDef[0].title) : `${cap(cnt(noDef.length))} hedef davranış`} için gözlenebilir tanım yazılmamış.`); what.push('Neyin olay sayılacağını, neyin sayılmayacağını açıklamaya yazın.'); }
   const wr = t.behaviors.reduce((s, c) => ({ n: s.n + c.written.n, total: s.total + c.written.total }), { n: 0, total: 0 });
   if (wr.total >= 5 && (wr.total - wr.n) / wr.total >= 0.2) { why.push(`${wr.total} olayın ${poss(wr.total - wr.n)} strateji yazılmadan kaydedildi.`); what.push('Aileden her olayda uyguladığı stratejiyi seçmesini isteyin.'); }
-  const hollow = t.behaviors[0]?.hollow.filter((x, k) => x && t.behaviors.some((c) => c.values[k] !== null)).length ?? 0;
+  const hollow = t.behaviors[0]?.hollow.filter((x, k) => x && t.behaviors.some((c) => c.started <= t.weeks[k].end)).length ?? 0;
   if (t.mode === 'weeks' && hollow >= 2) { why.push(`${cap(cnt(hollow))} haftada 4 günden az işlem var.`); what.push('Kaydın aksadığı günleri ve nedenini sorun.'); }
   const empty = t.behaviors.reduce((s, c) => s + (c.daily?.count.empty ?? 0), 0);
   if (t.mode === 'days' && empty && !why.length) { why.push('Bazı günlerde kayıt yok.'); what.push('Olay olmayan günde "Bugün olmadı" işaretlensin.'); }
-  if (t.emptyBehaviors.length) { why.push(`${cap(cnt(t.emptyBehaviors.length))} hedef davranışta bu dönemde kayıt yok.`); what.push('Davranış olmadı mı, kaydedilmedi mi, sorun.'); }
+  const empty0 = t.emptyBehaviors.filter((x) => x.includes('kayıt yok')).length;
+  if (empty0) { why.push(`${cap(cnt(empty0))} hedef davranışta bu dönemde kayıt yok.`); what.push('Davranış olmadı mı, kaydedilmedi mi, sorun.'); }
   if (why.length) record.push({ kind: 'record', topic: 'Kayıt', section: 1, basis: why.join(' '), action: what.join(' '), who: 'Uzman ve aile, seansta', on: in2, check: 'Bu eksikler tamamlandı mı?' });
 
   // Öncelik sırası: olumsuz değişim, destek, kayıt az, izlenecek, kayıt kalitesi, sürdürülecek. "Kayıt" ve bir "sürdür" satırına yer kalır.
+  // Altıdan çok olumsuz davranışta kalanlar son satırda adlarıyla toplanır
+  if (bad.length > PLAN_MAX) {
+    const rest = bad.splice(PLAN_MAX - 1);
+    bad.push({ ...rest[0], topic: andList(rest.map((x) => x.topic)), basis: 'Bu davranışlar da olumsuz yönde değişti; sayıları bölüm 1\'de.',
+      action: 'Bu davranışlarda da evde neyin değiştiğini aileyle çıkarın.', check: 'Başlangıç aralığına dönmeyenler için müdahale belirleyin.' });
+  }
   const main = [...bad, ...support, ...few, ...watch];
   const tail = [...record, ...good];
   const keep = Math.max(PLAN_MAX - Math.min(tail.length, 2), bad.length);   // olumsuz değişim hiç düşmez
