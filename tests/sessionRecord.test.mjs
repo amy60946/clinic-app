@@ -84,3 +84,17 @@ test('ev ödevi eklenir, aynı madde ikilenmez, öteki cihazınki kalır', () =>
   assert.deepEqual(addHomework(REC.homework, [g2, REC.homework[0]]).map((h) => h.id), ['s1', 'g1']);
   assert.deepEqual(mergeRecord(REC, { homework: [g2] }).homework.map((h) => h.id), ['g1', 's1']);
 });
+
+test('yazma sürerken pencere kapanırsa değişiklik "bekliyor" sayılır ve hata sonrası yinelenir', async () => {
+  let fail; const seen = [];
+  const saver = createRecordSaver((p) => { seen.push(p); return seen.length === 1 ? new Promise((_, no) => { fail = no; }) : Promise.resolve(); });
+  saver.ready();
+  saver.change({ observation: 'son' });
+  saver.flush();
+  assert.equal(saver.dirty(), true);
+  const again = saver.flush();
+  fail(new Error('ağ'));
+  assert.equal(await again, true);
+  assert.deepEqual(seen, [{ observation: 'son' }, { observation: 'son' }]);
+  assert.equal(saver.dirty(), false);
+});

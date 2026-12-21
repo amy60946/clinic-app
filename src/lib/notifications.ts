@@ -84,7 +84,7 @@ export async function registerForPush(opts: { prompt?: boolean } = {}): Promise<
 
 async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
   if (Platform.OS === 'web') return 'unavailable';
-  await dropStaleToken();
+  await dropStaleTokens();
   if (!(await pushEnabled())) return 'off';
   try {
     await ensureAndroidChannel();
@@ -105,21 +105,26 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
 }
 
 // Önceki çıkışta sunucudan silinemeyen anahtar: oturum açıkken yeniden denenir (silinene kadar saklanır)
-async function dropStaleToken() {
-  const stale = await AsyncStorage.getItem(STALE_KEY);
-  if (!stale) return;
-  const { error } = await supabase.rpc('unregister_push_token', { p_token: stale });
-  if (!error) await AsyncStorage.removeItem(STALE_KEY);
+async function staleTokens(): Promise<string[]> {
+  try { const v = JSON.parse((await AsyncStorage.getItem(STALE_KEY)) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+async function dropStaleTokens() {
+  const all = await staleTokens();
+  if (!all.length) return;
+  const left: string[] = [];
+  for (const t of all) if ((await supabase.rpc('unregister_push_token', { p_token: t })).error) left.push(t);
+  await (left.length ? AsyncStorage.setItem(STALE_KEY, JSON.stringify(left)) : AsyncStorage.removeItem(STALE_KEY));
 }
 
 // Çıkışta ya da uzman kapatınca: bu cihaza artık push gitmez (uygulama içi liste sürer)
 export async function unregisterPush() {
+  if (Platform.OS === 'web') return;
   const token = await AsyncStorage.getItem(TOKEN_KEY);
   if (!token) return;
   const { error } = await supabase.rpc('unregister_push_token', { p_token: token });
-  if (!error) { await AsyncStorage.multiRemove([TOKEN_KEY, STALE_KEY]); return; }
+  if (!error) { await AsyncStorage.removeItem(TOKEN_KEY); return; }
   // Sunucu silemedi (ağ yok): anahtar cihazda geçersiz kılınır, bu cihaza bildirim düşmez; sunucudaki satır sonraki açılışta silinir
-  await AsyncStorage.setItem(STALE_KEY, token);
+  await AsyncStorage.setItem(STALE_KEY, JSON.stringify([...new Set([...(await staleTokens()), token])].slice(-5)));
   await AsyncStorage.removeItem(TOKEN_KEY);
   await Notifications.unregisterForNotificationsAsync().catch(() => {});
 }

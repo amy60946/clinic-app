@@ -515,9 +515,8 @@ export default function HomeScreen() {
   };
 
   const logout = async () => {
-    // Çıkmadan önce bekleyen kullanım olayları gönderilir ve bu cihaza push kapatılır
+    // Çıkmadan önce bekleyen kullanım olayları gönderilir (bildirim anahtarını signOut siler)
     await flush().catch(() => {});
-    await unregisterPush().catch(() => {});
     if (userId) await clearNudges(userId);   // bu cihazda planlı hatırlatma kalmasın
     signOut();
   };

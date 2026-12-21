@@ -4,6 +4,7 @@ import * as Linking from 'expo-linking';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { storeLogOut } from './store';
+import { unregisterPush } from './notifications';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
 import {
   openLinkGuarded, AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type OtpLink,
@@ -272,6 +273,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     setRecovery(false);
     setPasswordChange(false);
+    await unregisterPush().catch(() => {});   // çıkışın her yolunda: bu cihaza artık bu hesabın bildirimi düşmez
     const { error } = await supabase.auth.signOut();
     // Ağ yoksa bile yerel oturumu kapat
     if (error) await supabase.auth.signOut({ scope: 'local' });

@@ -710,6 +710,9 @@ const DEFAULTS: Record<string, Row> = {
 // anahtarları, işlev adı ve parametre adları) kaydedilir; gerçek şemayla karşılaştırmak için. Önizlemede kendiliğinden kapalı.
 const apiLog = (e: Row) => { const l = (globalThis as any).__apiLog; if (Array.isArray(l)) l.push(e); };
 
+// Denetim: window.__fail = ['clinic_session_records', …] verilen tablo / işlev ağ hatası döndürür (tools/qa)
+const cut = (name: string) => typeof window !== 'undefined' && !!(window as { __fail?: string[] }).__fail?.includes(name);
+
 class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
   private filters: ((r: Row) => boolean)[] = [];
   private keys: string[] = [];
@@ -801,7 +804,7 @@ class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
   }
 
   then<A = any, B = never>(ok?: ((v: any) => A | PromiseLike<A>) | null, fail?: ((e: any) => B | PromiseLike<B>) | null) {
-    return new Promise((r) => setTimeout(r, 60)).then(() => this.run()).then(ok, fail);
+    return new Promise((r) => setTimeout(r, 60)).then(() => (cut(this.table) ? { data: null, error: { message: 'Failed to fetch' } } : this.run())).then(ok, fail);
   }
 }
 
@@ -1095,6 +1098,7 @@ function workspaceRpc(name: string, args: Row, uid: string): { data: any; error:
 async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Err }> {
   apiLog({ rpc: name, args: Object.keys(args) });
   await new Promise((r) => setTimeout(r, 120));
+  if (cut(name)) return { data: null, error: { message: 'Failed to fetch' } };
   sync();
   const me = myProfile();
   const uid = sess()?.user.id;

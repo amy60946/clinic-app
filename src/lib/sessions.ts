@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import type { Session, SessionRecord, SessionRequest, Room, Availability, SessionSettings, ExternalEvent, Busy, SessionKind, SessionMode, SessionStatus } from './sessionCore';
 import { DEFAULT_SETTINGS } from './sessionCore';
 import { probeOnce } from './probe';
+import { WS_PIN } from './workspaceState';
 import { mergeRecord, type RecordPatch } from './sessionRecord';
 
 export class SessionsNotInstalled extends Error {}
@@ -99,11 +100,17 @@ export async function sendFamilyNote(sessionId: string, note: string): Promise<{
   const { data, error } = await supabase.rpc('clinic_session_family_note', { p_session: sessionId, p_note: note.trim() });
   return check(data as { saved: boolean; notified: boolean }, error);
 }
-export async function loadRecords(ids: string[]): Promise<Record<string, SessionRecord>> {
+// `ws`: isteğin ait olduğu çalışma alanı (verilmezse seçili alan). Seans penceresi açıkken hesap değişirse son kayıt eski alana gider.
+export type Workspace = string | null;
+const pin = <T,>(q: T, ws?: Workspace): T => {
+  const h = q as { setHeader?: (k: string, v: string) => T };
+  return ws === undefined || !h.setHeader ? q : h.setHeader(WS_PIN, ws ?? '');
+};
+export async function loadRecords(ids: string[], ws?: Workspace): Promise<Record<string, SessionRecord>> {
   if (!ids.length) return {};
   const out: Record<string, SessionRecord> = {};
   for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await supabase.from('clinic_session_records').select('*').in('session_id', ids.slice(i, i + 200));
+    const { data, error } = await pin(supabase.from('clinic_session_records').select('*').in('session_id', ids.slice(i, i + 200)), ws);
     for (const r of check((data ?? []) as SessionRecord[], error)) out[r.session_id] = r;
   }
   return out;
@@ -136,18 +143,17 @@ export async function deleteSession(id: string, scope: 'one' | 'following' = 'on
 // hazır gündem. Kısmi yazma işlevi (clinic_session_record_patch) sunucuda yoksa kayıt yazmadan hemen önce yeniden okunur ve
 // değişen alanlar üstüne konarak tam kayıt gönderilir (eski işlev gönderilmeyen alanı boşaltıyor). Okunamazsa yazılmaz, hata döner.
 let patchMissing = false;
-export async function saveRecordFields(sessionId: string, patch: RecordPatch, seed: RecordPatch = {}): Promise<void> {
-  const read = async () => (await loadRecords([sessionId]))[sessionId] ?? null;
-  let cur: SessionRecord | null | undefined;
-  if (Object.keys(seed).length) { cur = await read(); if (!cur) patch = { ...seed, ...patch }; }
+export async function saveRecordFields(sessionId: string, patch: RecordPatch, seed: RecordPatch = {}, ws?: Workspace): Promise<void> {
+  const read = async () => (await loadRecords([sessionId], ws))[sessionId] ?? null;
+  if (Object.keys(seed).length && !(await read())) patch = { ...seed, ...patch };
   if (!Object.keys(patch).length) return;
   if (!patchMissing) {
-    const { error } = await supabase.rpc('clinic_session_record_patch', { p_session: sessionId, p: patch });
+    const { error } = await pin(supabase.rpc('clinic_session_record_patch', { p_session: sessionId, p: patch }), ws);
     if (error?.code !== 'PGRST202') return check(undefined, error);
     patchMissing = true;
   }
-  if (cur === undefined) cur = await read();
-  const { error } = await supabase.rpc('clinic_session_record_save', { p_session: sessionId, p: mergeRecord(cur, patch) });
+  const cur = await read();   // yazmadan hemen önce, taze
+  const { error } = await pin(supabase.rpc('clinic_session_record_save', { p_session: sessionId, p: mergeRecord(cur, patch) }), ws);
   check(null, error);
 }
 // Dolu saatler: seçili alandaki seanslar + ekibin başka çalışma alanlarındaki seansları (yalnız "dolu"; ortak akislar.md 21)

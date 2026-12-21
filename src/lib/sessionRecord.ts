@@ -30,7 +30,7 @@ export type SaverState = 'saving' | 'pending' | 'saved' | 'error';
 export type RecordSaver = {
   ready(): void;                         // kayıt okundu (ya da kaydın olmadığı kesin)
   change(patch: RecordPatch): boolean;   // false: kayıt henüz okunmadı, değişiklik alınmadı
-  dirty(): boolean;
+  dirty(): boolean;                      // yazılmayı bekleyen ya da yazılmakta olan değişiklik var
   flush(): Promise<boolean>;             // bekleyen her şey yazıldıysa true
   discard(): void;
 };
@@ -58,10 +58,13 @@ export function createRecordSaver(save: (patch: RecordPatch) => Promise<void>, o
       onState('pending');
       return true;
     },
-    dirty,
+    dirty: () => dirty() || !!flying,
     async flush() {
-      while (flying) await flying;
-      return dirty() ? write() : true;
+      for (;;) {
+        while (flying) await flying;
+        if (!dirty()) return true;
+        if (!(await write())) return false;   // yazarken gelen değişiklik de bitene kadar döner
+      }
     },
     discard() { waiting = {}; },
   };

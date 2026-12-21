@@ -300,7 +300,9 @@ type SuggestionRow = Partial<Suggestion> & { tasks: { title: string } | null; ro
   routine_icon?: string | null; routine_position?: number | null; routine_key?: string | null };
 
 export async function listSuggestions(linkId: string): Promise<Suggestion[]> {
-  const q = (cols: string) => supabase.from('clinic_task_suggestions').select(cols).eq('link_id', linkId).order('created_at', { ascending: false });
+  // sayfa sayfa: satır sınırının dışında kalan taslak gönderim özetinde görünmeden aileye gidebilirdi
+  const q = (cols: string) => fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('clinic_task_suggestions').select(cols).eq('link_id', linkId)
+    .order('created_at', { ascending: false }).order('id').range(a, b));
   let res: { data: unknown[] | null; error: { code?: string; message: string } | null } = await q(SUGGESTION_COLS + ROUTINE_COLS + CHANGE_COLS);
   // Takip planı yeniden tasarımı, rutin v2 ya da ayrıntı sütunları henüz yoksa daha eski alanlarla listele
   if (missingCol(res.error)) res = await q(SUGGESTION_COLS + ROUTINE_COLS);

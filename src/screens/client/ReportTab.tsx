@@ -66,10 +66,15 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const [example, setExample] = useState(false);
   const emit = useCoachEmit();
 
+  const [stale, setStale] = useState(false);   // yenilenemedi: ekrandaki eski veri okunur ama yazdırılmaz, aileye gönderilmez
   const load = useCallback(async (fresh = false) => {
     if (data.sample) { setSrc({ state: 'ok', src: await loadSampleSource(today) }); return; }
     setSrc((s) => (s.state === 'ok' ? s : { state: 'loading' }));
-    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) { setSrc((s) => (s.state === 'ok' ? s : { state: 'error', text: `Veri okunamadı, rapor gösterilmiyor. ${errorText(e)}` })); }
+    setStale(false);
+    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) {
+      setStale(true);
+      setSrc((s) => (s.state === 'ok' ? s : { state: 'error', text: `Veri okunamadı, rapor gösterilmiyor. ${errorText(e)}` }));
+    }
   }, [client.link_id, client.child_id, today, data]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!data.sample) markReportSeen(me.id); track('report.trend_open', { weeks: DEFAULT_WEEKS }); }, []);
@@ -193,7 +198,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
         <View style={styles.headButtons}>
-          <CoachTarget id="report.open">{src.state !== 'error' && <SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || (src.state === 'ok' && !t)} />}</CoachTarget>
+          <CoachTarget id="report.open">{!stale && src.state !== 'error' && <SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || (src.state === 'ok' && !t)} />}</CoachTarget>
           {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
         </View>
       </View>
@@ -229,6 +234,12 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
         {FAMILY_VIEW && <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />}
       </View>
 
+      {stale && src.state === 'ok' && (
+        <Card style={{ gap: 10 }}>
+          <Text style={styles.body}>Rapor yenilenemedi; aşağıdaki veri eski olabilir. Yenilenene kadar yazdırma ve aileye gönderme kapalı.</Text>
+          <SmallButton label="Yeniden dene" onPress={() => load(true)} />
+        </Card>
+      )}
       {src.state === 'loading' ? <Card><Text style={styles.body}>Rapor hazırlanıyor…</Text></Card>
         : src.state === 'error' ? <Card style={{ gap: 10 }}><Text style={styles.body}>{src.text}</Text><SmallButton label="Yeniden dene" onPress={() => load(true)} /></Card>
         : !t ? <Card><Text style={styles.body} testID="report-days-empty">Verisi 4 haftadan az rutin ya da hedef davranış yok.</Text></Card>
@@ -281,7 +292,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
                     ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
                     : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
-                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed || !t} />
+                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed || !t || stale} />
                 {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
                   : !previewed ? <Text style={styles.small}>Göndermeden önce raporu aç.</Text> : null}
                 {result && (

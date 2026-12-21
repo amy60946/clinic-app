@@ -83,3 +83,20 @@ test('seans kaydı: işlev yoksa kayıt okunup tam yazılır; okunamazsa hiçbir
   await saveRecordFields('s1', { worked: 'yeni' });
   assert.deepEqual(calls.at(-1).args.p, { attendees: ['Çocuk'], observation: 'eski', worked: 'yeni', next_step: '', agenda: [], homework: [] });
 });
+
+test('öneriler sayfa sayfa okunur: eski taslak gönderim özetinin dışında kalmaz', async () => {
+  setServer((q) => (q.table === 'clinic_task_suggestions' ? { data: Array.from({ length: Math.max(0, Math.min(q.range[1] + 1, 1100) - q.range[0]) }, (_, i) => ({ id: `s${q.range[0] + i}`, status: 'draft' })) } : {}));
+  assert.equal((await loadHomework(C, [], '2026-12-21')).drafts, 1100);
+});
+
+test('eski sunucuda tam yazma, kısmi deneme sürerken öteki cihazın yazdığını da korur', async () => {
+  let obs = 'ilk';
+  setServer((q) => {
+    if (q.rpc === 'clinic_session_record_patch') return { data: null, error: { code: 'PGRST202', message: 'yok' } };
+    if (q.table) { const r = { data: [{ session_id: 's2', attendees: [], observation: obs, worked: null, next_step: null, agenda: [], homework: [] }] }; obs = 'öteki cihaz'; return r; }
+    return {};
+  });
+  await saveRecordFields('s2', { worked: 'ben' }, { agenda: [{ text: 'hazır', done: false }] });
+  assert.equal(calls.at(-1).args.p.observation, 'öteki cihaz');
+  assert.deepEqual(calls.at(-1).args.p.agenda, []);
+});

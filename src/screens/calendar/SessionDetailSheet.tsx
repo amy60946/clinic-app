@@ -17,7 +17,8 @@ import {
   type Session, type SessionRecord, type Room, type AgendaItem, type HomeworkItem, type Prep, feeText } from '../../lib/sessionCore';
 import { loadLinkSessions, loadRecords, saveRecordFields, setSessionStatus, deleteSession, loadOpenRequests, sessionChangesSupported, sendFamilyNote,
   type RequestAction, type Conflict } from '../../lib/sessions';
-import { createRecordSaver, addHomework, type RecordFields, type RecordPatch } from '../../lib/sessionRecord';
+import { getWorkspace } from '../../lib/workspace';
+import { createRecordSaver, type RecordSaver, addHomework, type RecordFields, type RecordPatch } from '../../lib/sessionRecord';
 import RequestCard from './RequestCard';
 import PrepView from './PrepView';
 import { useTopics, TopicInline, TopicPill } from '../client/Topics';
@@ -51,6 +52,15 @@ export default function SessionDetailSheet(p: {
       {p.session && <Body key={p.session.id} {...p} session={p.session} closer={closer} />}
     </Modal>
   );
+}
+
+// Pencere dışarıdan kapandıysa sorulacak yer kalmaz: kısa aralarla üç kez denenir
+async function saveLate(saver: RecordSaver): Promise<boolean> {
+  for (const wait of [0, 3000, 10000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    if (await saver.flush()) return true;
+  }
+  return false;
 }
 
 type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
@@ -145,13 +155,13 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   const [saved, setSaved] = useState(false);   // bu açılışta kayıt yazıldı (kaydı olan seans silinmez)
   const latest = useRef({ note: false, agenda: 0, homework: 0 });
   latest.current = { note: !!(observation || worked || nextStep), agenda: agenda.length, homework: homework.length };
-  const [saver] = useState(() => createRecordSaver(async (patch) => {
-    await saveRecordFields(session.id, patch, seed.current);
+  const [saver] = useState(() => { const ws = getWorkspace(); return createRecordSaver(async (patch) => {   // kayıt, pencerenin açıldığı alana gider
+    await saveRecordFields(session.id, patch, seed.current, ws);
     seed.current = {};
     savedAny.current = true;
     if (!tracked.current) { tracked.current = true; track('session.record', latest.current); }
     if (alive.current) setSaved(true);
-  }, (x) => { if (alive.current) setSaveState(x); }));
+  }, (x) => { if (alive.current) setSaveState(x); }); });
   const loadHw = useCallback((c: Client, tasks: Task[] | Promise<Task[]>) => {
     setHwErr(false);
     return loadHomework(c, tasks, today).then(setHw).catch(() => { setHw(null); setHwErr(true); });
@@ -222,7 +232,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
     alive.current = false;
     if (timer.current) clearTimeout(timer.current);
     // pencere başka yoldan kapandıysa (hesap değişti, bildirim başka ekran açtı): bekleyen değişiklik yine yazılır
-    if (saver.dirty()) saver.flush().then((ok) => { if (ok) onChangedRef.current(); });
+    if (saver.dirty()) saveLate(saver).then((ok) => { if (ok) onChangedRef.current(); else Alert.alert('Seans notu kaydedilemedi', 'Son yazdıkların bağlantı olmadığı için kaydedilemedi. Seansı açıp kontrol et.'); });
   }, [saver]);
   // Pencereden çıkan her yol (kapat, düzelt, danışanı aç, rapor) önce bekleyeni yazar; yazılamazsa sorar
   const leave = useCallback(async (go: () => void) => {
@@ -429,6 +439,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
             await sendHomework(client.link_id, hold, false);
             const sent = (hw.items ?? []).filter((i) => !i.hold.every((id) => hold.includes(id)))
               .map((i): HomeworkItem => ({ kind: i.kind === 'module' ? 'module' : i.kind === 'goal' ? 'goal' : 'suggestion', id: i.key, title: i.title }));
+            setHw(null);   // eski liste yeniden gönderilemesin; tazesi aşağıda okunur
             // Aileye gitti: bundan sonraki hata yalnız seans kaydınındır; "Yeniden dene" kaydı yeniler, aileye ikinci kez gitmez
             const next = addHomework(homework, sent);
             setHomework(next);

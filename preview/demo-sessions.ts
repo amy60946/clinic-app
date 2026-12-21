@@ -137,7 +137,7 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
   const seen = (s: Row | undefined) => !!s && !!me && (sessionVisible('clinic_sessions', s, me, db, c.linkVisible) ?? false);
 
   if (!me && name.startsWith('clinic_')) {
-    if (['clinic_session_create', 'clinic_session_update', 'clinic_session_set_status', 'clinic_session_delete', 'clinic_session_record_save', 'clinic_busy',
+    if (['clinic_session_create', 'clinic_session_update', 'clinic_session_set_status', 'clinic_session_delete', 'clinic_session_record_save', 'clinic_session_record_patch', 'clinic_busy',
          'clinic_session_request_answer', 'clinic_session_family_note',
          'clinic_session_settings', 'clinic_session_settings_save', 'clinic_room_save', 'clinic_package_save', 'clinic_waitlist_save', 'clinic_waitlist_offer',
          'clinic_calendar_feed', 'clinic_calendar_source_save', 'clinic_external_event_mark'].includes(name)) return fail('Uzman hesabı gerekli');
@@ -270,6 +270,14 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
       const notify = !!v && (!last || Date.parse(last) < Date.now() - 10 * 60e3);
       if (notify) { cur.note_to_family_notified_at = nowIso(); familyNotify(s, 'session_note', 'Seans notu', `Uzmanın ${when(s.starts_at).slice(0, 5)} seansı için not bıraktı.`); }
       return ok({ saved: !!v, notified: notify });
+    }
+    case 'clinic_session_record_patch': {   // yalnız gönderilen alanlar yazılır (ortak: aynı adlı işlev)
+      const s = db.clinic_sessions.find((x: Row) => x.id === a.p_session);
+      if (!seen(s)) return fail('session_not_found');
+      let cur = db.clinic_session_records.find((r: Row) => r.session_id === s.id);
+      if (!cur) db.clinic_session_records.push(cur = { session_id: s.id, clinic_id: s.clinic_id, attendees: [], observation: null, worked: null, next_step: null, agenda: [], homework: [] });
+      Object.assign(cur, Object.fromEntries(Object.entries(a.p ?? {}).map(([k, v]) => [k, v === '' ? null : v])), { author_id: me!.id, updated_at: nowIso() });
+      return ok(cur.updated_at);
     }
     case 'clinic_session_record_save': {
       const s = db.clinic_sessions.find((x: Row) => x.id === a.p_session);
