@@ -229,6 +229,16 @@ async function login(b, who) {
   await p.evaluate(() => localStorage.removeItem('demo.membership'));
   }
   await closeTop(p); await closeTop(p, true);
+  // Kurum paketi (ortak sozlesme/kurumsal.md §3; önizlemede demo.kurum): paket adı + uzman sayısı + bitiş, satın alma yok
+  await p.evaluate(() => localStorage.setItem('demo.kurum', '1'));
+  await p.reload(); await p.waitForTimeout(2500);
+  await step(p, 'membership-kurum', async () => {
+    await account(p); await accountRow(p, 'Üyelik');
+    for (const t of ['Pro\'ya geç', 'Satın alımları geri yükle', 'Aboneliği yönet']) if (await visible(p, t).count()) throw new Error(`kurum paketinde "${t}" görünüyor`);
+  }, 'Kurum paketi · 25 uzman');
+  await closeTop(p); await closeTop(p, true);
+  await p.evaluate(() => localStorage.removeItem('demo.kurum'));
+  await p.reload(); await p.waitForTimeout(2500);
   await step(p, 'calendar', async () => { await go(p, 'calendar'); });
   // Görünümler: telefonda tek düğmeli menü (Liste · Gün · Çoklu gün · Ay; Liste ile açılır), genişte dörtlü seçici
   for (const v of PHONE ? ['day', 'multi', 'month', 'list'] : ['day', 'week', 'month', 'list']) {

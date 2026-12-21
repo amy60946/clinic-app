@@ -7,7 +7,8 @@ import { colors, radius, glass, pageBg } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES } from '../lib/billing';
+  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES,
+  OrgPlan, loadOrgPlan, isContractPlan, orgPlanName } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
 import { track } from '../lib/track';
@@ -61,7 +62,12 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   // Android: Google Play satın alması (store.android.ts, RevenueCat) açılana kadar satış yok. Play kuralı gereği başka
   // ödeme yoluna yönlendiren metin ("iPhone'dan al") gösterilmez; düğmenin yerinde "Yakında" (docs/android/README.md).
   const android = Platform.OS === 'android';
-  const shop = ios && owner && store.storeEnabled;
+  // Kurum paketi (ortak sozlesme/kurumsal.md §3): sözleşmeyle gelir, App Store'dan satılmaz; satın alma, geri yükleme ve
+  // abonelik yönetimi gösterilmez, paket adı + koltuk + bitiş tarihi gösterilir. org null = kurum bağı yok ya da işlev yok.
+  const [org, setOrg] = useState<OrgPlan | null>(null);
+  useEffect(() => { let on = true; loadOrgPlan().then((o) => { if (on) setOrg(o); }); return () => { on = false; }; }, [me.clinic_id]);
+  const contract = isContractPlan(me, org);
+  const shop = ios && owner && store.storeEnabled && !contract;
   // İptal öncesi akış (uzaktan ayar `cancel_flow`, yoksa kapalı): "Aboneliği yönet" önce kendi penceremizi açar
   // (membership/ManageSheet). Mağazadaki durum (yenileme kapatıldı / ödeme alınamadı) yalnız sahipte ve bayrak açıkken okunur.
   const cancelFlow = useClientConfig().flag(CANCEL_FLOW_FLAG);
@@ -167,7 +173,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   const source = sub ? subscriptionStore(store.storeKind, store.storeKind) : subscriptionStore(me.billing_source, store.storeKind);
   const storeMember = mine && (!!source || me.billing_source === 'revenuecat');
   // Pencere yalnız yönetilecek bir App Store aboneliği varken açılır; yoksa (deneme, anlaşmalı klinik) eski davranış
-  const sheetReady = cancelFlow && owner && !!myPkg && (!!sub || storeMember);
+  const sheetReady = cancelFlow && owner && !contract && !!myPkg && (!!sub || storeMember);
 
   // Apple'ın abonelik sayfası (iptal, sürdürme, ödeme yöntemi); kapanınca mağaza durumu ve üyelik yeniden okunur
   const openApple = async () => {
@@ -236,11 +242,13 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           )}
           {/* Ücretsiz planda durum, Ücretsiz kutusunun içinde (aile sayısı ve çubuk); öteki durumlar (yenileme tarihi, bitti) üstte kart */}
           {(!owner || status !== 'free') && (
-            <StatusCard me={me} status={status} owner={owner}
+            <StatusCard me={me} status={status} owner={owner} org={org} contract={contract}
               store={cancelFlow && owner && sub ? { billing: !!sub.billingIssueAt, willRenew: sub.willRenew, until: sub.expiresAt } : null} />
           )}
 
-          {!owner ? (
+          {contract ? (
+            <ContractCard me={me} org={org} owner={owner} />
+          ) : !owner ? (
             <Text style={[styles.body, { marginTop: 12 }]}>
               Üyeliği klinik sahibi{me.owner_name ? ` (${me.owner_name})` : ''} yönetir.
             </Text>
@@ -351,8 +359,8 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
 
 // store: App Store'daki güncel durum (bayrak `cancel_flow`, yalnız sahip). Sunucu kaydı gecikebilir; kart üstteki
 // iptal / ödeme bildirimiyle çelişmesin diye yenileme satırı mağazadaki duruma göre yazılır.
-function StatusCard({ me, status, owner, store: st }: {
-  me: ClinicianMe; status: 'free' | 'trial' | 'active' | 'expired'; owner: boolean;
+function StatusCard({ me, status, owner, org, contract, store: st }: {
+  me: ClinicianMe; status: 'free' | 'trial' | 'active' | 'expired'; owner: boolean; org?: OrgPlan | null; contract?: boolean;
   store?: { billing: boolean; willRenew: boolean; until: string | null } | null;
 }) {
   let icon: keyof typeof Ionicons.glyphMap = 'time-outline';
@@ -374,6 +382,14 @@ function StatusCard({ me, status, owner, store: st }: {
     icon = 'lock-closed-outline';
     title = 'Ekip erişimi kapalı';
     text = `Klinik ${PRO.name} pakete geçti; bu pakette yalnız klinik sahibi panele erişir. Klinik sahibi Klinik paketini seçince erişimin geri gelir.`;
+  } else if (status === 'active' && contract) {
+    // Kurum paketi: yenileme yok, sözleşme bitişi (ends_on) ve erişimin kapandığı gün (period_end = access_until)
+    icon = 'business-outline';
+    title = orgPlanName(org, me);
+    const until = org?.access_until ?? me.period_end;
+    text = org?.stage === 'bitti'
+      ? `Kurum anlaşması sona erdi.${until ? ` Erişim ${dateText(until)} tarihine kadar açık.` : ''}`
+      : org?.ends_on ? `Anlaşma ${dateText(org.ends_on)} tarihine kadar geçerli.` : until ? `${dateText(until)} tarihine kadar açık.` : 'Etkin';
   } else if (status === 'active') {
     icon = 'checkmark-circle-outline';
     title = `${packageName(me)}${me.billing_period ? ` · ${me.billing_period === 'yearly' ? 'Yıllık' : 'Aylık'}` : ''}`;
@@ -401,6 +417,35 @@ function StatusCard({ me, status, owner, store: st }: {
 }
 
 // Fark tablosu: fark tek satır (Aile), öteki satırlar iki planda da açık; Pro sütunu açık lacivert zeminde
+// Kurum paketinin ayrıntısı: kurum adı, koltuk kullanımı, tarihler; satın alma yok. Fiyat, kota ve iletişim bilgisi
+// sunucudan gelmez (clinic_org_plan yalnız bunları döndürür).
+function ContractCard({ me, org, owner }: { me: ClinicianMe; org: OrgPlan | null; owner: boolean }) {
+  const seats = org?.seat_limit ?? me.seat_limit;
+  const used = me.member_count ?? null;
+  const rows: [string, string][] = [];
+  if (org?.org) rows.push(['Kurum', org.org]);
+  rows.push(['Uzman', used != null ? `${used} / ${seats}` : `${seats} uzmana kadar`]);
+  rows.push(['Aile', 'Sınırsız']);
+  if (org?.starts_on) rows.push(['Başlangıç', dateText(org.starts_on)]);
+  if (org?.ends_on) rows.push(['Anlaşma bitişi', dateText(org.ends_on)]);
+  if (org?.access_until) rows.push(['Erişim', `${dateText(org.access_until)} tarihine kadar`]);
+  return (
+    <View style={styles.contract}>
+      {rows.map(([k, v]) => (
+        <View key={k} style={styles.contractRow}>
+          <Text style={styles.contractKey}>{k}</Text>
+          <Text style={styles.contractVal}>{v}</Text>
+        </View>
+      ))}
+      <Text style={[styles.small, { marginTop: 10 }]}>
+        {owner
+          ? 'Bu paket kurum anlaşmasıyla gelir; App Store\'dan satın alınmaz ve kendiliğinden yenilenmez. Uzatmak ya da uzman sayısını değiştirmek için kurumunla görüş.'
+          : `Paket kurum anlaşmasıyla gelir${me.owner_name ? `; klinik sahibi ${me.owner_name}` : ''}.`}
+      </Text>
+    </View>
+  );
+}
+
 function CompareTable({ rows }: { rows: { label: string; free?: string; pro?: string }[] }) {
   const cell = (v: string | undefined, pro: boolean) => (v
     ? <Text style={[styles.cellText, pro && styles.cellPro]}>{v}</Text>
@@ -518,6 +563,10 @@ const styles = StyleSheet.create({
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...glass.controlFloat },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
+  contract: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, marginTop: 12, ...glass.card },
+  contractRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6 },
+  contractKey: { fontSize: 14, color: colors.muted },
+  contractVal: { fontSize: 14, color: colors.text, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
   status: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 16, marginTop: 8, ...glass.card },
   statusTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   table: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16, ...glass.card },

@@ -84,7 +84,7 @@ export const hasAccess = (me: ClinicianMe) => me.access ?? me.active;
 // plan 'trial': deneme kalktı (kullanıcı kararı 7 Aralık 2026); sunucu yine dönerse (free_plans SQL'i uygulanmamış sunucu ya da yönetimin
 // verdiği süre) sayaçsız "Sınırsız erişim" denir
 export const packageName = (me: ClinicianMe) =>
-  me.plan === 'solo' ? PRO.name : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Sınırsız erişim' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
+  me.plan === 'solo' ? PRO.name : me.billing_source === 'manual' ? 'Kurum' : me.plan === 'clinic' ? 'Klinik' : me.plan === 'trial' ? 'Sınırsız erişim' : me.plan === 'free' ? 'Ücretsiz' : 'Kurumsal';
 // Ücretsiz plan özeti: "2 / 3 aile" (sunucu alanları yoksa boş)
 export const familyUsage = (me: ClinicianMe) => (me.family_limit ? `${me.family_count ?? 0} / ${me.family_limit} aile` : '');
 
@@ -124,3 +124,31 @@ export type Buyer = { name: string; surname: string; identityNumber: string; gsm
 export const startWebCheckout = (planId: string, buyer: Buyer) =>
   call<{ token: string; checkoutFormContent: string }>('iyzico-start', { plan_id: planId, buyer });
 export const cancelWeb = () => call<{ ok: boolean }>('iyzico-cancel', {});
+
+// Kurum paketi (ortak sozlesme/kurumsal.md §3; sunucu proposed/20261222110000_kurum_mercek_uyelik.sql `clinic_org_plan()`):
+// kurum_10 / 25 / 50 / 100, yıllık, sözleşmeyle (billing_source 'manual'); App Store'dan satılmaz, uygulama yalnız gösterir.
+// İşlev sunucuda yoksa ya da klinik kuruma bağlı değilse null. Koltuk sayısı her zaman sunucunun seat_limit'i (10'dan fazla olabilir).
+export type OrgPlan = {
+  plan_id: string;
+  seat_limit: number;
+  org: string;
+  kind: 'okul' | 'isveren' | 'merkez' | 'diger' | string;
+  stage: string;
+  starts_on: string | null;
+  ends_on: string | null;
+  access_until: string | null;
+};
+export async function loadOrgPlan(): Promise<OrgPlan | null> {
+  try {
+    const { data, error } = await supabase.rpc('clinic_org_plan');
+    if (error || !data || typeof data !== 'object') return null;
+    const o = data as OrgPlan;
+    return o.plan_id ? { ...o, seat_limit: Number(o.seat_limit) } : null;
+  } catch {
+    return null;
+  }
+}
+// Sözleşmeyle gelen üyelik: kurum bağı ya da sunucunun 'manual' kaynağı (işlev yokken de satın alma gösterilmez)
+export const isContractPlan = (me: ClinicianMe, org?: OrgPlan | null) => !!org || me.billing_source === 'manual';
+export const orgPlanName = (org: OrgPlan | null | undefined, me: ClinicianMe) =>
+  `Kurum paketi · ${org?.seat_limit ?? me.seat_limit ?? 10} uzman`;
