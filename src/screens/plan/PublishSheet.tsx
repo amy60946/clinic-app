@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { IconButton } from '../../components/ui';
 import type { PubItem } from '../../lib/planCore';
@@ -95,7 +95,7 @@ function Body({ items, groups, onClose, onSend }: {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
@@ -104,10 +104,10 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   groupText: { fontSize: 12, fontWeight: '700', color: colors.text, flexShrink: 1 },
   hidden: { fontSize: 11, color: colors.privateFg },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow.card },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...glass.card },
   box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  boxOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  boxOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   itemTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
-  cta: { height: 50, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  cta: { height: 50, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

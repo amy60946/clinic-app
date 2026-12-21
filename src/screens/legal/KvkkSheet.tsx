@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { Card, Label, Input, Cta, IconButton, Notice, InlineLink } from '../../components/ui';
 import {
   KvkkKind, KvkkRequest, KVKK_KINDS, KVKK_NEEDS_DETAIL, KVKK_STATUS, kvkkNo, myKvkkRequests, createKvkkRequest, openLegal,
@@ -77,7 +77,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
                 <View style={{ gap: 8 }}>
                   {KVKK_KINDS.map((x) => (
                     <Pressable key={x.kind} onPress={() => setKind(x.kind)} accessibilityRole="radio" accessibilityState={{ selected: kind === x.kind }}
-                      style={[styles.option, kind === x.kind && styles.optionOn]}>
+                      style={[styles.option, kind === x.kind ? glass.cardEdge : glass.card, kind === x.kind && styles.optionOn]}>
                       <Ionicons name={kind === x.kind ? 'radio-button-on' : 'radio-button-off'} size={20} color={kind === x.kind ? colors.ink : colors.faint} />
                       <Text style={[styles.optionText, { flex: 1 }]}>{x.label}</Text>
                     </Pressable>
@@ -118,7 +118,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   status: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 },
   statusTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', ...shadow.card, paddingHorizontal: 12, paddingVertical: 11 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 12, paddingVertical: 11 },
   optionOn: { borderColor: colors.ink, borderWidth: 1.5 },
   optionText: { fontSize: 14, fontWeight: '600', color: colors.text },
   list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },

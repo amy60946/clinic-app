@@ -4,7 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, shadow } from '../../theme';
 import { IconButton, Notice } from '../../components/ui';
 import { useActionMenu } from '../../components/ActionMenu';
 import type { Client, ClinicianMe, Member } from '../../lib/clinic';
@@ -489,25 +489,25 @@ function SideCards({ today, todayList, weekStats, asked, due, nameOf, onOpen, wi
 }
 
 const st2 = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, ...glass.card },
 });
 
 const L = StyleSheet.create({
-  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 8, backgroundColor: colors.bg },
+  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 8, backgroundColor: 'transparent' },
   titleRow: { marginTop: 12, flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5, lineHeight: 34, color: colors.text },
   sub: { marginTop: 2, fontSize: 15, lineHeight: 20, color: colors.muted },
   round: { backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
   whoBtn: { height: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 220, ...shadow.card },
   whoText: { fontSize: 14, fontWeight: '600', color: colors.ink, flexShrink: 1 },
-  fabToday: { position: 'absolute', left: 16, height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, justifyContent: 'center', ...shadow.float },
-  fabAdd: { position: 'absolute', right: 16, height: 52, paddingLeft: 16, paddingRight: 20, borderRadius: 26, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6, ...shadow.float },
+  fabToday: { position: 'absolute', left: 16, height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, justifyContent: 'center', ...glass.controlFloat },
+  fabAdd: { position: 'absolute', right: 16, height: 52, paddingLeft: 16, paddingRight: 20, borderRadius: 26, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6, ...glass.inkFloat },
   webDate: { flexDirection: 'row', alignItems: 'center', gap: 10, flexGrow: 1, minWidth: 0 },
   webHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 16 },
   webBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
-  seg: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: 10, padding: 3, gap: 2 },
+  seg: { flexDirection: 'row', ...glass.control, backgroundColor: colors.inset, borderRadius: 10, padding: 3, gap: 2 },
   segItem: { height: 32, paddingHorizontal: 14, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.card, ...shadow.card },
-  webAdd: { height: 36, paddingLeft: 10, paddingRight: 14, borderRadius: 10, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  webAdd: { height: 36, paddingLeft: 10, paddingRight: 14, borderRadius: 10, ...glass.ink, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 4 },
 });
 

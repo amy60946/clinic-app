@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import { useLayout } from '../../lib/layout';
 import { Label, Empty, Notice, DifficultyBadge } from '../../components/ui';
 import {
@@ -454,10 +454,10 @@ function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: 
 const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 const styles = StyleSheet.create({
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, height: 46, marginTop: 4, ...shadow.card },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, height: 46, marginTop: 4, ...glass.card },
   searchInput: { flex: 1, fontSize: 15, color: colors.text },
   sub: { fontSize: 12, color: colors.muted, lineHeight: 17, marginTop: 8 },
-  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow.card },
+  card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...glass.card },
   cardTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   meta: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, marginTop: 2 },
@@ -465,11 +465,11 @@ const styles = StyleSheet.create({
   routines: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   // hazır rutin kartı: kataloğun renk tonu (tint) kullanılmaz, beyaz kart (yeni görünüm: renk yalnız veride)
   routine: { borderRadius: radius.md, padding: 14, gap: 4, minHeight: 112 },
-  routineFill: { backgroundColor: colors.card, ...shadow.card },
+  routineFill: { backgroundColor: colors.card, ...glass.card },
   routineIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   newRoutine: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.faint, justifyContent: 'center' },
   link: { fontSize: 13, fontWeight: '600', color: colors.ink },
-  pkg: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  pkg: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   pkgHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   pkgBar: { height: 6, borderRadius: 3, backgroundColor: colors.inset, overflow: 'hidden', marginTop: 4 },
   pkgFill: { height: 6, backgroundColor: colors.ok },

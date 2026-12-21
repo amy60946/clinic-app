@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, Difficulty } from '../../theme';
+import { colors, radius, Difficulty, glass } from '../../theme';
 import { track } from '../../lib/track';
 import type { Category } from '../../lib/clinic';
 import {
@@ -231,6 +231,6 @@ const st = StyleSheet.create({
   stepTitle: { fontSize: 13.5, color: colors.text, flex: 1, minWidth: 0 },
   cta: { height: 44, marginTop: 4, alignSelf: 'flex-start', paddingHorizontal: 18 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 4 },
-  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card },
+  chip: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, ...glass.control, backgroundColor: colors.card },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
 });

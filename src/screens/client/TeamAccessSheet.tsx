@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Switch, Alert, StyleSheet, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { IconButton } from '../../components/ui';
 import { Client, ClinicianMe, Member, assignClient, setResponsible } from '../../lib/clinic';
 import { track } from '../../lib/track';
@@ -98,12 +98,12 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '600', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card, ...shadow.card },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card, ...glass.card },
   h: { fontSize: 15, fontWeight: '600', color: colors.text },
   cap: { fontSize: 12, color: colors.muted },
   badge: { fontSize: 12, color: colors.ok, fontWeight: '600' },

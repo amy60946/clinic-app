@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg, shadow } from '../../theme';
 import { CoachSheetOverlay, CoachTarget, useCoachEmit } from '../../lib/coach';
 import { IconButton, Input } from '../../components/ui';
 import { formatTR } from '../../dates';
@@ -127,7 +127,7 @@ function Body({ goal, week, today, initialStatus, onClose, onSave }: {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
@@ -140,13 +140,13 @@ const styles = StyleSheet.create({
   warn: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: colors.amberBg, borderRadius: radius.sm, padding: 10 },
   scale: { flexDirection: 'row', gap: 6 },
   scaleBtn: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.card, backgroundColor: colors.card, ...shadow.card },
-  scaleOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  scaleOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   scaleNum: { fontSize: 15, fontWeight: '700', color: colors.text },
   seg: { flexDirection: 'row', backgroundColor: colors.line, borderRadius: 10, padding: 3, gap: 3 },
   segItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
-  segOn: { backgroundColor: colors.card },
+  segOn: { ...glass.control, backgroundColor: colors.card },
   segText: { fontSize: 13, fontWeight: '600', color: colors.muted },
   segTextOn: { color: colors.text, fontWeight: '700' },
-  cta: { height: 50, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  cta: { height: 50, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

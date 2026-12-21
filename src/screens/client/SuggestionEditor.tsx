@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Alert, Modal, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow, Difficulty, difficultyMeta, MAX_TASK_COINS } from '../../theme';
+import { colors, radius, shadow, Difficulty, difficultyMeta, MAX_TASK_COINS, glass, pageBg } from '../../theme';
 import { IconButton, Segmented, Toggle, Label } from '../../components/ui';
 import DateField from '../../components/DateField';
 import { categories, templates, Template } from '../../templates';
@@ -97,7 +97,7 @@ function TemplatePicker({ onClose, onNext, onCustom }: {
           </Pressable>
         )}
         <Text style={{ fontSize: 12, color: colors.muted, textAlign: 'center', marginBottom: 8 }}>Aradığını bulamadın mı?</Text>
-        <Pressable style={[styles.cta, picked.length > 0 && { backgroundColor: colors.inset }]} onPress={onCustom} accessibilityRole="button">
+        <Pressable style={[styles.cta, picked.length > 0 && { ...glass.control, backgroundColor: colors.inset }]} onPress={onCustom} accessibilityRole="button">
           <Text style={[styles.ctaText, picked.length > 0 && { color: colors.text }]}>
             <Text style={{ fontSize: 22, lineHeight: 22 }}>+ </Text>Yeni bir adım oluştur
           </Text>
@@ -210,7 +210,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
                 const on = category === c.id;
                 return (
                   <Pressable key={c.id} onPress={() => setCategory(c.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                    style={[styles.catChip, on && { backgroundColor: colors.ink }]}>
+                    style={[styles.catChip, on && { ...glass.ink, backgroundColor: colors.ink }]}>
                     <Text style={{ fontSize: 13, color: on ? colors.onInk : colors.text, fontWeight: on ? '700' : '500' }}>{c.emoji}  {c.label}</Text>
                   </Pressable>
                 );
@@ -235,7 +235,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
           style={[styles.input, { minHeight: 76, textAlignVertical: 'top' }]} />
 
         <Label>Çocuk ve ödül</Label>
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 10, ...shadow.card }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 10, ...glass.card }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={styles.initial}>
               <Text style={{ fontWeight: '700', color: colors.text }}>{(childName || '?').slice(0, 1).toLocaleUpperCase('tr-TR')}</Text>
@@ -348,7 +348,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
 function DayDot({ label, on, onPress, size }: { label: string; on: boolean; onPress: () => void; size: number }) {
   return (
     <Pressable onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }}
-      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.ink : colors.inset }}>
+      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', ...(on ? glass.ink : glass.control), backgroundColor: on ? colors.ink : colors.inset }}>
       <Text style={{ fontSize: label.length > 2 ? 11 : 13, fontWeight: '700', color: on ? colors.onInk : colors.text }}>{label}</Text>
     </Pressable>
   );
@@ -365,25 +365,25 @@ export function repeatSummary(kind: RepeatKind, days: number[]) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   // geniş ekranda (web, iPad "Web görünümü") alanlar bütün pencereye yayılmasın: Öner sayfasıyla aynı sütun
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   topTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46, ...shadow.card },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46, ...glass.card },
   catChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.card, ...shadow.card },
   skillHint: { fontSize: 12, color: colors.muted, marginTop: 8 },
   bottomPick: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, ...shadow.sheet, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.medium.bg, marginHorizontal: 20, marginTop: 12, padding: 12, borderRadius: radius.sm },
-  input: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, fontSize: 15, color: colors.text, ...shadow.card },
+  input: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, fontSize: 15, color: colors.text, ...glass.card },
   initial: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   coinBox: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.inset, borderRadius: radius.sm, paddingHorizontal: 12, height: 40 },
-  repeatBox: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 10, gap: 10, ...shadow.card },
+  repeatBox: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 10, gap: 10, ...glass.card },
   repeatHint: { fontSize: 12, color: colors.muted },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
   sub: { fontSize: 12, color: colors.muted, marginTop: 6, marginBottom: 6 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow.card },
+  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...glass.card },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28 },
-  cta: { height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  cta: { height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

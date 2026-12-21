@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg, shadow } from '../../theme';
 import { Card, Label, Empty, IconButton, Segmented, SmallButton } from '../../components/ui';
 import TopicCard from '../../components/TopicCard';
 import { RoutineBody } from '../../components/RoutineG1';
@@ -319,14 +319,14 @@ function Info({ k, v }: { k: string; v: string }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 4 },
   countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 },
   count: { flexShrink: 1, fontSize: 12.5, color: colors.muted },
-  add: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
+  add: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, ...glass.ink, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9 },
   addText: { color: colors.onInk, fontSize: 13, fontWeight: '700' },
   ghost: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8, ...shadow.card },
   ghostText: { color: colors.text, fontSize: 13, fontWeight: '600' },

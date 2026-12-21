@@ -3,7 +3,7 @@ import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet, Switch, Alert, Platform, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, pageBg } from '../theme';
 import { IconButton } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
 import { AppNotification, notificationChildren, pushEnabled, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
@@ -141,7 +141,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },

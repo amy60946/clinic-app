@@ -43,7 +43,13 @@ async function snap(p, name) {
   const calls = await p.evaluate(() => { const l = window.__apiLog || []; window.__apiLog = []; return l; });
   api.push(...calls.map((c) => ({ ...c, at: name })));
   const text = await p.evaluate(() => document.body.innerText.replace(/\n+/g, ' | ').slice(0, 260));
-  report.push({ name, file, text, squeezed: sq, overflow: d.overflow.slice(0, 6), overlap: d.overlap.slice(0, 6), errors: p.errs.splice(0), a11y });
+  // RECTS=1: her görünür öğenin yeri ve boyutu (yalnız görsel değişikliklerde önce / sonra birebir karşılaştırma için)
+  const rects = process.env.RECTS ? await p.evaluate(() => [...document.querySelectorAll('body *')].map((e) => {
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null;
+    return [e.tagName, e.getAttribute('data-testid') || e.getAttribute('aria-label') || '', Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join('|');
+  }).filter(Boolean)) : undefined;
+  report.push({ name, file, text, squeezed: sq, overflow: d.overflow.slice(0, 6), overlap: d.overlap.slice(0, 6), errors: p.errs.splice(0), a11y, rects });
+  if (process.env.RECTS) fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report));   // yarıda kalırsa da karşılaştırılabilsin
 }
 const visible = (p, text) => p.getByText(text, { exact: true }).filter({ visible: true });
 const onTop = (el) => { const r = el.getBoundingClientRect(); if (!r.width) return false; const h = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 10)); return !!h && (el === h || el.contains(h) || h.contains(el)); };
@@ -147,7 +153,7 @@ async function login(b, who) {
   return { ctx, p };
 }
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});   // PW_CHANNEL=chrome: kurulu Google Chrome (Playwright tarayıcısı yoksa)
   // 1) klinik sahibi, dolu hesap
   let { ctx, p } = await login(b, 'uzman');
   const subTab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true });

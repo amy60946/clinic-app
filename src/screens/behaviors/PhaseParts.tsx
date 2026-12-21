@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, GestureResponderEvent, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import { Cta, Input, IconButton } from '../../components/ui';
 import DateField from '../../components/DateField';
 import { SheetFrame, GhostButton } from '../training/parts';
@@ -314,8 +314,8 @@ const st = StyleSheet.create({
   error: { fontSize: 13, color: colors.danger, fontWeight: '600', flexShrink: 1 },
   linkRow: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   dayRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  dayChip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset },
-  dayChipOn: { borderColor: colors.ink, backgroundColor: colors.ink },
+  dayChip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.inset, ...glass.control, backgroundColor: colors.inset },
+  dayChipOn: { borderColor: colors.ink, ...glass.ink, backgroundColor: colors.ink },
   dayText: { fontSize: 14, fontWeight: '600', color: colors.text },
   dayTextOn: { color: colors.onInk },
   link: { color: colors.text, fontWeight: '700', textDecorationLine: 'underline', fontSize: 13.5 },

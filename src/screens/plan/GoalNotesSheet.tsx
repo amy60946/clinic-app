@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { IconButton, Input } from '../../components/ui';
 import type { PlanGoal } from '../../lib/plan';
 import type { Note } from '../../lib/clinic';
@@ -78,14 +78,14 @@ function Body({ goal, notes, canWrite, onClose, onAdd }: { goal: PlanGoal; notes
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: PRIVATE.bg, borderColor: PRIVATE.line, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 11, fontWeight: '700', color: PRIVATE.fg },
-  cta: { height: 46, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  cta: { height: 46, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   item: { backgroundColor: PRIVATE.card, borderWidth: 1, borderColor: PRIVATE.line, borderRadius: radius.sm, padding: 12, gap: 4 },
   meta: { fontSize: 11.5, fontWeight: '700', color: PRIVATE.fg },

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
-import { colors, radius } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { abcAudioUrl } from '../lib/clinic';
 import { track } from '../lib/track';
 
@@ -78,12 +78,12 @@ export default function AbcVoice({ path, durationMs, compact }: { path: string; 
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10, marginTop: 4 },
-  btn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  btn: { width: 36, height: 36, borderRadius: 18, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 12, fontWeight: '600', color: colors.text },
   track: { height: 4, borderRadius: 2, backgroundColor: colors.faint },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.ink },
   time: { fontSize: 12, color: colors.text, fontVariant: ['tabular-nums'] },
   err: { fontSize: 12, color: colors.muted, marginTop: 4 },
   compact: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.inset, borderRadius: radius.pill, paddingVertical: 3, paddingLeft: 3, paddingRight: 10 },
-  btnSmall: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  btnSmall: { width: 26, height: 26, borderRadius: 13, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });

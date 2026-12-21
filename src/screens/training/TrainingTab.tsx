@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import { useLayout } from '../../lib/layout';
 import { Card, Cta, Input, Notice, SmallButton, IconButton, Segmented, Empty } from '../../components/ui';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
@@ -652,11 +652,11 @@ const styles = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   backText: { color: colors.text, fontWeight: '600' },
-  pchip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.card, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 6 },
-  pchipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  pchip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.card, ...glass.control, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 11, paddingVertical: 6 },
+  pchipOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   pchipText: { fontSize: 13, color: colors.text, fontWeight: '600' },
   secHead: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 4 },
-  tcard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 16, padding: 14, ...shadow.card },
+  tcard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: 16, padding: 14, ...glass.card },
   tTitle: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   newText: { fontSize: 12, color: colors.danger, fontWeight: '600' },
   draft: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.amberBg, borderRadius: 10, padding: 10 },
@@ -668,18 +668,18 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 13.5, color: colors.muted, fontWeight: '600', textAlign: 'center' },
   tabTextOn: { color: colors.text, fontWeight: '700' },
   cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  sum: { flexGrow: 1, flexBasis: 200, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2, ...shadow.card },
+  sum: { flexGrow: 1, flexBasis: 200, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2, ...glass.card },
   prompt: { flexGrow: 1, flexBasis: 200, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 16, padding: 14, gap: 4, backgroundColor: colors.card },
   placeholder: { alignItems: 'center', gap: 6, paddingVertical: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 16 },
-  smallBtn: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  smallBtn: { ...glass.control, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
   smallBtnText: { fontSize: 13, fontWeight: '600', color: colors.text },
-  mrow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 16, ...shadow.card, paddingVertical: 8, paddingHorizontal: 10 },
+  mrow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 16, ...glass.card, paddingVertical: 8, paddingHorizontal: 10 },
   arrowSlot: { height: 32, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   trow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line },
   result: { backgroundColor: colors.inset, borderRadius: 10, padding: 12, gap: 4 },
   timeline: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.inset, borderRadius: 10, padding: 12 },
   tlDot: { width: 10, height: 10, borderRadius: 5, marginTop: 5 },
   opt: { borderWidth: 1.5, borderColor: colors.inset, borderRadius: 10, padding: 12, gap: 2, backgroundColor: colors.inset },
-  optOn: { borderColor: colors.ink, backgroundColor: colors.card },
+  optOn: { borderColor: colors.ink, ...glass.control, backgroundColor: colors.card },
   optTitle: { fontSize: 14, fontWeight: '700', color: colors.text, flexShrink: 1 },
 });

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../../../lib/tabSwipe';
-import { colors, radius, shadow } from '../../../theme';
+import { colors, radius, glass } from '../../../theme';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
 import { behaviorChart, routineChart, routineDash, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
@@ -811,7 +811,7 @@ const st = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.inset, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, maxWidth: '100%' },
   warn: { backgroundColor: colors.amberBg },
   badgeText: { fontSize: 12.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
-  summary: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 8, ...shadow.card },
+  summary: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 8, ...glass.card },
   summaryTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   summarySub: { fontSize: 12.5, fontWeight: '500', color: colors.muted },
   dgRow: { flexDirection: 'row', gap: 10, paddingVertical: 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -827,7 +827,7 @@ const st = StyleSheet.create({
   secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   secNumText: { color: colors.onInk, fontSize: 13, fontWeight: '800' },
   secTitle: { fontSize: 17, fontWeight: '700', color: colors.text, flexShrink: 1 },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 12, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 12, ...glass.card },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   cardTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   cardSub: { fontSize: 12.5, color: colors.muted },
@@ -872,7 +872,7 @@ const st = StyleSheet.create({
   stepAb: { fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'], marginTop: 2 } as object,
   stepLegend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4, marginTop: 8 },
   g1Mark: { height: 13, justifyContent: 'flex-end' },
-  seg: { flex: 1, maxWidth: 44, height: 10, borderRadius: 4, backgroundColor: colors.inset },
+  seg: { flex: 1, maxWidth: 44, height: 10, borderRadius: 4, ...glass.control, backgroundColor: colors.inset },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   legendText: { fontSize: 12.5, color: colors.text, flexShrink: 1 },
@@ -893,8 +893,8 @@ const st = StyleSheet.create({
   heatKey: { width: 12, height: 12, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   heatText: { fontSize: 12.5, color: colors.text, fontVariant: ['tabular-nums'] } as object,
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderRadius: radius.pill, backgroundColor: colors.inset, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' },
-  chipOn: { backgroundColor: colors.ink },
+  chip: { borderRadius: radius.pill, ...glass.control, backgroundColor: colors.inset, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' },
+  chipOn: { ...glass.ink, backgroundColor: colors.ink },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
   barHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   barRow: { gap: 4, paddingVertical: 4 },

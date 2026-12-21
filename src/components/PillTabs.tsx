@@ -6,7 +6,7 @@
 // kaydırılır. Geniş ekranda (web) sekmeler yan yana durur, kaydırma yok; `right` aynı satırın sağına konur (ör. ekleme düğmesi).
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, type LayoutChangeEvent } from 'react-native';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, shadow } from '../theme';
 import { hScrollGuard } from '../lib/tabSwipe';
 import { tick } from '../lib/haptics';
 
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 16, flexShrink: 0,
     borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card,
   },
-  pillOn: { backgroundColor: colors.ink },
+  pillOn: { ...glass.ink, backgroundColor: colors.ink },
   text: { fontSize: 14, fontWeight: '600', color: colors.text },
   textOn: { color: colors.onInk, fontWeight: '700' },
   // sayı küçük gri rozet; seçili hapta ink üstünde aynı ton (onInk), soluk dursun diye opaklık

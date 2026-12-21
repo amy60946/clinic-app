@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, Platform, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, pageBg } from '../theme';
 import { Cta, LinkText } from '../components/ui';
 import { useClientConfig, appVersion } from '../lib/clientConfig';
 
@@ -77,12 +77,12 @@ export function ConfigBanner() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', padding: 24 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1, marginBottom: 24 },
   icon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   title: { fontSize: 22, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   text: { fontSize: 14, color: colors.muted, textAlign: 'center', lineHeight: 21, marginTop: 8 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: colors.card, ...shadow.card, marginBottom: 12 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: colors.card, ...glass.card, marginBottom: 12 },
   bannerText: { flex: 1, fontSize: 13, color: colors.ink, lineHeight: 19 },
 });

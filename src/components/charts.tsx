@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Platform } from 'react-native';
 import Svg, { Rect, Line, Text as SvgText, Circle, Polyline } from 'react-native-svg';
-import { colors, shadow } from '../theme';
+import { colors, glass } from '../theme';
 
 // SVG metni web'de varsayılan olarak tırnaklı yazı tipine düşer; arayüzle aynı sistem yazı tipi
 const FONT = Platform.OS === 'web' ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : undefined;
@@ -175,7 +175,7 @@ export function RateBar({ rate }: { rate: number | null }) {
 
 export function Stat({ value, label, hint }: { value: string; label: string; hint?: string }) {
   return (
-    <View style={{ flexGrow: 1, flexBasis: 150, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2, ...shadow.card }}>
+    <View style={{ flexGrow: 1, flexBasis: 150, backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 2, ...glass.card }}>
       <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{value}</Text>
       <Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>{label}</Text>
       {hint ? <Text style={{ fontSize: 11, color: colors.muted, lineHeight: 15 }}>{hint}</Text> : null}

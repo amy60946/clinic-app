@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform, Animated, AccessibilityInfo } from 'react-native';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, shadow, glass } from '../theme';
 
 // Yaptırarak öğreten tur (kullanıcı istekleri 3 Kasım 2026: "yazılar kısa, hangi tuşla yapılacağı akışta, ekranın geri kalanına
 // hafif siyah perde, önemli kısımları örnek çocuk üzerinden yaptır"; "insanlar yazı okumuyor, gösterimi önceliklendir — Plana ekle,
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '800', color: colors.text },
   skip: { fontSize: 13, fontWeight: '600', color: colors.muted },
   text: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  next: { backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 9 },
+  next: { ...glass.ink, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 9 },
   nextText: { fontSize: 13, fontWeight: '800', color: colors.onInk },
   ghost: { paddingHorizontal: 8, paddingVertical: 9 },
   ghostText: { fontSize: 13, fontWeight: '600', color: colors.muted },

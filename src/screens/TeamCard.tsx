@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, Pressable, Alert, StyleSheet, Share, Platform } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { Card, Label, Input, SmallButton, Toggle } from '../components/ui';
 import {
   ClinicianMe, Member, Team, loadTeam, personalCode, requestMember, cancelTeamRequest, removeMember, leaveClinic,
@@ -205,7 +205,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
 }
 
 const styles = StyleSheet.create({
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 36, height: 36, borderRadius: 18, ...glass.control, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
   link: { fontSize: 13, fontWeight: '600', color: colors.ink },

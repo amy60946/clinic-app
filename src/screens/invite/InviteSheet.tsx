@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { Card, Label, Input, Cta, IconButton, Segmented, InfoText, Notice } from '../../components/ui';
 import PlanEditor from '../plan/PlanEditor';
 import { track } from '../../lib/track';
@@ -210,7 +210,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
@@ -219,14 +219,14 @@ const styles = StyleSheet.create({
   to: { fontSize: 15, fontWeight: '700', color: colors.ink },
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   code: { fontSize: 18, fontWeight: '800', letterSpacing: 3, color: colors.ink },
-  round: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 32, height: 32, borderRadius: 16, ...glass.control, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   secondary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: radius.md,
     borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.card, marginTop: 12 },
   secondaryText: { fontSize: 15, fontWeight: '700', color: colors.ink },
   status: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, padding: 14, marginBottom: 8 },
   statusTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   statusText: { fontSize: 13, color: colors.text, lineHeight: 18 },
-  planBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow.card },
+  planBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...glass.card },
   planTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
   scope: { fontSize: 13, fontWeight: '600', color: colors.ink, marginBottom: 6 },
 });

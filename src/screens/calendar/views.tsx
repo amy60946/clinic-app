@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import { hScrollGuard } from '../../lib/tabSwipe';
 import {
   KIND_LABEL, WEEKDAY_SHORT, WEEKDAY_TWO, layoutDay, trDay, trMinutes, trTime, endIso, timeRange, minToHhmm, dayHead, dayTitle, firstName, countable,
@@ -316,7 +316,7 @@ export function Legend({ ask, block }: { ask?: boolean; block?: boolean }) {
 }
 
 export const st = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.md, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, ...glass.card },
   dayHead: { height: 48, paddingLeft: 16, paddingRight: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dayTitle: { fontSize: 15, fontWeight: '600', lineHeight: 20, color: colors.text, flexShrink: 1 },
   todayTag: { height: 22, paddingHorizontal: 8, borderRadius: 11, backgroundColor: colors.ink, justifyContent: 'center' },

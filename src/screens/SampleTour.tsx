@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass } from '../theme';
 import type { Tab } from './client/ClientScreen';
 import type { CoachStep } from '../lib/coach';
 import { track } from '../lib/track';
@@ -270,10 +270,10 @@ export const TOUR: (CoachStep & { tab: Tab })[] = [
 ];
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, ...glass.card },
   cardTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   count: { fontSize: 13, fontWeight: '600', color: colors.muted },
-  fold: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
+  fold: { width: 32, height: 32, borderRadius: 16, ...glass.control, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   progress: { height: 6, borderRadius: 3, backgroundColor: colors.inset, overflow: 'hidden', marginTop: 10, marginBottom: 2 },
   progressFill: { height: '100%', borderRadius: 3, backgroundColor: colors.ok },
   wait: { fontSize: 11, fontWeight: '600', color: colors.privateFg, backgroundColor: colors.privateBg, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
@@ -285,9 +285,9 @@ const styles = StyleSheet.create({
   sampleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.sampleBg, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, borderWidth: 1, borderColor: colors.sampleEdge },
   initial: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   tag: { fontSize: 12, fontWeight: '600', color: colors.sampleFg, backgroundColor: colors.card, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
-  hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 10, ...shadow.card },
+  hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 10, ...glass.card },
   hintTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
   hintText: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  hintBtn: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.inset },
+  hintBtn: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, ...glass.control, backgroundColor: colors.inset },
   hintBtnText: { fontSize: 12, fontWeight: '600', color: colors.ink },
 });

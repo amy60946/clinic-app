@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import { stripSummary, shortDay, timeRange, trDay, type StripSummary } from '../../lib/sessionCore';
 import { loadOpenRequests, sessionChangesSupported } from '../../lib/sessions';
 import { useCached } from '../../lib/cached';
@@ -54,7 +54,7 @@ export default function SessionStrip({ linkId, reloadKey, onOpen, style }: { lin
 }
 
 const styles = StyleSheet.create({
-  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14, ...shadow.card },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14, ...glass.card },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '600', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, lineHeight: 17 },

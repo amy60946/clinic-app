@@ -24,7 +24,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClinicApp</title>
 ${style}
-<style>html,body{background:#F5F6F8}</style>
+<style>html,body{background:var(--mm-bg,#EFEFF2)}</style>
 </head>
 <body>
 <div id="root"></div>

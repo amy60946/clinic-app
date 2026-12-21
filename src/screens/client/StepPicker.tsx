@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, shadow, glass } from '../../theme';
 import { ChipBar, DifficultyBadge } from '../../components/ui';
 import { categories, templates, Template, ageGroups, AgeGroup, Category } from '../../templates';
 import { SKILL_LABEL } from '../../skills';
@@ -128,7 +128,7 @@ export function PickBar({ n, onContinue, onClear }: PickBarState) {
 
 const styles = StyleSheet.create({
   hint: { fontSize: 12, color: colors.muted, marginTop: 4, marginBottom: 10 },
-  box: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  box: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 56 },
   sep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   title: { fontSize: 15, fontWeight: '600', color: colors.text, flexShrink: 1 },
@@ -136,15 +136,15 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: colors.muted, flexShrink: 1 },
   tag: { fontSize: 11, fontWeight: '600', color: colors.muted, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.ink, borderWidth: 0 },
+  checkOn: { ...glass.ink, backgroundColor: colors.ink, borderWidth: 0 },
   empty: { color: colors.muted, textAlign: 'center', padding: 24 },
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   moreText: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  custom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 56, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.card, borderRadius: radius.md, ...shadow.card },
+  custom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 56, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.card, borderRadius: radius.md, ...glass.card },
   customIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, ...shadow.sheet },
   barCount: { fontSize: 15, fontWeight: '700', color: colors.text },
   barClear: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 2 },
-  barBtn: { height: 50, paddingHorizontal: 28, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  barBtn: { height: 50, paddingHorizontal: 28, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   barBtnText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

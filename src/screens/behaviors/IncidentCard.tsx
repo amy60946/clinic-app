@@ -5,7 +5,7 @@
 // Son satır küçük çipler: uygulanan strateji ve çocuğun tepkisi (davranış kaydında şiddet). Ses ve davranış hedefi varsa kartın içinde.
 import React, { forwardRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import AbcVoice from '../../components/AbcVoice';
 import { Incident, responseLabel, dayLabel, timeLabel } from '../../lib/behaviors';
 import type { AbcEvent } from '../../lib/metrics';
@@ -104,7 +104,7 @@ export function ChoiceChip({ text }: { text: string }) {
 }
 
 const st = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent', ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent', ...glass.card },
   hl: { backgroundColor: colors.amberBg, borderColor: colors.amber },
   inner: { paddingHorizontal: 12, paddingVertical: 10, gap: 4, minHeight: 44 },
   audio: { paddingHorizontal: 12, paddingBottom: 10, marginTop: -4 },
@@ -121,9 +121,9 @@ const st = StyleSheet.create({
   lineLabel: { color: colors.muted },
   part: { gap: 3 },
   partHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  choiceChip: { alignSelf: 'flex-start', flexShrink: 1, maxWidth: '100%', backgroundColor: colors.inset, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  choiceChip: { alignSelf: 'flex-start', flexShrink: 1, maxWidth: '100%', ...glass.control, backgroundColor: colors.inset, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   choiceText: { fontSize: 12.5, color: colors.text, lineHeight: 17 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
-  chip: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
+  chip: { ...glass.control, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
   chipText: { fontSize: 12, color: colors.text, fontWeight: '600', flexShrink: 1 },
 });

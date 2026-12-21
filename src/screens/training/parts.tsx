@@ -4,7 +4,7 @@ import { View, Text, Pressable, ScrollView, Modal, StyleSheet } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Line, Polyline, Polygon, Circle, Text as SvgText } from 'react-native-svg';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, shadow, glass } from '../../theme';
 import { IconButton } from '../../components/ui';
 import { Sized } from '../../components/charts';
 import { Platform } from 'react-native';
@@ -252,7 +252,7 @@ const dialog = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', color: colors.text },
   body: { fontSize: 14.5, lineHeight: 21, color: colors.text },
   row: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, marginTop: 4 },
-  primary: { height: 48, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  primary: { height: 48, paddingHorizontal: 18, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 30, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ok, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastText: { color: colors.onInk, fontWeight: '700' },   // yeşil dolgu koyu görünümde açık; yazı onInk (açıkta beyaz, koyuda siyah)

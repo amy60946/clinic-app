@@ -5,7 +5,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, Pressable, Modal, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, shadow, glass } from '../../theme';
 import { tick } from '../../lib/haptics';
 
 export type PhoneView = 'list' | 'day' | 'multi' | 'month';
@@ -93,7 +93,7 @@ export function ViewSwitcher({ view, onPick, onSettings }: { view: PhoneView; on
 }
 
 const st = StyleSheet.create({
-  btn: { height: 44, paddingLeft: 12, paddingRight: 14, borderRadius: 22, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 8, ...shadow.float },
+  btn: { height: 44, paddingLeft: 12, paddingRight: 14, borderRadius: 22, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', gap: 8, ...glass.controlFloat },
   btnText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   pop: { position: 'absolute', backgroundColor: colors.card, borderRadius: radius.md, padding: 6, ...shadow.sheet },
   row: { height: 48, paddingHorizontal: 12, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },

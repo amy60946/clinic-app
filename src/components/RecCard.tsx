@@ -5,7 +5,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { track } from '../lib/track';
 import { tap } from '../lib/haptics';
 
@@ -64,7 +64,7 @@ export default function RecCard({ surface, rows, onHide, info, testID }: {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, ...glass.card },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   kicker: { fontSize: 13, fontWeight: '700', color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '600', color: colors.text, flexShrink: 1 },
   reason: { fontSize: 12.5, color: colors.muted, lineHeight: 17, flexShrink: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
-  btn: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.inset },
-  btnOn: { backgroundColor: colors.ink },
+  btn: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, borderRadius: radius.pill, ...glass.control, backgroundColor: colors.inset },
+  btnOn: { ...glass.ink, backgroundColor: colors.ink },
   btnText: { fontSize: 13.5, fontWeight: '700', color: colors.ink },
   hide: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   info: { fontSize: 11.5, color: colors.muted, marginTop: 2 },

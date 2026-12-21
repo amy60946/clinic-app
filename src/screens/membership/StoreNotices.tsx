@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 
 // App Store aboneliğinin iki durumu (bayrak `cancel_flow`; yalnız klinik sahibi görür; docs/arastirma/iptal-benchmark.md 4.3 M4, 4.4):
 // yenileme kapatıldı → bilgi kartı + "Aboneliği sürdür"; ödeme alınamadı → uyarı + "Ödeme yöntemini güncelle".
@@ -46,11 +46,11 @@ function Action({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', padding: 14, marginTop: 8, ...shadow.card },
+  card: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', padding: 14, marginTop: 8, ...glass.card },
   warn: { backgroundColor: colors.amberBg, borderColor: colors.amberBg },
   col: { flex: 1, gap: 6, alignItems: 'flex-start' },
   title: { fontSize: 16, fontWeight: '700', color: colors.ink },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, alignSelf: 'stretch' },
-  btn: { minHeight: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.card, paddingHorizontal: 16, marginTop: 4 },
+  btn: { minHeight: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.ink, ...glass.control, backgroundColor: colors.card, paddingHorizontal: 16, marginTop: 4 },
   btnText: { fontSize: 14, fontWeight: '700', color: colors.ink },
 });

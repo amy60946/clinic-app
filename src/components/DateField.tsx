@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, Platform } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { formatTR, fromISO, toISO } from '../dates';
 
 type Props = {
@@ -111,7 +111,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
           {live ? (
             <View style={{ padding: 12 }}>
               <Pressable onPress={() => setOpen(false)} accessibilityRole="button"
-                style={{ height: 44, borderRadius: radius.sm, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ height: 44, borderRadius: radius.sm, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Tamam</Text>
               </Pressable>
             </View>
@@ -125,7 +125,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             </Pressable>
             <Pressable
               onPress={() => { onChange(fromDate(mode, draft)); setOpen(false); }}
-              style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 44, borderRadius: radius.sm, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Kaydet</Text>
             </Pressable>

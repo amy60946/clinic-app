@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow, Difficulty } from '../../theme';
+import { colors, radius, Difficulty, glass, pageBg, shadow } from '../../theme';
 import { Input, IconButton, DifficultyBadge, Segmented, Toggle } from '../../components/ui';
 import { ClinicianMe, saveOwnRoutine, deleteOwnRoutine } from '../../lib/clinic';
 import { OwnRoutine, OwnItem, RoutineRepeat, AGE_LABEL, normalizeTime, shiftTime } from '../../lib/routines';
@@ -248,7 +248,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
@@ -256,22 +256,22 @@ const styles = StyleSheet.create({
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   icons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
-  iconOn: { backgroundColor: colors.ink },
+  iconOn: { ...glass.ink, backgroundColor: colors.ink },
   age: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card },
   ageText: { fontSize: 13, fontWeight: '600', color: colors.text },
-  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  timeBtn: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: colors.inset },
+  timeBtn: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, ...glass.control, backgroundColor: colors.inset },
   time: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.text },
   task: { fontSize: 14, fontWeight: '600', color: colors.text },
   daysMini: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  dayMini: { paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.inset },
+  dayMini: { paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, ...glass.control, backgroundColor: colors.inset },
   dayMiniText: { fontSize: 11, fontWeight: '600', color: colors.text },
   addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card },
   addText: { fontSize: 14, fontWeight: '700', color: colors.text },
-  shareRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 6, ...shadow.card },
-  cta: { height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  shareRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 6, ...glass.card },
+  cta: { height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

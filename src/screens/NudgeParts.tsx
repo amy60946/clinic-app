@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, Modal, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { Card, Toggle, SmallButton } from '../components/ui';
 import { readServerTips, writeServerTips, nudgeDeviceOn, nudgesEnabled, setNudgesEnabled, devicePermission, enableNotifications, primerAnswered, type NudgePermission } from '../lib/nudges';
 
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   title: { fontSize: 18, fontWeight: '700', color: colors.ink, textAlign: 'center', marginTop: 12 },
   text: { fontSize: 14.5, lineHeight: 21, color: colors.text, textAlign: 'center', marginTop: 8 },
-  primary: { height: 50, borderRadius: radius.md, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
+  primary: { height: 50, borderRadius: radius.md, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
   primaryText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   later: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   laterText: { fontSize: 15, fontWeight: '600', color: colors.ink },

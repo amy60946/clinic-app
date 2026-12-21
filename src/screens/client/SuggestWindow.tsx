@@ -5,7 +5,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, ScrollView, Modal, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../../theme';
+import { colors, pageBg } from '../../theme';
 import { IconButton } from '../../components/ui';
 import SuggestionsTab from './SuggestionsTab';
 import { PickBar, PickBarState } from './StepPicker';
@@ -44,7 +44,7 @@ export default function SuggestWindow({ visible, client, me, data, onClose, titl
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, shadow } from '../theme';
 import { Label, Notice } from '../components/ui';
 import Bell from '../components/Bell';
 import { Client, ClinicianMe, Member, loadAttention } from '../lib/clinic';
@@ -242,7 +242,7 @@ function SectionHead({ title, count, info }: { title: string; count: number; inf
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 24, marginBottom: 12 },
   headText: { flex: 1, fontSize: 13, fontWeight: '600', color: colors.muted },
-  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   lockRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 64 },
   lockIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 64 },
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   clientName: { fontSize: 16, fontWeight: '600', color: colors.text },
   parents: { fontSize: 13, color: colors.muted },
   small: { fontSize: 12, color: colors.muted },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 12, paddingHorizontal: 14, height: 44, marginBottom: 8, ...shadow.card },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: 12, paddingHorizontal: 14, height: 44, marginBottom: 8, ...glass.card },
   reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 2 },
   reason: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3, maxWidth: '100%' },
   reasonText: { fontSize: 12, fontWeight: '500', color: colors.muted, flexShrink: 1 },
@@ -261,6 +261,6 @@ const styles = StyleSheet.create({
   info: { fontSize: 12, color: colors.text, lineHeight: 17, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
   filter: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
   fchip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, maxWidth: 180, ...shadow.card },
-  fchipOn: { backgroundColor: colors.ink },
+  fchipOn: { ...glass.ink, backgroundColor: colors.ink },
   fchipText: { fontSize: 13, fontWeight: '600', color: colors.text },
 });
