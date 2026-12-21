@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, pageBg } from '../theme';
 import { Input } from '../components/ui';
 import { ClinicianMe } from '../lib/clinic';
 import { PersonalCodeCard } from './TeamCard';
@@ -117,7 +117,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
                 return (
                   <Pressable key={o.key} onPress={press} accessibilityRole={multi ? 'checkbox' : 'radio'}
                     accessibilityState={multi ? { checked: on } : { selected: on }}
-                    style={({ pressed }) => [styles.card, { width: `${100 / cols - 2}%` }, on && styles.cardOn, pressed && { opacity: 0.85 }]}>
+                    style={({ pressed }) => [styles.card, on ? glass.cardEdge : glass.card, { width: `${100 / cols - 2}%` }, on && styles.cardOn, pressed && { opacity: 0.85 }]}>
                     <View style={styles.cardTop}>
                       <View style={[styles.iconWrap, on && { backgroundColor: colors.card }]}>
                         <Ionicons name={(o.icon ?? 'ellipse-outline') as keyof typeof Ionicons.glyphMap} size={22} color={colors.ink} />
@@ -226,7 +226,7 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 4 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
@@ -239,18 +239,18 @@ const styles = StyleSheet.create({
   lead: { fontSize: 15, color: colors.text, lineHeight: 22, marginTop: 8 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 },
   seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.line },
-  segOn: { backgroundColor: colors.ink },
+  segOn: { ...glass.ink, backgroundColor: colors.ink },
   count: { fontSize: 12, fontWeight: '700', color: colors.muted, marginLeft: 6 },
   title: { fontSize: 20, fontWeight: '800', color: colors.ink, lineHeight: 27 },
   hint: { fontSize: 13, color: colors.muted, marginTop: 4, marginBottom: 16 },
   profCols: { gap: 14 },
   groupLabel: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6, marginLeft: 4 },
-  listCard: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  listCard: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 13 },
   listLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   listText: { flex: 1, fontSize: 15, color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
-  card: { minHeight: 128, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: 'transparent', ...shadow.card, gap: 12 },
+  card: { minHeight: 128, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: 'transparent', gap: 12 },
   cardOn: { borderColor: colors.ink, borderWidth: 2, backgroundColor: colors.inset, padding: 13 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.bg },
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   backText: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  next: { minWidth: 140, height: 50, borderRadius: radius.md, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  next: { minWidth: 140, height: 50, borderRadius: radius.md, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   nextText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   wide: { alignSelf: 'stretch', marginTop: 8 },
   plain: { alignSelf: 'center', paddingVertical: 12, marginTop: 4 },

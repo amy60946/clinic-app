@@ -8,7 +8,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import type { ClientCtx } from './ClientScreen';
 import { routineInsights, type Section, type InsightKey, type InsightRow } from '../../lib/routineInsights';
 import { shortDate } from '../../lib/trendText';
@@ -151,7 +151,7 @@ export default function RoutineInsights({ ctx, wide }: { ctx: ClientCtx; wide?: 
 const st = StyleSheet.create({
   wrap: { marginTop: 14, gap: 10 },
   heading: { fontSize: 13, fontWeight: '600', color: colors.muted },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   head: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12, gap: 8 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { colors } from '../theme';
+import { colors, glass } from '../theme';
 import { tick } from '../lib/haptics';
 import { useCountMode, setCountMode } from '../lib/countMode';
 import type { G1Cell } from '../lib/g1';
@@ -112,8 +112,8 @@ const st = StyleSheet.create({
   numToday: { color: colors.text, fontWeight: '800', opacity: 1 },
   end: { fontSize: 10, lineHeight: 13, color: colors.text, fontWeight: '700', textAlign: 'right' },
   tip: { marginTop: 4, fontSize: 12, lineHeight: 16, color: colors.text, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  tog: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: 999, padding: 2 },
+  tog: { flexDirection: 'row', ...glass.control, backgroundColor: colors.inset, borderRadius: 999, padding: 2 },
   togItem: { minWidth: 30, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
-  togOn: { backgroundColor: colors.ink },
+  togOn: { ...glass.ink, backgroundColor: colors.ink },
   togText: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
 });

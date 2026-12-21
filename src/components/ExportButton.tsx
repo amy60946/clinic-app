@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, Platform, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { saveTextFile } from '../lib/saveFile';
 import { toCsv } from '../lib/csv';
 import { track } from '../lib/track';
@@ -30,6 +30,6 @@ export default function ExportButton({ name, header, rows, event }: {
 }
 
 const styles = StyleSheet.create({
-  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, ...glass.control, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   text: { fontSize: 13, fontWeight: '600', color: colors.text },
 });

@@ -3,7 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type Pressable
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, shadow } from '../theme';
+import { colors, glass } from '../theme';
 import { Wordmark, type NavKey, type NavModel } from './AppDrawer';
 
 /* Web ve iPad "Web görünümü" sol paneli (yeni görünüm, 7 Aralık 2026; çizim brifi yeni-gorunum-3-tur.md "Web side panel spec").
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   rail: { width: PANEL_RAIL, backgroundColor: colors.bg, paddingHorizontal: 12, alignItems: 'center', gap: 12 },
   head: { height: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   toggle: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  on: { backgroundColor: colors.card, ...shadow.card },
+  on: { backgroundColor: colors.card, ...glass.card },
   hover: { backgroundColor: colors.inset },
   focus: { outlineStyle: 'solid', outlineWidth: 2, outlineColor: colors.ink, outlineOffset: 1 } as ViewStyle,
   row: { height: 36, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },

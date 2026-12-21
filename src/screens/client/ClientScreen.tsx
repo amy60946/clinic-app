@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, Modal, StyleSheet, ActivityIn
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, shadow, glass, pageBg } from '../../theme';
 import { MenuButton, useShell } from '../../lib/shell';
 import { Notice, Segmented, IconButton } from '../../components/ui';
 import PillTabs from '../../components/PillTabs';
@@ -508,7 +508,7 @@ export default function ClientScreen({
       {bar && ctx && !sample && (
         <Modal visible={sessionsOpen} animationType="slide" presentationStyle="pageSheet"
           onRequestClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={['top', 'bottom']}>
             <SheetHeader title="Seanslar" sub={client.child_name || undefined} onClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }} />
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               <SessionsTab {...ctx} team={team} clients={clients}
@@ -519,7 +519,7 @@ export default function ClientScreen({
       )}
       {bar && ctx && (
         <Modal visible={infoOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInfoOpen(false)}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={['top', 'bottom']}>
             <SheetHeader title="Danışan Bilgileri" sub={client.child_name || undefined} onClose={() => setInfoOpen(false)} />
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               {/* iOS'ta bir pencere açıkken ikincisi açılmaz: önce bu kapanır, sonra ekip erişimi açılır */}
@@ -599,15 +599,15 @@ const SIDE_W = MENU_W + SIDE_PAD;
 
 // Yeni görünüm (7 Aralık 2026): zemin `bg`, kart beyaz + dar gölge (çerçeve yok), vurgu siyah; örnek aile mor (`sample*`)
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   scroll: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40, flexGrow: 1 },
   column: { width: '100%', maxWidth: 960, alignSelf: 'center' },
   // telefon / iPad görünümü üst çubuğu
-  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 4, backgroundColor: colors.bg },
+  topBar: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginTop: 4, backgroundColor: 'transparent' },
   topCenter: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   topName: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingHorizontal: 8, flexShrink: 1 },
   topNameText: { fontSize: 17, fontWeight: '600', color: colors.text, flexShrink: 1 },
-  roundBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...glass.controlFloat },
   // geniş düzen başlığı
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
   squareBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
   starter: { backgroundColor: colors.sampleBg, borderWidth: 1, borderColor: colors.sampleEdge, borderRadius: radius.md, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8, marginBottom: 16 },
   starterTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   starterText: { fontSize: 13, lineHeight: 18, color: colors.muted, marginTop: 4 },
-  starterCta: { marginTop: 12, height: 48, borderRadius: 24, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  starterCta: { marginTop: 12, height: 48, borderRadius: 24, ...glass.ink, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   starterCtaText: { fontSize: 15, fontWeight: '600', color: colors.onInk },
   starterLink: { marginTop: 4, height: 40, alignItems: 'center', justifyContent: 'center' },
   starterLinkText: { fontSize: 15, fontWeight: '600', color: colors.ink },
@@ -631,11 +631,11 @@ const styles = StyleSheet.create({
   pillWrap: { position: 'absolute', alignItems: 'center' },
   fab: {
     position: 'absolute', width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center',
-    ...shadow.float,
+    ...glass.inkFloat,
   },
   // geniş düzen: bölüm menüsü tek beyaz kart
   sideWrap: { width: SIDE_W, paddingLeft: SIDE_PAD, paddingTop: 12 },
-  menuCard: { width: MENU_W, padding: 12, gap: 2, borderRadius: 12, backgroundColor: colors.card, ...shadow.card },
+  menuCard: { width: MENU_W, padding: 12, gap: 2, borderRadius: 12, backgroundColor: colors.card, ...glass.card },
   back: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 6 },
   backText: { fontSize: 14, color: colors.muted },
   menuClose: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },

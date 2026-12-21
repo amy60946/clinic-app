@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { colors, shadow } from '../theme';
+import { colors, glass } from '../theme';
 import { tick } from './haptics';
 
 /* Uygulama kabuğu (yeni görünüm, 7 Aralık 2026): telefonda ve iPad görünümünde soldan açılan çekmece, geniş düzende sol panel.
@@ -35,6 +35,6 @@ export function MenuButton({ style, dot }: { style?: ViewStyle; dot?: boolean })
 }
 
 const styles = StyleSheet.create({
-  btn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  btn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...glass.controlFloat },
   dot: { position: 'absolute', right: 1, top: 1, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.card },
 });

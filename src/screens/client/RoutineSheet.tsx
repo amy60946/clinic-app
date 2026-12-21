@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg, shadow } from '../../theme';
 import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { Input, IconButton, DifficultyBadge, Segmented } from '../../components/ui';
 import { todayISO } from '../../dates';
@@ -187,12 +187,12 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
   // rutinin kataloğdaki renk tonu (tint) kullanılmaz: yeni görünümde renk yalnız veride; açık / koyu görünümde aynı beyaz kart
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 16, backgroundColor: colors.card, ...shadow.card },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 16, backgroundColor: colors.card, ...glass.card },
   heroIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   heroTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
   heroSub: { fontSize: 13, color: colors.text, marginTop: 2 },
@@ -200,23 +200,23 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   days: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   day: { minWidth: 44, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', ...shadow.card },
-  dayOn: { backgroundColor: colors.ink },
+  dayOn: { ...glass.ink, backgroundColor: colors.ink },
   dayText: { fontSize: 13, fontWeight: '600', color: colors.text },
   shiftRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   shift: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card },
   shiftText: { fontSize: 12, fontWeight: '700', color: colors.text },
-  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  timeBtn: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: colors.inset },
+  timeBtn: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, ...glass.control, backgroundColor: colors.inset },
   time: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   timeEmpty: { color: colors.muted, fontWeight: '600' },
   timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.text },
   task: { fontSize: 14, fontWeight: '600', color: colors.text },
-  goals: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  goals: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   goal: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   goalOn: { backgroundColor: colors.inset },
   goalText: { flex: 1, fontSize: 14, color: colors.text },
-  cta: { height: 52, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  cta: { height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

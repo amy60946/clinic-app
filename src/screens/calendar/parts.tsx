@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { IconButton } from '../../components/ui';
 import { statusMetaOf, type Session, type SessionStatus } from '../../lib/sessionCore';
 
@@ -112,7 +112,7 @@ export const Private = ({ text = 'Yalnız sen görürsün' }: { text?: string })
 );
 
 export const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
@@ -121,16 +121,16 @@ export const s = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', color: colors.ink },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, height: 22, paddingHorizontal: 8, alignSelf: 'flex-start', maxWidth: '100%' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  opt: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
-  optOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  opt: { borderWidth: 1, borderColor: colors.line, ...glass.control, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  optOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   optText: { fontSize: 13, fontWeight: '600', color: colors.ink },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 18, gap: 12, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 18, gap: 12, ...glass.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // kutu içinde kutu olmasın (30112026, Moyo Mercek: 7): bej alanın üstünde yalnız simge + yazı
   private: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   input: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10,
     fontSize: 14, color: colors.text },
-  tile: { flex: 1, minWidth: 120, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, ...shadow.card },
+  tile: { flex: 1, minWidth: 120, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, ...glass.card },
   tileNum: { fontSize: 22, fontWeight: '700', color: colors.ink },
   link: { fontSize: 13, fontWeight: '700', color: colors.ink, textDecorationLine: 'underline' },
 });

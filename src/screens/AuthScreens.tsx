@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, KeyboardAvoidingV
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, shadow } from '../theme';
+import { colors, glass, pageBg } from '../theme';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
 import * as Linking from 'expo-linking';
 import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
@@ -331,18 +331,18 @@ export function EmailConfirmedScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   scroll: { padding: 24, paddingTop: 8, flexGrow: 1 },
   column: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...glass.controlFloat },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1, marginTop: 28 },
   title: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 6 },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 6, lineHeight: 19 },
   small: { fontSize: 12, color: colors.muted },
-  seg: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: 10, padding: 3 },
+  seg: { flexDirection: 'row', ...glass.control, backgroundColor: colors.inset, borderRadius: 10, padding: 3 },
   segItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
-  segActive: { backgroundColor: colors.card },
-  teamBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, marginTop: 8, ...shadow.card },
+  segActive: { ...glass.control, backgroundColor: colors.card },
+  teamBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, marginTop: 8, ...glass.card },
   teamTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   // Klinik / bireysel geçişi: bilerek küçük ve soluk (uzmanların çoğu bireysel); dokunma alanı iç boşlukla büyür
   switch: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 8 },

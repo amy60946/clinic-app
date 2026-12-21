@@ -14,7 +14,7 @@ import { loadSeen, peekSeen } from '../lib/boardSeen';
 import { loadInviteList } from '../lib/invites';
 import { claimCache, fetchCached } from '../lib/cached';
 import { prefetchClient, dropClient } from '../lib/clientCache';
-import { colors, radius } from '../theme';
+import { colors, radius, glass, pageBg } from '../theme';
 import { Notice } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import {
@@ -909,9 +909,9 @@ function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => vo
 }
 
 const styles = StyleSheet.create({
-  inviteBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  root: { flex: 1, backgroundColor: colors.bg },
-  safe: { flex: 1, backgroundColor: colors.bg },
+  inviteBtn: { width: 44, height: 44, borderRadius: 22, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  root: { flex: 1, ...pageBg },
+  safe: { flex: 1, ...pageBg },
   scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, flexGrow: 1 },
   scrollWide: { padding: 24 },
   column: { width: '100%', maxWidth: 760, alignSelf: 'center' },
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, marginBottom: 8 },
   title: { flex: 1, fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: colors.text },
   titleWide: { fontSize: 22, letterSpacing: -0.4 },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, ...glass.control, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   small: { fontSize: 12, color: colors.muted, marginTop: 2 },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 8 },
   memberTitle: { fontSize: 14, fontWeight: '700', color: colors.text },

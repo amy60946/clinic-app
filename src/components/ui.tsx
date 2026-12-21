@@ -3,12 +3,12 @@ import { Platform, View, Text, TextInput, Pressable, ScrollView, StyleSheet, Act
 import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../lib/tabSwipe';
 import { tap, tick } from '../lib/haptics';
-import { colors, radius, shadow, Difficulty, difficultyMeta } from '../theme';
+import { colors, radius, Difficulty, difficultyMeta, glass, shadow } from '../theme';
 
 // ParentApp'in bileşenleriyle aynı görünüm (src/components/ui.tsx, src/screens/AuthScreens.tsx)
 
 export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  return <View style={[styles.card, style?.backgroundColor ? glass.cardEdge : glass.card, style]}>{children}</View>;
 }
 
 // Büyük harfe çevirme ve harf aralığı yok: Türkçe "i/İ" bozuluyordu (ParentApp ile aynı düzeltme)
@@ -142,7 +142,7 @@ export function ChipBar<T extends string>({ options, value, onChange, inset = 0 
         const on = o.id === value;
         return (
           <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
-            style={[styles.chip, on && { backgroundColor: colors.navy, borderColor: colors.navy }]}>
+            style={[styles.chip, on && { ...glass.ink, backgroundColor: colors.navy, borderColor: colors.navy }]}>
             {o.icon && <Ionicons name={o.icon} size={16} color={on ? colors.onInk : colors.navy} />}
             <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', color: on ? colors.onInk : colors.navy }}>{o.label}</Text>
           </Pressable>
@@ -218,13 +218,13 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.card },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 18,
-    borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line,
+    borderRadius: radius.pill, ...glass.control, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line,
   },
-  seg: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.inset, borderRadius: radius.sm, padding: 3 },
+  seg: { flexDirection: 'row', flexWrap: 'wrap', ...glass.control, backgroundColor: colors.segTrack, borderRadius: radius.sm, padding: 3 },
   segItem: { flexGrow: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8 },
   segActive: { backgroundColor: colors.card, ...shadow.card },
-  small: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 10 },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 20, ...shadow.card },
+  small: { borderWidth: 1, borderColor: colors.line, ...glass.control, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 20 },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 28, marginBottom: 12 },
   inputWrap: {
     // ince çerçeve: beyaz pencerelerde (SheetFrame) alan zeminden ayrılsın
@@ -232,12 +232,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   input: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.navy },
-  cta: { height: 52, borderRadius: 26, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  cta: { height: 52, borderRadius: 26, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
-  second: { height: 48, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  second: { ...glass.control, height: 48, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   secondText: { color: colors.navy, fontSize: 15, fontWeight: '700' },
   link: { fontSize: 13, fontWeight: '600', color: colors.navy },
-  notice: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 20, alignItems: 'center', ...shadow.card },
+  notice: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 20, alignItems: 'center', ...glass.card },
   infoText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
   infoSmall: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   infoBox: { backgroundColor: colors.bg, borderRadius: radius.sm, padding: 14, gap: 8 },

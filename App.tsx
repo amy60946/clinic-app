@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './src/lib/webAlert';
 import { loadAppearance } from './src/lib/appearance';
 import { AuthProvider, useAuth } from './src/lib/auth';
-import { colors } from './src/theme';
+import { colors, pageBg } from './src/theme';
 import {
   LoginScreen, SignUpScreen, ForgotPasswordScreen, NewPasswordScreen, LinkConfirmScreen, EmailConfirmedScreen, AuthRoute,
 } from './src/screens/AuthScreens';
@@ -19,7 +19,7 @@ import { WorkspaceProvider } from './src/lib/workspace';
 
 function Loading() {
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', ...pageBg }}>
       <ActivityIndicator color={colors.ink} />
     </View>
   );

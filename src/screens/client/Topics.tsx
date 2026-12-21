@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import BottomSheet from '../../components/BottomSheet';
 import { Spark } from '../../components/TopicCard';
 import { Sized } from '../../components/charts';
@@ -255,7 +255,7 @@ export function TopicInline({ d, id, onChange, onClose, pin, onPin, back = 'Sean
   if (!topic) return null;
   const pinned = pin === id;
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} accessibilityViewIsModal testID="topic-inline">
+    <View style={[StyleSheet.absoluteFill, { ...pageBg }]} accessibilityViewIsModal testID="topic-inline">
       <View style={[st.inlineHead, { paddingTop: 10 }]}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={back} hitSlop={8} style={st.back}>
           <Ionicons name="chevron-back" size={18} color={colors.ink} />
@@ -299,20 +299,20 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
 const st = StyleSheet.create({
   section: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 2 },
   earlyHead: { fontSize: 12, fontWeight: '700', color: colors.blue },
-  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...shadow.card },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, ...glass.card },
   big: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 26, fontVariant: ['tabular-nums'] },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   change: { fontSize: 13, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   tag: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12, ...glass.card },
   reportLink: { minHeight: 44, borderRadius: radius.pill, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   reportText: { fontSize: 14, fontWeight: '700', color: colors.text },
   pager: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pagerBtn: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
   pagerText: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.text },
-  pinBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: colors.inset },
-  pinOn: { backgroundColor: colors.ink },
+  pinBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, ...glass.control, backgroundColor: colors.inset },
+  pinOn: { ...glass.ink, backgroundColor: colors.ink },
   pinText: { fontSize: 13, fontWeight: '700', color: colors.text },
   inlineHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 10, backgroundColor: colors.bg, borderBottomWidth: 1, borderBottomColor: colors.line },
   back: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, paddingRight: 8 },
@@ -320,7 +320,7 @@ const st = StyleSheet.create({
   inlineTitle: { fontSize: 18, fontWeight: '700', color: colors.text, lineHeight: 23 },
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: 7, height: 44, paddingHorizontal: 14, borderRadius: 22, maxWidth: '100%',
-    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, ...shadow.float,   // yüzen hap: beyaz + yüzen gölge; ince kenar koyu görünümde kartlardan ayırır (alt çubuktaki gibi)
+    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, ...glass.controlFloat,   // yüzen hap: beyaz + yüzen gölge; ince kenar koyu görünümde kartlardan ayırır (alt çubuktaki gibi)
   },
   pillTitle: { flexShrink: 1, fontSize: 13.5, fontWeight: '700', color: colors.text },
   pillVal: { fontSize: 13.5, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },

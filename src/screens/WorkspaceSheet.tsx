@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { Card, SmallButton, InfoText } from '../components/ui';
 import BottomSheet from '../components/BottomSheet';
 import {
@@ -165,6 +165,6 @@ const styles = StyleSheet.create({
   itemTitle: { fontSize: 16, fontWeight: '600', color: colors.text, lineHeight: 22 },
   itemSub: { fontSize: 14, color: colors.muted, lineHeight: 18 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
-  primary: { backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 8, minWidth: 96, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  primary: { ...glass.ink, backgroundColor: colors.ink, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 8, minWidth: 96, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: colors.onInk, fontSize: 13, fontWeight: '700' },
 });

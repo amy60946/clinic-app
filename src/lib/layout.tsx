@@ -3,7 +3,7 @@ import { Dimensions, Platform, Pressable, Text, StyleSheet, View, useWindowDimen
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { androidTablet, desktopLayout } from './platformRules';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, shadow } from '../theme';
 
 // iPad'de iki görünüm (kullanıcı kararları 2 Kasım 2026): "ipad" = dokunmaya göre (üstte bölüm seçici) VARSAYILAN,
 // "web" = web panelinin düzeni (sol menü, geniş takip planı). Uzman sağ üstteki iki seçenekli düğmeyle seçer; seçim cihazda saklanır.
@@ -80,7 +80,7 @@ export function LayoutToggle() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: radius.pill, padding: 3, gap: 2 },
+  wrap: { flexDirection: 'row', ...glass.control, backgroundColor: colors.inset, borderRadius: radius.pill, padding: 3, gap: 2 },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 10, height: 28 },
   optOn: { backgroundColor: colors.card, ...shadow.card },
   text: { fontSize: 12, fontWeight: '700', color: colors.ink },

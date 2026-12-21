@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Circle, Line } from 'react-native-svg';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass } from '../theme';
 import { Sized } from './charts';
 import { sparkPath } from '../lib/routineCards';
 import { hasLine, sparkValues, type Topic } from '../lib/topics';
@@ -38,7 +38,7 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
   const showTag = !!topic.tag && topic.tag.dir !== 'few';
   const press = ({ pressed }: { pressed: boolean }) => [st.head, pressed && !!onPress && { backgroundColor: colors.inset }];
   return (
-    <View style={[flat ? null : st.card, selected && st.selected, style]} testID={testID}>
+    <View style={[flat ? null : [st.card, selected ? glass.cardEdge : glass.card], selected && st.selected, style]} testID={testID}>
       <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={topic.label}
         accessibilityState={expanded === undefined ? undefined : { expanded }} style={press}>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -114,7 +114,7 @@ export function Spark({ topic, width, height }: { topic: Pick<Topic, 'series' | 
 
 const st = StyleSheet.create({
   // çerçeve görünmez; yalnız geniş düzende seçili satırda siyah çizgi olur (yer kaymasın diye hep 1,5)
-  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', overflow: 'hidden', ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', overflow: 'hidden' },
   selected: { borderColor: colors.ink },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, minHeight: 60 },
   title: { fontSize: 16, fontWeight: '600', color: colors.text, lineHeight: 21 },

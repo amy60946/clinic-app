@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, pageBg } from '../theme';
 import { Card, Label, Input, Cta, IconButton, Notice, InlineLink } from '../components/ui';
 import { useLegalOn, openLegal } from '../lib/legal';
 import { pickPdf, PickedPdf } from '../lib/pickPdf';
@@ -149,7 +149,7 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
                   <View style={{ gap: 6 }}>
                     {PROFESSIONS.map((x) => (
                       <Pressable key={x.key} onPress={() => setProfession(x.key)} accessibilityRole="radio" accessibilityState={{ checked: profession === x.key }}
-                        style={[styles.option, profession === x.key && styles.optionOn]}>
+                        style={[styles.option, profession === x.key ? glass.cardEdge : glass.card, profession === x.key && styles.optionOn]}>
                         <Ionicons name={profession === x.key ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.ink} />
                         <Text style={styles.optionText}>{x.label}</Text>
                       </Pressable>
@@ -192,7 +192,7 @@ function Body({ onClose }: { onClose: (changed: boolean) => void }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   link: { fontSize: 14, fontWeight: '700', color: colors.ink },
   status: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 },
   statusTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', ...shadow.card, paddingHorizontal: 12, paddingVertical: 11 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 12, paddingVertical: 11 },
   optionOn: { borderColor: colors.ink, borderWidth: 1.5 },
   optionText: { fontSize: 14, fontWeight: '600', color: colors.text },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.ink, paddingHorizontal: 12, paddingVertical: 12, marginTop: 6 },

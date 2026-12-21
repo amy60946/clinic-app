@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, pageBg } from '../../theme';
 import { IconButton, SmallButton } from '../../components/ui';
 import TrendView from './report/TrendView';
 import { buildTrend, DEFAULT_WEEKS } from '../../lib/trendCore';
@@ -89,7 +89,7 @@ const st = StyleSheet.create({
   // örnek veriye götüren her şey mor tonla (kullanıcı kararı 7 Aralık 2026: örnek içerik bir bakışta ayırt edilsin)
   btn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.sampleEdge, backgroundColor: colors.sampleBg },
   btnText: { fontSize: 12.5, fontWeight: '600', color: colors.sampleFg },
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 960, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.sampleFg },

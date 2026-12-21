@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, pageBg } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
@@ -509,18 +509,18 @@ function PaidCard({ plan, title, short, lead, icon, price, perMonth, current, lo
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   scroll: { padding: 24, paddingTop: 16, flexGrow: 1 },
   column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
   title: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 6 },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...glass.controlFloat },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
-  status: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 16, marginTop: 8, ...shadow.card },
+  status: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 16, marginTop: 8, ...glass.card },
   statusTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
-  table: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16, ...shadow.card },
+  table: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 6, marginTop: 16, ...glass.card },
   tr: { flexDirection: 'row', alignItems: 'center', minHeight: 46, borderBottomWidth: 1, borderBottomColor: colors.line },
   trHead: { minHeight: 40 },
   th: { fontSize: 12, fontWeight: '700', color: colors.muted, textAlign: 'center' },
@@ -531,12 +531,12 @@ const styles = StyleSheet.create({
   colProBottom: { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
   cellText: { fontSize: 14.5, fontWeight: '700', color: colors.text },
   cellPro: { color: colors.ink, fontWeight: '800' },
-  team: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12, ...shadow.card },
+  team: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12, ...glass.card },
   teamIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   teamTitle: { fontSize: 14.5, fontWeight: '700', color: colors.text },
   teamSub: { fontSize: 12.5, color: colors.muted, marginTop: 2 },
   twin: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  box: { flex: 1, minWidth: 0, backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...shadow.card },
+  box: { flex: 1, minWidth: 0, backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
   boxFree: { borderColor: colors.ok, borderWidth: 2 },
   boxPro: { borderColor: colors.ink, borderWidth: 2 },
   boxBody: { flex: 1, padding: 14, gap: 4 },
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
   // üç alt bant aynı boyda (kutular yan yana dururken bantların üst çizgisi aynı hizada)
   footNow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.okBg, minHeight: 50, paddingHorizontal: 8 },
   footNowText: { fontSize: 14, fontWeight: '700', color: colors.ok },
-  footCta: { backgroundColor: colors.ink, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
+  footCta: { ...glass.ink, backgroundColor: colors.ink, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
   footWeb: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.inset, minHeight: 50, paddingHorizontal: 8 },
   footWebText: { fontSize: 13.5, fontWeight: '700', color: colors.ink, textAlign: 'center', flexShrink: 1 },
   footCtaText: { fontSize: 15, fontWeight: '700', color: colors.onInk, textAlign: 'center' },
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
   link: { fontSize: 13, fontWeight: '600', color: colors.ink },
   smallLink: { fontSize: 12, color: colors.muted, textDecorationLine: 'underline' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.amberBg, borderRadius: radius.md, padding: 12, marginTop: 12 },
-  buyNote: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 12, ...shadow.card },
+  buyNote: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginBottom: 12, ...glass.card },
   buyNoteText: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 19 },
   legal: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 20 },
 });

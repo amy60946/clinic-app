@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Platform, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors, radius, pageBg } from '../../theme';
 import { IconButton, Cta } from '../../components/ui';
 import { track } from '../../lib/track';
 import { subscriptionUrls } from '../../lib/platformRules';
@@ -194,7 +194,7 @@ function Second({ label, onPress, icon, link }: { label: string; onPress: () => 
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.ink, paddingHorizontal: 4 },

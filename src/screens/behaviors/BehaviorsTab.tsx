@@ -16,7 +16,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import { Cta, Input, Notice, IconButton, Toggle } from '../../components/ui';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
 import AbcVoice from '../../components/AbcVoice';
@@ -428,7 +428,7 @@ function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right }: {
   behavior: TargetBehavior; sub: string; onPress: () => void; selected: boolean; chevron: boolean; right: React.ReactNode;
 }) {
   return (
-    <View style={[styles.row, b.archived && styles.cardArchived, selected && styles.rowOn]}>
+    <View style={[styles.row, b.archived || selected ? glass.cardEdge : glass.card, b.archived && styles.cardArchived, selected && styles.rowOn]}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={b.title} accessibilityState={{ selected }}
         style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}>
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
@@ -874,11 +874,11 @@ const styles = StyleSheet.create({
   detailHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   detailTitle: { fontSize: 17, fontWeight: '700', color: colors.text, lineHeight: 22, flexShrink: 1 },
   // satır beyaz kart + dar gölge (çerçeve yok); seçili satır siyah ince kenarla (görünmez kenar ölçü kaymasın diye hep var)
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 16, paddingRight: 12, ...shadow.card },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 16, paddingRight: 12 },
   rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingLeft: 14, minHeight: 64 },
   rowOn: { borderColor: colors.ink },
   // bölümler ince çizgiyle değil, açık gri dolgulu yuvarlak kutuyla ayrılır (kullanıcı isteği 12 Aralık 2026)
-  fold: { backgroundColor: colors.soft, borderRadius: radius.sm, paddingHorizontal: 10 },
+  fold: { ...glass.control, backgroundColor: colors.soft, borderRadius: radius.sm, paddingHorizontal: 10 },
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 2, paddingVertical: 10, minHeight: 48 },
   pillLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 14, marginTop: -4 },
   pillTag: { fontSize: 11, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', flexShrink: 0 },
@@ -889,13 +889,13 @@ const styles = StyleSheet.create({
   foldTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   foldCount: { fontSize: 12.5, fontWeight: '700', color: colors.muted, fontVariant: ['tabular-nums'] },
   foldBody: { paddingHorizontal: 2, paddingBottom: 12, gap: 6 },
-  outline: { height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, ...shadow.card, borderRadius: radius.md, paddingHorizontal: 12, flexShrink: 0 },
+  outline: { height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, ...glass.card, borderRadius: radius.md, paddingHorizontal: 12, flexShrink: 0 },
   outlineText: { fontSize: 13.5, fontWeight: '600', color: colors.text },
   previewLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   link: { color: colors.text, fontWeight: '700', textDecorationLine: 'underline', fontSize: 13.5 },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 24, paddingHorizontal: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, borderRadius: 12, backgroundColor: colors.card },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 10, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 10, ...glass.card },
   cardArchived: { backgroundColor: colors.inset },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, flexShrink: 1 },
@@ -917,6 +917,6 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, borderRadius: 10, padding: 12, backgroundColor: colors.inset },
   // seçilmemiş seçenek çok açık gri (kullanıcı, 8 Aralık 2026: koyu gri dolgu "seçilmiş gibi" duruyordu); seçili olan siyah çerçeveli beyaz
   opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: colors.soft, borderRadius: 10, padding: 12, backgroundColor: colors.soft },
-  optOn: { borderColor: colors.ink, backgroundColor: colors.card },
+  optOn: { borderColor: colors.ink, ...glass.control, backgroundColor: colors.card },
   optTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
 });

@@ -7,7 +7,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useLayout } from '../../lib/layout';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, shadow } from '../../theme';
+import { colors, glass, shadow } from '../../theme';
 import { Measure, measureLabel } from '../../lib/training';
 
 export type TaskExample = { title: string; description: string; measure: Measure; entry: string };
@@ -119,7 +119,7 @@ export function ExampleChips<T extends { title: string }>({ items, onPick }: { i
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 10, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, gap: 10, ...glass.card },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text, flexGrow: 1, flexShrink: 1 },
   gotIt: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.inset },
@@ -138,7 +138,7 @@ const s = StyleSheet.create({
   ex: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inset, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
   exTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 },
   exTitle: { fontSize: 14, fontWeight: '700', color: colors.text, flexShrink: 1 },
-  chip: { fontSize: 11.5, fontWeight: '700', color: colors.text, backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  chip: { fontSize: 11.5, fontWeight: '700', color: colors.text, ...glass.control, backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   exSub: { fontSize: 12.5, color: colors.muted, lineHeight: 17, flexShrink: 1 },
   other: { fontSize: 12.5, color: colors.muted },
   closed: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', maxWidth: '100%', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.card, ...shadow.card },

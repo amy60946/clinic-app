@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Switch, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { Card, Label, Input, Cta, Empty, SmallButton, IconButton, Notice } from '../../components/ui';
 import { GasLine } from '../../components/charts';
@@ -543,7 +543,7 @@ export function PackageSheet({ onClose, onApply }: { onClose: () => void; onAppl
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.text, flex: 1 },
@@ -551,25 +551,25 @@ const styles = StyleSheet.create({
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   tiny: { fontSize: 11, color: colors.muted },
-  pkg: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 8, ...shadow.card },
+  pkg: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, marginTop: 8, ...glass.card },
   pkgTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  tpl: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, ...shadow.card },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  tpl: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, ...glass.card },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.inset, ...glass.control, backgroundColor: colors.inset },
+  chipOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, justifyContent: 'space-between' },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   formLabel: { fontSize: 13, fontWeight: '600', color: colors.muted },
   infoBox: { fontSize: 12, color: colors.text, lineHeight: 17, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
   oldBox: { marginTop: 12, gap: 4, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
-  seg: { flexDirection: 'row', backgroundColor: colors.inset, borderRadius: radius.sm, padding: 3 },
+  seg: { flexDirection: 'row', ...glass.control, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 3 },
   segItem: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8 },
-  segOn: { backgroundColor: colors.card },
+  segOn: { ...glass.control, backgroundColor: colors.card },
   segText: { fontSize: 12, fontWeight: '600', color: colors.muted },
   logBox: { backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10, gap: 3 },
   scale: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  scaleBtn: { flexGrow: 1, flexBasis: 90, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset },
-  scaleOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  scaleBtn: { flexGrow: 1, flexBasis: 90, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.inset, ...glass.control, backgroundColor: colors.inset },
+  scaleOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   scaleNum: { fontSize: 15, fontWeight: '700', color: colors.text },
   scaleLbl: { fontSize: 10, color: colors.muted, textAlign: 'center' },
 });

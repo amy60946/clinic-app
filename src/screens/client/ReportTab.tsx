@@ -4,7 +4,7 @@ import { CoachTarget, useCoachEmit } from '../../lib/coach';
 import { View, Text, TextInput, Alert, Platform, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, shadow } from '../../theme';
 import { Card, Label, Cta, SmallButton, Empty, Segmented, Toggle } from '../../components/ui';
 import { ConfirmDialog } from '../training/parts';
 import { progressNote } from '../../lib/progressNote';
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   controls: { gap: 10, marginBottom: 16 },
   weekRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
   week: { borderRadius: radius.pill, backgroundColor: colors.card, ...shadow.card, minWidth: 40, paddingHorizontal: 10, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
-  weekOn: { backgroundColor: colors.ink },
+  weekOn: { ...glass.ink, backgroundColor: colors.ink },
   weekDim: { opacity: 0.45 },
   divider: { width: StyleSheet.hairlineWidth * 2, height: 22, backgroundColor: colors.faint, marginHorizontal: 3 },
   info: { backgroundColor: colors.inset, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 9 },

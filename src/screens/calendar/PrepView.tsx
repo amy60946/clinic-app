@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass } from '../../theme';
 import { SmallButton } from '../../components/ui';
 import { buildTrend, type TSession, type Detail, type Tag } from '../../lib/trendCore';
 import { routineBoard } from '../../lib/routineCards';
@@ -160,14 +160,14 @@ const st = StyleSheet.create({
   kRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   k: { fontSize: 12.5, fontWeight: '800', color: colors.ink, letterSpacing: 0.4 },
   kSub: { fontSize: 12.5, color: colors.muted },
-  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...glass.card },
   lookLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   moreText: { fontSize: 12.5, color: colors.muted, fontWeight: '600' },
   ask: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   num: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center', marginTop: -1 },
   numText: { color: colors.ink, fontWeight: '800', fontSize: 12 },
-  add: { borderWidth: 1, borderColor: colors.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.card, minWidth: 96, alignItems: 'center' },
+  add: { borderWidth: 1, borderColor: colors.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, ...glass.control, backgroundColor: colors.card, minWidth: 96, alignItems: 'center' },
   addText: { fontSize: 12.5, fontWeight: '700', color: colors.ink },
   added: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 5, borderWidth: 1, borderColor: 'transparent', minWidth: 96 },
   addedText: { fontSize: 12.5, fontWeight: '700', color: colors.ok },

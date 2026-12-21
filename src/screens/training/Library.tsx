@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../../theme';
+import { colors, radius, glass, pageBg } from '../../theme';
 import { useLayout } from '../../lib/layout';
 import { Input, Cta, SmallButton, IconButton, Empty } from '../../components/ui';
 import { ClinicianMe, Client } from '../../lib/clinic';
@@ -177,7 +177,7 @@ export default function LibraryScreen({ me, clients, onBack, onOpenTraining }: {
   const [assign, setAssign] = useState<LibItem | null>(null);
   const { scrollProps, bottomPad } = useTabBarScroll();     // alt ana menü
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, ...pageBg }}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 + bottomPad }} keyboardShouldPersistTaps="handled" {...scrollProps}>
         <View style={{ width: '100%', maxWidth: 1240, alignSelf: 'center', gap: 14 }}>
           <Pressable onPress={onBack} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }} accessibilityRole="button">
@@ -295,12 +295,12 @@ const styles = StyleSheet.create({
   footNote: { fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 8 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5 },
   radio: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  radioOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   checkText: { fontSize: 14, color: colors.text, flexShrink: 1 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow.card },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...glass.card },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.text, flexShrink: 1 },
   cardDesc: { fontSize: 13, color: colors.muted, flexShrink: 1 },
-  drawer: { width: 380, backgroundColor: colors.card, borderRadius: 16, padding: 16, ...shadow.card },
+  drawer: { width: 380, backgroundColor: colors.card, borderRadius: 16, padding: 16, ...glass.card },
   preview: { borderRadius: 12, padding: 14, backgroundColor: colors.inset },
   tag: { backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   tagText: { fontSize: 12, color: colors.text, fontWeight: '600' },
@@ -308,13 +308,13 @@ const styles = StyleSheet.create({
   pick: { fontSize: 14, fontWeight: '700', color: colors.text, textDecorationLine: 'underline' },
   reset: { fontSize: 13, color: colors.text, textDecorationLine: 'underline' },
   filterBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6 },
-  filterBox: { backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow.card },
+  filterBox: { backgroundColor: colors.card, borderRadius: 16, padding: 12, ...glass.card },
   assignItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.inset, borderRadius: 12, padding: 12 },
   link: { color: colors.text, fontWeight: '600', textDecorationLine: 'underline' },
   opt: { backgroundColor: colors.inset, borderWidth: 1.5, borderColor: colors.inset, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
-  optOn: { borderColor: colors.ink, backgroundColor: colors.card },
+  optOn: { borderColor: colors.ink, ...glass.control, backgroundColor: colors.card },
   optText: { fontSize: 14, fontWeight: '600', color: colors.text, flexShrink: 1 },
-  pchip: { borderWidth: 1, borderColor: colors.inset, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
-  pchipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  pchip: { borderWidth: 1, borderColor: colors.inset, ...glass.control, backgroundColor: colors.inset, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  pchipOn: { ...glass.ink, backgroundColor: colors.ink, borderColor: colors.ink },
   pchipText: { fontSize: 14, color: colors.text, fontWeight: '600' },
 });

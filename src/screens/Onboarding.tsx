@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors, shadow } from '../theme';
+import { colors, shadow, glass, pageBg } from '../theme';
 import { track } from '../lib/track';
 import { useLayout } from '../lib/layout';
 import { FamilySeesPage } from './HelpSheet';
@@ -186,7 +186,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
   return (
     <Modal visible={shown !== null} animationType={anim.current} onRequestClose={back} statusBarTranslucent>
       <Pulse.Provider value={pulse}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+        <SafeAreaView style={{ flex: 1, ...pageBg }} edges={['top', 'bottom']}>
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} />
           {twoPane ? (
             <View style={{ flex: 1, flexDirection: 'row' }}>
@@ -290,7 +290,7 @@ function Spot({ r = 14, style, children }: { r?: number; style?: StyleProp<ViewS
 }
 
 const Cta = ({ label, icon }: { label: string; icon?: Icon }) => (
-  <Box bg={colors.ink} style={styles.cta}>
+  <Box bg={colors.ink} style={[styles.cta, glass.ink]}>
     {!!icon && <Ico name={icon} c={colors.onInk} />}
     <T s={15} w="700" c={colors.onInk}>{label}</T>
   </Box>
@@ -373,7 +373,7 @@ function PageHead({ sidebar }: { sidebar: boolean }) {
 }
 
 // "Aileyi davet et" (yalnız simge, ClientBoard headerAction)
-const InviteButton = () => <Box bg={colors.ink} style={styles.inviteBtn}><Ico name="person-add" size={20} c={colors.onInk} /></Box>;
+const InviteButton = () => <Box bg={colors.ink} style={[styles.inviteBtn, glass.ink]}><Ico name="person-add" size={20} c={colors.onInk} /></Box>;
 
 function CountHead({ spot }: { spot?: boolean }) {
   return (
@@ -563,7 +563,7 @@ function RoutineScene() {
           <T s={13} w="600" n={1}>Önerdiklerin (1)</T>
         </Box>
         <Spot r={20}>
-          <Box bg={colors.ink} style={styles.add}>
+          <Box bg={colors.ink} style={[styles.add, glass.ink]}>
             <Ico name="add" c={colors.onInk} />
             <T s={14} w="700" c={colors.onInk} n={1}>Aileye öner</T>
           </Box>
@@ -619,7 +619,7 @@ function BehaviorCard({ title, sub, value }: { title: string; sub: string; value
 function BehaviorScene() {
   const desktop = useContext(WideScene);
   const pill = (label: string, n: number, on?: boolean) => (
-    <Box bg={on ? colors.ink : colors.card} style={styles.bpill}>
+    <Box bg={on ? colors.ink : colors.card} style={[styles.bpill, on ? glass.ink : glass.control]}>
       <T s={13} w={on ? '700' : '600'} c={on ? colors.onInk : colors.text} n={1}>{label}</T>
       <T s={12} w="700" c={on ? colors.onInk : colors.muted}>{n}</T>
     </Box>
@@ -631,7 +631,7 @@ function BehaviorScene() {
         {pill('Diğer olaylar', 9)}
         {pill('Arşiv', 1)}
         {desktop && <View style={{ flex: 1 }} />}
-        {desktop && <Spot r={14}><Box bg={colors.ink} style={[styles.cta, { height: 40, paddingHorizontal: 16 }]}><T s={14} w="700" c={colors.onInk}>+ Hedef davranış ekle</T></Box></Spot>}
+        {desktop && <Spot r={14}><Box bg={colors.ink} style={[styles.cta, glass.ink, { height: 40, paddingHorizontal: 16 }]}><T s={14} w="700" c={colors.onInk}>+ Hedef davranış ekle</T></Box></Spot>}
       </View>
       <BehaviorCard title="Ekranı kapatırken ağlama" sub="ABC · Süre · azaltılacak" value="6,5 dk" />
       <BehaviorCard title="Kardeşine vurma" sub="Sıklık · azaltılacak" value="7 olay" />
@@ -647,7 +647,7 @@ function BehaviorScene() {
 /* ---------- 5 · Takvim: "+ Seans" → "Yeni seans" penceresi (ücret) ---------- */
 
 const NewSession = () => (
-  <Box bg={colors.ink} style={styles.pill}>
+  <Box bg={colors.ink} style={[styles.pill, glass.ink]}>
     <View style={styles.inline}><Ico name="add" size={17} c={colors.onInk} /><T s={14} w="700" c={colors.onInk}>Seans</T></View>
   </Box>
 );
@@ -675,7 +675,7 @@ function SessionScene({ sidebar }: { sidebar: boolean }) {
           <View style={styles.head}>
             <MenuButton />
             <View style={{ flex: 1 }} />
-            <Box style={[styles.pill, styles.inline, shadow.card]}>
+            <Box style={[styles.pill, styles.inline, glass.control]}>
               <Ico name="list-outline" size={16} />
               <T s={14} w="700">Liste</T>
               <Ico name="chevron-down" size={13} c={colors.muted} />
@@ -734,8 +734,8 @@ function ReportScene({ narrow }: { narrow: boolean }) {
     <>
       {narrow && (
         <View style={[styles.inline, { gap: 8 }]}>
-          <Box style={styles.bpill}><T s={13} w="600" n={1}>Özet</T></Box>
-          <Glow><Box bg={colors.ink} style={styles.bpill}><T s={13} w="700" c={colors.onInk} n={1}>Rapor</T></Box></Glow>
+          <Box style={[styles.bpill, glass.control]}><T s={13} w="600" n={1}>Özet</T></Box>
+          <Glow><Box bg={colors.ink} style={[styles.bpill, glass.ink]}><T s={13} w="700" c={colors.onInk} n={1}>Rapor</T></Box></Glow>
         </View>
       )}
       <View style={[styles.head, { alignItems: 'flex-start' }]}>
@@ -809,7 +809,7 @@ const styles = StyleSheet.create({
   line: { fontSize: 15, lineHeight: 21, color: colors.muted },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   buttons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, flexGrow: 1, flexShrink: 1 },
-  next: { height: 46, paddingHorizontal: 16, borderRadius: 23, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  next: { height: 46, paddingHorizontal: 16, borderRadius: 23, ...glass.ink, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   nextText: { color: colors.onInk, fontSize: 14, fontWeight: '700' },
   ghost: { height: 46, paddingHorizontal: 14, borderRadius: 23, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   ghostText: { color: colors.text, fontSize: 14, fontWeight: '700' },
@@ -831,24 +831,24 @@ const styles = StyleSheet.create({
   cta: { height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   input: { height: 46, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center' },
   board: { borderRadius: 16, padding: 10, gap: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, ...shadow.card },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, ...glass.cardEdge },
   flat: { boxShadow: 'none' } as object,
   initial: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   reason: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, flexShrink: 1 },
   tag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  side: { width: 196, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 14, gap: 4, alignSelf: 'flex-start', ...shadow.card },
+  side: { width: 196, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 14, gap: 4, alignSelf: 'flex-start', ...glass.card },
   group: { paddingHorizontal: 10, marginTop: 10, marginBottom: 2 },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10 },
-  bar: { alignSelf: 'center', width: '88%', maxWidth: 420, height: 60, borderRadius: 30, padding: 5, flexDirection: 'row', gap: 2, marginTop: 4, ...shadow.float },
+  bar: { alignSelf: 'center', width: '88%', maxWidth: 420, height: 60, borderRadius: 30, padding: 5, flexDirection: 'row', gap: 2, marginTop: 4, ...glass.tab },
   barItem: { flex: 1, minWidth: 0, borderRadius: 25, alignItems: 'center', justifyContent: 'center', gap: 2 },
   add: { height: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, ...shadow.card },
   pill: { height: 40, borderRadius: 20, paddingHorizontal: 14, gap: 6, alignItems: 'center', justifyContent: 'center' },
-  cardBox: { borderRadius: 16, padding: 14, gap: 10, ...shadow.card },
+  cardBox: { borderRadius: 16, padding: 14, gap: 10, ...glass.card },
   weekRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   cell: { width: 26, alignItems: 'center' },
   day: { width: 13, height: 13, borderRadius: 4 },
-  bcard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 14, ...shadow.card },
+  bcard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 14, ...glass.card },
   bpill: { height: 36, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, flexShrink: 0 },
-  bfab: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  bfab: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', ...glass.inkFloat },
   sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, padding: 16, gap: 8, ...shadow.sheet },
 });

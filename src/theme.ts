@@ -9,9 +9,12 @@ import { Platform, DynamicColorIOS } from 'react-native';
 
 export const PALETTE = {
   // yüzeyler
-  bg: ['#F7F7F8', '#0E0E10'],          // sayfa zemini (8 Aralık 2026, kullanıcı: "gri fonu biraz daha aç"; önce #F4F4F5)
+  bg: ['#EFEFF2', '#0E0E10'],
+  pageTop: ['#F8F8F9', '#0E0E10'],
+  fadeBg: ['#EAEAEE', '#0E0E10'],
   card: ['#FFFFFF', '#1B1B1E'],        // kart, pencere, alan
   inset: ['#EFEFF0', '#27272B'],       // kartın içindeki gri dolgu, seçili satır, iz
+  segTrack: ['#E4E4E7', '#27272B'],    // seçici izi (N3 zemini #EFEFF2 inset'le aynı tona geldiği için bir ton koyu; koyuda inset)
   soft: ['#F7F7F8', '#202024'],        // beyaz kartın içinde SEÇİLMEMİŞ seçenek dolgusu (inset'ten açık; seçili gibi görünmesin)
   line: ['#EBEBEC', '#2E2E33'],        // ince çizgi
   // yazı ve vurgu
@@ -58,7 +61,26 @@ export const PALETTE = {
   glass: ['rgba(255,255,255,0.72)', 'rgba(62,62,68,0.70)'],          // web: bulanıklığın üstündeki dolgu
   glassTint: ['rgba(255,255,255,0.38)', 'rgba(62,62,68,0.34)'],      // iOS: sistem bulanıklığının üstündeki ince ton
   glassEdge: ['rgba(0,0,0,0.05)', 'rgba(255,255,255,0.10)'],         // kenar
-  glassShine: ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.14)'],  // üst kenardaki ışık çizgisi
+  glassHi: ['rgba(255,255,255,1)', 'rgba(255,255,255,0.10)'],
+  glassLow: ['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.06)'],
+  controlLow: ['rgba(255,255,255,0.6)', 'rgba(255,255,255,0.06)'],
+  glassGlow: ['rgba(255,255,255,0.5)', 'rgba(255,255,255,0.025)'],
+  cardMid: ['rgba(30,40,70,0.025)', 'rgba(0,0,0,0.01)'],
+  cardEnd: ['rgba(30,40,70,0.065)', 'rgba(0,0,0,0.03)'],
+  controlStart: ['rgba(255,255,255,0.75)', 'rgba(255,255,255,0.04)'],
+  controlMid: ['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.015)'],
+  controlEnd: ['rgba(30,40,70,0.03)', 'rgba(0,0,0,0.03)'],
+  inkHi: ['rgba(255,255,255,0.4)', 'rgba(255,255,255,0.09)'],
+  inkLow: ['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.06)'],
+  inkGlow: ['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.02)'],
+  inkStart: ['#46464c', '#F2F2F3'],
+  inkEnd: ['#141416', '#ECECEF'],
+  glassShine: ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.10)'],
+  tabLow: ['rgba(255,255,255,0.5)', 'rgba(255,255,255,0.06)'],
+  tabGlow: ['rgba(255,255,255,0.4)', 'rgba(255,255,255,0.025)'],
+  tabStart: ['rgba(255,255,255,0.92)', 'rgba(255,255,255,0.04)'],
+  tabMid: ['rgba(246,247,250,0.80)', 'rgba(255,255,255,0.01)'],
+  tabEnd: ['rgba(230,232,237,0.74)', 'rgba(0,0,0,0.04)'],
   glassCapsule: ['rgba(118,118,128,0.16)', 'rgba(255,255,255,0.24)'], // seçili sekmenin arkasındaki kapsül
 } as const;
 
@@ -97,11 +119,57 @@ export const colors = {
   hard: { bg: c.dangerBg, fg: c.danger },
 };
 
-/* Gölge: renk değişkeni taşımaz (web'de var() ile saydamlık hesaplanamaz). Koyu görünümde gölge görünmez; yüzeyler tonla ayrışır. */
+// Web'de CSS değişkenleri, iOS'ta processColor'a ulaşan dinamik renk nesneleri.
+function gradient(stops: [string, number][], linear = false) {
+  if (Platform.OS === 'web') {
+    const start = linear ? 'linear-gradient(180deg' : 'radial-gradient(120% 140% at 30% 20%';
+    return { backgroundImage: `${start}, ${stops.map(([color, pct]) => `${color} ${pct}%`).join(', ')})` };
+  }
+  const colorStops = stops.map(([color, pct]) => ({ color, positions: [`${pct}%`] }));
+  return { experimental_backgroundImage: [linear
+    ? { type: 'linear-gradient' as const, direction: '180deg', colorStops }
+    : { type: 'radial-gradient' as const, shape: 'ellipse' as const, size: { x: '120%', y: '140%' },
+        position: { left: '30%', top: '20%' }, colorStops }] };
+}
+
+export const pageBg = {
+  backgroundColor: c.bg,
+  ...gradient([[c.pageTop, 0], [c.bg, 45], [c.fadeBg, 100]], true),
+};
+
+const layer = (offsetX: number, offsetY: number, blurRadius: number, color: string, inset = false, spreadDistance = 0) =>
+  ({ offsetX, offsetY, blurRadius, color, inset, spreadDistance });
+
+function shadows(...layers: ReturnType<typeof layer>[]) {
+  if (Platform.OS !== 'web') return { boxShadow: layers };
+  return { boxShadow: layers.map(({ offsetX, offsetY, blurRadius, spreadDistance, color, inset }) =>
+    `${inset ? 'inset ' : ''}${offsetX}px ${offsetY}px ${blurRadius}px ${spreadDistance}px ${color}`).join(', ') };
+}
+
+const diag = (a: string, b: string) => [layer(1.5, 1.5, 0, a, true), layer(-1, -1, 0, b, true)];
+const cardEdge = shadows(...diag(c.glassHi, c.glassLow),
+  layer(0, 0, 0, 'rgba(0,0,0,0.035)', false, 1), layer(0, 1, 2, 'rgba(0,0,0,0.06)'));
+
+export const glass = {
+  cardEdge,
+  card: { ...cardEdge, ...gradient([['rgba(30,40,70,0)', 0], [c.cardMid, 55], [c.cardEnd, 100]]) },
+  // Düğmeler tek renk (Oguz, 21 Aralık 2026: "tuşları güncelleme başlamadan önceki gibi tek renk yap, efekt izlenimi olmasın"):
+  // cam / degrade / iç ışık yok; eski görünümleri (gölgesiz ya da shadow.card) aynen.
+  control: {},
+  ink: {},
+  tab: {
+    ...shadows(...diag(c.glassShine, c.tabLow), layer(0, 0, 12, c.tabGlow, true)),
+    ...gradient([[c.tabStart, 0], [c.tabMid, 55], [c.tabEnd, 100]]),
+  },
+  // Yüzen düğmeler (başlıktaki yuvarlak düğmeler, "+", "Bugün", yüzen hap): tek renk + eski yüzen gölge
+  controlFloat: { boxShadow: '0 8px 28px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06)' },
+  inkFloat: { boxShadow: '0 8px 28px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06)' },
+};
+
 export const shadow = {
   card: { boxShadow: '0 1px 2px rgba(0,0,0,0.06)' },
   float: { boxShadow: '0 8px 28px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06)' },
-  glass: { boxShadow: '0 12px 32px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05)' },
+  glass: { boxShadow: '0 10px 30px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.05)' },
   sheet: { boxShadow: '0 18px 48px rgba(0,0,0,0.16)' },
 } as const;
 

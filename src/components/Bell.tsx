@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, shadow } from '../theme';
+import { colors, glass } from '../theme';
 
 // Bildirim zili + okunmamış sayısı (üst köşe düğmesi ya da liste satırındaki küçük işaret).
 // Yeni görünüm (7 Aralık 2026): üst köşede 44 pt beyaz yuvarlak düğme, yüzen gölge (MenuButton'la eş). Vurgu siyah (`ink`):
@@ -30,7 +30,7 @@ export default function Bell({ count, onPress, small, dot }: { count: number; on
 }
 
 const styles = StyleSheet.create({
-  btn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  btn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...glass.controlFloat },
   small: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4,

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, shadow } from '../theme';
+import { colors, glass, pageBg } from '../theme';
 import { tick } from '../lib/haptics';
 import { useReduceMotion } from './LiquidTabBar';
 
@@ -91,7 +91,7 @@ export default function AppDrawer({ open, onClose, menu, panel, children }: {
 
   const card: ViewStyle | null = !panel && shown ? { borderTopLeftRadius: 36, borderBottomLeftRadius: 36 } : null;
   return (
-    <View style={[styles.root, panel && { flexDirection: 'row', backgroundColor: colors.bg }]}>
+    <View style={[styles.root, panel && { flexDirection: 'row', ...pageBg }]}>
       {panel ?? (
         <View style={[styles.drawer, { width: dw }, !shown && { display: 'none' }]}
           accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'} {...ariaHidden(!open)}>
@@ -220,9 +220,9 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.card },
   drawer: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: colors.card },
-  page: { flex: 1, backgroundColor: colors.bg },
+  page: { flex: 1, ...pageBg },
   shadow: { boxShadow: '-6px 0 24px rgba(0,0,0,0.08)' } as ViewStyle,
-  clip: { flex: 1, overflow: 'hidden', backgroundColor: colors.bg },
+  clip: { flex: 1, overflow: 'hidden', ...pageBg },
   menu: { flex: 1, paddingLeft: 24, paddingRight: 16 },
   top: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   search: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
@@ -245,10 +245,10 @@ const styles = StyleSheet.create({
   dashed: { marginTop: 8, height: 48, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.faint, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, marginLeft: -12, marginRight: -8 },
   moreRow: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 14 },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 12, marginLeft: -8 },
-  account: { flexShrink: 1, height: 52, borderRadius: 26, backgroundColor: colors.card, ...shadow.float, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10, paddingRight: 16 },
+  account: { flexShrink: 1, height: 52, borderRadius: 26, backgroundColor: colors.card, ...glass.controlFloat, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10, paddingRight: 16 },
   accountAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   accountInitials: { fontSize: 13, fontWeight: '600', color: colors.text },
   accountName: { fontSize: 14, fontWeight: '600', color: colors.text },
   accountLine: { fontSize: 13, color: colors.muted },
-  plus: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  plus: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', ...glass.inkFloat },
 });

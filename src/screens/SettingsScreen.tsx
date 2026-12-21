@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, shadow } from '../theme';
+import { colors, radius, glass, pageBg } from '../theme';
 import { Card, Label, Input, SmallButton } from '../components/ui';
 import { ClinicianMe, Client, Member, updateProfile, updateClinicName, listWorkspaces, createClinicWorkspace } from '../lib/clinic';
 import type { FamilyInvite } from '../lib/invites';
@@ -379,31 +379,31 @@ export default function SettingsScreen({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, ...pageBg },
   scroll: { padding: 16, paddingTop: 8, paddingBottom: 48, flexGrow: 1 },
   column: { width: '100%', maxWidth: 640, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 44, backgroundColor: colors.bg },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...shadow.float },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 44, backgroundColor: 'transparent' },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', ...glass.controlFloat },
   title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: colors.text, flexShrink: 1 },
   titleWide: { fontSize: 22, letterSpacing: -0.4 },
   section: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 28, marginBottom: 8 },
   first: { marginTop: 16 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 17 },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: 16, padding: 16, marginTop: 16, ...shadow.card },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: 16, padding: 16, marginTop: 16, ...glass.card },
   avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: colors.text, fontSize: 19, fontWeight: '600' },
   profileName: { fontSize: 18, fontWeight: '600', color: colors.text },
   switch: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%', minHeight: 36, borderRadius: 18,
     backgroundColor: colors.inset, paddingHorizontal: 12, marginTop: 8 },
   switchText: { fontSize: 14, fontWeight: '500', color: colors.text, flexShrink: 1 },
-  group: { backgroundColor: colors.card, borderRadius: 16, overflow: 'hidden', marginTop: 16, ...shadow.card },
+  group: { backgroundColor: colors.card, borderRadius: 16, overflow: 'hidden', marginTop: 16, ...glass.card },
   tr: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16 },
   trBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingRight: 16 },
   trPad: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, minHeight: 52 },
   rowTitle: { fontSize: 16, color: colors.text },
   rowValue: { fontSize: 14, color: colors.muted, flexShrink: 1, maxWidth: '55%' },
-  foundRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, marginTop: 12, ...shadow.card },
+  foundRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, marginTop: 12, ...glass.card },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   delete: { alignSelf: 'center', marginTop: 24, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   deleteText: { fontSize: 16, fontWeight: '600', color: colors.danger },
