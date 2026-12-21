@@ -50,5 +50,5 @@ def ekle(ad, s):
     if ad not in GRAF:
         return s
     assert 'application/ld+json' not in s and s.count('</head>') == 1, f'{ad}: JSON-LD zaten var ya da </head> tek değil'
-    ld = json.dumps({'@context': 'https://schema.org', '@graph': GRAF[ad]}, ensure_ascii=False)
+    ld = json.dumps({'@context': 'https://schema.org', '@graph': GRAF[ad]}, ensure_ascii=False).replace('<', '\\u003c')   # </script> içerikte etiketi kapatamasın
     return s.replace('</head>', f'<script type="application/ld+json">{ld}</script>\n</head>')
