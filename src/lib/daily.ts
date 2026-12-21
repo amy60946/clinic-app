@@ -104,3 +104,18 @@ export function dailyAlt(title: string, unit: 'olay' | 'dk' | '%', days: string[
   const val = (v: number | null) => (v === null ? (unit === '%' ? 'planlı adım yok' : unit === 'dk' ? 'kayıt yok ya da süre yazılmamış' : 'kayıt yok') : unit === '%' ? `yüzde ${v}` : `${String(v).replace('.', ',')} ${unit === 'dk' ? 'dakika' : 'olay'}`);
   return `${title}, son ${days.filter((d) => d !== today).length} gün, günlük: ${days.map((d, k) => `${dayLong(d)}${d === today ? ' (bugün, gün bitmedi)' : ''} ${val(values[k])}`).join('; ')}.`;
 }
+
+// Yalnız rapor (§13.5). 28. günden itibaren haftalık görünüm, seyrek veride tek günlük şerit.
+export function reportPreviousDays(today: string, start: string): string[] {
+  const previous: string[] = [];
+  if (start <= addDays(today, -2 * DAILY_DAYS)) return previous;
+  const recentStart = addDays(today, -DAILY_DAYS);
+  for (let d = start; d < recentStart; d = addDays(d, 1)) previous.push(d);
+  return previous;
+}
+
+export function reportRows<T>(previous: T[], recent: T[]) {
+  return previous.length
+    ? [{ label: `Önceki ${previous.length} gün`, days: previous }, { label: 'Son 14 gün', days: recent }]
+    : [{ label: '', days: recent }];
+}

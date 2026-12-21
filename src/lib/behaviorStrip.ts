@@ -109,7 +109,7 @@ export function dayLong(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]} ${DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`;
 }
-export function stripDayText(s: BehaviorStrip, d: { date: string; v: number | null }): string {
+export function stripDayText(s: Pick<BehaviorStrip, 'kind' | 'today'>, d: { date: string; v: number | null }): string {
   if (d.date === s.today) return `${dayLong(d.date)}: bugün, sayılmaz`;
   if (d.v === null) return `${dayLong(d.date)}: kayıt yok`;
   return `${dayLong(d.date)}: ${s.kind === 'dk' ? `${dec(d.v)} dk` : `${d.v} olay`}`;

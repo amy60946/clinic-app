@@ -5,7 +5,7 @@ import { occursOn, addDays, isoDow, parseDate, MASTERY_RATE } from './metrics.ts
 import type { Task, Completion, DeclineReason } from './metrics.ts';
 import { trDay, trMinutes } from './sessionCore.ts';
 import { behaviorStrip, type BehaviorStrip } from './behaviorStrip.ts';
-import { dailyDays, behaviorDaily, routineDaily, isShort, behaviorDayCount, stepMarks, markCount, DAILY_DAYS, type StepMark } from './daily.ts';
+import { reportPreviousDays, dailyDays, behaviorDaily, routineDaily, isShort, behaviorDayCount, stepMarks, markCount, DAILY_DAYS, type StepMark } from './daily.ts';
 import {
   andList, cap, cnt, Cnt, poss, possLoc, numCase, nameCase, wordCase, half, one, roundHalfUp, q,
   routineGen, routineLoc, routineLocKi, routineNom, PARTS, PART_PL, PART_PL_LOC, PART_GEN, PART_EXAMPLE, partOfMinutes,
@@ -156,12 +156,13 @@ export type BehaviorCard = {
 };
 // count: kısa görünümün sayım satırı ("8 olay · 12 kayıtlı gün · 2 gün kayıt yok"; bugün sayılmaz). advice: kayıtsız gün için taslak
 // Öneri (yalnız ekran; sıklık / ABC türünde ve ebeveyn kaydı açıkken).
-export type DailySeries = { days: string[]; values: (number | null)[]; sessions: boolean[]; marks: { index: number; label: string }[];
+export type DailySeries = { previous: BehaviorStrip['days']; days: string[]; values: (number | null)[]; sessions: boolean[]; marks: { index: number; label: string }[];
   count: { events: number; recorded: number; empty: number }; advice: string | null };
 // daily: kısa dönemde (haftalık değeri en çok 2) TrendReport.dailyDays boyunca gün gün onay oranı; değilse null (§2.5)
 export type RoutineLine = { id: string; title: string; rates: (number | null)[]; planned: number; style: 'solid' | 'dash' | 'dot' | 'dashdot'; adds: { week: number; step: string }[]; daily: (number | null)[] | null; addDays: { day: string; step: string }[];
   count: { a: number; p: number; days: number } | null; fresh: boolean;
   // G1 mini sütunları için sayılar (kullanıcı kararı 15 Aralık 2026): gün başına (dailyDays boyunca, günlükse) ve hafta başına onaylanan / planlı
+  previous: { date: string; a: number; p: number }[];
   dayAP: { a: number; p: number }[] | null; weekAP: { a: number; p: number }[] };   // kısa görünüm: "26 / 36 adım-günü onaylandı · 9 planlı gün" (bugün hariç)
 export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Değişmedi';
 export type StepRow = {
@@ -169,6 +170,7 @@ export type StepRow = {
   approved: number; planned: number; declined: number; rejected: number; pending: number; unmarked: number; undo: number | null;
   // Ekran gösterimi (kullanıcı kararları 15 Aralık 2026): rutini kısa görünümdeyse R2 gün gün işaret (TrendReport.dailyDays boyunca,
   // bugün dahil; sayım bugünsüz), değilse L1 haftalık oran (hafta sütunu başına onaylanan / planlı; planlı değilse null). Baskıda dambıl.
+  previous: { date: string; mark: StepMark }[];
   marks: StepMark[] | null; markCount: { a: number; p: number } | null; weekRates: (number | null)[];
   weekAP: { a: number; p: number }[];   // G1 haftalık sütunun dokunma metni ("5 / 7 gün")
 };
@@ -402,7 +404,9 @@ export function buildTrend(r: TrendInput): TrendReport {
     // Taslak Öneri (Koordinatör onayı bekliyor): kayıtsız gün olay olmadı mı, kaydedilmedi mi; süre türünde boş gün süresiz olay da olabilir
     const advice = main !== 'duration' && b.parent_logging && count.empty > 0
       ? `Kayıt olmayan ${cnt(count.empty)} günü aileye sorun: olay olmadıysa "Bugün olmadı" işaretlenebilir.` : null;
-    return { days, values: behaviorDaily(main, incs, action, days, start), sessions: days.map(sessionOn), marks, count, advice };
+    const earlier = reportPreviousDays(r.today, start);
+    const previous = behaviorDaily(main, incs, action, earlier, start).map((v, k) => ({ date: earlier[k], v }));
+    return { previous, days, values: behaviorDaily(main, incs, action, days, start), sessions: days.map(sessionOn), marks, count, advice };
   }
 
   const active = r.behaviors.filter((b) => !b.archived).sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -776,28 +780,26 @@ export function buildTrend(r: TrendInput): TrendReport {
       const aw = w.cols.map((_, k) => g.steps.reduce((s, t) => s + grid.get(t.id)!.approved[k], 0));
       const adds = g.steps.filter((t) => t.start_date > w.start && t.start_date <= w.end).map((t) => ({ week: weekOf(t.start_date), step: t.title }));
       const rates = pw.map((p, k) => pct(aw[k], p));
-      const daily = isShort(N, weekOf(g.steps.map((t) => t.start_date).sort()[0])) || rates.filter((x) => x !== null).length < 2 ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
+      const start = g.steps.map((t) => t.start_date).sort()[0];
+      const daily = isShort(N, weekOf(start)) || rates.filter((x) => x !== null).length < 2 ? routineDaily(g.steps, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
       // günlük grafikte "{adım} eklendi" çizgisi gün üstünde (haftalıktaki adds'in karşılığı; yalnız aralığın içindeyse)
       const addDays = daily ? g.steps.filter((t) => t.start_date > routineDays[0] && t.start_date <= routineDays[routineDays.length - 1]).map((t) => ({ day: t.start_date, step: t.title })) : [];
-      // kısa görünümün sayım satırı: bugün hariç onaylanan / planlı adım-günü ve planlı gün sayısı
-      let count: RoutineLine['count'] = null;
-      if (daily) {
-        let a = 0, p = 0, dd = 0;
-        for (const d of routineDays) {
-          if (d === r.today) continue;
-          let any = false;
-          for (const t of g.steps) if (occursOn(t, d)) { p++; any = true; if (comp.get(`${t.id}|${d}`)?.status === 'approved') a++; }
-          if (any) dd++;
-        }
-        count = { a, p, days: dd };
-      }
-      const dayAP = daily ? routineDays.map((d) => {
+      const approvalsOn = (d: string) => {
         let a = 0, p = 0;
         for (const t of g.steps) if (occursOn(t, d)) { p++; if (comp.get(`${t.id}|${d}`)?.status === 'approved') a++; }
         return { a, p };
-      }) : null;
-      return { id, title: g.title, rates, planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds, daily, addDays, count,
-        fresh: fresh(g.steps.map((t) => t.start_date).sort()[0]), dayAP, weekAP: pw.map((p, k) => ({ a: aw[k], p })) };
+      };
+      const dayAP = daily ? routineDays.map(approvalsOn) : null;
+      const previous = daily ? reportPreviousDays(r.today, start).map((date) => ({ date, ...approvalsOn(date) })) : [];
+      const count = dayAP ? { a: 0, p: 0, days: 0 } : null;
+      if (count) dayAP?.forEach(({ a, p }, k) => {
+        if (routineDays[k] === r.today || !p) return;
+        count.a += a;
+        count.p += p;
+        count.days++;
+      });
+      return { previous, id, title: g.title, rates, planned: pw.reduce((a, b) => a + b, 0), style: 'solid' as const, adds, daily, addDays, count,
+        fresh: fresh(start), dayAP, weekAP: pw.map((p, k) => ({ a: aw[k], p })) };
     }).sort((a, b) => b.planned - a.planned);
     const lines = all.slice(0, 4).map((l, i) => ({ ...l, style: STYLES[i] }));
     const hidden = all.slice(4);
@@ -939,13 +941,16 @@ export function buildTrend(r: TrendInput): TrendReport {
       const routine = t.routine_id ? (t.routine_title || 'Rutin') : 'Rutin dışı';
       keep(f.rate === null ? null : roundHalfUp(f.rate), z.rate === null ? null : roundHalfUp(z.rate), z.a, z.p);
       // ekran: rutini kısa görünümdeyse R2 gün gün işaret, değilse L1 haftalık oran
-      const shortLine = !!all.find((l) => l.id === (t.routine_id ?? '__none'))?.daily;
-      const marks = shortLine ? stepMarks(t, (id2, d) => comp.get(`${id2}|${d}`)?.status === 'approved', routineDays) : null;
+      const line = all.find((l) => l.id === (t.routine_id ?? '__none'));
+      const approved = (id: string, d: string) => comp.get(`${id}|${d}`)?.status === 'approved';
+      const marks = line?.daily ? stepMarks(t, approved, routineDays) : null;
+      const earlier = line?.previous.map((d) => d.date) ?? [];
+      const previous = stepMarks(t, approved, earlier).map((mark, k) => ({ date: earlier[k], mark }));
       const weekRates = g.planned.map((p, k) => (p ? (g.approved[k] / p) * 100 : null));
       const weekAP = g.planned.map((p, k) => ({ a: g.approved[k], p }));
       return { id: t.id, title: t.title, routine, first: enough ? f.rate : null, last: enough ? z.rate : null, cls,
         approved: z.a, planned: z.p, declined, rejected, pending, unmarked, undo,
-        marks, markCount: marks ? markCount(marks, routineDays, r.today) : null, weekRates, weekAP };
+        previous, marks, markCount: marks ? markCount(marks, routineDays, r.today) : null, weekRates, weekAP };
     });
     const of = (c: StepClass) => rows.filter((x) => x.cls === c).map((x) => q(x.title));
     const settled = of('Yerleşen'), growing = of('Gelişen'), support = rows.filter((x) => x.cls === 'Desteğe ihtiyaç duyan');

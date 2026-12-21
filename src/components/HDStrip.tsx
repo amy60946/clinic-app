@@ -39,7 +39,7 @@ export function HDMark({ kind, v, today, bar = BAR, mini }: { kind: BehaviorStri
   );
 }
 
-export function HDStrip({ strip: s, interactive = true, style, testID }: { strip: BehaviorStrip; interactive?: boolean; style?: StyleProp<ViewStyle>; testID?: string }) {
+export function HDStrip({ strip: s, interactive = true, style, testID }: { strip: Pick<BehaviorStrip, 'kind' | 'days' | 'today'>; interactive?: boolean; style?: StyleProp<ViewStyle>; testID?: string }) {
   const [w, setW] = useState(0);
   const [sel, setSel] = useState<string | null>(null);
   const n = s.days.length;
