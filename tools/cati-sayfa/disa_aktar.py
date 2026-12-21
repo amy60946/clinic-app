@@ -141,6 +141,7 @@ def baglantilar(s):
     for a in VARLIK:
         s = s.replace(f'"{a}"', f'"/c/{a}"')
     s = s.replace(FAV_ONIZLEME, FAV)
+    s = s.replace('href="indir/', 'href="/c/indir/')   # blog şablonları (PDF)
     s = s.replace('"m/', '"/c/m/').replace('src="img/', 'src="/c/img/').replace('srcset="img/', 'srcset="/c/img/').replace('href="img/', 'href="/c/img/').replace("url(img/", "url(/c/img/")
     return s
 
@@ -157,6 +158,9 @@ for ad in SAYFA:
         s = s.replace('<title>Moyo · Çatı sayfa</title>', '<title>Moyo · Çocuk, ebeveyn ve uzman için rutin ve davranış takibi</title>')
         if 'rel="canonical"' not in s:
             s = s.replace('</title>', '</title><link rel="canonical" href="https://moyoapp.com.tr/">', 1)
+        if 'property="og:url"' not in s:                     # ana sayfada og:url yoktu (Codex incelemesi, parent-app PR 88)
+            s = s.replace('<meta property="og:site_name" content="Moyo">', '<meta property="og:site_name" content="Moyo"><meta property="og:url" content="https://moyoapp.com.tr/">', 1)
+            assert 'property="og:url"' in s, 'c.html: og:url eklenemedi'
         if 'name="description"' not in s:
             s = s.replace('</title>', '</title><meta name="description" content="Rutini kurun, davranışları kaydedin, ilerlemeyi görün; dilerseniz uzmanınızla paylaşın. Moyo Ebeveyn, Moyo Oyun ve Moyo Uzman.">', 1)
     s = re.sub(r'<!-- ONIZ:BAS -->.*?<!-- ONIZ:SON -->\s*', '', s, flags=re.S)   # yalnız önizleme (ör. ekip yer tutucusu)
@@ -181,6 +185,8 @@ for a in VARLIK:
         shutil.copy(a, os.path.join(OUT, 'c', a))
 shutil.copytree('fonts', os.path.join(OUT, 'c', 'fonts'))
 shutil.copytree('m', os.path.join(OUT, 'c', 'm'))
+if os.path.isdir('indir'):
+    shutil.copytree('indir', os.path.join(OUT, 'c', 'indir'))
 for kaynak, hedef in (('k-sitemap.xml', 'sitemap.xml'), ('k-robots.txt', 'robots.txt')):
     if os.path.exists(kaynak):
         shutil.copy(kaynak, os.path.join(OUT, hedef))

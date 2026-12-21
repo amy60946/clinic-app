@@ -83,7 +83,13 @@ def atiflar(govde, sira):
         icerik = ', '.join(f'<a href="#kaynak-{n}" aria-label="Kaynak {n}">{n}</a>' for n in nolar)
         return f'&nbsp;<span class="atif">[{icerik}]</span>'
 
+    govde = re.sub(r'\{\{([a-z0-9-]+)\|([^{}]+)\}\}', ic_bag, govde)
     return re.sub(r'\s*\[\[([^\]]+)\]\]', degis, govde)
+
+
+def ic_bag(m):   # {{slug|metin}}: blog içi bağlantı (22 Aralık 2026)
+    assert m.group(1) in {y['slug'] for y in YAZILAR}, f'bilinmeyen yazı: {m.group(1)}'
+    return f'<a href="blog-{m.group(1)}.html">{m.group(2)}</a>'
 
 
 def kunye(k):
@@ -121,7 +127,8 @@ def denetle(metin, yer):
 
 # ---------- yazı gövdesi ----------
 def sure(y):
-    metin = ' '.join(p.get('p', '') + p.get('h2', '') + ' '.join(p.get('liste', [])) for p in y['govde']) + y.get('moyo', '')
+    metin = ' '.join(p.get('p', '') + p.get('h2', '') + ' '.join(p.get('liste', []))
+                     + ' '.join(' '.join(x) for x in p.get('tablo', {}).get('satir', [])) for p in y['govde']) + y.get('moyo', '')
     return max(2, math.ceil(len(metin.split()) / 180))
 
 
@@ -134,6 +141,15 @@ def govde_html(y, sira):
             parca.append(f'<h2>{e(b["h2"])}</h2>')
         elif 'liste' in b:
             parca.append('<ul>' + ''.join(f'<li>{atiflar(e(x), sira)}</li>' for x in b['liste']) + '</ul>')
+        elif 'tablo' in b:
+            t = b['tablo']
+            parca.append('<div class="b-tablo" tabindex="0" role="region" aria-label="Tablo"><table><thead><tr>' + ''.join(f'<th scope="col">{e(x)}</th>' for x in t['bas'])
+                         + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join(f'<{"th scope=" + chr(34) + "row" + chr(34) if i == 0 else "td"}>{atiflar(e(x), sira)}</{"th" if i == 0 else "td"}>' for i, x in enumerate(st)) + '</tr>' for st in t['satir'])
+                         + '</tbody></table></div>')
+        elif 'indir' in b:
+            d = b['indir']
+            assert os.path.exists(os.path.join('indir', d['dosya'])), f'indir/{d["dosya"]} yok'
+            parca.append(f'<p class="b-indir"><a href="indir/{d["dosya"]}" download>{e(d["ad"])} (PDF)</a><span>{e(d["not"])}</span></p>')
         else:
             raise SystemExit(f'{y["slug"]}: bilinmeyen blok {b}')
     return '\n      '.join(parca)
@@ -165,17 +181,21 @@ for y in YAZILAR:
           'inLanguage': 'tr-TR', 'datePublished': y.get('tarih', TARIH), 'mainEntityOfPage': kanonik,
           'author': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/hakkimizda/'},
           'publisher': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/'}}
+    if y.get('guncelleme'):
+        ld['dateModified'] = y['guncelleme']
     if sira:
         ld['citation'] = [f'https://doi.org/{KAYNAK[k]["doi"]}' for k in sira]
     ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
     # aynı kategoriden ötekiler, sonra öteki kategorilerden biri: üç kart
     ayni = [x for x in YAZILAR if x['kategori'] == y['kategori'] and x is not y]
     baska = [x for x in YAZILAR if x['kategori'] != y['kategori']]
-    diger = (ayni + baska[YAZILAR.index(y) % len(baska):] + baska)[:3]
+    ilgili = [x for s_ in y.get('ilgili', []) for x in YAZILAR if x['slug'] == s_]   # yazıya özel öneriler önce
+    ayni, baska = [x for x in ayni if x not in ilgili], [x for x in baska if x not in ilgili]
+    diger = (ilgili + ayni + baska[YAZILAR.index(y) % len(baska):] + baska)[:3]
     kaynak = f'\n    <div class="b-kaynak">{kaynak_blogu(sira)}</div>' if sira else ''
     moyo = (f'<aside class="b-moyo" aria-label="Moyo\'da"><p class="b-moyo-bas">Moyo\'da</p><p>{e(y["moyo"])}</p></aside>'
             if y.get('moyo') else '')   # Aile hayatı yazıları ürünle bağlanmaz (kullanıcı 11 Aralık 2026)
-    sayfa = bas('b-yazi', f'{y["baslik"]} | Moyo Blog', y['ozet'], kanonik, y['baslik'], y['ozet'], 'article', ek) + f'''<main id="icerik">
+    sayfa = bas('b-yazi', f'{y["arama"]} | Moyo' if y.get('arama') else f'{y["baslik"]} | Moyo Blog', y['ozet'], kanonik, y['baslik'], y['ozet'], 'article', ek) + f'''<main id="icerik">
   <article>
   <header class="k-acilis k-sol b-yazi-bas"><div class="ic b-olcu">
     <nav class="b-iz" aria-label="Konum"><a href="blog.html">Blog</a><span aria-hidden="true">›</span><a href="blog.html#{y["kategori"]}">{e(KAT[y["kategori"]])}</a></nav>
@@ -247,7 +267,7 @@ open('blog.html', 'w', encoding='utf-8').write(liste)
 open('b-sitemap.xml', 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{u}</loc><lastmod>{t}</lastmod></url>\n'
-              for u, t in [(S['kanonik'], max(y.get('tarih', TARIH) for y in YAZILAR))]
-              + [(f'{KOK}/blog/{y["slug"]}/', y.get('tarih', TARIH)) for y in YAZILAR])
+              for u, t in [(S['kanonik'], max(y.get('guncelleme') or y.get('tarih', TARIH) for y in YAZILAR))]
+              + [(f'{KOK}/blog/{y["slug"]}/', y.get('guncelleme') or y.get('tarih', TARIH)) for y in YAZILAR])
     + '</urlset>\n')
 print(f'ok · blog.html · {len(YAZILAR)} yazı · b-sitemap.xml')

@@ -1,6 +1,6 @@
 # Kullanım: python3 denetle_cikti.py <site/moyo>
 # disa_aktar.py çıktısını denetler (21 Aralık 2026, yapay zekâ görünürlüğü):
-#   her sayfada tek ve tam (https://moyoapp.com.tr/...) canonical, og:url canonical ile aynı,
+#   her sayfada tek ve tam (https://moyoapp.com.tr/...) canonical, og:url tek ve canonical ile aynı,
 #   JSON-LD blokları geçerli JSON, site haritasındaki her adresin sayfası var, her canonical site haritasında.
 import json, os, re, sys
 
@@ -24,7 +24,9 @@ for d, _, ds in os.walk(KOK):
         if not can[0].startswith(SITE + '/'):
             hata.append(f'{rel}: canonical tam adres değil: {can[0]}')
         og = re.findall(r'<meta[^>]+property="og:url"[^>]+content="([^"]+)"', s)
-        if og and og[0] != can[0]:
+        if len(og) != 1:
+            hata.append(f'{rel}: {len(og)} og:url (tam bir tane olmalı)')
+        elif og[0] != can[0]:
             hata.append(f'{rel}: og:url ({og[0]}) canonical ile farklı')
         for i, b in enumerate(re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)):
             try:
