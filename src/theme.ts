@@ -134,7 +134,7 @@ function gradient(stops: [string, number][], linear = false) {
 
 export const pageBg = {
   backgroundColor: c.bg,
-  ...gradient([[c.pageTop, 0], [c.bg, 45], [c.fadeBg, 100]], true),
+  ...gradient([[c.pageTop, 0], [c.pageTop, 35], [c.bg, 65], [c.fadeBg, 100]], true),
 };
 
 const layer = (offsetX: number, offsetY: number, blurRadius: number, color: string, inset = false, spreadDistance = 0) =>
