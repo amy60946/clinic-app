@@ -82,3 +82,40 @@ test('baskı: uzman sürümünde plan, tanım, sayısal özet ve kaynaklar var; 
   const evil = buildTrendHtml(t, { ...opts, child: 'A"}</style><script>x', view: 'u' });
   assert.ok(!evil.includes('<script>')); assert.equal(evil.split('</style>').length, 2);
 });
+
+/* Codex incelemesi, 22 Aralık 2026 */
+test('kayıtsız hafta 0 olay sayılmaz', () => {
+  const r = src(), cut = '2026-11-23';
+  const t = buildTrend({ ...r, weeks: 12, incidents: r.incidents.filter((i) => i.occurred_at < cut), completions: r.completions.filter((c) => c.date < cut && (c.reviewed_at ?? '') < cut),
+    events: [], noneDays: (r.noneDays ?? []).filter((d) => d.day < cut), abc: [] });
+  for (const b of t.behaviors) assert.deepEqual(b.values.slice(-4), [null, null, null, null], b.title);
+});
+
+test('plan: olumsuz değişim düşmez, kapalı kayıtta kayıt sürdür denmez, dönem kısaysa kayıt eksik denmez', () => {
+  const t = long(), bad = t.behaviors.find((c) => c.title === 'Kardeşine vurma');
+  const many = { ...t, behaviors: [...Array(6).keys()].map((k) => ({ ...bad, id: `b${k}`, title: `D${k}`, definition: '' })) };
+  assert.equal(actionPlan(many).filter((x) => x.kind === 'bad').length, 6);
+  const off = { ...t, behaviors: t.behaviors.map((c) => ({ ...c, logging: false })) };
+  assert.ok(!actionPlan(off).some((x) => /kayıt da aynı biçimde/.test(x.action)));
+  const w4 = actionPlan(buildTrend({ ...src(), weeks: 4 })).filter((x) => x.kind === 'few');
+  assert.ok(w4.some((x) => /Bu rapor 4 haftalık/.test(x.basis))); assert.ok(!w4.some((x) => /aksadığını/.test(x.action) ));
+});
+
+test('gün görünümünün sayısal özeti yalnız raporun günlerini sayar', () => {
+  const d = days(); for (const r of numberTables(d)[0].rows) assert.ok(Number(r[1].split(' / ')[1]) <= 14, r.join());
+});
+
+test('davranış yokken rutin karşılaştırması varsa "Karşılaştırma yok" yazmaz', () => {
+  const h = buildTrendHtml(buildTrend({ ...src(), behaviors: [], weeks: 12 }), { ...opts, view: 'u' });
+  assert.ok(!h.includes('Yok: kayıt kısa'));
+});
+
+test('grafik: dar genişlikte evre adları çakışmaz', () => {
+  const t = long(), c = { ...t.behaviors.find((b) => b.phases.length === 1) };
+  for (const W of [300, 320, 640]) for (const index of [2, 5, 9, 11]) {
+    const s = behaviorChart({ ...c, phases: [{ ...c.phases[0], index }] }, t.weeks, 'u', W).shapes.filter((x) => x.t === 'text' && x.y === 25);
+    if (s.length < 2) continue;
+    const box = (x) => { const w = x.s.length * 5.9; return x.anchor === 'end' ? [x.x - w, x.x] : [x.x, x.x + w]; };
+    const [a, b] = s.map(box).sort((p, q) => p[0] - q[0]); assert.ok(a[1] <= b[0] + 1, `${W} ${index}`);
+  }
+});

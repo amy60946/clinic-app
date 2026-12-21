@@ -85,7 +85,10 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   const shown = c.phases.slice(-3);
   // Evre adı: ilk işaretten önceki bölüm (tek-denekli grafik kuralı: her evre adlandırılır)
   if (shown.length && shown.length === c.phases.length) {
-    const room = (x(shown[0].index - 1) + x(shown[0].index)) / 2 - x(0);
+    const px = shown[0].index > 0 ? (x(shown[0].index - 1) + x(shown[0].index)) / 2 : x(0);
+    // sağa sığmayan müdahale adı çizginin soluna yazılır: onun kapladığı yer düşülür
+    const taken = px > W * 0.6 ? Math.min(shown[0].label.length * 5.9 + 10, px) : 0;
+    const room = px - taken - x(0);
     const name = room > 96 ? 'Müdahale öncesi' : room > 36 ? 'Önce' : '';
     if (name) s.push({ t: 'text', x: x(0), y: 25, s: name, size: 10.5, fill: NEUTRAL, anchor: 'start' });
   }
@@ -99,7 +102,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     s.push({ t: 'text', x: px + (right ? -4 : 4), y: 25 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
   });
   const color = KIND[c.main].color;
-  // Veri çizgisi evre çizgisini geçmez (Kubina ve ark. 2021; Watts ve Stenhoff 2021): evreler ayrı ayrı okunur
+  // Veri çizgisi evre çizgisini geçmez (Kubina ve ark. 2021): evreler ayrı ayrı okunur
   const starts = new Set(c.phases.map((p) => p.index));
   let d = '';
   vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null && !starts.has(k) ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });

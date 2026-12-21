@@ -223,6 +223,7 @@ export function PlanCard({ rows, onJump }: { rows: ReturnType<typeof actionPlan>
             <Text style={st.small}>{nb(p.basis)}</Text>
             <Text style={st.body}>{nb(p.action)}</Text>
             <Text style={st.small}><Text style={st.planWhen}>{longDate(p.on)}</Text>{` · ${nb(p.check)}`}</Text>
+            <Text style={st.small}>{p.who}</Text>
           </View>
         </View>
       ))}

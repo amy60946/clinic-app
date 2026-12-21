@@ -41,6 +41,9 @@ az veride yön yazmama, NAP ve CDC, "birlikte görüldü" dili, ham haftalık de
 | Güçlü yanlar eksik | Raporun dengeli olması (karar) | Yerleşen adımlar (en çok 2) özetin "Olumlu" satırında |
 | Sayfa tek başına kalınca kimin raporu belli değil | Uygulama kararı | Her sayfanın altında ad, dönem, sayfa / toplam |
 | Uzmanın görüşü yalnız elle yazılabiliyor | Uygulama kararı | Rapor ekranında "Uzman yorumu"; yalnız basılır, kaydedilmez |
+| Ebeveynin hiç işlem yapmadığı hafta 0 olay sayılıyordu; kayıt kesilince davranış azalmış görünüyordu | Codex incelemesi; WWC (ölçüm yoksa veri noktası yok) | O hafta boş bırakılır, hesaba girmez |
+
+**Codex incelemesi (22 Aralık 2026):** geliştirme Claude, kontrol Codex. On bulgunun onu da düzeltildi; testleri `tests/reportPlan.test.mjs` sonunda.
 
 ## 4. Kararlar ve gerekçeleri
 

@@ -450,14 +450,16 @@ export function buildTrend(r: TrendInput): TrendReport {
     const startDay = trDay(b.started_at) < w.start ? w.start : trDay(b.started_at);
     const first = Math.max(0, weekOf(startDay));
     const byWeek = w.cols.map((c) => inc.filter((i) => { const d = trDay(i.occurred_at); return d >= c.start && d <= c.end; }));
+    // Ebeveynin hiç işlem yapmadığı ve olay yazılmayan hafta kayıtsızdır (null), 0 olay değildir: gün görünümüyle aynı kural (rapor.md §14.2)
+    const blank = byWeek.map((xs, k) => k < first || (!xs.length && perWeekAction[k] === 0));
     const values = byWeek.map((xs, k) => {
-      if (k < first) return null;
+      if (blank[k]) return null;
       if (main === 'frequency') return xs.reduce((s, i) => s + (i.count ?? 1), 0);
       if (main === 'abc') return xs.length;
       const ds = xs.map((i) => i.duration_min).filter((x): x is number => x !== null && x !== undefined);
       return ds.length ? median(ds) : null;
     });
-    const counts = isDur ? byWeek.map((xs, k) => (k < first ? null : xs.length)) : null;
+    const counts = isDur ? byWeek.map((xs, k) => (blank[k] ? null : xs.length)) : null;
     const valid = values.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0);
     const vv = valid.map((k) => values[k] as number);
     values.forEach((v) => keep(v === null ? null : half(v)));

@@ -10,7 +10,7 @@ import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './tr
 import { behaviorRows, routineRows, stepRows } from './reportStrips.ts';
 import { stripDayText } from './behaviorStrip.ts';
 import type { G1Cell } from './g1.ts';
-import { actionPlan, numberTables, methodNotes, refsFor, hasComparison } from './reportPlan.ts';
+import { actionPlan, numberTables, methodNotes, refsFor, hasComparison, routineComparison } from './reportPlan.ts';
 
 // Günlük görünümde gün sayısı bugünsüz (bugün kesikli çizilir, sayılmaz)
 const doneDays = (days: string[], today: string) => days.filter((d) => d !== today).length;
@@ -544,7 +544,7 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
   const head = `<header class="bas">${view === 'u' ? '<div class="kicker">Rapor 1 · uzman görünümü</div>' : ''}<h1>${esc(t.title)}</h1>`
     + `<p class="meta">${who} · ${esc(t.period)}</p>`
     + `<p class="meta">Hazırlandı: ${esc(longDate(o.prepared))}${o.clinician ? ` · ${esc(o.clinician)}` : ''}</p>${view === 'u' ? `<table class="kim"><tr><th>Veri kaynağı</th><td>Ebeveynin evde, Moyo uygulamasında tuttuğu kayıtlar; klinik gözlem ve ölçek içermez.</td></tr><tr><th>Karşılaştırma</th><td>${
-      !hasComparison(t) ? 'Yok: kayıt kısa, ilk sayımlar verilir.' : 'Çocuğun kendi önceki haftalarıyla; norm ya da yaş grubu karşılaştırması yok.'}</td></tr></table>` : ''}</header>`;
+      !hasComparison(t) && !routineComparison(t) ? 'Yok: kayıt kısa, ilk sayımlar verilir.' : 'Çocuğun kendi önceki haftalarıyla; norm ya da yaş grubu karşılaştırması yok.'}</td></tr></table>` : ''}</header>`;
 
   // Eylem planı (rapor.md §14): ilk sayfa tek başına yeter; özetin "Seansta" satırının yerine geçer
   const plan = view === 'u' ? actionPlan(t) : [];
