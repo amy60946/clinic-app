@@ -26,7 +26,7 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     if (!error && data) setItems(data.map(toNotification));
   }, [userId]);
 
-  // Cihaz bildirimi kaydı. Bugünkü davranış: girişte iOS izni istenir. `lifecycle_nudges` bayrağı açıksa izin girişte
+  // Cihaz bildirimi kaydı. Bugünkü davranış: girişte bildirim izni istenir. `lifecycle_nudges` bayrağı açıksa izin girişte
   // istenmez (ilk davetten sonra kendi açıklamamızla: nudges.ts primerDue); daha önce verilmiş izin yine kaydedilir.
   // Bayrak uzaktan ayar okununca belli olur: o âna kadar beklenir (okunamazsa bugünkü davranış).
   // sunucu motoru açıkken de (`nudges_server_clinic` / `nudges_server`) izin ilk davetten sonra sorulur

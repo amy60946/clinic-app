@@ -49,8 +49,8 @@ export function Wordmark({ size = 20 }: { size?: number }) {
 
 const ariaHidden = (on: boolean) => (Platform.OS === 'web' ? ({ 'aria-hidden': on } as object) : null);
 
-export default function AppDrawer({ open, onClose, menu, children }: {
-  open: boolean; onClose: () => void; menu: NavModel; children: React.ReactNode;
+export default function AppDrawer({ open, onClose, menu, panel, children }: {
+  open: boolean; onClose: () => void; menu: NavModel; panel?: React.ReactElement | null; children: React.ReactNode;
 }) {
   const { width } = useWindowDimensions();
   const dw = Math.min(Math.round(width * 0.86), DRAWER_MAX);
@@ -89,14 +89,18 @@ export default function AppDrawer({ open, onClose, menu, children }: {
     });
   }, [x]);
 
-  const card: ViewStyle | null = shown ? { borderTopLeftRadius: 36, borderBottomLeftRadius: 36 } : null;
+  const card: ViewStyle | null = !panel && shown ? { borderTopLeftRadius: 36, borderBottomLeftRadius: 36 } : null;
   return (
-    <View style={styles.root}>
-      <View style={[styles.drawer, { width: dw }, !shown && { display: 'none' }]}
-        accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'} {...ariaHidden(!open)}>
-        <DrawerMenu menu={menu} />
-      </View>
-      <Animated.View style={[styles.page, card, shown && (styles.shadow as ViewStyle), { transform: [{ translateX: x }] }]}>
+    <View style={[styles.root, panel && { flexDirection: 'row', backgroundColor: colors.bg }]}>
+      {panel ?? (
+        <View style={[styles.drawer, { width: dw }, !shown && { display: 'none' }]}
+          accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'} {...ariaHidden(!open)}>
+          <DrawerMenu menu={menu} />
+        </View>
+      )}
+      <Animated.View style={[styles.page, panel ? { minWidth: 0 } : [
+        card, shown && (styles.shadow as ViewStyle), { transform: [{ translateX: x }] },
+      ]]}>
         <View style={[styles.clip, card]} pointerEvents={open ? 'none' : 'auto'}
           accessibilityElementsHidden={open} importantForAccessibility={open ? 'no-hide-descendants' : 'auto'} {...ariaHidden(open)}>
           {children}

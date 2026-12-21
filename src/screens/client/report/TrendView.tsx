@@ -7,9 +7,11 @@ import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitS
 import { behaviorChart, routineChart, routineDash, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import ChartView from './ChartView';
+import { behaviorRows, routineRows, stepRows } from '../../../lib/reportStrips';
+import { HDStrip, HDLegend } from '../../../components/HDStrip';
 import { G1Strip, G1Numbers, G1Mark, CountToggle } from '../../../components/G1';
 import { useCountMode } from '../../../lib/countMode';
-import { countLabel, countText, dayCells, markCells, weekCells } from '../../../lib/g1';
+import { countLabel, countText, markCells, weekCells } from '../../../lib/g1';
 
 // Rapor 1 · Davranış trendi, ekran (ortak sozlesme/rapor.md §3). Uzman (u) ve aile (a) görünümü aynı modelden;
 // aile görünümünde sayı yorumu, öneri, Ayrıntı, ısı haritası ve "genelin üzerinde/altında" etiketleri yok (§6.1).
@@ -231,7 +233,10 @@ function Kinds({ kinds }: { kinds: BehaviorCard['kinds'] }) {
 export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: TrendReport; view: View_; head?: boolean }) {
   const u = view === 'u';
   const dly = c.daily;   // kısa dönem (§2.5): izleme en çok 2 hafta sütunu ya da haftalık değer 2'den az ise son 14 gün, gün gün
-  const chart = (dly ? dly.values : c.values).filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
+  // Özet penceresi (head=false) kendi HD1 şeridini gösterir.
+  const hd = head && dly;
+  const kind = c.main === 'duration' ? 'dk' : 'n';
+  const chart = !!hd || (dly ? dly.values : c.values).filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
   return (
     <View style={st.card}>
       {(head || chart) && (
@@ -246,8 +251,17 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
           {chart && <Kinds kinds={c.kinds} />}
         </View>
       )}
-      {chart && <><ScaleNote daily={!!dly} t={t} days={dly ? doneDays(dly.days, t.today) : undefined} /><ChartView make={(w) => (dly ? dailyBehaviorChart(c, dly, t.today, w) : behaviorChart(c, t.weeks, view, w))} /><ChartKey c={c} u={u} today={t.today} /></>}
-      {u && dly && <CountLine strong={`${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}`} rest={` · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}`} />}
+      {hd ? <>
+        <ScaleNote daily t={t} days={hd.previous.length + doneDays(hd.days, t.today)} />
+        {behaviorRows(hd).map(({ label, days }) => (
+          <View key={label} style={{ gap: 4 }}>
+            {!!label && <Text style={st.key}>{label}</Text>}
+            <HDStrip strip={{ kind, days, today: t.today }} testID="report-hd-strip" />
+          </View>
+        ))}
+        <HDLegend kind={kind} />
+      </> : chart && <><ScaleNote daily={!!dly} t={t} days={dly ? doneDays(dly.days, t.today) : undefined} /><ChartView make={(w) => (dly ? dailyBehaviorChart(c, dly, t.today, w) : behaviorChart(c, t.weeks, view, w))} /><ChartKey c={c} u={u} today={t.today} /></>}
+      {u && dly && <CountLine strong={`${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}`} rest={` · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}${hd && hd.previous.length ? ' · son 14 gün' : ''}`} />}
       {u ? <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={dly?.advice ? [...c.advice, dly.advice] : c.advice} />
         : <Family lines={[c.family]} />}
       {u && !t.short && <Details details={c.details} />}
@@ -408,10 +422,15 @@ export function RoutineStrips({ lines, t }: { lines: Lines; t: TrendReport }) {
         <View key={l.id} style={{ gap: 4 }} testID="report-routine">
           <View style={st.stepTop}>
             <Text style={[st.stepName, { fontSize: 14.5 }]} numberOfLines={2}>{l.title}</Text>
-            <Text style={st.key}>{`Son ${doneDays(t.dailyDays, t.today)} gün`}</Text>
+            <Text style={st.key}>{`Son ${l.previous.length + doneDays(t.dailyDays, t.today)} gün${l.previous.length ? ' · günlük' : ''}`}</Text>
           </View>
-          <G1Strip cells={dayCells(t.dailyDays.map((d, k) => ({ date: d, a: l.dayAP![k]?.a ?? 0, p: l.dayAP![k]?.p ?? 0 })), t.today)} numbers testID="report-routine-strip" />
-          {l.count && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün`} />}
+          {routineRows(l, t.dailyDays, t.today).map(({ label, cells }) => (
+            <View key={label} style={{ gap: 4 }}>
+              {!!label && <Text style={st.key}>{label}</Text>}
+              <G1Strip cells={cells} numbers testID="report-routine-strip" />
+            </View>
+          ))}
+          {l.count && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}`} />}
         </View>
       ))}
     </View>
@@ -454,10 +473,11 @@ function StepHead({ title, note }: { title: string; note?: string }) {
 }
 function StepDays({ steps, days, today }: { steps: StepRow[]; days: string[]; today: string }) {
   const mode = useCountMode();
+  const split = steps.some((s) => s.previous.length);
   return (
     <View style={{ gap: 2 }} testID="report-steps-days">
-      <StepHead title={`Adımlar · son ${doneDays(days, today)} gün`} />
-      <G1Numbers cells={markCells(steps[0].marks!, days, today)} style={{ paddingHorizontal: 10 }} />
+      <StepHead title={split ? 'Adımlar · sayım son 14 gün' : `Adımlar · son ${doneDays(days, today)} gün`} />
+      {!split && <G1Numbers cells={markCells(steps[0].marks!, days, today)} style={{ paddingHorizontal: 10 }} />}
       {byRoutine(steps).map(({ routine, s, i }) => (
         <React.Fragment key={s.id}>
           {!!routine && <Text style={st.stepRoutine} numberOfLines={1}>{routine}</Text>}
@@ -466,7 +486,12 @@ function StepDays({ steps, days, today }: { steps: StepRow[]; days: string[]; to
               <Text style={st.stepName} numberOfLines={2}>{s.title}</Text>
               <Text style={st.stepCount}>{countText(s.markCount?.a ?? null, s.markCount?.p ?? null, mode)}</Text>
             </View>
-            <G1Strip cells={markCells(s.marks!, days, today)} />
+            {stepRows(s, days, today).map(({ label, cells }) => (
+              <View key={label}>
+                {!!label && <Text style={st.key}>{label}</Text>}
+                <G1Strip cells={cells} numbers={split} />
+              </View>
+            ))}
           </View>
         </React.Fragment>
       ))}

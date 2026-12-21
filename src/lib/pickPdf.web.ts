@@ -2,7 +2,7 @@
 export type PickedPdf = { name: string; size: number; body: ArrayBuffer };
 
 export function pickPdf(): Promise<PickedPdf | null> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'application/pdf,.pdf';
@@ -10,7 +10,11 @@ export function pickPdf(): Promise<PickedPdf | null> {
     input.onchange = async () => {
       const f = input.files?.[0];
       if (!f) return resolve(null);
-      resolve({ name: f.name, size: f.size, body: await f.arrayBuffer() });
+      try {
+        resolve({ name: f.name, size: f.size, body: await f.arrayBuffer() });
+      } catch (error) {
+        reject(error);
+      }
     };
     input.click();
   });

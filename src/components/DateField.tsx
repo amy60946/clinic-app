@@ -58,7 +58,8 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
     if (mode === 'time' && minuteInterval && minuteInterval > 1) d.setMinutes(Math.floor(d.getMinutes() / minuteInterval) * minuteInterval);
     if (mode === 'date' && minimumDate && d < minimumDate) d.setTime(minimumDate.getTime());
     setDraft(d);
-    if (live && value && fromDate(mode, d) !== (mode === 'date' ? value.slice(0, 10) : value)) onChange(fromDate(mode, d));
+    // Android'de İptal eski değeri korur. Yuvarlanmış değer yalnız Tamam ile yazılır.
+    if (Platform.OS !== 'android' && live && value && fromDate(mode, d) !== (mode === 'date' ? value.slice(0, 10) : value)) onChange(fromDate(mode, d));
     setOpen(true);
   };
 

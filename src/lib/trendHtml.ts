@@ -3,11 +3,13 @@
 // basılır (report.ts buildReportHtml düzeni). Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
 // Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
-import type { TrendReport, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
+import type { TrendReport, DailySeries, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
 import type { PrepReport, PrepRow } from './prepCore.ts';
-import { behaviorChart, dailyBehaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
+import { behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
-import { dayCells, markCells, type G1Cell } from './g1.ts';
+import { behaviorRows, routineRows, stepRows } from './reportStrips.ts';
+import { stripDayText } from './behaviorStrip.ts';
+import type { G1Cell } from './g1.ts';
 
 // Günlük görünümde gün sayısı bugünsüz (bugün kesikli çizilir, sayılmaz)
 const doneDays = (days: string[], today: string) => days.filter((d) => d !== today).length;
@@ -91,13 +93,38 @@ function behaviorLegend(view: 'u' | 'a', phases: boolean): string {
   return `<div class="lejant">${items.map((x) => `<span>${x}</span>`).join('')}</div>`;
 }
 
+function hdMark(v: number | null, duration: boolean, today: boolean): string {
+  if (today) return '<rect x="-5" y="11" width="10" height="30" rx="3" fill="none" stroke="#858585" stroke-dasharray="3 2"/>';
+  if (v === null) return '<rect x="-3.5" y="36" width="7" height="2" rx="1" fill="#bbb"/>';
+  if (v <= 0) return '<circle cy="38.5" r="2.5"/>';
+  const plus = (y: number) => `<text y="${y}" font-weight="bold">+</text>`;
+  if (duration) {
+    const h = Math.max(4, Math.round(Math.min(v, 30) * 32 / 30));
+    return (v > 30 ? plus(8) : '') + `<rect x="-5.5" y="${42 - h}" width="11" height="${h}" rx="2"/>`;
+  }
+  return (v > 4 ? plus(8) : '') + Array.from({ length: Math.max(1, Math.min(4, Math.round(v))) },
+    (_, k) => `<rect x="-5.5" y="${34 - 8 * k}" width="11" height="6" rx="2"/>`).join('');
+}
+
+function hdHtml(c: BehaviorCard, d: DailySeries, today: string): string {
+  const duration = c.main === 'duration';
+  const kind = duration ? 'dk' : 'n';
+  const rows = behaviorRows(d).map(({ label, days }) => {
+    const alt = days.map((day) => stripDayText({ kind, today }, day)).join('; ');
+    const width = days.length * 17;
+    const marks = days.map(({ date, v }, i) =>
+      `<g transform="translate(${8.5 + 17 * i} 0)">${hdMark(v, duration, date === today)}<text y="54"${date === today ? ' font-weight="bold"' : ''}>${Number(date.slice(8))}</text></g>`).join('');
+    return `${label ? `<p class="dip">${label}</p>` : ''}<svg class="hd1" xmlns="http://www.w3.org/2000/svg" width="${width}" height="57" viewBox="0 0 ${width} 57" role="img" aria-label="${esc(c.title + '. ' + alt)}" fill="#646464" font-size="9" text-anchor="middle"><path d="M0 42H${width}" stroke="#ddd"/>${marks}</svg>`;
+  }).join('');
+  return `<p class="dip">Son ${d.previous.length + doneDays(d.days, today)} gün · günlük</p>${rows}<p class="dip">${duration ? 'Sütun boyu süreyi gösterir. + işareti 30 dakikayı aşan süreleri gösterir.' : 'Her kutu bir olay, + işareti 4’ten fazla olay'} · nokta “Bugün olmadı” · kısa çizgi kayıt yok · kesikli çerçeve bugün, sayılmaz</p>`;
+}
+
 function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
   const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>`;
-  // "Gün" görünümü (t.mode 'days'): son 14 gün, gün gün; grafik en az iki değerle çizilir (ekrandaki kural)
-  const dly = t.mode === 'days' ? c.daily : null;
+  const dly = c.daily;
   const fig = dly
-    ? `${dly.values.filter((v) => v !== null).length >= 2 ? `<p class="dip">Son ${doneDays(dly.days, t.today)} gün · günlük</p><figure class="grafik">${chartSvg(dailyBehaviorChart(c, dly, t.today))}</figure>` : ''}${
-      view === 'u' ? `<p class="sayim"><b>${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}</b> · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}</p>` : ''}`
+    ? `${hdHtml(c, dly, t.today)}${
+      view === 'u' ? `<p class="sayim"><b>${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}</b> · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}${dly.previous.length ? ' · son 14 gün' : ''}</p>` : ''}`
     : `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
   const body = view === 'u'
     ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(c.advice.length > 1 ? 'Öneriler' : 'Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
@@ -112,9 +139,8 @@ function behaviorsSection(t: TrendReport, view: 'u' | 'a', ekRef: (title: string
   }
   const cards = t.behaviors.map((c) => behaviorCardHtml(c, t, view, ekRef));
   const empties = t.emptyBehaviors.length ? `<div class="blok bos">${t.emptyBehaviors.map((x) => `<p class="satir">${esc(x)}</p>`).join('')}</div>` : '';
-  const legend = !cards.length ? '' : t.mode === 'days'
-    ? `<div class="lejant"><span>${SYM.session} ${view === 'u' ? 'yapılan seans' : 'uzmanınızla seans yapılan gün'}</span><span>içi boş işaret: bugün (gün bitmedi)</span><span>boş gün: kayıt yok</span></div>`
-    : behaviorLegend(view, t.behaviors.some((c) => c.phases.length > 0));
+  const weekly = t.behaviors.filter((c) => !c.daily);
+  const legend = weekly.length ? behaviorLegend(view, weekly.some((c) => c.phases.length > 0)) : '';
   if (!cards.length) return section('1', 'Hedef davranışlar', empties);
   return section('1', 'Hedef davranışlar', `${legend}${cards[0]}`, cards.slice(1).join(''), empties);
 }
@@ -170,17 +196,17 @@ function routinesDaySection(R: RoutineSection, t: TrendReport, view: 'u' | 'a'):
   const legend = `<div class="lejant">${g1Key({ v: 1 }, 'hepsi onaylandı')}${g1Key({ v: 0.5 }, 'bir kısmı')}${g1Key({ v: 0 }, 'planlı, onay yok')}${g1Key({ v: null }, 'planlı değil')}${
     hasToday ? g1Key({ v: null, today: true }, 'bugün (sayılmaz)') : ''}</div>`;
   const cards = R.lines.map((l) => {
-    const strip = l.dayAP
-      ? g1Svg(dayCells(days.map((d, k) => ({ date: d, a: l.dayAP![k]?.a ?? 0, p: l.dayAP![k]?.p ?? 0 })), t.today), true,
-        `${l.title}, son ${doneDays(days, t.today)} gün${l.count ? `: planlı ${l.count.p} adımdan ${l.count.a} tanesi onaylandı` : ''}`)
-      : '';
-    const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün</p>` : '';
+    const renderRows = (title: string, rows: ReturnType<typeof routineRows>, numbers: boolean) =>
+      rows.map(({ label, cells }) => `${label ? `<div class="alt">${label}</div>` : ''}${
+        g1Svg(cells, numbers, `${title}: ${cells.map((c) => c.label).join('; ')}`)}`).join('');
+    const strip = renderRows(l.title, routineRows(l, days, t.today), true);
+    const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}</p>` : '';
     // adım satırı rutinine adla bağlanır (StepRow'da rutin kimliği yok); rutin dışı adımların çizgi adı "Rutin dışı adımlar"
     const steps = R.steps.filter((s) => (s.routine === l.title || (s.routine === 'Rutin dışı' && l.title === 'Rutin dışı adımlar')) && s.marks);
     const rows = steps.map((s) => `<div class="g1r"><div class="ad">${esc(s.title)}</div><div>${
-      g1Svg(markCells(s.marks!, days, t.today), false, `${s.title}: planlı ${s.markCount?.p ?? 0} günün ${s.markCount?.a ?? 0} tanesi onaylandı`)}</div><div class="n">${
+      renderRows(s.title, stepRows(s, days, t.today), !!s.previous.length)}</div><div class="n">${
       s.markCount && s.markCount.p > 0 ? `${s.markCount.a} / ${s.markCount.p}` : '—'}</div></div>`).join('');
-    return `<div class="g1k"><h4>${esc(l.title)}</h4><div class="alt">Son ${doneDays(days, t.today)} gün · gün gün</div>${strip}${count}${
+    return `<div class="g1k"><h4>${esc(l.title)}</h4><div class="alt">Son ${l.previous.length + doneDays(days, t.today)} gün · ${l.previous.length ? 'günlük' : 'gün gün'}</div>${strip}${count}${
       rows ? `<div class="g1l"><div class="g1r hd"><div>Adım</div><div></div><div class="n">Onaylanan / planlı gün</div></div>${rows}</div>` : ''}</div>`;
   }).join('');
   const text = view === 'u'
@@ -401,7 +427,7 @@ figure svg{display:block;width:100%;height:auto}
 .dip b{color:#4A4670}
 .satir{color:#5A6274;margin:0 0 4px}
 .sayim{color:#5A6274;font-size:9.5pt;margin:4px 0 6px}.sayim b{color:#16113A}
-svg.g1{display:block;max-width:100%;height:auto}
+svg.hd1,svg.g1{display:block;max-width:100%;height:auto}
 .g1k{margin:10px 0 12px;break-inside:avoid;page-break-inside:avoid}.g1k h4{margin:0;font-size:10.5pt}.g1k .alt{margin-bottom:5px}
 .g1l{margin-top:6px}
 .g1r{display:grid;grid-template-columns:minmax(0,1fr) auto 124px;column-gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid #EEF0F4}

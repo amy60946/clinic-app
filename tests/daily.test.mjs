@@ -240,3 +240,47 @@ test('rutin kartı G1: şerit, önceki / son 7 gün, izlenen haftalar, ilk planl
   const c2 = b2.cards.find((c) => c.id === 'r-tek');
   assert.equal(c2.week, null); assert.equal(c2.nextPlanned, '2026-12-19'); assert.equal(c2.short, true);
 });
+
+test('rapor şeritleri yalnız 15–27 tamamlanmış günde iki satırdır', async () => {
+  const { reportPreviousDays, reportRows } = await import('../src/lib/daily.ts');
+  const { addDays } = await import('../src/lib/metrics.ts');
+  for (const n of [10, 14, 15, 20, 27, 28, 40]) {
+    const start = addDays(today, -n);
+    const rows = reportRows(reportPreviousDays(today, start), dailyDays(today, start));
+    const split = n > 14 && n < 28;
+    assert.deepEqual(rows.map((r) => r.days.length), split ? [n - 14, 15] : [Math.min(n, 14) + 1]);
+    const dates = rows.flatMap((r) => r.days);
+    assert.deepEqual(dates, dates.map((_, i) => addDays(today, i + 1 - dates.length)));
+  }
+});
+
+test('Yazdır: HD1 ve G1 bütün 20 günü gösterir, son 14 günü sayar', async () => {
+  const { buildDayView, buildTrend } = await import('../src/lib/trendCore.ts');
+  const { sampleTrendInput } = await import('../src/lib/trendSample.ts');
+  const { buildTrendHtml } = await import('../src/lib/trendHtml.ts');
+  const sample = sampleTrendInput(today);
+  const start = '2026-11-24';
+  const b = { ...sample.behaviors[0], started_at: start + 'T12:00:00Z', log_types: ['frequency'] };
+  const task = { ...sample.tasks[0], start_date: start, repeat_kind: 'daily', recurring: true, end_date: null };
+  const incidents = [start, '2026-12-10', today].map((date) => ({ ...sample.incidents[0], behavior_id: b.id,
+    occurred_at: date + 'T12:00:00Z', created_at: date + 'T12:00:00Z', count: 6, duration_min: 45 }));
+  const input = { ...sample, today, behaviors: [b], tasks: [task], incidents, completions: [], events: [], noneDays: [], abc: [] };
+  const print = (t) => buildTrendHtml(t, { view: 'u', child: 'Ada', age: '', clinician: '', prepared: today });
+  const { trend } = buildDayView(input);
+  assert.equal(trend.behaviors[0].daily.count.events, 6);
+  assert.equal(trend.routines.lines[0].count.days, 14);
+  assert.equal(trend.routines.steps[0].previous.length, 6);
+  const html = print(trend);
+  assert.equal(html.match(/class="hd1"/g)?.length, 2);
+  assert.doesNotMatch(html, /<polyline/);
+  assert.match(html, /Son 20 gün · günlük/);
+  assert.match(html, /Önceki 6 gün/);
+  assert.match(html, /Son 14 gün/);
+  assert.match(html, /13 gün kayıt yok · son 14 gün/);
+  assert.match(html, /bugün, sayılmaz/);
+  const sparse = buildTrend({ ...input, weeks: 4, tasks: [], behaviors: [{ ...b, log_types: ['duration'] }], incidents: [incidents[1]] });
+  const weekly = print(sparse);
+  assert.match(weekly, /class="hd1"/);
+  assert.match(weekly, /height="32"/);
+  assert.match(weekly, /45 dk/);
+});
