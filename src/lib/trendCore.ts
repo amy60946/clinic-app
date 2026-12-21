@@ -546,7 +546,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     } else {
       h = Math.floor(n / 2);
       before = vv.slice(0, h); after = vv.slice(n - h); ka = valid.slice(0, h); kz = valid.slice(n - h);
-      recA = ka[h - 1] - ka[0] !== h - 1 ? 'kayıtlı ' : ''; recB = kz[0] !== N - h ? 'kayıtlı ' : '';
+      recA = ka[h - 1] !== first + h - 1 ? 'kayıtlı ' : ''; recB = kz[0] !== N - h ? 'kayıtlı ' : '';
       const m0 = median(before), m1 = median(after);
       medians = [m0, m1]; split = valid[h - 1];
       dir = countDir(m0, m1);
