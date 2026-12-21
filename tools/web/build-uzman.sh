@@ -25,6 +25,7 @@ cat > "$OUT/_headers" <<BASLIK
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 BASLIK
 # iPhone / iPad Universal Link (ortak akislar.md 30): e-postadaki https://uzman.moyoapp.com.tr/auth bağlantısı uygulama yüklüyse
