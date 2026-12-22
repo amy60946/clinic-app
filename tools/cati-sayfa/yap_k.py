@@ -435,10 +435,11 @@ open('cerez.html', 'w', encoding='utf-8').write(bas('cerez', CZ) + govde_cz + so
 # 3) sitemap ve robots (dışa aktarırken sitemap.xml / robots.txt)
 # ======================================================================
 KOK = 'https://moyoapp.com.tr'
-yollar = ['/', '/ebeveyn/', '/hakkimizda/', '/guven/', '/cerez-politikasi/']   # /ebeveyn/fiyat/ 8 Aralık 2026'da kalktı (ürün ücretsiz)
+yollar = ['/', '/ebeveyn/', '/hakkimizda/', '/guven/', '/cerez-politikasi/', '/rutin-kartlari/']   # /ebeveyn/fiyat/ 8 Aralık 2026'da kalktı (ürün ücretsiz)
+SON = {'/rutin-kartlari/': '2026-12-22'}   # sayfanın kendisi parent-app site/moyo/rutin-kartlari'nda
 open('k-sitemap.xml', 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + ''.join(f'  <url><loc>{KOK}{y}</loc><lastmod>{LASTMOD}</lastmod></url>\n' for y in yollar) + '</urlset>\n')
+    + ''.join(f'  <url><loc>{KOK}{y}</loc><lastmod>{SON.get(y, LASTMOD)}</lastmod></url>\n' for y in yollar) + '</urlset>\n')
 open('k-robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\n\nSitemap: {KOK}/sitemap.xml\n')
 
 for ad, s in (('hakkimizda', H), ('guven', G)):

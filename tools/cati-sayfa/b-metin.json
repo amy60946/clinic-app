@@ -1015,6 +1015,13 @@
           }
         },
         {
+          "sayfa": {
+            "yol": "/rutin-kartlari/",
+            "ad": "Resimli çizelgenizi hazırlayın",
+            "not": "Adımları ve resimleri kendi evinize göre değiştirin, yazdırın ya da PDF indirin."
+          }
+        },
+        {
           "h2": "Örnek günlük rutin tablosu (6–12 yaş)"
         },
         {
@@ -2602,6 +2609,427 @@
         }
       ],
       "moyo": "Moyo Mercek'te aileye rutin ve adım önerirsiniz, eklemeye ebeveyn karar verir. Adımın karşılığını ebeveyn belirler ve onaylar; siz izin verilen ailede gün gün nasıl gittiğini görürsünüz."
+    },
+    {
+      "slug": "okul-sonrasi-rutini",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-22",
+      "baslik": "Okul sonrası rutini: eve yorgun gelen çocuk için sade sıra",
+      "arama": "Okul sonrası rutini: çizelge örneği (6–12 yaş)",
+      "ozet": "Okuldan gelen çocuk önce dinlenmeli mi, ödev mi yapmalı? Dört duraklı okul sonrası rutini, saatli örnek ve sık zorluklar.",
+      "ilgili": [
+        "once-sonra-yontemi",
+        "odev-saati",
+        "cocuk-rutin-tablosu"
+      ],
+      "govde": [
+        {
+          "p": "Okuldan sonra dört durak çoğu eve yeter: eve varış, atıştırma ve dinlenme, ödev, serbest zaman. Sırayı sabit tutun, saatleri okulunuza göre kaydırın. İlk yarım saatte soru ve ödev istemeyin."
+        },
+        {
+          "h2": "Neden kapıdan girer girmez zorlaşıyor?"
+        },
+        {
+          "p": "Çocuk saatlerce kurala uydu, sırasını bekledi, dikkatini topladı. Eve gelince bırakır. Kapıda başlayan \"Ödevin var mı? Sınav nasıldı?\" soruları bu yüzden kısa yanıt ya da öfke getirir. Yalnız \"Hoş geldin, seni gördüğüme sevindim\" deyin."
+        },
+        {
+          "h2": "Örnek okul sonrası çizelgesi"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Saat",
+              "Durak",
+              "Adımlar"
+            ],
+            "satir": [
+              [
+                "15.30",
+                "Eve varış",
+                "Ayakkabıyı rafa koy · Çantayı yerine as · Ellerini yıka"
+              ],
+              [
+                "15.40",
+                "Dinlenme",
+                "Bir şeyler ye · Hareket et ya da uzan"
+              ],
+              [
+                "16.30",
+                "Ödev",
+                "Defteri çıkar · Önce zor olanı yap · Çantayı topla"
+              ],
+              [
+                "17.15",
+                "Serbest zaman",
+                "Oyun, arkadaş, kitap"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Okul 17.00'de bitiyorsa aynı sırayı kısaltın: on beş dakika dinlenme, yemekten önce kısa bir ödev, kalanı yemekten sonra."
+        },
+        {
+          "h2": "Önce dinlenme mi, ödev mi?"
+        },
+        {
+          "p": "İki yolu birer hafta deneyin. Bazı çocuk ara vermeden bitirmek ister, bazısı koşmadan masaya oturamaz. Hangi hafta ödev daha az tartışmayla başladıysa onu seçin. ABD'de 8–9 yaşındaki yaklaşık 11 bin çocuğun verisine bakan bir çalışmada, her gün 15 dakikadan uzun teneffüsü olan çocukların sınıf davranışını öğretmenleri daha olumlu değerlendirmiş [[Barros2009]]. Çalışma okuldaki molayı inceliyor, evdeki dinlenmeyi değil."
+        },
+        {
+          "h2": "Atıştırmayı kolaylaştırın"
+        },
+        {
+          "p": "Hazır bir tabak, \"Ne yesem?\" pazarlığını bitirir: meyve, yoğurt, peynirli ekmek. Akşam yemeği erkense porsiyonu küçük tutun."
+        },
+        {
+          "h2": "Kurs olan günler"
+        },
+        {
+          "p": "Kurs günü için ayrı, daha kısa bir sıra yazın ve o gün ödevden ne bekleyeceğinizi önceden konuşun. Haftada birkaç öğleden sonrayı da boş bırakın. 6–7 yaş çocuklarıyla yapılan bir çalışmada, yetişkinin yönetmediği etkinliklere daha çok zaman ayıran çocuklar, hedefini kendi belirlediği bir görevde daha iyi sonuç almış [[Barker2014]]. Bu bir ilişkidir, neden-sonuç göstermez."
+        },
+        {
+          "h2": "Sık zorluklar"
+        },
+        {
+          "liste": [
+            "Çanta kapının ortasında kalıyor: göz hizasına bir askı takın, adımı askının üstüne yapıştırın.",
+            "Ekran açılınca kapanmıyor: ekranı ödevden önceye değil, serbest zamana koyun. Bunun için {{once-sonra-yontemi|önce–sonra yöntemi}} işe yarar.",
+            "Siz işteyken evde başkası var: aynı çizelgeyi bakım verenle paylaşın, kural kişiye göre değişmesin.",
+            "Okulu anlatmıyor: soruyu yatma saatine bırakın. \"Bugün seni ne güldürdü?\" daha kolay yanıtlanır."
+          ]
+        },
+        {
+          "h2": "Çizelgeyi asın"
+        },
+        {
+          "p": "Dört durağı yazıp kapının yanına asın. {{/rutin-kartlari/#okuldan-sonra|Rutin kartları sayfasında}} adımları evinize göre düzenleyip yazdırabilirsiniz. İki hafta sonra birlikte bakın ve takılan tek adımı değiştirin."
+        },
+        {
+          "p": "Çocuğunuz haftalardır okuldan çok gergin ya da üzgün dönüyorsa öğretmeniyle ve okulun rehberlik servisiyle konuşun."
+        }
+      ],
+      "moyo": "Moyo Ebeveyn'deki hazır rutinler arasında okul dönüşü de var. Adımları evinize göre değiştirir, gününü ve saatini seçersiniz."
+    },
+    {
+      "slug": "once-sonra-yontemi",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-22",
+      "baslik": "\"Önce ödev, sonra oyun\": Premack ilkesi evde nasıl kullanılır?",
+      "arama": "Premack ilkesi nedir? \"Önce ödev, sonra oyun\" örnekleri",
+      "ozet": "Premack ilkesi, sevilen işi zor işin ardına koymaktır. Evden örnekler, rüşvetten farkı ve işe yaramadığında bakılacak yerler.",
+      "ilgili": [
+        "okul-sonrasi-rutini",
+        "odul-tablosu-hazirlamak",
+        "sembol-pekistirme-nedir"
+      ],
+      "govde": [
+        {
+          "p": "Premack ilkesi şunu söyler: Çocuğun kendiliğinden sık yaptığı bir etkinlik, daha az yaptığı bir işin ardına konursa o işi destekleyebilir. Evdeki karşılığı kısa bir cümledir: \"Önce diş, sonra kitap.\""
+        },
+        {
+          "h2": "Nereden geliyor?"
+        },
+        {
+          "p": "Adını psikolog David Premack'ten alıyor. Premack, 1959'daki makalesinde pekiştirmeyi iki davranışın görülme sıklığı arasındaki ilişkiyle açıklamış [[Premack1959]]. İlke birkaç yıl sonra anaokulu çocuklarının sınıf düzeninde de denenmiş [[Homme1963]]. Bu çalışmalar yöntemin kökenini gösterir; her evde aynı sonucu vereceği anlamına gelmez."
+        },
+        {
+          "h2": "Cümle nasıl kurulur?"
+        },
+        {
+          "liste": [
+            "Önce yapılacak işi söyleyin: \"Önce oyuncaklar kutuya.\"",
+            "Hemen ardından seveceği etkinliği: \"Sonra parka.\"",
+            "Orada durun. Açıklama eklemeyin.",
+            "İş bitince sözünüzü hemen tutun."
+          ]
+        },
+        {
+          "p": "Tehdit gibi duran \"Toplamazsan park yok\" yerine \"Toplayınca parka\" deyin. Bilgi aynı, kapı açık."
+        },
+        {
+          "h2": "Evden örnekler"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Önce",
+              "Sonra"
+            ],
+            "satir": [
+              [
+                "Ellerini yıka",
+                "Atıştırma"
+              ],
+              [
+                "Matematik sayfası",
+                "On dakika top"
+              ],
+              [
+                "Pijama ve diş",
+                "Birlikte kitap"
+              ],
+              [
+                "Sofrayı topla",
+                "Müzik açıp dans"
+              ],
+              [
+                "Çantayı hazırla",
+                "Serbest zaman"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "\"Sonra\" kısmı çoğunlukla günün içinde zaten olan bir şeydir. Yeni bir şey satın almanız gerekmez, yalnız sırayı düzenlersiniz."
+        },
+        {
+          "h2": "Rüşvetten farkı ne?"
+        },
+        {
+          "p": "Rüşvet, itiraz başladıktan sonra susturmak için verilir: \"Ağlama, sana çikolata alacağım.\" Önce–sonra ise iş başlamadan söylenir ve her gün aynıdır. Çocuk pazarlıkla değil, sırayla karşılaşır."
+        },
+        {
+          "h2": "Küçük çocukla görsel kullanın"
+        },
+        {
+          "p": "Bir kâğıdı ikiye bölün. Sola yapılacak işi, sağa sonrasını çizin. İş bitince çocuk soldaki resmi çevirsin. Adım sayısı artarsa {{gorsel-cizelge-hazirlamak|görsel çizelgeye}} geçin."
+        },
+        {
+          "h2": "İşe yaramıyorsa"
+        },
+        {
+          "liste": [
+            "\"Önce\" çok büyük olabilir. \"Odanı topla\" yerine \"Yerdeki legoları kutuya koy\".",
+            "\"Sonra\" o gün cazip olmayabilir. İki seçenek sunun.",
+            "\"Sonra\" zaten serbestse etkisi kalmaz. Tablet elindeyken \"önce ödev\" demek zordur.",
+            "Söz tutulmadıysa cümle inandırıcılığını yitirir. Zamanınız yoksa söz vermeyin."
+          ]
+        },
+        {
+          "h2": "Neyi \"sonra\"ya koymamalı?"
+        },
+        {
+          "p": "Yemek, uyku, sarılmak ve güvende hissetmek koşula bağlanmaz. Kitabı da hep \"önce\" kısmına koymayın, ceza gibi görünebilir."
+        }
+      ],
+      "moyo": "Moyo'da çocuk önce adımı gerçek hayatta yapar, sonra oyunda işaretler. Oyun zamanını kendi aile kuralınıza göre siz belirlersiniz."
+    },
+    {
+      "slug": "gorsel-cizelge-hazirlamak",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-22",
+      "baslik": "Görsel çizelge nasıl hazırlanır? Resimli rutin için altı adım",
+      "arama": "Görsel çizelge nasıl hazırlanır? Resimli rutin örneği",
+      "ozet": "Resimli çizelge, çocuğun sıradaki işi size sormadan görmesini sağlar. Hazırlama adımları, doğru yer ve yavaş yavaş bırakma.",
+      "ilgili": [
+        "cocuk-rutin-tablosu",
+        "okul-sonrasi-rutini",
+        "sabah-rutini-kucuk-adimlar"
+      ],
+      "govde": [
+        {
+          "p": "Görsel çizelge, bir rutinin adımlarını sırasıyla gösteren resimlerdir. Hazırlamak için tek bir rutin seçin, üç ile beş adıma bölün, her adıma bir resim koyun ve işin yapıldığı yere asın."
+        },
+        {
+          "h2": "Altı adımda hazırlayın"
+        },
+        {
+          "liste": [
+            "Tek rutin seçin. En çok hatırlattığınız olsun.",
+            "Rutini bir kez izleyin ve gerçekten yapılan adımları yazın.",
+            "Her adıma bir resim bulun: çizim, simge ya da kendi evinizin fotoğrafı.",
+            "Resmin altına iki üç sözcük yazın: \"Dişini fırçala\".",
+            "Yukarıdan aşağıya dizin ve göz hizasına asın.",
+            "Bitti işareti seçin: kartı çevirmek, mandalı kaydırmak ya da kutuya atmak."
+          ]
+        },
+        {
+          "h2": "Fotoğraf mı, çizim mi?"
+        },
+        {
+          "p": "Küçük yaşta kendi banyosunun ve kendi çantasının fotoğrafı daha tanıdık gelir. Okul çağında çocuğun kendi çizimi çizelgeyi sahiplenmesini kolaylaştırabilir. Akıcı okuyan çocukta sözcükler yeter, resim küçülür."
+        },
+        {
+          "h2": "Nereye asılır?"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Rutin",
+              "Yer",
+              "Örnek adımlar"
+            ],
+            "satir": [
+              [
+                "Sabah",
+                "Yatak odası kapısı",
+                "Giyin · Yüzünü yıka · Kahvaltı"
+              ],
+              [
+                "Diş",
+                "Banyo aynasının yanı",
+                "Macun · Fırçala · Çalkala"
+              ],
+              [
+                "Okul sonrası",
+                "Giriş kapısının yanı",
+                "Ayakkabı · Çanta · El yıkama"
+              ],
+              [
+                "Uyku",
+                "Yatağın yanı",
+                "Pijama · Kitap · Işık"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Mutfağa asılan bir diş çizelgesi işe yaramaz. Çocuk ona banyoda ihtiyaç duyar."
+        },
+        {
+          "h2": "İlk hafta nasıl kullanılır?"
+        },
+        {
+          "p": "Söylemek yerine gösterin. \"Sırada ne var?\" deyip çizelgeye bakın, çocuğun bulmasını bekleyin. Doğru adıma geçince fark edin: \"Bakıp kendin buldun.\" Yanıldığında yalnız resme dokunmanız yeter."
+        },
+        {
+          "h2": "Araştırmalar ne söylüyor?"
+        },
+        {
+          "p": "2021'de yayımlanan bir çalışmada, sabah rutininin adımlarını resimli ipuçlarıyla hatırlatan bir çocuk saati kullanılmış. Küçük çocuklar ipucu geldiğinde adımların daha büyük bölümünü kendi başına yapmış [[JimenezGomez2021]]. Çalışma bir saatle yapılmış; duvardaki bir çizelgenin aynı sonucu vereceğini göstermez."
+        },
+        {
+          "h2": "Ne zaman bırakılır?"
+        },
+        {
+          "p": "Çocuk çizelgeye bakmadan ilerliyorsa resimleri azaltın: beş karttan üçe, sonra tek bir listeye. Tatilden ya da hastalıktan sonra birkaç gün geri getirmek olağandır."
+        },
+        {
+          "h2": "Sık yapılan hatalar"
+        },
+        {
+          "liste": [
+            "Aynı duvara üç rutin asmak",
+            "On adımlık çizelge hazırlamak",
+            "Çocuğu katmadan, bitmiş hâlde asmak",
+            "Yapılmayan adımı kırmızıyla işaretlemek"
+          ]
+        },
+        {
+          "p": "Resimli adımları {{/rutin-kartlari/|rutin kartları sayfasında}} kendi rutininize göre düzenleyip yazdırabilirsiniz."
+        }
+      ],
+      "moyo": "Moyo Ebeveyn'de kurduğunuz rutinin adımları Moyo Oyun'da sırayla görünür. Duvardaki çizelgeyi sürdürmek isterseniz ikisini birlikte de kullanabilirsiniz."
+    },
+    {
+      "slug": "duygu-duzenleme-sakinlesme-kosesi",
+      "kategori": "aile",
+      "tarih": "2026-12-22",
+      "baslik": "Çocuklarda duygu düzenleme ve evde sakinleşme köşesi",
+      "arama": "Çocuklarda duygu düzenleme ve sakinleşme köşesi",
+      "ozet": "Duygu düzenleme nedir, evde nasıl çalışılır? Sakinleşme köşesi kurmanın yolu, içine konacaklar ve köşeyi cezaya çevirmemek.",
+      "ilgili": [
+        "duyguyu-adlandirmak",
+        "okul-caginda-ofke-nobeti",
+        "ceza-yerine-ne-yapmali"
+      ],
+      "govde": [
+        {
+          "p": "Duygu düzenleme, güçlü bir duyguyu yok etmek değil, onunla baş edip güne dönebilmektir. Çocuk bunu önce sizinle, sonra kendi başına yapar. Sakinleşme köşesi bu alıştırma için evde ayrılan küçük bir yerdir, ceza yeri değildir."
+        },
+        {
+          "h2": "Çocuk bunu nasıl öğrenir?"
+        },
+        {
+          "p": "Aile üzerine yapılan bir araştırma derlemesi üç yol sayıyor: anne babayı izlemek, duygular hakkında nasıl konuşulduğu ve evin genel havası [[Morris2007]]. Yani \"Sakin ol\" demekten önce sizin nasıl sakinleştiğiniz görülür. \"Sinirlendim, bir bardak su içip geliyorum\" cümlesi iyi bir derstir."
+        },
+        {
+          "h2": "Sakinleşme köşesi nasıl kurulur?"
+        },
+        {
+          "liste": [
+            "Yeri birlikte seçin: koltuğun yanı, masanın altı, pencere kenarı. Ayrı oda gerekmez.",
+            "Yumuşak bir minder ve bir battaniye koyun.",
+            "Üç ile beş eşya ekleyin. Fazlası oyun alanına döner.",
+            "Adını çocuk koysun: \"Mağara\", \"Mola yeri\".",
+            "Herkes kullanabilsin. Siz de oturun."
+          ]
+        },
+        {
+          "h2": "İçine ne konur?"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "İhtiyaç",
+              "Eşya"
+            ],
+            "satir": [
+              [
+                "Elleri meşgul etmek",
+                "Hamur, sıkma topu, yumuşak kumaş"
+              ],
+              [
+                "Bedeni yavaşlatmak",
+                "Rüzgâr gülü (yavaşça üflemek için), kum saati"
+              ],
+              [
+                "Anlatmak",
+                "Duygu kartları, kâğıt ve boya kalemi"
+              ],
+              [
+                "Rahatlamak",
+                "Sevdiği kitap, peluş oyuncak"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Tablet ve telefon koymayın. Küçük kardeş varsa yutulabilecek küçük parçalardan kaçının."
+        },
+        {
+          "h2": "Önce sakinken deneyin"
+        },
+        {
+          "p": "Köşeyi ilk kez öfke anında tanıtmayın. Güzel bir günde beş dakika birlikte oturun, rüzgâr gülünü üfleyin, bir duygu kartı seçin. Zor anda tanıdık gelen yer işe yarar."
+        },
+        {
+          "h2": "Zor anda ne söylemeli?"
+        },
+        {
+          "liste": [
+            "\"Çok kızdın. Mola yerine birlikte gidelim mi?\"",
+            "\"İstersen ben de gelirim, istersen yakında beklerim.\"",
+            "Gitmek istemezse zorlamayın. Olduğu yerde yanında kalın."
+          ]
+        },
+        {
+          "p": "Döndüğünde ders vermeyin. Biraz sonra tek soru sorun: \"Sana ne iyi geldi?\""
+        },
+        {
+          "h2": "Ceza köşesinden farkı"
+        },
+        {
+          "p": "Ceza köşesine gönderilir, sakinleşme köşesine davet edilir. Süre sayılmaz, kapı kapanmaz, çıkınca özür şartı aranmaz. Birine zarar verdiyse onarma konuşması sakinleştikten sonra yapılır."
+        },
+        {
+          "h2": "Evde küçük alıştırmalar"
+        },
+        {
+          "liste": [
+            "Duygu termometresi: sıfırdan ona kadar çizin, akşam yemeğinde herkes kaçta olduğunu söylesin.",
+            "Mum üfleme: parmağınızı mum gibi tutun, çocuk yavaşça üflesin.",
+            "Kendi duygu kartları: yüz ifadelerini birlikte çizin ya da fotoğrafını çekin.",
+            "Günün iniş çıkışı: en kolay ve en zor anı birer cümleyle anlatın."
+          ]
+        },
+        {
+          "h2": "Ne zaman destek almalı?"
+        },
+        {
+          "p": "Yoğun duygular günlük hayatı, okulu ya da arkadaşlıkları uzun süredir zorluyorsa, çocuk kendine ya da başkasına zarar veriyorsa çocuğunuzun doktoruyla ya da bir çocuk ruh sağlığı uzmanıyla görüşün."
+        }
+      ]
     }
   ],
   "kaynaklar": {
@@ -2718,6 +3146,36 @@
       "kunye": "Kazdin, A. E. (1982). The token economy: A decade later. *Journal of Applied Behavior Analysis, 15*(3), 431–445.",
       "doi": "10.1901/jaba.1982.15-431",
       "pmid": "6754677"
+    },
+    "Barros2009": {
+      "kunye": "Barros, R. M., Silver, E. J., & Stein, R. E. K. (2009). School recess and group classroom behavior. *Pediatrics, 123*(2), 431–436.",
+      "doi": "10.1542/peds.2007-2825",
+      "pmid": "19171606"
+    },
+    "Barker2014": {
+      "kunye": "Barker, J. E., Semenov, A. D., Michaelson, L., Provan, L. S., Snyder, H. R., & Munakata, Y. (2014). Less-structured time in children's daily lives predicts self-directed executive functioning. *Frontiers in Psychology, 5*, 593.",
+      "doi": "10.3389/fpsyg.2014.00593",
+      "pmid": "25071617"
+    },
+    "Premack1959": {
+      "kunye": "Premack, D. (1959). Toward empirical behavior laws: I. Positive reinforcement. *Psychological Review, 66*(4), 219–233.",
+      "doi": "10.1037/h0040891",
+      "pmid": "13668003"
+    },
+    "Homme1963": {
+      "kunye": "Homme, L. E., DeBaca, P. C., Devine, J. V., Steinhorst, R., & Rickert, E. J. (1963). Use of the Premack principle in controlling the behavior of nursery school children. *Journal of the Experimental Analysis of Behavior, 6*(4), 544.",
+      "doi": "10.1901/jeab.1963.6-544",
+      "pmid": "14055950"
+    },
+    "JimenezGomez2021": {
+      "kunye": "Jimenez-Gomez, C., Haggerty, K., & Topçuoğlu, B. (2021). Wearable activity schedules to promote independence in young children. *Journal of Applied Behavior Analysis, 54*(1), 197–216.",
+      "doi": "10.1002/jaba.756",
+      "pmid": "32767406"
+    },
+    "Morris2007": {
+      "kunye": "Morris, A. S., Silk, J. S., Steinberg, L., Myers, S. S., & Robinson, L. R. (2007). The role of the family context in the development of emotion regulation. *Social Development, 16*(2), 361–388.",
+      "doi": "10.1111/j.1467-9507.2007.00389.x",
+      "pmid": "19756175"
     }
   }
 }

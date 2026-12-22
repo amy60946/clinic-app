@@ -83,11 +83,13 @@ def atiflar(govde, sira):
         icerik = ', '.join(f'<a href="#kaynak-{n}" aria-label="Kaynak {n}">{n}</a>' for n in nolar)
         return f'&nbsp;<span class="atif">[{icerik}]</span>'
 
-    govde = re.sub(r'\{\{([a-z0-9-]+)\|([^{}]+)\}\}', ic_bag, govde)
+    govde = re.sub(r'\{\{([a-z0-9-]+|/[a-z0-9/#-]+)\|([^{}]+)\}\}', ic_bag, govde)
     return re.sub(r'\s*\[\[([^\]]+)\]\]', degis, govde)
 
 
 def ic_bag(m):   # {{slug|metin}}: blog içi bağlantı (22 Aralık 2026)
+    if m.group(1).startswith('/'):   # blog dışı sayfa, ör. /rutin-kartlari/#okuldan-sonra
+        return f'<a href="{m.group(1)}">{m.group(2)}</a>'
     assert m.group(1) in {y['slug'] for y in YAZILAR}, f'bilinmeyen yazı: {m.group(1)}'
     return f'<a href="blog-{m.group(1)}.html">{m.group(2)}</a>'
 
@@ -151,6 +153,10 @@ def govde_html(y, sira):
             if not re.fullmatch(r'[a-z0-9-]+\.pdf', d['dosya']) or not os.path.isfile(os.path.join('indir', d['dosya'])):
                 raise SystemExit(f'{y["slug"]}: indir/{d["dosya"]} geçersiz ad ya da dosya yok')
             parca.append(f'<p class="b-indir"><a href="indir/{e(d["dosya"])}" download>{e(d["ad"])} (PDF)</a><span>{e(d["not"])}</span></p>')
+        elif 'sayfa' in b:   # sitedeki başka bir sayfaya düğme, ör. /rutin-kartlari/
+            d = b['sayfa']
+            assert re.fullmatch(r'/[a-z0-9/#-]+', d['yol']), d['yol']
+            parca.append(f'<p class="b-indir"><a href="{d["yol"]}">{e(d["ad"])}</a><span>{e(d["not"])}</span></p>')
         else:
             raise SystemExit(f'{y["slug"]}: bilinmeyen blok {b}')
     return '\n      '.join(parca)
