@@ -19,6 +19,7 @@ import { loadLinkSessions, loadRecords, saveRecordFields, setSessionStatus, dele
   type RequestAction, type Conflict } from '../../lib/sessions';
 import { getWorkspace } from '../../lib/workspace';
 import { createRecordSaver, type RecordSaver, addHomework, type RecordFields, type RecordPatch } from '../../lib/sessionRecord';
+import { createTurn } from '../../lib/serial';
 import RequestCard from './RequestCard';
 import PrepView from './PrepView';
 import { useTopics, TopicInline, TopicPill } from '../client/Topics';
@@ -162,10 +163,12 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
     if (!tracked.current) { tracked.current = true; track('session.record', latest.current); }
     if (alive.current) setSaved(true);
   }, (x) => { if (alive.current) setSaveState(x); }); });
+  const [hwTurn] = useState(createTurn);
   const loadHw = useCallback((c: Client, tasks: Task[] | Promise<Task[]>) => {
+    const mine = hwTurn();   // geç dönen eski okuma, gönderilmiş listeyi geri getirmesin
     setHwErr(false);
-    return loadHomework(c, tasks, today).then(setHw).catch(() => { setHw(null); setHwErr(true); });
-  }, [today]);
+    return loadHomework(c, tasks, today).then((h) => { if (mine()) setHw(h); }).catch(() => { if (mine()) { setHw(null); setHwErr(true); } });
+  }, [today, hwTurn]);
   const load = useCallback(async () => {
     try {
       const from = client ? addDays(trDay(session.starts_at), -70) : '';
@@ -436,7 +439,14 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
       {client && recordOk && !hwErr && hw?.items && (
         <PublishSheet items={pub ? hw.items : null} groups={hw.groups} onClose={() => setPub(false)}
           onSend={async (hold) => {
-            await sendHomework(client.link_id, hold, false);
+            try { await sendHomework(client.link_id, hold, false, hw.drafts); } catch (e) {
+              setPub(false);
+              setHw(null);
+              loadHw(client, data?.tasks ?? []);
+              Alert.alert('Gönderilemedi', errorText(e));
+              return;
+            }
+            hwTurn();   // yoldaki okuma artık eski
             const sent = (hw.items ?? []).filter((i) => !i.hold.every((id) => hold.includes(id)))
               .map((i): HomeworkItem => ({ kind: i.kind === 'module' ? 'module' : i.kind === 'goal' ? 'goal' : 'suggestion', id: i.key, title: i.title }));
             setHw(null);   // eski liste yeniden gönderilemesin; tazesi aşağıda okunur

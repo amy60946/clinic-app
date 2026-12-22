@@ -145,15 +145,15 @@ export async function deleteSession(id: string, scope: 'one' | 'following' = 'on
 let patchMissing = false;
 export async function saveRecordFields(sessionId: string, patch: RecordPatch, seed: RecordPatch = {}, ws?: Workspace): Promise<void> {
   const read = async () => (await loadRecords([sessionId], ws))[sessionId] ?? null;
-  if (Object.keys(seed).length && !(await read())) patch = { ...seed, ...patch };
-  if (!Object.keys(patch).length) return;
+  const first = Object.keys(seed).length ? !(await read()) : false;   // kayıt yok: hazır gündem de yazılır
+  if (!Object.keys(patch).length) return;   // değişiklik yok: yalnız bakmak kayıt oluşturmaz
   if (!patchMissing) {
-    const { error } = await pin(supabase.rpc('clinic_session_record_patch', { p_session: sessionId, p: patch }), ws);
+    const { error } = await pin(supabase.rpc('clinic_session_record_patch', { p_session: sessionId, p: first ? { ...seed, ...patch } : patch }), ws);
     if (error?.code !== 'PGRST202') return check(undefined, error);
     patchMissing = true;
   }
   const cur = await read();   // yazmadan hemen önce, taze
-  const { error } = await pin(supabase.rpc('clinic_session_record_save', { p_session: sessionId, p: mergeRecord(cur, patch) }), ws);
+  const { error } = await pin(supabase.rpc('clinic_session_record_save', { p_session: sessionId, p: mergeRecord(cur, patch, seed) }), ws);
   check(null, error);
 }
 // Dolu saatler: seçili alandaki seanslar + ekibin başka çalışma alanlarındaki seansları (yalnız "dolu"; ortak akislar.md 21)

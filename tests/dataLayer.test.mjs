@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setServer, calls } from './yardim/sahteSunucu.mjs';
 
-const { loadHomework } = await import('../src/lib/homework.ts');
+const { loadHomework, sendHomework } = await import('../src/lib/homework.ts');
 const { loadPublished } = await import('../src/lib/plan.ts');
 const { getTrendSource, peekTrendSource } = await import('../src/lib/trendData.ts');
 const { addSuggestions, loadAbcEvents } = await import('../src/lib/clinic.ts');
@@ -86,7 +86,7 @@ test('seans kaydı: işlev yoksa kayıt okunup tam yazılır; okunamazsa hiçbir
 
 test('öneriler sayfa sayfa okunur: eski taslak gönderim özetinin dışında kalmaz', async () => {
   setServer((q) => (q.table === 'clinic_task_suggestions' ? { data: Array.from({ length: Math.max(0, Math.min(q.range[1] + 1, 1100) - q.range[0]) }, (_, i) => ({ id: `s${q.range[0] + i}`, status: 'draft' })) } : {}));
-  assert.equal((await loadHomework(C, [], '2026-12-21')).drafts, 1100);
+  assert.equal((await loadHomework(C, [], '2026-12-21')).drafts.length, 1100);
 });
 
 test('eski sunucuda tam yazma, kısmi deneme sürerken öteki cihazın yazdığını da korur', async () => {
@@ -99,4 +99,19 @@ test('eski sunucuda tam yazma, kısmi deneme sürerken öteki cihazın yazdığ�
   await saveRecordFields('s2', { worked: 'ben' }, { agenda: [{ text: 'hazır', done: false }] });
   assert.equal(calls.at(-1).args.p.observation, 'öteki cihaz');
   assert.deepEqual(calls.at(-1).args.p.agenda, []);
+});
+
+test('gönderirken ekranda görülmemiş taslak varsa aileye hiçbir şey gitmez', async () => {
+  setServer((q) => (q.table === 'clinic_task_suggestions' ? { data: [{ id: 's1', status: 'draft' }, { id: 'yeni', status: 'draft' }] } : {}));
+  await assert.rejects(sendHomework('l1', [], false, ['s1']), /yeni bir taslak/);
+  assert.ok(!calls.some((q) => q.rpc));
+  await sendHomework('l1', [], false, ['s1', 'yeni']);
+  assert.ok(calls.some((q) => q.rpc === 'care_plan_publish_selected'));
+});
+
+test('eski sunucuda hazır gündem, bu arada öteki cihazın yazdığı gündemi ezmez', async () => {
+  let n = 0; const theirs = [{ text: 'öteki', done: true }];
+  setServer((q) => (q.table ? { data: n++ ? [{ session_id: 's3', attendees: [], agenda: theirs, homework: [] }] : [] } : {}));
+  await saveRecordFields('s3', { worked: 'ben' }, { agenda: [{ text: 'hazır', done: false }] });
+  assert.deepEqual(calls.at(-1).args.p.agenda, theirs);
 });

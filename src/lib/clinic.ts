@@ -350,6 +350,15 @@ const legacy = (s: SuggestionInput): SuggestionInput => ({
 });
 
 // Dönüş: paket olarak gitti mi (rutin v2 sütunları sunucuda yoksa görevler ayrı öneri olarak gider) ve taslak mı.
+// Sunucu, bekletilmeyen her taslağı gönderir. Göndermeden hemen önce taslaklar yeniden okunur; ekranda görülmemiş bir taslak varsa
+// (öteki cihaz ya da ekip eklediyse) gönderilmez, ekran listeyi yeniler.
+export class UnseenDrafts extends Error {}
+export async function assertDraftsSeen(linkId: string, seen: string[]): Promise<void> {
+  if ((await listSuggestions(linkId)).some((s) => s.status === 'draft' && !seen.includes(s.id))) {
+    throw new UnseenDrafts('Bu arada yeni bir taslak eklenmiş; aileye hiçbir şey gönderilmedi. Liste yenilendi, bakıp yeniden gönder.');
+  }
+}
+
 // draft: öneri taslak yazılır (aile görmez); "Aileye gönder" (care_plan_publish) gönderir. Sunucu taslağı reddederse hiçbir
 // şey yazılmaz: uzmanın taslağı aileye kendiliğinden gitmez.
 const isDraftRejected = (e: { code?: string; message: string } | null) =>

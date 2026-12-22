@@ -1,3 +1,4 @@
+import { createTurn } from '../../lib/serial';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { markReportSeen } from '../SampleTour';
 import { CoachTarget, useCoachEmit } from '../../lib/coach';
@@ -67,14 +68,23 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const emit = useCoachEmit();
 
   const [stale, setStale] = useState(false);   // yenilenemedi: ekrandaki eski veri okunur ama yazdırılmaz, aileye gönderilmez
+  const [reading, setReading] = useState(!data.sample);   // okuma sürerken yazdırma ve gönderme beklesin
+  const [turn] = useState(createTurn);
   const load = useCallback(async (fresh = false) => {
+    const mine = turn();
     if (data.sample) { setSrc({ state: 'ok', src: await loadSampleSource(today) }); return; }
     setSrc((s) => (s.state === 'ok' ? s : { state: 'loading' }));
-    setStale(false);
-    try { setSrc({ state: 'ok', src: await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh) }); } catch (e) {
+    setReading(true);
+    try {
+      const got = await getTrendSource(client.link_id, client.child_id, today, data.abc, fresh);
+      if (!mine()) return;
+      setSrc({ state: 'ok', src: got });
+      setStale(false);   // kilit yalnız başarılı okumayla açılır
+    } catch (e) {
+      if (!mine()) return;
       setStale(true);
       setSrc((s) => (s.state === 'ok' ? s : { state: 'error', text: `Veri okunamadı, rapor gösterilmiyor. ${errorText(e)}` }));
-    }
+    } finally { if (mine()) setReading(false); }
   }, [client.link_id, client.child_id, today, data]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!data.sample) markReportSeen(me.id); track('report.trend_open', { weeks: DEFAULT_WEEKS }); }, []);
@@ -101,8 +111,9 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   const check = useMemo(() => (t && ai ? checkFamilyComment(commentText, t) : null), [t, ai, commentText]);
   useEffect(() => { if (check && !check.ok) setAddComment(false); }, [check?.ok]);
 
+  const halted = stale || reading;
   const print = async () => {
-    if (!t) return;
+    if (!t || halted) return;
     setBusy(true);
     try {
       track('report.print', { report: 'trend', view });
@@ -144,8 +155,8 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
   useEffect(() => { setResult(null); }, [viewKey]);
 
   const send = async () => {
-    if (!t) return;
     setConfirm(false);
+    if (!t || halted) return;
     setSending(true);
     setResult(null);
     try {
@@ -198,7 +209,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
         <View style={styles.headButtons}>
-          <CoachTarget id="report.open">{!stale && src.state !== 'error' && <SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || (src.state === 'ok' && !t)} />}</CoachTarget>
+          <CoachTarget id="report.open">{!stale && src.state !== 'error' && <SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || reading || (src.state === 'ok' && !t)} />}</CoachTarget>
           {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
         </View>
       </View>
@@ -292,7 +303,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
                     ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
                     : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
-                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed || !t || stale} />
+                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed || !t || halted} />
                 {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
                   : !previewed ? <Text style={styles.small}>Göndermeden önce raporu aç.</Text> : null}
                 {result && (

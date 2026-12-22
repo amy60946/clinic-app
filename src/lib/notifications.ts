@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
+import { createSerial } from './serial';
 
 // Bildirimler: satırları sunucu tetikleyicileri yazar (ortak/supabase/migrations/20261019130000_notifications.sql);
 // burada iPhone/iPad'in Apple (APNs) cihaz anahtarı kaydedilir ve uygulama açıkken gelen bildirim gösterilir.
@@ -60,6 +61,9 @@ async function ensureAndroidChannel() {
 
 // Kayıt sonucu tercihten ayrı tutulur. Geçici hatadan sonra ön plana dönüşte tekrar denenir.
 let registrationVersion = 0;
+// Anahtar kaydı ve silme sunucuya sırayla gider; `epoch` her silmede artar, önceden başlamış kayıt geçersiz olur
+const serial = createSerial();
+let epoch = 0;
 let result: PushResult = Platform.OS === 'web' ? 'unavailable' : 'off';
 const listeners = new Set<() => void>();
 export const pushResult = () => result;
@@ -84,7 +88,8 @@ export async function registerForPush(opts: { prompt?: boolean } = {}): Promise<
 
 async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
   if (Platform.OS === 'web') return 'unavailable';
-  await dropStaleTokens();
+  const at = epoch;   // bu arada çıkış yapılırsa kayıt bırakılır
+  await serial(dropStaleTokens);
   if (!(await pushEnabled())) return 'off';
   try {
     await ensureAndroidChannel();
@@ -94,9 +99,15 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
     if (status !== 'granted') return 'denied';
     const { data: token } = await Notifications.getDevicePushTokenAsync();
     if (typeof token !== 'string' || !token) return 'unavailable';
-    const { error } = await supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS });
-    if (error) throw error;
-    await AsyncStorage.setItem(TOKEN_KEY, token);
+    const done = await serial(async () => {
+      if (at !== epoch) return false;
+      await AsyncStorage.setItem(TOKEN_KEY, token);   // önce cihaza: hemen ardından çıkış yapılırsa silinecek anahtar bilinsin
+      const { error } = await supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS });
+      if (error) throw error;
+      await saveStale((await staleTokens()).filter((t) => t !== token));   // yeniden kullanımda
+      return true;
+    });
+    if (!done) return 'off';
     return 'ok';
   } catch (e) {
     console.warn('Push kaydı yapılamadı', e);
@@ -108,23 +119,28 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
 async function staleTokens(): Promise<string[]> {
   try { const v = JSON.parse((await AsyncStorage.getItem(STALE_KEY)) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }
+const saveStale = (l: string[]) => (l.length ? AsyncStorage.setItem(STALE_KEY, JSON.stringify(l)) : AsyncStorage.removeItem(STALE_KEY));
 async function dropStaleTokens() {
   const all = await staleTokens();
   if (!all.length) return;
   const left: string[] = [];
   for (const t of all) if ((await supabase.rpc('unregister_push_token', { p_token: t })).error) left.push(t);
-  await (left.length ? AsyncStorage.setItem(STALE_KEY, JSON.stringify(left)) : AsyncStorage.removeItem(STALE_KEY));
+  await saveStale(left);
 }
 
 // Çıkışta ya da uzman kapatınca: bu cihaza artık push gitmez (uygulama içi liste sürer)
 export async function unregisterPush() {
   if (Platform.OS === 'web') return;
+  epoch++;
+  await serial(removeToken);
+}
+async function removeToken() {
   const token = await AsyncStorage.getItem(TOKEN_KEY);
   if (!token) return;
   const { error } = await supabase.rpc('unregister_push_token', { p_token: token });
   if (!error) { await AsyncStorage.removeItem(TOKEN_KEY); return; }
   // Sunucu silemedi (ağ yok): anahtar cihazda geçersiz kılınır, bu cihaza bildirim düşmez; sunucudaki satır sonraki açılışta silinir
-  await AsyncStorage.setItem(STALE_KEY, JSON.stringify([...new Set([...(await staleTokens()), token])].slice(-5)));
+  await saveStale([...new Set([...(await staleTokens()), token])]);
   await AsyncStorage.removeItem(TOKEN_KEY);
   await Notifications.unregisterForNotificationsAsync().catch(() => {});
 }
