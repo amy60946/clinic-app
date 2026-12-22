@@ -6,6 +6,8 @@ import { colors, radius, glass } from '../../../theme';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
 import { behaviorChart, routineChart, routineDash, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
+import { actionPlan, numberTables } from '../../../lib/reportPlan';
+import { longDate } from '../../../lib/trendText';
 import ChartView from './ChartView';
 import { behaviorRows, routineRows, stepRows } from '../../../lib/reportStrips';
 import { HDStrip, HDLegend } from '../../../components/HDStrip';
@@ -39,6 +41,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
   strategyPick?: (behaviorId: string) => void;              // bölüm 4: uzman başka hedef davranışı seçer
 }) {
   const u = view === 'u';
+  const plan = React.useMemo(() => (u ? actionPlan(t) : []), [t, u]);
   const rDaily = !!t.routines?.lines.length && t.routines.lines.every((l) => !!l.daily);
   const rShort = rDaily && t.routines!.lines.every((l) => !!l.dayAP);   // kısa görünüm (t.short ya da "Gün"): bütün rutinler gün gün
   return (
@@ -55,7 +58,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
       {u ? (
         <View style={[st.summary, { gap: 0, paddingBottom: 0, overflow: 'hidden' }]}>
           <Text style={[st.summaryTitle, { paddingBottom: 8 }]}>{DIGEST_TITLE}{t.mode === 'days' ? <Text style={st.summarySub}>{`  ·  son ${doneDays(t.dailyDays, t.today)} gün`}</Text> : !t.short && <Text style={st.summarySub}>{`  ·  son ${t.n} hafta`}</Text>}</Text>
-          <DigestRows rows={t.digest} onJump={onJump} bleed={16} />
+          <DigestRows rows={plan.length ? t.digest.filter((r) => r.key !== 'session') : t.digest} onJump={onJump} bleed={16} />
         </View>
       ) : (
         <View style={st.summary}>
@@ -69,6 +72,9 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
           {!t.family.length && <Text style={st.summaryText}>Bu dönemde öne çıkan değişim yok.</Text>}
         </View>
       )}
+
+      {plan.length > 0 && <PlanCard rows={plan} onJump={onJump} />}
+      {u && <NumbersCard t={t} />}
 
       {/* 1 Hedef davranışlar */}
       <Section n={1} onSection={onSection}>
@@ -204,6 +210,49 @@ export function DigestRows({ rows, onJump, bleed = 0 }: { rows: DigestRow[]; onJ
   );
 }
 
+// Eylem planı (rapor.md §14; reportPlan.ts): baskıdakiyle aynı satırlar. Konu bölümüne bağlantı.
+export function PlanCard({ rows, onJump }: { rows: ReturnType<typeof actionPlan>; onJump?: (n: number) => void }) {
+  return (
+    <View style={[st.summary, { gap: 0 }]} testID="report-plan">
+      <Text style={[st.summaryTitle, { paddingBottom: 6 }]} accessibilityRole="header">Eylem planı</Text>
+      {rows.map((p, i) => (
+        <View key={`${p.kind}:${p.topic}`} style={[st.planRow, i === 0 && { borderTopWidth: 0 }]}>
+          <Text style={st.planNo}>{i + 1}</Text>
+          <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+            <Text style={onJump ? [st.planTopic, st.link] : st.planTopic} onPress={onJump ? () => onJump(p.section) : undefined} accessibilityRole={onJump ? 'link' : undefined}>{p.topic}</Text>
+            <Text style={st.small}>{nb(p.basis)}</Text>
+            <Text style={st.body}>{nb(p.action)}</Text>
+            <Text style={st.small}><Text style={st.planWhen}>{longDate(p.on)}</Text>{` · ${nb(p.check)}`}</Text>
+            <Text style={st.small}>{p.who}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Sayısal özet: baskıdaki tablo; ekranda kapalı gelir
+function NumbersCard({ t }: { t: TrendReport }) {
+  const tables = React.useMemo(() => numberTables(t), [t]);
+  const [open, setOpen] = useState(false);
+  if (!tables.length) return null;
+  return (
+    <View style={[st.summary, { gap: 10 }]} testID="report-numbers">
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={st.foldHead}>
+        <Text style={st.summaryTitle}>Sayısal özet</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
+      </Pressable>
+      {open && tables.map((x) => (
+        <View key={x.title} style={{ gap: 6 }}>
+          <Text style={st.detailTitle}>{x.title}</Text>
+          <Table columns={x.columns} rows={x.rows} />
+          {!!x.note && <Text style={st.small}>{x.note}</Text>}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function Section({ n, children, onSection }: { n: number; children: React.ReactNode; onSection?: (n: number, node: View | null) => void }) {
   return (
     <View nativeID={`trend-sec-${n}`} ref={(r) => onSection?.(n, r)} collapsable={false} style={{ gap: 10, paddingTop: 12, marginTop: -12 }}>
@@ -247,7 +296,7 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
               {u && <TagChip tag={c.tag} />}
             </View>
           )}
-          {head && u && <Text style={st.cardSub}>Hedef davranış (uzmanın tanımı)</Text>}
+          {head && u && <Text style={st.cardSub}>{c.definition ? `Tanım: ${c.definition}` : 'Tanım yazılmamış; Davranış bölümünde açıklamaya ekleyebilirsin.'}</Text>}
           {chart && <Kinds kinds={c.kinds} />}
         </View>
       )}
@@ -289,7 +338,7 @@ function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string 
   const items = [
     c.periods.length ? (u ? 'kesikli gri: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: dönemlerin tipik değeri')
       : c.medians ? (u ? 'kesikli gri: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
-    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
+    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad), veri çizgisi burada kesilir` : null,
     c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
     c.hollow.some((h, k) => h && c.values[k] !== null) ? 'içi boş: eksik kayıt haftası' : null,
     u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
@@ -374,8 +423,11 @@ export function Table({ columns, rows }: { columns: string[]; rows: string[][] }
   // sözcük ortasından kesiliyordu). İlk sütun sarar; sayı sütunları tek satır. Sığmazsa tablo yatay kayar.
   const first = Math.min(200, Math.max(90, ...rows.map((r) => (r[0] ?? '').length * 6.5), longestWord(columns[0] ?? '') * 6.8 + 8));
   const widths = columns.map((c, i) => (i === 0 ? first
-    : Math.min(170, Math.max(48, longestWord(c) * 6.8 + 16, ...rows.map((r) => (r[i] ?? '').length * 7.4 + 16)))));
+    : Math.min(230, Math.max(48, longestWord(c) * 6.8 + 16, ...rows.map((r) => (r[i] ?? '').length * 7.4 + 16)))));
+  const total = widths.reduce((a, b) => a + b, 0);
+  const [box, setBox] = useState(0);
   return (
+    <View onLayout={(e) => setBox(e.nativeEvent.layout.width)}>
     <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }} {...hScrollGuard}>
       <View style={{ flexGrow: 1 }}>
         <View style={[st.tr, st.trHead]}>
@@ -388,6 +440,8 @@ export function Table({ columns, rows }: { columns: string[]; rows: string[][] }
         ))}
       </View>
     </ScrollView>
+    {box > 0 && total > box + 4 && <Text style={[st.small, { textAlign: 'right', paddingTop: 4 }]}>Öteki sütunlar için sağa kaydır ›</Text>}
+    </View>
   );
 }
 const longestWord = (t: string) => Math.max(0, ...t.split(/[\s/]+/).map((w) => w.length));
@@ -637,7 +691,7 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
               <Text style={st.body} numberOfLines={2}>{r.label}</Text>
               {view === 'u' && r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? colors.okBg : colors.dangerBg }]}><Text style={[st.tagText, { color: r.tag === 'above' ? colors.ok : colors.danger }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
             </View>
-            <Text style={[st.td, st.colPct, st.num]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}</Text>
+            <Text style={[st.td, st.colPct, st.num]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}{view === 'u' && r.pct !== null ? <Text style={st.key}>{`\n${r.positive} / ${r.responded}`}</Text> : null}</Text>
             <Text style={[st.td, st.colN, st.num]}>{r.events}</Text>
           </View>
           <View style={st.barTrack} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
@@ -648,7 +702,7 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
       ))}
       {view === 'u' ? (
         <Text style={st.small}>
-          Olumlu tepki payı: çocuğun tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırdaki tepkisi işaretli olaylara oranı. Olay: stratejinin uygulandığı olay sayısı.{general !== null ? ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${Math.round(general)}).` : ''} —: 5 olaydan az, oran yazılmaz.
+          Olumlu tepki payı: çocuğun tepkisinin 4 (iyi) ya da 5 (çok iyi) işaretlendiği olayların, o satırdaki tepkisi işaretli olaylara oranı; altında olumlu / tepkisi işaretli olay. Olay: stratejinin uygulandığı olay sayısı.{general !== null ? ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${Math.round(general)}).` : ''} —: 5 olaydan az, oran yazılmaz.
         </Text>
       ) : (
         <Text style={st.small}>Çubuk: tepkisini "iyi" ya da "çok iyi" diye işaretlediğiniz olayların payı. Kesikli çizgi: bütün olaylarda bu pay. 5 olaydan azsa pay yazılmaz.</Text>
@@ -823,6 +877,10 @@ const st = StyleSheet.create({
   summaryText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 21 },
   link: { color: colors.ink, fontWeight: '700', textDecorationLine: 'underline' },
   itemDot: { fontSize: 14, color: colors.ink, lineHeight: 20 },
+  planRow: { flexDirection: 'row', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  planNo: { width: 18, fontSize: 14, fontWeight: '800', color: colors.muted, lineHeight: 20, fontVariant: ['tabular-nums'] } as object,
+  planTopic: { fontSize: 14, fontWeight: '700', color: colors.text, lineHeight: 20 },
+  planWhen: { fontWeight: '700', color: colors.text },
   secHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   secNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   secNumText: { color: colors.onInk, fontSize: 13, fontWeight: '800' },
