@@ -117,8 +117,9 @@ export function phase2Supported(): Promise<Phase2> {
 // Sütun yok: PostgREST şema önbelleğinde yok (PGRST204) ya da PostgreSQL (42703)
 const noColumn = (e: { code?: string } | null) => !!e && ['PGRST204', '42703'].includes(e.code ?? '');
 
-export async function saveBehavior(p: { id?: string; clinic_id: string; link_id: string } & BehaviorDraft): Promise<void> {
-  const { id, clinic_id, link_id, direction, antecedent_options, consequence_options, ...rest } = p;
+// newId: yeni kaydın kimliği (çağıran, davranışa sayısal hedef bağlayacaksa verir)
+export async function saveBehavior(p: { id?: string; newId?: string; clinic_id: string; link_id: string } & BehaviorDraft): Promise<void> {
+  const { id, newId, clinic_id, link_id, direction, antecedent_options, consequence_options, ...rest } = p;
   const types = normLogTypes(rest.log_types);
   const body = { ...rest, log_types: types.length ? types : ['frequency' as LogType], title: rest.title.trim().slice(0, 80),
     description: rest.description.trim().slice(0, 1000), strategies: cleanStrategies(rest.strategies) };
@@ -129,7 +130,7 @@ export async function saveBehavior(p: { id?: string; clinic_id: string; link_id:
   if (consequence_options) extra.consequence_options = cleanOptions(consequence_options);
   const write = (b: Record<string, unknown>) => (id
     ? supabase.from('clinic_target_behaviors').update(b).eq('id', id)
-    : supabase.from('clinic_target_behaviors').insert({ ...b, clinic_id, link_id, started_at: new Date().toISOString() }));
+    : supabase.from('clinic_target_behaviors').insert({ ...b, ...(newId ? { id: newId } : {}), clinic_id, link_id, started_at: new Date().toISOString() }));
   let { error } = await write({ ...body, ...extra });
   // Aşama 2 sütunları yoksa onlarsız; log_types da yoksa (daha eski sunucu) yalnız ilk tür, eski log_type ile
   if (noColumn(error) && Object.keys(extra).length) ({ error } = await write(body));

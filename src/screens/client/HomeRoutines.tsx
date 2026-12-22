@@ -24,6 +24,8 @@ import { buildTrend, DEFAULT_WEEKS } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource, peekTrendSource, type TrendSource } from '../../lib/trendData';
 import { routineBoard, NO_ROUTINE, type RoutineCard, type StepLine } from '../../lib/routineCards';
 import { errorText } from '../../lib/errors';
+import { taskTopic } from '../../lib/reportTargets';
+import { TargetHint, TargetLine } from './report/TargetsCard';
 import { track } from '../../lib/track';
 
 // Ev Rutinleri (uzman), kullanıcı seçimi 2 Aralık 2026 "R2 + dikkat satırı" (ortak rapor.md §3.3a): sekme yok, tek sayfa.
@@ -69,6 +71,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   useEffect(() => { if (view === 'suggest') { setSheet('sent'); onView('week'); } }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rapor ve Gelişim'le aynı veri (2 dakika önbellek); örnek ailede cihazda üretilir
+  const [again, setAgain] = useState(0);   // sayısal hedef yazıldı: kaynak bellekten yeniden alınır
   const [src, setSrc] = useState<TrendSource | null>(() => (data.sample ? null : peekTrendSource(client.link_id, today, data.abc) ?? null));   // bellekte varsa beklemeden (G2)
   const [err, setErr] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
@@ -79,14 +82,15 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
       .then((s) => { if (live) setSrc(s); })
       .catch((e) => { if (live) setErr(errorText(e)); });
     return () => { live = false; };
-  }, [client.link_id, client.child_id, today, data, turn]);
+  }, [client.link_id, client.child_id, today, data, turn, again]);
+  const targetSaved = async () => { await ctx.refreshTopics?.(); setAgain((n) => n + 1); };
   // Rutin kartının başlığı uygulamadaki ortak konu kartıdır (TopicCard; Gelişim › Özet'teki rutin kartıyla aynı)
   const built = useMemo(() => {
     if (!src) return null;
     const child = data.child?.name ?? client.child_name;
     const trend = buildTrend({ ...src, today, weeks: DEFAULT_WEEKS, child });
     const b = routineBoard(src.tasks, src.completions, trend, today);
-    return { board: b, topics: new Map(routineTopics(trend, b).map((t) => [t.ref, t])) };
+    return { trend, board: b, topics: new Map(routineTopics(trend, b).map((t) => [t.ref, t])) };
   }, [src, today, data.child, client.child_name]);
   const board = built?.board ?? null;
   // Adım ayrıntısı ve alttaki ayrıntılar da aynı adımlarla çalışır; ebeveynin "motive etmek" yanıtı danışan verisinden eklenir
@@ -110,7 +114,11 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
   const realCards = cards.filter((c) => c.id !== NO_ROUTINE).length;
   const card = (c: RoutineCard, i: number) => (
     <RoutineCardView key={c.id} card={c} topic={built!.topics.get(c.id)!} open={isOpen(c, i)} onToggle={() => toggle(c, i)} first={i === 0}
-      onStep={example ? undefined : (s) => setOpen(s.task)} coach={!example} />
+      onStep={example ? undefined : (s) => setOpen(s.task)} coach={!example}
+      target={example || data.sample || c.id === NO_ROUTINE ? undefined : (full) => {
+        const topic = { kind: 'routine' as const, id: c.id, title: c.title, measure: 'rate' as const, bound: 'min' as const };
+        return full ? <TargetLine inCard t={built!.trend} topic={topic} link={client} onChanged={targetSaved} /> : <TargetHint t={built!.trend} topic={topic} />;
+      }} />
   );
   return (
     <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w && w !== width) setWidth(w); }}>
@@ -172,7 +180,8 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
         </>
       )}
 
-      {!example && <TaskDetail task={open} ctx={inner} onClose={() => { setOpen(null); emit('routine_row'); }} />}
+      {!example && <TaskDetail task={open} ctx={inner} onClose={() => { setOpen(null); emit('routine_row'); }}
+        target={open && open.recurring && !data.sample ? <TargetLine t={built?.trend} topic={taskTopic(open.id, open.title)} link={client} onChanged={targetSaved} /> : null} />}
       {!data.sample && <SentCount ctx={ctx} onCount={setSent} />}
       {!data.sample && (
         <SampleDataWindow visible={sampleOpen} onClose={() => setSampleOpen(false)} what="rutinler">
@@ -219,7 +228,8 @@ function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => v
 
 // Kapalıyken Gelişim › Özet'teki kartın aynısı (sayı + çubuk), açıkken açılan pencereyle aynı gövde (components/RoutineG1;
 // kullanıcı kararı 15 Aralık 2026: 12 haftalık çizgi ve 7 günlük kutular kalktı, yerine G1 şeritleri ve "% | ½" tuşu).
-function RoutineCardView({ card, topic, open, onToggle, first, onStep, coach }: {
+function RoutineCardView({ card, topic, open, onToggle, first, onStep, coach, target }: {
+  target?: (full: boolean) => React.ReactNode;   // sayısal hedef: açıkken satır, kapalıyken tek satır yazı
   card: RoutineCard; topic: Topic; open: boolean; onToggle: () => void; first: boolean;
   onStep?: (s: StepLine) => void;   // yoksa (örnek veri penceresi) adım satırı dokunulmaz
   coach: boolean;                   // yardım turunun hedefi (örnek veri penceresinde yok)
@@ -230,6 +240,7 @@ function RoutineCardView({ card, topic, open, onToggle, first, onStep, coach }: 
         <RoutineBody card={card} inset onStep={onStep} testID="routine-body"
           wrapRow={coach ? (row, _s, i) => <CoachTarget id={first && i === 0 ? 'routine.row' : `routine.row.${card.id}.${i}`}>{row}</CoachTarget> : undefined} />
       )}
+      {target?.(open)}
     </TopicCard>
   );
 }
@@ -241,15 +252,15 @@ const STATE_TEXT: Record<CellState, string> = {
   retry: 'Tekrar dene', missed: 'Kayıt yok', today: 'Bugün', off: '',
 };
 
-function TaskDetail({ task, ctx, onClose }: { task: Task | null; ctx: ClientCtx; onClose: () => void }) {
+function TaskDetail({ task, ctx, onClose, target }: { task: Task | null; ctx: ClientCtx; onClose: () => void; target?: React.ReactNode }) {
   return (
     <Modal visible={!!task} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {task && <TaskDetailBody task={task} ctx={ctx} onClose={onClose} />}
+      {task && <TaskDetailBody task={task} ctx={ctx} onClose={onClose} target={target} />}
     </Modal>
   );
 }
 
-function TaskDetailBody({ task, ctx, onClose }: { task: Task; ctx: ClientCtx; onClose: () => void }) {
+function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: ClientCtx; onClose: () => void; target?: React.ReactNode }) {
   const { data, today, weeks } = ctx;
   const from = addDays(today, -weeks * 7);
   const history = useMemo(() => {
@@ -281,6 +292,7 @@ function TaskDetailBody({ task, ctx, onClose }: { task: Task; ctx: ClientCtx; on
             <Info k="Ekleyen" v={byClinic ? 'Uzman önerisi (ebeveyn onayladı)' : 'Ebeveyn'} />
             <Info k="İnceleme" v={task.requires_review ? 'Ebeveyn onaylar' : 'Onay gerekmez'} />
           </Card>
+          {target}
           <Label>{`Son ${weeks} hafta, gün gün`}</Label>
           <Card style={{ padding: 0, overflow: 'hidden' }}>
             {history.length === 0 ? <View style={{ padding: 16 }}><Empty text="Bu dönemde planlı gün yok." /></View> : history.map((h, i) => {

@@ -32,11 +32,13 @@ export type TPhase = { behavior_id: string; starts_on: string; label: string; ki
 // Döneme bağlı adımlar: sunucu listeyi tutuyorsa (task_ids) o, tutmuyorsa tek adım (task_id)
 export const phaseTaskIds = (p: { task_id: string | null; task_ids?: string[] | null }): string[] =>
   (p.task_ids?.length ? p.task_ids : p.task_id ? [p.task_id] : []);
-// Sayısal hedef (rapor.md §15; clinic_report_targets): uzmanın bir hedef davranış ya da rutin için yazdığı değer, art arda hafta ve gün
+// Sayısal hedef (rapor.md §15; clinic_report_targets): uzmanın bir hedef davranış, rutin ya da tek adım için yazdığı değer, art arda hafta ve gün
 export type TTarget = {
-  id: string; behavior_id: string | null; routine_id: string | null; measure: LogKind | 'rate'; bound: 'max' | 'min';
+  id: string; behavior_id: string | null; routine_id: string | null; task_id?: string | null; measure: LogKind | 'rate'; bound: 'max' | 'min';
   value: number; streak_weeks: number; review_on: string;
 };
+// Davranışın ana ölçümü (raporun haftalık değeri): sıklık > süre > yalnız ABC (haftalık olay sayısı)
+export const mainKind = (kinds: readonly LogKind[]): LogKind => (kinds.includes('frequency') ? 'frequency' : kinds.includes('duration') ? 'duration' : 'abc');
 export type TNoneDay = { behavior_id: string | null; day: string };
 export type TTask = Task & { routine_id?: string | null; routine_title?: string | null };
 export type TEvent = { task_id: string | null; day: string; event: string; actor: string; old_status: string | null; at: string };
@@ -237,6 +239,7 @@ export type TrendReport = {
   adequacy: { badges: string[]; warnings: string[] };
   digest: DigestRow[]; family: string[];
   behaviors: BehaviorCard[]; emptyBehaviors: string[]; noBehaviors: boolean;
+  quiet: { id: string; title: string; measure: LogKind; bound: 'max' | 'min'; logging: boolean }[];   // dönemde kaydı olmayan etkin davranışlar (hedefi yine görünür)
   routines: RoutineSection | null;
   today: string;
   short: boolean;        // kısa görünüm: "Gün" görünümü ya da bütün konular yeni (izleme son iki hafta sütununda başladı) ve günlük
@@ -454,7 +457,7 @@ export function buildTrend(r: TrendInput): TrendReport {
 
   function behaviorCard(b: TBehavior, inc: TIncident[]): BehaviorCard {
     const kinds = b.log_types.length ? b.log_types : ['abc' as LogKind];
-    const main: LogKind = kinds.includes('frequency') ? 'frequency' : kinds.includes('duration') ? 'duration' : 'abc';
+    const main: LogKind = mainKind(kinds);
     const isDur = main === 'duration';
     const unit = isDur ? 'dakika' : 'olay';
     // Yön (§2.4, Aşama 2): azaltılacak davranışta azalma, artırılacak davranışta artış olumlu; alan yoksa azaltılacak
@@ -1508,6 +1511,8 @@ export function buildTrend(r: TrendInput): TrendReport {
     adequacy: { badges, warnings },
     digest, family: family.slice(0, 4),
     behaviors: cards, emptyBehaviors, noBehaviors: !active.length,
+    quiet: active.filter((b) => !cards.some((c) => c.id === b.id)).map((b) => ({ id: b.id, title: b.title, measure: mainKind(b.log_types),
+      bound: b.direction === 'increase' ? 'min' as const : 'max' as const, logging: b.parent_logging })),
     routines, time, strategy,
     targets: r.targets ?? null,
     today: r.today, dailyDays: routineDays, dailySessions: routineDays.map(sessionOn),

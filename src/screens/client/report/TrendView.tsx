@@ -178,7 +178,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
         </View>
       )}
 
-      <Text style={st.footer}>{u ? t.footer.u : t.footer.a}</Text>
+      {/* Alt bilgideki "kayıtların özetidir…" cümlesi ekranda yok (Oguz, 22 Aralık 2026); yazdırılan raporda durur (trendHtml.ts) */}
     </View>
   );
 }
@@ -898,7 +898,6 @@ const st = StyleSheet.create({
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   muted: { fontSize: 13.5, color: colors.muted, lineHeight: 19 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
-  footer: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   stateRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   stateHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 6 },
   stateName: { fontSize: 14, fontWeight: '700', color: colors.text },

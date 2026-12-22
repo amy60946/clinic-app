@@ -8,6 +8,7 @@ const { loadPublished } = await import('../src/lib/plan.ts');
 const { getTrendSource, peekTrendSource } = await import('../src/lib/trendData.ts');
 const { addSuggestions, loadAbcEvents } = await import('../src/lib/clinic.ts');
 const { saveRecordFields } = await import('../src/lib/sessions.ts');
+const { saveTarget } = await import('../src/lib/targetStore.ts');
 
 const NET = { code: '', message: 'TypeError: Network request failed' };
 const GONE = { code: 'PGRST205', message: 'tablo yok' };
@@ -132,4 +133,17 @@ test('imza: okumadan önce alınır, gönderirken verilir; değiştiyse hiçbir 
   reply = { error: { code: 'PGRST202', message: 'yok' } };
   await sendHomework('l1', [], false, hw.seen);
   assert.deepEqual(calls.at(-1).args, { p_link_id: 'l1', p_hold: [] });
+});
+
+test('sayısal hedef: yeni hedef var olanı ezmez, silinmiş hedef kaydedildi sayılmaz', async () => {
+  const link = { clinic_id: 'c', link_id: 'l' }, topic = { kind: 'task', id: 'a1', title: 'x', measure: 'rate', bound: 'min' };
+  const d = { value: 80, streak_weeks: 3, review_on: '2027-01-31' };
+  setServer(() => ({ data: [{ id: 'g' }] }));
+  await saveTarget(link, topic, d);
+  assert.equal(calls[0].op, 'insert');
+  assert.equal(calls[0].args[0].task_id, 'a1');
+  setServer(() => ({ data: null, error: { code: '23505' } }));
+  await assert.rejects(saveTarget(link, topic, d), /ekibinden biri/);
+  setServer(() => ({ data: [] }));
+  await assert.rejects(saveTarget(link, topic, d, 'g'), /silinmiş/);
 });

@@ -18,7 +18,7 @@ import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib
 import { Client, ClientData, ClinicianMe, Member, revokeLink } from '../../lib/clinic';
 import { useCached } from '../../lib/cached';
 import { MAX_WEEKS, clientKey, loadClientFor, dropClient } from '../../lib/clientCache';
-import { prefetchTrendSource } from '../../lib/trendData';
+import { getTrendSource, prefetchTrendSource } from '../../lib/trendData';
 import TeamAccessSheet from './TeamAccessSheet';
 import { isoDate } from '../../lib/metrics';
 import { SummaryTab } from './ObservationTabs';
@@ -98,6 +98,7 @@ export type ClientCtx = {
   setFab?: (fab: FabSpec | null) => void;
   // Konular (hedef davranışlar + rutinler; Gelişim › Özet'in izleme listesi) ve bir konunun penceresini açma (7 Aralık 2026)
   topics?: TopicData | null;
+  refreshTopics?: () => Promise<void>;   // sayısal hedef yazıldıktan sonra
   topicsError?: boolean;   // konu verisi okunamadı (Özet hata gösterir, boş liste değil)
   openTopic?: (id: string) => void;
 };
@@ -243,13 +244,21 @@ export default function ClientScreen({
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   // Konular: rapor ve Ev Rutinleri'yle aynı veriden; iğnelenen konu bu cihazda saklanır ve her bölümde hap olarak durur
   const [topicsError, setTopicsError] = useState(false);   // konu verisi okunamadı: Özet hata ve "Yeniden dene" gösterir
-  const topics = useTopics(data && data.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc, sample: !!data.sample } : null, data, setTopicsError);
+  const [topicTurn, setTopicTurn] = useState(0);
+  const topicKey = useMemo(() => ({ data, topicTurn }), [data, topicTurn]);
+  const topics = useTopics(data && data.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc, sample: !!data.sample } : null, topicKey, setTopicsError);
+  // Sayısal hedef yazılınca: rapor kaynağı yeniden okunur, konular (kart, hap, rapor) yeni hedefle çizilir
+  const refreshTopics = useCallback(async () => {
+    if (!data || data.sample) return;
+    await getTrendSource(client.link_id, client.child_id, today, data.abc, true).catch(() => { /* konu okuması hatayı gösterir */ });
+    setTopicTurn((n) => n + 1);
+  }, [client.link_id, client.child_id, today, data]);
   const [pin, setPin] = usePin(client.link_id);
   const [topicOpen, setTopicOpen] = useState<string | null>(null);
   const pinned = pinnedTopic(topics?.all ?? [], pin);
   const ctx: ClientCtx | null = data && data.child ? {
     client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'), scrollTo: scrollToNode, setFab,
-    topics, topicsError, openTopic: setTopicOpen,
+    topics, topicsError, refreshTopics, openTopic: setTopicOpen,
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
   // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar
