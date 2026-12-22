@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  openLinkGuarded, parseAuthLink, isMobileBrowser, appLinkFor, linkCopy, AUTH_WEB_URL, APP_AUTH_URL,
+  createRepeatGuard, openLinkGuarded, parseAuthLink, isMobileBrowser, appLinkFor, linkCopy, AUTH_WEB_URL, APP_AUTH_URL,
 } from '../src/lib/authLink.ts';
 
 const H = 'pkce_0123456789abcdef0123456789abcdef0123456789abcdef01234567';
@@ -68,4 +68,13 @@ test('açık hesap varken bağlantı önce sorulur; Vazgeç oturuma dokunmaz', a
   assert.deepEqual(await run('a@ornek.test', false), [false, 'sor']);
   assert.deepEqual(await run('a@ornek.test', true), [true, 'sor', 'aç']);
   assert.deepEqual(await run(null, false), [true, 'aç']);
+});
+
+test('aynı bağlantı kısa sürede ikinci kez işlenmez, sonra yeniden işlenir', () => {
+  let t = 0;
+  const repeated = createRepeatGuard(10_000, () => t);
+  assert.equal(repeated('clinicapp://auth?a'), false);
+  t = 300; assert.equal(repeated('clinicapp://auth?a'), true);
+  assert.equal(repeated('clinicapp://auth?b'), false);
+  t = 11_000; assert.equal(repeated('clinicapp://auth?b'), false);
 });

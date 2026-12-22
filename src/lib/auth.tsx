@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 import { storeLogOut } from './store';
 import { unregisterPush } from './notifications';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
-import {
+import { createRepeatGuard,
   openLinkGuarded, AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type OtpLink,
 } from './authLink';
 
@@ -103,6 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
   // Girişte hesap türü denetlenirken oturum ekrana yansımaz (panel bir an açılıp kapanmasın)
   const verifying = useRef(false);
+  const repeated = useRef(createRepeatGuard());
 
   // Yeni biçim bağlantı (token_hash): isteği yapan cihaz gerekmez. Başarıda yeni şifre ya da "E-postan onaylandı" ekranı;
   // ikisi de hesabın e-postasını gösterir (başkasının hesabına sokan bağlantı fark edilsin; güvenlik denetimi 22 Kasım 2026).
@@ -122,7 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // paylaşımına ve yer imine girmesin); bağlantıdaki metin gösterilmez (sahte uyarı yazdırılamasın).
   const handleUrl = useCallback(async (url: string | null) => {
     const link = parseAuthLink(url);
-    if (!link) return;
+    if (!link || !url || repeated.current(url)) return;
     clearAuthParams();
     if (link.kind === 'error') return Alert.alert('Bağlantı açılamadı', link.expired ? LINK_EXPIRED : LINK_INVALID);
     if (link.kind === 'invalid') return Alert.alert('Bağlantı açılamadı', LINK_INVALID);

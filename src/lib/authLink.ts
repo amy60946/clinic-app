@@ -96,3 +96,14 @@ export async function openLinkGuarded(p: {
 
 export const LINK_EXPIRED = 'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı iste.';
 export const LINK_INVALID = 'Bağlantı geçersiz. Yeni bağlantı iste.';
+
+// Aynı bağlantı iki kez gelebilir: iOS'un scene düzeninde kapalı uygulama bağlantıyla açılınca hem ilk adres hem "url" olayı.
+// Tek kullanımlık anahtar ikinci kez denenip "bağlantı açılamadı" demesin; sonradan yeniden dokunulan bağlantı yine işlenir.
+export function createRepeatGuard(windowMs = 10_000, now: () => number = Date.now) {
+  let last: { url: string; at: number } | null = null;
+  return (url: string): boolean => {
+    const repeat = last !== null && last.url === url && now() - last.at < windowMs;
+    if (!repeat) last = { url, at: now() };
+    return repeat;
+  };
+}
