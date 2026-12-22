@@ -441,7 +441,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
       {client && recordOk && !hwErr && hw?.items && (
         <PublishSheet items={pub ? hw.items : null} groups={hw.groups} onClose={() => setPub(false)}
           onSend={async (hold) => {
-            try { await sendHomework(client.link_id, hold, false, hw.drafts); } catch (e) {
+            try { await sendHomework(client.link_id, hold, false, hw.seen); } catch (e) {
               setPub(false);
               setHw(null);
               loadHw(client, data?.tasks ?? []);

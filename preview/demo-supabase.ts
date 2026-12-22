@@ -14,7 +14,7 @@ import { BEHAVIOR_TABLES, BEHAVIOR_DEFAULTS, seedBehaviors, seedLongBehavior, se
 import { getWorkspace } from './workspace';
 
 type Row = Record<string, any>;
-type Err = { message: string; code?: string } | null;
+type Err = { message: string; code?: string; hint?: string } | null;
 type Db = { users: Row[]; blobs: Record<string, string>; sessions: Record<string, Row | null> } & Record<string, any>;
 
 // ParentApp ve ClinicApp önizlemeleri aynı sayfada (aynı tarayıcı deposunda) birlikte çalışabilir:
@@ -1463,9 +1463,14 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: v, error: null };
   }
   // Tek gönderim (ortak migrations/20261102100000): plan anlık görüntüsü + taslak öneriler bekleyen; aileye tek bildirim
+  // Görülmeyen taslak gitmesin: imza plan + taslaklardan (ortak proposed/20261222230000_plan_publish_expected.sql)
+  const draftToken = (id: unknown) => JSON.stringify([db.clinic_goals, db.care_modules, db.clinic_task_suggestions.filter((s: Row) => s.status === 'draft')]
+    .map((t: Row[]) => t.filter((r) => r.link_id === id)));
+  if (name === 'care_plan_draft_token') return { data: draftToken(args.p_link_id), error: null };
   if (name === 'care_plan_publish_selected') {
     const l = db.clinic_links.find((x: Row) => x.id === args.p_link_id);
     if (!l) return err('Paylaşım bulunamadı');
+    if (args.p_expected && args.p_expected !== draftToken(l.id)) return { data: null, error: { code: 'P0001', message: 'Taslaklar değişti', hint: 'drafts_changed' } };
     const hold = new Set<string>((args.p_hold as string[] | null) ?? []);
     const pubs = () => JSON.stringify([...db.clinic_goals, ...db.care_modules].filter((r: Row) => r.link_id === l.id).map((r: Row) => [r.id, r.pub ?? null]));
     const was = pubs();

@@ -1,3 +1,4 @@
+import { UnseenDrafts, assertDraftsSeen } from './clinic';
 import { supabase } from './supabase';
 import catalog from '../data/careTemplates.json';
 
@@ -161,6 +162,26 @@ export async function publishPlan(linkId: string): Promise<void> {
 }
 // "Aileye gönder" özetinden: hold = bu gönderimde bekletilen hedef / program / öneri kimlikleri (ortak care_plan_publish_selected).
 // Sunucuda işlev yoksa: bekletilen yoksa eski tek gönderim, varsa PlanSchemaMissing.
+// Özetin dayandığı sürüm: `token` sunucunun imzası (ortak care_plan_draft_token; taslaklar okunmadan ÖNCE alınır, işlev yoksa null),
+// `drafts` ekranda görülen taslaklar (draftKeys; imza yokken göndermeden önce uygulama karşılaştırır).
+export type SeenPlan = { token: string | null; drafts: string[] };
+export async function loadDraftToken(linkId: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('care_plan_draft_token', { p_link_id: linkId });
+  if (!error) return typeof data === 'string' && data ? data : null;
+  if (error.code === 'PGRST202' || error.code === '42883') return null;
+  throw new Error(error.message);
+}
+// Yalnız görülen sürümü gönderir; arada bir şey değiştiyse hiçbir şey gitmez (UnseenDrafts)
+export async function publishSeen(linkId: string, hold: string[], seen: SeenPlan): Promise<void> {
+  if (seen.token) {
+    const { error } = await supabase.rpc('care_plan_publish_selected', { p_link_id: linkId, p_hold: hold, p_expected: seen.token });
+    if (!error) return;
+    if (error.hint === 'drafts_changed') throw new UnseenDrafts();
+    if (error.code !== 'PGRST202' && error.code !== '42883') throw new Error(error.message);
+  }
+  await assertDraftsSeen(linkId, seen.drafts);
+  return publishPlanSelected(linkId, hold);
+}
 export async function publishPlanSelected(linkId: string, hold: string[]): Promise<void> {
   const { error } = await supabase.rpc('care_plan_publish_selected', { p_link_id: linkId, p_hold: hold });
   if (!error) return;

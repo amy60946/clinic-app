@@ -1,6 +1,6 @@
 // Seans kaydındaki "aileye ev ödevi" (C): Takip Planı'nın "Aileye gönder" özetiyle aynı maddeler (publishItems) ve aynı gönderim
 // (care_plan_publish_selected). Ayrıca seans öncesi özet için bekleyen öneriler ve değerlendirme zamanı gelen hedefler.
-import { loadPlan, loadModuleGoals, loadPublished, publishPlan, publishPlanSelected } from './plan';
+import { loadPlan, loadModuleGoals, loadPublished, loadDraftToken, publishPlan, publishSeen, type SeenPlan } from './plan';
 import { assertDraftsSeen, draftKeys, listSuggestions, type Client } from './clinic';
 import { groupSuggestions, visibleGroup, publishItems, reviewDue, type PubItem } from './planCore';
 import type { Task } from './metrics';
@@ -12,13 +12,14 @@ export type Homework = {
   groups: { id: string | null; title: string; color: string; hidden: boolean }[];
   pending: { title: string }[];
   reviewDue: { title: string }[];
-  drafts: string[];   // görülen taslakların anahtarları (draftKeys) (gönderirken denetlenir)
+  seen: SeenPlan;   // özetin dayandığı sürüm (gönderirken denetlenir)
 };
 
 // `tasks` bir söz de olabilir: plan ve öneriler adımları beklemeden okunur (seans penceresi; "Moyo Mercek: G2")
 export async function loadHomework(client: Client, tasks: Task[] | Promise<Task[]>, today: string): Promise<Homework> {
   const tasksP = Promise.resolve(tasks);
   tasksP.catch(() => {});   // hata aşağıda await ile gelir; o âna dek "yakalanmadı" uyarısı çıkmasın
+  const token = await loadDraftToken(client.link_id);   // önce imza, sonra okuma
   const [plan, sugg] = await Promise.all([
     loadPlan({ kind: 'link', linkId: client.link_id, clinicId: client.clinic_id }),
     listSuggestions(client.link_id),   // okunamazsa hata: sunucu bekletilmeyen her taslağı gönderir, görülmeyen taslak gitmesin
@@ -35,12 +36,12 @@ export async function loadHomework(client: Client, tasks: Task[] | Promise<Task[
     groups: plan.goals.map((g, i) => ({ id: g.id, title: g.title, color: COLORS[i % COLORS.length], hidden: !g.shared })),
     pending: sugg.filter((s) => s.status === 'pending').map((s) => ({ title: s.title })),
     reviewDue: live.filter((g) => reviewDue(g, today)).map((g) => ({ title: g.title })),
-    drafts: draftKeys(sugg),
+    seen: { token, drafts: draftKeys(sugg) },
   };
 }
 
-export async function sendHomework(linkId: string, hold: string[], legacy: boolean, seen: string[]): Promise<void> {
-  await assertDraftsSeen(linkId, seen);
-  if (legacy) return publishPlan(linkId);
-  return publishPlanSelected(linkId, hold);
+export async function sendHomework(linkId: string, hold: string[], legacy: boolean, seen: SeenPlan): Promise<void> {
+  if (!legacy) return publishSeen(linkId, hold, seen);
+  await assertDraftsSeen(linkId, seen.drafts);
+  return publishPlan(linkId);
 }
