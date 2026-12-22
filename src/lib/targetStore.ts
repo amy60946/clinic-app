@@ -19,10 +19,12 @@ export async function loadTargets(linkId: string): Promise<TTarget[] | null> {
   return ((data ?? []) as unknown as TTarget[]).map((x) => ({ ...x, value: Number(x.value) }));
 }
 
-export async function saveTarget(link: { clinic_id: string; link_id: string }, topic: TargetTopic, d: Pick<TTarget, 'value' | 'streak_weeks' | 'review_on'>) {
+export async function saveTarget(link: { clinic_id: string; link_id: string }, topic: TargetTopic, d: Pick<TTarget, 'value' | 'streak_weeks' | 'review_on'>, id?: string) {
   const key = topic.kind === 'behavior' ? 'behavior_id' : 'routine_id';
-  const { error } = await supabase.from('clinic_report_targets').upsert(
-    { clinic_id: link.clinic_id, link_id: link.link_id, [key]: topic.id, measure: topic.measure, bound: topic.bound, ...d },
+  const body = { measure: topic.measure, bound: topic.bound, ...d };
+  // Var olan hedef kimliğiyle güncellenir: upsert önce ekleme kuralından geçer ve günü geçmiş hedefi reddederdi
+  const { error } = id ? await supabase.from('clinic_report_targets').update(body).eq('id', id) : await supabase.from('clinic_report_targets').upsert(
+    { clinic_id: link.clinic_id, link_id: link.link_id, [key]: topic.id, ...body },
     { onConflict: topic.kind === 'behavior' ? 'behavior_id' : 'link_id,routine_id' });
   if (error) throw error;
   track('report.target_save', { kind: topic.kind, weeks: d.streak_weeks });

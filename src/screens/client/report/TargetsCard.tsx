@@ -16,7 +16,7 @@ import { saveTarget, deleteTarget } from '../../../lib/targetStore';
 import type { TrendReport, TTarget } from '../../../lib/trendCore';
 import { measureUnit, parseTarget, reviewText, statusText, targetOf, targetRows, targetText, targetTopics, TARGET_NOTE, type TargetTopic } from '../../../lib/reportTargets';
 
-const WEEKS = [1, 2, 3, 4, 6, 8];
+const WEEKS = Array.from({ length: 12 }, (_, i) => i + 1);
 const FOOT = { height: 48, marginTop: 0, paddingHorizontal: 18 };
 
 export default function TargetsCard({ t, link, readOnly, onChanged }: {
@@ -89,14 +89,13 @@ function TargetSheet({ topic: first, edit, topics, today, link, onClose, onSaved
     setBusy(true); setError(null);
     try { await fn(); onSaved(); } catch (e) { setError(errorText(e)); setBusy(false); }
   };
-  const chips = weeks && !WEEKS.includes(weeks) ? [...WEEKS, weeks].sort((a, b) => a - b) : WEEKS;
   return (
     <SheetFrame title="Sayısal hedef" onClose={onClose}
       footer={(
         <>
           {edit && <GhostButton danger label="Hedefi sil" onPress={() => openMenu(confirmSpec('Sayısal hedef silinsin mi?', 'Rapordaki satırı ve grafikteki çizgisi kalkar. Kayıtlar durur.', 'Sil', () => run(() => deleteTarget(edit.id))))} />}
           <Cta label="Kaydet" busy={busy} disabled={!ok} testID="target-save" style={FOOT}
-            onPress={() => { if (ok) run(() => saveTarget(link, topic!, { value: v!, streak_weeks: weeks!, review_on: day! })); }} />
+            onPress={() => { if (ok) run(() => saveTarget(link, topic!, { value: v!, streak_weeks: weeks!, review_on: day! }, edit?.id)); }} />
         </>
       )}>
       <View style={{ gap: 8 }}>
@@ -129,7 +128,7 @@ function TargetSheet({ topic: first, edit, topics, today, link, onClose, onSaved
           <View style={{ gap: 8 }}>
             <Text style={st.formLabel}>Art arda kaç hafta</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
-              {chips.map((n) => (
+              {WEEKS.map((n) => (
                 <Pressable key={n} onPress={() => setWeeks(n)} style={[st.chip, weeks === n && st.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: weeks === n, selected: weeks === n }}
                   accessibilityLabel={`${n} hafta`} testID={`target-weeks-${n}`}>
                   <Text style={[st.chipText, weeks === n && { color: colors.onInk }]}>{n}</Text>

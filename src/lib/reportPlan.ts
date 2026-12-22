@@ -51,12 +51,12 @@ export type PlanRow = {
 };
 export const PLAN_MAX = 6;
 
-// Sayısal hedef varsa o konunun satırı uzmanın gününü ve hedefini taşır (rapor.md §15); günü geçmiş hedefte planın kendi günü kalır
+// Sayısal hedef varsa o konunun satırı uzmanın gününü ve hedefini taşır (rapor.md §15); günü geçmiş hedefte planın kendi günü kalır, hedef cümlesi durur
 export function actionPlan(t: TrendReport): PlanRow[] {
-  const goals = targetRows(t).filter((x) => x.status !== 'stale' && x.target.review_on >= t.today);
+  const goals = targetRows(t).filter((x) => x.status !== 'stale');
   return planRows(t).map((p) => {
     const g = p.ref ? goals.find((x) => x.topic.id === p.ref) : undefined;
-    return g ? { ...p, on: g.target.review_on, check: `Hedef: ${g.goal.charAt(0).toLocaleLowerCase('tr')}${g.goal.slice(1)}. ${p.check}` } : p;
+    return g ? { ...p, on: g.target.review_on >= t.today ? g.target.review_on : p.on, check: `Hedef: ${g.goal.charAt(0).toLocaleLowerCase('tr')}${g.goal.slice(1)}. ${p.check}` } : p;
   });
 }
 

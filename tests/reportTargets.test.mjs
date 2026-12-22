@@ -83,7 +83,9 @@ test('plan: hedefin günü ve cümlesi; günü geçmişse planın kendi günü',
   const p = actionPlan(trend([g])).find((x) => x.ref === id);
   assert.equal(p.on, '2027-01-31');
   assert.ok(p.check.startsWith('Hedef: en çok 3') && p.check.endsWith(plain.check));
-  assert.equal(actionPlan(trend([{ ...g, review_on: '2026-12-01' }])).find((x) => x.ref === id).on, plain.on);
+  const late = actionPlan(trend([{ ...g, review_on: '2026-12-01' }])).find((x) => x.ref === id);
+  assert.equal(late.on, plain.on);
+  assert.ok(late.check.startsWith('Hedef: '));
 });
 
 test('grafik: uzmanda çizgi, ailede yok; aile içeriği ve baskısı değişmez', () => {
