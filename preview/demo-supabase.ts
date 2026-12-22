@@ -602,7 +602,18 @@ function embed(table: string, cols: string, r: Row): Row {
 }
 
 // 'demo.membership' (preview/demo-store.ts ile aynı anahtar ve aynı tarihler): { plan, period, state }
+// Kurum paketi (ortak sozlesme/kurumsal.md §3): kabuktaki "Kurum paketini dene" demo.kurum = '1' yazar; klinik
+// kurum_25'e bağlı sayılır (sözleşme 300 gün daha, erişim +31 gün), clinic_org_plan da aynı bilgiyi döndürür
+const demoKurum = () => { try { return localStorage.getItem('demo.kurum') === '1'; } catch { return false; } };
+const kurumDay = (d: number) => { const t = new Date(Date.now() + d * 864e5); t.setHours(12, 0, 0, 0); return t.toISOString(); };
+function demoOrgPlan(): Row | null {
+  if (!demoKurum()) return null;
+  return { plan_id: 'kurum_25', seat_limit: 25, org: 'Örnek Gelişim Merkezi', kind: 'merkez', stage: 'aktif',
+    starts_on: kurumDay(-60).slice(0, 10), ends_on: kurumDay(300).slice(0, 10), ended: false, active: true, access_until: kurumDay(331) };
+}
 function demoMembership(): Row | null {
+  const k = demoOrgPlan();
+  if (k) return { plan: 'clinic', seat_limit: k.seat_limit, billing_period: 'yearly', period_end: k.access_until, billing_source: 'manual', auto_renew: false };
   let d: Row | null = null;
   try { d = JSON.parse(localStorage.getItem('demo.membership') || 'null'); } catch { /* yok say */ }
   if (!d || d.plan === 'none') return null;
@@ -1056,7 +1067,7 @@ function workspaceRpc(name: string, args: Row, uid: string): { data: any; error:
       const requests = m.role !== 'owner' ? [] : db.clinic_member_requests
         .filter((q: Row) => q.clinic_id === c.id && q.status === 'pending' && q.expires_at > now())
         .map((q: Row) => { const p = db.clinicians.find((x: Row) => x.id === q.clinician_id); return { id: q.id, name: p?.name ?? '', title: p?.title ?? '', created_at: q.created_at, expires_at: q.expires_at }; });
-      return ok({ members, requests, seat_limit: c.seat_limit, members_can_invite: c.members_can_invite !== false, personal: !!c.personal_of });
+      return ok({ members, requests, seat_limit: demoOrgPlan()?.seat_limit ?? c.seat_limit, members_can_invite: c.members_can_invite !== false, personal: !!c.personal_of });
     }
     case 'clinic_member_remove': {
       if (!m || m.role !== 'owner') return bad('only_owner');
@@ -1303,6 +1314,10 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     db.app_events = db.app_events.slice(-200);
     save();
     return { data: (args.p_events ?? []).length, error: null };
+  }
+  if (name === 'clinic_org_plan') {
+    const m = myClinician();
+    return { data: m ? demoOrgPlan() : null, error: null };
   }
   if (name === 'clinic_plan_status') {
     const m = myClinician();

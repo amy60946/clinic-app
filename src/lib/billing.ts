@@ -124,3 +124,35 @@ export type Buyer = { name: string; surname: string; identityNumber: string; gsm
 export const startWebCheckout = (planId: string, buyer: Buyer) =>
   call<{ token: string; checkoutFormContent: string }>('iyzico-start', { plan_id: planId, buyer });
 export const cancelWeb = () => call<{ ok: boolean }>('iyzico-cancel', {});
+
+// Kurum paketi (ortak sozlesme/kurumsal.md §3; sunucu proposed/20261222120000_kurum_mercek_uyelik.sql `clinic_org_plan()`):
+// kurum_10 / 25 / 50 / 100, yıllık, sözleşmeyle (billing_source 'manual'); App Store'dan satılmaz, uygulama yalnız gösterir.
+// İşlev sunucuda yoksa ya da klinik kuruma bağlı değilse null. Koltuk sayısı her zaman sunucunun seat_limit'i (10'dan fazla olabilir).
+export type OrgPlan = {
+  plan_id: string;
+  seat_limit: number;
+  org: string;
+  kind: 'okul' | 'isveren' | 'merkez' | 'diger' | string;
+  stage: string;
+  starts_on: string | null;
+  ends_on: string | null;
+  ended?: boolean;          // aşama 'bitti' ya da sözleşme bitiş günü geçti (geçiş dönemi)
+  active?: boolean;         // kurumun abonelik satırı etkin
+  access_until: string | null;
+};
+export async function loadOrgPlan(): Promise<OrgPlan | null> {
+  try {
+    const { data, error } = await supabase.rpc('clinic_org_plan');
+    if (error || !data || typeof data !== 'object') return null;
+    const o = data as OrgPlan;
+    return o.plan_id ? { ...o, seat_limit: Number(o.seat_limit) } : null;
+  } catch {
+    return null;
+  }
+}
+// Mağaza düğmeleri gizlenir: üyelik etkin ve ya kurum aboneliği etkin ya da kaynak 'manual' (kurum ya da yönetimin verdiği
+// abonelik; manual tek başına kurum demek değildir, kurum adı ve anlaşma metni yalnız clinic_org_plan sonucundan yazılır)
+export const storeBlocked = (me: ClinicianMe, org?: OrgPlan | null) =>
+  billingStatus(me) === 'active' && (me.billing_source === 'manual' || !!org?.active);
+export const orgPlanName = (org: OrgPlan | null | undefined, me: ClinicianMe) =>
+  `Kurum paketi · ${org?.seat_limit ?? me.seat_limit ?? 10} uzman`;

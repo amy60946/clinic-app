@@ -111,6 +111,7 @@
     <button type="button" id="ios" aria-pressed="false" title="Üyelik ekranı iPhone'daki gibi: fiyatlar ve Pro'ya geç düğmesi (önizlemede satın alma yok)">iPhone'daki üyelik ekranı</button>
     <button type="button" id="hat" aria-pressed="false">Planlı hatırlatmaları göster</button>
     <button type="button" id="sinir" aria-pressed="false" title="Ücretsiz plan sınırı 1 aile olur: davet Pro ister, panoda örnek bir kilitli aile görünür">Aile sınırını dene</button>
+    <button type="button" id="kurum" aria-pressed="false" title="Klinik kurum anlaşmasına (kurum_25) bağlı sayılır: üyelik ekranında paket adı, uzman sayısı ve bitiş tarihi, satın alma yok">Kurum paketini dene</button>
     <button type="button" id="sunucu" aria-pressed="false" title="Hatırlatmaları sunucu gönderir: cihazda planlanmaz, zil listesine bir hatırlatma düşer">Sunucu hatırlatmalarını dene</button>
   </div>
   <div class="hat-liste" id="hat-liste" hidden></div>
@@ -205,6 +206,16 @@
   });
   sinirMark();
 
+  // Kurum paketi (preview/demo-supabase.ts demo.kurum)
+  const kurum = document.getElementById('kurum');
+  const kurumMark = () => { let on = false; try { on = localStorage.getItem('demo.kurum') === '1'; } catch (e) { /* yok */ } kurum.setAttribute('aria-pressed', String(on)); };
+  kurum.addEventListener('click', () => {
+    try { if (localStorage.getItem('demo.kurum') === '1') localStorage.removeItem('demo.kurum'); else localStorage.setItem('demo.kurum', '1'); } catch (e) { /* depolama kapalı */ }
+    kurumMark();
+    document.getElementById('clinic').src = 'clinic.html?' + Date.now();
+  });
+  kurumMark();
+
   const btn = document.getElementById('reset');
   let armed = false, timer;
   btn.addEventListener('click', () => {
@@ -219,10 +230,10 @@
     // Deneme verisinin tarayıcı deposu anahtarı (iki önizlemede aynı)
     try {
       localStorage.removeItem('pofi-onizleme-v4');
-      ['demo.membership', 'demo.store_ios', 'demo.nudges', 'demo.nudge_permission', 'demo.nudges_server', 'demo.family_limit'].forEach((k) => localStorage.removeItem(k));
+      ['demo.membership', 'demo.store_ios', 'demo.nudges', 'demo.nudge_permission', 'demo.nudges_server', 'demo.family_limit', 'demo.kurum'].forEach((k) => localStorage.removeItem(k));
       Object.keys(localStorage).filter((k) => k.startsWith('clinic.nudge.')).forEach((k) => localStorage.removeItem(k));
     } catch (e) { /* depolama kapalı */ }
-    uyeMark(); sunucuMark(); sinirMark(); hatListe.hidden = true; hat.setAttribute('aria-pressed', 'false');
+    uyeMark(); sunucuMark(); sinirMark(); kurumMark(); hatListe.hidden = true; hat.setAttribute('aria-pressed', 'false');
     document.getElementById('clinic').src = 'clinic.html?' + Date.now();
     if (parent.src) parent.src = 'app.html?' + Date.now();
     armed = false; btn.textContent = 'Baştan başlat'; btn.classList.remove('confirm');
