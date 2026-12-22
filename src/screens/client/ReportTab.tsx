@@ -48,7 +48,7 @@ const sentAt = (iso: string) => {
 type Sent = { state: 'loading' } | { state: 'missing' } | { state: 'ok'; rows: SentReport[] } | { state: 'error'; text: string };
 type Src = { state: 'loading' } | { state: 'ok'; src: TrendSource } | { state: 'error'; text: string };
 
-export default function ReportTab({ client, me, data, today, scrollTo }: ClientCtx) {
+export default function ReportTab({ client, me, data, today, scrollTo, refreshTopics }: ClientCtx) {
   const cfg = useClientConfig();
   const ai = cfg.flag(REPORT_AI_FLAG);
   const v2 = cfg.flag(REPORT_V2_FLAG);
@@ -264,7 +264,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
           </>
         )}
 
-      {t && view === 'u' && src.state === 'ok' && <TargetsCard t={t} link={client} readOnly={data.sample || halted} onChanged={() => load(true)} />}
+      {t && view === 'u' && src.state === 'ok' && <TargetsCard t={t} link={client} readOnly={data.sample || halted} onChanged={() => { load(true); refreshTopics?.(); }} />}
 
       {t && view === 'u' && (
         <>

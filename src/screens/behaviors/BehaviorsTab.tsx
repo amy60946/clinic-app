@@ -26,6 +26,11 @@ import type { ClientCtx } from '../client/ClientScreen';
 import { SheetFrame, GhostButton } from '../training/parts';
 import { track } from '../../lib/track';
 import { useCached } from '../../lib/cached';
+import { mainKind, type TTarget } from '../../lib/trendCore';
+import { saveTarget } from '../../lib/targetStore';
+import { newGroupId } from '../../lib/routineCore';
+import type { TargetTopic } from '../../lib/reportTargets';
+import { NO_TARGET, readTarget, TargetFields, TargetHint, TargetLine, targetStarted, type TargetDraft } from '../client/report/TargetsCard';
 import { useLayout } from '../../lib/layout';
 import { SwipeTabs, hScrollGuard } from '../../lib/tabSwipe';
 import { loadAbcEvents, listGoals } from '../../lib/clinic';
@@ -85,7 +90,7 @@ const PERIOD_LABEL = 'Strateji listesi değişti';
 type TabId = 'targets' | 'other' | 'archive';
 const TABS: readonly TabId[] = ['targets', 'other', 'archive'];
 
-export default function BehaviorsTab({ client, me, data, today, sample,focus, onScrollTo, setFab, hint, topics }: Props) {
+export default function BehaviorsTab({ client, me, data, today, sample,focus, onScrollTo, setFab, hint, topics, refreshTopics }: Props) {
   const { desktop, width } = useLayout();
   const stack = width < 900;   // dar web penceresi: liste ile ayrıntı yan yana sığmaz, alt alta
   const [tab, setTab] = useState<TabId>('targets');
@@ -210,13 +215,20 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const run = async (fn: () => Promise<unknown>) => { try { await fn(); await reload(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } };
   const phasesOf = (id: string) => (phases ?? []).filter((p) => p.behavior_id === id);
   // Kaydet: hedef davranış, sonra istenmişse bugün "yeni dönem" işareti (işaret kaydedilemezse davranış yine kaydedilmiş kalır)
-  const saveSheet = (edit: TargetBehavior | null, prefill?: Prefill) => (d: BehaviorDraft, period: string | null) => run(async () => {
-    await saveBehavior({ ...d, id: edit?.id, clinic_id: client.clinic_id, link_id: client.link_id });
+  const saveSheet = (edit: TargetBehavior | null, prefill?: Prefill) => (d: BehaviorDraft, period: string | null, target?: NewTarget | null) => run(async () => {
+    const newId = !edit && target ? newGroupId() : undefined;
+    await saveBehavior({ ...d, id: edit?.id, newId, clinic_id: client.clinic_id, link_id: client.link_id });
     if (period && edit) {
       try {
         await savePhase({ clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: edit.id, starts_on: today, label: period, kind: 'change', task_ids: [] });
       } catch (e) { Alert.alert('Yeni dönem işaretlenemedi', errorText(e)); }
     }
+    if (newId && target) {
+      try {
+        await saveTarget(client, { kind: 'behavior', id: newId, title: d.title, ...target.topic }, target.value);
+      } catch (e) { Alert.alert('Hedef davranış kaydedildi, sayısal hedef kaydedilemedi', errorText(e)); }
+    }
+    if (!sample) refreshTopics?.();
     if (!edit) setTab('targets');
     if (!edit && prefill) track('rec.accept', { surface: 'behavior', key: prefill.key, same: d.title.trim() === prefill.title });
   });
@@ -271,7 +283,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         <PhaseList bare phases={phasesOf(b.id)} tasks={data.tasks} readOnly={b.archived}
           onAdd={() => setPhaseSheet({ behavior: b, edit: null, kind: 'intervention' })}
           onEdit={(p) => setPhaseSheet({ behavior: b, edit: p, kind: p.kind })} onDelete={removePhase} />
-      ) : null} />
+      ) : null}
+      target={b.archived || sample || (!b.parent_logging && !topics?.trend.targets?.some((g) => g.behavior_id === b.id)) ? null : <TargetLine t={topics?.trend} topic={targetTopicOf(b)} link={client} onChanged={() => refreshTopics?.()} />} />
   );
   // Etkin hedef davranış satırı uygulamadaki ortak konu kartıdır (çizgisiz): ad, kayıt türü · yön, son haftanın değeri ve
   // rapordaki yön etiketi (kullanıcı kararı 7 Aralık 2026). Rapor verisi gelmediyse ya da arşivdeyse eski sade satır.
@@ -282,11 +295,13 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         <TopicCard key={b.id} topic={{ ...topic, sub: `${topic.sub}${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}` }} onPress={() => open(b)}
           selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row">
           <PillLine p={pillOf(b)} strip={!!topic.strip} onPress={() => open(b)} />
+          {!sample && <TargetHint t={topics?.trend} topic={targetTopicOf(b)} />}
         </TopicCard>
       );
     }
     return (
       <BehaviorRow key={b.id} behavior={b} sub={subOf(b, incidentsOf(b.id).length)} onPress={() => open(b)} selected={desktop && current?.id === b.id}
+        hint={b.archived || sample ? null : <TargetHint bare t={topics?.trend} topic={targetTopicOf(b)} />}
         chevron={!desktop} right={b.archived && !desktop ? restoreBtn(b) : null} />
     );
   };
@@ -332,7 +347,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
       {sheet && typeof sheet === 'object' && (
         <BehaviorSheet behavior={sheet.edit} others={previewOf(shown.filter((x) => x.id !== sheet.edit?.id))} childName={client.child_name}
           multi={multiType} p2={p2} periodOk={!!phases && !!sheet.edit && !phasesOf(sheet.edit.id).some((p) => p.starts_on === today)}
-          routine={{ client, me, data }} prefill={sheet.prefill}
+          routine={{ client, me, data }} prefill={sheet.prefill} targetToday={!sheet.edit && !sample && topics?.trend.targets ? today : null}
           onClose={() => setSheet(null)} onSave={saveSheet(sheet.edit, sheet.prefill)} />
       )}
       {phaseSheet && (
@@ -424,7 +439,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
 type RowRef = (key: string) => (node: View | null) => void;
 
 // Listedeki satır: ad + "Başlangıç · n olay". Dokununca ayrıntı açılır (telefonda alttan pencere, geniş ekranda sağdaki alan).
-function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right }: {
+function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right, hint }: {
+  hint?: React.ReactNode;   // sayısal hedef (rapor verisi henüz olmayan yeni davranışta da görünür)
   behavior: TargetBehavior; sub: string; onPress: () => void; selected: boolean; chevron: boolean; right: React.ReactNode;
 }) {
   return (
@@ -434,6 +450,7 @@ function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right }: {
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
           <Text style={styles.cardTitle}>{b.title}</Text>
           <Text style={styles.small}>{sub}</Text>
+          {hint}
         </View>
         {chevron && !right && <Ionicons name="chevron-forward" size={18} color={colors.faint} />}
       </Pressable>
@@ -477,7 +494,8 @@ function PillBoxes({ p }: { p: BehaviorPill }) {
   );
 }
 
-function BehaviorDetail({ behavior: b, incidents, pill, phases, phaseList, hl, rowRef, allOpen, cards }: {
+function BehaviorDetail({ behavior: b, incidents, pill, phases, phaseList, hl, rowRef, allOpen, cards, target }: {
+  target?: React.ReactNode;   // sayısal hedef satırı
   pill: BehaviorPill | null;
   behavior: TargetBehavior; incidents: Incident[]; phases: BehaviorPhase[] | null; phaseList: React.ReactNode; hl: string | null; rowRef: RowRef; allOpen: boolean;
   cards: boolean;   // dar ekran: tablo yerine olay kartları (yeniden eskiye)
@@ -493,6 +511,7 @@ function BehaviorDetail({ behavior: b, incidents, pill, phases, phaseList, hl, r
   return (
     <View style={{ gap: 10 }}>
       {pill && <PillBoxes p={pill} />}
+      {target}
       {!!b.description && <Text style={styles.body}>{b.description}</Text>}
       {b.strategies.length > 0 && (
         <Fold title="Stratejiler" count={b.strategies.length} open={open.strategies} onToggle={() => flip('strategies')}
@@ -655,10 +674,15 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
 // leylak kutu, "Kullan" / "Ekle" ile gelir, hiçbiri kendiliğinden uygulanmaz. Düzenlemede yalnız ad değiştirilince başlar.
 // routine: alışkanlık gibi görünen adda standart rutin önerisi penceresini açmak için (danışan, uzman, danışan verisi).
 type Prefill = { key: string; title: string; direction: Direction };
-function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, prefill, onClose, onSave }: {
+// Yeni davranışla birlikte yazılan sayısal hedef (isteğe bağlı; ölçüm ve yön formdaki seçimden)
+type NewTarget = { topic: Pick<TargetTopic, 'measure' | 'bound'>; value: Pick<TTarget, 'value' | 'streak_weeks' | 'review_on'> };
+const targetTopicOf = (b: TargetBehavior): TargetTopic => ({ kind: 'behavior', id: b.id, title: b.title, ...topicFor(b.log_types, b.direction) });
+const topicFor = (types: LogType[], dir: Direction | undefined) => ({ measure: mainKind(types), bound: dir === 'increase' ? 'min' as const : 'max' as const });
+function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, periodOk, routine, prefill, targetToday, onClose, onSave }: {
+  targetToday: string | null;   // yeni davranışta sayısal hedef sorulabiliyorsa bugün; yoksa bölüm görünmez
   behavior: TargetBehavior | null; others: PreviewBehavior[]; childName: string; multi: boolean; p2: Phase2; periodOk: boolean;
   routine: RoutineCtx; prefill?: Prefill;
-  onClose: () => void; onSave: (d: BehaviorDraft, period: string | null) => void;
+  onClose: () => void; onSave: (d: BehaviorDraft, period: string | null, target?: NewTarget | null) => void;
 }) {
   const [title, setTitle] = useState(behavior?.title ?? prefill?.title ?? '');
   const [typed, setTyped] = useState(!behavior);
@@ -675,6 +699,8 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
   const [period, setPeriod] = useState(true);   // strateji listesi değişince açık gelir (7 Aralık 2026, C3); kapatılabilir
   const [periodLabel, setPeriodLabel] = useState(PERIOD_LABEL);
   const [tried, setTried] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
+  const [goal, setGoal] = useState<TargetDraft>(NO_TARGET);
   const [preview, setPreview] = useState(false);
   const missingTitle = !title.trim();
   const chosenTypes = multi ? types : types.slice(0, 1);
@@ -711,21 +737,31 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
     setAppliedSug(null);
     setRealign(false);
   };
+  // Ölçüm ya da yön değişince yazılan rakam yeni ölçüme taşınmaz
+  const goalTopic = topicFor(chosenTypes, direction);
+  const goalSig = `${goalTopic.measure}:${goalTopic.bound}`;
+  const lastSig = useRef(goalSig);
+  useEffect(() => { if (lastSig.current !== goalSig) { lastSig.current = goalSig; setGoal((x) => ({ ...x, value: '' })); } }, [goalSig]);
+  const goalOn = !!targetToday && goalOpen && targetStarted(goal);
+  const goalNoLog = goalOn && !logging;   // kaydı olmayan davranışın hedefi izlenemez: kullanıcı ya kaydı açar ya hedefi kaldırır
+  const goalValue = goalOn && logging ? readTarget(goal, goalTopic, targetToday!) : null;
+  const goalHalf = goalOn && !goalValue;   // yarım bırakılmış hedef sessizce atılmaz
   const save = () => {
     if (missingTitle) { setTried(true); return; }
+    if (goalHalf) return;
     if (staleSig) { asked.current = staleSig; setRealign(true); return; }
     onSave({
       title, description: desc, strategies: cleanStrategies(strategies), parent_logging: logging, log_types: chosenTypes,
       ...(p2.behavior ? { direction } : {}),
       ...(lists ? { antecedent_options: cleanOptions(ants), consequence_options: cleanOptions(cons) } : {}),
-    }, askPeriod && period && periodLabel.trim() ? periodLabel.trim() : null);
+    }, askPeriod && period && periodLabel.trim() ? periodLabel.trim() : null, goalValue ? { topic: goalTopic, value: goalValue } : null);
     onClose();
   };
   const draft: PreviewBehavior = { id: behavior?.id ?? '__draft__', title: title.trim() || 'Yeni hedef davranış', strategies: cleanStrategies(strategies), log_types: chosenTypes, parent_logging: logging,
     ...(lists ? { antecedent_options: cleanOptions(ants), consequence_options: cleanOptions(cons) } : {}) };
   return (
     <SheetFrame title={behavior ? 'Hedef davranışı düzenle' : 'Yeni hedef davranış'} onClose={onClose}
-      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" onPress={save} disabled={missingTitle} style={FOOT} /></>}>
+      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" onPress={save} disabled={missingTitle || goalHalf} style={FOOT} /></>}>
       <Pressable onPress={() => { setPreview(true); track('behavior.preview', { from: 'form' }); }} style={styles.previewLink} accessibilityRole="button" hitSlop={6}>
         <Text style={styles.link}>Ebeveyn deneyimini önizle ↗</Text>
       </Pressable>
@@ -842,6 +878,24 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
                   onAdd={(list) => { setCons((x) => fillSlots(x, list, MAX_OPTIONS)); noteApplied({ consequences: list }); }} />
               )}
             </>
+          )}
+        </>
+      )}
+      {!!targetToday && (logging || goalOn) && (
+        <>
+          <Pressable onPress={() => { if (goalOpen) setGoal(NO_TARGET); setGoalOpen(!goalOpen); }} style={[styles.toggleRow, { marginTop: 8 }]} accessibilityRole="button"
+            accessibilityState={{ expanded: goalOpen }} testID="behavior-target-toggle">
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={styles.optTitle}>Sayısal hedef (isteğe bağlı)</Text>
+              <Text style={styles.small}>Başlangıcı biliyorsan şimdi yaz. Bilmiyorsan boş bırak; üç haftalık kayıt birikince kartında hatırlatılır.</Text>
+            </View>
+            <Text style={styles.link}>{goalOpen ? 'Kaldır' : 'Ekle'}</Text>
+          </Pressable>
+          {goalOpen && (
+            <View style={{ gap: 12 }}>
+              <TargetFields topic={goalTopic} today={targetToday} d={goal} onChange={setGoal} />
+              <Text style={styles.small}>{goalNoLog ? 'Ebeveyn kaydı kapalıyken hedef izlenemez. Kaydı aç ya da hedefi kaldır.' : goalHalf ? 'Kaydetmek için üç alanı da doldur ya da hedefi kaldır.' : 'Yalnız sen ve yetkili ekibin görür. Aileye gitmez.'}</Text>
+            </View>
           )}
         </>
       )}

@@ -14,13 +14,56 @@ import { errorText } from '../../../lib/errors';
 import { longDate } from '../../../lib/trendText';
 import { saveTarget, deleteTarget } from '../../../lib/targetStore';
 import type { TrendReport, TTarget } from '../../../lib/trendCore';
-import { measureUnit, parseTarget, reviewText, statusText, targetOf, targetRows, targetText, targetTopics, TARGET_NOTE, type TargetTopic } from '../../../lib/reportTargets';
+import { baseline, measureUnit, parseTarget, reviewText, statusText, targetOf, targetRow, targetRows, targetText, targetTopics, TARGET_NOTE, type TargetTopic } from '../../../lib/reportTargets';
 
 const WEEKS = Array.from({ length: 12 }, (_, i) => i + 1);
 const FOOT = { height: 48, marginTop: 0, paddingHorizontal: 18 };
 
+type Link = { clinic_id: string; link_id: string };
+const KIND_TEXT = (x: TargetTopic) => (x.kind === 'routine' ? 'Rutin · haftalık onay oranı' : x.kind === 'task' ? 'Adım · haftalık onay oranı'
+  : x.measure === 'duration' ? 'Hedef davranış · olay başına süre' : 'Hedef davranış · haftalık olay sayısı');
+const toneOf = (good: boolean | null) => (good === true ? { bg: colors.okBg, fg: colors.ok } : good === false ? { bg: colors.dangerBg, fg: colors.danger } : { bg: colors.inset, fg: colors.muted });
+
+// Konunun kendi yerinde (hedef davranış ayrıntısı, rutin kartı, adım ayrıntısı) sayısal hedefi: varsa hedef ve durumu (dokununca
+// düzeltilir), yoksa başlangıcın hazır olup olmadığı ve "Hedef koy". Tablo sunucuda yoksa ya da örnekte çizilmez.
+export function TargetLine({ t, topic, link, onChanged, readOnly, inCard }: { t: TrendReport | null | undefined; topic: TargetTopic; link: Link; onChanged: () => void; readOnly?: boolean; inCard?: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!t?.targets || readOnly) return null;
+  const g = targetOf(t, topic);
+  const r = g ? targetRow(t, topic, g) : null;
+  const base = baseline(t, topic);
+  const tone = toneOf(r?.good ?? null);
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} style={[st.line, inCard && { marginHorizontal: 16, marginTop: 0, marginBottom: 16 }]} accessibilityRole="button" testID="target-line"
+        accessibilityLabel={r ? `Sayısal hedef: ${r.goal}. ${statusText(r)}. Düzelt` : `${base.ready ? 'Başlangıç hazır. ' : ''}${base.text}. Sayısal hedef koy`}>
+        <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+          <Text style={st.formLabel0}>{r || !base.ready ? 'Sayısal hedef' : 'Başlangıç hazır'}</Text>
+          <Text style={r || base.ready ? st.goal : st.small}>{r ? r.goal : `${base.text}.`}</Text>
+          {r && (
+            <View style={st.head}>
+              <View style={[st.tag, { backgroundColor: tone.bg }]}><Text style={[st.tagText, { color: tone.fg }]}>{statusText(r)}</Text></View>
+              <Text style={st.small}>{reviewText(r)}</Text>
+            </View>
+          )}
+        </View>
+        {r ? <Ionicons name="create-outline" size={18} color={colors.muted} /> : <Text style={st.put}>Hedef koy</Text>}
+      </Pressable>
+      {open && <TargetSheet topic={topic} edit={g} topics={[topic]} today={t.today} link={link} t={t} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); onChanged(); }} />}
+    </>
+  );
+}
+// Kapalı kartta tek satır: yalnız hedef varsa ya da başlangıç hazırsa
+export function TargetHint({ t, topic, bare }: { t: TrendReport | null | undefined; topic: TargetTopic; bare?: boolean }) {
+  if (!t?.targets) return null;
+  const g = targetOf(t, topic);
+  const r = g ? targetRow(t, topic, g) : null;
+  if (!r && !baseline(t, topic).ready) return null;
+  return <Text style={[st.hint, bare && { paddingHorizontal: 0, paddingBottom: 0 }]} testID="target-hint">{r ? `Hedef: ${r.goal.charAt(0).toLocaleLowerCase('tr')}${r.goal.slice(1)} · ${statusText(r)}` : 'Başlangıç hazır · sayısal hedef koyabilirsin'}</Text>;
+}
+
 export default function TargetsCard({ t, link, readOnly, onChanged }: {
-  t: TrendReport; link: { clinic_id: string; link_id: string }; readOnly?: boolean; onChanged: () => void;
+  t: TrendReport; link: Link; readOnly?: boolean; onChanged: () => void;
 }) {
   const rows = useMemo(() => targetRows(t), [t]);
   const free = useMemo(() => targetTopics(t).filter((x) => !targetOf(t, x)), [t]);
@@ -43,7 +86,7 @@ export default function TargetsCard({ t, link, readOnly, onChanged }: {
         <Card style={{ gap: 0 }}>
           <View testID="report-targets">
             {rows.map((r, i) => {
-              const tone = r.good === true ? { bg: colors.okBg, fg: colors.ok } : r.good === false ? { bg: colors.dangerBg, fg: colors.danger } : { bg: colors.inset, fg: colors.muted };
+              const tone = toneOf(r.good);
               const body = (
                 <>
                   <View style={st.head}>
@@ -70,29 +113,64 @@ export default function TargetsCard({ t, link, readOnly, onChanged }: {
         </View>
       )}
       {sheet && (
-        <TargetSheet {...sheet} topics={free} today={t.today} link={link} onClose={() => setSheet(null)} onSaved={() => { setSheet(null); onChanged(); }} />
+        <TargetSheet {...sheet} topics={free} today={t.today} link={link} t={t} onClose={() => setSheet(null)} onSaved={() => { setSheet(null); onChanged(); }} />
       )}
     </>
   );
 }
 
-function TargetSheet({ topic: first, edit, topics, today, link, onClose, onSaved }: {
-  topic: TargetTopic | null; edit: TTarget | null; topics: TargetTopic[]; today: string; link: { clinic_id: string; link_id: string };
+// Üç alan: hedef pencerede ve yeni hedef davranış formunda aynı (Moyo değer önermez, alanlar boş açılır)
+export type TargetDraft = { value: string; weeks: number | null; day: string | undefined };
+export const NO_TARGET: TargetDraft = { value: '', weeks: null, day: undefined };
+export const targetStarted = (d: TargetDraft) => !!d.value.trim() || d.weeks !== null || !!d.day;
+// Günü geçmiş hedefin öteki alanları düzeltilebilir (keepDay); yeni yazılan gün bugün ya da sonrası olmalı
+export function readTarget(d: TargetDraft, topic: Pick<TargetTopic, 'measure'>, today: string, keepDay?: string): Pick<TTarget, 'value' | 'streak_weeks' | 'review_on'> | null {
+  const v = parseTarget(d.value, topic.measure);
+  return v !== null && d.weeks && d.day && (d.day >= today || d.day === keepDay) ? { value: v, streak_weeks: d.weeks, review_on: d.day } : null;
+}
+export function TargetFields({ topic, today, d, onChange, keepDay }: { topic: Pick<TargetTopic, 'measure' | 'bound'>; today: string; d: TargetDraft; onChange: (d: TargetDraft) => void; keepDay?: string }) {
+  const got = readTarget(d, topic, today, keepDay);
+  return (
+    <>
+      <View style={{ gap: 6 }}>
+        <Text style={st.formLabel}>{`Hedef değer · ${topic.bound === 'max' ? 'en çok' : 'en az'} kaç ${measureUnit(topic.measure)}${topic.measure === 'duration' ? ' (olay başına)' : topic.measure === 'rate' ? ' onay (haftada)' : ' (haftada)'}`}</Text>
+        <Input value={d.value} onChangeText={(value: string) => onChange({ ...d, value })} keyboardType="decimal-pad" maxLength={5} accessibilityLabel="Hedef değer" testID="target-value" />
+        {d.value.trim() !== '' && parseTarget(d.value, topic.measure) === null && <Text style={st.error}>{topic.measure === 'rate' ? '0 ile 100 arasında bir sayı yaz.' : '0 ile 999 arasında bir sayı yaz.'}</Text>}
+      </View>
+      <View style={{ gap: 8 }}>
+        <Text style={st.formLabel}>Art arda kaç hafta</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
+          {WEEKS.map((n) => (
+            <Pressable key={n} onPress={() => onChange({ ...d, weeks: n })} style={[st.chip, d.weeks === n && st.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: d.weeks === n, selected: d.weeks === n }}
+              accessibilityLabel={`${n} hafta`} testID={`target-weeks-${n}`}>
+              <Text style={[st.chipText, d.weeks === n && { color: colors.onInk }]}>{n}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      <View style={{ gap: 6 }}>
+        <Text style={st.formLabel}>Hedefe bakılacak gün</Text>
+        <DateField mode="date" value={d.day} onChange={(x) => onChange({ ...d, day: x?.slice(0, 10) })} placeholder="Gün seç" format={longDate}
+          minimumDate={fromISO(today)} maximumDate={fromISO(toISO(addDays(fromISO(today), 730)))} />
+        {!!d.day && d.day < today && d.day !== keepDay && <Text style={st.error}>Bugünü ya da sonraki bir günü seç.</Text>}
+      </View>
+      {got && <Text style={st.goal} testID="target-preview">{`${targetText({ ...topic, ...got })}.`}</Text>}
+    </>
+  );
+}
+
+function TargetSheet({ topic: first, edit, topics, today, link, t, onClose, onSaved }: {
+  topic: TargetTopic | null; edit: TTarget | null; topics: TargetTopic[]; today: string; link: Link; t: TrendReport;
   onClose: () => void; onSaved: () => void;
 }) {
   const [topic, setTopic] = useState<TargetTopic | null>(first);
   // Ölçüm ya da yön sonradan değiştiyse eski sayı yeni ölçüme taşınmaz
   const same = !!edit && !!topic && edit.measure === topic.measure && edit.bound === topic.bound;
-  const [value, setValue] = useState(edit && same ? String(edit.value).replace('.', ',') : '');
-  const [weeks, setWeeks] = useState<number | null>(edit?.streak_weeks ?? null);
-  const [day, setDay] = useState<string | undefined>(edit?.review_on);
+  const [d, setD] = useState<TargetDraft>({ value: edit && same ? String(edit.value).replace('.', ',') : '', weeks: edit?.streak_weeks ?? null, day: edit?.review_on });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [menu, openMenu] = useActionMenu();
-  const v = topic ? parseTarget(value, topic.measure) : null;
-  // Günü geçmiş hedefin öteki alanları düzeltilebilir; yeni yazılan gün bugün ya da sonrası olmalı
-  const dayOk = !!day && (day >= today || day === edit?.review_on);
-  const ok = !!topic && v !== null && !!weeks && dayOk;
+  const got = topic ? readTarget(d, topic, today, edit?.review_on) : null;
   const run = async (fn: () => Promise<void>) => {
     if (busy) return;
     setBusy(true); setError(null);
@@ -103,8 +181,8 @@ function TargetSheet({ topic: first, edit, topics, today, link, onClose, onSaved
       footer={(
         <>
           {edit && <GhostButton danger label="Hedefi sil" onPress={() => openMenu(confirmSpec('Sayısal hedef silinsin mi?', 'Rapordaki satırı ve grafikteki çizgisi kalkar. Kayıtlar durur.', 'Sil', () => run(() => deleteTarget(edit.id))))} />}
-          <Cta label="Kaydet" busy={busy} disabled={!ok} testID="target-save" style={FOOT}
-            onPress={() => { if (ok) run(() => saveTarget(link, topic!, { value: v!, streak_weeks: weeks!, review_on: day! }, edit?.id)); }} />
+          <Cta label="Kaydet" busy={busy} disabled={!got} testID="target-save" style={FOOT}
+            onPress={() => { if (got) run(() => saveTarget(link, topic!, got, edit?.id)); }} />
         </>
       )}>
       <View style={{ gap: 8 }}>
@@ -114,11 +192,11 @@ function TargetSheet({ topic: first, edit, topics, today, link, onClose, onSaved
             {topics.map((x) => {
               const on = topic?.id === x.id;
               return (
-                <Pressable key={`${x.kind}:${x.id}`} onPress={() => { if (!on) { setTopic(x); setValue(''); } }} style={[st.opt, on && st.optOn]} accessibilityRole="radio"
+                <Pressable key={`${x.kind}:${x.id}`} onPress={() => { if (!on) { setTopic(x); setD((y) => ({ ...y, value: '' })); } }} style={[st.opt, on && st.optOn]} accessibilityRole="radio"
                   accessibilityState={{ checked: on, selected: on }} accessibilityLabel={x.title} testID="target-topic">
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Text style={st.optTitle}>{x.title}</Text>
-                    <Text style={st.small}>{x.kind === 'routine' ? 'Rutin · haftalık onay oranı' : x.measure === 'duration' ? 'Hedef davranış · olay başına süre' : 'Hedef davranış · haftalık olay sayısı'}</Text>
+                    <Text style={st.small}>{KIND_TEXT(x)}</Text>
                   </View>
                   {on && <Ionicons name="checkmark" size={18} color={colors.ink} />}
                 </Pressable>
@@ -129,29 +207,8 @@ function TargetSheet({ topic: first, edit, topics, today, link, onClose, onSaved
       </View>
       {topic && (
         <>
-          <View style={{ gap: 6 }}>
-            <Text style={st.formLabel}>{`Hedef değer · ${topic.bound === 'max' ? 'en çok' : 'en az'} kaç ${measureUnit(topic.measure)}${topic.measure === 'duration' ? ' (olay başına)' : topic.measure === 'rate' ? ' onay' : ' (haftada)'}`}</Text>
-            <Input value={value} onChangeText={setValue} keyboardType="decimal-pad" maxLength={5} accessibilityLabel="Hedef değer" testID="target-value" />
-            {value.trim() !== '' && v === null && <Text style={st.error}>{topic.measure === 'rate' ? '0 ile 100 arasında bir sayı yaz.' : '0 ile 999 arasında bir sayı yaz.'}</Text>}
-          </View>
-          <View style={{ gap: 8 }}>
-            <Text style={st.formLabel}>Art arda kaç hafta</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
-              {WEEKS.map((n) => (
-                <Pressable key={n} onPress={() => setWeeks(n)} style={[st.chip, weeks === n && st.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: weeks === n, selected: weeks === n }}
-                  accessibilityLabel={`${n} hafta`} testID={`target-weeks-${n}`}>
-                  <Text style={[st.chipText, weeks === n && { color: colors.onInk }]}>{n}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-          <View style={{ gap: 6 }}>
-            <Text style={st.formLabel}>Hedefe bakılacak gün</Text>
-            <DateField mode="date" value={day} onChange={(x) => setDay(x?.slice(0, 10))} placeholder="Gün seç" format={longDate}
-              minimumDate={fromISO(today)} maximumDate={fromISO(toISO(addDays(fromISO(today), 730)))} />
-            {!!day && !dayOk && <Text style={st.error}>Bugünü ya da sonraki bir günü seç.</Text>}
-          </View>
-          {ok && <Text style={st.goal} testID="target-preview">{`${targetText({ measure: topic.measure, bound: topic.bound, value: v!, streak_weeks: weeks! })}.`}</Text>}
+          <Text style={st.small} testID="target-base">{`${baseline(t, topic).text}.`}</Text>
+          <TargetFields topic={topic} today={today} d={d} onChange={setD} keepDay={edit?.review_on} />
           <Text style={st.small}>Yalnız sen ve yetkili ekibin görür. Aileye giden rapora girmez.</Text>
         </>
       )}
@@ -169,6 +226,10 @@ const st = StyleSheet.create({
   goal: { fontSize: 15, color: colors.text, fontWeight: '600', flexShrink: 1 },
   tag: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, maxWidth: '100%' },
   tagText: { fontSize: 12, fontWeight: '700', flexShrink: 1 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.inset, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, minHeight: 56, marginTop: 10 },
+  formLabel0: { fontSize: 12.5, fontWeight: '600', color: colors.muted },
+  put: { fontSize: 14, fontWeight: '700', color: colors.ink, textDecorationLine: 'underline', flexShrink: 0 },
+  hint: { fontSize: 12.5, lineHeight: 18, fontWeight: '600', color: colors.text, paddingHorizontal: 16, paddingBottom: 14 },
   small: { fontSize: 12.5, lineHeight: 18, color: colors.muted, flexShrink: 1 },
   formLabel: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   error: { fontSize: 13, color: colors.danger, fontWeight: '600', flexShrink: 1 },

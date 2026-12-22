@@ -1,9 +1,9 @@
 // Sayısal hedefler (rapor.md §15): durum sırası, dizi kuralı, plan ve grafik bağı, aile içeriğine sızmama
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTrend } from '../src/lib/trendCore.ts';
+import { buildTrend, mainKind } from '../src/lib/trendCore.ts';
 import { sampleTrendInput, sampleTargets, SAMPLE_BEHAVIORS } from '../src/lib/trendSample.ts';
-import { targetRows, targetRow, targetTopics, targetText, parseTarget, statusText, reviewText } from '../src/lib/reportTargets.ts';
+import { baseline, taskTopic, targetRows, targetRow, targetTopics, targetText, parseTarget, statusText, reviewText } from '../src/lib/reportTargets.ts';
 import { actionPlan } from '../src/lib/reportPlan.ts';
 import { behaviorChart } from '../src/lib/trendCharts.ts';
 import { buildTrendHtml } from '../src/lib/trendHtml.ts';
@@ -105,4 +105,55 @@ test('form değeri', () => {
   assert.equal(parseTarget('0', 'frequency'), 0);
   assert.equal(parseTarget('101', 'rate'), null);
   for (const x of ['', '-1', '1,25', 'üç', '1000']) assert.equal(parseTarget(x, 'frequency'), null);
+});
+
+test('ana ölçüm: ABC tek başına olay sayısı, süre ve sıklık öne geçer', () => {
+  assert.equal(mainKind(['abc']), 'abc');
+  assert.equal(mainKind(['abc', 'duration']), 'duration');
+  assert.equal(mainKind(['duration', 'abc', 'frequency']), 'frequency');
+});
+
+test('tek adım: konu listesinde, haftalık onay oranıyla; değerler rapordaki adımın değerleri', () => {
+  const step = base.routines.steps.find((x) => x.first !== null && x.last !== null);
+  const topic = targetTopics(base).find((x) => x.kind === 'task' && x.id === step.id);
+  assert.ok(topic && topic.title.endsWith('(adım)') && topic.measure === 'rate' && topic.bound === 'min');
+  const g = goal({ behavior_id: null, task_id: step.id, measure: 'rate', bound: 'min', value: 100 });
+  const [r] = targetRows(trend([g]));
+  assert.equal(r.start, `%${Math.floor(step.first + 0.5)}`);
+  assert.equal(r.now, `%${Math.floor(step.last + 0.5)}`);
+  assert.deepEqual(trendContent(trend([g]), { child: 'Deniz', v2: true }), trendContent(base, { child: 'Deniz', v2: true }));   // aileye gitmez
+});
+
+test('adımda gerileme "yaklaşıyor" sayılmaz', () => {
+  const step = base.routines.steps[0];
+  const at = (first, last) => ({ ...base, routines: { ...base.routines, steps: [{ ...step, first, last, cls: last >= 80 ? 'Yerleşen' : 'Değişmedi', weekRates: [first, first, last, last] }] } });
+  const st = (first, last) => targetRow(at(first, last), taskTopic(step.id, 'x'), goal({ behavior_id: null, task_id: step.id, measure: 'rate', bound: 'min', value: 90 })).status;
+  assert.equal(st(95, 82), 'away');
+  assert.equal(st(60, 75), 'closer');
+  assert.equal(st(70, 75), 'same');
+});
+
+test('başlangıç hazır: kaydı tam en az 3 hafta; kayıtsız ve eksik hafta sayılmaz', () => {
+  const topic = { kind: 'behavior', id: card.id, title: card.title, measure: 'frequency', bound: 'max' };
+  const at = (values, hollow = values.map(() => false)) => ({ ...base, behaviors: [{ ...card, values, hollow, compared: null }] });
+  assert.deepEqual(baseline(at([null, 6, 4]), topic), { ready: false, weeks: 2, text: 'Başlangıç için 1 haftalık kayıt daha gerekir' });
+  assert.equal(baseline(at([6, 4, 5], [false, false, true]), topic).ready, false);
+  assert.deepEqual(baseline(at([null, 6, 4, 5]), topic), { ready: true, weeks: 3, text: '3 haftanın ortancası 5 olay' });
+  assert.match(baseline(base, topic).text, /^Başlangıç .+, son dönem /);
+  assert.equal(baseline(base, { ...topic, id: 'yok' }).ready, false);
+});
+
+test('haftada bir planlanan adım: karşılaştırma yokken de ölçüt dolunca ulaşıldı; davranışta ve gün görünümünde değil', () => {
+  const step = base.routines.steps[0];
+  const at = (weekRates, mode = 'weeks') => ({ ...base, mode, routines: { ...base.routines, steps: [{ ...step, first: null, last: null, weekRates }] } });
+  const st = (...a) => targetRow(at(...a), taskTopic(step.id, 'x'), goal({ behavior_id: null, task_id: step.id, measure: 'rate', bound: 'min', value: 80 })).status;
+  assert.equal(st([0, 100, 100, 100]), 'reached');
+  assert.equal(st([100, 100, null, 100]), 'few');
+  assert.equal(st([100, 100, 100], 'days'), 'few');
+});
+
+test('ebeveyn kaydı kapalı davranışa yeni hedef önerilmez, var olan hedef görünür kalır', () => {
+  const t = { ...base, behaviors: base.behaviors.map((c) => (c.id === card.id ? { ...c, logging: false } : c)) };
+  assert.ok(!targetTopics(t).some((x) => x.id === card.id));
+  assert.equal(targetRows({ ...t, targets: [goal()] }).length, 1);
 });
