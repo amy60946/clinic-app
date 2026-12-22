@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, ActivityIndicator, RefreshControl, Animated, PanResponder, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import AppStatusBar from '../../components/AppStatusBar';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors, radius, glass, shadow } from '../../theme';
@@ -302,7 +301,6 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
         : <TimeGrid {...common} days={visible} onNew={newAt} hourH={64} compact={kind !== 'day'} header={kind === 'multi' ? 'multi' : 'week'} minWidth={kind === 'week' ? 720 : undefined} />;
     return (
       <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
-        <AppStatusBar />
         <View style={{ flex: 1, width: '100%', maxWidth: 1400, alignSelf: 'center' }}>
           <View style={L.webHead}>
             <View style={[L.webDate, width < 1100 && { width: '100%' }]}>
@@ -372,7 +370,6 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const bottomGap = Math.max(insets.bottom, 12) + 12;
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <AppStatusBar />
       <View style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
         <View style={L.topBar}>
           {leftButton}

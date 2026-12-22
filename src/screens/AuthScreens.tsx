@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AppStatusBar from '../components/AppStatusBar';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass, pageBg } from '../theme';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
@@ -25,7 +24,6 @@ function Layout({ title, subtitle, onBack, children }: {
 }) {
   return (
     <SafeAreaView style={styles.safe}>
-      <AppStatusBar />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.column}>

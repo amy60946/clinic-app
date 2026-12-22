@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator, RefreshControl, Platform, AppState, ScrollView, BackHandler } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AppStatusBar from '../components/AppStatusBar';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLayout, PanelInsetProvider } from '../lib/layout';
@@ -684,7 +683,6 @@ export default function HomeScreen() {
   if (pageReady) nav = 'clients';
   return (
     <SafeAreaView style={styles.safe}>
-      <AppStatusBar />
       <ScrollView
         contentContainerStyle={[styles.scroll, desktop && styles.scrollWide]}
         keyboardShouldPersistTaps="handled"

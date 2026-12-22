@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AppStatusBar from '../components/AppStatusBar';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../theme';
 import { Card, Label, Input, SmallButton } from '../components/ui';
@@ -355,7 +354,6 @@ export default function SettingsScreen({
 
   return (
     <SafeAreaView style={styles.safe}>
-      <AppStatusBar />
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, bottomPad > 0 && { paddingBottom: 48 + bottomPad }]} keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets {...scrollProps}>
         <View style={[styles.column, desktop && { alignSelf: 'flex-start' }]}>
