@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { getWorkspace } from './workspace';
+import { WS_PIN } from './workspaceState';
 
 // Değerler proje kökündeki .env dosyasından gelir (bkz. .env.example).
 // Gerçek anahtarları koda veya depoya yazma.
@@ -17,13 +18,16 @@ if (!isSupabaseConfigured) {
 
 // Seçili çalışma alanı (workspace.tsx) veritabanı isteklerine ve üyelik işlevine `x-clinic-id` başlığıyla eklenir.
 // Öteki Edge Function'lar ve Storage başlığı almaz (tarayıcıda izin verilmeyen başlık isteği bozmasın).
+// İstek açıldığı alana sabitlenmişse (`WS_PIN`; ör. hesap değişirken kapanan seans penceresinin son kaydı) o alan geçerlidir.
 const workspaceFetch: typeof fetch = (input, init) => {
-  const ws = getWorkspace();
+  const given = new Headers(init?.headers ?? (typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined));
+  const pin = given.get(WS_PIN);
+  if (pin !== null) { given.delete(WS_PIN); init = { ...init, headers: given }; }
+  const ws = pin !== null ? pin || null : getWorkspace();
   const target = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
   if (!ws || !(target.includes('/rest/v1/') || target.includes('/functions/v1/clinic-billing'))) return fetch(input, init);
-  const headers = new Headers(init?.headers ?? (typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined));
-  headers.set('x-clinic-id', ws);
-  return fetch(input, { ...init, headers });
+  given.set('x-clinic-id', ws);
+  return fetch(input, { ...init, headers: given });
 };
 
 export const supabase = createClient(url ?? 'https://ayarlanmadi.supabase.co', key ?? 'ayarlanmadi', {

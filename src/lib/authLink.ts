@@ -80,5 +80,19 @@ export function linkCopy(type: OtpType): { title: string; text: string } {
   }
 }
 
+// Açık bir hesap varken gelen e-posta bağlantısı oturumu sessizce başka hesaba geçirmesin: önce sorulur, Vazgeç'te bağlantı açılmaz.
+// Açık hesap yoksa sorulmaz. true: bağlantı açıldı.
+export async function openLinkGuarded(p: {
+  current: () => Promise<string | null>;   // açık hesabın e-postası
+  ask: (title: string, message: string) => Promise<boolean>;
+  open: () => Promise<void>;
+}): Promise<boolean> {
+  const email = await p.current();
+  if (email !== null && !(await p.ask('Hesap değişsin mi?',
+    `Şu an ${email ? `${email} hesabıyla` : 'bir hesapla'} giriş yapmışsın. Bu bağlantı başka bir hesapla oturum açabilir. Bağlantıyı sen istemediysen Vazgeç'e dokun.`))) return false;
+  await p.open();
+  return true;
+}
+
 export const LINK_EXPIRED = 'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı iste.';
 export const LINK_INVALID = 'Bağlantı geçersiz. Yeni bağlantı iste.';

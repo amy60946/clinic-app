@@ -31,7 +31,9 @@ SAYFA = {'c.html': 'index.html', 'ebeveyn.html': 'ebeveyn/index.html',
          'cerez.html': 'cerez-politikasi/index.html'}
 YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/', 'cerez.html': '/cerez-politikasi/'}
 # Blog (10 Aralık 2026): blog.html → /blog/, blog-<slug>.html → /blog/<slug>/
-for _b in sorted(f for f in os.listdir('.') if re.fullmatch(r'blog(-[a-z0-9-]+)?\.html', f)):
+# Liste b-metin.json'dan: silinen ya da adı değişen yazının klasörde kalan eski HTML'i aktarılmaz (Codex incelemesi, 22 Aralık 2026)
+_BLOG = ['blog.html'] + [f'blog-{_y["slug"]}.html' for _y in json.load(open('b-metin.json', encoding='utf-8'))['yazilar']]
+for _b in _BLOG:
     _y = '/blog/' if _b == 'blog.html' else f'/blog/{_b[5:-5]}/'
     SAYFA[_b], YOL[_b] = _y.strip('/') + '/index.html', _y
 VARLIK = ('ortak.css', 'c.css', 'beyaz.css', 'v4.css', 'c-18.css', 'k.css', 'blog.css', 'eko.js', 'menu.js', 'c-18.js')
@@ -141,6 +143,7 @@ def baglantilar(s):
     for a in VARLIK:
         s = s.replace(f'"{a}"', f'"/c/{a}"')
     s = s.replace(FAV_ONIZLEME, FAV)
+    s = s.replace('href="indir/', 'href="/c/indir/')   # blog şablonları (PDF)
     s = s.replace('"m/', '"/c/m/').replace('src="img/', 'src="/c/img/').replace('srcset="img/', 'srcset="/c/img/').replace('href="img/', 'href="/c/img/').replace("url(img/", "url(/c/img/")
     return s
 
@@ -157,6 +160,9 @@ for ad in SAYFA:
         s = s.replace('<title>Moyo · Çatı sayfa</title>', '<title>Moyo · Çocuk, ebeveyn ve uzman için rutin ve davranış takibi</title>')
         if 'rel="canonical"' not in s:
             s = s.replace('</title>', '</title><link rel="canonical" href="https://moyoapp.com.tr/">', 1)
+        if 'property="og:url"' not in s:                     # ana sayfada og:url yoktu (Codex incelemesi, parent-app PR 88)
+            s = s.replace('<meta property="og:site_name" content="Moyo">', '<meta property="og:site_name" content="Moyo"><meta property="og:url" content="https://moyoapp.com.tr/">', 1)
+            assert 'property="og:url"' in s, 'c.html: og:url eklenemedi'
         if 'name="description"' not in s:
             s = s.replace('</title>', '</title><meta name="description" content="Rutini kurun, davranışları kaydedin, ilerlemeyi görün; dilerseniz uzmanınızla paylaşın. Moyo Ebeveyn, Moyo Oyun ve Moyo Uzman.">', 1)
     s = re.sub(r'<!-- ONIZ:BAS -->.*?<!-- ONIZ:SON -->\s*', '', s, flags=re.S)   # yalnız önizleme (ör. ekip yer tutucusu)
@@ -181,6 +187,8 @@ for a in VARLIK:
         shutil.copy(a, os.path.join(OUT, 'c', a))
 shutil.copytree('fonts', os.path.join(OUT, 'c', 'fonts'))
 shutil.copytree('m', os.path.join(OUT, 'c', 'm'))
+if os.path.isdir('indir'):
+    shutil.copytree('indir', os.path.join(OUT, 'c', 'indir'))
 for kaynak, hedef in (('k-sitemap.xml', 'sitemap.xml'), ('k-robots.txt', 'robots.txt')):
     if os.path.exists(kaynak):
         shutil.copy(kaynak, os.path.join(OUT, hedef))

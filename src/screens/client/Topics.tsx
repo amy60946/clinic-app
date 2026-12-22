@@ -37,7 +37,8 @@ const topicsOf = (src: Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strategyB
   const board = routineBoard(src.tasks, src.completions, trend, args.today);
   return { trend, board, ...trendTopics(trend, board), incidents: src.incidents, today: args.today };
 };
-export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | null {
+// onError: veri okunamadı (true) / okundu (false); çağıran "kayıt yok" yerine hatayı ve yeniden denemeyi gösterir
+export function useTopics(args: TopicArgs | null, key?: unknown, onError?: (failed: boolean) => void): TopicData | null {
   const [v, setV] = useState<TopicData | null>(() => {
     const src = args && !args.sample ? peekTrendSource(args.linkId, args.today, args.abc) : undefined;
     return src && args ? topicsOf(src, args) : null;
@@ -47,8 +48,8 @@ export function useTopics(args: TopicArgs | null, key?: unknown): TopicData | nu
     if (!args) { setV(null); return undefined; }
     let live = true;
     (args.sample ? loadSampleSource(args.today) : getTrendSource(args.linkId, args.childId, args.today, args.abc))
-      .then((src) => { if (live) setV(topicsOf(src, args)); })
-      .catch(() => { if (live) setV(null); });
+      .then((src) => { if (live) { setV(topicsOf(src, args)); onError?.(false); } })
+      .catch(() => { if (live) { setV(null); onError?.(true); } });
     return () => { live = false; };
   }, [linkId, childId, child, today, sample, key]); // eslint-disable-line react-hooks/exhaustive-deps
   return v;

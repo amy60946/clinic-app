@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors } from '../../theme';
-import { Card, Label, Empty } from '../../components/ui';
+import { Card, Label, Empty, SmallButton } from '../../components/ui';
 import { WeeklyRateBars, RateBar, Stat } from '../../components/charts';
 import {
   weekly, perTask, observations, bySkill, windowStarts, lastFullDay, parseDate, DECLINE_LABELS,
@@ -27,12 +27,18 @@ const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 // (hedef davranışlar ve rutinler; her biri aynı kapalı kart: ad, son dönemin değeri, 12 haftalık çizgi, ilk → son, etiket).
 // Olumlu / Olumsuz / Değişmedi satırları kalktı: yön her kartın etiketinde. Telefonda karta dokununca konunun rapordaki bölümü
 // alttan pencerede açılır (ClientScreen `openTopic`); geniş düzende liste solda, seçilen konu sağda.
-function Watchlist({ topics, openTopic, openReport, data }: ClientCtx) {
+function Watchlist({ topics, topicsError, reload, openTopic, openReport, data }: ClientCtx) {
   const { desktop: web, width } = useLayout();
   const desktop = web && width >= 1040;   // liste 360 + seçilen konu: dar web penceresinde sığmaz, konu alttan pencerede açılır
   const [sel, setSel] = useState<string | null>(null);
   // "Seansta" kutusu raporun eylem planının ilk üç satırı (rapor.md §14): konu, ne yapılacak, hangi gün bakılacak
   const plan = useMemo(() => (topics ? actionPlan(topics.trend).slice(0, 3) : []), [topics]);
+  if (!topics && topicsError) return (
+    <Card style={{ gap: 10, marginTop: 16 }}>
+      <Text style={{ fontSize: 15, color: colors.text }}>Veri okunamadı. Bağlantını kontrol edip yeniden dene.</Text>
+      <SmallButton label="Yeniden dene" onPress={() => { reload?.(); }} />
+    </Card>
+  );
   if (!topics) return <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />;
   const session = topics.trend.digest.find((r) => r.key === 'session');
   const picked = topics.all.find((x) => x.id === sel) ?? topics.all[0] ?? null;

@@ -22,6 +22,7 @@
     },
     "android": {
       "package": "com.clinicapp.uzman",
+      "allowBackup": false,
       "versionCode": 1,
       "permissions": [
         "android.permission.POST_NOTIFICATIONS"
