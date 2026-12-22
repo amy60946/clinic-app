@@ -6,8 +6,8 @@ import { supabase } from './supabase';
 import { storeLogOut } from './store';
 import { unregisterPush } from './notifications';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
-import {
-  openLinkGuarded, AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type OtpLink,
+import { createRepeatGuard,
+  openLinkGuarded, AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type LinkSource, type OtpLink,
 } from './authLink';
 
 // E-postadaki bağlantıların dönüş adresi (ortak akislar.md 30): web'de sitenin /auth adresi, derlenmiş uygulamada da sabit
@@ -103,6 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
   // Girişte hesap türü denetlenirken oturum ekrana yansımaz (panel bir an açılıp kapanmasın)
   const verifying = useRef(false);
+  const repeated = useRef(createRepeatGuard());
 
   // Yeni biçim bağlantı (token_hash): isteği yapan cihaz gerekmez. Başarıda yeni şifre ya da "E-postan onaylandı" ekranı;
   // ikisi de hesabın e-postasını gösterir (başkasının hesabına sokan bağlantı fark edilsin; güvenlik denetimi 22 Kasım 2026).
@@ -120,9 +121,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // E-posta bağlantısından gelen oturumu kur (akislar.md 30). Anahtarlar adres çubuğundan hemen silinir (geçmişe, ekran
   // paylaşımına ve yer imine girmesin); bağlantıdaki metin gösterilmez (sahte uyarı yazdırılamasın).
-  const handleUrl = useCallback(async (url: string | null) => {
+  const handleUrl = useCallback(async (url: string | null, source: LinkSource) => {
     const link = parseAuthLink(url);
-    if (!link) return;
+    if (!link || !url || repeated.current(url, source)) return;
     clearAuthParams();
     if (link.kind === 'error') return Alert.alert('Bağlantı açılamadı', link.expired ? LINK_EXPIRED : LINK_INVALID);
     if (link.kind === 'invalid') return Alert.alert('Bağlantı açılamadı', LINK_INVALID);
@@ -174,8 +175,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (event === 'SIGNED_OUT') { setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
     });
-    Linking.getInitialURL().then(handleUrl);
-    const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
+    Linking.getInitialURL().then((url) => handleUrl(url, 'initial'));
+    const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url, 'event'));
     return () => {
       data.subscription.unsubscribe();
       sub.remove();

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  openLinkGuarded, parseAuthLink, isMobileBrowser, appLinkFor, linkCopy, AUTH_WEB_URL, APP_AUTH_URL,
+  createRepeatGuard, openLinkGuarded, parseAuthLink, isMobileBrowser, appLinkFor, linkCopy, AUTH_WEB_URL, APP_AUTH_URL,
 } from '../src/lib/authLink.ts';
 
 const H = 'pkce_0123456789abcdef0123456789abcdef0123456789abcdef01234567';
@@ -68,4 +68,28 @@ test('açık hesap varken bağlantı önce sorulur; Vazgeç oturuma dokunmaz', a
   assert.deepEqual(await run('a@ornek.test', false), [false, 'sor']);
   assert.deepEqual(await run('a@ornek.test', true), [true, 'sor', 'aç']);
   assert.deepEqual(await run(null, false), [true, 'aç']);
+});
+
+test('ilk adres ile olaydan gelen aynı bağlantı bir kez işlenir', () => {
+  let t = 0;
+  for (const [a, b] of [['initial', 'event'], ['event', 'initial']]) {
+    const repeated = createRepeatGuard(3_000, () => t);
+    assert.equal(repeated('clinicapp://auth?a', a), false);
+    t += 300; assert.equal(repeated('clinicapp://auth?a', b), true);
+  }
+});
+
+test('kullanıcının yeniden açtığı bağlantı yutulmaz', () => {
+  let t = 0;
+  const repeated = createRepeatGuard(3_000, () => t);
+  assert.equal(repeated('clinicapp://auth?a', 'event'), false);
+  t = 500; assert.equal(repeated('clinicapp://auth?a', 'event'), false);
+  const cold = createRepeatGuard(3_000, () => t);
+  assert.equal(cold('clinicapp://auth?a', 'initial'), false);
+  t = 700; assert.equal(cold('clinicapp://auth?a', 'event'), true);
+  t = 900; assert.equal(cold('clinicapp://auth?a', 'event'), false);
+  t = 0; const late = createRepeatGuard(3_000, () => t);
+  late('clinicapp://auth?a', 'initial');
+  t = 4_000; assert.equal(late('clinicapp://auth?a', 'event'), false);
+  assert.equal(late('clinicapp://auth?b', 'initial'), false);
 });
