@@ -3,6 +3,7 @@
 // okumaz, yapay zekâ yok. Yalnız uzman görünümünde. Saf; testi tests/reportPlan.test.mjs.
 import { addDays, isoDow } from './metrics.ts';
 import { nap, median, type BehaviorCard, type TrendReport } from './trendCore.ts';
+import { targetRows } from './reportTargets.ts';
 import { andList, cap, cnt, half, longDate, poss, q, roundHalfUp, routineNom } from './trendText.ts';
 
 /* ---------- NAP güven aralığı ---------- */
@@ -46,10 +47,20 @@ export type PlanRow = {
   who: string;       // kim, nerede
   on: string;        // yeniden bakılacak gün (YYYY-MM-DD)
   check: string;     // o gün neye bakılacak, ölçüt
+  ref?: string;      // satır tek bir hedef davranışa ya da rutine aitse kimliği (sayısal hedefin günü buradan bağlanır)
 };
 export const PLAN_MAX = 6;
 
+// Sayısal hedef varsa o konunun satırı uzmanın gününü ve hedefini taşır (rapor.md §15); günü geçmiş hedefte planın kendi günü kalır, hedef cümlesi durur
 export function actionPlan(t: TrendReport): PlanRow[] {
+  const goals = targetRows(t).filter((x) => x.status !== 'stale');
+  return planRows(t).map((p) => {
+    const g = p.ref ? goals.find((x) => x.topic.id === p.ref) : undefined;
+    return g ? { ...p, on: g.target.review_on >= t.today ? g.target.review_on : p.on, check: `Hedef: ${g.goal.charAt(0).toLocaleLowerCase('tr')}${g.goal.slice(1)}. ${p.check}` } : p;
+  });
+}
+
+function planRows(t: TrendReport): PlanRow[] {
   const in4 = addDays(t.today, 28), in3 = addDays(t.today, 21), in2 = addDays(t.today, 14);
   const bad: PlanRow[] = [], support: PlanRow[] = [], watch: PlanRow[] = [], few: PlanRow[] = [], record: PlanRow[] = [], good: PlanRow[] = [];
 
@@ -62,7 +73,7 @@ export function actionPlan(t: TrendReport): PlanRow[] {
       const last4 = c.values.filter((v): v is number => v !== null).slice(-4);
       const since = r4?.since ?? null;
       const from = since ? t.weeks[since - 1]?.start : null;
-      bad.push({ kind: 'bad', topic: c.title, section: 1,
+      bad.push({ kind: 'bad', topic: c.title, ref: c.id, section: 1,
         basis: r4 && c.band ? `Haftalık değer ilk 4 haftada ${rng([...c.band])}, son 4 ${rec4}haftada ${rng(last4)} ${u}.`
           : `Haftalık ortanca ${half(median(c.compared!.a))} ${u}, sonra ${half(median(c.compared!.b))} ${u}.`,
         action: `${from ? `${cap(change)} ${longDate(from)} haftasında başladı: o` : 'O'} dönemde evde neyin değiştiğini aileyle çıkarın.${
@@ -71,7 +82,7 @@ export function actionPlan(t: TrendReport): PlanRow[] {
         check: c.band ? `Son 4 hafta başlangıç aralığına (${rng([...c.band])} ${u}) dönmediyse müdahaleyi belirleyin ya da değiştirin.`
           : `Haftalık ortanca ${half(median(c.compared!.a))} ${u} düzeyine dönmediyse müdahaleyi belirleyin ya da değiştirin.` });
     } else if (c.result === 'same') {
-      watch.push({ kind: 'watch', topic: c.title, section: 1,
+      watch.push({ kind: 'watch', topic: c.title, ref: c.id, section: 1,
         basis: `Haftalık ortanca ${half(median(c.compared!.a))} ve ${half(median(c.compared!.b))} ${u}: belirgin değişim yok.`,
         action: `Davranışın tanımını ve evde uygulanan stratejiyi aileyle gözden geçirin; tek bir değişiklik seçin ve rapora müdahale işareti koyun.${c.logging ? '' : ' Ebeveyn kaydını açın.'}`,
         who: 'Uzman ve aile, seansta', on: addDays(t.today, 35), check: 'İşaretten sonra en az 5 haftalık kayıtla öncesi ve sonrası karşılaştırılır.' });
@@ -79,7 +90,7 @@ export function actionPlan(t: TrendReport): PlanRow[] {
       const m0 = median(c.compared!.a), m1 = median(c.compared!.b);
       const what = c.r2 ? `Müdahaleyi (${q(c.r2.label)})` : 'Bugünkü yaklaşımı';
       const sure = c.evidence !== 'tentative';
-      (sure ? good : watch).push({ kind: sure ? 'good' : 'watch', topic: c.title, section: 1,
+      (sure ? good : watch).push({ kind: sure ? 'good' : 'watch', topic: c.title, ref: c.id, section: 1,
         basis: `Haftalık ortanca ${half(m0)}, sonra ${half(m1)} ${u}${sure ? '' : '; değişim ölçütü henüz karşılanmadı'}.`,
         action: `${what} aynı biçimde sürdürün; ${c.logging ? 'kayıt da aynı biçimde tutulsun' : 'izlemek için ebeveyn kaydını açın'}.`, who: 'Aile, evde', on: sure ? in4 : in3,
         check: sure ? `Haftalık ortanca ${half(m1)} ${u} ya da ${c.downGood ? 'altında' : 'üstünde'} kalıyor mu?`
@@ -122,7 +133,7 @@ export function actionPlan(t: TrendReport): PlanRow[] {
       action: 'Adımın saatini ve büyüklüğünü aileyle konuşun.', who: 'Uzman ve aile, seansta', on: in2, check: 'Sonraki 14 günde onaylanan gün arttı mı?' });
   }
   for (const c of (R?.compare ?? []).filter((x) => x.negRun?.toEnd)) {
-    support.push({ kind: 'support', topic: rName(c.title), section: 2, basis: `Onay oranı ${c.negRun!.h1}. haftadan beri azalıyor.`,
+    support.push({ kind: 'support', topic: rName(c.title), ref: c.id, section: 2, basis: `Onay oranı ${c.negRun!.h1}. haftadan beri azalıyor.`,
       action: `${c.negRun!.step ? `${q(c.negRun!.step)} eklendikten sonra rutin uzamış olabilir; ` : ''}Rutinin uzunluğunu ve saatini aileyle gözden geçirin.`.replace(/; R/, '; r'),
       who: 'Uzman ve aile, seansta', on: in4, check: 'Son 4 haftanın onay oranı önceki 4 haftanın altında mı?' });
   }

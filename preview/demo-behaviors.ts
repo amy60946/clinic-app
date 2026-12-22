@@ -4,7 +4,7 @@ type Row = Record<string, any>;
 
 // Rapor Aşama 2 (ortak proposed/20261202110000_report_phase2.sql): müdahale işaretleri ve "bugün olmadı" günleri; önizleme şemasız olduğu için
 // yön / liste / seçim sütunları ve bu tablolar hep "var" görünür (uygulama Aşama 2 ekranlarını açar).
-export const BEHAVIOR_TABLES = ['clinic_target_behaviors', 'behavior_incidents', 'clinic_behavior_phases', 'behavior_none_days'];
+export const BEHAVIOR_TABLES = ['clinic_target_behaviors', 'behavior_incidents', 'clinic_behavior_phases', 'behavior_none_days', 'clinic_report_targets'];
 
 export const BEHAVIOR_DEFAULTS: Record<string, Row> = {
   clinic_target_behaviors: { description: '', strategies: [], status: 'baselining', parent_logging: true, log_type: 'frequency', archived: false,

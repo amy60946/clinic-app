@@ -3,7 +3,7 @@
 // bunu kullanır. Gerçek kişi ya da kayıt değildir.
 import { addDays, isoDow } from './metrics.ts';
 import type { Completion } from './metrics.ts';
-import { trendWindow, type TrendInput, type TBehavior, type TIncident, type TTask, type TEvent, type TSession, type TPhase, type TNoneDay } from './trendCore.ts';
+import { trendWindow, type TrendInput, type TBehavior, type TIncident, type TTask, type TEvent, type TSession, type TPhase, type TNoneDay, type TTarget } from './trendCore.ts';
 import { trDay } from './sessionCore.ts';
 
 function rng(seed: number) {
@@ -195,3 +195,10 @@ function withPhase2(x: TrendInput, start12: string): TrendInput {
   for (let d = addDays(x.today, -42); d < x.today; d = addDays(d, 1)) if (!screenDays.has(d) && r() < 0.7) noneDays.push({ behavior_id: SAMPLE_BEHAVIORS.screen, day: d });
   return { ...x, behaviors, incidents, phases, noneDays };
 }
+
+// Sayısal hedef örnekleri (rapor.md §15): uydurma; yalnız örnek ailede ve sunucu destekliyorsa (trendData.ts)
+export const sampleTargets = (today: string): TTarget[] => [
+  { id: 'sample-g-1', behavior_id: SAMPLE_BEHAVIORS.screen, routine_id: null, measure: 'frequency', bound: 'max', value: 3, streak_weeks: 3, review_on: addDays(today, 40) },
+  { id: 'sample-g-2', behavior_id: SAMPLE_BEHAVIORS.hit, routine_id: null, measure: 'frequency', bound: 'max', value: 1, streak_weeks: 4, review_on: addDays(today, 68) },
+  { id: 'sample-g-3', behavior_id: null, routine_id: 'sample-r-morning', measure: 'rate', bound: 'min', value: 80, streak_weeks: 3, review_on: addDays(today, 40) },
+];

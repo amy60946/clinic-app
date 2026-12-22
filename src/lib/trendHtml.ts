@@ -10,6 +10,7 @@ import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './tr
 import { behaviorRows, routineRows, stepRows } from './reportStrips.ts';
 import { stripDayText } from './behaviorStrip.ts';
 import type { G1Cell } from './g1.ts';
+import { targetRows, statusText, reviewText, TARGET_COLUMNS, TARGET_NOTE } from './reportTargets.ts';
 import { actionPlan, numberTables, methodNotes, refsFor, hasComparison, routineComparison } from './reportPlan.ts';
 
 // Günlük görünümde gün sayısı bugünsüz (bugün kesikli çizilir, sayılmaz)
@@ -489,6 +490,7 @@ footer.altb{margin-top:16px;padding:9px 12px;background:#F5F6F8;border-radius:8p
 .ekref{break-before:avoid;page-break-before:avoid}
 table.plan{margin:2px 0 0}
 table.plan th,table.plan td{padding:3px 6px;font-size:8.8pt;line-height:1.36}
+table.hdf th,table.hdf td{padding:6px;font-size:9pt;text-align:left;vertical-align:top}
 table.say th,table.say td{padding:5px 6px;font-size:9pt}
 table.plan td b{display:block}
 table.plan .no{width:18px;font-weight:700;color:#0F1B3D}
@@ -570,6 +572,12 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
   const s4b = !o.partial && view === 'u' && t.strategy?.kit ? kitSection(t.strategy.kit, ekRef) : '';
   const part = o.partial ? '<p class="sayim"><b>Verisi 4 haftadan az olan konular</b></p>' : '';
 
+  // Sayısal hedefler (rapor.md §15): yalnız uzman; hedef yoksa görünmez
+  const goals = view === 'u' ? targetRows(t) : [];
+  const goalHtml = goals.length ? `<section class="bol"><h2>Sayısal hedefler</h2><table class="hdf"><tr>${TARGET_COLUMNS.map((x) => `<th>${esc(x)}</th>`).join('')}</tr>${
+    goals.map((g) => `<tr><td><b>${esc(g.topic.title)}</b></td><td>${esc(g.start)}</td><td>${esc(g.now)}</td><td>${esc(g.goal)}</td><td>${esc(reviewText(g))}</td><td><b>${esc(statusText(g))}</b></td></tr>`).join('')
+  }</table><p class="dip">${esc(TARGET_NOTE)}</p></section>` : '';
+
   let closing = '';
   if (view === 'u') {
     const own = (o.clinicianNote ?? '').trim();
@@ -592,6 +600,6 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
     refsFor(t).map(({ n, r }) => `<li>[${n}] ${esc(r)}</li>`).join('')}</ol></section>` : '';
   const r2 = view === 'u' && o.prep ? `<div class="yeni">${buildPrepHtml(o.prep, o.child)}</div>` : '';
 
-  return doc(`${t.title} – ${o.child}`, `${head}${part}${adequacy}${summary}${planHtml}${numbers}${s1}${s2}${s3}${s4}${s4b}${closing}${footer}${annex}${method}${r2}`,
+  return doc(`${t.title} – ${o.child}`, `${head}${part}${adequacy}${summary}${planHtml}${numbers}${s1}${s2}${s3}${s4}${s4b}${goalHtml}${closing}${footer}${annex}${method}${r2}`,
     `${o.child} · ${t.title} · ${t.period}`);
 }
