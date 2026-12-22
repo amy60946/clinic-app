@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
+import AppStatusBar from '../components/AppStatusBar';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../theme';
 import { Input } from '../components/ui';
@@ -82,7 +82,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="auto" />
+      <AppStatusBar />
       <View style={styles.column}>
         <View style={styles.top}>
           <Text style={styles.brand}>Moyo Mercek</Text>
@@ -199,7 +199,7 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
     : null;
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="auto" />
+      <AppStatusBar />
       <ScrollView contentContainerStyle={[styles.scroll, styles.readyWrap]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={styles.readyCard}>
           <View style={styles.ring}><Ionicons name="checkmark" size={44} color={colors.ink} /></View>

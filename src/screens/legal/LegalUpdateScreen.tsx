@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
+import AppStatusBar from '../../components/AppStatusBar';
 import { colors, radius, pageBg } from '../../theme';
 import { Cta, CheckRow, InlineLink, InfoText } from '../../components/ui';
 import { LegalDoc, acceptLegal, openLegal, isNotice } from '../../lib/legal';
@@ -42,7 +42,7 @@ export default function LegalUpdateScreen({ docs, onDone, footer }: {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="auto" />
+      <AppStatusBar />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.card}>
           <Text style={styles.brand}>Moyo Mercek</Text>
