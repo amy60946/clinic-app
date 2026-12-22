@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './src/lib/webAlert';
+import AppStatusBar from './src/components/AppStatusBar';
 import { loadAppearance } from './src/lib/appearance';
 import { AuthProvider, useAuth } from './src/lib/auth';
 import { colors, pageBg } from './src/theme';
@@ -77,6 +78,7 @@ export default function App() {
   useEffect(() => { loadAppearance(); }, []);
   return (
     <SafeAreaProvider>
+      <AppStatusBar />
       <LayoutProvider>
       <AuthProvider>
         <View style={{ flex: 1 }}>
