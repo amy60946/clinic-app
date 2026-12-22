@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseAuthLink, isMobileBrowser, appLinkFor, linkCopy, AUTH_WEB_URL, APP_AUTH_URL,
+  openLinkGuarded, parseAuthLink, isMobileBrowser, appLinkFor, linkCopy, AUTH_WEB_URL, APP_AUTH_URL,
 } from '../src/lib/authLink.ts';
 
 const H = 'pkce_0123456789abcdef0123456789abcdef0123456789abcdef01234567';
@@ -53,4 +53,19 @@ test('bağlantıyı uygulamaya aktarma ve ekran metni', () => {
   assert.equal(linkCopy('recovery').title, 'Şifreni yenile');
   assert.equal(linkCopy('signup').title, 'E-postanı onayla');
   assert.equal(linkCopy('email').title, 'E-postanı onayla');
+});
+
+test('açık hesap varken bağlantı önce sorulur; Vazgeç oturuma dokunmaz', async () => {
+  const run = async (email, answer) => {
+    const log = [];
+    const ok = await openLinkGuarded({
+      current: async () => email,
+      ask: async (_t, m) => { log.push('sor'); assert.ok(m.includes(email)); return answer; },
+      open: async () => { log.push('aç'); },
+    });
+    return [ok, ...log];
+  };
+  assert.deepEqual(await run('a@ornek.test', false), [false, 'sor']);
+  assert.deepEqual(await run('a@ornek.test', true), [true, 'sor', 'aç']);
+  assert.deepEqual(await run(null, false), [true, 'aç']);
 });

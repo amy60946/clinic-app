@@ -3,12 +3,14 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
+import { createSerial, within } from './serial';
 
 // Bildirimler: satırları sunucu tetikleyicileri yazar (ortak/supabase/migrations/20261019130000_notifications.sql);
 // burada iPhone/iPad'in Apple (APNs) cihaz anahtarı kaydedilir ve uygulama açıkken gelen bildirim gösterilir.
 // Gönderimi Supabase Edge Function push-apns yapar (ortak/supabase/functions/push-apns, konu com.clinicapp.uzman).
 // ParentApp'in src/lib/notifications.ts dosyasıyla aynı; yalnız uygulama 'clinic'.
 const TOKEN_KEY = 'push-token';
+const STALE_KEY = 'push-token-stale'; // çıkışta sunucudan silinemeyen anahtar
 const OFF_KEY = 'push-off'; // uzman cihaza bildirimi kapattıysa '1'
 
 export type AppNotification = {
@@ -59,6 +61,11 @@ async function ensureAndroidChannel() {
 
 // Kayıt sonucu tercihten ayrı tutulur. Geçici hatadan sonra ön plana dönüşte tekrar denenir.
 let registrationVersion = 0;
+// Anahtar kaydı ve silme sunucuya sırayla gider; `epoch` her silmede artar, önceden başlamış kayıt geçersiz olur
+const serial = createSerial();
+let epoch = 0;
+const WAIT = 5000;
+const LATE = { error: new Error('Sunucu yanıt vermedi') } as { error: Error | null };
 let result: PushResult = Platform.OS === 'web' ? 'unavailable' : 'off';
 const listeners = new Set<() => void>();
 export const pushResult = () => result;
@@ -83,6 +90,8 @@ export async function registerForPush(opts: { prompt?: boolean } = {}): Promise<
 
 async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
   if (Platform.OS === 'web') return 'unavailable';
+  const at = epoch;   // bu arada çıkış yapılırsa kayıt bırakılır
+  await serial(dropStaleTokens);
   if (!(await pushEnabled())) return 'off';
   try {
     await ensureAndroidChannel();
@@ -92,9 +101,20 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
     if (status !== 'granted') return 'denied';
     const { data: token } = await Notifications.getDevicePushTokenAsync();
     if (typeof token !== 'string' || !token) return 'unavailable';
-    const { error } = await supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS });
-    if (error) throw error;
-    await AsyncStorage.setItem(TOKEN_KEY, token);
+    const done = await serial(async () => {
+      if (at !== epoch) return false;
+      const old = await AsyncStorage.getItem(TOKEN_KEY);
+      if (old && old !== token) await saveStale([...new Set([...(await staleTokens()), old])]);   // cihaz anahtarı yenilendi: eskisi de silinsin
+      await AsyncStorage.setItem(TOKEN_KEY, token);   // önce cihaza: hemen ardından çıkış yapılırsa silinecek anahtar bilinsin
+      const sent = Promise.resolve(supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS }));
+      const res = await within<{ error: Error | null }>(sent, WAIT, LATE);
+      if (res === LATE) sent.then((x) => { if (!x.error && at !== epoch) lateRegister(token); }, () => {});
+      const { error } = res;
+      if (error) throw error;
+      await saveStale((await staleTokens()).filter((t) => t !== token));   // yeniden kullanımda
+      return true;
+    });
+    if (!done) return 'off';
     return 'ok';
   } catch (e) {
     console.warn('Push kaydı yapılamadı', e);
@@ -102,12 +122,44 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
   }
 }
 
+// Önceki çıkışta sunucudan silinemeyen anahtar: oturum açıkken yeniden denenir (silinene kadar saklanır)
+async function staleTokens(): Promise<string[]> {
+  try { const v = JSON.parse((await AsyncStorage.getItem(STALE_KEY)) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+const saveStale = (l: string[]) => (l.length ? AsyncStorage.setItem(STALE_KEY, JSON.stringify(l)) : AsyncStorage.removeItem(STALE_KEY));
+async function dropStaleTokens() {
+  const all = await staleTokens();
+  if (!all.length) return;
+  const left: string[] = [];
+  for (const t of all) if ((await within(supabase.rpc('unregister_push_token', { p_token: t }), WAIT, LATE)).error) left.push(t);
+  await saveStale(left);
+}
+
+// Zaman aşımına uğrayan kayıt, çıkıştan sonra sunucuda tamamlandı: cihaz bildirimi bırakır, satır sonraki oturumda silinir.
+// Bu arada yeni oturum aynı anahtarı kaydettiyse onun kaydı yinelenir.
+async function lateRegister(token: string) {
+  if ((await AsyncStorage.getItem(TOKEN_KEY)) === token) { await registerForPush({ prompt: false }); return; }
+  await serial(async () => { await saveStale([...new Set([...(await staleTokens()), token])]); });
+  await Notifications.unregisterForNotificationsAsync().catch(() => {});
+}
+
 // Çıkışta ya da uzman kapatınca: bu cihaza artık push gitmez (uygulama içi liste sürer)
 export async function unregisterPush() {
+  if (Platform.OS === 'web') return;
+  epoch++;
+  const done = await within(serial(removeToken).then(() => true), WAIT + 1000, false);
+  // sırada bekleyen işler uzadıysa çıkış beklemez; silme arkada sürer, cihaz bildirimi hemen bırakır
+  if (!done) await Notifications.unregisterForNotificationsAsync().catch(() => {});
+}
+async function removeToken() {
   const token = await AsyncStorage.getItem(TOKEN_KEY);
   if (!token) return;
-  await supabase.rpc('unregister_push_token', { p_token: token });
+  const { error } = await within(supabase.rpc('unregister_push_token', { p_token: token }), WAIT, LATE);
+  if (!error) { await AsyncStorage.removeItem(TOKEN_KEY); return; }
+  // Sunucu silemedi (ağ yok): anahtar cihazda geçersiz kılınır, bu cihaza bildirim düşmez; sunucudaki satır sonraki açılışta silinir
+  await saveStale([...new Set([...(await staleTokens()), token])]);
   await AsyncStorage.removeItem(TOKEN_KEY);
+  await Notifications.unregisterForNotificationsAsync().catch(() => {});
 }
 
 export async function setPushEnabled(on: boolean) {

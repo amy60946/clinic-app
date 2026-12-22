@@ -110,14 +110,14 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   const current = (p: BillingPlan) => status === 'active' && me.plan === p.package && me.billing_period === p.period;
 
   // Satın alma ya da geri yüklemenin sonucu
-  const after = async (r: StoreResult, planOk: (m: ClinicianMe) => boolean, okTitle: string, okText: string) => {
+  const after = async (r: StoreResult, planOk: (m: ClinicianMe) => boolean, okTitle: string, okText: string, lateTitle = 'Ödeme alındı') => {
     if (r.ok) {
       setSyncing(true);
       const done = await waitForServer(planOk);
       setSyncing(false);
       onChanged();
       return done ? Alert.alert(okTitle, okText)
-        : Alert.alert('Ödeme alındı', 'Üyeliğin birkaç dakika içinde açılır. Açılmazsa bu ekranda "Satın alımları geri yükle"ye dokun.');
+        : Alert.alert(lateTitle, 'Üyeliğin birkaç dakika içinde açılır. Açılmazsa bu ekranda "Satın alımları geri yükle"ye dokun.');
     }
     if (r.reason === 'canceled') return;
     if (r.reason === 'pending') return Alert.alert('Ödeme onay bekliyor', 'Apple ödemeyi onaylayınca üyeliğin kendiliğinden açılır.');
@@ -151,7 +151,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     try {
       const r = await store.storeRestore(me.id, me.clinic_id);
       track('membership.restore', { found: r.ok });
-      await after(r, () => true, 'Satın alımlar geri yüklendi', 'Üyeliğin bu hesapta etkin.');
+      await after(r, () => true, 'Satın alımlar geri yüklendi', 'Üyeliğin bu hesapta etkin.', 'Satın alımların bulundu');
     } finally {
       setBusy(null);
     }

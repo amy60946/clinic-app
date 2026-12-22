@@ -98,6 +98,7 @@ export type ClientCtx = {
   setFab?: (fab: FabSpec | null) => void;
   // Konular (hedef davranışlar + rutinler; Gelişim › Özet'in izleme listesi) ve bir konunun penceresini açma (7 Aralık 2026)
   topics?: TopicData | null;
+  topicsError?: boolean;   // konu verisi okunamadı (Özet hata gösterir, boş liste değil)
   openTopic?: (id: string) => void;
 };
 export type FabSpec = { label: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap };
@@ -241,13 +242,14 @@ export default function ClientScreen({
   const shown: Client = client;
   const go = (s: Section) => { setTab(s); setBehFocus(null); if (s === 'routine') setRoutineView('week'); };
   // Konular: rapor ve Ev Rutinleri'yle aynı veriden; iğnelenen konu bu cihazda saklanır ve her bölümde hap olarak durur
-  const topics = useTopics(data && data.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc, sample: !!data.sample } : null, data);
+  const [topicsError, setTopicsError] = useState(false);   // konu verisi okunamadı: Özet hata ve "Yeniden dene" gösterir
+  const topics = useTopics(data && data.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc, sample: !!data.sample } : null, data, setTopicsError);
   const [pin, setPin] = usePin(client.link_id);
   const [topicOpen, setTopicOpen] = useState<string | null>(null);
   const pinned = pinnedTopic(topics?.all ?? [], pin);
   const ctx: ClientCtx | null = data && data.child ? {
     client: shown, me, data, today, weeks: Number(weeks), reload: load, openReport: () => go('report'), scrollTo: scrollToNode, setFab,
-    topics, openTopic: setTopicOpen,
+    topics, topicsError, openTopic: setTopicOpen,
   } : null;
   useEffect(() => { if (focusTab) go(sectionOf(focusTab)); }, [focusTab]); // eslint-disable-line react-hooks/exhaustive-deps
   // dar düzende "Seanslar" bölümü yok: oraya giden yol (bildirim, tur, eski bağlantı) seans penceresini açar

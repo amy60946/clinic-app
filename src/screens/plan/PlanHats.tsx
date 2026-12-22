@@ -15,7 +15,7 @@ import {
   updatePlanTemplate, deletePlanTemplate, loadPublished, PlanSchemaMissing,
 } from '../../lib/plan';
 import {
-  Suggestion, SuggestionInput, SuggestionSchemaMissing, RoutineRef, ChangeInput, listSuggestions, addSuggestions, withdrawSuggestion,
+  Suggestion, SuggestionInput, SuggestionSchemaMissing, RoutineRef, ChangeInput, UnseenDrafts, assertDraftsSeen, draftKeys, listSuggestions, addSuggestions, withdrawSuggestion,
   proposeChanges, updateSuggestion, updateSuggestionFields, setSuggestionGoal, listOwnRoutines, Note, listGoalNotes, addNote,
 } from '../../lib/clinic';
 import {
@@ -32,6 +32,7 @@ import ChangeSheet, { EditTarget, EditResult } from './ChangeSheet';
 import PlanEditor, { GoalSheet, ModuleSheet, PackageSheet } from './PlanEditor';
 import EvaluateSheet, { dayMonth } from './EvaluateSheet';
 import PublishSheet from './PublishSheet';
+import { createTurn } from '../../lib/serial';
 import GoalNotesSheet, { goalTimeline } from './GoalNotesSheet';
 import { PRIVATE, HEAD, STATUS_TONE } from './tones';
 import type { ClientCtx } from '../client/ClientScreen';
@@ -106,6 +107,9 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   const [tpls, setTpls] = useState<PlanTemplate[] | null>(null);    // null: Şablonlarım sunucuda yok
   const [own, setOwn] = useState<OwnRoutine[] | null>(null);
   const [error, setError] = useState('');
+  const [suggErr, setSuggErr] = useState(false);   // öneriler ya da bağlar okunamadı: "Aileye gönder" kapalı (görülmeyen değişiklik aileye gitmesin)
+  const [reading, setReading] = useState(!preset);   // okuma sürerken de kapalı: ekrandaki özet eski olabilir
+  const [turn] = useState(createTurn);
   const [localDirty, setLocalDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [width, setWidth] = useState(0);
@@ -134,16 +138,22 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
       setGoalNotes((x) => x ?? []);
       return;
     }
+    const mine = turn();
+    setReading(true);
+    setPubItems(null);   // açık özet eski veridendi
     try {
-      const [p, s] = await Promise.all([loadPlan(target), listSuggestions(client.link_id).catch(() => [] as Suggestion[])]);
+      const [p, s] = await Promise.all([loadPlan(target), listSuggestions(client.link_id).catch(() => null)]);
       const ids = p.modules.map((m) => m.id);
       const [l, lk, pb, gn] = await Promise.all([
-        loadLogs(ids), p.legacy ? Promise.resolve(null) : loadModuleGoals(ids).catch(() => null), loadPublished(client.link_id),
+        loadLogs(ids), p.legacy ? Promise.resolve(null) : loadModuleGoals(ids).catch(() => undefined), loadPublished(client.link_id),
         listGoalNotes(client.link_id).catch(() => null),
       ]);
-      setPlan(p); setSugg(s); setLogs(l); setLinks(lk); setPub(pb); setGoalNotes(gn); setError('');
+      if (!mine()) return;   // daha yeni bir okuma başladı
+      setPlan(p); if (s) setSugg(s); setSuggErr(!s || lk === undefined); setLogs(l); if (lk !== undefined) setLinks(lk); setPub(pb); setGoalNotes(gn); setError('');
     } catch (e) {
-      setError(e instanceof PlanSchemaMissing ? e.message : errorText(e));
+      if (mine()) setError(e instanceof PlanSchemaMissing ? e.message : errorText(e));
+    } finally {
+      if (mine()) setReading(false);
     }
   }, [client.link_id, preset]); // eslint-disable-line react-hooks/exhaustive-deps
   const loadLibrary = useCallback(() => {
@@ -332,10 +342,9 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
       return;
     }
     const res = await addSuggestions(client, me.id, list, { draft: true });
-    track('suggestion.routine', { routine: list[0]?.routine?.key ?? '', n: list.length, grouped: res.grouped, goal: !!list[0]?.goal_id, draft: res.draft, from: 'plan' });
+    track('suggestion.routine', { routine: list[0]?.routine?.key ?? '', n: list.length, grouped: res.grouped, goal: !!list[0]?.goal_id, draft: true, from: 'plan' });
     setRtSheet(null);
     await load();
-    if (!res.draft) Alert.alert('Rutin aileye gönderildi', 'Taslak için veritabanı güncellemesi bekleniyor; öneri hemen gönderildi.');
   };
   const submitTask = async (list: SuggestionInput[]) => {
     if (!taskSheet) return;
@@ -345,11 +354,10 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
       setTaskSheet(null);
       return void load();
     }
-    const res = await addSuggestions(client, me.id, list.map((s) => ({ ...s, goal_id: taskSheet.goalId })), { draft: true });
-    track('suggestion.send', { n: list.length, draft: res.draft, from: 'plan' });
+    await addSuggestions(client, me.id, list.map((s) => ({ ...s, goal_id: taskSheet.goalId })), { draft: true });
+    track('suggestion.send', { n: list.length, draft: true, from: 'plan' });
     setTaskSheet(null);
     await load();
-    if (!res.draft) Alert.alert('Öneri aileye gönderildi', 'Taslak için veritabanı güncellemesi bekleniyor; öneri hemen gönderildi.');
   };
 
   // rutini düzenle: taslak/bekleyen doğrudan; ailede ekli → değişiklik önerisi
@@ -471,11 +479,13 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   // G1: önce özet; eski sunucuda (gönderilmiş sürüm okunamıyor) hepsi birden gider
   const sendItems = pub ? publishItems({ goals: plan.goals, modules: plan.modules, groups, changes: sugg, pub, links }) : null;
   const openPublish = () => {
+    if (suggErr) return Alert.alert('Öneriler okunamadı', 'Gönderilecekler görülmeden aileye gönderilemez. Yeniden dene.');
     if (!sendItems) return void publish([]);
     if (!sendItems.length) return Alert.alert('Gönderilecek yeni bir şey yok', 'Aile planın son gönderdiğin hâlini görüyor.');
     setPubItems(sendItems);
   };
   const publish = async (hold: string[]) => {
+    if (suggErr || reading) return;
     if (ro) {
       // örnek: gönderilmiş sürüm yerelde güncellenir; taslaklar "ebeveyn kararı bekleniyor" olur
       const shared = new Set(plan.goals.filter((g) => g.shared && !g.archived).map((g) => g.id));
@@ -495,6 +505,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     }
     setBusy(true);
     try {
+      await assertDraftsSeen(client.link_id, draftKeys(sugg));
       await (pub ? publishPlanSelected(client.link_id, hold) : publishPlan(client.link_id));
       track('plan.publish', { drafts: draftUnits, plan: unsentPlan, held: hold.length });
       setLocalDirty(false);
@@ -503,6 +514,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
       Alert.alert(hold.length ? 'Seçilenler aileye gönderildi' : 'Aileye gönderildi',
         `Ebeveyn tek bildirim alır; plan ve öneriler Moyo › Uzmanım › (senin adın) bölümünde.${hold.length ? ' Beklettiklerin planda "gönderilmedi" olarak kalır.' : ''}`);
     } catch (e) {
+      if (e instanceof UnseenDrafts) { setPubItems(null); await load(); }
       Alert.alert('Gönderilemedi', errorText(e));
     } finally {
       setBusy(false);
@@ -907,7 +919,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
         <CoachTarget id="plan.addGoal"><SmallButton label="+ Davranış hedefi" onPress={() => setGoalSheet({})} /></CoachTarget>
         <View style={{ flex: 1 }} />
         <CoachTarget id="plan.publish">
-          <Pressable onPress={openPublish} disabled={busy} style={[styles.send, !unsent && styles.sendQuiet, busy && { opacity: 0.6 }]} accessibilityRole="button">
+          <Pressable onPress={openPublish} disabled={busy || suggErr || reading} style={[styles.send, !unsent && styles.sendQuiet, (busy || suggErr) && { opacity: 0.6 }]} accessibilityRole="button" accessibilityState={{ disabled: busy || suggErr || reading }}>
             {busy ? <ActivityIndicator color={unsent ? colors.onInk : colors.ink} /> : (
               <>
                 <Ionicons name="paper-plane-outline" size={16} color={unsent ? colors.onInk : colors.ink} />
@@ -917,6 +929,12 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
           </Pressable>
         </CoachTarget>
       </View>
+      {suggErr && (
+        <View style={[styles.infoBox, { gap: 8 }]} accessibilityLiveRegion="polite">
+          <Text style={styles.infoLine}>Planın bir kısmı okunamadı. Okunana kadar "Aileye gönder" kapalı.</Text>
+          <SmallButton label="Yeniden dene" onPress={() => { load(); }} />
+        </View>
+      )}
       {ro && (
         <View style={styles.sampleBox}>
           <Ionicons name="eye-outline" size={14} color={PRIVATE.fg} />
