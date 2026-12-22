@@ -106,7 +106,10 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
       const old = await AsyncStorage.getItem(TOKEN_KEY);
       if (old && old !== token) await saveStale([...new Set([...(await staleTokens()), old])]);   // cihaz anahtarı yenilendi: eskisi de silinsin
       await AsyncStorage.setItem(TOKEN_KEY, token);   // önce cihaza: hemen ardından çıkış yapılırsa silinecek anahtar bilinsin
-      const { error } = await within(supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS }), WAIT, LATE);
+      const sent = Promise.resolve(supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS }));
+      const res = await within<{ error: Error | null }>(sent, WAIT, LATE);
+      if (res === LATE) sent.then((x) => { if (!x.error && at !== epoch) lateRegister(token); }, () => {});
+      const { error } = res;
       if (error) throw error;
       await saveStale((await staleTokens()).filter((t) => t !== token));   // yeniden kullanımda
       return true;
@@ -130,6 +133,14 @@ async function dropStaleTokens() {
   const left: string[] = [];
   for (const t of all) if ((await within(supabase.rpc('unregister_push_token', { p_token: t }), WAIT, LATE)).error) left.push(t);
   await saveStale(left);
+}
+
+// Zaman aşımına uğrayan kayıt, çıkıştan sonra sunucuda tamamlandı: cihaz bildirimi bırakır, satır sonraki oturumda silinir.
+// Bu arada yeni oturum aynı anahtarı kaydettiyse onun kaydı yinelenir.
+async function lateRegister(token: string) {
+  if ((await AsyncStorage.getItem(TOKEN_KEY)) === token) { await registerForPush({ prompt: false }); return; }
+  await serial(async () => { await saveStale([...new Set([...(await staleTokens()), token])]); });
+  await Notifications.unregisterForNotificationsAsync().catch(() => {});
 }
 
 // Çıkışta ya da uzman kapatınca: bu cihaza artık push gitmez (uygulama içi liste sürer)
