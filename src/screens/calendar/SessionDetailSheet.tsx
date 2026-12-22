@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
 import { SmallButton, IconButton } from '../../components/ui';
 import PillTabs from '../../components/PillTabs';
+import { PopIn } from '../../components/Motion';
 import { SwipeTabs } from '../../lib/tabSwipe';
 import { useActionMenu } from '../../components/ActionMenu';
 import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member } from '../../lib/clinic';
@@ -515,7 +516,7 @@ function SaveLine({ state, onRetry, compact }: { state: SaveState; onRetry: () =
   const text = state === 'saving' || state === 'pending' ? 'Kaydediliyor…' : state === 'saved' ? 'Kaydedildi' : state === 'error' ? 'Kaydedilemedi.' : 'Yazdıkların kendiliğinden kaydedilir.';
   return (
     <View style={[s.row, { justifyContent: 'center', gap: compact ? 4 : 6, minHeight: compact ? undefined : 22, flexShrink: 0 }]} accessibilityLiveRegion="polite">
-      {state === 'saved' && <Ionicons name="checkmark-circle" size={14} color={colors.ok} />}
+      {state === 'saved' && <PopIn><Ionicons name="checkmark-circle" size={14} color={colors.ok} /></PopIn>}
       {state === 'error' && <Ionicons name="alert-circle" size={14} color={colors.danger} />}
       <Text style={[s.small, state === 'error' && { color: colors.danger }]}>{text}</Text>
       {state === 'error' && <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button"><Text style={s.link}>Yeniden dene</Text></Pressable>}

@@ -4,6 +4,7 @@ import Svg, { Line, Path, Rect, Circle, Polygon, Text as SvgText } from 'react-n
 import type { Chart, Shape } from '../../../lib/trendCharts';
 import { INK, NEUTRAL, HEAT, KIND } from '../../../lib/trendCharts';
 import { colors } from '../../../theme';
+import { DrawOnce } from '../../../components/Motion';
 
 // web'de SVG yazısı tarayıcının varsayılanına (serif) düşmesin
 const FONT = Platform.OS === 'web' ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : undefined;
@@ -29,6 +30,23 @@ const tone = (c: string | undefined, t: Shape['t']): string | undefined => {
   return TONE[k] ?? TONE[c] ?? c;
 };
 
+// Çizilirken eksen, ızgara ve yazılar yerinde durur; yalnız veri (çizgi, işaret) açılır
+// Süre türünün kare işareti de veridir (küçük dikdörtgen); büyük dikdörtgen başlangıç aralığı bandıdır, yerinde durur
+const isData = (s: Shape) => s.t === 'path' || s.t === 'circle' || s.t === 'poly' || (s.t === 'rect' && s.w <= 10 && s.h <= 10);
+const draw = (chart: Chart, only?: 'data' | 'rest') => (
+  <Svg width={chart.w} height={chart.h}>
+    {chart.shapes.map((s, i) => {
+      if (only && isData(s) !== (only === 'data')) return null;
+      if (s.t === 'line') return <Line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={tone(s.stroke, s.t)} strokeWidth={s.w} strokeDasharray={s.dash} />;
+      if (s.t === 'path') return <Path key={i} d={s.d} stroke={tone(s.stroke, s.t)} strokeWidth={s.w} fill={tone(s.fill, s.t) ?? 'none'} strokeDasharray={s.dash} strokeLinejoin="round" strokeLinecap="round" />;
+      if (s.t === 'rect') return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill={tone(s.fill, s.t)} />;
+      if (s.t === 'circle') return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={tone(s.fill, s.t)} stroke={tone(s.stroke, s.t)} strokeWidth={s.sw} />;
+      if (s.t === 'poly') return <Polygon key={i} points={s.points} fill={tone(s.fill, s.t)} stroke={tone(s.stroke, s.t)} strokeWidth={s.sw} />;
+      return <SvgText key={i} x={s.x} y={s.y} fontSize={s.size} fontFamily={FONT} fill={tone(s.fill, s.t)} textAnchor={s.anchor ?? 'start'} fontWeight={s.weight ?? '400'}>{s.s}</SvgText>;
+    })}
+  </Svg>
+);
+
 // Davranış trendi grafikleri: trendCharts.ts'in şekil listesi ölçülen genişlikte kurulur ve çizilir (sabit viewBox'ta yazı
 // dar ekranda küçülür; CLAUDE.md "Yoga kuralları"). Grafiğin metin karşılığı accessibilityLabel'da (rapor.md §2.5).
 export default function ChartView({ make }: { make: (width: number) => Chart }) {
@@ -38,16 +56,8 @@ export default function ChartView({ make }: { make: (width: number) => Chart }) 
     <View onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))} accessible accessibilityRole="image" accessibilityLabel={chart?.alt ?? ''}
       style={{ width: '100%', height: chart ? chart.h : 170 }}>
       {chart && (
-        <Svg width={chart.w} height={chart.h}>
-          {chart.shapes.map((s, i) => {
-            if (s.t === 'line') return <Line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={tone(s.stroke, s.t)} strokeWidth={s.w} strokeDasharray={s.dash} />;
-            if (s.t === 'path') return <Path key={i} d={s.d} stroke={tone(s.stroke, s.t)} strokeWidth={s.w} fill={tone(s.fill, s.t) ?? 'none'} strokeDasharray={s.dash} strokeLinejoin="round" strokeLinecap="round" />;
-            if (s.t === 'rect') return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill={tone(s.fill, s.t)} />;
-            if (s.t === 'circle') return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={tone(s.fill, s.t)} stroke={tone(s.stroke, s.t)} strokeWidth={s.sw} />;
-            if (s.t === 'poly') return <Polygon key={i} points={s.points} fill={tone(s.fill, s.t)} stroke={tone(s.stroke, s.t)} strokeWidth={s.sw} />;
-            return <SvgText key={i} x={s.x} y={s.y} fontSize={s.size} fontFamily={FONT} fill={tone(s.fill, s.t)} textAnchor={s.anchor ?? 'start'} fontWeight={s.weight ?? '400'}>{s.s}</SvgText>;
-          })}
-        </Svg>
+        <DrawOnce key={chart.alt} id={chart.alt} width={chart.w} height={chart.h}
+          full={() => draw(chart)} still={() => draw(chart, 'rest')} moving={() => draw(chart, 'data')} />
       )}
     </View>
   );
