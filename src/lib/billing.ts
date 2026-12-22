@@ -125,7 +125,7 @@ export const startWebCheckout = (planId: string, buyer: Buyer) =>
   call<{ token: string; checkoutFormContent: string }>('iyzico-start', { plan_id: planId, buyer });
 export const cancelWeb = () => call<{ ok: boolean }>('iyzico-cancel', {});
 
-// Kurum paketi (ortak sozlesme/kurumsal.md §3; sunucu proposed/20261222110000_kurum_mercek_uyelik.sql `clinic_org_plan()`):
+// Kurum paketi (ortak sozlesme/kurumsal.md §3; sunucu proposed/20261222120000_kurum_mercek_uyelik.sql `clinic_org_plan()`):
 // kurum_10 / 25 / 50 / 100, yıllık, sözleşmeyle (billing_source 'manual'); App Store'dan satılmaz, uygulama yalnız gösterir.
 // İşlev sunucuda yoksa ya da klinik kuruma bağlı değilse null. Koltuk sayısı her zaman sunucunun seat_limit'i (10'dan fazla olabilir).
 export type OrgPlan = {
