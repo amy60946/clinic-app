@@ -47,7 +47,7 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
   if (comps.error) throw new Error(comps.error.message);
   if (events.error && !missing(events.error)) throw new Error(events.error.message);
   return {
-    behaviors: (behaviors as TBehavior[]).map((b) => ({ id: b.id, title: b.title, strategies: b.strategies ?? [], parent_logging: b.parent_logging, log_types: b.log_types,
+    behaviors: (behaviors as TBehavior[]).map((b) => ({ id: b.id, title: b.title, description: b.description ?? '', strategies: b.strategies ?? [], parent_logging: b.parent_logging, log_types: b.log_types,
       started_at: b.started_at, archived: b.archived, created_at: b.created_at,
       direction: b.direction === 'increase' ? 'increase' as const : 'decrease' as const,
       antecedent_options: b.antecedent_options ?? [], consequence_options: b.consequence_options ?? [] })),

@@ -104,6 +104,8 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
 
   // Uzmanın aileye notu ve aile için yorum taslağı (bayrak `report_ai_family_note`, tanımsızsa kapalı; §3.7)
   const [familyNote, setFamilyNote] = useState('');
+  // Uzmanın yorumu: yalnız basılan uzman raporuna girer; sunucuya ve cihaza yazılmaz (ekran kapanınca gider)
+  const [clinicianNote, setClinicianNote] = useState('');
   const draft = useMemo(() => (t ? aiDraft(t) : ''), [t]);
   const [comment, setComment] = useState<string | null>(null);
   const [addComment, setAddComment] = useState(false);
@@ -119,7 +121,7 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
       track('report.print', { report: 'trend', view });
       await printReport(buildTrendHtml(t, {
         view, child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
-        prepared: today, partial, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null,
+        prepared: today, partial, clinicianNote: clinicianNote.trim() || undefined, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null,
       }));
       setSeenKey(viewKey);
       emit('report_action');
@@ -260,6 +262,17 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
             <TrendView t={t} view={view} partial={partial} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />
           </>
         )}
+
+      {t && view === 'u' && (
+        <>
+          <Label>Uzman yorumu</Label>
+          <Card style={{ gap: 8 }}>
+            <TextInput value={clinicianNote} onChangeText={setClinicianNote} multiline maxLength={3000} placeholder="Klinik görüşün ve kararların. Boş bırakırsan raporda elle yazmak için satır kalır."
+              placeholderTextColor={colors.muted} accessibilityLabel="Uzman yorumu" testID="report-clinician-note" style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} />
+            <Text style={styles.small}>Yalnız yazdırdığın uzman raporunda yer alır. Kaydedilmez, aileye gitmez.</Text>
+          </Card>
+        </>
+      )}
 
       {t && !partial && (
         <>

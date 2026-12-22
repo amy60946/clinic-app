@@ -11,6 +11,8 @@ import {
 import type { ClientCtx } from './ClientScreen';
 import { skillName } from '../../skills';
 import { digestText } from '../../lib/trendCore';
+import { actionPlan } from '../../lib/reportPlan';
+import { dayMonth } from '../../lib/trendText';
 import type { Topic } from '../../lib/topics';
 import TopicCard from '../../components/TopicCard';
 import { TopicBody } from './Topics';
@@ -29,6 +31,8 @@ function Watchlist({ topics, topicsError, reload, openTopic, openReport, data }:
   const { desktop: web, width } = useLayout();
   const desktop = web && width >= 1040;   // liste 360 + seçilen konu: dar web penceresinde sığmaz, konu alttan pencerede açılır
   const [sel, setSel] = useState<string | null>(null);
+  // "Seansta" kutusu raporun eylem planının ilk üç satırı (rapor.md §14): konu, ne yapılacak, hangi gün bakılacak
+  const plan = useMemo(() => (topics ? actionPlan(topics.trend).slice(0, 3) : []), [topics]);
   if (!topics && topicsError) return (
     <Card style={{ gap: 10, marginTop: 16 }}>
       <Text style={{ fontSize: 15, color: colors.text }}>Veri okunamadı. Bağlantını kontrol edip yeniden dene.</Text>
@@ -59,7 +63,18 @@ function Watchlist({ topics, topicsError, reload, openTopic, openReport, data }:
   );
   return (
     <View style={{ gap: 16 }}>
-      {!!session && (
+      {plan.length > 0 ? (
+        <View style={[styles.session, { gap: 8 }]} testID="summary-plan">
+          <Text style={styles.sessionLabel}>{`Seansta · ${topics.trend.mode === 'days' ? 'son günlere' : `son ${topics.trend.weeks.length} haftaya`} göre`}</Text>
+          {plan.map((x) => (
+            <View key={x.kind + x.topic} style={{ gap: 1 }} accessible>
+              <Text style={[styles.sessionText, { fontWeight: '700' }]}>{x.topic}</Text>
+              <Text style={styles.sessionText}>{x.action}</Text>
+              <Text style={styles.small}>{`${x.basis} Yeniden bak: ${dayMonth(x.on)}.`}</Text>
+            </View>
+          ))}
+        </View>
+      ) : !!session && (
         <View style={styles.session} accessible accessibilityLabel={`Seansta: ${digestText(session)}`}>
           <Text style={styles.sessionLabel}>Seansta</Text>
           <Text style={styles.sessionText}>{digestText(session)}</Text>
