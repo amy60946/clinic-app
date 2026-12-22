@@ -4,12 +4,13 @@ import { supabase } from './supabase';
 import { addDays } from './metrics';
 import type { Completion } from './metrics';
 import { BehaviorsNotInstalled, loadBehaviors, loadIncidents, loadPhases, loadNoneDays, phase2Supported } from './behaviors';
+import { loadTargets, targetsSupported } from './targetStore';
 import { SessionsNotInstalled, loadLinkSessions, loadRecords, loadOpenRequests, sessionChangesSupported } from './sessions';
 import { listSuggestions } from './clinic';
 import { loadSentReports } from './reportShare';
 import { trendWindow, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
 import type { PrepExtra } from './prepCore';
-import { sampleTrendInput } from './trendSample';
+import { sampleTrendInput, sampleTargets } from './trendSample';
 import { fetchCached, peekCached, refreshCached } from './cacheCore';
 import { fetchAll } from './fetchAll';
 
@@ -33,7 +34,7 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
     .eq('child_id', childId).gte('date', from).order('date').order('task_id').range(a, b));
   const evQ = fetchAll((a, b) => supabase.from('completion_events').select('task_id, day, event, actor, old_status, at')
     .eq('child_id', childId).gte('day', from).order('id').range(a, b));
-  const [behaviors, incidents, tasksR, comps, events, sessions, phases, noneDays] = await Promise.all([
+  const [behaviors, incidents, tasksR, comps, events, sessions, phases, noneDays, targets] = await Promise.all([
     loadBehaviors(linkId).catch(notInstalled([] as TBehavior[])),
     loadIncidents(linkId).catch(notInstalled([] as TIncident[])),
     tasksQ(`${TASK_COLS}, routine_id, routine_title`).then(async (r) => (missing(r.error) ? tasksQ(TASK_COLS) : r)),
@@ -42,6 +43,7 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
     loadLinkSessions(linkId).catch(notInstalled([] as TSession[])),
     loadPhases(linkId),        // Aşama 2: tablo yoksa null döner
     loadNoneDays(linkId),
+    loadTargets(linkId),       // sayısal hedefler: tablo yoksa null döner
   ]);
   if (tasksR.error) throw new Error(tasksR.error.message);
   if (comps.error) throw new Error(comps.error.message);
@@ -61,6 +63,7 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
     sessions: (sessions as TSession[]).map((s) => ({ id: s.id, starts_at: s.starts_at, status: s.status })),
     phases: phases ? phases.map((p) => ({ behavior_id: p.behavior_id, starts_on: p.starts_on, label: p.label, kind: p.kind, task_id: p.task_id, task_ids: p.task_ids })) : null,
     noneDays,
+    targets,
   };
 }
 
@@ -108,12 +111,13 @@ export async function loadPrepExtra(linkId: string, sessions: TSession[], sessio
 
 // Örnek aile (Mercek sample.ts): rapor örnek veriden; sunucuya gidilmez, aileye gönderme yok. Aşama 2 parçaları (yön, listeler,
 // müdahale işareti, "bugün olmadı") yalnız sunucu da destekliyorsa (gerçek danışanla aynı ekran; loadSampleSource yoklar)
-export function sampleSource(today: string, phase2 = false): TrendSource {
+export function sampleSource(today: string, phase2 = false, targets = false): TrendSource {
   const { today: _t, weeks: _w, child: _c, ...rest } = sampleTrendInput(today, 'Deniz', { phase2, latest: true });
-  return rest;
+  return targets ? { ...rest, targets: sampleTargets(today) } : rest;
 }
 export const loadSampleSource = (today: string): Promise<TrendSource> =>
-  phase2Supported().then((p) => p.behavior && p.phases, () => false).then((on) => sampleSource(today, on));
+  Promise.all([phase2Supported().then((p) => p.behavior && p.phases, () => false), targetsSupported().catch(() => false)])
+    .then(([on, goals]) => sampleSource(today, on, goals));
 export const SAMPLE_PREP: Omit<PrepExtra, 'now' | 'session'> = {
   lastNote: { next_step: 'Yatma kartını aileyle birlikte gözden geçir.', observation: null },
   pendingSuggestions: [], pendingRequest: false, lastReport: null,

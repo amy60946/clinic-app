@@ -19,6 +19,7 @@ import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare'
 import { parseDate } from '../../lib/metrics';
 import { ageText, type ClientCtx } from './ClientScreen';
 import TrendView from './report/TrendView';
+import TargetsCard from './report/TargetsCard';
 import SampleDataWindow, { SampleDataButton, SampleReport } from './SampleDataWindow';
 import { track } from '../../lib/track';
 import { useClientConfig, REPORT_AI_FLAG, REPORT_V2_FLAG } from '../../lib/clientConfig';
@@ -262,6 +263,8 @@ export default function ReportTab({ client, me, data, today, scrollTo }: ClientC
             <TrendView t={t} view={view} partial={partial} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />
           </>
         )}
+
+      {t && view === 'u' && src.state === 'ok' && <TargetsCard t={t} link={client} readOnly={data.sample || halted} onChanged={() => load(true)} />}
 
       {t && view === 'u' && (
         <>

@@ -32,6 +32,11 @@ export type TPhase = { behavior_id: string; starts_on: string; label: string; ki
 // Döneme bağlı adımlar: sunucu listeyi tutuyorsa (task_ids) o, tutmuyorsa tek adım (task_id)
 export const phaseTaskIds = (p: { task_id: string | null; task_ids?: string[] | null }): string[] =>
   (p.task_ids?.length ? p.task_ids : p.task_id ? [p.task_id] : []);
+// Sayısal hedef (rapor.md §15; clinic_report_targets): uzmanın bir hedef davranış ya da rutin için yazdığı değer, art arda hafta ve gün
+export type TTarget = {
+  id: string; behavior_id: string | null; routine_id: string | null; measure: LogKind | 'rate'; bound: 'max' | 'min';
+  value: number; streak_weeks: number; review_on: string;
+};
 export type TNoneDay = { behavior_id: string | null; day: string };
 export type TTask = Task & { routine_id?: string | null; routine_title?: string | null };
 export type TEvent = { task_id: string | null; day: string; event: string; actor: string; old_status: string | null; at: string };
@@ -51,6 +56,7 @@ export type TrendInput = {
   phases?: TPhase[] | null;           // Aşama 2; null / yok = tablo yok (müdahale işareti yok, R2a)
   days?: boolean;                     // "Gün" görünümü (kullanıcı kararı 15 Aralık 2026): son 14 gün, gün gün; buildDayView kurar
   noneDays?: TNoneDay[] | null;       // Aşama 2 "bugün olmadı"; null / yok = tablo yok
+  targets?: TTarget[] | null;         // sayısal hedefler; null / yok = tablo yok (alan ve ek gizli)
 };
 
 export const TRACE_START = '2026-12-01';      // completion_events o günden beri (geçmiş doldurulmaz)
@@ -156,6 +162,7 @@ export type BehaviorCard = {
   definition: string; logging: boolean; started: string;
   compared: { a: number[]; b: number[] } | null;   // karşılaştırılan iki dönemin haftalık değerleri
   cdc: Cdc | null; written: { n: number; total: number };   // written: strateji yazılan olay / bütün olaylar
+  target: TTarget | null;              // bu davranışın sayısal hedefi; ölçüm ya da yön sonradan değiştiyse null (grafik ve plan kullanmaz)
   strip: BehaviorStrip;                // HD1: son 14 gün ↔ önceki 14 gün, gün şeridi (Özet kartı, pencere, Davranış menüsü, Hazırlık, hap)
   fresh: boolean;   // izleme pencerenin son iki hafta sütununda başladı (yeni konu): kısa görünüm ve "İlk izlenim" buna bakar
   r2: { label: string; index: number; a: number; b: number; m0: number; m1: number; p: number | null; dir: Dir; task_id: string | null; task_ids: string[]; kind: 'intervention' | 'change' } | null;
@@ -240,6 +247,7 @@ export type TrendReport = {
   time: TimeSection | null;
   strategy: StrategySection | null;
   footer: { u: string; a: string };
+  targets: TTarget[] | null;   // sayısal hedefler (yalnız uzman; aile içeriğine girmez); null = sunucuda tablo yok
   numbers: string[];   // aile yorumu sayı denetimi için izinli değerler (§3.7)
 };
 
@@ -758,6 +766,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       else family = 'Haftadan haftaya benzer sayıda kaydedildi.';
     }
     return {
+      target: (r.targets ?? []).find((x) => x.behavior_id === b.id && x.measure === main && x.bound === (downGood ? 'max' : 'min')) ?? null,
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
       band, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
       downGood, phases: merged, periods, r2, daily: isShort(N, first) || vv.length < 2 ? dailyOf(b, main) : null,
@@ -1500,6 +1509,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     digest, family: family.slice(0, 4),
     behaviors: cards, emptyBehaviors, noBehaviors: !active.length,
     routines, time, strategy,
+    targets: r.targets ?? null,
     today: r.today, dailyDays: routineDays, dailySessions: routineDays.map(sessionOn),
     short: shortView && cards.every((c) => !!c.daily) && (routines?.lines ?? []).every((l) => !!l.daily),
     mode: daysMode ? 'days' : 'weeks', requested: daysMode ? 2 : r.weeks,

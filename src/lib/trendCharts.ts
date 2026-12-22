@@ -64,7 +64,8 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   const H = 206, base = H - 46, PAD_T = 42;   // üstte eksen başlığı, altında evre adları
   const n = weeks.length;
   const vals = c.values.map((v) => (v === null ? null : v));
-  const top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null), ...(c.band && view === 'u' ? [c.band[1]] : [])) * 1.1);
+  const goal = view === 'u' && c.target ? c.target.value : null;   // sayısal hedef (rapor.md §15): aileye çizilmez
+  const top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null), ...(c.band && view === 'u' ? [c.band[1]] : []), ...(goal !== null ? [goal] : [])) * 1.1);
   const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
   const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / top);
   const s: Shape[] = [];
@@ -74,6 +75,11 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   }
   s.push({ t: 'text', x: 0, y: 10, s: c.main === 'duration' ? 'Olay başına süre, haftalık ortanca (dakika)' : 'Haftalık olay sayısı', size: 10.5, fill: NEUTRAL, anchor: 'start' });
   if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: W - PAD_L - PAD_R, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
+  if (goal !== null) {
+    const gy = y(goal);
+    s.push({ t: 'line', x1: PAD_L, y1: gy, x2: W - PAD_R + 8, y2: gy, stroke: INK, w: 1.2, dash: '2 3' });
+    s.push({ t: 'text', x: x(0), y: gy - 4 < PAD_T + 8 ? gy + 12 : gy - 4, s: `Hedef ${String(goal).replace('.', ',')}`, size: 10.5, fill: INK, anchor: 'start', weight: '700' });
+  }
   if (c.periods.length) {
     // Aşama 2: müdahale işaretleriyle bölünen dönemlerin ortancaları
     for (const p of c.periods) s.push({ t: 'line', x1: x(p.from), y1: y(p.m), x2: x(p.to), y2: y(p.m), stroke: MED, w: 2, dash: '6 4' });
