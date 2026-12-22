@@ -239,6 +239,7 @@ export type TrendReport = {
   adequacy: { badges: string[]; warnings: string[] };
   digest: DigestRow[]; family: string[];
   behaviors: BehaviorCard[]; emptyBehaviors: string[]; noBehaviors: boolean;
+  quiet: { id: string; title: string; measure: LogKind; bound: 'max' | 'min'; logging: boolean }[];   // dönemde kaydı olmayan etkin davranışlar (hedefi yine görünür)
   routines: RoutineSection | null;
   today: string;
   short: boolean;        // kısa görünüm: "Gün" görünümü ya da bütün konular yeni (izleme son iki hafta sütununda başladı) ve günlük
@@ -1510,6 +1511,8 @@ export function buildTrend(r: TrendInput): TrendReport {
     adequacy: { badges, warnings },
     digest, family: family.slice(0, 4),
     behaviors: cards, emptyBehaviors, noBehaviors: !active.length,
+    quiet: active.filter((b) => !cards.some((c) => c.id === b.id)).map((b) => ({ id: b.id, title: b.title, measure: mainKind(b.log_types),
+      bound: b.direction === 'increase' ? 'min' as const : 'max' as const, logging: b.parent_logging })),
     routines, time, strategy,
     targets: r.targets ?? null,
     today: r.today, dailyDays: routineDays, dailySessions: routineDays.map(sessionOn),

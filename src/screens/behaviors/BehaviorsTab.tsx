@@ -277,6 +277,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     </Pressable>
   );
   const headAction = (b: TargetBehavior) => (b.archived ? restoreBtn(b) : <IconButton name="settings-outline" label="Hedef davranış ayarları" onPress={gear(b)} />);
+  // Sayısal hedef satırı: ebeveyn kaydı kapalı davranışta yalnız önceden yazılmış hedef görünür
+  const canTarget = (b: TargetBehavior) => !b.archived && !sample && (b.parent_logging || !!topics?.trend.targets?.some((g) => g.behavior_id === b.id));
   const detailOf = (b: TargetBehavior) => (
     <BehaviorDetail key={b.id} behavior={b} incidents={incidentsOf(b.id)} pill={b.archived ? null : pillOf(b)} hl={hl} rowRef={rowRef} allOpen={desktop} cards={!desktop}
       phases={phases ? phasesOf(b.id) : null} phaseList={phases ? (
@@ -284,7 +286,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
           onAdd={() => setPhaseSheet({ behavior: b, edit: null, kind: 'intervention' })}
           onEdit={(p) => setPhaseSheet({ behavior: b, edit: p, kind: p.kind })} onDelete={removePhase} />
       ) : null}
-      target={b.archived || sample || (!b.parent_logging && !topics?.trend.targets?.some((g) => g.behavior_id === b.id)) ? null : <TargetLine t={topics?.trend} topic={targetTopicOf(b)} link={client} onChanged={() => refreshTopics?.()} />} />
+      target={!canTarget(b) ? null : <TargetLine t={topics?.trend} topic={targetTopicOf(b)} link={client} onChanged={() => refreshTopics?.()} />} />
   );
   // Etkin hedef davranış satırı uygulamadaki ortak konu kartıdır (çizgisiz): ad, kayıt türü · yön, son haftanın değeri ve
   // rapordaki yön etiketi (kullanıcı kararı 7 Aralık 2026). Rapor verisi gelmediyse ya da arşivdeyse eski sade satır.
@@ -295,13 +297,13 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         <TopicCard key={b.id} topic={{ ...topic, sub: `${topic.sub}${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}` }} onPress={() => open(b)}
           selected={desktop && current?.id === b.id} accessory={desktop ? 'none' : 'forward'} testID="behavior-row">
           <PillLine p={pillOf(b)} strip={!!topic.strip} onPress={() => open(b)} />
-          {!sample && <TargetHint t={topics?.trend} topic={targetTopicOf(b)} />}
+          {canTarget(b) && <TargetHint t={topics?.trend} topic={targetTopicOf(b)} />}
         </TopicCard>
       );
     }
     return (
       <BehaviorRow key={b.id} behavior={b} sub={subOf(b, incidentsOf(b.id).length)} onPress={() => open(b)} selected={desktop && current?.id === b.id}
-        hint={b.archived || sample ? null : <TargetHint bare t={topics?.trend} topic={targetTopicOf(b)} />}
+        hint={!canTarget(b) ? null : <TargetHint bare t={topics?.trend} topic={targetTopicOf(b)} />}
         chevron={!desktop} right={b.archived && !desktop ? restoreBtn(b) : null} />
     );
   };

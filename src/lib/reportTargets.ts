@@ -25,9 +25,10 @@ export const targetText = (t: Pick<TTarget, 'measure' | 'bound' | 'value' | 'str
 export const taskTopic = (id: string, title: string): TargetTopic => ({ kind: 'task', id, title: `${title} (adım)`, measure: 'rate', bound: 'min' });
 // Hedef yazılabilen konular: rapordaki hedef davranışlar, rutinler ("Rutin dışı adımlar" paket değildir) ve adımlar
 export function targetTopics(t: TrendReport): TargetTopic[] {
+  // Ebeveyn kaydı kapalı davranış izlenemez: yalnız önceden yazılmış hedefi görünür. Dönemde kaydı olmayan davranış da listededir (quiet).
+  const all = [...t.behaviors.map((c) => ({ id: c.id, title: c.title, measure: c.main, bound: c.downGood ? 'max' as const : 'min' as const, logging: c.logging })), ...t.quiet];
   return [
-    // Ebeveyn kaydı kapalı davranış izlenemez: yalnız önceden yazılmış hedefi görünür
-    ...t.behaviors.filter((c) => c.logging || (t.targets ?? []).some((x) => x.behavior_id === c.id)).map((c) => ({ kind: 'behavior' as const, id: c.id, title: c.title, measure: c.main, bound: c.downGood ? 'max' as const : 'min' as const })),
+    ...all.filter((c) => c.logging || (t.targets ?? []).some((x) => x.behavior_id === c.id)).map(({ logging: _, ...c }) => ({ kind: 'behavior' as const, ...c })),
     ...(t.routines?.compare ?? []).filter((c) => c.id !== '__none')
       .map((c) => ({ kind: 'routine' as const, id: c.id, title: cap(routineNom(c.title)), measure: 'rate' as const, bound: 'min' as const })),
     ...(t.routines?.steps ?? []).filter((s) => s.weekAP.filter((w) => w.p > 0).length > 1 || (t.targets ?? []).some((x) => x.task_id === s.id)).map((s) => taskTopic(s.id, s.title)),

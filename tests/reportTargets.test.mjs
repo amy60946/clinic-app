@@ -157,3 +157,12 @@ test('ebeveyn kaydı kapalı davranışa yeni hedef önerilmez, var olan hedef g
   assert.ok(!targetTopics(t).some((x) => x.id === card.id));
   assert.equal(targetRows({ ...t, targets: [goal()] }).length, 1);
 });
+
+test('dönemde kaydı olmayan davranışın hedefi listede kalır', () => {
+  const s0 = src([goal()]);
+  const t = buildTrend({ ...s0, incidents: s0.incidents.filter((i) => i.behavior_id !== SAMPLE_BEHAVIORS.screen), noneDays: [], today: TODAY, weeks: 12, child: 'Deniz' });
+  assert.ok(!t.behaviors.some((c) => c.id === SAMPLE_BEHAVIORS.screen));
+  const r = targetRows(t).find((x) => x.topic.id === SAMPLE_BEHAVIORS.screen);
+  assert.equal(r.status, 'few');
+  assert.equal(r.topic.title, card.title);
+});
