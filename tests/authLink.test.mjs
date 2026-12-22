@@ -70,11 +70,26 @@ test('açık hesap varken bağlantı önce sorulur; Vazgeç oturuma dokunmaz', a
   assert.deepEqual(await run(null, false), [true, 'aç']);
 });
 
-test('aynı bağlantı kısa sürede ikinci kez işlenmez, sonra yeniden işlenir', () => {
+test('ilk adres ile olaydan gelen aynı bağlantı bir kez işlenir', () => {
   let t = 0;
-  const repeated = createRepeatGuard(10_000, () => t);
-  assert.equal(repeated('clinicapp://auth?a'), false);
-  t = 300; assert.equal(repeated('clinicapp://auth?a'), true);
-  assert.equal(repeated('clinicapp://auth?b'), false);
-  t = 11_000; assert.equal(repeated('clinicapp://auth?b'), false);
+  for (const [a, b] of [['initial', 'event'], ['event', 'initial']]) {
+    const repeated = createRepeatGuard(3_000, () => t);
+    assert.equal(repeated('clinicapp://auth?a', a), false);
+    t += 300; assert.equal(repeated('clinicapp://auth?a', b), true);
+  }
+});
+
+test('kullanıcının yeniden açtığı bağlantı yutulmaz', () => {
+  let t = 0;
+  const repeated = createRepeatGuard(3_000, () => t);
+  assert.equal(repeated('clinicapp://auth?a', 'event'), false);
+  t = 500; assert.equal(repeated('clinicapp://auth?a', 'event'), false);
+  const cold = createRepeatGuard(3_000, () => t);
+  assert.equal(cold('clinicapp://auth?a', 'initial'), false);
+  t = 700; assert.equal(cold('clinicapp://auth?a', 'event'), true);
+  t = 900; assert.equal(cold('clinicapp://auth?a', 'event'), false);
+  t = 0; const late = createRepeatGuard(3_000, () => t);
+  late('clinicapp://auth?a', 'initial');
+  t = 4_000; assert.equal(late('clinicapp://auth?a', 'event'), false);
+  assert.equal(late('clinicapp://auth?b', 'initial'), false);
 });
