@@ -401,7 +401,7 @@ async function login(b, who) {
   await step(p, 'behavior-suggest-standard', async () => { await closeTop(p); }, 'Kendi adımını yaz');
   await closeTop(p);
   // Ad başka bir konuya dönünce öneriden eklenenler için küçük onay penceresi
-  await step(p, 'behavior-realign-apply', async () => { await nameField().fill('ekranı kapatınca ağlıyor'); await p.waitForTimeout(900); await tap(p, 'Ekle', { last: true }); }, 'Kayıt türünü seç');
+  await step(p, 'behavior-realign-apply', async () => { await nameField().fill('ekranı kapatınca ağlıyor'); await p.waitForTimeout(900); await tap(p, p.locator('xpath=//*[text()="Ekle"][not(ancestor::*[@data-testid="behavior-target-toggle"])]').filter({ visible: true }), { last: true }); }, 'Kayıt türünü seç');
   await step(p, 'behavior-realign', async () => { await nameField().fill('kardeşine vuruyor'); await p.waitForTimeout(900); await nameField().blur(); await p.waitForTimeout(700); if (!(await p.locator('[data-testid="realign-dialog"]').filter({ visible: true }).count())) throw new Error('onay penceresi yok'); }, 'Hedef davranış değişti');
   await step(p, 'behavior-realign-remove', async () => { await tap(p, 'Kaldır', { last: true }); if (await p.locator('[data-testid="realign-dialog"]').filter({ visible: true }).count()) throw new Error('onay penceresi kapanmadı'); });
   await closeTop(p); await ensureClosed(p);

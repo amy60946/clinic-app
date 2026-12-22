@@ -128,12 +128,37 @@ export function readTarget(d: TargetDraft, topic: Pick<TargetTopic, 'measure'>, 
   const v = parseTarget(d.value, topic.measure);
   return v !== null && d.weeks && d.day && (d.day >= today || d.day === keepDay) ? { value: v, streak_weeks: d.weeks, review_on: d.day } : null;
 }
+// Rakamın neyi saydığı ("i" içinde; Oguz'un isteği 22 Aralık 2026): dördü de yazar, konunun kendi ölçümü üstte ve koyu
+const COUNTS: { m: TargetTopic['measure']; name: string; text: string }[] = [
+  { m: 'frequency', name: 'Sıklık', text: 'haftada kaç kez olduğu.' },
+  { m: 'duration', name: 'Süre', text: 'olay başına kaç dakika sürdüğü.' },
+  { m: 'abc', name: 'Yalnız ABC', text: 'haftada kaç olay bildirildiği. Öncül ve sonuç bilgisine rakam konmaz.' },
+  { m: 'rate', name: 'Rutin ve adım', text: 'haftada planlananların yüzde kaçının onaylandığı.' },
+];
 export function TargetFields({ topic, today, d, onChange, keepDay }: { topic: Pick<TargetTopic, 'measure' | 'bound'>; today: string; d: TargetDraft; onChange: (d: TargetDraft) => void; keepDay?: string }) {
   const got = readTarget(d, topic, today, keepDay);
+  const [help, setHelp] = useState(false);
+  const counts = [...COUNTS.filter((x) => x.m === topic.measure), ...COUNTS.filter((x) => x.m !== topic.measure)];
   return (
     <>
       <View style={{ gap: 6 }}>
-        <Text style={st.formLabel}>{`Hedef değer · ${topic.bound === 'max' ? 'en çok' : 'en az'} kaç ${measureUnit(topic.measure)}${topic.measure === 'duration' ? ' (olay başına)' : topic.measure === 'rate' ? ' onay (haftada)' : ' (haftada)'}`}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={[st.formLabel, { flexShrink: 1 }]}>{`Hedef değer · ${topic.bound === 'max' ? 'en çok' : 'en az'} kaç ${measureUnit(topic.measure)}${topic.measure === 'duration' ? ' (olay başına)' : topic.measure === 'rate' ? ' onay (haftada)' : ' (haftada)'}`}</Text>
+          <Pressable onPress={() => setHelp((x) => !x)} hitSlop={10} accessibilityRole="button" accessibilityState={{ expanded: help }} style={{ padding: 4 }}
+            accessibilityLabel={help ? 'Açıklamayı kapat' : 'Rakam neyi sayar?'} testID="target-count-info">
+            <Ionicons name={help ? 'information-circle' : 'information-circle-outline'} size={19} color={colors.ink} />
+          </Pressable>
+        </View>
+        {help && (
+          <View style={st.help} accessibilityLiveRegion="polite" testID="target-count-text">
+            <Text style={st.formLabel0}>Hangi kayıt türünde rakam neyi sayar</Text>
+            {counts.map((x) => (
+              <Text key={x.m} style={[st.small, x.m === topic.measure && { color: colors.text, fontWeight: '600' }]}>
+                {`${x.name}${x.m === topic.measure ? ' (bu hedef)' : ''}: ${x.text}`}
+              </Text>
+            ))}
+          </View>
+        )}
         <Input value={d.value} onChangeText={(value: string) => onChange({ ...d, value })} keyboardType="decimal-pad" maxLength={5} accessibilityLabel="Hedef değer" testID="target-value" />
         {d.value.trim() !== '' && parseTarget(d.value, topic.measure) === null && <Text style={st.error}>{topic.measure === 'rate' ? '0 ile 100 arasında bir sayı yaz.' : '0 ile 999 arasında bir sayı yaz.'}</Text>}
       </View>
@@ -228,6 +253,7 @@ const st = StyleSheet.create({
   tagText: { fontSize: 12, fontWeight: '700', flexShrink: 1 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.inset, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, minHeight: 56, marginTop: 10 },
   formLabel0: { fontSize: 12.5, fontWeight: '600', color: colors.muted },
+  help: { gap: 6, backgroundColor: colors.inset, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12 },
   put: { fontSize: 14, fontWeight: '700', color: colors.ink, textDecorationLine: 'underline', flexShrink: 0 },
   hint: { fontSize: 12.5, lineHeight: 18, fontWeight: '600', color: colors.text, paddingHorizontal: 16, paddingBottom: 14 },
   small: { fontSize: 12.5, lineHeight: 18, color: colors.muted, flexShrink: 1 },
