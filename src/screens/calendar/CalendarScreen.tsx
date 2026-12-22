@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, ActivityIndicator, RefreshControl, Animated, PanResponder, Platform, AccessibilityInfo, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, Alert, ActivityIndicator, RefreshControl, Animated, PanResponder, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,6 +10,7 @@ import type { Client, ClinicianMe, Member } from '../../lib/clinic';
 import { addDays } from '../../lib/metrics';
 import { track } from '../../lib/track';
 import { tick } from '../../lib/haptics';
+import { MOTION, NATIVE, useReduceMotionState } from '../../lib/motion';
 import { useLayout } from '../../lib/layout';
 import { MenuButton, useShell } from '../../lib/shell';
 import {
@@ -189,7 +190,10 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const drag = useRef(new Animated.Value(0)).current;
   const stepRef = useRef(step); stepRef.current = step;
   const calm = useRef(false);
-  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((v) => { calm.current = v; }).catch(() => {}); }, []);
+  const reduce = useReduceMotionState();
+  calm.current = reduce === true;
+  useEffect(() => { if (reduce) { drag.stopAnimation(); drag.setValue(0); } }, [reduce, drag]);
+  const turn = useRef(0);   // ok ya da görünüm değişince artar: yarım kalan kaydırma ikinci kez ilerletmez
   const pan = useMemo(() => {
     const native = Platform.OS !== 'web';
     const touch = native || (typeof navigator !== 'undefined' && (navigator.maxTouchPoints ?? 0) > 0);
@@ -204,14 +208,27 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
         if (!go) return back();
         track('calendar.swipe', { dir: go });
         if (calm.current) return stepRef.current(go);
-        Animated.timing(drag, { toValue: go > 0 ? -90 : 90, duration: 110, useNativeDriver: native }).start(() => {
+        const mine = turn.current;
+        Animated.timing(drag, { toValue: go > 0 ? -90 : 90, duration: 110, useNativeDriver: native }).start(({ finished }) => {
+          if (mine !== turn.current) return;
           stepRef.current(go);
+          if (!finished) return;
           drag.setValue(go > 0 ? 60 : -60);
           Animated.timing(drag, { toValue: 0, duration: 170, useNativeDriver: native }).start();
         });
       },
     });
   }, [drag]);
+  // Ok ya da görünüm değişince yeni içerik geldiği yönden kısa kaymayla yerine oturur (kaydırmadaki hareketin aynısı)
+  const settle = (dir: number) => {
+    turn.current += 1;
+    if (calm.current) return;
+    drag.setValue(dir > 0 ? 36 : -36);
+    Animated.timing(drag, { toValue: 0, duration: MOTION.settle, useNativeDriver: NATIVE }).start();
+  };
+  const slideStep = (n: number) => { settle(n); step(n); };
+  const firstKind = useRef(kind);
+  useLayoutEffect(() => { if (firstKind.current !== kind) { firstKind.current = kind; settle(1); } }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   const swipeStyle = { transform: [{ translateX: drag }], opacity: drag.interpolate({ inputRange: [-90, 0, 90], outputRange: [0.35, 1, 0.35], extrapolate: 'clamp' }) };
   const openClient = (c: Client, tab: Tab) => { setDetail(null); onOpenClient(c, tab); };
   const nameOf = (x: Session) => clientOf(x.link_id)?.child_name ?? (x.link_id ? 'Paylaşım bitti' : x.title || 'Blok');
@@ -270,7 +287,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   }
 
   const prevNext = (size: number) => (['prev', 'next'] as const).map((k, i) => (
-    <Pressable key={k} onPress={() => { tick(); step(i ? 1 : -1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][i]} testID={`cal-${k}`}
+    <Pressable key={k} onPress={() => { tick(); slideStep(i ? 1 : -1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][i]} testID={`cal-${k}`}
       style={({ pressed }) => [L.round, { width: size, height: size, borderRadius: size / 2 }, pressed && { opacity: 0.7 }]}>
       <Ionicons name={i ? 'chevron-forward' : 'chevron-back'} size={18} color={colors.ink} />
     </Pressable>
@@ -306,13 +323,13 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
             <View style={[L.webDate, width < 1100 && { width: '100%' }]}>
               <Text style={[L.title, { fontSize: 24, flexShrink: 1 }]} numberOfLines={1} accessibilityRole="header">{title}</Text>
               <View style={{ flexDirection: 'row', gap: 6 }}>
-                <Pressable onPress={() => { tick(); step(-1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][0]} testID="cal-prev" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
+                <Pressable onPress={() => { tick(); slideStep(-1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][0]} testID="cal-prev" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
                   <Ionicons name="chevron-back" size={16} color={colors.ink} />
                 </Pressable>
                 <Pressable onPress={goToday} accessibilityRole="button" accessibilityLabel="Bugüne git" testID="cal-today" style={({ pressed }) => [L.webBtn, { width: 'auto', paddingHorizontal: 12 }, pressed && { opacity: 0.7 }]}>
                   <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>Bugün</Text>
                 </Pressable>
-                <Pressable onPress={() => { tick(); step(1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][1]} testID="cal-next" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
+                <Pressable onPress={() => { tick(); slideStep(1); }} accessibilityRole="button" accessibilityLabel={STEP_LABEL[kind][1]} testID="cal-next" style={({ pressed }) => [L.webBtn, pressed && { opacity: 0.7 }]}>
                   <Ionicons name="chevron-forward" size={16} color={colors.ink} />
                 </Pressable>
               </View>
