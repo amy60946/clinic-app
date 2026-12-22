@@ -1,7 +1,7 @@
 // Seans kaydındaki "aileye ev ödevi" (C): Takip Planı'nın "Aileye gönder" özetiyle aynı maddeler (publishItems) ve aynı gönderim
 // (care_plan_publish_selected). Ayrıca seans öncesi özet için bekleyen öneriler ve değerlendirme zamanı gelen hedefler.
 import { loadPlan, loadModuleGoals, loadPublished, publishPlan, publishPlanSelected } from './plan';
-import { assertDraftsSeen, listSuggestions, type Client } from './clinic';
+import { assertDraftsSeen, draftKeys, listSuggestions, type Client } from './clinic';
 import { groupSuggestions, visibleGroup, publishItems, reviewDue, type PubItem } from './planCore';
 import type { Task } from './metrics';
 
@@ -12,7 +12,7 @@ export type Homework = {
   groups: { id: string | null; title: string; color: string; hidden: boolean }[];
   pending: { title: string }[];
   reviewDue: { title: string }[];
-  drafts: string[];   // görülen taslakların kimlikleri (gönderirken denetlenir)
+  drafts: string[];   // görülen taslakların anahtarları (draftKeys) (gönderirken denetlenir)
 };
 
 // `tasks` bir söz de olabilir: plan ve öneriler adımları beklemeden okunur (seans penceresi; "Moyo Mercek: G2")
@@ -35,7 +35,7 @@ export async function loadHomework(client: Client, tasks: Task[] | Promise<Task[
     groups: plan.goals.map((g, i) => ({ id: g.id, title: g.title, color: COLORS[i % COLORS.length], hidden: !g.shared })),
     pending: sugg.filter((s) => s.status === 'pending').map((s) => ({ title: s.title })),
     reviewDue: live.filter((g) => reviewDue(g, today)).map((g) => ({ title: g.title })),
-    drafts: sugg.filter((s) => s.status === 'draft').map((s) => s.id),
+    drafts: draftKeys(sugg),
   };
 }
 

@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
-import { createSerial } from './serial';
+import { createSerial, within } from './serial';
 
 // Bildirimler: satırları sunucu tetikleyicileri yazar (ortak/supabase/migrations/20261019130000_notifications.sql);
 // burada iPhone/iPad'in Apple (APNs) cihaz anahtarı kaydedilir ve uygulama açıkken gelen bildirim gösterilir.
@@ -64,6 +64,8 @@ let registrationVersion = 0;
 // Anahtar kaydı ve silme sunucuya sırayla gider; `epoch` her silmede artar, önceden başlamış kayıt geçersiz olur
 const serial = createSerial();
 let epoch = 0;
+const WAIT = 5000;
+const LATE = { error: new Error('Sunucu yanıt vermedi') } as { error: Error | null };
 let result: PushResult = Platform.OS === 'web' ? 'unavailable' : 'off';
 const listeners = new Set<() => void>();
 export const pushResult = () => result;
@@ -101,8 +103,10 @@ async function registerDevice(opts: { prompt?: boolean }): Promise<PushResult> {
     if (typeof token !== 'string' || !token) return 'unavailable';
     const done = await serial(async () => {
       if (at !== epoch) return false;
+      const old = await AsyncStorage.getItem(TOKEN_KEY);
+      if (old && old !== token) await saveStale([...new Set([...(await staleTokens()), old])]);   // cihaz anahtarı yenilendi: eskisi de silinsin
       await AsyncStorage.setItem(TOKEN_KEY, token);   // önce cihaza: hemen ardından çıkış yapılırsa silinecek anahtar bilinsin
-      const { error } = await supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS });
+      const { error } = await within(supabase.rpc('register_push_token', { p_token: token, p_app: 'clinic', p_platform: Platform.OS }), WAIT, LATE);
       if (error) throw error;
       await saveStale((await staleTokens()).filter((t) => t !== token));   // yeniden kullanımda
       return true;
@@ -124,7 +128,7 @@ async function dropStaleTokens() {
   const all = await staleTokens();
   if (!all.length) return;
   const left: string[] = [];
-  for (const t of all) if ((await supabase.rpc('unregister_push_token', { p_token: t })).error) left.push(t);
+  for (const t of all) if ((await within(supabase.rpc('unregister_push_token', { p_token: t }), WAIT, LATE)).error) left.push(t);
   await saveStale(left);
 }
 
@@ -132,12 +136,14 @@ async function dropStaleTokens() {
 export async function unregisterPush() {
   if (Platform.OS === 'web') return;
   epoch++;
-  await serial(removeToken);
+  const done = await within(serial(removeToken).then(() => true), WAIT + 1000, false);
+  // sırada bekleyen işler uzadıysa çıkış beklemez; silme arkada sürer, cihaz bildirimi hemen bırakır
+  if (!done) await Notifications.unregisterForNotificationsAsync().catch(() => {});
 }
 async function removeToken() {
   const token = await AsyncStorage.getItem(TOKEN_KEY);
   if (!token) return;
-  const { error } = await supabase.rpc('unregister_push_token', { p_token: token });
+  const { error } = await within(supabase.rpc('unregister_push_token', { p_token: token }), WAIT, LATE);
   if (!error) { await AsyncStorage.removeItem(TOKEN_KEY); return; }
   // Sunucu silemedi (ağ yok): anahtar cihazda geçersiz kılınır, bu cihaza bildirim düşmez; sunucudaki satır sonraki açılışta silinir
   await saveStale([...new Set([...(await staleTokens()), token])]);

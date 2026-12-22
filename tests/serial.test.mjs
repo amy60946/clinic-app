@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSerial, createTurn } from '../src/lib/serial.ts';
+import { createSerial, createTurn, within } from '../src/lib/serial.ts';
 
 test('işler sırayla çalışır, hata sırayı durdurmaz', async () => {
   const run = createSerial(); const log = [];
@@ -13,4 +13,9 @@ test('işler sırayla çalışır, hata sırayı durdurmaz', async () => {
 test('geç dönen eski istek geçersizdir', () => {
   const turn = createTurn(); const a = turn(); const b = turn();
   assert.deepEqual([a(), b()], [false, true]);
+});
+test('yanıtsız iş sırayı bekletmez', async () => {
+  const run = createSerial();
+  assert.equal(await run(() => within(new Promise(() => {}), 5, 'geç')), 'geç');
+  assert.equal(await run(() => within(Promise.resolve('tamam'), 1000, 'geç')), 'tamam');
 });

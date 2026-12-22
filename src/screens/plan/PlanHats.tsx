@@ -15,7 +15,7 @@ import {
   updatePlanTemplate, deletePlanTemplate, loadPublished, PlanSchemaMissing,
 } from '../../lib/plan';
 import {
-  Suggestion, SuggestionInput, SuggestionSchemaMissing, RoutineRef, ChangeInput, UnseenDrafts, assertDraftsSeen, listSuggestions, addSuggestions, withdrawSuggestion,
+  Suggestion, SuggestionInput, SuggestionSchemaMissing, RoutineRef, ChangeInput, UnseenDrafts, assertDraftsSeen, draftKeys, listSuggestions, addSuggestions, withdrawSuggestion,
   proposeChanges, updateSuggestion, updateSuggestionFields, setSuggestionGoal, listOwnRoutines, Note, listGoalNotes, addNote,
 } from '../../lib/clinic';
 import {
@@ -140,6 +140,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     }
     const mine = turn();
     setReading(true);
+    setPubItems(null);   // açık özet eski veridendi
     try {
       const [p, s] = await Promise.all([loadPlan(target), listSuggestions(client.link_id).catch(() => null)]);
       const ids = p.modules.map((m) => m.id);
@@ -504,7 +505,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     }
     setBusy(true);
     try {
-      await assertDraftsSeen(client.link_id, sugg.filter((x) => x.status === 'draft').map((x) => x.id));
+      await assertDraftsSeen(client.link_id, draftKeys(sugg));
       await (pub ? publishPlanSelected(client.link_id, hold) : publishPlan(client.link_id));
       track('plan.publish', { drafts: draftUnits, plan: unsentPlan, held: hold.length });
       setLocalDirty(false);

@@ -102,10 +102,11 @@ test('eski sunucuda tam yazma, kısmi deneme sürerken öteki cihazın yazdığ�
 });
 
 test('gönderirken ekranda görülmemiş taslak varsa aileye hiçbir şey gitmez', async () => {
-  setServer((q) => (q.table === 'clinic_task_suggestions' ? { data: [{ id: 's1', status: 'draft' }, { id: 'yeni', status: 'draft' }] } : {}));
-  await assert.rejects(sendHomework('l1', [], false, ['s1']), /yeni bir taslak/);
+  setServer((q) => (q.table === 'clinic_task_suggestions' ? { data: [{ id: 's1', status: 'draft', updated_at: 'b' }, { id: 'yeni', status: 'draft' }] } : {}));
+  await assert.rejects(sendHomework('l1', [], false, ['s1|b']), /taslaklar değişmiş/);
+  await assert.rejects(sendHomework('l1', [], false, ['s1|a', 'yeni|']), /taslaklar değişmiş/);
   assert.ok(!calls.some((q) => q.rpc));
-  await sendHomework('l1', [], false, ['s1', 'yeni']);
+  await sendHomework('l1', [], false, ['s1|b', 'yeni|']);
   assert.ok(calls.some((q) => q.rpc === 'care_plan_publish_selected'));
 });
 

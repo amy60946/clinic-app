@@ -167,6 +167,8 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   const loadHw = useCallback((c: Client, tasks: Task[] | Promise<Task[]>) => {
     const mine = hwTurn();   // geç dönen eski okuma, gönderilmiş listeyi geri getirmesin
     setHwErr(false);
+    setHw(null);   // okuma bitene kadar eski özetten gönderilmesin
+    setPub(false);
     return loadHomework(c, tasks, today).then((h) => { if (mine()) setHw(h); }).catch(() => { if (mine()) { setHw(null); setHwErr(true); } });
   }, [today, hwTurn]);
   const load = useCallback(async () => {

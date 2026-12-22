@@ -8,6 +8,11 @@ export function createSerial() {
     return run;
   };
 }
+// Yanıt gelmezse `late` döner (iş arkada sürebilir); yanıtsız sunucu sırayı ve çıkışı bekletmez
+export function within<T>(job: PromiseLike<T>, ms: number, late: T): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  return Promise.race([Promise.resolve(job), new Promise<T>((r) => { t = setTimeout(() => r(late), ms); })]).finally(() => clearTimeout(t));
+}
 // Yalnız son başlatılan işin sonucu geçerlidir: `const mine = turn(); …; if (!mine()) return;`
 export function createTurn() {
   let n = 0;
