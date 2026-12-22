@@ -11,8 +11,9 @@ import {
   PlanTarget, PlanGoal, PlanModule, ModuleLog, ModuleGoals, ModuleInput, PlanTemplate, GoalT, PackageT, Published, GoalStatus, ModuleStatus,
   DOMAINS, GOAL_TEMPLATES, MODULE_TEMPLATES, PACKAGES, domainLabel, measureLabel,
   loadPlan, loadLogs, loadModuleGoals, linkModuleGoals, unlinkModuleGoal, addGoals, updateGoal, addModules, updateModule, ModuleHasFamilyLogs, deleteModule,
-  rateGoal, applyPackage, goalFromTemplate, moduleFromTemplate, logSummary, publishPlan, publishPlanSelected, listPlanTemplates, savePlanTemplate,
+  rateGoal, applyPackage, goalFromTemplate, moduleFromTemplate, logSummary, publishPlan, listPlanTemplates, savePlanTemplate,
   updatePlanTemplate, deletePlanTemplate, loadPublished, PlanSchemaMissing,
+  loadDraftToken, publishSeen, type SeenPlan,
 } from '../../lib/plan';
 import {
   Suggestion, SuggestionInput, SuggestionSchemaMissing, RoutineRef, ChangeInput, UnseenDrafts, assertDraftsSeen, draftKeys, listSuggestions, addSuggestions, withdrawSuggestion,
@@ -110,6 +111,8 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   const [suggErr, setSuggErr] = useState(false);   // öneriler ya da bağlar okunamadı: "Aileye gönder" kapalı (görülmeyen değişiklik aileye gitmesin)
   const [reading, setReading] = useState(!preset);   // okuma sürerken de kapalı: ekrandaki özet eski olabilir
   const [turn] = useState(createTurn);
+  const seen = useRef<SeenPlan>({ token: null, drafts: [] });   // ekrandaki planın sürümü
+  const [asked, setAsked] = useState(false);   // "Aileye gönder"e basıldı: plan tazelenince özet açılır
   const [localDirty, setLocalDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [width, setWidth] = useState(0);
@@ -142,6 +145,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     setReading(true);
     setPubItems(null);   // açık özet eski veridendi
     try {
+      const token = await loadDraftToken(client.link_id);   // önce imza, sonra okuma
       const [p, s] = await Promise.all([loadPlan(target), listSuggestions(client.link_id).catch(() => null)]);
       const ids = p.modules.map((m) => m.id);
       const [l, lk, pb, gn] = await Promise.all([
@@ -149,6 +153,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
         listGoalNotes(client.link_id).catch(() => null),
       ]);
       if (!mine()) return;   // daha yeni bir okuma başladı
+      seen.current = { token, drafts: draftKeys(s ?? []) };
       setPlan(p); if (s) setSugg(s); setSuggErr(!s || lk === undefined); setLogs(l); if (lk !== undefined) setLinks(lk); setPub(pb); setGoalNotes(gn); setError('');
     } catch (e) {
       if (mine()) setError(e instanceof PlanSchemaMissing ? e.message : errorText(e));
@@ -181,6 +186,12 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     if (plan && libOpen === null) setLibOpen(desktop && goals.length === 0);
   }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const showSummary = useRef<() => void>(() => {});   // aşağıda her çizimde güncel veriyle yazılır
+  useEffect(() => {
+    if (!asked || reading) return;
+    setAsked(false);
+    if (!error) showSummary.current();
+  }, [asked, reading, error]);
   if (error) return <Notice icon="construct-outline" text={error} />;
   if (!plan) return <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />;
   // eski sunucu (aile programı yok): eski düzenleyici
@@ -479,6 +490,11 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   // G1: önce özet; eski sunucuda (gönderilmiş sürüm okunamıyor) hepsi birden gider
   const sendItems = pub ? publishItems({ goals: plan.goals, modules: plan.modules, groups, changes: sugg, pub, links }) : null;
   const openPublish = () => {
+    if (ro) return showSummary.current();
+    setAsked(true);
+    load();
+  };
+  showSummary.current = () => {
     if (suggErr) return Alert.alert('Öneriler okunamadı', 'Gönderilecekler görülmeden aileye gönderilemez. Yeniden dene.');
     if (!sendItems) return void publish([]);
     if (!sendItems.length) return Alert.alert('Gönderilecek yeni bir şey yok', 'Aile planın son gönderdiğin hâlini görüyor.');
@@ -505,8 +521,8 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     }
     setBusy(true);
     try {
-      await assertDraftsSeen(client.link_id, draftKeys(sugg));
-      await (pub ? publishPlanSelected(client.link_id, hold) : publishPlan(client.link_id));
+      if (pub) await publishSeen(client.link_id, hold, seen.current);
+      else { await assertDraftsSeen(client.link_id, seen.current.drafts); await publishPlan(client.link_id); }
       track('plan.publish', { drafts: draftUnits, plan: unsentPlan, held: hold.length });
       setLocalDirty(false);
       setPubItems(null);

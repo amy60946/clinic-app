@@ -169,7 +169,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
     setHwErr(false);
     setHw(null);   // okuma bitene kadar eski özetten gönderilmesin
     setPub(false);
-    return loadHomework(c, tasks, today).then((h) => { if (mine()) setHw(h); }).catch(() => { if (mine()) { setHw(null); setHwErr(true); } });
+    return loadHomework(c, tasks, today).then((h) => { if (!mine()) return 0; setHw(h); return h.items?.length ?? 0; }).catch(() => { if (mine()) { setHw(null); setHwErr(true); } return 0; });
   }, [today, hwTurn]);
   const load = useCallback(async () => {
     try {
@@ -414,7 +414,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
                       : hw.items.length > 0 ? (
                         <>
                           <Text style={s.small}>Takip Planı'nda aileye gönderilmemiş {hw.items.length} madde var. Seçtiklerin tek bildirimle Moyo › Uzmanım'a gider.</Text>
-                          <SmallButton label={`Aileye gönder (${hw.items.length})`} onPress={() => setPub(true)} />
+                          <SmallButton label={`Aileye gönder (${hw.items.length})`} onPress={() => { loadHw(client, data?.tasks ?? []).then((n) => { if (n) setPub(true); }); }} />
                         </>
                       ) : (
                         <Text style={s.small}>{homework.length ? 'Gönderildi.' : 'Gönderilmemiş madde yok. Takip Planı\'nda rutin, adım ya da program ekleyince burada seçebilirsin.'}</Text>
@@ -441,7 +441,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
       {client && recordOk && !hwErr && hw?.items && (
         <PublishSheet items={pub ? hw.items : null} groups={hw.groups} onClose={() => setPub(false)}
           onSend={async (hold) => {
-            try { await sendHomework(client.link_id, hold, false, hw.drafts); } catch (e) {
+            try { await sendHomework(client.link_id, hold, false, hw.seen); } catch (e) {
               setPub(false);
               setHw(null);
               loadHw(client, data?.tasks ?? []);

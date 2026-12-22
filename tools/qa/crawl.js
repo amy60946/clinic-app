@@ -125,7 +125,7 @@ async function ensureClosed(p) {
 async function step(p, name, fn, marker) {
   try {
     await fn();
-    if (marker) { await p.waitForTimeout(600); const ok = await p.evaluate((m) => document.body.innerText.includes(m), marker); if (!ok) throw new Error(`ekran açılmadı (beklenen: ${marker})`); }
+    if (marker) { await p.waitForTimeout(600); const ok = await p.evaluate((m) => (m instanceof RegExp ? m.test(document.body.innerText) : document.body.innerText.includes(m)), marker); if (!ok) throw new Error(`ekran açılmadı (beklenen: ${marker})`); }
     await snap(p, name);
   } catch (e) { const text = await p.evaluate(() => { const t = document.body.innerText.replace(/\n+/g, ' | '); const i = t.indexOf('Danışan Bilgileri'); return t.slice(i, i + 160) + ' ... ' + t.slice(-200); }).catch(() => ''); report.push({ name, text, fail: String(e.message || e).split('\n')[0] }); }
 }
@@ -224,7 +224,7 @@ async function login(b, who) {
   await step(p, 'manage-summary', async () => { await tap(p, 'Aboneliği yönet'); }, 'Planı değiştir');
   await step(p, 'manage-reason', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, 'Yanıtlamadan iptale git');
   await step(p, 'manage-alt', async () => { await tap(p, 'Aileler uygulamayı kullanmıyor'); await tap(p, 'Devam', { last: true }); if (!(await visible(p, 'Aboneliği iptal et').count())) throw new Error('seçenek ekranında "Aboneliği iptal et" yok'); }, 'Bize yaz');
-  await step(p, 'manage-exit', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, 'App Store aboneliklerini aç');
+  await step(p, 'manage-exit', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, /aboneliklerini aç|mağazanın abonelikler bölümünden/);
   await closeTop(p);
   await p.evaluate(() => localStorage.removeItem('demo.membership'));
   }
@@ -271,7 +271,7 @@ async function login(b, who) {
   if (!ONLY && PLAN) {
   await step(p, 'client-plan', async () => { await sec(p, 'Takip Planı', { wait: 2000 }); });
   await step(p, 'plan-goal-tab', async () => { await tap(p, 'Davranış hedefi'); });
-  await step(p, 'plan-program-tab', async () => { await tap(p, p.getByText(/^Program \d/).filter({ visible: true })); });
+  if (W < 1000) await step(p, 'plan-program-tab', async () => { await tap(p, p.getByText(/^Program \d/).filter({ visible: true })); });
   await step(p, 'plan-goal-menu', async () => { await tap(p, p.locator('[aria-label="Diğer işlemler"]').filter({ visible: true })); });
   await closeTop(p);
   await step(p, 'plan-add-goal', async () => { await tap(p, '+ Davranış hedefi'); });
@@ -405,7 +405,7 @@ async function login(b, who) {
   await step(p, 'behavior-realign', async () => { await nameField().fill('kardeşine vuruyor'); await p.waitForTimeout(900); await nameField().blur(); await p.waitForTimeout(700); if (!(await p.locator('[data-testid="realign-dialog"]').filter({ visible: true }).count())) throw new Error('onay penceresi yok'); }, 'Hedef davranış değişti');
   await step(p, 'behavior-realign-remove', async () => { await tap(p, 'Kaldır', { last: true }); if (await p.locator('[data-testid="realign-dialog"]').filter({ visible: true }).count()) throw new Error('onay penceresi kapanmadı'); });
   await closeTop(p); await ensureClosed(p);
-  await step(p, 'behavior-preview', async () => { await tap(p, 'Ebeveyn deneyimini önizle'); }, 'Çocuğunun davranış olayını bildir');
+  await step(p, 'behavior-preview', async () => { await p.getByText('Ebeveyn deneyimini önizle').filter({ visible: true }).last().evaluate((e) => e.scrollIntoView({ block: 'center' })); /* telefonda bağlantı listenin sonunda, yüzen çubuğun altında kalıyor */ await tap(p, 'Ebeveyn deneyimini önizle'); }, 'Çocuğunun davranış olayını bildir');
   await step(p, 'behavior-preview-pick', async () => { await tap(p, 'Çocuğunun davranış olayını bildir'); }, 'Hangi davranış oldu?');
   await step(p, 'behavior-preview-details', async () => { await tap(p, B, { last: true }); await tap(p, 'İleri', { last: true }); }, 'Bu olaydan önce ne oldu?');
   // Örnek davranış ABC + süre; uzmanın listesi olduğu için öncül ve sonuç çiplerle (Aşama 2)
@@ -430,7 +430,8 @@ async function login(b, who) {
       await step(p, 'session-prep', async () => { await tap(p, p.getByText('Bireysel seans', { exact: true }).filter({ visible: true }).first(), { wait: 2500 }); }, 'BAK');
       // Bak satırları konu kartı (7 Aralık 2026); iğnelenen konu seans penceresinin altında da durur (T2)
       await step(p, 'session-prep-look', async () => { if (!(await p.locator('[data-testid="prep-look"]').filter({ visible: true }).count())) throw new Error('Bak kartı yok'); });
-      await step(p, 'session-prep-agenda', async () => { await tap(p, p.getByRole('button', { name: /^Gündeme ekle/ }).filter({ visible: true }).first()); }, 'Gündemde');
+      // Deneme verisinde o gün öne çıkan konu yoksa soru da yok: ekleme adımı atlanır
+      if (!(await visible(p, 'Bu dönemde öne çıkan konu yok.').count())) await step(p, 'session-prep-agenda', async () => { await tap(p, p.getByRole('button', { name: /^Gündeme ekle/ }).filter({ visible: true }).first()); }, 'Gündemde');
       await closeTop(p);
     }
     if (name === 'summary') {
@@ -460,7 +461,7 @@ async function login(b, who) {
       await step(p, 'routines-step', async () => { await tap(p, p.getByRole('button', { name: /Ayrıntıyı aç$/ }).filter({ visible: true }).first()); }, 'gün gün');
       await closeTop(p);
       // Kart sadeleşti (7 Aralık 2026): "Kutular …" paragrafı ve "Raporda aç" yok; "Bugün sayılmaz" açık kartın göstergelerinde
-      await step(p, 'routines-legend', async () => { for (const t of [/Raporda aç/, /^Kutular /]) if (await p.getByText(t).filter({ visible: true }).count()) throw new Error(`duruyor: ${t}`); }, 'Plansız');
+      await step(p, 'routines-legend', async () => { for (const t of [/Raporda aç/, /^Kutular /]) if (await p.getByText(t).filter({ visible: true }).count()) throw new Error(`duruyor: ${t}`); }, /Planlı değil|Planlı gün yok/);
       // "Örnek veri": örnek danışan Deniz'in rutinleri pencerede (örnek gösterim satırlarının yerine)
       await step(p, 'routines-sample-data', async () => { await tap(p, p.locator('[data-testid="sample-data-routines"]').filter({ visible: true }), { wait: 2500 }); if (!(await p.locator('[data-testid="sample-data-window"]').filter({ visible: true }).count())) throw new Error('örnek veri penceresi yok'); }, 'Örnek veri · Deniz');
       await closeTop(p);

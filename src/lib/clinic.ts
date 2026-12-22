@@ -352,12 +352,14 @@ const legacy = (s: SuggestionInput): SuggestionInput => ({
 // Dönüş: paket olarak gitti mi (rutin v2 sütunları sunucuda yoksa görevler ayrı öneri olarak gider) ve taslak mı.
 // Sunucu, bekletilmeyen her taslağı gönderir. Göndermeden hemen önce taslaklar yeniden okunur; ekranda görülmemiş bir taslak varsa
 // (öteki cihaz ya da ekip eklediyse) gönderilmez, ekran listeyi yeniler.
-export class UnseenDrafts extends Error {}
+export class UnseenDrafts extends Error {
+  constructor() { super('Bu arada taslaklar değişmiş; aileye hiçbir şey gönderilmedi. Liste yenilendi, bakıp yeniden gönder.'); }
+}
 // Görülen taslakların anahtarı: kimlik + son değişiklik (öteki cihaz içeriğini değiştirdiyse de yeniden bakılır)
 export const draftKeys = (l: Suggestion[]) => l.filter((s) => s.status === 'draft').map((s) => `${s.id}|${s.updated_at ?? ''}`);
 export async function assertDraftsSeen(linkId: string, seen: string[]): Promise<void> {
   if (draftKeys(await listSuggestions(linkId)).some((k) => !seen.includes(k))) {
-    throw new UnseenDrafts('Bu arada taslaklar değişmiş; aileye hiçbir şey gönderilmedi. Liste yenilendi, bakıp yeniden gönder.');
+    throw new UnseenDrafts();
   }
 }
 

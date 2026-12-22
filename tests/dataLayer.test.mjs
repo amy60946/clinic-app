@@ -86,7 +86,7 @@ test('seans kaydı: işlev yoksa kayıt okunup tam yazılır; okunamazsa hiçbir
 
 test('öneriler sayfa sayfa okunur: eski taslak gönderim özetinin dışında kalmaz', async () => {
   setServer((q) => (q.table === 'clinic_task_suggestions' ? { data: Array.from({ length: Math.max(0, Math.min(q.range[1] + 1, 1100) - q.range[0]) }, (_, i) => ({ id: `s${q.range[0] + i}`, status: 'draft' })) } : {}));
-  assert.equal((await loadHomework(C, [], '2026-12-21')).drafts.length, 1100);
+  assert.equal((await loadHomework(C, [], '2026-12-21')).seen.drafts.length, 1100);
 });
 
 test('eski sunucuda tam yazma, kısmi deneme sürerken öteki cihazın yazdığını da korur', async () => {
@@ -103,10 +103,10 @@ test('eski sunucuda tam yazma, kısmi deneme sürerken öteki cihazın yazdığ�
 
 test('gönderirken ekranda görülmemiş taslak varsa aileye hiçbir şey gitmez', async () => {
   setServer((q) => (q.table === 'clinic_task_suggestions' ? { data: [{ id: 's1', status: 'draft', updated_at: 'b' }, { id: 'yeni', status: 'draft' }] } : {}));
-  await assert.rejects(sendHomework('l1', [], false, ['s1|b']), /taslaklar değişmiş/);
-  await assert.rejects(sendHomework('l1', [], false, ['s1|a', 'yeni|']), /taslaklar değişmiş/);
+  await assert.rejects(sendHomework('l1', [], false, { token: null, drafts: ['s1|b'] }), /taslaklar değişmiş/);
+  await assert.rejects(sendHomework('l1', [], false, { token: null, drafts: ['s1|a', 'yeni|'] }), /taslaklar değişmiş/);
   assert.ok(!calls.some((q) => q.rpc));
-  await sendHomework('l1', [], false, ['s1|b', 'yeni|']);
+  await sendHomework('l1', [], false, { token: null, drafts: ['s1|b', 'yeni|'] });
   assert.ok(calls.some((q) => q.rpc === 'care_plan_publish_selected'));
 });
 
@@ -115,4 +115,21 @@ test('eski sunucuda hazır gündem, bu arada öteki cihazın yazdığı gündemi
   setServer((q) => (q.table ? { data: n++ ? [{ session_id: 's3', attendees: [], agenda: theirs, homework: [] }] : [] } : {}));
   await saveRecordFields('s3', { worked: 'ben' }, { agenda: [{ text: 'hazır', done: false }] });
   assert.deepEqual(calls.at(-1).args.p.agenda, theirs);
+});
+
+test('imza: okumadan önce alınır, gönderirken verilir; değiştiyse hiçbir şey gitmez, işlev yoksa eski yol', async () => {
+  let reply = {};
+  setServer((q) => (q.rpc === 'care_plan_draft_token' ? { data: 'imza1' } : q.rpc === 'care_plan_publish_selected' ? (q.args.p_expected ? reply : {}) : {}));
+  const hw = await loadHomework(C, [], '2026-12-21');
+  assert.equal(calls[0].rpc, 'care_plan_draft_token');
+  assert.equal(hw.seen.token, 'imza1');
+  await sendHomework('l1', ['h'], false, hw.seen);
+  assert.deepEqual(calls.at(-1).args, { p_link_id: 'l1', p_hold: ['h'], p_expected: 'imza1' });
+  reply = { error: { code: 'P0001', message: 'x', hint: 'drafts_changed' } };
+  let n = calls.length;
+  await assert.rejects(sendHomework('l1', [], false, hw.seen), /taslaklar değişmiş/);
+  assert.equal(calls.length, n + 1);
+  reply = { error: { code: 'PGRST202', message: 'yok' } };
+  await sendHomework('l1', [], false, hw.seen);
+  assert.deepEqual(calls.at(-1).args, { p_link_id: 'l1', p_hold: [] });
 });
