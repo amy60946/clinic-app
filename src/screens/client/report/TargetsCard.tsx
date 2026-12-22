@@ -24,11 +24,21 @@ export default function TargetsCard({ t, link, readOnly, onChanged }: {
 }) {
   const rows = useMemo(() => targetRows(t), [t]);
   const free = useMemo(() => targetTopics(t).filter((x) => !targetOf(t, x)), [t]);
+  const [info, setInfo] = useState(false);
   const [sheet, setSheet] = useState<null | { topic: TargetTopic | null; edit: TTarget | null }>(null);
   if (!t.targets || (!rows.length && (readOnly || !free.length))) return null;
   return (
     <>
-      {rows.length > 0 && <Label>Sayısal hedefler</Label>}
+      {rows.length > 0 && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Label>Sayısal hedefler</Label>
+          <Pressable onPress={() => setInfo((x) => !x)} hitSlop={12} accessibilityRole="button" accessibilityState={{ expanded: info }}
+            accessibilityLabel={info ? 'Açıklamayı kapat' : 'Sayısal hedefler nasıl hesaplanır?'} testID="target-info" style={{ padding: 4, marginTop: 16 }}>
+            <Ionicons name={info ? 'information-circle' : 'information-circle-outline'} size={19} color={colors.ink} />
+          </Pressable>
+        </View>
+      )}
+      {rows.length > 0 && info && <Text style={[st.small, { marginBottom: 8 }]} accessibilityLiveRegion="polite" testID="target-info-text">{TARGET_NOTE}</Text>}
       {rows.length > 0 && (
         <Card style={{ gap: 0 }}>
           <View testID="report-targets">
@@ -52,7 +62,6 @@ export default function TargetsCard({ t, link, readOnly, onChanged }: {
               );
             })}
           </View>
-          <Text style={[st.small, { marginTop: 10 }]}>{TARGET_NOTE}</Text>
         </Card>
       )}
       {!readOnly && free.length > 0 && (

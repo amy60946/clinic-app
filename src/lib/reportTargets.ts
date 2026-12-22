@@ -10,7 +10,8 @@ export type TargetRow = {
   review: string; overdue: boolean; run: number; status: TargetStatus; text: string; good: boolean | null;
 };
 export const TARGET_COLUMNS = ['Konu', 'Başlangıç', 'Son dönem', 'Hedef ve ölçüt', 'Bakılacak gün', 'Durum'];
-export const TARGET_NOTE = 'Hedefleri uzman belirler. Başlangıç ve son dönem, raporda karşılaştırılan iki dönemin değeridir. Kayıtsız ve eksik kayıtlı haftalar hedefe ulaşmış sayılmaz.';
+// Kısa açıklama: ekranda (i) içinde, baskıda tablonun altında
+export const TARGET_NOTE = 'Başlangıç ve son dönem aile kayıtlarından hesaplanır. Kaydı eksik haftalar hedefe sayılmaz.';
 
 const num = (v: number) => String(v).replace('.', ',');
 export const measureUnit = (m: TTarget['measure']) => (m === 'duration' ? 'dakika' : m === 'rate' ? 'yüzde' : 'olay');
