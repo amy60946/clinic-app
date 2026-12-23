@@ -88,7 +88,7 @@
           "p": "Moyo adını kullanan başka şirketler ve uygulamalar da var. Bu sayfadaki Moyo, moyoapp.com.tr adresindeki çocuk rutini ve davranış takibi uygulamalarıdır; ötekilerle ilgisi yoktur."
         }
       ],
-      "moyo": "Moyo Ebeveyn tarayıcıdan ebeveyn.moyoapp.com.tr adresinde açılır. Moyo Oyun'un güncel indirme bilgisi moyoapp.com.tr/oyun sayfasındadır. Sorularınızı moyoapp.com.tr/destek üzerinden yazabilirsiniz."
+      "moyo": "Moyo Ebeveyn tarayıcıdan ebeveyn.moyoapp.com.tr adresinde açılır. Moyo Oyun'un güncel indirme bilgisi moyoapp.com.tr/oyun/indir sayfasındadır. Sorularınızı moyoapp.com.tr/destek üzerinden yazabilirsiniz."
     },
     {
       "slug": "cocuk-rutin-uygulamasi-secmek",
