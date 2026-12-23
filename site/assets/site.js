@@ -270,6 +270,16 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
     alan.addEventListener('touchcancel', function () { acik = false; birak(); });
   };
 
+  // Tek sütunda adımların boyu farklı: düğmeyle ya da parmakla geçince ‹ › satırı ekrandaki yerinde kalır, sayfa parmağın altından kaymaz.
+  var dar = window.matchMedia('(max-width: 900px)');
+  var yerinde = function (el, is) {
+    var once = el.getBoundingClientRect(), gorunur = dar.matches && once.bottom > 0 && once.top < window.innerHeight;
+    is();
+    if (!gorunur) return;
+    var fark = el.getBoundingClientRect().top - once.top;
+    if (fark) { var st = root.style, eski = st.scrollBehavior; st.scrollBehavior = 'auto'; window.scrollTo(window.scrollX, window.scrollY + fark); st.scrollBehavior = eski; }
+  };
+
   var OK_SOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>', OK_SAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>';
   var sekmeler = function (box, ad) {
     var hepsi = Array.prototype.slice.call(box.querySelectorAll('[role=tab]'));
@@ -319,9 +329,9 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
       Array.prototype.forEach.call(noktalar.children, function (n, j) { n.className = j === k ? 'on' : ''; });
       once.disabled = k === 0; sonra.disabled = k === L.length - 1;
     };
-    var adim = function (yon) { var L = canli(), k = secili(L) + yon; if (k >= 0 && k < L.length) sec(k); bildi(); };
+    var adim = function (yon) { var L = canli(), k = secili(L) + yon; if (k >= 0 && k < L.length) yerinde(pager, function () { sec(k); }); bildi(); };
 
-    // Yükseklik sabit: en uzun panel kadar yer ayrılır, sekme değişince altındaki bölümler zıplamaz. Yalnız genişlik değişince yeniden
+    // Geniş ekranda yükseklik sabit: en uzun panel kadar yer ayrılır, sekme değişince altındaki bölümler zıplamaz. Yalnız genişlik değişince yeniden
     // ölçülür (iPhone'da adres çubuğu küçülünce panel yeniden belirip kaybolmasın); görünen panelin girişi yeniden oynatılmaz.
     var sonW = -1;
     var olc = function (zorla) {
@@ -330,6 +340,7 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
       sonW = w;
       var P = canli().map(pan), max = 0;
       hepsi.forEach(function (t) { var p = pan(t); if (p) p.style.minHeight = ''; });
+      if (dar.matches) { kenar(); return; }   // tek sütunda eşitleme yok: kısa adımın altında yüzlerce piksel boşluk kalıyordu (23 Aralık 2026)
       P.forEach(function (p) {
         var gizli = p.hidden;
         if (gizli) { p.style.animation = 'none'; p.hidden = false; }

@@ -2,8 +2,10 @@
  "_not": "Moyo Ebeveyn sayfası metinleri (yap_m.py okur). Tur 2, 19 Kasım 2026: çocuk adımı gerçek hayatta yapar, oyunda işaretler (oyunda yapmaz); rutin 'planlanır' (kurulmaz); uygulamalar 'birbirine bağlı' (tek platform değil); çocuğun zorlandığı anın kaydı kendi adımında; aynı cümle sayfada iki kez ya da çatı sayfayla bire bir geçmez. Tur 3: alt ve açılış görseli a ile, 'Neden Moyo' başlığı ve kartları a ile sabitlendi. Tur 4, 19 Kasım 2026 (kullanıcı kararları): h1 a ile sabitlendi (alt bilgideki slogan da bu); 'zorlanılan an' yerine 'zorlandığı an' (cümlede 'çocuğunuzun zorlandığı an', kısa etikette 'Zorlandığı anı kaydedin'); kayıt ses kaydı gibi okunmasın: 'not edersiniz', 'yazılı not'. 'Neden Moyo' giriş cümlesi (neden_giris, grup nlead) rutini ve notu NEDEN tuttuğunuzu söyler; bölümün tasarımı (ndzn) her nedenin yanında ilgili ekranın yakın çekimini gösterir (neden_ekran: etiket, görselin alt metni; geniş ve kısa kırpım ayrı). Tur 5, 19 Kasım 2026: nlead a ve ndzn a sabitlendi; giriş kısaldı (neden_giris tek metin), neden_ekran'da alt yalnızca bütün ekranı ve büyütülen şeridi anlatır. Tur 7, 10 Aralık 2026 (kullanıcının listesi, Koordinatör iletisi): altı adım (yeni 3. adım Güneş Taşı ve ödül; 6. adım 'Kendi uzmanınızla', talep satırı), 'kart bilgisi gerekmez' ve 'Örnek veri' kalktı, SSS ilk 4 görünür + Dahası; Neden Moyo uzman kartı adımla tekrar etmesin diye fayda cümlesine çevrildi.",
  "baslik": "Moyo Ebeveyn · Rutin, davranış kaydı ve ilerleme takibi",
  "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. Moyo Ebeveyn ücretsizdir.",
- "h1": "Çocuğunuzun rutinini ve zorlandığı anları takip edin",
- "alt": "Günlük rutini planlayın, davranışları kaydedin, ilerlemeyi hafta hafta görün. Dilerseniz kendi uzmanınızla paylaşın.",
+ "oniz": [],
+ "slogan": "Çocuğunuzun rutinini ve zorlandığı anları takip edin",
+ "h1": "Eklediğiniz her rutin, oyunda çocuğunuz için bir macera olur.",
+ "alt": "Günlük rutini planlayın, çocuğunuzun zorlandığı anları kaydedin, ilerlemeyi hafta hafta görün. Dilerseniz kendi uzmanınızla paylaşın.",
  "ince": "Moyo Ebeveyn ücretsizdir.",
  "isaretler": [
   "Reklam yok",
@@ -139,15 +141,15 @@
  "neden_ekran": {
   "rutin": {
    "yer": "rutin planı",
-   "alt": "Moyo Ebeveyn, hazır rutin ekranı: Güne hazır sabah rutini, Hangi günler sorusunda Hafta içi seçili, adımlar sırasıyla ve saatleriyle. Büyütülen bölüm: 07:00 Odanın perdesini aç, 07:05 Yatağını topla."
+   "alt": "Moyo Ebeveyn, sabah rutini ekranı: adımlar sırasıyla ve saatleriyle. 07:00 Odanın perdesini aç, 07:05 Yatağını topla."
   },
   "kayit": {
    "yer": "davranış kaydı",
-   "alt": "Moyo Ebeveyn, davranış kaydı ekranı: kimle ilgili, ne zaman, öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu. Büyütülen bölüm, Ne yaşandı: Ağladı, tableti bırakmak istemedi."
+   "alt": "Moyo Ebeveyn, davranış kaydı ekranı. Öncesinde ne oldu: Tablet süresi bitti, kapatması istendi. Ne yaşandı: Ağladı, tableti bırakmak istemedi."
   },
   "uzman": {
    "yer": "isteğe bağlı",
-   "alt": "Moyo Uzman, uzmanın ekranı: ev rutinlerinin adımları son 7 gün boyunca gün gün işaretli. Büyütülen satır: Yatağını topla adımının son 7 günü."
+   "alt": "Moyo Uzman, uzmanın ekranı: rutin adımlarının haftalara göre ilerlemesi, her adımın yanında yüzdesi. Yatağını topla: yüzde 75."
   }
  },
  "neden_bag": "Yaklaşımımızın dayandığı araştırmalar",
