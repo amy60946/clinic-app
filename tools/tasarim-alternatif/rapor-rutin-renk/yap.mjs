@@ -59,6 +59,22 @@ const r1 = (w = W) => `${lej(true)}${colored(t.routines.lines, w)}${adimBas}<div
 const r2 = kart(`${lej(false)}${chartSvg(routineChart(t.routines.lines, t.weeks, W))}${adimBas}${groups.map((g) => kutu(g, false)).join('')}`);
 const r3 = `<div class="tel"><div class="bol"><b>2</b> Rutin adımları</div>${groups.map((g) => `<div class="kart ayri"><div class="kb3"><i style="background:${g.c}"></i><span><b>${esc(g.l.title)}</b><span class="k">${g.steps.length} adım</span></span><b class="n">${last4(g)}</b></div>${colored([{ ...g.l, style: 'solid' }], W)}${g.steps.map(step).join('')}</div>`).join('')}</div>`;
 
+/* A4: A1 + A3. Kapalı satırda rutinin çizgisi (aynı %0–100 ölçeği), ötekiler arkada soluk gri; dokununca eksenli grafik ve adımlar */
+const ab4 = (g, son) => { const w = g.steps.flatMap((s) => (son ? s.weekAP.slice(-4) : s.weekAP.slice(0, 4))); return pct(w.reduce((x, v) => x + v.a, 0), w.reduce((x, v) => x + v.p, 0)); };
+const yol = (l, x, y) => { let d = ''; l.rates.forEach((v, k) => { if (v !== null) d += `${d && l.rates[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)}`; }); return d; };
+function vurgu(g, W, H, eksen) {
+  const L = eksen ? 34 : 3, R = eksen ? 10 : 6, U = eksen ? 10 : 5, D = eksen ? 34 : 5, n = t.weeks.length;
+  const x = (k) => L + (k * (W - L - R)) / (n - 1), y = (v) => U + (H - U - D) * (1 - v / 100);
+  let s = '';
+  for (const v of eksen ? [0, 50, 100] : [0, 100]) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E6E6EA"/>${eksen ? `<text x="${L - 6}" y="${y(v) + 4}" font-size="10.5" fill="#4A4670" text-anchor="end">%${v}</text>` : ''}`;
+  for (const o of groups) if (o !== g) s += `<path d="${yol(o.l, x, y)}" fill="none" stroke="#C9C9D0" stroke-width="1.2"/>`;
+  s += `<path d="${yol(g.l, x, y)}" fill="none" stroke="${g.c}" stroke-width="2.8" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(g.l.rates.at(-1))}" r="3.8" fill="${g.c}"/>`;
+  if (eksen) { for (const k of [0, 3, 7, 11]) s += `<text x="${x(k)}" y="${H - 18}" font-size="10.5" fill="#4A4670" text-anchor="middle">${k + 1}</text>`; s += `<text x="${L}" y="${H - 3}" font-size="10.5" fill="#4A4670">Hafta · gri çizgiler öteki rutinler</text>`;
+    for (const a of g.l.adds) s += `<line x1="${x(a.week)}" x2="${x(a.week)}" y1="${U}" y2="${H - D}" stroke="#6E6E73" stroke-dasharray="4 3"/><text x="${x(a.week) + 4}" y="${H - D - 5}" font-size="10.5" fill="#4A4670" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(a.step)} eklendi</text>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(g.l.title)} haftalık onay: ${g.l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${Math.round(v)}`}`).join(', ')}">${s}</svg>`;
+}
+const a4 = (acik) => `<div class="a4b"><span>Rutin</span><span>12 hafta</span><span>ilk 4 → son 4</span></div>${groups.map((g, i) => `<details class="a4${g.l.title === NONE ? ' dis' : ''}" ${acik || i === 0 ? 'open' : ''}><summary><span class="a4ad"><b>${esc(g.l.title)}</b><span class="k">${g.steps.length} adım</span></span><span class="a4c">${vurgu(g, 96, 34, false)}</span><span class="a4n"><span class="k">${ab4(g, false)} →</span> <b>${ab4(g, true)}</b></span><i class="ok4" aria-hidden="true"></i></summary><div class="a4i">${vurgu(g, W, 150, true)}${g.steps.map(step).join('')}</div></details>`).join('')}`;
+
 /* ---------- Bölüm 1: haftalık sütun ---------- */
 const niceMax = (m) => (m <= 4 ? 4 : [6, 8, 10, 12, 16, 20, 30, 40].find((v) => m <= v) ?? Math.ceil(m / 10) * 10);
 function bars(c, weeks, W) {
@@ -114,6 +130,9 @@ main{max-width:1240px;margin:0 auto;padding:36px 20px 80px}h1{font-size:28px;lin
 .g1{display:flex;gap:3px;height:20px;margin:2px 0 4px}.g1 i{flex:1;max-width:22px;background:#E6E6E9;border-radius:3px;display:flex;align-items:flex-end;overflow:hidden}.g1 b{width:100%;background:#2F7D4A}.g1 i.yok{background:none;border-bottom:2px solid #C9C9CE;border-radius:0}
 .kutu{border-radius:12px;margin-top:12px;overflow:hidden;background:#FAFAFB;padding-bottom:6px}.kutu .st{background:none!important}.kutu .st+.st{border-top:1px solid #EBEBEC;border-radius:0}.kb{display:flex;align-items:center;gap:10px;padding:9px 10px;background:var(--b);font-size:14px}.kb>span,.kb3>span{flex:1;min-width:0}.kb .k,.kb3 .k{display:block}
 .renk{border:1.5px solid var(--c)}.renk.dis{border-style:dashed}.hd{display:flex;flex-direction:column;margin-bottom:10px}
+.a4b,.a4 summary{display:grid;grid-template-columns:minmax(0,1fr) 96px 86px 12px;gap:10px;align-items:center}.a4b{font-size:11.5px;color:var(--mut);padding:0 0 6px}.a4b span:last-child{text-align:right}
+.a4{border-top:1px solid #EBEBEC}.a4 summary{list-style:none;cursor:pointer;padding:11px 0;min-height:56px}.a4 summary::-webkit-details-marker{display:none}.a4 summary:focus-visible{outline:2px solid var(--ink);border-radius:8px}.a4ad b,.a4ad .k{display:block}.a4n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.a4n b{font-size:15px}
+.ok4{width:7px;height:7px;border:solid #5C5C5C;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);justify-self:center}.a4[open] .ok4{transform:rotate(-135deg)}.a4i{padding:2px 0 14px}.a4i .st{background:none!important;padding:6px 0}.a4[open] .a4c{visibility:hidden}
 .kb3{display:flex;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}.kb3 i{width:12px;height:12px;border-radius:4px}
 .genis .kutular{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;align-items:start}.genis .kutu{margin:0}
 body.gri .sira{filter:grayscale(1)}.dgm{position:sticky;top:10px;z-index:2;font:600 14px/1 inherit;font-family:inherit;border:0;border-radius:99px;background:var(--ink);color:#fff;padding:13px 18px;margin-top:14px;cursor:pointer}.dgm:focus-visible{outline:3px solid #1490C8;outline-offset:2px}
@@ -121,9 +140,12 @@ body.gri .sira{filter:grayscale(1)}.dgm{position:sticky;top:10px;z-index:2;font:
 const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapor: rutin adımları ve haftalık grafik seçenekleri</title><style>${css}</style></head><body><main>
 <h1>Rapor: rutin adımları ve haftalık grafik</h1><p>Aynı örnek veriyle bugünkü ekran ve seçenekler. Sayılar örnektir.</p>
 <button class="dgm" type="button" aria-pressed="false">Siyah beyaz baskı gibi göster</button>
-<h2>A. Rutin adımları</h2><p>Her seçenekte adımın durumu (Yerleşen, Desteğe ihtiyaç duyan) ve yeşil onay sütunları aynı kalır.</p>
+<h2>A4. A1 ile A3'ün birleşimi</h2><p>Kapalıyken her rutin tek satır: kendi çizgisi renkli, öteki rutinler arkada soluk gri. Bütün satırlar aynı ölçekte olduğu için karşılaştırma kalır. Satıra dokununca büyük grafiği ve adımları açılır.</p>
+<div class="sira">${fig('A4. Telefonda<span class="oner">Önerim</span>', 'İlk rutin açık gelir; ötekilere dokunup deneyin.', kart(a4(false)))}
+${fig('A4. Yazdır', 'Baskıda bütün rutinler açık basılır.', kart(a4(true)))}</div>
+<h2>A. Önceki seçenekler</h2><p>Her seçenekte adımın durumu (Yerleşen, Desteğe ihtiyaç duyan) ve yeşil onay sütunları aynı kalır.</p>
 <div class="sira">${fig('Bugün', 'Rutin adı küçük bir satır; adımlar tek liste gibi akıyor. Çizgiler yalnız deseniyle ayrılıyor.', bugun)}
-${fig('A1. Rutine renk ve kutu<span class="oner">Önerim</span>', 'Her rutinin bir rengi var; grafikteki çizgi, kutunun başlığı ve çerçevesi aynı renkte. Rutin dışı hep gri ve kesikli çerçeveli.', kart(r1()))}
+${fig('A1. Rutine renk ve kutu', 'Her rutinin bir rengi var; grafikteki çizgi, kutunun başlığı ve çerçevesi aynı renkte. Rutin dışı hep gri ve kesikli çerçeveli.', kart(r1()))}
 ${fig('A2. Yalnız kutu, renk yok', 'Gruplar kutuyla ayrılır, renk eklenmez. En sakin görünüm; grafikte çizgiyi bulmak bugünkü gibi zor.', r2)}
 ${fig('A3. Her rutin ayrı kart', 'Her rutinin kendi grafiği ve adımları bir arada. En net ayrım; sayfa uzar, rutinler tek grafikte karşılaştırılamaz.', r3)}</div>
 <div class="sira">${fig('A1, bilgisayarda', 'Geniş ekranda kutular iki sütun.', `<div class="tel"><div class="kart">${r1(700)}</div></div>`, 'genis bilg')}</div>
