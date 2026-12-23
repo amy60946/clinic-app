@@ -6,7 +6,7 @@ import { useAuth, authErrorText } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { errorText } from '../lib/errors';
 import { isRecentLoginRequired, DELETE_SOCIAL_TITLE, DELETE_SOCIAL_READY, REENTER_SOCIAL } from '../lib/accountDelete';
-import { askDelete, clearDeleteAsk, isSocialVerified } from '../lib/socialVerify';
+import { askDelete, clearDeleteAsk, isSocialVerified, onSocialDone } from '../lib/socialVerify';
 
 // Hesabı sil, son adım: Google ya da Apple ile açılmış hesap. Şifre yerine aynı yoldan yeniden giriş istenir,
 // aynı kişi olduğu denetlenir, silme ayrı bir dokunuştur. Web'de sayfa Google'a gider; dönünce HomeScreen bu pencereyi açar.
@@ -24,7 +24,10 @@ export default function SocialDeleteDialog({ visible, userId, email, apple, onCl
     if (!visible) return;
     setNote(''); setBusy(false); setVerified(false); code.current = '';
     // Apple'da kod yalnız bu pencerede alınır, önceki doğrulama yetmez
-    if (!apple) isSocialVerified(userId).then(setVerified);
+    if (apple) return;
+    const check = () => { isSocialVerified(userId).then(setVerified); };
+    check();
+    return onSocialDone(check);
   }, [visible, userId, apple]);
 
   const verify = async () => {
