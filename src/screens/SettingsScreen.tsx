@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../theme';
-import { Card, Label, Input, SmallButton } from '../components/ui';
+import { Card, Label, Input, SmallButton, Toggle } from '../components/ui';
 import { ClinicianMe, Client, Member, updateProfile, updateClinicName, listWorkspaces, createClinicWorkspace } from '../lib/clinic';
 import type { FamilyInvite } from '../lib/invites';
 import { useWorkspace } from '../lib/workspace';
@@ -17,6 +17,7 @@ import { LayoutToggle, isPad, tabletLabel, useLayout } from '../lib/layout';
 import TeamCard, { PersonalCodeCard } from './TeamCard';
 import { WorkspaceSheet, PERSONAL_LABEL } from './WorkspaceSheet';
 import { NudgeSettings } from './NudgeParts';
+import { useMarketingConsent } from '../lib/marketingConsent';
 import InvitesCard from './invite/InvitesCard';
 import PasswordChange from './PasswordChange';
 import { useAuth } from '../lib/auth';
@@ -146,6 +147,14 @@ export default function SettingsScreen({
   const waiting = invites ? invites.filter((i) => ['sent', 'opened', 'claimed'].includes(i.status)).length : 0;
   const hasClinic = !solo || me.workspaces !== undefined;
   const notifOn = !!nudges;
+  const promo = useMarketingConsent();
+  const savePromo = async (on: boolean) => {
+    try {
+      if (await promo.save(on)) track('marketing.consent', { on });
+    } catch (e) {
+      Alert.alert('Kaydedilemedi', errorText(e));
+    }
+  };
 
   const groups: Row[][] = [
     [
@@ -158,7 +167,8 @@ export default function SettingsScreen({
       { key: 'plan', icon: 'ribbon-outline', title: 'Üyelik', value: planText(me), on: onPlans },
     ],
     [
-      ...(notifOn ? [{ key: 'notifications', icon: 'notifications-outline' as const, title: 'Bildirimler', value: 'Hatırlatmalar ve ipuçları', on: () => go('notifications') }] : []),
+      ...(notifOn || promo.consent ? [{ key: 'notifications', icon: 'notifications-outline' as const, title: 'Bildirimler',
+        value: notifOn ? 'Hatırlatmalar ve ipuçları' : promo.consent?.title ?? '', on: () => { promo.load(); go('notifications'); } }] : []),
       { key: 'invites', icon: 'mail-outline', title: 'Davetlerim', value: waiting > 0 ? `${waiting} yanıt bekliyor` : undefined, on: () => go('invites') },
       { key: 'clients', icon: 'people-outline', title: 'Danışanlar', value: `${clients.length}`, on: () => go('clients') },
       // Görünüm (7 Aralık 2026): renk seçimi her platformda; iPad'de ayrıca web / iPad düzeni
@@ -294,7 +304,21 @@ export default function SettingsScreen({
           </>
         );
       case 'notifications':
-        return <NudgeSettings userId={me.id} />;
+        return (
+          <>
+            {notifOn && <NudgeSettings userId={me.id} />}
+            {/* Tanıtım e-postası izni bildirim tercihi değildir: ayrı kart, metni sunucudan (ortak akislar.md 34) */}
+            {promo.consent && (
+              <Card style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={styles.promoTitle}>{promo.consent.title}</Text>
+                  <Text style={styles.small}>{promo.consent.body}</Text>
+                </View>
+                <Toggle value={promo.consent.on} onChange={savePromo} disabled={promo.busy} label={promo.consent.title} testID="marketing-consent" />
+              </Card>
+            )}
+          </>
+        );
       case 'invites':
         return <InvitesCard part="list" me={me} team={team} onChanged={onChanged} onItems={onInvites} />;
       case 'clients':
@@ -381,6 +405,7 @@ export default function SettingsScreen({
 }
 
 const styles = StyleSheet.create({
+  promoTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
   safe: { flex: 1, ...pageBg },
   scroll: { padding: 16, paddingTop: 8, paddingBottom: 48, flexGrow: 1 },
   column: { width: '100%', maxWidth: 640, alignSelf: 'center' },

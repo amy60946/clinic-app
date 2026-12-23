@@ -97,12 +97,18 @@ export function Segmented<T extends string>({
 }
 
 // ParentApp ile aynı açma/kapama düğmesi
-export function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ value, onChange, disabled, label, testID }: {
+  value: boolean; onChange: (v: boolean) => void; disabled?: boolean; label?: string; testID?: string;
+}) {
   return (
     <Pressable
       onPress={() => { tick(); onChange(!value); }}
+      disabled={disabled}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
+      aria-disabled={!!disabled}
+      accessibilityLabel={label}
+      testID={testID}
       style={{ width: 46, height: 28, borderRadius: 14, backgroundColor: value ? colors.ink : colors.faint, padding: 3, justifyContent: 'center' }}
     >
       <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: value ? colors.onInk : colors.white, alignSelf: value ? 'flex-end' : 'flex-start' }} />
