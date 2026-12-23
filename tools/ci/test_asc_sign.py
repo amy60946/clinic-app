@@ -78,6 +78,12 @@ class Gelistirme(unittest.TestCase):
             self.temizle(apple, once, [b'onceden'])
             self.assertEqual(apple.silinen, [])
 
+    def test_anahtar_zinciri_okunamazsa_kayit_yazilmaz(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(a.subprocess, 'run', side_effect=a.subprocess.CalledProcessError(1, 'security')):
+            yol = os.path.join(d, 'once.json')
+            with self.assertRaises(a.subprocess.CalledProcessError): a.dev_snapshot(yol)
+            self.assertFalse(os.path.exists(yol))   # kayıt yoksa dev_cleanup hiçbir şey silmez
+
 
 if __name__ == '__main__':
     unittest.main()
