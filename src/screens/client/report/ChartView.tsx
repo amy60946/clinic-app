@@ -60,7 +60,7 @@ const draw = (chart: Chart, only?: 'data' | 'rest') => (
 // dar ekranda küçülür; CLAUDE.md "Yoga kuralları"). Grafiğin metin karşılığı accessibilityLabel'da (rapor.md §2.5).
 export default function ChartView({ make }: { make: (width: number) => Chart }) {
   const [w, setW] = useState(0);
-  const chart = w ? make(Math.max(260, w)) : null;
+  const chart = w ? make(Math.max(240, w)) : null;
   return (
     <View onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))} accessible accessibilityRole="image" accessibilityLabel={chart?.alt ?? ''}
       style={{ width: '100%', height: chart ? chart.h : 170 }}>

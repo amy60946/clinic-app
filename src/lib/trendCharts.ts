@@ -251,6 +251,22 @@ function addMarks(s: Shape[], marks: [number, string[]][], W: number, base: numb
   });
 }
 
+// Tek rutinin grafiğinde (§16.1) "eklendi" yazıları iki satıra yerleşir ve birbirine binmez; yer yoksa kısalır, yine yoksa yalnız çizgi kalır
+function addFocusMarks(s: Shape[], marks: [number, string[]][], W: number, base: number, titleW: number) {
+  const end = [titleW, 0];   // satır başına son yazının bittiği yer
+  for (const [mx, steps] of [...marks].sort((a, b) => a[0] - b[0])) {
+    const right = mx > W * 0.6;
+    const room = end.map((e) => (right ? mx - 4 - e : mx + 4 >= e ? W - mx - 4 : 0));
+    const i = room[0] >= room[1] ? 0 : 1, max = fitChars(room[i]) - ' eklendi'.length;
+    const many = `${steps.length} adım eklendi`;
+    const label = steps.length === 1 && max >= 8 ? `${steps[0].length > max ? `${steps[0].slice(0, max - 1)}…` : steps[0]} eklendi` : many.length <= max + ' eklendi'.length ? many : '';
+    s.push({ t: 'line', x1: mx, y1: label ? 4 + i * 13 : 26, x2: mx, y2: base, stroke: MED, w: 1.2, dash: '4 4' });
+    if (!label) continue;
+    s.push({ t: 'text', x: mx + (right ? -4 : 4), y: 12 + i * 13, s: label, size: 10.5, fill: NEUTRAL, anchor: right ? 'end' : 'start' });
+    end[i] = right ? mx + 4 : mx + 8 + label.length * 5.8;
+  }
+}
+
 export function dailyRoutineChart(lines: (Pick<RoutineLine, 'title' | 'style' | 'daily'> & { addDays?: RoutineLine['addDays'] })[], days: string[], today: string, W = PRINT_W): Chart {
   const H = 196, base = H - 30;
   const TOP = PAD_T + 14;
@@ -318,7 +334,7 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   // aynı haftada eklenen adımlar tek işaret ("2 adım eklendi")
   const adds = new Map<number, string[]>();
   for (const l of focus ? [focus.line] : lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
-  addMarks(s, [...adds.entries()].map(([wk, steps]) => [x(wk), steps]), W, base, 130);
+  (focus ? addFocusMarks : addMarks)(s, [...adds.entries()].map(([wk, steps]) => [x(wk), steps]), W, base, 130);
   s.push({ t: 'text', x: 0, y: 10, s: 'Haftalık onay oranı (%)', size: 10.5, fill: NEUTRAL, anchor: 'start' });
   const ends: { x: number; y: number; s: string }[] = [];
   const drawn = focus ? [...lines.filter((l) => l.id !== focus.line.id), focus.line] : lines;

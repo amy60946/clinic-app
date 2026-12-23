@@ -92,3 +92,13 @@ test('gün görünümü baskısı: beşten çok rutinde bütün adımlar uzmanda
   for (let i = 0; i < 6; i++) assert.equal(html.split(`<div class="ad">Adım ${i}</div>`).length - 1, 1, `Adım ${i}`);
   assert.ok(html.lastIndexOf('Aynı ad</h4>') < html.indexOf('Rutin dışı adımlar</h4>'));
 });
+
+test('"eklendi" yazıları tek rutinin grafiğinde birbirine ve eksen başlığına binmez', () => {
+  const t = trend(), l = t.routines.lines[0];
+  for (const W of [240, 320, 640]) for (const wk of [[3, 10], [1, 2, 3], [9, 10, 11], [5]]) {
+    const line = { ...l, adds: wk.map((week) => ({ week, step: '10 dakika kitap oku' })) };
+    const c = routineChart([line], t.weeks, W, { line, color: ROUTINE_HUES[0] });
+    const box = c.shapes.filter((s) => s.t === 'text' && (s.s.endsWith('eklendi') || s.s.startsWith('Haftalık onay'))).map((s) => { const w = s.s.length * 5.3; return { y: s.y, l: s.anchor === 'end' ? s.x - w : s.x, r: s.anchor === 'end' ? s.x : s.x + w }; });
+    box.forEach((a, i) => { assert.ok(a.l >= 0 && a.r <= W, `${W} ${wk}`); box.slice(i + 1).forEach((b) => assert.ok(Math.abs(a.y - b.y) >= 11 || a.r <= b.l || b.r <= a.l, `${W} ${wk}`)); });
+  }
+});
