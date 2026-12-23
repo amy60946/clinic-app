@@ -135,14 +135,16 @@ def cleanup(p8, info_path):
 # --- Geliştirme sertifikası: Xcode otomatik imzası her işte bir tane açar. Yalnız bu işin kendi anahtar zincirine eklenmiş
 # olan iptal edilir: arşivden önce zincirdeki sertifikalar yazılır (dev_snapshot), iş bitince yeni gelenler bulunur (dev_cleanup).
 def local_dev_certs():
-    pem = subprocess.run(['security', 'find-certificate', '-a', '-c', 'Created via API', '-p'], capture_output=True, text=True).stdout
+    pem = subprocess.run(['security', 'find-certificate', '-a', '-c', 'Created via API', '-p'],
+                         capture_output=True, text=True, check=True).stdout   # sorgu düşerse boş liste sanılmasın: hiçbir şey iptal edilmez
     return {fingerprint(b) for b in re.findall(r'-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----', pem, re.S)}
 
 def fingerprint(b64):
     return hashlib.sha256(base64.b64decode(b64)).hexdigest()
 
 def dev_snapshot(path):
-    open(path, 'w').write(json.dumps(sorted(local_dev_certs())))
+    certs = sorted(local_dev_certs())
+    open(path, 'w').write(json.dumps(certs))
 
 def dev_cleanup(p8, path):
     if not os.path.exists(path): return   # arşive gelinmemiş
