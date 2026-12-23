@@ -397,8 +397,8 @@ const styles = StyleSheet.create({
   or: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   orLine: { flex: 1, height: 1, backgroundColor: colors.line },
   google: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
-  googleText: { fontSize: 16, fontWeight: '600', color: colors.ink },
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#747775' },   // Google'ın "light" düğmesi: koyu görünümde de aynı
+  googleText: { fontSize: 16, fontWeight: '600', color: '#1F1F1F' },
   safe: { flex: 1, ...pageBg },
   scroll: { padding: 24, paddingTop: 8, flexGrow: 1 },
   column: { width: '100%', maxWidth: 440, alignSelf: 'center' },

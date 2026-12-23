@@ -344,6 +344,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: cur } = await supabase.auth.getSession();
     if (cur.session && !hasPassword(cur.session.user)) {
       const kind = accountKind(await supabase.rpc('account_kind'));
+      // Yanıt gelene kadar hesap değiştiyse bu yanıt başkasınındır
+      const { data: now } = await supabase.auth.getSession();
+      if (now.session?.user.id !== cur.session.user.id) return;
       if (kind === 'none') return setGoogleUid(cur.session.user.id);
       if (kind !== 'parent') {
         await supabase.auth.signOut({ scope: 'local' });
