@@ -1,9 +1,9 @@
 // Rutin satırları (A4) ve haftalık sütun (B2): ortak sozlesme/rapor.md §16
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTrend } from '../src/lib/trendCore.ts';
+import { buildTrend, buildDayView } from '../src/lib/trendCore.ts';
 import { sampleTrendInput } from '../src/lib/trendSample.ts';
-import { routineGroups } from '../src/lib/routineGroups.ts';
+import { routineGroups, backLines } from '../src/lib/routineGroups.ts';
 import { behaviorChart, routineChart, routineSpark, BAR, INK, ROUTINE_HUES, ROUTINE_NONE, ROUTINE_REST } from '../src/lib/trendCharts.ts';
 import { buildTrendHtml } from '../src/lib/trendHtml.ts';
 
@@ -25,8 +25,14 @@ test('her adım bir kez, kendi rutininin altında; rutin dışı en sonda ve gri
 test('renk sıraya değil kimliğe bağlı; dörtten çok rutin de satır olur, renk yinelenmez', () => {
   const R = split(2).routines, c = (r) => Object.fromEntries(routineGroups(r).map((g) => [g.line.id, g.color]));
   assert.deepEqual(c({ ...R, lines: [...R.lines].reverse() }), c(R));
-  const l = R.lines[0], many = { ...R, lines: ['a', 'b', 'c', 'd'].map((id) => ({ ...l, id })), hidden: [{ ...l, id: 'e' }] };
-  assert.deepEqual(routineGroups(many).map((g) => g.color), [...ROUTINE_HUES, INK, INK]);
+  const l = R.lines[0], many = { ...R, order: ['a', 'b', 'c', 'd', 'e'], lines: ['a', 'b', '__none', 'c'].map((id) => ({ ...l, id })), hidden: [{ ...l, id: 'd' }, { ...l, id: 'e' }] };
+  assert.deepEqual(backLines(routineGroups(many)).map((x) => x.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(routineGroups(many).map((g) => g.color), [...ROUTINE_HUES, INK, INK, ROUTINE_NONE]);
+  // dönem değişince renk değişmez: yeni başlayan rutin kısa dönemde de uzun dönemde de aynı renkte
+  const at = (weeks) => c(buildTrend({ ...input, tasks: input.tasks.map((s, i) => ({ ...s, routine_id: `r${3 - (i % 3)}`, routine_title: `R${i % 3}`, end_date: i % 3 === 0 ? '2026-10-20' : null })), today: TODAY, weeks, child: 'Deniz' }).routines);
+  const short = at(4), long = at(12);
+  assert.ok(Object.keys(long).length > Object.keys(short).length);
+  for (const id of Object.keys(short)) assert.equal(short[id], long[id]);
 });
 
 test('oran çifti Bulgu ile aynı karşılaştırma; kısa dönemde yok', () => {
@@ -53,14 +59,19 @@ test('haftalık sütun: 0 nokta, kayıt yok kısa çizgi, eksik hafta taralı; d
   assert.equal(wide.filter((s) => s.t === 'path' && s.d.endsWith('Z') && s.fill === '#FFFFFF').length, 1);
   const nums = (s) => s.filter((x) => x.t === 'text' && x.halo).map((x) => x.s);
   assert.equal(nums(wide).length, 10); assert.deepEqual(nums(at(200)), ['12', '4']);
+  const zero = behaviorChart({ ...c, hollow: c.values.map((v) => v === 0) }, t.weeks, 'u').shapes.find((s) => s.t === 'circle' && s.r === 3.2);
+  assert.equal(zero.fill, '#FFFFFF'); assert.equal(zero.stroke, BAR);
+  // en yüksek ve son değer yan yana ve yakınsa yazılar üst üste binmez
+  const near = behaviorChart({ ...c, values: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 100, 99] }, t.weeks, 'u', 200).shapes.filter((x) => x.halo);
+  assert.equal(near.length, 2); assert.ok(near[1].y - near[0].y >= 11);
   assert.ok(!behaviorChart(c, t.weeks, 'a').shapes.some((s) => s.t === 'path' && s.d.endsWith('Z')));
 });
 
 test('sütun ve değer yazıları grafiğin içinde kalır (4–26 hafta, dar ve geniş)', () => {
   for (const weeks of [4, 8, 12, 16, 26]) for (const W of [260, 320, 640]) for (const b of trend({}, weeks).behaviors.filter((x) => !x.daily)) {
     for (const goal of [null, { value: 12.5 }]) for (const s of behaviorChart({ ...b, target: goal }, trend({}, weeks).weeks, 'u', W).shapes) {
-      if (s.t !== 'text' || !(s.halo || s.s.startsWith('Hedef '))) continue;
-      const w = s.s.length * 5.9; const [l, r] = s.anchor === 'middle' ? [s.x - w / 2, s.x + w / 2] : [s.x, s.x + w];
+      if (s.t !== 'text' || !(s.halo || s.s.startsWith('Hedef ') || /^\d+ \S+$/.test(s.s))) continue;
+      const w = s.s.length * 5.4; const [l, r] = s.anchor === 'middle' ? [s.x - w / 2, s.x + w / 2] : s.anchor === 'end' ? [s.x - w, s.x] : [s.x, s.x + w];
       assert.ok(l >= 0 && r <= W + 1 && s.y > 8, `${weeks} ${W} ${s.s} ${l} ${r} ${s.y}`);
     }
   }
@@ -71,4 +82,13 @@ test('uzman baskısında rutin kartları, ailede dambıl', () => {
   const u = buildTrendHtml(t, { ...o, view: 'u' }), a = buildTrendHtml(t, { ...o, view: 'a' });
   assert.equal(u.split('class="g1k rg"').length - 1, routineGroups(t.routines).length);
   assert.ok(!u.includes('İlk 4 hafta ○')); assert.ok(a.includes('İlk 4 hafta ○') && !a.includes('class="g1k rg"'));
+});
+
+test('gün görünümü baskısı: beşten çok rutinde bütün adımlar uzmanda; rutin dışı en sonda', () => {
+  const tasks = Array.from({ length: 6 }, (_, i) => ({ ...input.tasks[0], id: `x${i}`, title: `Adım ${i}`, start_date: '2026-12-10', routine_id: i ? `r${i}` : null, routine_title: i ? 'Aynı ad' : null }));
+  const t = buildDayView({ ...input, tasks, completions: [], today: TODAY, child: 'Deniz' }).trend;
+  assert.equal(t.mode, 'days');
+  const html = buildTrendHtml(t, { child: 'Deniz', age: '7 yaş', clinician: 'Dr.', prepared: TODAY, view: 'u' });
+  for (let i = 0; i < 6; i++) assert.equal(html.split(`<div class="ad">Adım ${i}</div>`).length - 1, 1, `Adım ${i}`);
+  assert.ok(html.lastIndexOf('Aynı ad</h4>') < html.indexOf('Rutin dışı adımlar</h4>'));
 });

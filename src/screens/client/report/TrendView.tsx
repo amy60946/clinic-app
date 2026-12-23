@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, glass } from '../../../theme';
@@ -9,7 +9,7 @@ import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import { actionPlan, numberTables } from '../../../lib/reportPlan';
 import { longDate } from '../../../lib/trendText';
 import ChartView, { MiniChart } from './ChartView';
-import { routineGroups, type RoutineGroup } from '../../../lib/routineGroups';
+import { routineGroups, backLines, type RoutineGroup } from '../../../lib/routineGroups';
 import { behaviorRows, routineRows, stepRows } from '../../../lib/reportStrips';
 import { HDStrip, HDLegend } from '../../../components/HDStrip';
 import { G1Strip, G1Mark, CountToggle } from '../../../components/G1';
@@ -108,6 +108,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
             {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
               : t.routines.family.length > 0 && <Family lines={t.routines.family} />}
             {!u && <Dumbbells steps={t.routines.steps} view={view} />}
+            {u && (t.routines.stepEvaluation.length > 0 || t.routines.stepAdvice.length > 0) && <Text style={st.kicker}>Adımlar</Text>}
             {u && <EvalAdvice evaluation={t.routines.stepEvaluation} advice={t.routines.stepAdvice} />}
             {u && !t.short && <Details details={t.routines.details} />}
           </View>
@@ -340,8 +341,9 @@ function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string 
       : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
     c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)${u ? '' : ', veri çizgisi burada kesilir'}` : null,
     c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
-    c.hollow.some((h, k) => h && c.values[k] !== null) ? (u ? 'taralı: eksik kayıt haftası' : 'içi boş: eksik kayıt haftası') : null,
-    u && c.values.some((v) => v === 0) ? '●: 0 olay' : null,
+    c.hollow.some((h, k) => h && c.values[k] !== null && (!u || c.values[k] !== 0)) ? (u ? 'taralı: eksik kayıt haftası' : 'içi boş: eksik kayıt haftası') : null,
+    u && c.values.some((v, k) => v === 0 && !c.hollow[k]) ? '●: 0 olay' : null,
+    u && c.values.some((v, k) => v === 0 && c.hollow[k]) ? '○: 0 olay, eksik kayıt haftası' : null,
     u && c.values.some((v) => v === null) ? 'kısa çizgi: kayıt yok' : null,
     u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
   ].filter(Boolean);
@@ -470,6 +472,7 @@ const STEP_TONE: Record<string, { bg: string; fg: string }> = {
 };
 function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: TrendReport }) {
   const groups = React.useMemo(() => routineGroups(R), [R]);
+  const back = backLines(groups), narrow = useWindowDimensions().width < 360;   // çok dar ekranda ad küçük grafikten önce gelir
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const isOpen = (g: RoutineGroup, i: number) => open[g.line.id] ?? i === 0;
   const weekly = groups.some((g) => !g.line.dayAP), days = groups.some((g) => !!g.line.dayAP);
@@ -489,7 +492,8 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
       )}
       {groups.map((g, i) => {
         const { line: l, steps, color, ab } = g, on = isOpen(g, i);
-        const sub = `${steps.length} adım`;
+        // karışık dönemde (yeni rutin) sayımın dönemi satırda yazar: başlıktaki "ilk 4 → son 4 hafta" ona ait değil
+        const sub = `${steps.length} adım${l.dayAP && weekly ? ' · son 14 gün' : ''}`;
         const say = l.dayAP ? (l.count ? `${l.count.p} planlı adımın ${l.count.a} tanesi onaylandı` : 'planlı gün yok')
           : ab ? `ilk 4 hafta ${ab[0].replace('%', 'yüzde ')}, son 4 hafta ${ab[1].replace('%', 'yüzde ')}` : 'karşılaştırma için az veri';
         return (
@@ -500,7 +504,7 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
                 <Text style={st.rgName} numberOfLines={2}>{l.title}</Text>
                 <Text style={st.key}>{sub}</Text>
               </View>
-              {!l.dayAP && !on && <View style={st.rgSpark}><MiniChart chart={routineSpark(R.lines, { line: l, color })} /></View>}
+              {!l.dayAP && !on && !narrow && <View style={st.rgSpark}><MiniChart chart={routineSpark(back, { line: l, color })} /></View>}
               <Text style={st.rgNum}>{l.dayAP ? <Text style={st.rgStrong}>{l.count ? `${l.count.a} / ${l.count.p}` : '—'}</Text>
                 : ab ? <>{`${ab[0]} → `}<Text style={st.rgStrong}>{ab[1]}</Text></> : 'az veri'}</Text>
               <Ionicons name={on ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} style={st.rgChev} />
@@ -509,8 +513,8 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
               <View style={st.rgBody}>
                 {l.dayAP ? <RoutineStrip l={l} t={t} /> : (
                   <>
-                    <ChartView make={(w) => routineChart(R.lines, t.weeks, w, { line: l, color })} />
-                    {R.lines.some((x) => x.id !== l.id) && <Text style={st.key}>gri çizgiler: öteki rutinler</Text>}
+                    <ChartView make={(w) => routineChart(back, t.weeks, w, { line: l, color })} />
+                    {back.some((x) => x.id !== l.id) && <Text style={st.key}>gri çizgiler: öteki rutinler</Text>}
                   </>
                 )}
                 {steps.map((s) => (s.marks ? <StepDay key={s.id} s={s} t={t} /> : <StepWeek key={s.id} s={s} t={t} />))}
@@ -521,7 +525,7 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
       })}
       {shown((g) => g.steps.some((s) => !s.marks)) && <>
         <G1Legend long />
-        <Text style={st.key}>{`Her sütun bir hafta: planlı günlerin ne kadarı onaylandı. Adımın sağındaki sayı son 4 haftanın.${t.n > WEEKS_MAX ? ` Sütunlar son ${WEEKS_SHOWN} haftayı gösterir.` : ''}`}</Text>
+        <Text style={st.key}>{`Her sütun bir hafta: planlı günlerin ne kadarı onaylandı. Adımın sağındaki sayı son 4 haftanın. İlk 4 → son 4 hafta oranı ve sınıf, adım dönemde en az 8 hafta izlendiyse ve iki uçta da en az 10 planlı gün varsa yazılır; yoksa "az veri".${t.n > WEEKS_MAX ? ` Sütunlar son ${WEEKS_SHOWN} haftayı gösterir.` : ''}`}</Text>
       </>}
       {days && shown((g) => g.steps.some((s) => !!s.marks)) && <G1Legend long={false} today={t.dailyDays.includes(t.today)} />}
     </View>

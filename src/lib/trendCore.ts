@@ -191,6 +191,7 @@ export type StepRow = {
 };
 export type RoutineSection = {
   lines: RoutineLine[]; hidden: RoutineLine[];
+  order: string[];   // bütün rutin kimlikleri (seçili dönemden bağımsız): süren önce, eski başlayan önce; rutin renginin sırası (§16.1)
   evaluation: string[]; advice: string[];
   steps: StepRow[]; stepEvaluation: string[]; stepAdvice: string[];
   details: Detail[]; family: string[];
@@ -1025,7 +1026,14 @@ export function buildTrend(r: TrendInput): TrendReport {
       anyReason ? `"Yapamam" nedeni: Zor ${reasons.hard} · Vakit yok ${reasons.no_time} · İstemedim ${reasons.did_not_want} · Başka ${reasons.other} · Boş ${blank}.` : '"Yapamam" nedeni boş: oyun nedeni sormuyor.',
       ...(hidden.length ? [`Grafikte gösterilmeyen rutinler: ${hidden.map((l) => l.title).join(', ')}.`] : []),
     ] });
-    return { lines, hidden, evaluation, advice, steps: rows, stepEvaluation, stepAdvice, details, family, compare };
+    const since = new Map<string, { on: boolean; from: string }>();
+    for (const t of r.tasks) {
+      if (!t.routine_id) continue;
+      const x = since.get(t.routine_id), on = !t.end_date || t.end_date >= r.today;
+      since.set(t.routine_id, { on: on || !!x?.on, from: x && x.from < t.start_date ? x.from : t.start_date });
+    }
+    const order = [...since].sort(([i, a], [j, b]) => Number(b.on) - Number(a.on) || a.from.localeCompare(b.from) || i.localeCompare(j)).map(([id]) => id);
+    return { lines, hidden, order, evaluation, advice, steps: rows, stepEvaluation, stepAdvice, details, family, compare };
   }
 
   /* --- Bölüm 3 · Zaman dağılımı (R10) --- */

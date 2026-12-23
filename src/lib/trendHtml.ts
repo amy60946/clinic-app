@@ -5,7 +5,7 @@
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
 import type { TrendReport, DailySeries, BehaviorCard, Detail, Tag, LogKind, RoutineSection, RoutineLine, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
 import type { PrepReport, PrepRow } from './prepCore.ts';
-import { routineGroups, type RoutineGroup } from './routineGroups.ts';
+import { routineGroups, backLines, type RoutineGroup } from './routineGroups.ts';
 import { weekCells } from './g1.ts';
 import { BAR, behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
@@ -88,7 +88,7 @@ function behaviorLegend(view: 'u' | 'a', phases: boolean): string {
   const items = view === 'u'
     ? [
       `${SYM.short} taralı: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı)`,
-      `${SYM.zero} 0 olay`,
+      `${SYM.zero} 0 olay (içi boş: eksik kayıt haftası)`,
       `${SYM.none} kayıt yok`,
       `${SYM.session} yapılan seans`,
       `${SYM.medianInk} dönem ortancası (${phases ? 'müdahale işaretleri arasında; yoksa ilk yarı / son yarı' : 'ilk yarı / son yarı'})`,
@@ -200,14 +200,16 @@ function g1Svg(cells: G1Cell[], numbers: boolean, alt: string): string {
 const g1Key = (c: Pick<G1Cell, 'v' | 'today'>, text: string) =>
   `<span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${G1_SLOT} ${G1_H + 2}" width="${G1_SLOT}" height="${G1_H + 2}" aria-hidden="true">${g1Mark(0, 1, c)}</svg> ${text}</span>`;
 
-function dayCard(l: RoutineLine, R: RoutineSection, t: TrendReport): string {
+function dayCard(l: RoutineLine, R: RoutineSection, t: TrendReport, view: 'u' | 'a'): string {
   const days = t.dailyDays;
   const renderRows = (title: string, rows: ReturnType<typeof routineRows>, numbers: boolean) =>
     rows.map(({ label, cells }) => `${label ? `<div class="alt">${label}</div>` : ''}${
       g1Svg(cells, numbers, `${title}: ${cells.map((c) => c.label).join('; ')}`)}`).join('');
   const strip = renderRows(l.title, routineRows(l, days, t.today), true);
   const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}</p>` : '';
-  const steps = R.steps.filter((s) => s.routineId === l.id && s.marks);
+  // aile baskısı adla eşleşir (içeriği değişmesin, §16); uzmanda aynı adlı iki rutin karışmaz
+  const steps = R.steps.filter((s) => s.marks && (view === 'u' ? s.routineId === l.id
+    : s.routine === l.title || (s.routine === 'Rutin dışı' && l.title === 'Rutin dışı adımlar')));
   const rows = steps.map((s) => `<div class="g1r"><div class="ad">${esc(s.title)}</div><div>${
     renderRows(s.title, stepRows(s, days, t.today), !!s.previous.length)}</div><div class="n">${
     s.markCount && s.markCount.p > 0 ? `${s.markCount.a} / ${s.markCount.p}` : '—'}</div></div>`).join('');
@@ -217,28 +219,28 @@ function dayCard(l: RoutineLine, R: RoutineSection, t: TrendReport): string {
 
 // Uzman baskısı (rapor.md §16.1): rutin başına kendi renkli grafiği ve yalnız o rutinin adımları; ekrandaki satırların hepsi açık
 const PRINT_WEEKS = 12;
-function weekCard(g: RoutineGroup, R: RoutineSection, t: TrendReport): string {
+function weekCard(g: RoutineGroup, back: RoutineLine[], t: TrendReport): string {
   const from = t.n > 16 ? t.n - PRINT_WEEKS : 0;
   const rows = g.steps.map((s) => {
     const cells = weekCells(s.weekAP.slice(from).map((w, k) => ({ ...w, start: t.weeks[from + k]?.start ?? String(k) })), null, 'gün');
     const ab = s.first !== null && s.last !== null ? `${pctT(s.first)} → <b>${pctT(s.last)}</b>` : '—';
     return `<div class="g1r"><div class="ad">${esc(s.title)}<small>${esc(s.cls ?? 'az veri')}</small></div><div>${
-      g1Svg(cells, false, `${s.title}: ${cells.map((c) => c.label).join('; ')}`)}</div><div class="n">${ab}</div></div>`;
+      g1Svg(cells, false, `${s.title}: ${cells.map((c) => c.label).join('; ')}`)}</div><div class="n">${ab}<small>son 4 hafta ${s.approved} / ${s.planned}</small></div></div>`;
   }).join('');
   return `<div class="g1k rg"><div class="rgb"><h4>${esc(g.line.title)} <span>${g.steps.length} adım</span></h4><div class="n">${
     g.ab ? `ilk 4 hafta ${g.ab[0]} → son 4 hafta <b>${g.ab[1]}</b>` : 'karşılaştırma için az veri'}</div></div><figure class="grafik">${
-    chartSvg(routineChart(R.lines, t.weeks, undefined, { line: g.line, color: g.color }))}</figure>${
+    chartSvg(routineChart(back, t.weeks, undefined, { line: g.line, color: g.color }))}</figure>${
     rows ? `<div class="g1l"><div class="g1r hd"><div>Adım</div><div>${from ? `Son ${PRINT_WEEKS} hafta` : 'Hafta hafta'}</div><div class="n">İlk 4 → son 4 hafta</div></div>${rows}</div>` : ''}</div>`;
 }
 function routineGroupsSection(R: RoutineSection, t: TrendReport, ekRef: (title: string, details: Detail[]) => string): string {
-  const groups = routineGroups(R), weekly = groups.some((g) => !g.line.dayAP);
+  const groups = routineGroups(R), back = backLines(groups), weekly = groups.some((g) => !g.line.dayAP);
   const legend = `<div class="lejant">${weekly ? `<span>renkli kalın çizgi: o rutin</span><span>ince gri: öteki rutinler</span>${groups.some((g) => g.line.adds.length) ? `<span>${SYM.added} adım eklendi</span>` : ''}` : ''}${
     g1Key({ v: 1 }, 'planlı günlerin hepsi onaylandı')}${g1Key({ v: 0.5 }, 'yarısı')}${g1Key({ v: 0 }, 'onay yok')}${g1Key({ v: null }, 'planlı gün yok')}</div>`;
-  const cards = groups.map((g) => (g.line.dayAP ? dayCard(g.line, R, t) : weekCard(g, R, t)));
-  const foot = weekly ? '<p class="dip"><b>İlk 4 hafta:</b> dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftada onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan). <b>az veri:</b> uçlardan birinde 10\'dan az planlı gün; oran ve sınıf yazılmaz.</p>' : '';
+  const cards = groups.map((g) => (g.line.dayAP ? dayCard(g.line, R, t, 'u') : weekCard(g, back, t)));
+  const foot = weekly ? '<p class="dip"><b>İlk 4 hafta:</b> dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftada onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan). <b>az veri:</b> adım dönemde 8 haftadan az izlendi ya da uçlardan birinde 10\'dan az planlı gün var; oran ve sınıf yazılmaz. <b>a / b:</b> son 4 haftada onaylanan / planlı gün.</p>' : '';
   const text = `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}${
     block(R.stepEvaluation.length > 1 ? 'Adımlar · bulgular' : 'Adımlar · bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Adımlar · öneriler' : 'Adımlar · öneri', R.stepAdvice)}`;
-  const head = '<div class="kbas"><div class="kad"><h3>Rutin rutin onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün; bütün grafikler aynı ölçekte</div></div></div>';
+  const head = '<div class="kbas"><div class="kad"><h3>Rutinlere göre onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün; bütün grafikler aynı ölçekte</div></div></div>';
   return section('2', 'Rutin adımları', `<div class="kart">${head}${legend}${cards[0] ?? ''}</div>`,
     `${cards.slice(1).map((c) => `<div class="kart">${c}</div>`).join('')}<div class="kart">${text}${foot}</div>`, ekRef('Rutin adımları', R.details));
 }
@@ -248,7 +250,7 @@ function routinesDaySection(R: RoutineSection, t: TrendReport, view: 'u' | 'a'):
   const days = t.dailyDays, hasToday = days.includes(t.today);
   const legend = `<div class="lejant">${g1Key({ v: 1 }, 'hepsi onaylandı')}${g1Key({ v: 0.5 }, 'bir kısmı')}${g1Key({ v: 0 }, 'planlı, onay yok')}${g1Key({ v: null }, 'planlı değil')}${
     hasToday ? g1Key({ v: null, today: true }, 'bugün (sayılmaz)') : ''}</div>`;
-  const cards = R.lines.map((l) => dayCard(l, R, t)).join('');
+  const cards = (view === 'u' ? routineGroups(R).map((g) => g.line) : R.lines).map((l) => dayCard(l, R, t, view)).join('');
   const text = view === 'u'
     ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}${
       block(R.stepEvaluation.length > 1 ? 'Adımlar · bulgular' : 'Adımlar · bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Adımlar · öneriler' : 'Adımlar · öneri', R.stepAdvice)}`
@@ -470,7 +472,7 @@ svg.hd1,svg.g1{display:block;max-width:100%;height:auto}
 .g1l{margin-top:6px}
 .g1r{display:grid;grid-template-columns:minmax(0,1fr) auto 124px;column-gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid #EEF0F4}
 .g1r.hd{font-size:8.5pt;color:#5A6274;font-weight:600;border-bottom:1px solid #D9DCE3}
-.g1r .ad small{display:block;color:#5A6274;font-size:8.5pt}.rg{margin:2px 0 4px}.rgb{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}.rgb span{font-weight:400;color:#5A6274;font-size:9pt}.rgb .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.g1r .n small{display:block;color:#5A6274;font-size:8pt;font-weight:400;white-space:nowrap}.g1r .ad small{display:block;color:#5A6274;font-size:8.5pt}.rg{margin:2px 0 4px}.rgb{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}.rgb span{font-weight:400;color:#5A6274;font-size:9pt}.rgb .n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .g1r .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lejant svg{vertical-align:-3px}
 .ekref{margin-top:7px;padding-top:5px;border-top:1px dashed #E1E0EB;font-size:9pt;color:#5A6274}

@@ -9,9 +9,8 @@ export type RoutineGroup = { line: RoutineLine; steps: StepRow[]; color: string;
 
 export function routineGroups(R: RoutineSection): RoutineGroup[] {
   const all = [...R.lines, ...R.hidden];
-  // renk rutine kimliğiyle bağlı: dönem değişince planlı gün sırası değişse de rutin aynı renkte kalır
-  const ids = all.map((l) => l.id).filter((id) => id !== NONE).sort();
-  const color = (id: string) => (id === NONE ? ROUTINE_NONE : ROUTINE_HUES[ids.indexOf(id)] ?? INK);
+  // renk rutine kimliğiyle bağlı (R.order seçili döneme bakmaz): dönem değişince rutin aynı renkte kalır
+  const color = (id: string) => (id === NONE ? ROUTINE_NONE : ROUTINE_HUES[R.order.indexOf(id)] ?? INK);
   const p = (v: number) => `%${roundHalfUp(v)}`;
   return [...all.filter((l) => l.id !== NONE), ...all.filter((l) => l.id === NONE)].map((line) => {
     const c = R.compare.find((x) => x.id === line.id);
@@ -19,3 +18,5 @@ export function routineGroups(R: RoutineSection): RoutineGroup[] {
       ab: c && c.a !== null && c.b !== null ? [p(c.a), p(c.b)] : null };
   });
 }
+// Grafiğin arkasındaki soluk çizgiler: satır sırasıyla ilk dört rutin (vurgulanan rutin ayrıca çizilir)
+export const backLines = (groups: RoutineGroup[]) => groups.slice(0, 4).map((g) => g.line);

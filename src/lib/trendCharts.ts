@@ -39,7 +39,7 @@ export const TAG_FG = { good: '#2F7D4A', bad: '#7A5600', same: '#4A4670' };
 const PAD_L = 34, PAD_R = 46, PAD_T = 26;
 // Haftalık grafiklerin x ekseni (rapor.md §14): üstte hafta numarası (metin "8. hafta" der), altta o haftanın pazartesi tarihi.
 // Çocuğu tanımayan okur dönemi takvimde bulur. Sığmayan numara ve tarihler seyrelir; ilk ve son hafta hep yazılır.
-function weekAxis(s: Shape[], weeks: WeekCol[], x: (k: number) => number, y: number) {
+function weekAxis(s: Shape[], weeks: WeekCol[], x: (k: number) => number, y: number, right = Infinity) {   // right: son tarih bu sınıra sığmıyorsa sağa dayanır
   const n = weeks.length, step = n > 1 ? x(1) - x(0) : 999;
   const every = (px: number) => Math.max(1, Math.ceil(px / step));
   const eN = every(18), eD = every(46);
@@ -47,7 +47,7 @@ function weekAxis(s: Shape[], weeks: WeekCol[], x: (k: number) => number, y: num
   for (let k = 0; k < n; k++) {
     const last = k === n - 1;
     if (last || (k % eN === 0 && n - 1 - k >= eN)) s.push({ t: 'text', x: x(k), y, s: String(k + 1), size: 11, fill: NEUTRAL, anchor: 'middle' });
-    if (last || (k % eD === 0 && n - 1 - k >= eD)) s.push({ t: 'text', x: x(k), y: y + 14, s: shortDate(weeks[k].start), size: 10, fill: NEUTRAL, anchor: 'middle' });
+    if (last || (k % eD === 0 && n - 1 - k >= eD)) s.push({ t: 'text', x: x(k), y: y + 14, s: shortDate(weeks[k].start), size: 10, fill: NEUTRAL, ...(x(k) + 17 > right ? { x: right, anchor: 'end' as const } : { anchor: 'middle' as const }) });
   }
 }
 export const PRINT_W = 640;   // baskıdaki genişlik; ekranda ölçülen genişlikle çizilir
@@ -104,7 +104,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     vals.forEach((v, k) => {
       const l = x(k) - bw / 2;
       if (v === null) s.push({ t: 'path', d: `M${(x(k) - bw / 4).toFixed(1)} ${base - 4}h${(bw / 2).toFixed(1)}`, stroke: BAR, w: 2 });
-      else if (v <= 0) s.push({ t: 'circle', cx: x(k), cy: base - 4, r: 3.2, fill: BAR });
+      else if (v <= 0) s.push({ t: 'circle', cx: x(k), cy: base - 4, r: 3.2, ...(c.hollow[k] ? { fill: '#FFFFFF', stroke: BAR, sw: 1.6 } : { fill: BAR }) });
       else {
         const h = Math.max(3, base - y(v)), r = Math.min(3, bw / 2);
         s.push({ t: 'path', d: `M${l.toFixed(1)} ${base}V${(base - h + r).toFixed(1)}q0 ${-r} ${r} ${-r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${base}Z`, stroke: BAR, w: 1, fill: c.hollow[k] ? '#FFFFFF' : BAR });
@@ -155,7 +155,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   }
   c.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: right0, y2: base, stroke: NEUTRAL, w: 1 });
-  weekAxis(s, weeks, x, H - 18);
+  weekAxis(s, weeks, x, H - 18, bars ? W : undefined);
   const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
   if (bars) {
     // Değer sütunun üstünde; sığmıyorsa yalnız en yüksek ve son değer. Ortanca ya da hedef çizgisi yazının içinden geçiyorsa yazı çizginin üstüne çıkar
@@ -165,8 +165,10 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     label.forEach((l, k) => {
       if (!l || !(all || k === maxK || k === lastK)) return;
       let ty = y(vals[k] as number) - 4;
+      // en yüksek ve son hafta yan yanaysa en yükseğin yazısı bir satır yukarı çıkar
+      if (!all && k === maxK && lastK !== undefined && k !== lastK && (lastK - k) * slot < 24) ty = Math.min(ty, y(vals[lastK] as number) - 16);
       const cross = [...meds.filter((p) => k >= p.from && k <= p.to).map((p) => y(p.m)), ...(goal !== null ? [y(goal)] : [])].sort((a, z) => z - a);
-      for (const cy of cross) if (cy > ty - 12 && cy < ty + 4) ty = cy - 4;
+      for (const cy of cross) if (cy > ty - 12 && cy < ty + 5) ty = cy - 5;
       s.push({ t: 'text', x: x(k), y: ty, s: l, size: 11, fill: INK, anchor: 'middle', weight: '700', halo: true });
     });
   } else if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
