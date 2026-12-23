@@ -11,6 +11,7 @@
     "ios": {
       "bundleIdentifier": "com.clinicapp.uzman",
       "supportsTablet": true,
+      "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:uzman.moyoapp.com.tr"
       ],

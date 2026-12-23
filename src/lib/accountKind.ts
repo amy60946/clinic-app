@@ -9,7 +9,7 @@ export function accountKind(r: { data: unknown; error: unknown }): AccountKind {
 
 type Providers = { identities?: { provider: string }[] | null; app_metadata?: { providers?: string[]; provider?: string } } | null | undefined;
 
-// Şifresi olmayan (yalnız Google ile açılmış) hesap: şifre isteyen ekranlar buna göre değişir. Bilgi yoksa şifre var sayılır.
+// Şifresi olmayan (yalnız Google ya da Apple ile açılmış) hesap: şifre isteyen ekranlar buna göre değişir. Bilgi yoksa şifre var sayılır.
 export function hasPassword(user: Providers): boolean {
   const all = [...(user?.app_metadata?.providers ?? []), ...(user?.identities ?? []).map((i) => i.provider), user?.app_metadata?.provider].filter(Boolean);
   return !all.length || all.includes('email');
@@ -22,10 +22,22 @@ export function googleName(meta: Record<string, unknown> | null | undefined): st
 }
 
 // /auth/v1/settings yanıtı
-export function googleVisible(settings: unknown, os: string, iosReady: boolean): boolean {
-  const on = (settings as { external?: { google?: unknown } } | null)?.external?.google === true;
-  return on && (os !== 'ios' || iosReady);
+// iOS'ta ikisi birlikte ya da hiçbiri (Apple 4.8); web ve Android'de yalnız Google
+export type SocialOn = { google: boolean; apple: boolean };
+export function socialVisible(settings: unknown, os: string, appleReady: boolean): SocialOn {
+  const e = (settings as { external?: { google?: unknown; apple?: unknown } } | null)?.external;
+  const google = e?.google === true;
+  if (os !== 'ios') return { google, apple: false };
+  const both = google && e?.apple === true && appleReady;
+  return { google: both, apple: both };
 }
+
+export const hasProvider = (user: Providers, p: string) =>
+  !!(user?.app_metadata?.providers?.includes(p) || user?.app_metadata?.provider === p || user?.identities?.some((i) => i.provider === p));
+
+// Apple'ın yalnız ilk girişte verdiği ad
+export const appleName = (n: { givenName?: string | null; familyName?: string | null } | null | undefined) =>
+  [n?.givenName, n?.familyName].map((x) => x?.trim()).filter(Boolean).join(' ').slice(0, 80);
 
 // Hesap silmeden önceki Google doğrulaması: aynı kişi mi ve yeni mi (web'de sayfa Google'a gidip döner)
 export const VERIFY_MS = 5 * 60_000;

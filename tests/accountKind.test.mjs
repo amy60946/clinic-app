@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseAuthLink } from '../src/lib/authLink.ts';
-import { accountKind, hasPassword, googleName, googleVisible, verifiedFor, VERIFY_MS } from '../src/lib/accountKind.ts';
+import { accountKind, hasPassword, googleName, socialVisible, appleName, hasProvider, verifiedFor, VERIFY_MS } from '../src/lib/accountKind.ts';
 
 const ok = (data) => ({ data, error: null });
 const bad = { data: null, error: { message: 'x' } };
@@ -12,14 +12,21 @@ test('hesap türü: okunamayan yanıt yeni hesap sayılmaz', () => {
   assert.equal(accountKind(ok(null)), 'unknown');
 });
 
-test('Google düğmesi: sağlayıcı kapalıyken ve hazır olmayan iOS sürümünde görünmez', () => {
-  const on = { external: { google: true } };
-  assert.equal(googleVisible(on, 'web', false), true);
-  assert.equal(googleVisible(on, 'android', false), true);
-  assert.equal(googleVisible(on, 'ios', false), false);
-  assert.equal(googleVisible(on, 'ios', true), true);
-  assert.equal(googleVisible({ external: { google: false } }, 'web', true), false);
-  assert.equal(googleVisible(null, 'web', true), false);
+test('düğmeler: iOS\'ta Google ve Apple birlikte ya da hiç; web ve Android\'de yalnız Google', () => {
+  const no = { google: false, apple: false }, g = { external: { google: true } }, both = { external: { google: true, apple: true } };
+  assert.deepEqual(socialVisible(g, 'web', false), { google: true, apple: false });
+  assert.deepEqual(socialVisible(both, 'android', false), { google: true, apple: false });
+  assert.deepEqual(socialVisible(g, 'ios', true), no);
+  assert.deepEqual(socialVisible(both, 'ios', false), no);
+  assert.deepEqual(socialVisible(both, 'ios', true), { google: true, apple: true });
+  assert.deepEqual(socialVisible(null, 'web', true), no);
+});
+
+test('Apple adı ve sağlayıcı', () => {
+  assert.equal(appleName({ givenName: 'Ada', familyName: ' Yılmaz ' }), 'Ada Yılmaz');
+  assert.equal(appleName({ givenName: null, familyName: null }), '');
+  assert.equal(hasProvider({ app_metadata: { providers: ['apple'] } }, 'apple'), true);
+  assert.equal(hasProvider({ app_metadata: { providers: ['google'] } }, 'apple'), false);
 });
 
 test('silme doğrulaması başka hesapla ya da eski girişle geçmez', () => {

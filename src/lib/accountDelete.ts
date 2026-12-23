@@ -32,11 +32,11 @@ export function deleteAccountText(kind: DeleteCase, familyKeeps: boolean, traini
 // çağrılmaz; doğruysa hemen `delete_account()`. Sunucu "son 10 dakikada şifreyle giriş" şartını ararsa (bayrak
 // `delete_recent_login`; hata ipucu `recent_login_required`) şifre penceresi yeniden açılır.
 export const DELETE_PASSWORD_TITLE = 'Hesabını silmek için şifreni gir';
-// Yalnız Google ile açılmış hesap: şifre yerine Google ile yeniden giriş (lib/googleVerify.ts)
-export const DELETE_GOOGLE_TITLE = 'Hesabını silmek için Google ile doğrula';
-export const DELETE_GOOGLE_READY = 'Doğrulandı. Hesabı sil dersen işlem geri alınamaz.';
-export const REENTER_GOOGLE = 'Güvenlik için Google ile yeniden doğrula.';
-export const OTHER_GOOGLE = 'Silmek istediğin hesaptan farklı bir Google hesabı seçtin. Hiçbir şey silinmedi.';
+// Google ya da Apple ile açılmış hesap: şifre yerine aynı yoldan yeniden giriş (lib/socialVerify.ts)
+export const DELETE_SOCIAL_TITLE = 'Hesabını silmek için yeniden doğrula';
+export const DELETE_SOCIAL_READY = 'Doğrulandı. Hesabı sil dersen işlem geri alınamaz.';
+export const REENTER_SOCIAL = 'Güvenlik için yeniden doğrula.';
+export const OTHER_SOCIAL = 'Silmek istediğin hesaptan farklı bir hesap seçtin. Hiçbir şey silinmedi. Kendi hesabınla yeniden gir.';
 export const WRONG_PASSWORD = 'Şifre yanlış';
 export const REENTER_PASSWORD = 'Güvenlik için şifreni yeniden gir.';
 export const RECENT_LOGIN_HINT = 'recent_login_required';

@@ -9,7 +9,8 @@ import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
 import { APP_AUTH_URL, appLinkFor, linkCopy } from '../lib/authLink';
 import { WEAK_PASSWORD_RULE } from '../lib/authErrors';
 import { signupVersions, openLegal } from '../lib/legal';
-import { useGoogleOn } from '../lib/googleAuth';
+import { useSocialOn } from '../lib/googleAuth';
+import AppleButton from '../components/AppleButton';
 import { googleName } from '../lib/accountKind';
 import Svg, { Path } from 'react-native-svg';
 
@@ -48,19 +49,20 @@ function Layout({ title, subtitle, onBack, children }: {
   );
 }
 
-/* ---------- Google ile devam et (giriş ve kayıtta aynı düğme; ayar yoksa çizilmez) ---------- */
+/* ---------- Apple ve Google ile devam et (giriş ve kayıtta aynı; sağlayıcı kapalıysa çizilmez) ---------- */
 
-function GoogleButton() {
-  const { signInGoogle } = useAuth();
+function SocialButtons() {
+  const { signInGoogle, signInApple } = useAuth();
   const [busy, setBusy] = useState(false);
-  const on = useGoogleOn();
-  if (!on) return null;
-  const press = async () => {
+  const on = useSocialOn();
+  if (!on.google) return null;
+  const press = async (apple: boolean) => {
+    if (busy) return;
     setBusy(true);
     try {
-      await signInGoogle();
+      await (apple ? signInApple() : signInGoogle());
     } catch (e) {
-      Alert.alert('Google ile devam edilemedi', authErrorText(e));
+      Alert.alert(`${apple ? 'Apple' : 'Google'} ile devam edilemedi`, authErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -72,7 +74,8 @@ function GoogleButton() {
         <Text style={styles.small}>ya da</Text>
         <View style={styles.orLine} />
       </View>
-      <Pressable onPress={press} disabled={busy} accessibilityRole="button" accessibilityLabel="Google ile devam et" testID="google-button"
+      {on.apple && <AppleButton onPress={() => press(true)} />}
+      <Pressable onPress={() => press(false)} disabled={busy} accessibilityRole="button" accessibilityLabel="Google ile devam et" testID="google-button"
         style={({ pressed }) => [styles.google, (busy || pressed) && { opacity: 0.7 }]}>
         <GoogleMark />
         <Text style={styles.googleText}>Google ile devam et</Text>
@@ -139,7 +142,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
         <Text style={styles.small}>Şifremi unuttum</Text>
       </Pressable>
       <Cta label="Giriş yap" onPress={submit} busy={busy} />
-      <GoogleButton />
+      <SocialButtons />
       <LinkText onPress={() => go('signup')}>Hesabın yok mu? Kayıt ol</LinkText>
       <Pressable onPress={() => go('join')} style={styles.teamBox} accessibilityRole="button">
         <Ionicons name="people-outline" size={22} color={colors.ink} />
@@ -177,6 +180,9 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
   const [legal, setLegal] = useState<Record<string, string> | null | undefined>(undefined);
   const [agree, setAgree] = useState(false);
   useEffect(() => { signupVersions().then(setLegal); }, []);
+  // Apple'ın verdiği ad oturumdan biraz sonra gelebilir: alan hâlâ boşsa doldurulur
+  const given = google ? googleName(session?.user.user_metadata) : '';
+  useEffect(() => { if (given) setName((n) => n || given); }, [given]);
 
   const submit = async () => {
     const versions = legal === undefined ? await signupVersions() : legal;
@@ -184,6 +190,8 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
       setLegal(versions);
       return Alert.alert('Sözleşmeyi onayla', 'Hesap açmak için Uzman Hizmet Sözleşmesi\'ni ve Veri İşleme Eki\'ni okuyup kutuyu işaretle.');
     }
+    // Google / Apple ile kayıtta sözleşme okunamadıysa hesap onaysız açılmaz
+    if (google && !versions) return Alert.alert('Sözleşme yüklenemedi', 'Bağlantını kontrol edip yeniden dene.');
     if (!name.trim()) return Alert.alert('Adını yaz.');
     if (join && ![6, 8].includes(teamCode.trim().length)) return Alert.alert('Ekip kodu 8 karakterdir.');
     if (!join && practice === 'clinic' && !clinicName.trim()) return Alert.alert('Kliniğinin adını yaz.');
@@ -224,7 +232,7 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
   return (
     <Layout
       title={clinic ? 'Klinik kaydı' : 'Uzman kaydı'}
-      subtitle={google && !clinic ? `${session?.user.email ?? 'Google hesabın'} ile devam ediyorsun. Hesabını açmak için bilgilerini tamamla.` : clinic ? 'Kliniğinin sahibiysen bu hesabı aç. Ekibini sonra Hesap sayfasından kurarsın.' : undefined}
+      subtitle={google && !clinic ? `${session?.user.email ?? 'Hesabın'} ile devam ediyorsun. Hesabını açmak için bilgilerini tamamla.` : clinic ? 'Kliniğinin sahibiysen bu hesabı aç. Ekibini sonra Hesap sayfasından kurarsın.' : undefined}
       onBack={() => go('login')}
     >
       {noAccount && <Notice icon="person-add-outline" text="Bu e-postayla bir uzman hesabı bulunamadı. Aşağıdan yeni hesabını aç." />}
@@ -261,7 +269,7 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
         </View>
       )}
       <Cta label={google ? 'Hesabımı aç' : 'Kayıt ol'} onPress={submit} busy={busy} disabled={!!legal && !agree} />
-      {!google && <GoogleButton />}
+      {!google && <SocialButtons />}
       <LinkText onPress={() => go('login')}>{google ? 'Vazgeç, girişe dön' : 'Zaten hesabın var mı? Giriş yap'}</LinkText>
       {!join && (
         <Pressable onPress={() => setPractice(clinic ? 'solo' : 'clinic')} accessibilityRole="button" hitSlop={6} style={styles.switch}>

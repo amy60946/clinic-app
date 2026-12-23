@@ -2,25 +2,24 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { supabase } from './supabase';
-import { googleVisible } from './accountKind';
+import { appleAvailable } from './appleAuth';
+import { socialVisible, type SocialOn } from './accountKind';
 
 // Google ile giriş ve kayıt (ortak karar 23 Aralık 2026): her platformda Supabase OAuth + PKCE. İstemci kimliği ve
 // gizli anahtar yalnız Supabase panelinde; uygulamada değer yok.
-// Apple 4.8: Google olan iOS sürümünde e-postayı gizleyebilen eşdeğer giriş de gerekir. O gelene kadar iOS'ta düğme yok.
-const IOS_READY = false;
-
+// Apple 4.8: iOS'ta Google ancak Apple ile giriş de açıkken görünür.
 const base = process.env.EXPO_PUBLIC_SUPABASE_URL, key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
-let known: Promise<boolean> | null = null;
-function enabled(): Promise<boolean> {
-  known ??= fetch(`${base}/auth/v1/settings`, { headers: { apikey: key ?? '' } })
-    .then(async (r) => googleVisible(await r.json(), Platform.OS, IOS_READY))
-    .catch(() => { known = null; return false; });   // ağ yoksa sonraki açılışta yeniden sorulur
-  return known;
-}
+const NONE: SocialOn = { google: false, apple: false };
+const enabled = async (): Promise<SocialOn> => {
+  try {
+    const r = await fetch(`${base}/auth/v1/settings`, { headers: { apikey: key ?? '' } });
+    return socialVisible(await r.json(), Platform.OS, await appleAvailable());
+  } catch { return NONE; }
+};
 
-// Sağlayıcı Supabase'de açılana kadar düğme görünmez (uygulama sürümü gerekmeden açılır)
-export function useGoogleOn(): boolean {
-  const [on, setOn] = useState(false);
+// Sağlayıcı Supabase'de açılana kadar düğme görünmez (uygulama sürümü gerekmeden açılır); ekran her açıldığında sorulur
+export function useSocialOn(): SocialOn {
+  const [on, setOn] = useState(NONE);
   useEffect(() => { let live = true; enabled().then((v) => { if (live) setOn(v); }); return () => { live = false; }; }, []);
   return on;
 }
