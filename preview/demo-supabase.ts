@@ -916,8 +916,9 @@ const auth = {
   },
   // scope 'others': öteki cihazlar kapanır, bu oturum sürer (önizlemede tek cihaz var)
   async signOut(opts?: { scope?: string }) { if (opts?.scope === 'others') return { error: null }; sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
-  async updateUser({ password, current_password }: { password?: string; current_password?: string }) {
+  async updateUser({ password, current_password, data }: { password?: string; current_password?: string; data?: Row }) {
     const u = db.users.find((x) => x.id === sess()?.user.id);
+    if (u && data) { u.meta = { ...(u.meta ?? {}), ...data }; setSess({ ...sess()!, user: { ...sess()!.user, user_metadata: u.meta } }); save(); emit('USER_UPDATED'); }
     // Supabase "Require current password when updating" açık (ortak akislar.md 31)
     if (u && password && current_password !== undefined && current_password !== u.password) return fail('Current password is incorrect', 'current_password_mismatch');
     if (u && password && u.password === password) return fail('New password should be different from the old password.', 'same_password');
