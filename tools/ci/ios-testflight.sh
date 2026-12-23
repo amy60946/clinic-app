@@ -23,6 +23,10 @@ echo "Çalışma alanı: $ws, şema: $scheme"
 
 keydir="$RUNNER_TEMP/asc"; mkdir -p "$keydir"; chmod 700 "$keydir"
 key="$keydir/AuthKey_${ASC_KEY_ID}.p8"
+# İş nasıl biterse bitsin: bu işin açtığı sertifika ve profil iptal edilir, anahtar dosyası ve geçici anahtar zinciri silinir.
+# Moyo'daki geliştirme sertifikası temizliği burada yok: arşiv elle imzalanır, Xcode geliştirme sertifikası açmaz.
+sign="$RUNNER_TEMP/sign"; kc="$RUNNER_TEMP/ci.keychain-db"
+trap 'python3 "$here/asc_sign.py" cleanup "$key" "$sign/info.json" || true; security delete-keychain "$kc" 2>/dev/null || true; rm -rf "$keydir" "$sign"' EXIT
 # p8 metni nasıl yapıştırılmış olursa olsun (BEGIN/END'li ya da yalnız gövde, \r, boşluk, tek satır, "\n" yazıları) geçerli PEM'e çevrilir
 body=$(printf '%s' "$ASC_KEY_P8" | sed 's/\\n/\n/g' | tr -d '\r' | sed -E 's/-----(BEGIN|END) [A-Z ]*KEY-----//g' | tr -d ' \t\n')
 [ -n "$body" ] || { echo "::error::ASC_KEY_P8 boş"; exit 1; }
@@ -39,8 +43,7 @@ for c in AppleWWDRCAG3 AppleWWDRCAG6; do
   curl -fsSL -o "$RUNNER_TEMP/$c.cer" "https://www.apple.com/certificateauthority/$c.cer" || true
 done
 python3 -m pip install -q --disable-pip-version-check "pyjwt[crypto]" 2>/dev/null || python3 -m pip install -q --break-system-packages "pyjwt[crypto]"
-sign="$RUNNER_TEMP/sign"; kc="$RUNNER_TEMP/ci.keychain-db"; kcpw=$(openssl rand -hex 16)
-trap 'python3 "$here/asc_sign.py" cleanup "$key" "$sign/info.json" || true; security delete-keychain "$kc" 2>/dev/null || true; rm -rf "$key" "$sign"' EXIT
+kcpw=$(openssl rand -hex 16)
 python3 "$here/asc_sign.py" create "$key" "$BUNDLE_ID" "$sign"
 openssl x509 -inform DER -in "$sign/cert.der" -out "$sign/cert.pem"
 p12pw=$(openssl rand -hex 12)
