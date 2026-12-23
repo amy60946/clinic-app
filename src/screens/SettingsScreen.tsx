@@ -19,6 +19,8 @@ import { WorkspaceSheet, PERSONAL_LABEL } from './WorkspaceSheet';
 import { NudgeSettings } from './NudgeParts';
 import InvitesCard from './invite/InvitesCard';
 import PasswordChange from './PasswordChange';
+import { useAuth } from '../lib/auth';
+import { hasPassword } from '../lib/accountKind';
 import { errorText } from '../lib/errors';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -57,6 +59,7 @@ export default function SettingsScreen({
   invites?: FamilyInvite[] | null;                // bekleyen davet sayısı için (ana ekranın yüklediği liste)
   onInvites?: (list: FamilyInvite[] | null) => void;
 }) {
+  const { session } = useAuth();
   const owner = me.role === 'owner';
   const [page, setPage] = useState<AccountPage | null>(initialPage);
   const [name, setName] = useState(me.name);
@@ -148,7 +151,8 @@ export default function SettingsScreen({
     [
       { key: 'profile', icon: 'person-outline', title: 'Profil', value: me.title || 'Ad ve unvan', on: () => go('profile') },
       // Şifre değiştir (ortak akislar.md 31, 14 Aralık 2026)
-      { key: 'password', icon: 'key-outline', title: 'Şifre değiştir', on: () => go('password'), testID: 'account-row-password' },
+      // Yalnız Google ile açılmış hesapta şifre yoktur, satır görünmez
+      ...(hasPassword(session?.user) ? [{ key: 'password', icon: 'key-outline' as const, title: 'Şifre değiştir', on: () => go('password'), testID: 'account-row-password' }] : []),
       ...(hasClinic ? [{ key: 'clinic', icon: 'business-outline' as const, title: 'Klinik ve ekip',
         value: !solo ? `${me.clinic} · ${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
       { key: 'plan', icon: 'ribbon-outline', title: 'Üyelik', value: planText(me), on: onPlans },

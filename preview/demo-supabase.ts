@@ -897,6 +897,16 @@ const auth = {
     save(); emit('SIGNED_IN');
     return { data: { session: sess(), user: sess()!.user }, error: null };
   },
+  // Google penceresi önizlemede açılmaz; localStorage 'demo.google' hangi hesabın seçildiğini söyler
+  async signInWithOAuth() {
+    sync();
+    const email = localStorage.getItem('demo.google') || 'yeni.uzman@example.com';
+    let u = db.users.find((x) => x.email.toLowerCase() === email.toLowerCase());
+    if (!u) { u = { id: uuid(), email, password: '', meta: { full_name: 'Yeni Uzman' }, google: true }; db.users.push(u); }
+    setSess({ user: { id: u.id, email: u.email, user_metadata: u.meta ?? {}, app_metadata: { providers: u.google ? ['google'] : ['email', 'google'] } }, access_token: 'demo' });
+    save(); emit('SIGNED_IN');
+    return { data: {}, error: null };
+  },
   async signInAnonymously() {
     const id = uuid();
     db.users.push({ id, email: '', password: '', anonymous: true });
@@ -906,8 +916,9 @@ const auth = {
   },
   // scope 'others': öteki cihazlar kapanır, bu oturum sürer (önizlemede tek cihaz var)
   async signOut(opts?: { scope?: string }) { if (opts?.scope === 'others') return { error: null }; sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
-  async updateUser({ password, current_password }: { password?: string; current_password?: string }) {
+  async updateUser({ password, current_password, data }: { password?: string; current_password?: string; data?: Row }) {
     const u = db.users.find((x) => x.id === sess()?.user.id);
+    if (u && data) { u.meta = { ...(u.meta ?? {}), ...data }; setSess({ ...sess()!, user: { ...sess()!.user, user_metadata: u.meta } }); save(); emit('USER_UPDATED'); }
     // Supabase "Require current password when updating" açık (ortak akislar.md 31)
     if (u && password && current_password !== undefined && current_password !== u.password) return fail('Current password is incorrect', 'current_password_mismatch');
     if (u && password && u.password === password) return fail('New password should be different from the old password.', 'same_password');
@@ -920,7 +931,7 @@ const auth = {
   async resend() { return { data: {}, error: null }; },
   async setSession() { return { data: {}, error: null }; },
   async verifyOtp() { return { data: {}, error: null }; },
-  async exchangeCodeForSession() { return { data: {}, error: null }; },
+  async exchangeCodeForSession() { return { data: { user: sess()?.user ?? null, session: sess() }, error: null }; },
   startAutoRefresh() {},
   stopAutoRefresh() {},
 };
@@ -1210,6 +1221,27 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   const err = (message: string) => ({ data: null, error: { message } });
   const openInvite = (code: string, kind: string) =>
     db.clinic_invites.find((i: Row) => i.code === String(code ?? '').trim().toUpperCase() && i.kind === kind && !i.used_at && i.expires_at > now());
+  if (name === 'account_kind') {
+    const uid = sess()?.user.id;
+    return { data: db.clinicians.some((c: Row) => c.id === uid) ? 'clinician' : db.profiles.some((p: Row) => p.id === uid) ? 'parent' : 'none', error: null };
+  }
+  if (name === 'signup_cancel') {
+    const uid = sess()?.user.id;
+    if (!db.clinicians.some((c: Row) => c.id === uid) && !db.profiles.some((p: Row) => p.id === uid)) { db.users = db.users.filter((x: Row) => x.id !== uid); save(); }
+    return { data: null, error: null };
+  }
+  if (name === 'clinician_signup_complete') {
+    const u = db.users.find((x: Row) => x.id === sess()?.user.id);
+    if (!u) return err('Oturum bulunamadı');
+    if (db.profiles.some((p: Row) => p.id === u.id)) return err('Bu e-posta bir ebeveyn hesabında kullanılıyor.');
+    if (db.clinicians.some((c: Row) => c.id === u.id)) return { data: null, error: null };
+    const cid = uuid(), solo = args.p_practice !== 'clinic';
+    db.clinics.push({ id: cid, name: args.p_clinic_name || args.p_name, plan: 'free', seat_limit: 10, trial_ends_at: null, created_by: u.id, created_at: now(), personal_of: solo ? u.id : null, members_can_invite: true });
+    db.clinicians.push({ id: u.id, clinic_id: cid, name: args.p_name, title: args.p_title, role: 'owner', created_at: now() });
+    db.clinic_members.push({ clinic_id: cid, clinician_id: u.id, role: 'owner', status: 'active', invited_by: null, joined_at: now(), left_at: null });
+    save();
+    return { data: null, error: null };
+  }
   if (name === 'clinician_me') {
     const m = myClinician();
     if (!m) return { data: null, error: null };

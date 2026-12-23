@@ -5,14 +5,23 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { storeLogOut } from './store';
 import { unregisterPush } from './notifications';
+import { openGoogle } from './googleAuth';
+import { openApple } from './appleAuth';
+import { markSocialDone } from './socialVerify';
+import { accountKind, hasPassword } from './accountKind';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
 import { createRepeatGuard,
-  openLinkGuarded, AUTH_WEB_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type LinkSource, type OtpLink,
+  openLinkGuarded, AUTH_WEB_URL, APP_AUTH_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type LinkSource, type OtpLink,
 } from './authLink';
 
 // E-postadaki bağlantıların dönüş adresi (ortak akislar.md 30): web'de sitenin /auth adresi, derlenmiş uygulamada da sabit
 // https adresi (uzman.moyoapp.com.tr/auth; bilgisayarda açılır, iPhone / iPad'de Universal Link uygulamayı açar).
 // 14 Aralık 2026'ya kadar uygulamada clinicapp://auth idi (yalnız isteği yapan cihazda açılıyordu).
+// Google dönüşü: uygulamada uygulamanın kendi adresi (dönüş aynı cihazda, tarayıcı penceresinden gelir)
+const googleRedirectUrl = () => (Platform.OS === 'web' ? `${Linking.createURL('auth')}?google=1` : `${APP_AUTH_URL}?google=1`);
+const isGoogleReturn = (url: string) => /[?&]google=1(&|#|$)/.test(url);
+const GOOGLE_FAIL = 'Google hesabınla giriş tamamlanamadı. Yeniden dene ya da e-posta ve şifrenle gir.';
+
 export const authRedirectUrl = () => (Platform.OS === 'web' ? Linking.createURL('auth') : AUTH_WEB_URL);
 
 // Web: telefon / tablet tarayıcısı mı (bağlantıyı uygulamada açma seçeneği)
@@ -36,6 +45,9 @@ export type ClinicianSignUp = {
   legal?: Record<string, string>;
 };
 
+// Google ile kayıtta kişi adını, hesap türünü ve onayını yine kendisi verir; hesap ancak ondan sonra açılır
+export type GoogleSignUp = Pick<ClinicianSignUp, 'name' | 'title' | 'clinicName' | 'practice' | 'legal'>;
+
 type Auth = {
   session: Session | null;
   loading: boolean;
@@ -52,6 +64,12 @@ type Auth = {
   cancelPasswordChange: () => void;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (p: ClinicianSignUp) => Promise<{ needsConfirmation: boolean }>;
+  signInGoogle: () => Promise<void>;
+  signInApple: () => Promise<{ code: string } | null>;
+  // Google oturumu var, hiçbir hesap yok: kayıt tamamlama ekranı
+  googleNew: boolean;
+  completeGoogle: (p: GoogleSignUp) => Promise<void>;
+  cancelGoogle: () => Promise<void>;
   resendConfirmation: (email: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
@@ -70,7 +88,7 @@ const Ctx = createContext<Auth | null>(null);
 export { authErrorText };
 
 // Web: e-posta bağlantısının kodunu ve hata parametrelerini adres çubuğundan sil (sayfa yenilenmez)
-const AUTH_PARAMS = ['code', 'type', 'token_hash', 'access_token', 'refresh_token', 'error', 'error_code', 'error_description'];
+const AUTH_PARAMS = ['code', 'type', 'token_hash', 'google', 'access_token', 'refresh_token', 'error', 'error_code', 'error_description'];
 function clearAuthParams() {
   if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.history?.replaceState) return;
   try {
@@ -99,10 +117,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [recovery, setRecovery] = useState(false);
   const [passwordChange, setPasswordChange] = useState(false);
   const [noAccount, setNoAccount] = useState(false);
+  const [googleUid, setGoogleUid] = useState<string | null>(null);   // kayıt formu yalnız bu kişiye açık; hesap değişirse kapanır
+  const googleNew = !!googleUid && session?.user.id === googleUid;
   const [pendingLink, setPendingLink] = useState<OtpLink | null>(null);
   const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
   // Girişte hesap türü denetlenirken oturum ekrana yansımaz (panel bir an açılıp kapanmasın)
   const verifying = useRef(false);
+  const usedCodes = useRef(new Set<string>());
   const repeated = useRef(createRepeatGuard());
 
   // Yeni biçim bağlantı (token_hash): isteği yapan cihaz gerekmez. Başarıda yeni şifre ya da "E-postan onaylandı" ekranı;
@@ -125,6 +146,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const link = parseAuthLink(url);
     if (!link || !url || repeated.current(url, source)) return;
     clearAuthParams();
+    if (link.kind === 'google_error') return link.cancelled ? undefined : Alert.alert('Google ile devam edilemedi', GOOGLE_FAIL);
     if (link.kind === 'error') return Alert.alert('Bağlantı açılamadı', link.expired ? LINK_EXPIRED : LINK_INVALID);
     if (link.kind === 'invalid') return Alert.alert('Bağlantı açılamadı', LINK_INVALID);
     if (link.kind === 'otp') {
@@ -134,9 +156,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await verifyLink(link);
       return;
     }
+    // Aynı kod iki yoldan gelebilir (Android: hem tarayıcı sonucu hem bağlantı olayı); bir kez çözülür
+    if (isGoogleReturn(url)) {
+      if (usedCodes.current.has(link.code)) return;
+      usedCodes.current.add(link.code);
+    }
     // Eski biçim (PKCE kodu, geçiş süresince): kod yalnız isteğin yapıldığı tarayıcıda / cihazda çözülür.
-    await guarded(async () => { try {
-      const { error } = await supabase.auth.exchangeCodeForSession(link.code);
+    // Google dönüşünde "hesap değişsin mi" sorulmaz: kişi kendisi başlattı ve kod (PKCE) yalnız bu cihazda çözülür
+    const run = isGoogleReturn(url) ? (f: () => Promise<void>) => f() : guarded;
+    await run(async () => { try {
+      const { data, error } = await supabase.auth.exchangeCodeForSession(link.code);
+      if (!error && isGoogleReturn(url) && data.user) await markSocialDone(data.user.id);
+      if (error && isGoogleReturn(url)) return Alert.alert('Google ile devam edilemedi', GOOGLE_FAIL);
       if (error) {
         // E-postanın doğrulandığını bilemeyiz, öyle denmez. Telefonun tarayıcısında açıldıysa istek uygulamadan yapılmış olabilir.
         if (mobileBrowser()) {
@@ -173,7 +204,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (verifying.current) return;
       setSession(s);
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
-      if (event === 'SIGNED_OUT') { setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
+      if (event === 'SIGNED_OUT') { setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); setGoogleUid(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
     });
     Linking.getInitialURL().then((url) => handleUrl(url, 'initial'));
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url, 'event'));
@@ -280,7 +311,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
+  // Web'de sayfa Google'a gider; uygulamada dönüş adresi burada çözülür. Vazgeçilirse sessizce biter.
+  const signInGoogle = useCallback(async () => {
+    const url = await openGoogle(googleRedirectUrl());
+    if (url) await handleUrl(url, 'event');
+  }, [handleUrl]);
+
+  const completeGoogle = useCallback(async (p: GoogleSignUp) => {
+    const solo = p.practice !== 'clinic';
+    const { data: cur } = await supabase.auth.getSession();
+    if (!googleUid || cur.session?.user.id !== googleUid) throw new Error('Açık hesap değişmiş. Sayfayı yenileyip yeniden dene.');
+    // Onaylanan sürümler e-postayla kayıttaki gibi kayıt bilgisine yazılır; ilk açılışta legal_accept kaydeder (lib/legal.ts)
+    if (p.legal) {
+      const { error } = await supabase.auth.updateUser({ data: { legal: p.legal } });
+      if (error) throw error;
+    }
+    const { error } = await supabase.rpc('clinician_signup_complete', {
+      p_name: p.name.trim(), p_title: p.title.trim(), p_practice: solo ? 'solo' : 'clinic', p_clinic_name: solo ? '' : p.clinicName.trim(),
+    });
+    if (error) throw error;
+    setGoogleUid(null);
+  }, [googleUid]);
+
+  // Kayıt tamamlanmadan vazgeçildi: sunucu yalnız rolü olmayan yarım kaydı siler, sonra oturum kapanır
+  const cancelGoogle = useCallback(async () => {
+    await supabase.rpc('signup_cancel').then(() => {}, () => {});
+    await supabase.auth.signOut({ scope: 'local' });
+  }, []);
+
   const rejectAccount = useCallback(async () => {
+    // Google ile ilk kez gelen kişi: hiçbir hesabı yoksa kayıt tamamlanır; ebeveyn hesabı ise eskisi gibi kapatılır
+    const { data: cur } = await supabase.auth.getSession();
+    if (cur.session && !hasPassword(cur.session.user)) {
+      const kind = accountKind(await supabase.rpc('account_kind'));
+      // Yanıt gelene kadar hesap değiştiyse bu yanıt başkasınındır
+      const { data: now } = await supabase.auth.getSession();
+      if (now.session?.user.id !== cur.session.user.id) return;
+      if (kind === 'none') return setGoogleUid(cur.session.user.id);
+      if (kind !== 'parent') {
+        await supabase.auth.signOut({ scope: 'local' });
+        return Alert.alert('Hesabın okunamadı', 'Bağlantını kontrol edip yeniden dene.');
+      }
+    }
     setNoAccount(true);
     await supabase.auth.signOut({ scope: 'local' });
   }, []);
@@ -289,7 +361,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      session, loading, recovery, signIn, signUp, resendConfirmation, sendPasswordReset, updatePassword, signOut,
+      session, loading, recovery, signIn, signUp, signInGoogle, signInApple: openApple, googleNew, completeGoogle, cancelGoogle, resendConfirmation, sendPasswordReset, updatePassword, signOut,
       noAccount, rejectAccount, clearNoAccount, passwordChange, cancelPasswordChange,
       pendingLink, confirmLink, dismissLink, confirmedEmail, clearConfirmed, changePassword,
     }}>

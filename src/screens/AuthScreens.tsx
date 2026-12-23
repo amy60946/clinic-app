@@ -9,6 +9,10 @@ import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
 import { APP_AUTH_URL, appLinkFor, linkCopy } from '../lib/authLink';
 import { WEAK_PASSWORD_RULE } from '../lib/authErrors';
 import { signupVersions, openLegal } from '../lib/legal';
+import { useSocialOn } from '../lib/googleAuth';
+import AppleButton from '../components/AppleButton';
+import { googleName } from '../lib/accountKind';
+import Svg, { Path } from 'react-native-svg';
 
 const MIN_PASSWORD = 8;
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
@@ -42,6 +46,53 @@ function Layout({ title, subtitle, onBack, children }: {
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+/* ---------- Apple ve Google ile devam et (giriş ve kayıtta aynı; sağlayıcı kapalıysa çizilmez) ---------- */
+
+function SocialButtons() {
+  const { signInGoogle, signInApple } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const on = useSocialOn();
+  if (!on.google) return null;
+  const press = async (apple: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await (apple ? signInApple() : signInGoogle());
+    } catch (e) {
+      Alert.alert(`${apple ? 'Apple' : 'Google'} ile devam edilemedi`, authErrorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <View style={styles.or}>
+        <View style={styles.orLine} />
+        <Text style={styles.small}>ya da</Text>
+        <View style={styles.orLine} />
+      </View>
+      {on.apple && <AppleButton onPress={() => press(true)} />}
+      <Pressable onPress={() => press(false)} disabled={busy} accessibilityRole="button" accessibilityLabel="Google ile devam et" testID="google-button"
+        style={({ pressed }) => [styles.google, (busy || pressed) && { opacity: 0.7 }]}>
+        <GoogleMark />
+        <Text style={styles.googleText}>Google ile devam et</Text>
+      </Pressable>
+    </>
+  );
+}
+
+// Google'ın kendi işareti: renkleri ve biçimi değiştirilmez (marka kuralı)
+function GoogleMark() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 48 48">
+      <Path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <Path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <Path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <Path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </Svg>
   );
 }
 
@@ -91,6 +142,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
         <Text style={styles.small}>Şifremi unuttum</Text>
       </Pressable>
       <Cta label="Giriş yap" onPress={submit} busy={busy} />
+      <SocialButtons />
       <LinkText onPress={() => go('signup')}>Hesabın yok mu? Kayıt ol</LinkText>
       <Pressable onPress={() => go('join')} style={styles.teamBox} accessibilityRole="button">
         <Ionicons name="people-outline" size={22} color={colors.ink} />
@@ -109,11 +161,13 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
 
 type Practice = 'solo' | 'clinic';
 
-export function SignUpScreen({ go, initialJoin = false, noAccount = false }: { go: Go; initialJoin?: boolean; noAccount?: boolean }) {
-  const { signUp, resendConfirmation } = useAuth();
+export function SignUpScreen({ go, initialJoin = false, noAccount = false, google = false }: {
+  go: Go; initialJoin?: boolean; noAccount?: boolean; google?: boolean;   // google: oturum Google'dan geldi, e-posta ve şifre sorulmaz
+}) {
+  const { signUp, resendConfirmation, completeGoogle, session } = useAuth();
   // Ekip koduyla kayıt kalktı (ortak akislar.md 21): uzman kendi hesabını açar, kliniğe kişisel kodunu verir
   const join = false;
-  const [name, setName] = useState('');
+  const [name, setName] = useState(() => (google ? googleName(session?.user.user_metadata) : ''));
   const [title, setTitle] = useState('');
   const [clinicName, setClinicName] = useState('');
   const [practice, setPractice] = useState<Practice>('solo');
@@ -126,6 +180,9 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false }: { g
   const [legal, setLegal] = useState<Record<string, string> | null | undefined>(undefined);
   const [agree, setAgree] = useState(false);
   useEffect(() => { signupVersions().then(setLegal); }, []);
+  // Apple'ın verdiği ad oturumdan biraz sonra gelebilir: alan hâlâ boşsa doldurulur
+  const given = google ? googleName(session?.user.user_metadata) : '';
+  useEffect(() => { if (given) setName((n) => n || given); }, [given]);
 
   const submit = async () => {
     const versions = legal === undefined ? await signupVersions() : legal;
@@ -133,13 +190,16 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false }: { g
       setLegal(versions);
       return Alert.alert('Sözleşmeyi onayla', 'Hesap açmak için Uzman Hizmet Sözleşmesi\'ni ve Veri İşleme Eki\'ni okuyup kutuyu işaretle.');
     }
+    // Google / Apple ile kayıtta sözleşme okunamadıysa hesap onaysız açılmaz
+    if (google && !versions) return Alert.alert('Sözleşme yüklenemedi', 'Bağlantını kontrol edip yeniden dene.');
     if (!name.trim()) return Alert.alert('Adını yaz.');
     if (join && ![6, 8].includes(teamCode.trim().length)) return Alert.alert('Ekip kodu 8 karakterdir.');
     if (!join && practice === 'clinic' && !clinicName.trim()) return Alert.alert('Kliniğinin adını yaz.');
-    if (!isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
-    if (password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
+    if (!google && !isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
+    if (!google && password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
     setBusy(true);
     try {
+      if (google) return await completeGoogle({ name, title, practice, clinicName, legal: versions ?? undefined });
       const { needsConfirmation } = await signUp({
         email, password, name, title, teamCode: join ? teamCode : '', practice, legal: versions ?? undefined,
         // Bireysel uzmanın çalışma alanı kendi adıyla açılır; ailelere ve raporda uzmanın adı görünür
@@ -172,7 +232,7 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false }: { g
   return (
     <Layout
       title={clinic ? 'Klinik kaydı' : 'Uzman kaydı'}
-      subtitle={clinic ? 'Kliniğinin sahibiysen bu hesabı aç. Ekibini sonra Hesap sayfasından kurarsın.' : undefined}
+      subtitle={google && !clinic ? `${session?.user.email ?? 'Hesabın'} ile devam ediyorsun. Hesabını açmak için bilgilerini tamamla.` : clinic ? 'Kliniğinin sahibiysen bu hesabı aç. Ekibini sonra Hesap sayfasından kurarsın.' : undefined}
       onBack={() => go('login')}
     >
       {noAccount && <Notice icon="person-add-outline" text="Bu e-postayla bir uzman hesabı bulunamadı. Aşağıdan yeni hesabını aç." />}
@@ -184,10 +244,14 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false }: { g
       <Input value={name} onChangeText={setName} placeholder="Adın soyadın" autoComplete="name" textContentType="name" />
       <Input value={title} onChangeText={setTitle} placeholder="Unvanın (ör. Klinik Psikolog)" />
       {clinic && <Input value={clinicName} onChangeText={setClinicName} placeholder="Kliniğinin adı" />}
-      <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
-        autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
-      <Input value={password} onChangeText={setPassword} placeholder={`Şifre (en az ${MIN_PASSWORD} karakter)`} secure
-        autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
+      {!google && (
+        <>
+          <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
+            autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+          <Input value={password} onChangeText={setPassword} placeholder={`Şifre (en az ${MIN_PASSWORD} karakter)`} secure
+            autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
+        </>
+      )}
       {/* Tek kısa satır (kullanıcı kararı 28 Ekim 2026): kutu yalnız sözleşmeler için; aydınlatma ve gizlilik bilgilendirmedir */}
       {!!legal && (
         <View style={{ marginTop: 2 }}>
@@ -204,8 +268,9 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false }: { g
           </CheckRow>
         </View>
       )}
-      <Cta label="Kayıt ol" onPress={submit} busy={busy} disabled={!!legal && !agree} />
-      <LinkText onPress={() => go('login')}>Zaten hesabın var mı? Giriş yap</LinkText>
+      <Cta label={google ? 'Hesabımı aç' : 'Kayıt ol'} onPress={submit} busy={busy} disabled={!!legal && !agree} />
+      {!google && <SocialButtons />}
+      <LinkText onPress={() => go('login')}>{google ? 'Vazgeç, girişe dön' : 'Zaten hesabın var mı? Giriş yap'}</LinkText>
       {!join && (
         <Pressable onPress={() => setPractice(clinic ? 'solo' : 'clinic')} accessibilityRole="button" hitSlop={6} style={styles.switch}>
           <Text style={styles.switchText}>{clinic ? 'Bireysel hesap açacağım' : 'Klinik hesabı açmak istiyorum'}</Text>
@@ -329,6 +394,11 @@ export function EmailConfirmedScreen() {
 }
 
 const styles = StyleSheet.create({
+  or: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  orLine: { flex: 1, height: 1, backgroundColor: colors.line },
+  google: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#747775' },   // Google'ın "light" düğmesi: koyu görünümde de aynı
+  googleText: { fontSize: 16, fontWeight: '600', color: '#1F1F1F' },
   safe: { flex: 1, ...pageBg },
   scroll: { padding: 24, paddingTop: 8, flexGrow: 1 },
   column: { width: '100%', maxWidth: 440, alignSelf: 'center' },

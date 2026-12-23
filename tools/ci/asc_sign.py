@@ -76,14 +76,16 @@ def create(p8, bundle, out):
 #   PUSH_NOTIFICATIONS: expo-notifications → aps-environment
 #   ASSOCIATED_DOMAINS: app.json ios.associatedDomains (applinks:uzman.moyoapp.com.tr; 14 Aralık 2026, e-posta bağlantıları
 #   her cihazda açılsın, ortak akislar.md 30)
-CAPS = ['PUSH_NOTIFICATIONS', 'ASSOCIATED_DOMAINS']
+#   APPLE_ID_AUTH: app.json ios.usesAppleSignIn (Apple ile giriş; birincil App ID)
+CAPS = ['PUSH_NOTIFICATIONS', 'ASSOCIATED_DOMAINS', 'APPLE_ID_AUTH']
+SETTINGS = {'APPLE_ID_AUTH': [{'key': 'APPLE_ID_AUTH_APP_CONSENT', 'options': [{'key': 'PRIMARY_APP_CONSENT'}]}]}
 
 def ensure_push(tok, bid):
     have = {c['attributes'].get('capabilityType') for c in call(tok, 'GET', '/bundleIds/%s/bundleIdCapabilities' % bid)['data']}
     for cap in CAPS:
         if cap in have: continue
         call(tok, 'POST', '/bundleIdCapabilities', {'data': {'type': 'bundleIdCapabilities',
-            'attributes': {'capabilityType': cap},
+            'attributes': {'capabilityType': cap, **({'settings': SETTINGS[cap]} if cap in SETTINGS else {})},
             'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': bid}}}}})
         print('App ID için yetenek açıldı:', cap)
 

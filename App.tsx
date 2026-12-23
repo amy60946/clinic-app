@@ -46,7 +46,7 @@ function AuthFlow() {
 }
 
 function Root() {
-  const { session, loading, recovery, passwordChange, signOut, pendingLink, confirmedEmail } = useAuth();
+  const { session, loading, recovery, passwordChange, signOut, pendingLink, confirmedEmail, googleNew, cancelGoogle } = useAuth();
   if (loading) return <Loading />;
   // E-posta bağlantısı web'de "Devam et"le doğrulanır (ortak akislar.md 30); açık oturum olsa da önce bu ekran
   if (pendingLink) return <LinkConfirmScreen />;
@@ -54,6 +54,8 @@ function Root() {
   if ((recovery || passwordChange) && session) return <NewPasswordScreen />;
   if (confirmedEmail !== null && session) return <EmailConfirmedScreen />;
   if (!session) return <AuthFlow />;
+  // Google ile ilk giriş: ad, hesap türü ve sözleşme onayı alınmadan hesap açılmaz
+  if (googleNew) return <SignUpScreen google go={() => { cancelGoogle(); }} />;
   return (
     <ClientConfigProvider key={session.user.id}>
       <ConfigGate onSignOut={signOut}>

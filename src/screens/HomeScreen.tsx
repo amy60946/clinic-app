@@ -42,6 +42,10 @@ import HelpTour, { onboardingSeen, markOnboardingSeen } from './Onboarding';
 import WelcomeSurvey, { SurveyAction } from './WelcomeSurvey';
 import { deleteAccountText } from '../lib/accountDelete';
 import DeleteAccountDialog from './DeleteAccountDialog';
+import SocialDeleteDialog from './SocialDeleteDialog';
+import { hasPassword, hasProvider } from '../lib/accountKind';
+import { takeDeleteAsk } from '../lib/socialVerify';
+import { OTHER_SOCIAL } from '../lib/accountDelete';
 import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
@@ -96,7 +100,7 @@ function billingReturn(): 'ok' | 'fail' | null {
 }
 
 export default function HomeScreen() {
-  const { signOut, rejectAccount, session } = useAuth();
+  const { signOut, rejectAccount, cancelGoogle, session } = useAuth();
   const ws = useWorkspace();
   const [wsOpen, setWsOpen] = useState(false);          // çalışma alanı seçici (ortak akislar.md 21)
   const [deleteAsk, setDeleteAsk] = useState(false);    // hesap silmede son adım: şifre penceresi (ortak akislar.md 28)
@@ -528,11 +532,25 @@ export default function HomeScreen() {
       text: 'Devam et', style: 'destructive', onPress: () => { setTimeout(() => setDeleteAsk(true), Platform.OS === 'ios' ? 350 : 0); },
     }]);
   };
+  // Google / Apple ile doğrulamadan dönüldü (web'de sayfa yeniden yüklenir): aynı kişiyse silme penceresi sürer, değilse hiçbir şey silinmez
+  useEffect(() => {
+    if (!userId) return;
+    takeDeleteAsk(userId).then((r) => { if (r === 'ok') setDeleteAsk(true); else if (r === 'other') {
+      Alert.alert('Başka bir hesap seçtin', OTHER_SOCIAL);
+      cancelGoogle();   // yeni açılmış yarım kayıt varsa sunucu siler; rolü olan hesaba dokunmaz, oturum kapanır
+    } });
+  }, [userId, cancelGoogle]);
+  const appleHere = Platform.OS === 'ios' && hasProvider(session?.user, 'apple');
   // Şifre doğrulandıktan sonra (DeleteAccountDialog): hata atarsa pencere metni gösterir
-  const eraseAccount = async () => {
+  const eraseAccount = async (appleCode?: string) => {
     await flush().catch(() => {});
     await unregisterPush().catch(() => {});
     if (userId) await clearNudges(userId);
+    // Başka sekmede hesap değişmiş olabilir: yalnız bu ekrandaki (doğrulanan) hesap silinir
+    const { data: now } = await supabase.auth.getSession();
+    if (!userId || now.session?.user.id !== userId) throw new Error('Açık hesap değişmiş. Sayfayı yenileyip yeniden dene.');
+    // Apple, hesap silinince izninin de kaldırılmasını ister; olmazsa silme yine sürer
+    if (appleCode) await supabase.functions.invoke('apple-revoke', { body: { app: 'com.clinicapp.uzman', code: appleCode } }).catch(() => {});
     await deleteAccount();
     await supabase.auth.signOut({ scope: 'local' });
   };
@@ -881,7 +899,9 @@ export default function HomeScreen() {
         {state.kind === 'ready' && (
           <HelpTour visible={help} plan={planOn} training={trainingOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
         )}
-        <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />
+        {hasPassword(session?.user) && !appleHere
+          ? <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />
+          : <SocialDeleteDialog visible={deleteAsk} apple={appleHere} userId={userId ?? ''} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />}
       </View>
     </ShellProvider>
   );
