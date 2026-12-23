@@ -245,7 +245,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
   const read: string[] = weekly ? [
     'Haftalık değer: sıklık türünde sayıların toplamı, ABC türünde olay sayısı, süre türünde olay başına sürenin ortancası. Hafta pazartesi başlar.',
     change,
-    'Veri çizgisi müdahale işaretinde kesilir ve her dönem ayrı okunur [2].',
+    'Müdahale başlangıcı dikey çizgiyle ayrılır ve her dönem ayrı okunur [2].',
     'NAP: önceki dönemin her haftası sonraki dönemin her haftasıyla karşılaştırılır; eşitlik yarım sayılır [3]. Güven aralığı Newcombe yöntemiyle hesaplanır ve haftaların birbirinden bağımsız olduğunu varsayar [4]; ardışık haftalar çoğu zaman benzer olduğu için gerçek belirsizlik daha geniştir.',
     'CDC (muhafazakâr çift ölçüt): sonraki dönemin haftaları, önceki dönemin ortalama ve eğilim çizgilerinin 0,25 standart sapma ötesiyle karşılaştırılır; gereken hafta sayısı binom testinden gelir [5].',
   ] : [

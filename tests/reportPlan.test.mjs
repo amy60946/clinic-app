@@ -66,9 +66,9 @@ test('kaynak numaraları metinle eşleşir', () => {
   }
 });
 
-test('grafik: veri çizgisi müdahale işaretinde kesilir, ilk evre adlandırılır, tarih yazılır', () => {
+test('grafik: aile çizgisi müdahale işaretinde kesilir; uzman sütununda ilk evre adlandırılır, tarih yazılır', () => {
   const t = long(), c = t.behaviors.find((b) => b.phases.length === 1), s = behaviorChart(c, t.weeks, 'u').shapes;
-  const path = s.find((x) => x.t === 'path');
+  const path = behaviorChart(c, t.weeks, 'a').shapes.find((x) => x.t === 'path');
   assert.equal((path.d.match(/M/g) ?? []).length, 2);
   const texts = s.filter((x) => x.t === 'text').map((x) => x.s);
   assert.ok(texts.includes('Müdahale öncesi')); assert.ok(texts.some((x) => /^\d+ (Eyl|Eki)$/.test(x)));

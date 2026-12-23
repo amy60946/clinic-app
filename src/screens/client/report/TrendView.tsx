@@ -4,16 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, glass } from '../../../theme';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
-import { behaviorChart, routineChart, routineDash, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
+import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import { actionPlan, numberTables } from '../../../lib/reportPlan';
 import { longDate } from '../../../lib/trendText';
-import ChartView from './ChartView';
+import ChartView, { MiniChart } from './ChartView';
+import { routineGroups, type RoutineGroup } from '../../../lib/routineGroups';
 import { behaviorRows, routineRows, stepRows } from '../../../lib/reportStrips';
 import { HDStrip, HDLegend } from '../../../components/HDStrip';
-import { G1Strip, G1Numbers, G1Mark, CountToggle } from '../../../components/G1';
+import { G1Strip, G1Mark, CountToggle } from '../../../components/G1';
 import { useCountMode } from '../../../lib/countMode';
-import { countLabel, countText, markCells, weekCells } from '../../../lib/g1';
+import { countLabel, countText, weekCells } from '../../../lib/g1';
 
 // Rapor 1 · Davranış trendi, ekran (ortak sozlesme/rapor.md §3). Uzman (u) ve aile (a) görünümü aynı modelden;
 // aile görünümünde sayı yorumu, öneri, Ayrıntı, ısı haritası ve "genelin üzerinde/altında" etiketleri yok (§6.1).
@@ -43,7 +44,6 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
   const u = view === 'u';
   const plan = React.useMemo(() => (u ? actionPlan(t) : []), [t, u]);
   const rDaily = !!t.routines?.lines.length && t.routines.lines.every((l) => !!l.daily);
-  const rShort = rDaily && t.routines!.lines.every((l) => !!l.dayAP);   // kısa görünüm (t.short ya da "Gün"): bütün rutinler gün gün
   return (
     <View style={{ gap: 18 }}>
       {u && (
@@ -90,8 +90,8 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
       <Section n={2} onSection={onSection}>
         {!t.routines ? <Text style={st.body}>Rutin yok.</Text> : (
           <View style={st.card}>
-            {/* kısa görünüm (uzman): çizgi yok, rutin başına G1 gün şeridi; uzun görünümde ve aile görünümünde çizgi grafik */}
-            {u && rShort ? <RoutineStrips lines={t.routines.lines} t={t} /> : (
+            {/* uzman: rutin başına bir satır (rapor.md §16.1); aile: bütün rutinler tek çizgi grafikte */}
+            {u ? <RoutineGroups R={t.routines} t={t} /> : (
               <>
                 <View style={st.legend}>
                   {t.routines.lines.map((l) => (
@@ -107,7 +107,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
             )}
             {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
               : t.routines.family.length > 0 && <Family lines={t.routines.family} />}
-            {u ? <Steps steps={t.routines.steps} t={t} /> : <Dumbbells steps={t.routines.steps} view={view} />}
+            {!u && <Dumbbells steps={t.routines.steps} view={view} />}
             {u && <EvalAdvice evaluation={t.routines.stepEvaluation} advice={t.routines.stepAdvice} />}
             {u && !t.short && <Details details={t.routines.details} />}
           </View>
@@ -336,11 +336,13 @@ function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string 
     return k.length ? <Text style={st.key}>{k.join(' · ')}</Text> : null;
   }
   const items = [
-    c.periods.length ? (u ? 'kesikli gri: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: dönemlerin tipik değeri')
-      : c.medians ? (u ? 'kesikli gri: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
-    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad), veri çizgisi burada kesilir` : null,
+    c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: dönemlerin tipik değeri')
+      : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
+    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)${u ? '' : ', veri çizgisi burada kesilir'}` : null,
     c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
-    c.hollow.some((h, k) => h && c.values[k] !== null) ? 'içi boş: eksik kayıt haftası' : null,
+    c.hollow.some((h, k) => h && c.values[k] !== null) ? (u ? 'taralı: eksik kayıt haftası' : 'içi boş: eksik kayıt haftası') : null,
+    u && c.values.some((v) => v === 0) ? '●: 0 olay' : null,
+    u && c.values.some((v) => v === null) ? 'kısa çizgi: kayıt yok' : null,
     u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
   ].filter(Boolean);
   return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;
@@ -458,35 +460,83 @@ function DashSample({ dash }: { dash?: string }) {
 export function CountLine({ strong, rest }: { strong: string; rest: string }) {
   return <Text style={st.countLine}><Text style={st.countStrong}>{strong}</Text>{rest}</Text>;
 }
-// Bölüm 2, uzman görünümü (kullanıcı kararı 15 Aralık 2026): her yerde aynı G1 işareti (components/G1.tsx).
-// Kısa görünümde rutin başına gün şeridi + sayım satırı; adım satırları kısa görünümde gün gün (ikili), uzun görünümde hafta hafta.
-// Aile görünümü ve haftalık baskı dambılda kalır.
+// Bölüm 2, uzman görünümü (ortak rapor.md §16.1; Oguz'un kararı 23 Aralık 2026, "A4"): rutin başına bir satır. Kapalıyken rutinin
+// çizgisi renkli, ötekiler arkada soluk gri; açılınca eksenli grafik ve yalnız o rutinin adımları (G1). Kaydı kısa rutinde (dayAP)
+// grafik yerine sayım ve gün şeridi. Aile görünümü dambılda kalır.
 const WEEKS_MAX = 16, WEEKS_SHOWN = 12;
 const STEP_TONE: Record<string, { bg: string; fg: string }> = {
   'Yerleşen': { bg: colors.okBg, fg: colors.ok }, 'Gelişen': { bg: colors.okBg, fg: colors.ok },
   'Desteğe ihtiyaç duyan': { bg: colors.amberBg, fg: colors.amber }, 'Değişmedi': { bg: colors.inset, fg: colors.muted },
 };
-type Lines = NonNullable<TrendReport['routines']>['lines'];
-export function RoutineStrips({ lines, t }: { lines: Lines; t: TrendReport }) {
-  const xs = lines.filter((l) => l.dayAP);
-  if (!xs.length) return null;
+function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: TrendReport }) {
+  const groups = React.useMemo(() => routineGroups(R), [R]);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const isOpen = (g: RoutineGroup, i: number) => open[g.line.id] ?? i === 0;
+  const weekly = groups.some((g) => !g.line.dayAP), days = groups.some((g) => !!g.line.dayAP);
+  const shown = (f: (g: RoutineGroup) => boolean) => groups.some((g, i) => isOpen(g, i) && f(g));
   return (
-    <View style={{ gap: 16 }}>
-      {xs.map((l) => (
-        <View key={l.id} style={{ gap: 4 }} testID="report-routine">
-          <View style={st.stepTop}>
-            <Text style={[st.stepName, { fontSize: 14.5 }]} numberOfLines={2}>{l.title}</Text>
-            <Text style={st.key}>{`Son ${l.previous.length + doneDays(t.dailyDays, t.today)} gün${l.previous.length ? ' · günlük' : ''}`}</Text>
+    <View testID="report-routines">
+      <View style={st.rgHead}>
+        <Text style={[st.key, { flex: 1, minWidth: 0 }]}>{weekly ? `Son ${t.n} hafta · haftalık` : `Son ${doneDays(t.dailyDays, t.today)} gün · günlük`}</Text>
+        <CountToggle />
+      </View>
+      {weekly && (
+        <View style={st.rgHead} accessible={false} importantForAccessibility="no-hide-descendants" aria-hidden>
+          <Text style={[st.key, { flex: 1, minWidth: 0 }]}>Rutin</Text>
+          <Text style={[st.key, st.rgNum, { width: 110 }]}>ilk 4 → son 4 hafta</Text>
+          <View style={st.rgChev} />
+        </View>
+      )}
+      {groups.map((g, i) => {
+        const { line: l, steps, color, ab } = g, on = isOpen(g, i);
+        const sub = `${steps.length} adım`;
+        const say = l.dayAP ? (l.count ? `${l.count.p} planlı adımın ${l.count.a} tanesi onaylandı` : 'planlı gün yok')
+          : ab ? `ilk 4 hafta ${ab[0].replace('%', 'yüzde ')}, son 4 hafta ${ab[1].replace('%', 'yüzde ')}` : 'karşılaştırma için az veri';
+        return (
+          <View key={l.id}>
+            <Pressable onPress={() => setOpen({ ...open, [l.id]: !on })} style={st.rgRow} testID="report-routine"
+              accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={`${l.title}, ${sub}, ${say}`}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={st.rgName} numberOfLines={2}>{l.title}</Text>
+                <Text style={st.key}>{sub}</Text>
+              </View>
+              {!l.dayAP && !on && <View style={st.rgSpark}><MiniChart chart={routineSpark(R.lines, { line: l, color })} /></View>}
+              <Text style={st.rgNum}>{l.dayAP ? <Text style={st.rgStrong}>{l.count ? `${l.count.a} / ${l.count.p}` : '—'}</Text>
+                : ab ? <>{`${ab[0]} → `}<Text style={st.rgStrong}>{ab[1]}</Text></> : 'az veri'}</Text>
+              <Ionicons name={on ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} style={st.rgChev} />
+            </Pressable>
+            {on && (
+              <View style={st.rgBody}>
+                {l.dayAP ? <RoutineStrip l={l} t={t} /> : (
+                  <>
+                    <ChartView make={(w) => routineChart(R.lines, t.weeks, w, { line: l, color })} />
+                    {R.lines.some((x) => x.id !== l.id) && <Text style={st.key}>gri çizgiler: öteki rutinler</Text>}
+                  </>
+                )}
+                {steps.map((s) => (s.marks ? <StepDay key={s.id} s={s} t={t} /> : <StepWeek key={s.id} s={s} t={t} />))}
+              </View>
+            )}
           </View>
-          {routineRows(l, t.dailyDays, t.today).map(({ label, cells }) => (
-            <View key={label} style={{ gap: 4 }}>
-              {!!label && <Text style={st.key}>{label}</Text>}
-              <G1Strip cells={cells} numbers testID="report-routine-strip" />
-            </View>
-          ))}
-          {l.count && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}`} />}
+        );
+      })}
+      {shown((g) => g.steps.some((s) => !s.marks)) && <>
+        <G1Legend long />
+        <Text style={st.key}>{`Her sütun bir hafta: planlı günlerin ne kadarı onaylandı. Adımın sağındaki sayı son 4 haftanın.${t.n > WEEKS_MAX ? ` Sütunlar son ${WEEKS_SHOWN} haftayı gösterir.` : ''}`}</Text>
+      </>}
+      {days && shown((g) => g.steps.some((s) => !!s.marks)) && <G1Legend long={false} today={t.dailyDays.includes(t.today)} />}
+    </View>
+  );
+}
+function RoutineStrip({ l, t }: { l: RoutineGroup['line']; t: TrendReport }) {
+  return (
+    <View style={{ gap: 4 }}>
+      {routineRows(l, t.dailyDays, t.today).map(({ label, cells }) => (
+        <View key={label} style={{ gap: 4 }}>
+          {!!label && <Text style={st.key}>{label}</Text>}
+          <G1Strip cells={cells} numbers testID="report-routine-strip" />
         </View>
       ))}
+      {l.count && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}`} />}
     </View>
   );
 }
@@ -500,88 +550,40 @@ function G1Legend({ long, today }: { long: boolean; today?: boolean }) {
     </View>
   );
 }
-// Adımları rutin rutin sıralar; birden çok rutin varsa araya rutin adı girer
-function byRoutine(steps: StepRow[]): { routine: string | null; s: StepRow; i: number }[] {
-  const names = Array.from(new Set(steps.map((s) => s.routine)));
-  const out: { routine: string | null; s: StepRow; i: number }[] = [];
-  names.forEach((n) => steps.filter((s) => s.routine === n).forEach((s, i) => out.push({ routine: names.length > 1 && i === 0 ? n : null, s, i })));
-  return out;
-}
-export function Steps({ steps, t }: { steps: StepRow[]; t: TrendReport }) {
-  const daily = steps.filter((s) => s.marks), weekly = steps.filter((s) => !s.marks);
-  return (
-    <View style={{ gap: 14 }}>
-      {daily.length > 0 && <StepDays steps={daily} days={t.dailyDays} today={t.today} />}
-      {weekly.length > 0 && <StepWeeks steps={weekly} t={t} />}
-    </View>
-  );
-}
-function StepHead({ title, note }: { title: string; note?: string }) {
-  return (
-    <View style={st.stepsHead}>
-      <Text style={[st.stepsTitle, { flex: 1, minWidth: 0 }]} numberOfLines={1}>{title}</Text>
-      {!!note && <Text style={st.key}>{note}</Text>}
-      <CountToggle />
-    </View>
-  );
-}
-function StepDays({ steps, days, today }: { steps: StepRow[]; days: string[]; today: string }) {
+function StepDay({ s, t }: { s: StepRow; t: TrendReport }) {
   const mode = useCountMode();
-  const split = steps.some((s) => s.previous.length);
   return (
-    <View style={{ gap: 2 }} testID="report-steps-days">
-      <StepHead title={split ? 'Adımlar · sayım son 14 gün' : `Adımlar · son ${doneDays(days, today)} gün`} />
-      {!split && <G1Numbers cells={markCells(steps[0].marks!, days, today)} style={{ paddingHorizontal: 10 }} />}
-      {byRoutine(steps).map(({ routine, s, i }) => (
-        <React.Fragment key={s.id}>
-          {!!routine && <Text style={st.stepRoutine} numberOfLines={1}>{routine}</Text>}
-          <View style={[st.stepRow, i % 2 === 0 && st.stepStripe]}>
-            <View style={st.stepTop} accessible accessibilityLabel={`${s.title}: ${countLabel(s.markCount?.a ?? null, s.markCount?.p ?? null)}`}>
-              <Text style={st.stepName} numberOfLines={2}>{s.title}</Text>
-              <Text style={st.stepCount}>{countText(s.markCount?.a ?? null, s.markCount?.p ?? null, mode)}</Text>
-            </View>
-            {stepRows(s, days, today).map(({ label, cells }) => (
-              <View key={label}>
-                {!!label && <Text style={st.key}>{label}</Text>}
-                <G1Strip cells={cells} numbers={split} />
-              </View>
-            ))}
-          </View>
-        </React.Fragment>
+    <View style={st.stepRow} testID="report-step-days">
+      <View style={st.stepTop} accessible accessibilityLabel={`${s.title}: ${countLabel(s.markCount?.a ?? null, s.markCount?.p ?? null)}`}>
+        <Text style={st.stepName} numberOfLines={2}>{s.title}</Text>
+        <Text style={st.stepCount}>{countText(s.markCount?.a ?? null, s.markCount?.p ?? null, mode)}</Text>
+      </View>
+      {stepRows(s, t.dailyDays, t.today).map(({ label, cells }) => (
+        <View key={label}>
+          {!!label && <Text style={st.key}>{label}</Text>}
+          <G1Strip cells={cells} numbers={!!s.previous.length} />
+        </View>
       ))}
-      <G1Legend long={false} today={days.includes(today)} />
     </View>
   );
 }
-function StepWeeks({ steps, t }: { steps: StepRow[]; t: TrendReport }) {
+function StepWeek({ s, t }: { s: StepRow; t: TrendReport }) {
   const mode = useCountMode();
-  const n = t.n, from = n > WEEKS_MAX ? n - WEEKS_SHOWN : 0, shown = n - from;
+  const from = t.n > WEEKS_MAX ? t.n - WEEKS_SHOWN : 0;
+  const ab = s.first !== null && s.last !== null ? `ilk 4 hafta %${Math.round(s.first)} → son 4 hafta %${Math.round(s.last)}` : null;
   return (
-    <View style={{ gap: 2 }} testID="report-steps-weeks">
-      <StepHead title={`Adımlar · ${from ? `son ${shown} hafta` : `${n} hafta`}`} note="son 4 hafta" />
-      {byRoutine(steps).map(({ routine, s, i }) => {
-        const ab = s.first !== null && s.last !== null ? `ilk 4 hafta %${Math.round(s.first)} → son 4 hafta %${Math.round(s.last)}` : null;
-        return (
-          <React.Fragment key={s.id}>
-            {!!routine && <Text style={st.stepRoutine} numberOfLines={1}>{routine}</Text>}
-            <View style={[st.stepRow, i % 2 === 0 && st.stepStripe]}>
-              <View style={st.stepTop} accessible
-                accessibilityLabel={`${s.title}${s.cls ? `, ${s.cls}` : ''}${ab ? `, ${ab.replace(/%/g, 'yüzde ').replace('→', ',')}` : ''}, son 4 hafta ${countLabel(s.approved, s.planned)}`}>
-                <View style={st.stepNameCol}>
-                  <Text style={st.stepNameW} numberOfLines={2}>{s.title}</Text>
-                  {s.cls ? <View style={[st.tag, st.stepTag, { backgroundColor: STEP_TONE[s.cls].bg }]}><Text style={[st.stepTagText, { color: STEP_TONE[s.cls].fg }]}>{s.cls}</Text></View>
-                    : <Text style={st.key}>az veri</Text>}
-                </View>
-                <Text style={st.stepCount}>{countText(s.approved, s.planned, mode)}</Text>
-              </View>
-              <G1Strip cells={weekCells(s.weekAP.slice(from).map((w, k) => ({ ...w, start: t.weeks[from + k]?.start ?? String(k) })), null, 'gün')} />
-              {!!ab && <Text style={st.stepAb}>{ab}</Text>}
-            </View>
-          </React.Fragment>
-        );
-      })}
-      <G1Legend long />
-      <Text style={st.key}>{`Her sütun bir hafta: planlı günlerin ne kadarı onaylandı. Sağdaki sayı son 4 haftanın.${from ? ` Sütunlar son ${shown} haftayı gösterir.` : ''}`}</Text>
+    <View style={st.stepRow} testID="report-step-weeks">
+      <View style={st.stepTop} accessible
+        accessibilityLabel={`${s.title}${s.cls ? `, ${s.cls}` : ''}${ab ? `, ${ab.replace(/%/g, 'yüzde ').replace('→', ',')}` : ''}, son 4 hafta ${countLabel(s.approved, s.planned)}`}>
+        <View style={st.stepNameCol}>
+          <Text style={st.stepNameW} numberOfLines={2}>{s.title}</Text>
+          {s.cls ? <View style={[st.tag, st.stepTag, { backgroundColor: STEP_TONE[s.cls].bg }]}><Text style={[st.stepTagText, { color: STEP_TONE[s.cls].fg }]}>{s.cls}</Text></View>
+            : <Text style={st.key}>az veri</Text>}
+        </View>
+        <Text style={st.stepCount}>{countText(s.approved, s.planned, mode)}</Text>
+      </View>
+      <G1Strip cells={weekCells(s.weekAP.slice(from).map((w, k) => ({ ...w, start: t.weeks[from + k]?.start ?? String(k) })), null, 'gün')} />
+      {!!ab && <Text style={st.stepAb}>{ab}</Text>}
     </View>
   );
 }
@@ -916,9 +918,15 @@ const st = StyleSheet.create({
   countStrong: { fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] } as object,
   stepsHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12, paddingRight: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, marginBottom: 4 },
   stepsTitle: { fontSize: 12.5, fontWeight: '700', color: colors.muted },
-  stepRoutine: { fontSize: 12, fontWeight: '700', color: colors.text, paddingHorizontal: 10, paddingTop: 10, paddingBottom: 2 },
-  stepRow: { paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6, borderRadius: 8 },
-  stepStripe: { backgroundColor: colors.soft },
+  stepRow: { paddingVertical: 5 },
+  rgHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 4 },
+  rgRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  rgName: { fontSize: 14.5, fontWeight: '700', color: colors.text, lineHeight: 19 },
+  rgSpark: { width: 96, alignItems: 'center' },
+  rgNum: { width: 88, textAlign: 'right', fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] } as object,
+  rgStrong: { fontSize: 15, fontWeight: '700', color: colors.text },
+  rgChev: { width: 16 },
+  rgBody: { gap: 8, paddingBottom: 14 },
   stepTop: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 30 },
   stepNameCol: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 2 },
   stepName: { flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: '600', color: colors.text, lineHeight: 18 },

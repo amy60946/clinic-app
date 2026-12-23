@@ -42,6 +42,10 @@ export const PALETTE = {
   g1Dash: ['#8E8E94', '#7C7C83'],
   // HD1 hedef davranış gün şeridi (kullanıcı kararı 15 Aralık 2026): olay kutusu / süre sütunu, nötr gri (renk yalnız etikette)
   hdBar: ['#6E6E73', '#A1A1A6'],
+  // Raporda rutin çizgileri (ortak rapor.md §16.1, 23 Aralık 2026): yalnız bölüm 2, ad ve kalınlıkla birlikte; iyi / kötü anlamı yok
+  routine1: ['#4A3AB0', '#7C64E8'],
+  routine2: ['#1490C8', '#2FA8C4'],
+  routine3: ['#B83280', '#D9508F'],
   // "yalnız sen görürsün" (aileye gitmeyen): bej
   privateFg: ['#7A5A1E', '#D9BB7E'],
   privateBg: ['#FBF7EF', '#2A2519'],

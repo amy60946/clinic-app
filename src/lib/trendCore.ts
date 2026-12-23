@@ -181,7 +181,7 @@ export type RoutineLine = { id: string; title: string; rates: (number | null)[];
   dayAP: { a: number; p: number }[] | null; weekAP: { a: number; p: number }[] };   // kısa görünüm: "26 / 36 adım-günü onaylandı · 9 planlı gün" (bugün hariç)
 export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Değişmedi';
 export type StepRow = {
-  id: string; title: string; routine: string; first: number | null; last: number | null; cls: StepClass | null;
+  id: string; title: string; routine: string; routineId: string; first: number | null; last: number | null; cls: StepClass | null;
   approved: number; planned: number; declined: number; rejected: number; pending: number; unmarked: number; undo: number | null;
   // Ekran gösterimi (kullanıcı kararları 15 Aralık 2026): rutini kısa görünümdeyse R2 gün gün işaret (TrendReport.dailyDays boyunca,
   // bugün dahil; sayım bugünsüz), değilse L1 haftalık oran (hafta sütunu başına onaylanan / planlı; planlı değilse null). Baskıda dambıl.
@@ -982,7 +982,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       const previous = stepMarks(t, approved, earlier).map((mark, k) => ({ date: earlier[k], mark }));
       const weekRates = g.planned.map((p, k) => (p ? (g.approved[k] / p) * 100 : null));
       const weekAP = g.planned.map((p, k) => ({ a: g.approved[k], p }));
-      return { id: t.id, title: t.title, routine, first: enough ? f.rate : null, last: enough ? z.rate : null, cls,
+      return { id: t.id, title: t.title, routine, routineId: t.routine_id ?? '__none', first: enough ? f.rate : null, last: enough ? z.rate : null, cls,
         approved: z.a, planned: z.p, declined, rejected, pending, unmarked, undo,
         previous, marks, markCount: marks ? markCount(marks, routineDays, r.today) : null, weekRates, weekAP };
     });

@@ -14,7 +14,7 @@ export type Shape =
   | { t: 'rect'; x: number; y: number; w: number; h: number; fill: string }
   | { t: 'circle'; cx: number; cy: number; r: number; fill: string; stroke?: string; sw?: number }
   | { t: 'poly'; points: string; fill: string; stroke?: string; sw?: number }
-  | { t: 'text'; x: number; y: number; s: string; size: number; fill: string; anchor?: 'start' | 'middle' | 'end'; weight?: '400' | '700' };
+  | { t: 'text'; x: number; y: number; s: string; size: number; fill: string; anchor?: 'start' | 'middle' | 'end'; weight?: '400' | '700'; halo?: boolean };   // halo: yazının arkasında kart rengi kontur
 export type Chart = { w: number; h: number; shapes: Shape[]; alt: string };
 
 export const KIND: Record<LogKind, { color: string; soft: string; mark: string; name: string }> = {
@@ -27,6 +27,11 @@ export const NEUTRAL = '#4A4670';
 const GRID = '#E1E0EB';
 const BAND = '#ECEBF2';
 const MED = '#9A98AE';
+export const BAR = '#6E6E73';           // haftalık sütun (HD1 ile aynı nötr gri; rapor.md §16.2)
+// Rutin renkleri (§16.1): yalnız bölüm 2'de, ad ve kalınlıkla birlikte; iyi / kötü anlamı yok. Dördüncü ve sonrası INK, rutin dışı gri
+export const ROUTINE_HUES = ['#4A3AB0', '#1490C8', '#B83280'];
+export const ROUTINE_NONE = BAR;
+export const ROUTINE_REST = '#C9C9D0';  // arkadaki öteki rutinler
 export const HEAT = ['#F1F1F6', '#E1E0EB', '#C9C7DA', '#A9A6C2'];
 export const TAG_BG = { good: '#E6F4EA', bad: '#F6EBD9', same: '#EEEDF3' };
 export const TAG_FG = { good: '#2F7D4A', bad: '#7A5600', same: '#4A4670' };
@@ -58,48 +63,80 @@ function marker(kind: LogKind, x: number, y: number, hollow: boolean): Shape {
   return { t: 'circle', cx: x, cy: y, r: 4.2, fill, stroke: c, sw: 1.6 };
 }
 
-// Hedef davranışın haftalık çizgisi: ızgara (3), başlangıç aralığı bandı (yalnız uzman), dönem ortancaları, seans ▲,
-// eksik kayıt haftası içi boş, son değer etiketli
+// Eksik kayıt haftasının taraması: sütunun içinde 45° çizgiler (desen dolgusu ekran ve baskıda farklı çalıştığı için elle)
+function hatch(x0: number, y0: number, w: number, h: number): string {
+  let d = '';
+  for (let c = Math.ceil((x0 + y0) / 5) * 5; c < x0 + w + y0 + h; c += 5) {
+    const a = Math.max(x0, c - y0 - h), b = Math.min(x0 + w, c - y0);
+    if (b - a > 0.5) d += `M${a.toFixed(1)} ${(c - a).toFixed(1)}L${b.toFixed(1)} ${(c - b).toFixed(1)} `;
+  }
+  return d.trim();
+}
+
+// Hedef davranışın haftalık grafiği. Uzman (u): her hafta bir sütun (rapor.md §16.2); aile (a): çizgi (değişmedi).
+// Ortak ögeler: ızgara (3), dönem ortancaları, müdahale başlangıcı, seans ▲, eksik kayıt haftası; yalnız uzmanda
+// başlangıç aralığı bandı ve sayısal hedef çizgisi
 export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a', W = PRINT_W): Chart {
   const H = 206, base = H - 46, PAD_T = 42;   // üstte eksen başlığı, altında evre adları
   const n = weeks.length;
   const vals = c.values.map((v) => (v === null ? null : v));
   const goal = view === 'u' && c.target ? c.target.value : null;   // sayısal hedef (rapor.md §15): aileye çizilmez
   const top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null), ...(c.band && view === 'u' ? [c.band[1]] : []), ...(goal !== null ? [goal] : [])) * 1.1);
-  const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
+  const bars = view === 'u';
+  const goalText = goal !== null ? `Hedef ${String(goal).replace('.', ',')}` : '';
+  // sütunda sağ boşluk yalnız "Hedef" yazısı için; çizgide son değerin etiketi için
+  const right0 = bars ? W - (goalText ? goalText.length * 5.9 + 10 : 8) : W - PAD_R + 8;
+  const slot = (right0 - PAD_L) / n;
+  const x = (k: number) => (bars ? PAD_L + (k + 0.5) * slot : PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1)));
+  const edge = bars ? slot / 2 - 2 : 0;   // yatay çizgiler sütunun kenarından kenarına
   const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / top);
   const s: Shape[] = [];
   for (const t of yTicks(top)) {
-    s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
+    s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: right0, y2: y(t), stroke: GRID, w: 1 });
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: half(t), size: 11, fill: NEUTRAL, anchor: 'end' });
   }
   s.push({ t: 'text', x: 0, y: 10, s: c.main === 'duration' ? 'Olay başına süre, haftalık ortanca (dakika)' : 'Haftalık olay sayısı', size: 10.5, fill: NEUTRAL, anchor: 'start' });
-  if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: W - PAD_L - PAD_R, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
+  if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: right0 - PAD_L, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
+  const meds = c.periods.length ? c.periods
+    : c.medians && c.split !== null ? [{ from: 0, to: c.split, m: c.medians[0] }, { from: c.split + 1, to: n - 1, m: c.medians[1] }] : [];
+  if (bars) {
+    const bw = Math.min(26, slot * 0.68);
+    vals.forEach((v, k) => {
+      const l = x(k) - bw / 2;
+      if (v === null) s.push({ t: 'path', d: `M${(x(k) - bw / 4).toFixed(1)} ${base - 4}h${(bw / 2).toFixed(1)}`, stroke: BAR, w: 2 });
+      else if (v <= 0) s.push({ t: 'circle', cx: x(k), cy: base - 4, r: 3.2, fill: BAR });
+      else {
+        const h = Math.max(3, base - y(v)), r = Math.min(3, bw / 2);
+        s.push({ t: 'path', d: `M${l.toFixed(1)} ${base}V${(base - h + r).toFixed(1)}q0 ${-r} ${r} ${-r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${base}Z`, stroke: BAR, w: 1, fill: c.hollow[k] ? '#FFFFFF' : BAR });
+        if (c.hollow[k]) s.push({ t: 'path', d: hatch(l + 1, base - h + 1.5, bw - 2, h - 1.5), stroke: BAR, w: 1.3 });
+      }
+    });
+  }
+  // Dönem ortancaları: sütunların üstünde okunsun diye altında kart renginde kontur
+  for (const p of meds) {
+    const l = { t: 'line' as const, x1: x(p.from) - edge, y1: y(p.m), x2: x(p.to) + edge, y2: y(p.m) };
+    if (bars) s.push({ ...l, stroke: '#FFFFFF', w: 4 });
+    s.push({ ...l, stroke: bars ? INK : MED, w: 2, dash: '6 4' });
+  }
   if (goal !== null) {
     const gy = y(goal);
-    s.push({ t: 'line', x1: PAD_L, y1: gy, x2: W - PAD_R + 8, y2: gy, stroke: INK, w: 1.2, dash: '2 3' });
-    s.push({ t: 'text', x: x(0), y: gy - 4 < PAD_T + 8 ? gy + 12 : gy - 4, s: `Hedef ${String(goal).replace('.', ',')}`, size: 10.5, fill: INK, anchor: 'start', weight: '700' });
-  }
-  if (c.periods.length) {
-    // Aşama 2: müdahale işaretleriyle bölünen dönemlerin ortancaları
-    for (const p of c.periods) s.push({ t: 'line', x1: x(p.from), y1: y(p.m), x2: x(p.to), y2: y(p.m), stroke: MED, w: 2, dash: '6 4' });
-  } else if (c.medians && c.split !== null) {
-    s.push({ t: 'line', x1: x(0), y1: y(c.medians[0]), x2: x(c.split), y2: y(c.medians[0]), stroke: MED, w: 2, dash: '6 4' });
-    s.push({ t: 'line', x1: x(c.split + 1), y1: y(c.medians[1]), x2: x(n - 1), y2: y(c.medians[1]), stroke: MED, w: 2, dash: '6 4' });
+    s.push({ t: 'line', x1: PAD_L, y1: gy, x2: right0, y2: gy, stroke: '#FFFFFF', w: 3 });
+    s.push({ t: 'line', x1: PAD_L, y1: gy, x2: right0, y2: gy, stroke: INK, w: 1.4, dash: '2 3' });
+    s.push({ t: 'text', x: right0 + 4, y: gy + 4, s: goalText, size: 10.5, fill: INK, anchor: 'start', weight: '700' });
   }
   // Müdahale başlangıcı: işaretin haftasından önce kesikli dikey çizgi, üstünde uzmanın verdiği ad (en çok 3; dar grafikte kısaltılır)
-  const shown = c.phases.slice(-3);
+  const shown = c.phases.slice(-3), x0 = bars ? PAD_L : x(0);
   // Evre adı: ilk işaretten önceki bölüm (tek-denekli grafik kuralı: her evre adlandırılır)
   if (shown.length && shown.length === c.phases.length) {
-    const px = shown[0].index > 0 ? (x(shown[0].index - 1) + x(shown[0].index)) / 2 : x(0);
+    const px = shown[0].index > 0 ? (x(shown[0].index - 1) + x(shown[0].index)) / 2 : x0;
     // sağa sığmayan müdahale adı çizginin soluna yazılır: onun kapladığı yer düşülür
     const taken = px > W * 0.6 ? Math.min(shown[0].label.length * 5.9 + 10, px) : 0;
-    const room = px - taken - x(0);
+    const room = px - taken - x0;
     const name = room > 96 ? 'Müdahale öncesi' : room > 36 ? 'Önce' : '';
-    if (name) s.push({ t: 'text', x: x(0), y: 25, s: name, size: 10.5, fill: NEUTRAL, anchor: 'start' });
+    if (name) s.push({ t: 'text', x: x0, y: 25, s: name, size: 10.5, fill: NEUTRAL, anchor: 'start' });
   }
   shown.forEach((p, i) => {
-    const px = p.index > 0 ? (x(p.index - 1) + x(p.index)) / 2 : x(0);
+    const px = p.index > 0 ? (x(p.index - 1) + x(p.index)) / 2 : x0;
     // ad, çizginin yazıldığı yanında kalan yere göre kısalır (10,5 pt yazıda harf başına ~5,9 px); sabit harf sayısıyla değil
     const right = px > W * 0.6;
     const max = fitChars(right ? px - 4 : W - px - 4);
@@ -107,18 +144,32 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     s.push({ t: 'line', x1: px, y1: 17 + (i % 2) * 13, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
     s.push({ t: 'text', x: px + (right ? -4 : 4), y: 25 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
   });
-  const color = KIND[c.main].color;
-  // Veri çizgisi evre çizgisini geçmez (Kubina ve ark. 2021): evreler ayrı ayrı okunur
-  const starts = new Set(c.phases.map((p) => p.index));
-  let d = '';
-  vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null && !starts.has(k) ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
-  if (d) s.push({ t: 'path', d: d.trim(), stroke: color, w: 2.2 });
-  vals.forEach((v, k) => { if (v !== null) s.push(marker(c.main, x(k), y(v), c.hollow[k])); });
+  if (!bars) {
+    const color = KIND[c.main].color;
+    // Veri çizgisi evre çizgisini geçmez (Kubina ve ark. 2021): evreler ayrı ayrı okunur
+    const starts = new Set(c.phases.map((p) => p.index));
+    let d = '';
+    vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null && !starts.has(k) ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
+    if (d) s.push({ t: 'path', d: d.trim(), stroke: color, w: 2.2 });
+    vals.forEach((v, k) => { if (v !== null) s.push(marker(c.main, x(k), y(v), c.hollow[k])); });
+  }
   c.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
-  s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
+  s.push({ t: 'line', x1: PAD_L, y1: base, x2: right0, y2: base, stroke: NEUTRAL, w: 1 });
   weekAxis(s, weeks, x, H - 18);
   const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
-  if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
+  if (bars) {
+    // Değer sütunun üstünde; sığmıyorsa yalnız en yüksek ve son değer. Ortanca ya da hedef çizgisi yazının içinden geçiyorsa yazı çizginin üstüne çıkar
+    const label = vals.map((v) => (v === null || v <= 0 ? '' : half(v)));
+    const all = slot >= Math.max(...label.map((l) => l.length)) * 6.6 + 2;
+    const maxK = vals.reduce((m: number, v, k) => (v !== null && v > (vals[m] ?? 0) ? k : m), 0);
+    label.forEach((l, k) => {
+      if (!l || !(all || k === maxK || k === lastK)) return;
+      let ty = y(vals[k] as number) - 4;
+      const cross = [...meds.filter((p) => k >= p.from && k <= p.to).map((p) => y(p.m)), ...(goal !== null ? [y(goal)] : [])].sort((a, z) => z - a);
+      for (const cy of cross) if (cy > ty - 12 && cy < ty + 4) ty = cy - 4;
+      s.push({ t: 'text', x: x(k), y: ty, s: l, size: 11, fill: INK, anchor: 'middle', weight: '700', halo: true });
+    });
+  } else if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
   const unit = c.main === 'duration' ? 'dakika (olay başına ortanca)' : 'olay';
   const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
   const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
@@ -233,9 +284,26 @@ export function dailyRoutineChart(lines: (Pick<RoutineLine, 'title' | 'style' | 
 }
 
 const DASH: Record<RoutineLine['style'], string | undefined> = { solid: undefined, dash: '7 5', dot: '2 4', dashdot: '9 4 2 4' };
-// Rutin başına haftalık onay oranı (%0–100): rutinler çizgi deseniyle ayrılır, renkle değil; "{adım} eklendi" kesikli dikey çizgi
-export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W): Chart {
-  const H = 212, base = H - 34;
+const ratePath = (rates: (number | null)[], x: (k: number) => number, y: (v: number) => number) => {
+  let d = '';
+  rates.forEach((v, k) => { if (v !== null) d += `${d && rates[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
+  return d.trim();
+};
+export type RoutineFocus = { line: RoutineLine; color: string };
+// Kapalı satırdaki küçük grafik (rapor.md §16.1): rutinin çizgisi renkli ve kalın, ötekiler arkada soluk; ölçek hepsinde %0–100
+export function routineSpark(lines: RoutineLine[], { line, color }: RoutineFocus, W = 96, H = 34): Chart {
+  const n = line.rates.length, x = (k: number) => 3 + (n <= 1 ? 0 : (k * (W - 9)) / (n - 1)), y = (v: number) => 5 + (H - 10) * (1 - v / 100);
+  const s: Shape[] = [0, 100].map((v) => ({ t: 'line', x1: 3, y1: y(v), x2: W - 3, y2: y(v), stroke: GRID, w: 1 }));
+  for (const l of lines) if (l.id !== line.id) { const d = ratePath(l.rates, x, y); if (d) s.push({ t: 'path', d, stroke: ROUTINE_REST, w: 1.1 }); }
+  const d = ratePath(line.rates, x, y), last = line.rates.findLastIndex((v) => v !== null);
+  if (d) s.push({ t: 'path', d, stroke: color, w: 2.6 });
+  if (last >= 0) s.push({ t: 'circle', cx: x(last), cy: y(line.rates[last] as number), r: 3.4, fill: color });
+  return { w: W, h: H, shapes: s, alt: '' };
+}
+// Rutin başına haftalık onay oranı (%0–100); "{adım} eklendi" kesikli dikey çizgi. focus (uzman, §16.1): tek rutin renkli ve kalın,
+// ötekiler arkada soluk gri. focus yoksa (aile) rutinler çizgi deseniyle ayrılır, renkle değil.
+export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W, focus?: RoutineFocus): Chart {
+  const H = focus ? 190 : 212, base = H - 34;
   const TOP = PAD_T + 14;   // "adım eklendi" yazıları %100 çizgisinin üstündeki bantta
   const n = weeks.length;
   const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
@@ -247,29 +315,36 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   }
   // aynı haftada eklenen adımlar tek işaret ("2 adım eklendi")
   const adds = new Map<number, string[]>();
-  for (const l of lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
+  for (const l of focus ? [focus.line] : lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
   addMarks(s, [...adds.entries()].map(([wk, steps]) => [x(wk), steps]), W, base, 130);
   s.push({ t: 'text', x: 0, y: 10, s: 'Haftalık onay oranı (%)', size: 10.5, fill: NEUTRAL, anchor: 'start' });
   const ends: { x: number; y: number; s: string }[] = [];
-  for (const l of lines) {
-    let d = '';
-    l.rates.forEach((v, k) => { if (v === null) return; d += `${d && l.rates[k - 1] !== null ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
-    if (d) s.push({ t: 'path', d: d.trim(), stroke: NEUTRAL, w: 2.2, dash: DASH[l.style] });
+  const drawn = focus ? [...lines.filter((l) => l.id !== focus.line.id), focus.line] : lines;
+  for (const l of drawn) {
+    const d = ratePath(l.rates, x, y), on = l === focus?.line;
+    if (d) s.push({ t: 'path', d, stroke: !focus ? NEUTRAL : on ? focus.color : ROUTINE_REST, w: !focus ? 2.2 : on ? 3 : 1.2, dash: focus ? undefined : DASH[l.style] });
+    if (focus && !on) continue;
     const last = l.rates.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
     if (last !== undefined) ends.push({ x: x(last) + 8, y: y(l.rates[last] as number) + 4, s: `%${roundHalfUp(l.rates[last] as number)}` });
   }
   // son değer etiketleri üst üste binmesin: aralarında en az 13 px
   ends.sort((a, b) => a.y - b.y).forEach((e, i, xs) => { if (i && e.y - xs[i - 1].y < 13) e.y = xs[i - 1].y + 13; });
   for (const e of ends) s.push({ t: 'text', x: e.x, y: e.y, s: e.s, size: 11.5, fill: INK, anchor: 'start', weight: '700' });
+  if (focus) {
+    // tek haftalık değer çizgi olmaz, nokta olarak görünür
+    focus.line.rates.forEach((v, k) => { if (v !== null && (k === focus.line.rates.findLastIndex((r) => r !== null) || (focus.line.rates[k - 1] ?? null) === null && (focus.line.rates[k + 1] ?? null) === null)) s.push({ t: 'circle', cx: x(k), cy: y(v), r: 4, fill: focus.color }); });
+  }
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
   weekAxis(s, weeks, x, H - 18);
-  const alt = `Rutin başına haftalık onay oranı: ${lines.map((l) => `${l.title}: ${l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${roundHalfUp(v)}`}`).join(', ')}`).join('. ')}.`;
+  const alt = `${focus ? 'Haftalık' : 'Rutin başına haftalık'} onay oranı: ${(focus ? [focus.line] : lines).map((l) => `${l.title}: ${l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${roundHalfUp(v)}`}`).join(', ')}`).join('. ')}.${focus && drawn.length > 1 ? ' Soluk gri çizgiler öteki rutinler.' : ''}`;
   return { w: W, h: H, shapes: s, alt };
 }
 export const routineDash = (style: RoutineLine['style']) => DASH[style];
 
 // SVG metni (baskı ve web raporu)
 const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const textSvg = (x: Extract<Shape, { t: 'text' }>, extra = '') =>
+  `<text x="${x.x}" y="${x.y}" font-size="${x.size}" fill="${x.fill}" text-anchor="${x.anchor ?? 'start'}"${x.weight === '700' ? ' font-weight="700"' : ''}${extra}>${escAttr(x.s)}</text>`;
 export function chartSvg(c: Chart): string {
   const body = c.shapes.map((x) => {
     if (x.t === 'line') return `<line x1="${x.x1}" y1="${x.y1}" x2="${x.x2}" y2="${x.y2}" stroke="${x.stroke}" stroke-width="${x.w}"${x.dash ? ` stroke-dasharray="${x.dash}"` : ''}/>`;
@@ -277,7 +352,8 @@ export function chartSvg(c: Chart): string {
     if (x.t === 'rect') return `<rect x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" fill="${x.fill}"/>`;
     if (x.t === 'circle') return `<circle cx="${x.cx}" cy="${x.cy}" r="${x.r}" fill="${x.fill}"${x.stroke ? ` stroke="${x.stroke}" stroke-width="${x.sw ?? 1}"` : ''}/>`;
     if (x.t === 'poly') return `<polygon points="${x.points}" fill="${x.fill}"${x.stroke ? ` stroke="${x.stroke}" stroke-width="${x.sw ?? 1}"` : ''}/>`;
-    return `<text x="${x.x}" y="${x.y}" font-size="${x.size}" fill="${x.fill}" text-anchor="${x.anchor ?? 'start'}"${x.weight === '700' ? ' font-weight="700"' : ''}>${escAttr(x.s)}</text>`;
+    if (x.halo) return textSvg({ ...x, fill: '#FFFFFF' }, ' stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"') + textSvg(x);
+    return textSvg(x);
   }).join('');
   return `<svg viewBox="0 0 ${c.w} ${c.h}" width="100%" role="img" aria-label="${escAttr(c.alt)}" xmlns="http://www.w3.org/2000/svg" style="font-family:inherit;font-variant-numeric:tabular-nums">${body}</svg>`;
 }
