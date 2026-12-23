@@ -46,6 +46,7 @@ const CLS: Partial<Record<StepClass, { bg: string; fg: string }>> = {
   'Yerleşen': { bg: colors.okBg, fg: colors.ok },
   'Gelişen': { bg: colors.okBg, fg: colors.ok },
   'Desteğe ihtiyaç duyan': { bg: colors.amberBg, fg: colors.amber },
+  'Gerileyen': { bg: colors.dangerBg, fg: colors.danger },
 };
 // Tek seferlik adım: işaret yerine tek durum hapı
 const ONCE: Record<CellState, string> = {

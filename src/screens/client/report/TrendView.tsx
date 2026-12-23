@@ -146,7 +146,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
                 {t.strategy.choices.map((c) => (
                   <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" accessibilityState={{ selected: c.id === t.strategy!.behaviorId }}
                     style={[st.chip, c.id === t.strategy!.behaviorId && st.chipOn]}>
-                    <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: colors.onInk }]} numberOfLines={1}>{c.title}</Text>
+                    <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: colors.onInk }]}>{c.title}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -468,7 +468,7 @@ export function CountLine({ strong, rest }: { strong: string; rest: string }) {
 const WEEKS_MAX = 16, WEEKS_SHOWN = 12;
 const STEP_TONE: Record<string, { bg: string; fg: string }> = {
   'Yerleşen': { bg: colors.okBg, fg: colors.ok }, 'Gelişen': { bg: colors.okBg, fg: colors.ok },
-  'Desteğe ihtiyaç duyan': { bg: colors.amberBg, fg: colors.amber }, 'Değişmedi': { bg: colors.inset, fg: colors.muted },
+  'Desteğe ihtiyaç duyan': { bg: colors.amberBg, fg: colors.amber }, 'Gerileyen': { bg: colors.dangerBg, fg: colors.danger }, 'Değişmedi': { bg: colors.inset, fg: colors.muted },
 };
 function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: TrendReport }) {
   const groups = React.useMemo(() => routineGroups(R), [R]);
@@ -501,7 +501,7 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
             <Pressable onPress={() => setOpen({ ...open, [l.id]: !on })} style={st.rgRow} testID="report-routine"
               accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={`${l.title}, ${sub}, ${say}`}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={st.rgName} numberOfLines={2}>{l.title}</Text>
+                <Text style={st.rgName}>{l.title}</Text>
                 <Text style={st.key}>{sub}</Text>
               </View>
               {!l.dayAP && !on && !narrow && <View style={st.rgSpark}><MiniChart chart={routineSpark(back, { line: l, color })} /></View>}
@@ -559,7 +559,7 @@ function StepDay({ s, t }: { s: StepRow; t: TrendReport }) {
   return (
     <View style={st.stepRow} testID="report-step-days">
       <View style={st.stepTop} accessible accessibilityLabel={`${s.title}: ${countLabel(s.markCount?.a ?? null, s.markCount?.p ?? null)}`}>
-        <Text style={st.stepName} numberOfLines={2}>{s.title}</Text>
+        <Text style={st.stepName}>{s.title}</Text>
         <Text style={st.stepCount}>{countText(s.markCount?.a ?? null, s.markCount?.p ?? null, mode)}</Text>
       </View>
       {stepRows(s, t.dailyDays, t.today).map(({ label, cells }) => (
@@ -580,7 +580,7 @@ function StepWeek({ s, t }: { s: StepRow; t: TrendReport }) {
       <View style={st.stepTop} accessible
         accessibilityLabel={`${s.title}${s.cls ? `, ${s.cls}` : ''}${ab ? `, ${ab.replace(/%/g, 'yüzde ').replace('→', ',')}` : ''}, son 4 hafta ${countLabel(s.approved, s.planned)}`}>
         <View style={st.stepNameCol}>
-          <Text style={st.stepNameW} numberOfLines={2}>{s.title}</Text>
+          <Text style={st.stepNameW}>{s.title}</Text>
           {s.cls ? <View style={[st.tag, st.stepTag, { backgroundColor: STEP_TONE[s.cls].bg }]}><Text style={[st.stepTagText, { color: STEP_TONE[s.cls].fg }]}>{s.cls}</Text></View>
             : <Text style={st.key}>az veri</Text>}
         </View>
@@ -599,7 +599,7 @@ export function CountBars({ rows }: { rows: { label: string; k: number; n: numbe
       {rows.map((r) => (
         <View key={r.label} style={{ gap: 5 }} accessible accessibilityLabel={`${r.label}: ${r.n ? `${r.n} olayın ${r.k} tanesi ${r.unit}` : 'tepki işaretlenmedi'}${r.extra ? `, ${r.extra}` : ''}`}>
           <View style={st.stepTop}>
-            <Text style={[st.body, { flex: 1, minWidth: 0 }]} numberOfLines={2}>{r.label}</Text>
+            <Text style={[st.body, { flex: 1, minWidth: 0 }]}>{r.label}</Text>
             <Text style={st.key}><Text style={st.stepCount}>{r.n ? `${r.k} / ${r.n}` : '—'}</Text>{`${r.n ? ` ${r.unit}` : ''}${r.extra ? ` · ${r.extra}` : ''}`}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 3 }}>
@@ -694,7 +694,7 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
         <View key={r.label} style={[st.barRow, r.dim && { opacity: 0.55 }]}>
           <View style={st.barTop}>
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-              <Text style={st.body} numberOfLines={2}>{r.label}</Text>
+              <Text style={st.body}>{r.label}</Text>
               {view === 'u' && r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? colors.okBg : colors.dangerBg }]}><Text style={[st.tagText, { color: r.tag === 'above' ? colors.ok : colors.danger }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
             </View>
             <Text style={[st.td, st.colPct, st.num]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}{view === 'u' && r.pct !== null ? <Text style={st.key}>{`\n${r.positive} / ${r.responded}`}</Text> : null}</Text>
@@ -847,7 +847,7 @@ function StateFolds({ groups, general, focus }: { groups: KitState[]; general: n
                 <Text style={st.stateName}>{g.label}</Text>
                 {g.label === focus && <Text style={st.stateFocus}>Sıradaki odak</Text>}
               </View>
-              <Text style={st.stateSum} numberOfLines={2}>{sum}</Text>
+              <Text style={st.stateSum}>{sum}</Text>
               <Ionicons name={on ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
             </Pressable>
             {on && (

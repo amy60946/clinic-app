@@ -107,3 +107,22 @@ test('"eklendi" yazıları tek rutinin grafiğinde birbirine ve eksen başlığ�
     box.forEach((a, i) => { assert.ok(a.l >= 0 && a.r <= W, `${W} ${wk}`); box.slice(i + 1).forEach((b) => assert.ok(Math.abs(a.y - b.y) >= 11 || a.r <= b.l || b.r <= a.l, `${W} ${wk}`)); });
   }
 });
+
+test('Gerileyen: son 4 hafta %60–79 ve en az 10 puan düşüş; %80 üstü yerleşen, %60 altı desteğe ihtiyaç duyan kalır', () => {
+  const w = trend().weeks, task = { ...input.tasks[0], start_date: w[0].start, end_date: null };
+  // ilk 8 haftada 28 günün a tanesi, son 4 haftada b tanesi onaylı
+  const cls = (a, b) => {
+    const days = w.flatMap((x, k) => Array.from({ length: 7 }, (_, i) => ({ k, i, d: new Date(Date.parse(x.start + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10) })));
+    const done = days.filter(({ k, i }) => ((k % 4) * 7 + i) < (k < 8 ? a : b));
+    const t = trend({ tasks: [task], completions: done.map(({ d }) => ({ ...input.completions[0], task_id: task.id, date: d, status: 'approved' })) });
+    return { t, cls: t.routines.steps[0].cls };
+  };
+  assert.equal(cls(25, 20).cls, 'Gerileyen');              // %89 → %71
+  assert.equal(cls(21, 19).cls, 'Değişmedi');              // %75 → %68
+  assert.equal(cls(28, 23).cls, 'Yerleşen');               // %100 → %82
+  assert.equal(cls(25, 14).cls, 'Desteğe ihtiyaç duyan');  // %89 → %50
+  assert.ok(!cls(25, 14).t.routines.stepEvaluation.join(' ').includes('belirgin değişim yok'));
+  const { t } = cls(25, 20), title = task.title;
+  assert.ok(t.routines.stepEvaluation[0].includes(`Gerileyen adım: "${title}".`));
+  assert.ok(t.digest.find((d) => d.key === 'bad').parts.some((x) => x.text === title));
+});

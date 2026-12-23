@@ -125,6 +125,12 @@ function planRows(t: TrendReport): PlanRow[] {
       action: 'Adımı küçültün (ör. ilk hareketi ayrı adım yapın) ya da saatini değiştirin; aileyle birini seçin.', who: 'Uzman ve aile, seansta', on: in4,
       check: `Son 4 haftada onay %60'ın altındaysa öteki değişikliği deneyin.` });
   }
+  for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Gerileyen').slice(0, 2)) {
+    support.push({ kind: 'support', topic: `${s.title} adımı`, section: 2,
+      basis: `Onay ilk 4 haftada ${pct(s.first!)}, son 4 haftada ${pct(s.last!)} (${s.approved} / ${s.planned} gün).`,
+      action: 'Onayın azaldığı dönemde saatin ya da evdeki düzenin değişip değişmediğini sorun.', who: 'Uzman ve aile, seansta', on: in4,
+      check: 'Son 4 haftanın onay oranı önceki 4 haftanın altında mı?' });
+  }
   if (R && !support.length) {
     // kısa dönem: en çok kaçan adım (en az 3 planlı gün, onay %70'in altında)
     const w = R.steps.filter((x) => x.cls === null).map((x) => ({ title: x.title, ...(x.markCount ?? { a: x.approved, p: x.planned }) }))
