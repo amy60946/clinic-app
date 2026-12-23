@@ -30,6 +30,8 @@ jobs:
         run: |
           pip install --quiet --require-hashes --only-binary=:all: -r tools/android/play-requirements.txt
           python3 tools/android/test_play_upload.py
+      - name: iPhone imza kuralları (Apple'a bağlanmaz)
+        run: python3 tools/ci/test_asc_sign.py
       - name: Web ve iOS paketleri
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://ornek.supabase.co
