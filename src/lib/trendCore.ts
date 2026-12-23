@@ -1268,7 +1268,7 @@ export function buildTrend(r: TrendInput): TrendReport {
           advice.push('Bu durumda önceden yapılacakları aileyle birlikte netleştirin.');
         } else evaluation.push('Öne çıkan tetikleyici yok: hiçbiri olayların en az %30\'unda ve en az 5 olayda seçilmedi.');
         triggers = { line: null, evaluation, advice, foot: trigFoot, rows, total, early: null, details: [{ lines: [
-          'Sayılar olay sayısıdır; bir olayda tek tetikleyici seçilir.',
+          'Bölüm 4b\'deki sayılar olay sayısıdır; bir olayda tek tetikleyici seçilir.',
           `${total} olay.`,
         ] }] };
       }
@@ -1454,9 +1454,11 @@ export function buildTrend(r: TrendInput): TrendReport {
   for (const c of bads) if (!r4Bad(c)) bad.push({ name: c.title, note: keyNote(c) ?? moreText(c), section: 1 });
   for (const c of downs) bad.push({ name: rNom(c.title), note: bigNote(c) ?? 'onay azaldı', section: 2 });
   for (const c of routines?.compare ?? []) if (c.negRun?.toEnd && !downs.includes(c as (typeof rc)[number])) bad.push({ name: rNom(c.title), note: 'onay son haftalarda azalıyor', section: 2 });
-  for (const x of routines?.steps.filter((y) => y.cls === 'Gerileyen') ?? []) bad.push({ name: x.title, note: 'adım', section: 2 });
+  // en az 10 puan düşen adım, sınıfı "Desteğe ihtiyaç duyan" olsa da Değişmedi sayılmaz
+  const fellStep = (y: StepRow) => y.cls === 'Gerileyen' || (y.cls === 'Desteğe ihtiyaç duyan' && (y.last as number) - (y.first as number) <= -10);
+  for (const x of routines?.steps.filter(fellStep) ?? []) bad.push({ name: x.title, note: 'adım', section: 2 });
   for (const c of sames) if (!r4Bad(c)) same.push({ name: c.title, note: null, section: 1 });
-  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) same.push({ name: x.title, note: 'adım', section: 2 });
+  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan' && !fellStep(y)) ?? []) same.push({ name: x.title, note: 'adım', section: 2 });
   // Satır: adlar virgülle; her ad bağlantı, not ayraç içinde düz yazı. En çok 5 ad, kalanı "ve n konu daha".
   const listParts = (xs: Item[]): DigestPart[] => {
     const out: DigestPart[] = [];

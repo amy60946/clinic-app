@@ -697,7 +697,7 @@ function Bars({ rows, general, view }: { rows: StrategyRow[]; general: number | 
               <Text style={st.body}>{r.label}</Text>
               {view === 'u' && r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? colors.okBg : colors.dangerBg }]}><Text style={[st.tagText, { color: r.tag === 'above' ? colors.ok : colors.danger }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
             </View>
-            <Text style={[st.td, st.colPct, st.num]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}{view === 'u' && r.pct !== null ? <Text style={st.key}>{`\n${r.positive} / ${r.responded}`}</Text> : null}</Text>
+            <Text style={[st.td, st.num, st.colPct]}>{r.pct === null ? '—' : `%${Math.round(r.pct)}`}{view === 'u' && r.pct !== null ? <Text style={st.key}>{`\n${r.positive} / ${r.responded}`}</Text> : null}</Text>
             <Text style={[st.td, st.colN, st.num]}>{r.events}</Text>
           </View>
           <View style={st.barTrack} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
@@ -739,7 +739,7 @@ function KitBars({ head, rows, refPct }: { head: [string, string, string]; rows:
               <Text style={[st.body, r.bold && { fontWeight: '700' }]}>{r.label}</Text>
               {r.tag && <View style={[st.tag, { backgroundColor: r.tag === 'above' ? colors.okBg : colors.dangerBg }]}><Text style={[st.tagText, { color: r.tag === 'above' ? colors.ok : colors.danger }]}>{r.tag === 'above' ? 'genelin üzerinde' : 'genelin altında'}</Text></View>}
             </View>
-            <Text style={[st.td, st.colPct, st.num]}>{r.cells[0]}</Text>
+            <Text style={[st.td, st.num, st.colPct]}>{r.cells[0]}</Text>
             <Text style={[st.td, st.colN, st.num]}>{r.cells[1]}</Text>
           </View>
           {r.pct2 !== undefined && (

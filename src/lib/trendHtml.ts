@@ -74,9 +74,9 @@ const NUMERIC = /^[\s%*+—–\-−0-9.,/()]*$/;
 function detailTable(tb: NonNullable<Detail['table']>): string {
   const num = tb.columns.map((_, j) => j > 0 && tb.rows.every((r) => NUMERIC.test(r[j] ?? '')));
   const wide = tb.columns.length > 8;
-  const head = `<tr>${tb.columns.map((c, j) => `<th${num[j] ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr>`;
+  const head = `<thead><tr>${tb.columns.map((c, j) => `<th${num[j] ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead>`;   // tablo sayfaya bölünürse başlık yinelenir
   const body = tb.rows.map((r) => `<tr>${tb.columns.map((_, j) => `<td${num[j] ? ' class="n"' : ''}>${esc(r[j] ?? '')}</td>`).join('')}</tr>`).join('');
-  return `<table class="ekt${wide ? ' sik' : ''}">${head}${body}</table>${tb.note ? `<p class="dip">${esc(tb.note)}</p>` : ''}`;
+  return `<table class="ekt${wide ? ' sik' : ''}">${head}<tbody>${body}</tbody></table>${tb.note ? `<p class="dip">${esc(tb.note)}</p>` : ''}`;
 }
 function detailHtml(d: Detail): string {
   return `<div class="ayr">${d.title ? `<h4>${esc(d.title)}</h4>` : ''}${d.lines.map((l) => `<p>${esc(l)}</p>`).join('')}${d.table ? detailTable(d.table) : ''}</div>`;
@@ -540,8 +540,8 @@ table.say caption{caption-side:top;text-align:left;font-weight:700;font-size:9.5
 ol.kay{margin:0;padding-left:0;list-style:none;font-size:8.5pt;color:#2F3850}
 .yontem li{font-size:9pt;color:#2F3850}
 tr,li,.lst .row,.kbas,.lejant{break-inside:avoid;page-break-inside:avoid}
-.kart.tek .ust,.ozet,figure,.blok,.yorum,table.isi,footer.altb{break-inside:avoid;page-break-inside:avoid}
-p{orphans:2;widows:2}
+.kart,.kart.tek .ust,.ozet,figure,.blok,.yorum,table,.ayr,footer.altb{break-inside:avoid;page-break-inside:avoid}
+p{orphans:3;widows:3;break-inside:avoid;page-break-inside:avoid}
 h1,h2,h3,h4,.lbl,.lejant{break-after:avoid;page-break-after:avoid}
 @media screen and (max-width:560px){
   body{padding:16px 16px 32px}

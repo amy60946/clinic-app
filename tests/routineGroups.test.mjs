@@ -121,6 +121,9 @@ test('Gerileyen: son 4 hafta %60–79 ve en az 10 puan düşüş; %80 üstü yer
   assert.equal(cls(21, 19).cls, 'Değişmedi');              // %75 → %68
   assert.equal(cls(28, 23).cls, 'Yerleşen');               // %100 → %82
   assert.equal(cls(25, 14).cls, 'Desteğe ihtiyaç duyan');  // %89 → %50
+  const low = cls(25, 14).t.digest;
+  assert.ok(low.find((d) => d.key === 'bad').parts.some((x) => x.text === task.title));
+  assert.ok(!low.find((d) => d.key === 'same')?.parts.some((x) => x.text === task.title));
   assert.ok(!cls(25, 14).t.routines.stepEvaluation.join(' ').includes('belirgin değişim yok'));
   const { t } = cls(25, 20), title = task.title;
   assert.ok(t.routines.stepEvaluation[0].includes(`Gerileyen adım: "${title}".`));
