@@ -51,7 +51,7 @@ def sss_liste(sorular, ilk=4):
     # İlk dört soru açıkta, kalanlar "Dahası"nın içinde (betik yok; açılınca "Dahası" gizlenir).
     d = lambda q: f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>'
     bas, kalan = sorular[:ilk], sorular[ilk:]
-    return ''.join(d(q) for q in bas) + (f'<details class="sss-daha"><summary>Dahası ({len(kalan)} soru)</summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
+    return ''.join(d(q) for q in bas) + (f'<details class="sss-daha"><summary><span class="d-ac">Dahası ({len(kalan)} soru)</span><span class="d-kapa">Daha az göster</span></summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
 
 def cumleler(t):
     # Uzun tanıtım cümleleri geniş ekranda cümle sınırında satır atlasın ("…tasarlandı. Birlikte / kullanıldığında" yerine): her cümle bir span.

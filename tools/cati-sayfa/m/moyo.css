@@ -184,14 +184,16 @@
 .nc-ipucu { flex-basis: 100%; text-align: center; font-size: 13.5px; color: var(--c-text-3); margin-top: -2px; }
 .nc-nav { flex-wrap: wrap; }
 /* Tek sütunda görseller sabit yükseklikte açık zeminli bir sahnede: telefon ve oyun ekranı aynı yeri kaplar, adım değişince
-   metin ve ‹ › düğmeleri yerinden oynamaz (site.js panelleri en uzun panel kadar yüksek tutar). */
+   metin yerinden oynamaz. */
 @media (max-width: 900px) {
   .sayfa-moyo .nc-media { --nc-h: min(60svh, 500px); height: var(--nc-h); display: flex; align-items: center; justify-content: center; padding: 14px; background: var(--c-soft); border-radius: var(--r-lg); }
   .sayfa-moyo .nc-media figure.tel img { height: calc(var(--nc-h) - 62px); width: auto; max-width: 100%; border-width: 6px; border-radius: 28px; }
   .sayfa-moyo .nc-media figure.shot { width: 100%; }
 }
 @media (max-width: 380px) { .sayfa-moyo .nc-media { --nc-h: min(56svh, 440px); } }
-@media (max-width: 760px) { .nc-nav { margin-top: 20px; } }
+/* Tek sütunda panel yükseklikleri eşitlenmez (23 Aralık 2026; m/site.js satır içi min-height yazar): kısa adımın altında 500 px'i aşan boşluk
+   kalıyordu. Adım değişince ‹ › satırı ekrandaki yerinde kalır (m/moyo.js git). */
+@media (max-width: 900px) { .sayfa-moyo .nc-p { min-height: 0 !important; } }
 
 /* Sekme çubuğu her genişlikte sığar ve adım değişince boyu, yeri değişmez (19 Kasım QA: 390 px'te 2–3. adımda "5" çubuğun dışına,
    ekranın kenarına taşıyordu; 820 px'te çubuk 8 px taşıyor, "Uzmanınızla" kesiliyor, 3. adım seçilince şerit kayıyordu; çubuğun
@@ -437,12 +439,16 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 /* 3. adımın birleşik görseli (oyun + telefon, saydam zemin, gölgeler görselde): çerçeve ve köşe yok */
 .sayfa-moyo .nc-media figure.shot.birlesik img { border: 0; border-radius: 0; }
 @media (min-width: 901px) { .sayfa-moyo .nc-media figure.shot.birlesik { max-width: 640px; margin-inline: auto; } }
-/* Sorular: ilk dört açıkta, kalanı "Dahası"nın içinde (betik yok; açılınca "Dahası" gizlenir) */
+/* Sorular: ilk dört açıkta, kalanı "Dahası"nın içinde (betik yok; açılınca düğme "Daha az göster" olur) */
 .faq details.sss-daha, .sec-white .faq details.sss-daha { background: none; border: 0; border-radius: 0; }
 .faq details.sss-daha > summary { display: inline-flex; justify-content: flex-start; gap: 6px; min-height: 44px; padding: 6px 24px; font-size: 16px; font-weight: 700;
   color: var(--mor); text-decoration: none; }
 .faq details.sss-daha > summary::after { content: "›"; font-size: 20px; font-weight: 600; color: var(--mor); }
-.faq details.sss-daha[open] > summary { display: none; }
+.d-kapa { display: none; }
+.faq details.sss-daha[open] > summary .d-ac { display: none; }
+.faq details.sss-daha[open] > summary .d-kapa { display: inline; }
+.faq details.sss-daha[open] > summary { margin-bottom: 8px; }
+.faq details.sss-daha[open] > summary::after { content: "›"; transform: rotate(-90deg); }
 .faq .sss-ic { display: flex; flex-direction: column; gap: 12px; }
 /* Altı sekme geniş ekranda adlarıyla sığsın (1440 px'te 11 px taşıyordu): sağ boşluk ve aralık biraz daraldı */
 @media (min-width: 1001px) { .sayfa-moyo .nc-tabs { gap: 2px; } .sayfa-moyo .nc-tabs button { padding-right: 14px; } }
@@ -454,3 +460,27 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 .magaza .rozet { height: 46px; }
 .rozetler { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 0; }
 .rozetler .rozet { height: 40px; }
+
+/* ---------- 23 Aralık 2026: telefon düzeltmeleri (Oguz onayı) ---------- */
+/* Açılış başlığı bölüm başlıklarından (h2, 34 px) küçük kalmasın; ≥ 957 px'te değişmez */
+.sayfa-moyo .mhero h1 { font-size: clamp(36px, 14px + 2.3vw, 50px); }
+@media (max-width: 359px) { .sayfa-moyo .mhero h1 { font-size: 34px; } }
+/* Kaydırınca alttan çubuk: Mercek sitesindeki buzlu camın aynısı (m/site.css'teki eski düz zeminin yerine) */
+.dock { background: var(--c-glass); border-top-color: var(--c-glass-line); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: var(--shadow-glass); }
+body:has(.mc-bant) .dock { display: none !important; }   /* çerez bandı açıkken çubuk yok (üst üste binmesin) */
+/* Neden Moyo, telefonda: tam telefon yerine ekranın anlatılan yeri (yap_m.py NZ "dar": --dk en / boy, --dt görselin kayması) */
+@media (max-width: 760px) {
+  .nzp-kart, .nzp-kart:last-child, .nzp-kart:not(:last-child) { padding: 24px 20px 20px; border-radius: 24px; }
+  .nzp-sahne { margin-top: 0; }
+  .nzp { width: 100%; margin: 0; }
+  .nzp-tel { aspect-ratio: auto; padding: 0; border-radius: 16px; background: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); overflow: hidden; }
+  .nzp-ekran { position: relative; height: auto; aspect-ratio: var(--dk); border-radius: inherit; }
+  .nzp-ekran img { position: absolute; left: 0; top: var(--dt); }
+  .nzp-cikma { display: none; }
+  .nzp-uc { gap: 14px; }
+  .nzp-yazi h3 { margin-top: 8px; }
+  .nzp-p { max-width: none; margin-top: 8px; }
+  .nzp-sahne, .nzp-kart:last-child .nzp-sahne { padding-top: 16px; }
+  .nd-bag { margin-top: 16px; }
+  .sayfa-moyo #degerler { padding-block: 48px; }
+}

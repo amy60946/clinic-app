@@ -57,7 +57,7 @@ ROZETLER = '<p class="rozetler"><img class="rozet" src="img/rozet-appstore.png" 
 def sss_liste(sorular, ilk=4):
     d = lambda q: f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>'
     bas_, kalan = sorular[:ilk], sorular[ilk:]
-    return ''.join(d(q) for q in bas_) + (f'<details class="sss-daha"><summary>Dahası ({len(kalan)} soru)</summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
+    return ''.join(d(q) for q in bas_) + (f'<details class="sss-daha"><summary><span class="d-ac">Dahası ({len(kalan)} soru)</span><span class="d-kapa">Daha az göster</span></summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
 
 
 # ---------- Ortak parçalar (fiyat sayfası da kullanır) ----------
@@ -119,7 +119,7 @@ def alt(sayfa):
     a = '' if sayfa == 'ana' else ANA
     return f'''<footer>
   <div class="wrap">
-    <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["h1"])}</p>{ROZETLER}</div>
+    <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["slogan"])}</p>{ROZETLER}</div>
     <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="/rutin-kartlari/">Yazdırılabilir rutin çizelgesi</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
     <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Hemen başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{BLOG}">Blog</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>
@@ -127,6 +127,11 @@ def alt(sayfa):
     <div class="legal"><span>© 2026 Moyo</span></div>
   </div>
 </footer>
+<div class="dock" id="dock" aria-hidden="true">
+  <a class="btn btn-ink" href="{APP}#giris" tabindex="-1">Giriş yap</a>
+  <a class="btn btn-cta" href="{APP}#kayit" tabindex="-1">Hemen başlayın</a>
+</div>
+
 <script src="m/site.js"></script>
 <script src="m/moyo.js"></script>
 </body>
@@ -273,9 +278,9 @@ pan = ''.join(f'''        <div class="nc-p" role="tabpanel" id="nc-p{k}" aria-la
 #   kayit: "Davranış kaydı ekle": "Ne yaşandı?" alanı (şerit "Sonrasında ne oldu?"dan, dolayısıyla "Sesli anlat"tan önce biter)
 #   uzman: Moyo Uzman telefonda, danışan › Ev rutinleri › Haftalık: "Yatağını topla" adımının son 7 günü
 NZ = {
-    'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (388, 140)},
-    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (386, 103)},
-    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 65)},
+    'rutin': {'src': 'img/e-nz-plan.webp', 'app': 'ebeveyn', 'cikma': (388, 140), 'dar': (322, 236)},
+    'kayit': {'src': 'img/e-nz-not.webp', 'app': 'ebeveyn', 'cikma': (386, 103), 'dar': (290, 236)},
+    'uzman': {'src': 'img/e-nz-uzman.webp', 'app': 'mercek', 'cikma': (492, 65), 'dar': (424, 236)},
 }
 TEL_G, TEL_Y, KENAR, CIKMA = 418, 872, 14, 1.18
 ND, NE = E['neden_kartlar'], E['neden_ekran']
@@ -292,12 +297,23 @@ def cikma_stil(y, h):
             f'top:{(KENAR + y + h / 2 - yk / 2) / TEL_Y * 100:.3f}%;height:{yk / TEL_Y * 100:.3f}%')
 
 
+def dar_stil(k):
+    """Telefonda (≤ 760 px) kartta görünen pencere: ekranın 'dar' şeridi (y, yükseklik; nokta). Verilmezse vurgu şeridini ortalayan 260 nokta.
+    Yükseklik görselin kendi boyundan hesaplanır; görsel değişince pencere ekranın dışına taşmaz."""
+    im = Image.open(NZ[k]['src'])
+    boy = 390 * im.height / im.width
+    cy, ch = NZ[k]['cikma']
+    y, h = NZ[k].get('dar') or (cy + ch / 2 - 130, 260)
+    y = max(0, min(y, boy - h))
+    return f'--dk:390 / {h:g};--dt:{-y / h * 100:.3f}%'
+
+
 def nz_panel(k, t, p, r):
     y, h = NZ[k]['cikma']
     ikon, ad = APPS[NZ[k]['app']]
     return (f'<li class="nzp-kart"><div class="nzp-yazi"><p class="nzp-etk"><img src="{ikon}" alt="" width="20" height="20">'
             f'<span>{urun(ad)} · {istege(e(NE[k]["yer"]))}</span></p><h3>{e(bagla(t))}</h3><p class="nzp-p">{e(urun(p))}</p></div>'
-            f'<div class="nzp-sahne"><figure class="nzp"><div class="nzp-tel"><div class="nzp-ekran">'
+            f'<div class="nzp-sahne"><figure class="nzp" style="{dar_stil(k)}"><div class="nzp-tel"><div class="nzp-ekran">'
             f'<img src="{NZ[k]["src"]}" alt="{e(NE[k]["alt"])}" width="780" height="1688" loading="lazy"></div></div>'
             f'<div class="nzp-cikma" style="{cikma_stil(y, h)}" aria-hidden="true"><img src="{NZ[k]["src"]}" alt="" width="780" height="1688" loading="lazy"'
             f' style="top:{-y / h * 100:.3f}%"></div></figure></div></li>')
@@ -307,7 +323,16 @@ neden = '<ul class="nzp-uc">' + ''.join(nz_panel(*x) for x in ND) + '</ul>'
 ekosis = ''.join(f'<div class="eko-git"><img src="{APPS[k][0]}" alt="" width="48" height="48"><h3>{APPS[k][1]}</h3><p>{istege(e(p))}</p></div>' for k, p in E['ekosistem'])
 sss = sss_liste(E['sss'])
 
-html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/")}
+# Açılış başlığı alternatifleri (23 Aralık 2026; yalnız önizlemede, oniz.js sözleşmesi). e-metin.json "oniz" boşalınca h1 / alt düz metin olur.
+ONIZ = E.get('oniz') or []
+ONERI = {g['k']: g['oneri'] for g in ONIZ}
+def sec_(k):
+    d = E[k]
+    if isinstance(d, str): return e(d)
+    return ''.join(f'<span data-var="acilis:{v}"{"" if v == ONERI["acilis"] else " hidden"}>{e(t)}</span>' for v, t in d.items())
+
+
+html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/", ONIZ)}
 <body class="sayfa-moyo">
 {ust("ana")}
 <main id="main">
@@ -315,8 +340,8 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/")}
     <div class="wrap wide mhero">
       <div class="mhero-yazi">
         <p class="eyebrow">Ebeveynler için</p>
-        <h1 id="h-hero">{e(E["h1"])}</h1>
-        <p class="sub">{e(E["alt"])}</p>
+        <h1 id="h-hero">{sec_("h1")}</h1>
+        <p class="sub">{sec_("alt")}</p>
         <div class="actions"><a class="btn btn-cta" href="{APP}#kayit">Hemen başlayın</a><a class="btn btn-line" href="#nasil">Nasıl çalışır?</a></div>
         <p class="fine">{mor_alti(E["ince"])}</p>
         {MAGAZA}

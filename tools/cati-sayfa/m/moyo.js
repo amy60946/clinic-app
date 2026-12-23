@@ -186,7 +186,16 @@
       cur = k;
       guncelle();
     }).observe(serit, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
-    var git = function (k) { if (k >= 0 && k < n && k !== cur) tabs[k].click(); };
+    // Tek sütunda adımların boyu farklı: ‹ › satırı ekrandaki yerinde kalır, sayfa parmağın altından kaymaz (Mercek site.js "yerinde" ile aynı)
+    var darMu = window.matchMedia('(max-width: 900px)');
+    var git = function (k) {
+      if (k < 0 || k >= n || k === cur) return;
+      var r = nav.getBoundingClientRect(), gorunur = darMu.matches && r.bottom > 0 && r.top < window.innerHeight;
+      tabs[k].click();
+      if (!gorunur) return;
+      var fark = nav.getBoundingClientRect().top - r.top;
+      if (fark) { var st = document.documentElement.style, eski = st.scrollBehavior; st.scrollBehavior = 'auto'; window.scrollTo(window.scrollX, window.scrollY + fark); st.scrollBehavior = eski; }
+    };
     onceki.addEventListener('click', function () { git(cur - 1); });
     sonraki.addEventListener('click', function () { git(cur + 1); });
     guncelle();
