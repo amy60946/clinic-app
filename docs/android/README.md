@@ -18,6 +18,7 @@ Aynı kod; `expo prebuild --platform android` + Gradle, GitHub Actions'ta Linux 
 | `src/lib/notifications.ts` | Android bildirim kanalı `default`; `pushData` FCM verisini iOS biçimine getirir |
 | `src/components/Glass.tsx` | Android'de cam yüzey yarı saydam düz dolgu |
 | `src/lib/storeRevenueCat.ts` | eski `store.ios.ts`'in gövdesi, iOS ve Android ortak; `store.ios.ts` ve `store.android.ts` bunu dışa aktarır. Android'de anahtar `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (`goog_…`), abonelik yönetimi Play sayfası, Play kimliğindeki `:temel plan` eki atılır |
+| `tools/android/play_upload.py` | AAB'yi yalnız Play dahili test kanalına yükler, testçilere hemen açılır (uygulama Play'de henüz taslaksa taslak yükler); mağaza yayını elle. Actions › "Android (Play)" › "dahili teste yükle" kutusu. Moyo ile aynı dosya, eşit tutulur; testi `test_play_upload.py` |
 
 `storeKind` Android'de `'play_store'`; üyelik ekranı satın alma arayüzünü yalnız `'app_store'`'da gösterdiği için Android'de
 bugün satın alma görünmez. Aşama 3'te yapılacaklar aşağıda.
@@ -46,7 +47,8 @@ Yapıldı (14 Aralık 2026): geri tuşu (6), koyu görünüm Android'de kapalı 
 
 Moyo'daki adımların aynısı (parent-app `docs/android/README.md` "Senin yapacakların"), bu depo için ayrı secret'larla:
 `ANDROID_GOOGLE_SERVICES_JSON`, `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,
-isteğe bağlı `PLAY_SERVICE_ACCOUNT_JSON` ve `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Ek olarak:
+isteğe bağlı `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Otomatik yüklemede anahtar dosyası yok: GitHub işi Google'a
+anahtarsız girer (Workload Identity Federation); depo **Variables**: `PLAY_WIF_PROVIDER` ve `PLAY_SERVICE_ACCOUNT` (gizli değil; Moyo README 6). Ek olarak:
 
 - **Play Console › Para kazanma › Abonelikler:** dört abonelik, kimlikleri Apple'daki gibi
   (`com.clinicapp.uzman.solo.monthly`, `…solo.yearly`, `…clinic.monthly`, `…clinic.yearly`), her birinde tek temel plan,

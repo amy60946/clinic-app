@@ -23,6 +23,13 @@ jobs:
         run: node tools/ci/check-native-dupes.js
       - run: npx tsc --noEmit
       - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Play yükleme kuralları (Google'a bağlanmaz)
+        run: |
+          pip install --quiet --require-hashes --only-binary=:all: -r tools/android/play-requirements.txt
+          python3 tools/android/test_play_upload.py
       - name: Web ve iOS paketleri
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://ornek.supabase.co
