@@ -58,12 +58,17 @@ test('haftalık sütun: 0 nokta, kayıt yok kısa çizgi, eksik hafta taralı; d
   assert.equal(wide.filter((s) => s.t === 'path' && s.d.endsWith('Z')).length, 10);
   assert.equal(wide.filter((s) => s.t === 'path' && s.d.endsWith('Z') && s.fill === '#FFFFFF').length, 1);
   const nums = (s) => s.filter((x) => x.t === 'text' && x.halo).map((x) => x.s);
-  assert.equal(nums(wide).length, 10); assert.deepEqual(nums(at(200)), ['12', '4']);
+  assert.equal(nums(wide).length, 10); assert.deepEqual(nums(at(200)).sort(), ['12', '4']);
   const zero = behaviorChart({ ...c, hollow: c.values.map((v) => v === 0) }, t.weeks, 'u').shapes.find((s) => s.t === 'circle' && s.r === 3.2);
   assert.equal(zero.fill, '#FFFFFF'); assert.equal(zero.stroke, BAR);
   // en yüksek ve son değer yan yana ve yakınsa yazılar üst üste binmez
   const near = behaviorChart({ ...c, values: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 100, 99] }, t.weeks, 'u', 200).shapes.filter((x) => x.halo);
-  assert.equal(near.length, 2); assert.ok(near[1].y - near[0].y >= 11);
+  assert.equal(near.length, 2); assert.ok(Math.abs(near[1].y - near[0].y) >= 11);
+  for (const value of [null, 15, 18, 20, 21, 22, 24]) {
+    const w = trend({}, 26), v = w.weeks.map((_, k) => (k >= w.weeks.length - 2 ? 20 - (k === w.weeks.length - 1 ? 1 : 0) : 3));
+    const l = behaviorChart({ ...c, values: v, hollow: v.map(() => false), medians: null, periods: [], phases: [], sessions: v.map(() => false), target: value === null ? null : { value } }, w.weeks, 'u', 260).shapes.filter((x) => x.halo);
+    assert.equal(l.length, 2); assert.ok(Math.abs(l[0].y - l[1].y) >= 11 && l.every((x) => x.y > 8), `hedef ${value}`);
+  }
   assert.ok(!behaviorChart(c, t.weeks, 'a').shapes.some((s) => s.t === 'path' && s.d.endsWith('Z')));
 });
 

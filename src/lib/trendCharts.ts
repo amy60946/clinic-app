@@ -162,15 +162,19 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     const label = vals.map((v) => (v === null || v <= 0 ? '' : half(v)));
     const all = slot >= Math.max(...label.map((l) => l.length)) * 6.6 + 2;
     const maxK = vals.reduce((m: number, v, k) => (v !== null && v > (vals[m] ?? 0) ? k : m), 0);
-    label.forEach((l, k) => {
-      if (!l || !(all || k === maxK || k === lastK)) return;
-      let ty = y(vals[k] as number) - 4;
-      // en yüksek ve son hafta yan yanaysa en yükseğin yazısı bir satır yukarı çıkar
-      if (!all && k === maxK && lastK !== undefined && k !== lastK && (lastK - k) * slot < 24) ty = Math.min(ty, y(vals[lastK] as number) - 16);
+    const put = (k: number, floor = Infinity) => {   // floor: yazı bu çizginin üstünde kalır
+      let ty = Math.min(floor, y(vals[k] as number) - 4);
       const cross = [...meds.filter((p) => k >= p.from && k <= p.to).map((p) => y(p.m)), ...(goal !== null ? [y(goal)] : [])].sort((a, z) => z - a);
       for (const cy of cross) if (cy > ty - 12 && cy < ty + 5) ty = cy - 5;
-      s.push({ t: 'text', x: x(k), y: ty, s: l, size: 11, fill: INK, anchor: 'middle', weight: '700', halo: true });
-    });
+      s.push({ t: 'text', x: x(k), y: ty, s: label[k], size: 11, fill: INK, anchor: 'middle', weight: '700', halo: true });
+      return ty;
+    };
+    if (all) label.forEach((l, k) => { if (l) put(k); });
+    else {
+      const lastY = lastK !== undefined && label[lastK] ? put(lastK) : null;
+      // en yüksek ve son hafta yan yanaysa en yükseğin yazısı, son yazının bittiği yerden bir satır yukarı çıkar
+      if (maxK !== lastK && label[maxK]) put(maxK, lastY !== null && (lastK as number) - maxK < 24 / slot ? lastY - 12 : Infinity);
+    }
   } else if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
   const unit = c.main === 'duration' ? 'dakika (olay başına ortanca)' : 'olay';
   const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
