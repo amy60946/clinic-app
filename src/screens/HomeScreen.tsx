@@ -42,6 +42,10 @@ import HelpTour, { onboardingSeen, markOnboardingSeen } from './Onboarding';
 import WelcomeSurvey, { SurveyAction } from './WelcomeSurvey';
 import { deleteAccountText } from '../lib/accountDelete';
 import DeleteAccountDialog from './DeleteAccountDialog';
+import GoogleDeleteDialog from './GoogleDeleteDialog';
+import { hasPassword } from '../lib/accountKind';
+import { takeDeleteAsk } from '../lib/googleVerify';
+import { OTHER_GOOGLE } from '../lib/accountDelete';
 import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
@@ -528,6 +532,11 @@ export default function HomeScreen() {
       text: 'Devam et', style: 'destructive', onPress: () => { setTimeout(() => setDeleteAsk(true), Platform.OS === 'ios' ? 350 : 0); },
     }]);
   };
+  // "Google ile doğrula"dan dönüldü (web'de sayfa yeniden yüklenir): aynı kişiyse silme penceresi sürer, değilse hiçbir şey silinmez
+  useEffect(() => {
+    if (!userId) return;
+    takeDeleteAsk(userId).then((r) => { if (r === 'ok') setDeleteAsk(true); else if (r === 'other') Alert.alert('Başka bir hesap seçtin', OTHER_GOOGLE); });
+  }, [userId]);
   // Şifre doğrulandıktan sonra (DeleteAccountDialog): hata atarsa pencere metni gösterir
   const eraseAccount = async () => {
     await flush().catch(() => {});
@@ -881,7 +890,9 @@ export default function HomeScreen() {
         {state.kind === 'ready' && (
           <HelpTour visible={help} plan={planOn} training={trainingOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
         )}
-        <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />
+        {hasPassword(session?.user)
+          ? <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />
+          : <GoogleDeleteDialog visible={deleteAsk} userId={userId ?? ''} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />}
       </View>
     </ShellProvider>
   );

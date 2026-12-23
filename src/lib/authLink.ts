@@ -15,6 +15,7 @@ export type AuthLink =
   | OtpLink
   | { kind: 'code'; code: string; type?: string }
   | { kind: 'error'; expired: boolean }
+  | { kind: 'google_error'; cancelled: boolean }
   | { kind: 'invalid' };
 
 // Bağlantıdaki anahtarlar yalnız bu karakterlerden olur (Supabase: onaltılık özet, PKCE'de "pkce_" önekiyle; kod UUID)
@@ -40,6 +41,8 @@ export function urlParams(url: string): Record<string, string> {
 export function parseAuthLink(url: string | null | undefined): AuthLink | null {
   if (!url) return null;
   const p = urlParams(url);
+  // Google dönüşü (?google=1): vazgeçildiyse uyarı yok, başka hatada "bağlantı" değil Google denir
+  if (p.google && (p.error || p.error_description || p.error_code)) return { kind: 'google_error', cancelled: p.error === 'access_denied' };
   if (p.error || p.error_description || p.error_code) return { kind: 'error', expired: p.error_code === 'otp_expired' };
   if (p.token_hash) {
     if (!TOKEN_RE.test(p.token_hash) || !OTP_TYPES.includes(p.type)) return { kind: 'invalid' };
