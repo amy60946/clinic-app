@@ -179,9 +179,9 @@ export type RoutineLine = { id: string; title: string; rates: (number | null)[];
   // G1 mini sütunları için sayılar (kullanıcı kararı 15 Aralık 2026): gün başına (dailyDays boyunca, günlükse) ve hafta başına onaylanan / planlı
   previous: { date: string; a: number; p: number }[];
   dayAP: { a: number; p: number }[] | null; weekAP: { a: number; p: number }[] };   // kısa görünüm: "26 / 36 adım-günü onaylandı · 9 planlı gün" (bugün hariç)
-export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Değişmedi';
+export type StepClass = 'Yerleşen' | 'Gelişen' | 'Desteğe ihtiyaç duyan' | 'Gerileyen' | 'Değişmedi';
 export type StepRow = {
-  id: string; title: string; routine: string; first: number | null; last: number | null; cls: StepClass | null;
+  id: string; title: string; routine: string; routineId: string; first: number | null; last: number | null; cls: StepClass | null;
   approved: number; planned: number; declined: number; rejected: number; pending: number; unmarked: number; undo: number | null;
   // Ekran gösterimi (kullanıcı kararları 15 Aralık 2026): rutini kısa görünümdeyse R2 gün gün işaret (TrendReport.dailyDays boyunca,
   // bugün dahil; sayım bugünsüz), değilse L1 haftalık oran (hafta sütunu başına onaylanan / planlı; planlı değilse null). Baskıda dambıl.
@@ -191,6 +191,7 @@ export type StepRow = {
 };
 export type RoutineSection = {
   lines: RoutineLine[]; hidden: RoutineLine[];
+  order: string[];   // bütün rutin kimlikleri (seçili dönemden bağımsız): süren önce, eski başlayan önce; rutin renginin sırası (§16.1)
   evaluation: string[]; advice: string[];
   steps: StepRow[]; stepEvaluation: string[]; stepAdvice: string[];
   details: Detail[]; family: string[];
@@ -960,7 +961,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       let cls: StepClass | null = null;
       if (enough && f.rate !== null && z.rate !== null) {
         const up = z.rate - f.rate;
-        cls = z.rate >= 80 ? 'Yerleşen' : up >= 10 ? 'Gelişen' : z.rate < 60 && up < 10 ? 'Desteğe ihtiyaç duyan' : 'Değişmedi';
+        cls = z.rate >= 80 ? 'Yerleşen' : up >= 10 ? 'Gelişen' : z.rate < 60 ? 'Desteğe ihtiyaç duyan' : up <= -10 ? 'Gerileyen' : 'Değişmedi';
       }
       let declined = 0, rejected = 0, pending = 0, unmarked = 0;
       for (let d = lastStart; d <= w.end; d = addDays(d, 1)) {
@@ -982,26 +983,29 @@ export function buildTrend(r: TrendInput): TrendReport {
       const previous = stepMarks(t, approved, earlier).map((mark, k) => ({ date: earlier[k], mark }));
       const weekRates = g.planned.map((p, k) => (p ? (g.approved[k] / p) * 100 : null));
       const weekAP = g.planned.map((p, k) => ({ a: g.approved[k], p }));
-      return { id: t.id, title: t.title, routine, first: enough ? f.rate : null, last: enough ? z.rate : null, cls,
+      return { id: t.id, title: t.title, routine, routineId: t.routine_id ?? '__none', first: enough ? f.rate : null, last: enough ? z.rate : null, cls,
         approved: z.a, planned: z.p, declined, rejected, pending, unmarked, undo,
         previous, marks, markCount: marks ? markCount(marks, routineDays, r.today) : null, weekRates, weekAP };
     });
     const of = (c: StepClass) => rows.filter((x) => x.cls === c).map((x) => q(x.title));
-    const settled = of('Yerleşen'), growing = of('Gelişen'), support = rows.filter((x) => x.cls === 'Desteğe ihtiyaç duyan');
+    const settled = of('Yerleşen'), growing = of('Gelişen'), falling = of('Gerileyen'), support = rows.filter((x) => x.cls === 'Desteğe ihtiyaç duyan');
     const stepEvaluation: string[] = [];
     const parts: string[] = [];
     if (settled.length) parts.push(`Yerleşen ${settled.length > 1 ? 'adımlar' : 'adım'}: ${andList(settled)}.`);
     if (growing.length) parts.push(`Gelişen ${growing.length > 1 ? 'adımlar' : 'adım'}: ${andList(growing)}.`);
+    if (falling.length) parts.push(`Gerileyen ${falling.length > 1 ? 'adımlar' : 'adım'}: ${andList(falling)}.`);
     if (support.length) {
       const maxUndo = Math.max(0, ...rows.map((x) => x.undo ?? 0));
       const undoTop = support[0].undo !== null && (support[0].undo ?? 0) >= 2 && support[0].undo === maxUndo;
-      parts.push(`Desteğe ihtiyaç duyan ${support.length > 1 ? 'adımlar' : 'adım'}: ${andList(support.map((x) => q(x.title)))}; belirgin değişim yok${undoTop ? ' ve "Yaptım"ı geri alma en çok bu adımda (Ayrıntı)' : ''}.`);
+      const fell = support.some((x) => (x.last as number) - (x.first as number) <= -10);   // düşen varsa "değişim yok" denmez
+      parts.push(`Desteğe ihtiyaç duyan ${support.length > 1 ? 'adımlar' : 'adım'}: ${andList(support.map((x) => q(x.title)))}${fell ? '' : '; belirgin değişim yok'}${undoTop ? `${fell ? ';' : ' ve'} "Yaptım"ı geri alma en çok bu adımda (Ayrıntı)` : ''}.`);
     }
     if (parts.length) stepEvaluation.push(parts.join(' '));
     else if (rows.every((x) => x.cls === null)) { if (!shortView) stepEvaluation.push('Adım sınıfı için kayıt az: her uçta en az 10 planlı gün gerekir.'); }   // kısa görünümde gün gün işaretler (R2) yeter
     else stepEvaluation.push('Adımlarda belirgin değişim yok.');
     const stepAdvice: string[] = [];
     if (support.length) stepAdvice.push(`${q(support[0].title)} adımını küçültmeyi (ör. ilk hareketi ayrı adım yapmak) ya da saatini değiştirmeyi aileyle konuşun.`);
+    if (falling.length) stepAdvice.push(`${falling[0]} adımında onay azaldı: o dönemde saatin ya da evdeki düzenin değişip değişmediğini sorun.`);
     const um = [...rows].sort((a, b) => b.unmarked - a.unmarked)[0];
     if (um && um.unmarked >= 5 && um.planned > 0 && um.unmarked / um.planned >= 0.15) stepAdvice.push(`İşaretlenmeyen gün en çok ${q(um.title)} adımında (Ayrıntı): adımın mı, kaydın mı eksik olduğunu sorun.`);
     const settledFam = rows.find((x) => x.cls === 'Yerleşen');
@@ -1013,7 +1017,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     details.push({ title: 'Haftalık onay oranı', lines: ['Onay oranı: onaylanan ÷ planlanan adım-gün. +: o hafta adım eklendi.'],
       table: { columns: ['Rutin', ...w.cols.map((_, k) => String(k + 1))], rows: all.map((l) => [l.title, ...l.rates.map((x, k) => `${x === null ? '' : roundHalfUp(x)}${l.adds.some((a) => a.week === k) ? '+' : ''}`)]) } });
     details.push({ title: 'Son 4 hafta, adım başına', lines: [
-      'İşaretlenmedi: planlı gün, kayıt yok. Geri aldı: çocuk "Yaptım"ı geri aldı.', 'Yerleşen: son 4 hafta ≥ %80. Gelişen: +10 puan. Desteğe ihtiyaç duyan: < %60.',
+      'İşaretlenmedi: planlı gün, kayıt yok. Geri aldı: çocuk "Yaptım"ı geri aldı.', 'Yerleşen: son 4 hafta ≥ %80. Gelişen: en az 10 puan artış. Desteğe ihtiyaç duyan: < %60. Gerileyen: en az 10 puan düşüş (son 4 hafta %60–79). Değişmedi: ötekiler.',
       ...(traceOk ? [] : [`Geri aldı: ${numCase(longDate(TRACE_START), 'abl')} beri kaydediliyor; öncesi "—".`]),
     ], table: { columns: ['Adım', 'Onay / planlı', '"Yapamam"', 'Ret, tekrar dene', 'Onay bekliyor', 'İşaretlenmedi', 'Geri aldı'],
       rows: rows.map((x) => [x.title, `${x.approved} / ${x.planned}`, String(x.declined), String(x.rejected), String(x.pending), String(x.unmarked), x.undo === null ? '—' : String(x.undo)]) } });
@@ -1025,7 +1029,14 @@ export function buildTrend(r: TrendInput): TrendReport {
       anyReason ? `"Yapamam" nedeni: Zor ${reasons.hard} · Vakit yok ${reasons.no_time} · İstemedim ${reasons.did_not_want} · Başka ${reasons.other} · Boş ${blank}.` : '"Yapamam" nedeni boş: oyun nedeni sormuyor.',
       ...(hidden.length ? [`Grafikte gösterilmeyen rutinler: ${hidden.map((l) => l.title).join(', ')}.`] : []),
     ] });
-    return { lines, hidden, evaluation, advice, steps: rows, stepEvaluation, stepAdvice, details, family, compare };
+    const since = new Map<string, { on: boolean; from: string }>();
+    for (const t of r.tasks) {
+      if (!t.routine_id) continue;
+      const x = since.get(t.routine_id), on = !t.end_date || t.end_date >= r.today;
+      since.set(t.routine_id, { on: on || !!x?.on, from: x && x.from < t.start_date ? x.from : t.start_date });
+    }
+    const order = [...since].sort(([i, a], [j, b]) => Number(b.on) - Number(a.on) || a.from.localeCompare(b.from) || i.localeCompare(j)).map(([id]) => id);
+    return { lines, hidden, order, evaluation, advice, steps: rows, stepEvaluation, stepAdvice, details, family, compare };
   }
 
   /* --- Bölüm 3 · Zaman dağılımı (R10) --- */
@@ -1257,7 +1268,7 @@ export function buildTrend(r: TrendInput): TrendReport {
           advice.push('Bu durumda önceden yapılacakları aileyle birlikte netleştirin.');
         } else evaluation.push('Öne çıkan tetikleyici yok: hiçbiri olayların en az %30\'unda ve en az 5 olayda seçilmedi.');
         triggers = { line: null, evaluation, advice, foot: trigFoot, rows, total, early: null, details: [{ lines: [
-          'Sayılar olay sayısıdır; bir olayda tek tetikleyici seçilir.',
+          'Bölüm 4b\'deki sayılar olay sayısıdır; bir olayda tek tetikleyici seçilir.',
           `${total} olay.`,
         ] }] };
       }
@@ -1443,8 +1454,11 @@ export function buildTrend(r: TrendInput): TrendReport {
   for (const c of bads) if (!r4Bad(c)) bad.push({ name: c.title, note: keyNote(c) ?? moreText(c), section: 1 });
   for (const c of downs) bad.push({ name: rNom(c.title), note: bigNote(c) ?? 'onay azaldı', section: 2 });
   for (const c of routines?.compare ?? []) if (c.negRun?.toEnd && !downs.includes(c as (typeof rc)[number])) bad.push({ name: rNom(c.title), note: 'onay son haftalarda azalıyor', section: 2 });
+  // en az 10 puan düşen adım, sınıfı "Desteğe ihtiyaç duyan" olsa da Değişmedi sayılmaz
+  const fellStep = (y: StepRow) => y.cls === 'Gerileyen' || (y.cls === 'Desteğe ihtiyaç duyan' && (y.last as number) - (y.first as number) <= -10);
+  for (const x of routines?.steps.filter(fellStep) ?? []) bad.push({ name: x.title, note: 'adım', section: 2 });
   for (const c of sames) if (!r4Bad(c)) same.push({ name: c.title, note: null, section: 1 });
-  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) same.push({ name: x.title, note: 'adım', section: 2 });
+  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan' && !fellStep(y)) ?? []) same.push({ name: x.title, note: 'adım', section: 2 });
   // Satır: adlar virgülle; her ad bağlantı, not ayraç içinde düz yazı. En çok 5 ad, kalanı "ve n konu daha".
   const listParts = (xs: Item[]): DigestPart[] => {
     const out: DigestPart[] = [];
@@ -1474,12 +1488,14 @@ export function buildTrend(r: TrendInput): TrendReport {
   if (above) pattern.push({ text: pattern.length ? ' ' : '' }, { text: q(above.label), section: 4 }, { text: ' olumlu tepkiyle genelden daha sık birlikte görüldü.' });
   if (pattern.length) digest.push({ key: 'pattern', label: 'Örüntü', parts: pattern.filter((x) => x.text) });
   // Seansta: dikkat gereken ilk iki konunun eylemi; yoksa olumlu davranış için "sürdürün"; o da yoksa genel cümle.
-  // Öncelik: (a) R4 olumsuz, (b) R2 / R2a olumsuz, (c) desteğe ihtiyaç duyan adım, (d) rutinde son haftaya kadar süren azalma.
+  // Öncelik: (a) R4 olumsuz, (b) R2 / R2a olumsuz, (c) desteğe ihtiyaç duyan adım, (d) rutinde son haftaya kadar süren azalma, (e) gerileyen adım.
   const acts: string[] = [];
   for (const c of cards) if (r4Bad(c)) acts.push(`${q(c.title)} için ${c.downGood ? 'artışın' : 'azalmanın'} başladığı dönemde evde neyin değiştiğini sorun`);
   for (const c of cards) if (c.result === 'bad' && !r4Bad(c)) acts.push(`${q(c.title)} için o dönemde evde neyin değiştiğini sorun`);
   for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) acts.push(`${q(x.title)} adımını küçültmeyi ya da saatini değiştirmeyi konuşun`);
   for (const c of routines?.compare ?? []) if (c.negRun?.toEnd) acts.push(`${c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımların' : routineGen(c.title)} uzayıp uzamadığını sorun`);
+  // rutininin azalması zaten sorulan adım yinelenmez
+  for (const x of routines?.steps.filter((y) => y.cls === 'Gerileyen' && !routines.compare.some((c) => c.id === y.routineId && c.negRun?.toEnd)) ?? []) acts.push(`${q(x.title)} adımında onayın azaldığı dönemde neyin değiştiğini sorun`);
   const top = acts.slice(0, 2);
   if (!top.length && goods.length) top.push(`${q(goods[0].title)} için ${goods[0].r2 ? 'müdahaleyi' : 'bugünkü yaklaşımı'} sürdürmeyi konuşun`);
   digest.push({ key: 'session', label: 'Seansta', parts: [{ text: top.length ? top.map((x) => `${cap(x)}.`).join(' ') : 'Kayıtları aileyle birlikte gözden geçirin.' }] });

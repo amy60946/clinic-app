@@ -3,9 +3,11 @@
 // basılır (report.ts buildReportHtml düzeni). Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
 // Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
-import type { TrendReport, DailySeries, BehaviorCard, Detail, Tag, LogKind, RoutineSection, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
+import type { TrendReport, DailySeries, BehaviorCard, Detail, Tag, LogKind, RoutineSection, RoutineLine, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
 import type { PrepReport, PrepRow } from './prepCore.ts';
-import { behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
+import { routineGroups, backLines, type RoutineGroup } from './routineGroups.ts';
+import { weekCells } from './g1.ts';
+import { BAR, behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
 import { behaviorRows, routineRows, stepRows } from './reportStrips.ts';
 import { stripDayText } from './behaviorStrip.ts';
@@ -52,6 +54,10 @@ const section = (no: string, title: string, first: string, rest = '', extra = ''
 
 const SYM = {
   hollow: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#FFFFFF" stroke="${NEUTRAL}" stroke-width="1.6"/></svg>`,
+  short: `<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="10" height="13" rx="2" fill="#FFFFFF" stroke="${BAR}"/><path d="M2 8L8 2M2 13L11 4M7 13L11 9" stroke="${BAR}" stroke-width="1.3"/></svg>`,
+  zero: `<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><circle cx="4" cy="8" r="3.2" fill="${BAR}"/></svg>`,
+  none: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><line x1="1" y1="9" x2="11" y2="9" stroke="${BAR}" stroke-width="2"/></svg>`,
+  medianInk: `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="${INK}" stroke-width="2" stroke-dasharray="6 4"/></svg>`,
   session: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,2 11,10 1,10" fill="${INK}"/></svg>`,
   median: `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="#9A98AE" stroke-width="2" stroke-dasharray="6 4"/></svg>`,
   band: `<svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><rect x="0" y="1" width="18" height="8" fill="#ECEBF2"/></svg>`,
@@ -68,9 +74,9 @@ const NUMERIC = /^[\s%*+—–\-−0-9.,/()]*$/;
 function detailTable(tb: NonNullable<Detail['table']>): string {
   const num = tb.columns.map((_, j) => j > 0 && tb.rows.every((r) => NUMERIC.test(r[j] ?? '')));
   const wide = tb.columns.length > 8;
-  const head = `<tr>${tb.columns.map((c, j) => `<th${num[j] ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr>`;
+  const head = `<thead><tr>${tb.columns.map((c, j) => `<th${num[j] ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead>`;   // tablo sayfaya bölünürse başlık yinelenir
   const body = tb.rows.map((r) => `<tr>${tb.columns.map((_, j) => `<td${num[j] ? ' class="n"' : ''}>${esc(r[j] ?? '')}</td>`).join('')}</tr>`).join('');
-  return `<table class="ekt${wide ? ' sik' : ''}">${head}${body}</table>${tb.note ? `<p class="dip">${esc(tb.note)}</p>` : ''}`;
+  return `<table class="ekt${wide ? ' sik' : ''}">${head}<tbody>${body}</tbody></table>${tb.note ? `<p class="dip">${esc(tb.note)}</p>` : ''}`;
 }
 function detailHtml(d: Detail): string {
   return `<div class="ayr">${d.title ? `<h4>${esc(d.title)}</h4>` : ''}${d.lines.map((l) => `<p>${esc(l)}</p>`).join('')}${d.table ? detailTable(d.table) : ''}</div>`;
@@ -81,11 +87,13 @@ function detailHtml(d: Detail): string {
 function behaviorLegend(view: 'u' | 'a', phases: boolean): string {
   const items = view === 'u'
     ? [
-      `${SYM.hollow} içi boş: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı)`,
+      `${SYM.short} taralı: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı)`,
+      `${SYM.zero} 0 olay (içi boş: eksik kayıt haftası)`,
+      `${SYM.none} kayıt yok`,
       `${SYM.session} yapılan seans`,
-      `${SYM.median} dönem ortancası (${phases ? 'müdahale işaretleri arasında; yoksa ilk yarı / son yarı' : 'ilk yarı / son yarı'})`,
+      `${SYM.medianInk} dönem ortancası (${phases ? 'müdahale işaretleri arasında; yoksa ilk yarı / son yarı' : 'ilk yarı / son yarı'})`,
       `${SYM.band} başlangıç aralığı (ilk 4 hafta)`,
-      ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanın verdiği ad, veri çizgisi burada kesilir`] : []),
+      ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanın verdiği ad`] : []),
     ]
     : [
       `${SYM.hollow} içi boş: o hafta az kayıt girildi`,
@@ -126,12 +134,13 @@ function hdHtml(c: BehaviorCard, d: DailySeries, today: string): string {
 function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
   const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>${view === 'u' ? `<p class="tanim"><b>Tanım:</b> ${c.definition ? esc(c.definition) : 'gözlenebilir tanım yazılmamış; neyin olay sayıldığı açıklamaya eklenmeli.'}</p>` : ''}`;
   const dly = c.daily;
+  const advice = dly?.advice ? [...c.advice, dly.advice] : c.advice;   // ekrandakiyle aynı (TrendView)
   const fig = dly
     ? `${hdHtml(c, dly, t.today)}${
       view === 'u' ? `<p class="sayim"><b>${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}</b> · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}${dly.previous.length ? ' · son 14 gün' : ''}</p>` : ''}`
     : `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
   const body = view === 'u'
-    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(c.advice.length > 1 ? 'Öneriler' : 'Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
+    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(advice.length > 1 ? 'Öneriler' : 'Öneri', advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
     : block('Bu dönemde', [c.family]);
   return `<div class="kart tek"><div class="ust">${head}${fig}</div>${body}</div>`;
 }
@@ -151,20 +160,18 @@ function behaviorsSection(t: TrendReport, view: 'u' | 'a', ekRef: (title: string
 
 /* ---------- Bölüm 2 · Rutin adımları ---------- */
 
-function dumbbell(steps: StepRow[], view: 'u' | 'a'): string {
-  const cols = view === 'u' ? 'minmax(0,1.25fr) minmax(0,1fr) 72px 72px 112px' : 'minmax(0,1.25fr) minmax(0,1fr) 72px 72px';
-  const colsM = view === 'u' ? 'minmax(0,1fr) 58px 58px 96px' : 'minmax(0,1fr) 64px 64px';
-  const head = `<div class="row hd"><div>Adım</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">İlk 4 hafta ○</div><div class="n">Son 4 hafta ●</div>${view === 'u' ? '<div>Sınıf</div>' : ''}</div>`;
+// Aile baskısı: adım başına ○ → ● (uzman baskısında yerini rutin kartları aldı, rapor.md §16.1)
+function dumbbell(steps: StepRow[]): string {
+  const head = `<div class="row hd"><div>Adım</div><div class="bar olcek"><span>%0</span><span>%50</span><span>%100</span></div><div class="n">İlk 4 hafta ○</div><div class="n">Son 4 hafta ●</div></div>`;
   const rows = steps.map((s) => {
     const ok = s.first !== null && s.last !== null;
     const a = ok ? clamp(s.first as number) : 0, b = ok ? clamp(s.last as number) : 0;
     const track = ok
       ? `<div class="iz"><span class="hat"></span><span class="ara" style="left:${Math.min(a, b).toFixed(1)}%;width:${Math.abs(b - a).toFixed(1)}%"></span><span class="o" style="left:${a.toFixed(1)}%"></span><span class="d" style="left:${b.toFixed(1)}%"></span></div>`
       : '<div class="iz"><span class="hat"></span><span class="az">az veri</span></div>';
-    const cls = view === 'u' ? `<div>${esc(s.cls ?? 'az veri')}</div>` : '';
-    return `<div class="row${ok ? '' : ' dim'}"><div class="ad">${esc(s.title)}<small>${esc(s.routine)}</small></div><div class="bar">${track}</div><div class="n">${ok ? pctT(s.first) : '—'}</div><div class="n">${ok ? pctT(s.last) : '—'}</div>${cls}</div>`;
+    return `<div class="row${ok ? '' : ' dim'}"><div class="ad">${esc(s.title)}<small>${esc(s.routine)}</small></div><div class="bar">${track}</div><div class="n">${ok ? pctT(s.first) : '—'}</div><div class="n">${ok ? pctT(s.last) : '—'}</div></div>`;
   }).join('');
-  return `<div class="lst" style="--c:${cols};--m:${colsM}">${head}${rows}</div>`;
+  return `<div class="lst" style="--c:minmax(0,1.25fr) minmax(0,1fr) 72px 72px;--m:minmax(0,1fr) 64px 64px">${head}${rows}</div>`;
 }
 
 // G1 mini sütun şeridi, baskı (ekrandaki components/G1.tsx ile aynı işaret; renkler açık görünümün değerleri = PALETTE.x[0]):
@@ -194,25 +201,57 @@ function g1Svg(cells: G1Cell[], numbers: boolean, alt: string): string {
 const g1Key = (c: Pick<G1Cell, 'v' | 'today'>, text: string) =>
   `<span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${G1_SLOT} ${G1_H + 2}" width="${G1_SLOT}" height="${G1_H + 2}" aria-hidden="true">${g1Mark(0, 1, c)}</svg> ${text}</span>`;
 
+function dayCard(l: RoutineLine, R: RoutineSection, t: TrendReport, view: 'u' | 'a'): string {
+  const days = t.dailyDays;
+  const renderRows = (title: string, rows: ReturnType<typeof routineRows>, numbers: boolean) =>
+    rows.map(({ label, cells }) => `${label ? `<div class="alt">${label}</div>` : ''}${
+      g1Svg(cells, numbers, `${title}: ${cells.map((c) => c.label).join('; ')}`)}`).join('');
+  const strip = renderRows(l.title, routineRows(l, days, t.today), true);
+  const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}</p>` : '';
+  // aile baskısı adla eşleşir (içeriği değişmesin, §16); uzmanda aynı adlı iki rutin karışmaz
+  const steps = R.steps.filter((s) => s.marks && (view === 'u' ? s.routineId === l.id
+    : s.routine === l.title || (s.routine === 'Rutin dışı' && l.title === 'Rutin dışı adımlar')));
+  const rows = steps.map((s) => `<div class="g1r"><div class="ad">${esc(s.title)}</div><div>${
+    renderRows(s.title, stepRows(s, days, t.today), !!s.previous.length)}</div><div class="n">${
+    s.markCount && s.markCount.p > 0 ? `${s.markCount.a} / ${s.markCount.p}` : '—'}</div></div>`).join('');
+  return `<div class="g1k"><h4>${esc(l.title)}</h4><div class="alt">Son ${l.previous.length + doneDays(days, t.today)} gün · ${l.previous.length ? 'günlük' : 'gün gün'}</div>${strip}${count}${
+    rows ? `<div class="g1l"><div class="g1r hd"><div>Adım</div><div></div><div class="n">Onaylanan / planlı gün</div></div>${rows}</div>` : ''}</div>`;
+}
+
+// Uzman baskısı (rapor.md §16.1): rutin başına kendi renkli grafiği ve yalnız o rutinin adımları; ekrandaki satırların hepsi açık
+const PRINT_WEEKS = 12;
+function weekCard(g: RoutineGroup, back: RoutineLine[], t: TrendReport): string {
+  const from = t.n > 16 ? t.n - PRINT_WEEKS : 0;
+  const rows = g.steps.map((s) => {
+    const cells = weekCells(s.weekAP.slice(from).map((w, k) => ({ ...w, start: t.weeks[from + k]?.start ?? String(k) })), null, 'gün');
+    const ab = s.first !== null && s.last !== null ? `${pctT(s.first)} → <b>${pctT(s.last)}</b>` : '—';
+    return `<div class="g1r"><div class="ad">${esc(s.title)}<small>${esc(s.cls ?? 'az veri')}</small></div><div>${
+      g1Svg(cells, false, `${s.title}: ${cells.map((c) => c.label).join('; ')}`)}</div><div class="n">${ab}<small>son 4 hafta ${s.approved} / ${s.planned}</small></div></div>`;
+  }).join('');
+  return `<div class="g1k rg"><div class="rgb"><h4>${esc(g.line.title)} <span>${g.steps.length} adım</span></h4><div class="n">${
+    g.ab ? `ilk 4 hafta ${g.ab[0]} → son 4 hafta <b>${g.ab[1]}</b>` : 'karşılaştırma için az veri'}</div></div><figure class="grafik">${
+    chartSvg(routineChart(back, t.weeks, undefined, { line: g.line, color: g.color }))}</figure>${
+    rows ? `<div class="g1l"><div class="g1r hd"><div>Adım</div><div>${from ? `Son ${PRINT_WEEKS} hafta` : 'Hafta hafta'}</div><div class="n">İlk 4 → son 4 hafta</div></div>${rows}</div>` : ''}</div>`;
+}
+function routineGroupsSection(R: RoutineSection, t: TrendReport, ekRef: (title: string, details: Detail[]) => string): string {
+  const groups = routineGroups(R), back = backLines(groups), weekly = groups.some((g) => !g.line.dayAP);
+  const legend = `<div class="lejant">${weekly ? `<span>renkli kalın çizgi: o rutin</span><span>ince gri: öteki rutinler</span>${groups.some((g) => g.line.adds.length) ? `<span>${SYM.added} adım eklendi</span>` : ''}` : ''}${
+    g1Key({ v: 1 }, 'planlı günlerin hepsi onaylandı')}${g1Key({ v: 0.5 }, 'yarısı')}${g1Key({ v: 0 }, 'onay yok')}${g1Key({ v: null }, 'planlı gün yok')}</div>`;
+  const cards = groups.map((g) => (g.line.dayAP ? dayCard(g.line, R, t, 'u') : weekCard(g, back, t)));
+  const foot = weekly ? '<p class="dip"><b>İlk 4 hafta:</b> dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftada onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan), gerileyen (son 4 hafta %60–79 ve düşüş ≥ 10 puan), değişmedi (ötekiler). <b>az veri:</b> adım dönemde 8 haftadan az izlendi ya da uçlardan birinde 10\'dan az planlı gün var; oran ve sınıf yazılmaz. <b>a / b:</b> son 4 haftada onaylanan / planlı gün.</p>' : '';
+  const text = `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}${
+    block(R.stepEvaluation.length > 1 ? 'Adımlar · bulgular' : 'Adımlar · bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Adımlar · öneriler' : 'Adımlar · öneri', R.stepAdvice)}`;
+  const head = '<div class="kbas"><div class="kad"><h3>Rutinlere göre onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün; bütün grafikler aynı ölçekte</div></div></div>';
+  return section('2', 'Rutin adımları', `<div class="kart">${head}${legend}${cards[0] ?? ''}</div>`,
+    `${cards.slice(1).map((c) => `<div class="kart">${c}</div>`).join('')}<div class="kart">${text}${foot}</div>`, ekRef('Rutin adımları', R.details));
+}
+
 // "Gün" görünümünün bölüm 2'si: rutin başına gün şeridi + sayım, altında adım satırları (ikili işaret, sayı kesirle "a / b")
 function routinesDaySection(R: RoutineSection, t: TrendReport, view: 'u' | 'a'): string {
   const days = t.dailyDays, hasToday = days.includes(t.today);
   const legend = `<div class="lejant">${g1Key({ v: 1 }, 'hepsi onaylandı')}${g1Key({ v: 0.5 }, 'bir kısmı')}${g1Key({ v: 0 }, 'planlı, onay yok')}${g1Key({ v: null }, 'planlı değil')}${
     hasToday ? g1Key({ v: null, today: true }, 'bugün (sayılmaz)') : ''}</div>`;
-  const cards = R.lines.map((l) => {
-    const renderRows = (title: string, rows: ReturnType<typeof routineRows>, numbers: boolean) =>
-      rows.map(({ label, cells }) => `${label ? `<div class="alt">${label}</div>` : ''}${
-        g1Svg(cells, numbers, `${title}: ${cells.map((c) => c.label).join('; ')}`)}`).join('');
-    const strip = renderRows(l.title, routineRows(l, days, t.today), true);
-    const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}</p>` : '';
-    // adım satırı rutinine adla bağlanır (StepRow'da rutin kimliği yok); rutin dışı adımların çizgi adı "Rutin dışı adımlar"
-    const steps = R.steps.filter((s) => (s.routine === l.title || (s.routine === 'Rutin dışı' && l.title === 'Rutin dışı adımlar')) && s.marks);
-    const rows = steps.map((s) => `<div class="g1r"><div class="ad">${esc(s.title)}</div><div>${
-      renderRows(s.title, stepRows(s, days, t.today), !!s.previous.length)}</div><div class="n">${
-      s.markCount && s.markCount.p > 0 ? `${s.markCount.a} / ${s.markCount.p}` : '—'}</div></div>`).join('');
-    return `<div class="g1k"><h4>${esc(l.title)}</h4><div class="alt">Son ${l.previous.length + doneDays(days, t.today)} gün · ${l.previous.length ? 'günlük' : 'gün gün'}</div>${strip}${count}${
-      rows ? `<div class="g1l"><div class="g1r hd"><div>Adım</div><div></div><div class="n">Onaylanan / planlı gün</div></div>${rows}</div>` : ''}</div>`;
-  }).join('');
+  const cards = (view === 'u' ? routineGroups(R).map((g) => g.line) : R.lines).map((l) => dayCard(l, R, t, view)).join('');
   const text = view === 'u'
     ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}${
       block(R.stepEvaluation.length > 1 ? 'Adımlar · bulgular' : 'Adımlar · bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Adımlar · öneriler' : 'Adımlar · öneri', R.stepAdvice)}`
@@ -223,19 +262,16 @@ function routinesDaySection(R: RoutineSection, t: TrendReport, view: 'u' | 'a'):
 function routinesSection(R: RoutineSection | null, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
   if (!R) return section('2', 'Rutin adımları', '<p class="satir">Rutin yok.</p>');
   if (t.mode === 'days' && R.lines.length > 0 && R.lines.every((l) => !!l.dayAP)) return routinesDaySection(R, t, view);
+  if (view === 'u') return routineGroupsSection(R, t, ekRef);
   const anyAdd = R.lines.some((l) => l.adds.length);
   const legend = `<div class="lejant">${R.lines.map((l) => `<span>${SYM.line(routineDash(l.style))} ${esc(l.title)}</span>`).join('')}${anyAdd ? `<span>${SYM.added} adım eklendi</span>` : ''}</div>`;
   const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks))}</figure>` : '';
-  const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Rutin başına haftalık onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün</div></div></div>${chart}${
-    view === 'u' ? `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}` : block('Bu dönemde', R.family)}</div>`;
-  const foot = view === 'u'
-    ? '<p class="dip"><b>İlk 4 hafta ○:</b> adımın dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftasında onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta ●:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan). <b>az veri:</b> uçlardan birinde 10\'dan az planlı gün; oran ve sınıf yazılmaz.</p>'
-    : '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında onaylandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
+  const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Rutin başına haftalık onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün</div></div></div>${chart}${block('Bu dönemde', R.family)}</div>`;
+  const foot = '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında onaylandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
   const k2 = R.steps.length
-    ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">İlk 4 hafta ○ → son 4 hafta ●, ölçek %0–100</div></div></div>${dumbbell(R.steps, view)}${foot}${
-      view === 'u' ? `${block(R.stepEvaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Öneriler' : 'Öneri', R.stepAdvice)}` : ''}</div>`
+    ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">İlk 4 hafta ○ → son 4 hafta ●, ölçek %0–100</div></div></div>${dumbbell(R.steps)}${foot}</div>`
     : '';
-  return section('2', 'Rutin adımları', k1, k2, view === 'u' ? ekRef('Rutin adımları', R.details) : '');
+  return section('2', 'Rutin adımları', k1, k2, '');
 }
 
 /* ---------- Bölüm 3 · Zaman dağılımı ---------- */
@@ -437,6 +473,7 @@ svg.hd1,svg.g1{display:block;max-width:100%;height:auto}
 .g1l{margin-top:6px}
 .g1r{display:grid;grid-template-columns:minmax(0,1fr) auto 124px;column-gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid #EEF0F4}
 .g1r.hd{font-size:8.5pt;color:#5A6274;font-weight:600;border-bottom:1px solid #D9DCE3}
+.g1r .n small{display:block;color:#5A6274;font-size:8pt;font-weight:400;white-space:nowrap}.g1r .ad small{display:block;color:#5A6274;font-size:8.5pt}.rg{margin:2px 0 4px}.rgb{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}.rgb span{font-weight:400;color:#5A6274;font-size:9pt}.rgb .n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .g1r .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lejant svg{vertical-align:-3px}
 .ekref{margin-top:7px;padding-top:5px;border-top:1px dashed #E1E0EB;font-size:9pt;color:#5A6274}
@@ -504,8 +541,8 @@ table.say caption{caption-side:top;text-align:left;font-weight:700;font-size:9.5
 ol.kay{margin:0;padding-left:0;list-style:none;font-size:8.5pt;color:#2F3850}
 .yontem li{font-size:9pt;color:#2F3850}
 tr,li,.lst .row,.kbas,.lejant{break-inside:avoid;page-break-inside:avoid}
-.kart.tek .ust,.ozet,figure,.blok,.yorum,table.isi,footer.altb{break-inside:avoid;page-break-inside:avoid}
-p{orphans:2;widows:2}
+.kart,.kart.tek .ust,.ozet,figure,.blok,.yorum,table,.ayr,footer.altb{break-inside:avoid;page-break-inside:avoid}
+p{orphans:3;widows:3;break-inside:avoid;page-break-inside:avoid}
 h1,h2,h3,h4,.lbl,.lejant{break-after:avoid;page-break-after:avoid}
 @media screen and (max-width:560px){
   body{padding:16px 16px 32px}
