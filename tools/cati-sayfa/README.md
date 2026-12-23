@@ -164,10 +164,10 @@ Kullanıcı isteği: üç ürünün kitlesine (ebeveyn, uzman, oyunla ilgilenen 
 - Önizleme https://claude.ai/artifact/Pfuy4AAaKCkWZaQFXjafEQ (yalnız blog sayfaları; üst menü bağlantıları önizlemede açılmaz).
 - **Canlıya hazırlık (11 Aralık 2026, kullanıcı "Hazırla"):** alt bilgilerde "Blog" bağlantısı (çatı ve kurumsal sayfalar `blog.html`, Moyo Ebeveyn `blog.html#ebeveyn`, Mercek sitesi `https://moyoapp.com.tr/blog/#uzman`); `disa_aktar.py` blog sayfalarını `/blog/`, `/blog/<slug>/` olarak yazar, `blog.css`'i taşır, `b-sitemap.xml` satırlarını `sitemap.xml`'e ekler, blog sayfalarında kanonik, og:url ve yapılandırılmış veriyi tam adresle bırakır. Yayın kullanıcı onayıyla (Marketing §7.1 kontrolü ayrıca).
 
-## 23 Aralık 2026: telefon düzeltmeleri (Oguz onayı; önizlemede, canlıya ayrı onayla)
+## 23 Aralık 2026: telefon düzeltmeleri (Oguz onayıyla canlıda)
 
 - **Nasıl çalışır:** ≤ 900 px'te panel yükseklikleri eşitlenmez (`m/moyo.css`); adım değişince ‹ › satırı ekrandaki yerinde kalır (`m/moyo.js` `git`). Mercek'te aynı kural `site/assets/site.js` `olc` ve `yerinde`.
 - **Alt çubuk (`#dock`):** `yap_m.py` `alt()`; ≤ 700 px, Mercek'teki buzlu cam. Çerez bandı (`.mc-bant`) açıkken gizli.
 - **Neden Moyo, ≤ 760 px:** telefon çerçevesi yok, ekranın `NZ[...]['dar']` = (y, yükseklik; 390 genişlikte nokta) penceresi görünür. Görsel değişince `dar` yeni ekrana göre yazılır; silinirse vurgu şeridini (`cikma`) ortalayan 260 nokta kullanılır.
-- **Açılış başlığı:** `e-metin.json` `oniz` grubu `acilis` (a, b, c, d); `h1` ve `alt` seçenek sözlüğü. Seçilince ikisi düz metin yapılır, `oniz` boşaltılır. Alt bilgideki cümle artık `slogan`.
+- **Açılış başlığı:** Oguz seçti (23 Aralık 2026): "Eklediğiniz her rutin, oyunda çocuğunuz için bir macera olur." Alt bilgideki cümle `slogan`.
 - **SSS:** "Dahası" açıkken "Daha az göster" (`.d-ac` / `.d-kapa`); çatıda sorunun bütün satırı dokunulur.
