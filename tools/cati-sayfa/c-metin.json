@@ -1,13 +1,13 @@
 {
- "h1": "Çocuğunuzun davranış, beceri ve alışkanlık gelişimini destekleyen platform",
+ "h1": "Çocuğunuzun davranış, beceri ve alışkanlık gelişimine destek",
  "fiyat_not": "Moyo Oyun ve Moyo Ebeveyn ücretsizdir.",
  "giris_etiket": "Nasıl çalışır",
- "giris_baslik": "Kendiniz başlayın, dilerseniz uzmanınızı dahil edin",
- "giris_metin": "Moyo ile çocuğunuzun günlük rutinini planlar, davranışlarını ve verdiği tepkileri kaydedersiniz. Dilerseniz çalıştığınız uzmanı dahil edin. Seans dışında olanları ona düzenli ve sistemli aktarın.",
+ "giris_baslik": "Kendiniz başlayın, dilerseniz uzmanınızı ekleyin",
+ "giris_metin": "Çocuğunuzun rutinini planlayın, davranışlarını kaydedin. Dilerseniz bu kayıtları uzmanınızla paylaşın.",
  "basamak": [
   {
    "baslik": "Kendiniz başlayın",
-   "metin": "Çocuğunuzun rutinini planlayın. Çocuğunuz adımı gerçek hayatta yapar, Moyo Oyun'da işaretler. Siz onaylarsınız. Zorlandığı anları kısa notlarla kaydedersiniz. Değişimi kendiniz takip edersiniz. Bunun için uzman bağlamanız gerekmez.",
+   "metin": "Rutini planlayın. Çocuğunuz adımı gerçek hayatta yapar, Moyo Oyun'da işaretler, siz onaylarsınız. Zorlandığı anları not eder, değişimi takip edersiniz.",
    "rozet": "",
    "gorsel": {
     "img": "img/moyo-rutinler.webp",
@@ -16,8 +16,8 @@
    }
   },
   {
-   "baslik": "Dilerseniz kendi uzmanınızı dahil edin",
-   "metin": "Çalıştığınız bir uzman varsa Moyo Uzman'dan size davet kodu gönderir, siz Moyo Ebeveyn'de kabul edersiniz. Uzmanınız yalnızca paylaşmayı seçtiğiniz çocuğunuzun rutin ve davranış kayıtlarını görür. Paylaşımı dilediğiniz an sonlandırırsınız.",
+   "baslik": "Uzmanınızı ekleyin",
+   "metin": "Uzmanınız Moyo Uzman'dan davet kodu gönderir, siz Moyo Ebeveyn'de kabul edersiniz. Yalnızca seçtiğiniz çocuğun rutin ve davranış kayıtlarını görür. Paylaşımı dilediğiniz an durdurursunuz.",
    "rozet": "İsteğe bağlı",
    "gorsel": {
     "img": "img/c-baglan.webp",
@@ -27,7 +27,7 @@
   },
   {
    "baslik": "Seans dışında da birlikte ilerleyin",
-   "metin": "Uzmanınız, çocuğunuzun evde yaptığı ve sizin onaylayıp kaydettiğiniz rutin ve davranışları seansı beklemeden görür. Odaklanılacak alışkanlık ve rutinler için takip edilebilir öneriler yapar. Siz onaylarsanız öneri, çocuğunuzun yeni rutini olarak Moyo Oyun'a gelir.",
+   "metin": "Uzmanınız evdeki kayıtları seansı beklemeden görür, yeni rutinler önerir. Kabul ettiğiniz rutin Moyo Oyun'a gelir.",
    "rozet": "",
    "gorsel": {
     "img": "img/c-davranis.webp",
@@ -37,13 +37,13 @@
   }
  ],
  "dongu_etiket": "Moyo Ekosistemi",
- "dongu_baslik": "Bugünün kaydı, yarının rutini",
+ "dongu_baslik": "Planlamadan takibe altı adım",
  "dongu": [
   {
    "kim": "Siz",
    "kisa": "Planlarsınız",
-   "baslik": "Rutini adım adım planlarsınız.",
-   "metin": "Sabah, akşam ya da ödev rutinini Moyo Ebeveyn'de kurarsınız. Saatini ve adımlarını siz seçersiniz.",
+   "baslik": "Rutini planlarsınız.",
+   "metin": "Sabah, akşam ya da ödev rutininin adımlarını ve saatlerini Moyo Ebeveyn'de siz seçersiniz.",
    "gorsel": "ebeveyn-ekle",
    "alt": "Moyo Ebeveyn: rutin ekleme ekranı"
   },
@@ -51,15 +51,15 @@
    "kim": "Çocuğunuz",
    "kisa": "Yapar",
    "baslik": "Yapar, oyunda \"Yaptım\"a dokunur.",
-   "metin": "Hatırlatmayı oyun yapar.",
+   "metin": "Adımları oyun hatırlatır.",
    "gorsel": "oyun-onay",
    "alt": "Moyo Oyun: \"Yaptım\" denen rutin, ailenin onayını bekliyor"
   },
   {
    "kim": "Siz",
    "kisa": "Onaylarsınız",
-   "baslik": "Onaylar, zor anı kaydedersiniz.",
-   "metin": "Tek dokunuşla onay, zor bir anda olanı, denediğiniz yolu ve çocuğunuzun tepkisini yazarsınız.",
+   "baslik": "Onaylar, zor anı not edersiniz.",
+   "metin": "Tek dokunuşla onaylarsınız. Zor bir anda ne olduğunu, ne denediğinizi ve çocuğunuzun tepkisini yazarsınız.",
    "gorsel": "ebeveyn-onay",
    "alt": "Moyo Ebeveyn: onay ekranı"
   },
@@ -67,7 +67,7 @@
    "kim": "Uzmanınız · isteğe bağlı",
    "kisa": "Görür",
    "baslik": "Evdeki haftayı görür, seansa hazırlanır.",
-   "metin": "Yalnızca paylaşmayı seçtiğiniz kayıtlar: rutinler ve zor anlar tek ekranda.",
+   "metin": "Rutinler ve zor anlar tek ekranda. Yalnızca paylaştığınız çocuğun kayıtları görünür.",
    "gorsel": "mercek-veri",
    "alt": "Moyo Uzman: evdeki kayıtlar"
   },
@@ -75,28 +75,28 @@
    "kim": "Uzmanınız · isteğe bağlı",
    "kisa": "Önerir",
    "baslik": "Rutin önerir, rapor gönderir.",
-   "metin": "Öneri Moyo Ebeveyn'in Uzmanım bölümüne, rapor Gelişim'e gelir. Rutini eklemek sizin kararınız.",
+   "metin": "İkisini de Moyo Ebeveyn'de görürsünüz. Rutini eklemek sizin kararınız.",
    "gorsel": "ebeveyn-oneri",
    "alt": "Moyo Ebeveyn, Uzmanım: bugün yapılacaklarda uzmanın belirlediği davranışları bildirme ve uzmanın önerdiği sabah rutini"
   },
   {
    "kim": "Hepsi birlikte",
    "kisa": "Sürer",
-   "baslik": "Süreç her hafta kaldığı yerden devam eder.",
-   "metin": "Yeni adım ertesi gün oyunda, uzmanınız varsa öneriyi kayıtlara göre günceller.",
+   "baslik": "Her hafta kaldığınız yerden devam edersiniz.",
+   "metin": "Yeni adımlar planladığınız günde oyuna gelir. Uzmanınız varsa önerisini kayıtlara göre günceller.",
    "gorsel": "sema",
    "alt": "Döngü: siz planlarsınız, çocuğunuz yapar ve oyunda işaretler. Siz onaylar ve zor anları kaydedersiniz, dilerseniz uzmanınız kayıtlara bakar ve önerir. Süreç her hafta yeniden başlar."
   }
  ],
  "urunler_baslik": "Birbirine bağlı üç uygulama",
- "urunler_metin": "Oyun hatırlatır, siz kaydedersiniz, uzmanınız yönlendirir. Uygulamalar birbirine bağlı olduğu için kimse aynı şeyi iki kez anlatmaz.",
+ "urunler_metin": "Çocuğunuz oyunda, siz telefonunuzda, uzmanınız kendi ekranında aynı rutini takip eder.",
  "urunler": [
   {
    "ikon": "img/ikon-oyun.png",
    "kim": "Çocuk için",
    "ad": "Moyo Oyun",
-   "ozet": "Rutinin her adımını oyunda küçük bir macera olarak hatırlatır. Ödül oyunun içinde.",
-   "metin": "Tek oyunculu, ayrı çocuk hesabı gerekmez, Moyo Ebeveyn'de oluşturduğunuz kodla bağlanır. Reklam ve satın alma yok.",
+   "ozet": "Rutinin her adımını küçük bir macera olarak hatırlatır.",
+   "metin": "Tek oyunculu. Reklam ve satın alma yok. Moyo Ebeveyn'den aldığınız kodla bağlanır, çocuğunuza ayrı hesap gerekmez.",
    "link": "ebeveyn.html",
    "link_ad": "Nasıl oynanır →"
   },
@@ -104,8 +104,8 @@
    "ikon": "img/ikon-moyo.svg",
    "kim": "Aile için",
    "ad": "Moyo Ebeveyn",
-   "ozet": "Rutini planlar, zor anları kaydeder, ilerlemeyi gösterir.",
-   "metin": "Çocuğunuzun yaptığı adımları onaylarsınız. Uzmanınızla neyi paylaşacağınızı siz seçersiniz.",
+   "ozet": "Rutini planlar, zor anları not eder, ilerlemeyi görürsünüz.",
+   "metin": "Çocuğunuzun yaptığı adımları onaylarsınız. Uzmanınızla paylaşmak sizin kararınız.",
    "link": "ebeveyn.html",
    "link_ad": "Ebeveyn sayfası →"
   },
@@ -113,8 +113,8 @@
    "ikon": "img/ikon-mercek.svg",
    "kim": "Uzman için · isteğe bağlı",
    "ad": "Moyo Uzman",
-   "ozet": "Evde olanları uzmanınızın önüne düzenli getirir.",
-   "metin": "Yalnızca onay verdiğiniz kayıtları uzmanınıza açar. Uzmanınız buradan rutin önerir, raporu kayıtlardan hazırlayıp size gönderir.",
+   "ozet": "Evde olanları uzmanınıza düzenli gösterir.",
+   "metin": "Uzmanınız yalnızca paylaştığınız çocuğun kayıtlarını görür. Buradan rutin önerir, rapor gönderir.",
    "link": "{MERCEK}",
    "link_ad": "Uzman sayfası →"
   }
@@ -155,16 +155,16 @@
    "Moyo Oyun tek oyunculudur, reklam ve satın alma yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir."
   ],
   [
-   "Uzmanımı nasıl dahil ederim?",
-   "Uzmanınız Moyo Uzman'dan size davet kodu gönderir. Kodu Moyo Ebeveyn'de Uzmanım › Uzman bağla bölümüne girersiniz. Paylaşımı dilediğiniz an durdurursunuz."
+   "Uzmanımı nasıl eklerim?",
+   "Uzmanınız size davet kodu gönderir. Kodu Moyo Ebeveyn'de Uzmanım › Uzman bağla bölümüne girin. Paylaşımı dilediğiniz an durdurursunuz."
   ],
   [
    "Hesap açmam gerekiyor mu?",
-   "Evet, sizin için bir ebeveyn hesabı. Çocuğunuza ayrı hesap gerekmez. Oyun, Moyo Ebeveyn'de oluşturduğunuz kodla bağlanır."
+   "Yalnızca siz bir ebeveyn hesabı açarsınız. Oyun, Moyo Ebeveyn'den aldığınız kodla bağlanır."
   ],
   [
    "Kendi rutinlerimi oluşturabilir miyim?",
-   "Evet. Hazır rutinlerin yanında kendi rutininizi de yazabilirsiniz."
+   "Evet. Hazır bir rutin seçebilir ya da kendiniz yazabilirsiniz."
   ],
   [
    "Rutin ile macera aynı şey mi?",
@@ -179,9 +179,9 @@
    "Evet. Moyo tanıya göre değil, çocuğunuzun gününe göre çalışır."
   ]
  ],
- "urunler_etiket": "Ekosistemin Uygulamaları",
+ "urunler_etiket": "Uygulamalar",
  "alt_etiket": "Moyo Ekosistemi",
- "alt": "Çocuğunuz rutini yapar, oyunda işaretler. Siz zor anları kaydedersiniz. Dilerseniz uzmanınız kayıtlarla yönlendirir.",
+ "alt": "Rutini siz planlarsınız, çocuğunuz yapar ve oyunda işaretler. Zor anları not edersiniz. Dilerseniz uzmanınız kayıtlara bakıp yeni rutin önerir.",
  "ince": "",
  "seo": {
   "aciklama": "Çocuğunuzun günlük rutinini planlayın, zor anları kaydedin, ilerlemeyi görün. Dilerseniz uzmanınız süreci bu kayıtlarla sizinle birlikte yönlendirsin.",
@@ -214,6 +214,6 @@
   }
  },
  "kaydir_ipucu": "Kaydırın",
- "altbilgi_slogan": "Çocuğunuzun davranış, beceri ve alışkanlık gelişimini destekleyen platform",
+ "altbilgi_slogan": "Çocuğunuzun davranış, beceri ve alışkanlık gelişimine destek",
  "oniz": []
 }
