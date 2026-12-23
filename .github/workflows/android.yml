@@ -4,7 +4,7 @@ name: Android (Play)
 # Elle: Actions → "Android (Play)" → Run workflow. Otomatik: commit mesajında [android] geçerse.
 # İmza anahtarı secret'ları yoksa telefona kurulup denenecek APK üretir; varsa Play'e yüklenecek AAB.
 # Play'e yükleme yalnız elle başlatılan işte ve "play" kutusu işaretliyken, yalnız dahili test kanalına
-# (secret PLAY_SERVICE_ACCOUNT_JSON). Push ile Play'e bir şey gitmez; mağaza yayını Play Console'da elle.
+# (anahtarsız Google girişi: depo değişkenleri PLAY_WIF_PROVIDER, PLAY_SERVICE_ACCOUNT). Push ile Play'e bir şey gitmez; mağaza yayını Play Console'da elle.
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +14,9 @@ on:
         default: false
   push:
     branches: [main, 'claude/**']
+
+permissions:
+  contents: read
 
 concurrency:
   group: clinicapp-android
@@ -51,8 +54,12 @@ jobs:
       - name: Play yüklemesi hazır mı
         if: github.event_name == 'workflow_dispatch' && inputs.play == true
         env:
-          PLAY_VAR: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' && secrets.ANDROID_KEYSTORE_B64 != '' }}
-        run: '[ "$PLAY_VAR" = true ] || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON ya da ANDROID_KEYSTORE_B64 yok (parent-app docs/android/README.md 6)"; exit 1; }'
+          PLAY_WIF_PROVIDER: ${{ vars.PLAY_WIF_PROVIDER }}
+          PLAY_SERVICE_ACCOUNT: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          IMZA_VAR: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+        run: |
+          [ -n "$PLAY_WIF_PROVIDER" ] && [ -n "$PLAY_SERVICE_ACCOUNT" ] || { echo "::error::Depo değişkeni eksik: PLAY_WIF_PROVIDER ya da PLAY_SERVICE_ACCOUNT (parent-app docs/android/README.md 6)"; exit 1; }
+          [ "$IMZA_VAR" = true ] || { echo "::error::ANDROID_KEYSTORE_B64 yok: Play'e yüklenecek imzalı AAB üretilemez"; exit 1; }
       - run: npm ci
       - name: Typecheck
         run: npx tsc --noEmit
@@ -75,21 +82,45 @@ jobs:
           name: mercek-android-${{ github.run_number }}
           path: build-android/
           retention-days: 14
+
+  # Ayrı iş: Google'a giriş izni (id-token) yalnız burada, derleme işinde yok
+  play:
+    needs: android
+    if: github.event_name == 'workflow_dispatch' && inputs.play == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mercek-android-${{ github.run_number }}
+          path: build-android
+      - name: AAB imzası yükleme anahtarıyla aynı mı
+        run: |
+          # build.sh parmak izini yalnız imza doğruysa yazar; indirilen dosyada yeniden bakılır
+          want=$(cat build-android/yukleme-anahtari-sha256.txt 2>/dev/null) || true
+          got=$(keytool -printcert -jarfile build-android/app-release.aab 2>/dev/null | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' | head -1) || true
+          [ -n "$want" ] && [ "$got" = "$want" ] || { echo "::error::AAB yükleme anahtarıyla imzalı değil. Beklenen ${want:-yok}, dosyadaki ${got:-yok}."; exit 1; }
       - uses: actions/setup-python@v5
-        if: github.event_name == 'workflow_dispatch' && inputs.play == true
         with:
           python-version: '3.12'
-      - name: Play dahili teste yükle
-        if: github.event_name == 'workflow_dispatch' && inputs.play == true
-        env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      - name: Paketler ve yükleme kuralları
         run: |
-          # build.sh bu dosyayı yalnız AAB'nin imzası yükleme anahtarıyla aynıysa yazar
-          [ -s build-android/yukleme-anahtari-sha256.txt ] || { echo "::error::İmzası denetlenmiş AAB yok: imza anahtarı secret'ları eksik"; exit 1; }
           pip install --quiet --require-hashes --only-binary=:all: -r tools/android/play-requirements.txt
-          key="$RUNNER_TEMP/play.json"
-          trap 'rm -f "$key"' EXIT
-          (umask 077; printf '%s' "$PLAY_JSON" > "$key")
-          unset PLAY_JSON
           python3 tools/android/test_play_upload.py
-          python3 tools/android/play_upload.py "$key" com.clinicapp.uzman build-android/app-release.aab internal
+      - name: Google girişi (anahtarsız)
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WIF_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Play dahili teste yükle
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: python3 tools/android/play_upload.py com.clinicapp.uzman build-android/app-release.aab internal

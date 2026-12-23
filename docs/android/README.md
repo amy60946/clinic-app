@@ -47,7 +47,8 @@ Yapıldı (14 Aralık 2026): geri tuşu (6), koyu görünüm Android'de kapalı 
 
 Moyo'daki adımların aynısı (parent-app `docs/android/README.md` "Senin yapacakların"), bu depo için ayrı secret'larla:
 `ANDROID_GOOGLE_SERVICES_JSON`, `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,
-otomatik yükleme için `PLAY_SERVICE_ACCOUNT_JSON`, isteğe bağlı `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Ek olarak:
+isteğe bağlı `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Otomatik yüklemede anahtar dosyası yok: GitHub işi Google'a
+anahtarsız girer (Workload Identity Federation); depo **Variables**: `PLAY_WIF_PROVIDER` ve `PLAY_SERVICE_ACCOUNT` (gizli değil; Moyo README 6). Ek olarak:
 
 - **Play Console › Para kazanma › Abonelikler:** dört abonelik, kimlikleri Apple'daki gibi
   (`com.clinicapp.uzman.solo.monthly`, `…solo.yearly`, `…clinic.monthly`, `…clinic.yearly`), her birinde tek temel plan,
