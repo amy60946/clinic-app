@@ -13,13 +13,18 @@ test('hesap türü: okunamayan yanıt yeni hesap sayılmaz', () => {
 });
 
 test('düğmeler: iOS\'ta Google ve Apple birlikte ya da hiç; web ve Android\'de yalnız Google', () => {
-  const no = { google: false, apple: false }, g = { external: { google: true } }, both = { external: { google: true, apple: true } };
+  const no = { google: false, apple: false }, on = { mailer_autoconfirm: false };
+  const g = { ...on, external: { google: true } }, both = { ...on, external: { google: true, apple: true } };
   assert.deepEqual(socialVisible(g, 'web', false), { google: true, apple: false });
   assert.deepEqual(socialVisible(both, 'android', false), { google: true, apple: false });
   assert.deepEqual(socialVisible(g, 'ios', true), no);
   assert.deepEqual(socialVisible(both, 'ios', false), no);
   assert.deepEqual(socialVisible(both, 'ios', true), { google: true, apple: true });
   assert.deepEqual(socialVisible(null, 'web', true), no);
+  for (const v of [true, undefined, null, 'false']) for (const os of ['web', 'android', 'ios']) {
+    assert.deepEqual(socialVisible({ ...both, mailer_autoconfirm: v }, os, true), no);
+  }
+  assert.deepEqual(socialVisible({ external: both.external }, 'web', true), no);
 });
 
 test('Apple adı ve sağlayıcı', () => {

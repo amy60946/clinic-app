@@ -21,11 +21,13 @@ export function googleName(meta: Record<string, unknown> | null | undefined): st
   return typeof n === 'string' ? n.trim().slice(0, 80) : '';
 }
 
-// /auth/v1/settings yanıtı
+// /auth/v1/settings yanıtı; `mailer_autoconfirm` açıkça false değilse düğme yok
 // iOS'ta ikisi birlikte ya da hiçbiri (Apple 4.8); web ve Android'de yalnız Google
 export type SocialOn = { google: boolean; apple: boolean };
 export function socialVisible(settings: unknown, os: string, appleReady: boolean): SocialOn {
-  const e = (settings as { external?: { google?: unknown; apple?: unknown } } | null)?.external;
+  const s = settings as { mailer_autoconfirm?: unknown; external?: { google?: unknown; apple?: unknown } } | null;
+  if (s?.mailer_autoconfirm !== false) return { google: false, apple: false };
+  const e = s.external;
   const google = e?.google === true;
   if (os !== 'ios') return { google, apple: false };
   const both = google && e?.apple === true && appleReady;
