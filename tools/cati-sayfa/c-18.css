@@ -217,10 +217,20 @@
   background: #FFFFFF; color: var(--lacivert); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .magaza-hap svg { width: 16px; height: 16px; flex: none; }
 .magaza-not { font-size: 13.5px; color: var(--yazi-2); white-space: nowrap; }
-/* Sorular: ilk dört açıkta, kalanı "Dahası"nın içinde (betik yok; açılınca "Dahası" gizlenir) */
+/* Sorular: ilk dört açıkta, kalanı "Dahası"nın içinde (betik yok; açılınca düğme "Daha az göster" olur) */
 .sss details.sss-daha { background: none; box-shadow: none; border: 0; padding: 0; border-radius: 0; }
 .sss details.sss-daha > summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 20px; font-size: 15.5px; font-weight: 700;
   color: var(--mor); text-decoration: none; }
 .sss details.sss-daha > summary::after { content: "›"; position: static; transform: none; font-size: 20px; font-weight: 600; color: var(--mor); }
-.sss details.sss-daha[open] > summary { display: none; }
+.d-kapa { display: none; }
+.sss details.sss-daha[open] > summary .d-ac { display: none; }
+.sss details.sss-daha[open] > summary .d-kapa { display: inline; }
+.sss details.sss-daha[open] > summary { margin-bottom: 8px; }
+.sss details.sss-daha[open] > summary::after { content: "›"; transform: rotate(-90deg); }
 .sss .sss-ic { display: flex; flex-direction: column; gap: 10px; }
+/* 23 Aralık 2026: sorunun bütün satırı dokunulur (önce yalnız yazının 26 px'lik satırı); iç boşluk karttan satıra geçti */
+.sss details:not(.sss-daha) { padding: 0; }
+.sss details:not(.sss-daha) > summary { padding: 16px 56px 16px 20px; }
+.sss details:not(.sss-daha) > summary::after { right: 22px; }
+.sss details:not(.sss-daha) > p { margin-top: 0; padding: 0 20px 16px; }
+.sss details.sss-daha > summary { min-height: 44px; }

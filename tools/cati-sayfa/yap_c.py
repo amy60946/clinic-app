@@ -51,7 +51,7 @@ def sss_liste(sorular, ilk=4):
     # İlk dört soru açıkta, kalanlar "Dahası"nın içinde (betik yok; açılınca "Dahası" gizlenir).
     d = lambda q: f'<details><summary>{q[0]}</summary><p>{q[1]}</p></details>'
     bas, kalan = sorular[:ilk], sorular[ilk:]
-    return ''.join(d(q) for q in bas) + (f'<details class="sss-daha"><summary>Dahası ({len(kalan)} soru)</summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
+    return ''.join(d(q) for q in bas) + (f'<details class="sss-daha"><summary><span class="d-ac">Dahası ({len(kalan)} soru)</span><span class="d-kapa">Daha az göster</span></summary><div class="sss-ic">{"".join(d(q) for q in kalan)}</div></details>' if kalan else '')
 
 def cumleler(t):
     # Uzun tanıtım cümleleri geniş ekranda cümle sınırında satır atlasın ("…tasarlandı. Birlikte / kullanıldığında" yerine): her cümle bir span.
@@ -156,7 +156,7 @@ html = f'''<!doctype html><html lang="tr"{VARS}><head><meta charset="utf-8"><met
 {dongu(K["dongu"])}
 <section class="giris-bant" id="giris"><div class="ic"><p class="ust-etiket">{K["giris_etiket"]}</p><h2>{K["giris_baslik"]}</h2><p>{K["giris_metin"]}</p>{basamak}</div></section>
 <section class="bant" id="sonraki"><div class="ic"><div class="bas"><p class="ust-etiket">{K["urunler_etiket"]}</p><h2>{K["urunler_baslik"]}</h2><p>{cumleler(K["urunler_metin"])}</p></div><div class="kartlar3">{urunler}</div></div></section>
-<section class="bant" id="sss"><div class="ic"><div class="bas"><p class="ust-etiket">Sıkça sorulanlar</p><h2>Sorular</h2><p>Sorunuzun yanıtını burada göremediyseniz bize <a href="{SITE}destek">destek sayfasından</a> yazın.</p></div><div class="sss">{sss}</div></div></section>
+<section class="bant" id="sss"><div class="ic"><div class="bas"><p class="ust-etiket">Sıkça sorulanlar</p><h2>Sorular</h2><p>Yanıtı bulamadıysanız bize <a href="{SITE}destek">destek sayfasından</a> yazın.</p></div><div class="sss">{sss}</div></div></section>
 </main>
 {altbilgi}
 <script src="c-18.js"></script><script src="eko.js"></script><script src="menu.js"></script></body></html>'''
