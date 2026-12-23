@@ -171,3 +171,5 @@ Kullanıcı isteği: üç ürünün kitlesine (ebeveyn, uzman, oyunla ilgilenen 
 - **Neden Moyo, ≤ 760 px:** telefon çerçevesi yok, ekranın `NZ[...]['dar']` = (y, yükseklik; 390 genişlikte nokta) penceresi görünür. Görsel değişince `dar` yeni ekrana göre yazılır; silinirse vurgu şeridini (`cikma`) ortalayan 260 nokta kullanılır.
 - **Açılış başlığı:** Oguz seçti (23 Aralık 2026): "Eklediğiniz her rutin, oyunda çocuğunuz için bir macera olur." Alt bilgideki cümle `slogan`.
 - **SSS:** "Dahası" açıkken "Daha az göster" (`.d-ac` / `.d-kapa`); çatıda sorunun bütün satırı dokunulur.
+
+**Metinler (23 Aralık 2026, Oguz onayıyla canlıda):** ana sayfa ve Moyo Ebeveyn gündelik, Moyo Mercek kurumsal dille kısaldı. Aileye dönük sayfalarda "dilediğiniz" kullanılır, paylaşım çocuk bazında anlatılır.
