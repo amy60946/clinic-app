@@ -1221,6 +1221,17 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   const err = (message: string) => ({ data: null, error: { message } });
   const openInvite = (code: string, kind: string) =>
     db.clinic_invites.find((i: Row) => i.code === String(code ?? '').trim().toUpperCase() && i.kind === kind && !i.used_at && i.expires_at > now());
+  // Tanıtım e-postası izni: canlıda bayrak kapalı; önizlemede localStorage 'demo.marketing' = '1' ile görünür
+  if (name === 'marketing_consent' || name === 'marketing_consent_set') {
+    const uid = sess()?.user.id ?? '', k = `demo.marketing.${uid}`;
+    if (name === 'marketing_consent_set') {
+      if (localStorage.getItem('demo.marketing_fail')) return err('İzin metni güncellendi. Ekranı yeniden açıp tekrar dene');
+      localStorage.setItem(k, args.p_on ? '1' : '0');
+    }
+    const on = localStorage.getItem(k) === '1';
+    return { data: { on, available: on || localStorage.getItem('demo.marketing') === '1', version: 'tanitim-eposta-v1', title: 'Kampanya ve yenilikler',
+      body: 'Tanıtım ve kampanya e-postaları. İstediğin an kapatabilirsin.', changed_at: null }, error: null };
+  }
   if (name === 'account_kind') {
     const uid = sess()?.user.id;
     return { data: db.clinicians.some((c: Row) => c.id === uid) ? 'clinician' : db.profiles.some((p: Row) => p.id === uid) ? 'parent' : 'none', error: null };
