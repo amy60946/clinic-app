@@ -134,12 +134,13 @@ function hdHtml(c: BehaviorCard, d: DailySeries, today: string): string {
 function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
   const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>${view === 'u' ? `<p class="tanim"><b>Tanım:</b> ${c.definition ? esc(c.definition) : 'gözlenebilir tanım yazılmamış; neyin olay sayıldığı açıklamaya eklenmeli.'}</p>` : ''}`;
   const dly = c.daily;
+  const advice = dly?.advice ? [...c.advice, dly.advice] : c.advice;   // ekrandakiyle aynı (TrendView)
   const fig = dly
     ? `${hdHtml(c, dly, t.today)}${
       view === 'u' ? `<p class="sayim"><b>${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}</b> · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}${dly.previous.length ? ' · son 14 gün' : ''}</p>` : ''}`
     : `<figure class="grafik">${chartSvg(behaviorChart(c, t.weeks, view))}</figure>`;
   const body = view === 'u'
-    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(c.advice.length > 1 ? 'Öneriler' : 'Öneri', c.advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
+    ? `${block(c.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', c.evaluation)}${block(advice.length > 1 ? 'Öneriler' : 'Öneri', advice)}${ekRef(`Hedef davranışlar · ${c.title}`, c.details)}`
     : block('Bu dönemde', [c.family]);
   return `<div class="kart tek"><div class="ust">${head}${fig}</div>${body}</div>`;
 }
