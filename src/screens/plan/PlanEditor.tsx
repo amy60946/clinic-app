@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Switch, Alert, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
+import { Toggle } from '../../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
@@ -212,7 +213,7 @@ function GoalCard({ g, isLink, readOnly, week, weeks, legacy, extra, onEdit, onT
         <View style={styles.rowWrap}>
           {!readOnly && (
             <View style={styles.inline}>
-              <Switch value={g.shared} onValueChange={onToggleShared} trackColor={{ true: colors.ink }}
+              <Toggle value={g.shared} onValueChange={onToggleShared} trackColor={{ true: colors.ink }}
                 accessibilityLabel="Aile bu davranış hedefini görür" />
               <Text style={styles.small}>{g.shared ? 'Aile görür' : 'Yalnız klinik'}</Text>
             </View>
