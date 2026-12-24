@@ -175,7 +175,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.equal(screen.evaluation[0], 'Haftalık olay sayısının ortancası ilk 6 haftada 7 iken son 6 haftada 4\'e düştü (olumlu yönde).');
   assert.equal(bed.main, 'duration');
   assert.equal(bed.evaluation[0], 'Haftalık olay başına süre ortancası ilk 6 haftada 23 dakika iken son 6 haftada 16 dakikaya kısaldı (olumlu yönde).');
-  assert.ok(bed.evaluation.includes("Haftalık olay sayısı da 4–5'ten 3'e düştü."));   // süre eki
+  assert.ok(bed.evaluation.includes("Haftalık olay sayısının ortancası da 4'ten 3'e düştü."));   // süre eki
   // R2a'da göreli yüzde yazılmaz (§3.2)
   for (const c of t.behaviors) assert.ok(!c.evaluation[0].includes('%'), c.evaluation[0]);
   // bölüm 3 ve 4
@@ -757,4 +757,13 @@ test('sayı anlatımı: durum tablosunda yazan kesir yüzdeyi verir; NAP cümles
   assert.ok(cells.length > 0);
   for (const c of cells) { const [, a, b, p] = c.match(/(\d+) \/ (\d+) · %(\d+)/).map(Number); assert.equal(Math.round((a / b) * 100), p, c); }
   assert.ok(JSON.stringify(t.behaviors).includes('hedef yönünde olanların payı'));
+});
+
+test('aralıklar söylenen yönle çelişirse tipik haftanın değeri yazılır; en çok destek isteyen adım oranı en düşük olandır', () => {
+  const one = (v) => card(buildTrend(input({ behaviors: [B('x')], incidents: freq('x', v) })), 'x');
+  const c = one([1, 9, 9, 9, 9, 9, 2, 2, 2, 2, 3, 12]);
+  assert.equal(c.family, 'İlk 6 haftada tipik bir haftada 9 kez, son 6 haftada 2 kez kaydettiniz; azaldı.');
+  assert.match(one([8, 9, 8, 9, 8, 9, 2, 3, 2, 3, 2, 3]).family, /her hafta 8–9 kez, son 6 haftada 2–3 kez/);
+  const t = buildTrend(input({ tasks: [T('Diş fırçalama'), T('Çanta')], completions: [...busy(), ...approvals('Diş fırçalama', Array(12).fill(3)), ...approvals('Çanta', Array(12).fill(1))] }));
+  assert.ok(t.routines.family.join(' ').includes('"Çanta" adımı hâlâ en çok desteğe ihtiyacı olan adım.'), t.routines.family.join(' '));
 });

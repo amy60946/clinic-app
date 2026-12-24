@@ -4,7 +4,7 @@
 import { addDays, isoDow } from './metrics.ts';
 import { nap, median, type BehaviorCard, type TrendReport } from './trendCore.ts';
 import { targetRows } from './reportTargets.ts';
-import { andList, cap, cnt, half, longDate, numCase, pctMove, poss, q, roundHalfUp, routineNom } from './trendText.ts';
+import { andList, cap, cnt, half, longDate, numCase, poss, q, roundHalfUp, routineNom } from './trendText.ts';
 
 /* ---------- NAP güven aralığı ---------- */
 
@@ -125,7 +125,7 @@ function planRows(t: TrendReport): PlanRow[] {
   }
 
   const R = t.routines;
-  for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Desteğe ihtiyaç duyan').slice(0, 2)) {
+  for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Desteğe ihtiyaç duyan').sort((x, y) => (x.last as number) - (y.last as number)).slice(0, 2)) {
     support.push({ kind: 'support', topic: `${s.title} adımı`, section: 2,
       basis: `Onay oranı ilk 4 haftada ${pct(s.first!)}, son 4 haftada ${pct(s.last!)} (${s.approved} / ${s.planned} gün).`,
       action: 'Adımı küçültün (ör. ilk hareketi ayrı adım yapın) ya da saatini değiştirin; aileyle birini seçin.', who: 'Uzman ve aile, seansta', on: in4,
@@ -150,7 +150,7 @@ function planRows(t: TrendReport): PlanRow[] {
   // rutini zaten sorulan adım yinelenmez (Seansta satırıyla aynı kural)
   for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Gerileyen' && !R!.compare.some((c) => c.id === x.routineId && c.negRun?.toEnd)).slice(0, 2)) {
     support.push({ kind: 'support', topic: `${s.title} adımı`, section: 2,
-      basis: `Onay oranı ilk 4 haftadan son 4 haftaya ${pctMove(s.first!, s.last!)} (${s.approved} / ${s.planned} gün).`,
+      basis: `Onay oranı ilk 4 haftada ${pct(s.first!)} iken son 4 haftada ${numCase(pct(s.last!), 'dat')} düştü (${s.approved} / ${s.planned} gün).`,
       action: 'Onay oranının düştüğü dönemde saatin ya da evdeki düzenin değişip değişmediğini sorun.', who: 'Uzman ve aile, seansta', on: in4,
       check: 'Son 4 haftanın onay oranı önceki 4 haftanın altında mı?' });
   }
@@ -236,7 +236,7 @@ export function numberTables(t: TrendReport): NumTable[] {
     const plannedOf = (id: string) => [...t.routines!.lines, ...t.routines!.hidden].find((l) => l.id === id)?.planned ?? 0;
     out.push({ title: 'Rutinler (onaylanan ÷ planlanan adım)', columns: ['Rutin', 'İlk 4 hafta', 'Son 4 hafta', 'Fark (yüzde puan)', 'Planlı adım, dönem'],
       rows: rc.map((c) => [rName(c.title), c.a === null ? '—' : pct(c.a), c.b === null ? '—' : pct(c.b),
-        c.diff === null ? '—' : `${roundHalfUp(c.diff) > 0 ? '+' : roundHalfUp(c.diff) < 0 ? '−' : ''}${Math.abs(roundHalfUp(c.diff))}`, String(plannedOf(c.id))]), note: 'Fark yuvarlanmamış oranlardan hesaplanır; yazan iki oranın farkından 1 değişebilir.' });
+        c.diff === null ? '—' : `${roundHalfUp(Math.abs(c.diff)) === 0 ? '' : c.diff > 0 ? '+' : '−'}${roundHalfUp(Math.abs(c.diff))}`, String(plannedOf(c.id))]), note: 'Fark yuvarlanmamış oranlardan hesaplanır; yazan iki oranın farkından 1 farklı olabilir.' });
   } else if (t.routines?.lines.some((l) => l.count && l.count.p > 0)) {
     out.push({ title: 'Rutinler', columns: ['Rutin', 'Onaylanan / planlı adım', 'Onay oranı', 'Planlı gün'],
       rows: t.routines.lines.map((l) => (l.count && l.count.p ? [rName(l.title), `${l.count.a} / ${l.count.p}`, pct((l.count.a / l.count.p) * 100), String(l.count.days)] : [rName(l.title), '—', '—', '—'])), note: '' });
@@ -258,7 +258,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Davranışın şiddeti ve zarar verip vermediği kaydedilmez; seansta ayrıca sorulmalıdır.',
     ...(undefinedN ? [`${cap(cnt(undefinedN))} hedef davranışın gözlenebilir tanımı yazılmamış; o davranışlarda neyin olay sayıldığı aileye göre değişebilir.`] : []),
   ];
-  const change = 'Değişim sözcüğü ("azaldı", "arttı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 yüzde puan. Yüzde puan iki oranın farkıdır: %30\'dan %40\'a çıkış 10 yüzde puandır. Bu eşikler Moyo\'nun okuma kuralıdır, norm değildir.';
+  const change = 'Değişim yazılması ("düştü", "çıktı", "kısaldı", "uzadı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 yüzde puan. Yüzde puan iki oranın farkıdır: %30\'dan %40\'a çıkış 10 yüzde puandır. Bu eşikler Moyo\'nun okuma kuralıdır, norm değildir.';
   const read: string[] = weekly ? [
     'Haftalık değer: sıklık türünde sayıların toplamı, ABC türünde olay sayısı, süre türünde olay başına sürenin ortancası. Hafta pazartesi başlar. Ortanca, değerler sıralandığında ortada kalan değerdir.',
     change,

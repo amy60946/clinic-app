@@ -72,7 +72,7 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
         lines: R.lines.slice(0, 4).map((l) => ({ name: l.title, kind: 'rate' as const, style: l.style === 'dashdot' ? 'dash' as const : l.style,
           values: l.rates.map((v) => (v === null ? null : roundHalfUp(v))) })),
         ...(phases.length ? { phases } : {}),
-        alt: `Her hafta planlanan adımların ne kadarının tamamlandığı: ${R.lines.slice(0, 4).map((l) => `${l.title} ${l.rates.filter((v) => v !== null).length ? `son hafta %${roundHalfUp(l.rates.filter((v): v is number => v !== null).pop() as number)}` : 'plan yok'}`).join('; ')}.`,
+        alt: `Her hafta planlanan adımların ne kadarının tamamlandığı: ${R.lines.slice(0, 4).map((l) => `${l.title} ${l.rates.filter((v) => v !== null).length ? `${l.rates[l.rates.length - 1] === null ? 'planı olan son hafta' : 'son hafta'} %${roundHalfUp(l.rates.filter((v): v is number => v !== null).pop() as number)}` : 'plan yok'}`).join('; ')}.`,
       });
     } else if (R.lines.length) {
       const rows = t.weeks

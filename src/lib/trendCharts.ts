@@ -176,7 +176,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
       if (maxK !== lastK && label[maxK]) put(maxK, lastY !== null && (lastK as number) - maxK < 24 / slot ? lastY - 12 : Infinity);
     }
   } else if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
-  const unit = c.main === 'duration' ? (view === 'u' ? 'dakika (olay başına ortanca)' : 'dakika (bir olayın tipik süresi)') : 'olay';
+  const unit = c.main === 'duration' ? (view === 'u' ? 'dakika (olay başına ortanca)' : 'bir olayın tipik süresi, dakika') : 'olay';
   const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
   const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
   return { w: W, h: H, shapes: s, alt };

@@ -599,8 +599,8 @@ export function buildTrend(r: TrendInput): TrendReport {
       const c1 = r2 ? cOf(valid.filter((k) => k >= r2!.index)).slice(0, r2.b) : cOf(valid.slice(n - h));
       const cd = c0.length && c1.length ? countDir(median(c0), median(c1)) : 'same';
       if (cd === 'down' || cd === 'up') {
-        evaluation.push(`Haftalık olay sayısı${range(c0) === range(c1) ? 'nın ortancası' : ''} da ${numCase(range(c0) === range(c1) ? half(median(c0)) : range(c0), 'abl')} ${numCase(range(c0) === range(c1) ? half(median(c1)) : range(c1), 'dat')} ${cd === 'down' ? 'düştü' : 'çıktı'}.`);
-        keep(range(c0), range(c1));
+        evaluation.push(`Haftalık olay sayısının ortancası da ${numCase(half(median(c0)), 'abl')} ${numCase(half(median(c1)), 'dat')} ${cd === 'down' ? 'düştü' : 'çıktı'}.`);
+        keep(half(median(c0)), half(median(c1)));
       }
     }
     // R3 seyir: R2'de müdahale öncesi ve sonrası ayrı, yoksa bütün dönem
@@ -757,17 +757,26 @@ export function buildTrend(r: TrendInput): TrendReport {
 
     // Aile "Bu dönemde" (yön uygulanmış; artırılacak davranışta artış olumlu)
     let family = 'Karşılaştırma için kayıt henüz az.';
+    // Aralık yalnız iki ucu da söylenen yönde değiştiyse yazılır; değilse tipik haftanın değeri (yön ondan geliyor)
+    const agrees = (xs: number[], ys: number[]) => {
+      const lo = Math.min(...ys) - Math.min(...xs), hi = Math.max(...ys) - Math.max(...xs);
+      return xs.length > 0 && ys.length > 0 && range(xs) !== range(ys) && (downGood ? lo <= 0 && hi <= 0 : lo >= 0 && hi >= 0);
+    };
+    const typ = (xs: number[]) => half(median(xs));
     if (compared) {
       const moreWord = isDur ? (downGood ? 'daha uzun sürdü' : 'daha kısa sürdü') : (downGood ? 'daha sık kaydedildi' : 'daha seyrek kaydedildi');
       if (result === 'good' && !isDur) {
-        family = r2
+        family = !agrees(before, after)
+          ? `${r2 ? 'Müdahaleden önce' : `İlk ${h} ${recA}haftada`} tipik bir haftada ${typ(before)} kez, ${r2 ? 'sonra' : `son ${h} ${recB}haftada`} ${typ(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`
+          : r2
           ? `Müdahaleden önce haftada ${range(before)} kez, sonra ${range(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`
           : `İlk ${h} ${recA}haftada her hafta ${range(before)} kez, son ${h} ${recB}haftada ${range(after)} kez kaydettiniz; ${downGood ? 'azaldı' : 'arttı'}.`;
       } else if (result === 'good') {
-        const l4 = range(vv.slice(Math.max(0, n - 4)));
+        const last4 = vv.slice(Math.max(0, n - 4)), l4 = range(last4);
+        const how = agrees(before, last4) ? `önce ${range(before)} dakika, son 4 ${rec4}haftada ${l4} dakika` : `önce tipik olarak ${typ(before)} dakika, sonra ${typ(after)} dakika`;
         family = r2
-          ? `${afterPhase(r2)} sonra ${lowerFirst(b.title)} daha ${downGood ? 'kısa' : 'uzun'} sürdü: önce ${range(before)} dakika, son 4 ${rec4}haftada ${l4} dakika.`
-          : `${b.title} ilk haftalara göre daha ${downGood ? 'kısa' : 'uzun'} sürdü: önce ${range(before)} dakika, son 4 ${rec4}haftada ${l4} dakika.`;
+          ? `${afterPhase(r2)} sonra ${lowerFirst(b.title)} daha ${downGood ? 'kısa' : 'uzun'} sürdü: ${how}.`
+          : `${b.title} ilk haftalara göre daha ${downGood ? 'kısa' : 'uzun'} sürdü: ${how}.`;
       } else if (result === 'bad') family = `Son haftalarda ${moreWord}. Uzmanınız bunu seansta sizinle konuşacak.`;
       else family = 'Haftadan haftaya benzer sayıda kaydedildi.';
     }
@@ -991,7 +1000,7 @@ export function buildTrend(r: TrendInput): TrendReport {
         previous, marks, markCount: marks ? markCount(marks, routineDays, r.today) : null, weekRates, weekAP };
     });
     const of = (c: StepClass) => rows.filter((x) => x.cls === c).map((x) => q(x.title));
-    const settled = of('Yerleşen'), growing = of('Gelişen'), falling = of('Gerileyen'), support = rows.filter((x) => x.cls === 'Desteğe ihtiyaç duyan');
+    const settled = of('Yerleşen'), growing = of('Gelişen'), falling = of('Gerileyen'), support = rows.filter((x) => x.cls === 'Desteğe ihtiyaç duyan').sort((x, y) => (x.last as number) - (y.last as number));
     const stepEvaluation: string[] = [];
     const parts: string[] = [];
     if (settled.length) parts.push(`Yerleşen ${settled.length > 1 ? 'adımlar' : 'adım'}: ${andList(settled)}.`);
@@ -1462,7 +1471,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   // Güçlü yanlar da yazılır: rutini listede olmayan yerleşen adımlar (en çok 2; rapor.md §14)
   for (const x of (routines?.steps ?? []).filter((y) => y.cls === 'Yerleşen' && !ups.some((u) => u.title === y.routine)).slice(0, 2)) good.push({ name: x.title, note: 'adım', section: 2 });
   for (const c of cards) if (r4Bad(c)) bad.push({ name: c.title, section: 1,
-    note: c.r4!.since ? `${c.r4!.since}. haftadan beri ${c.downGood ? 'artıyor' : 'azalıyor'}` : `başlangıç aralığının ${c.downGood ? 'üstünde' : 'altında'}` });
+    note: c.r4!.since ? `${c.r4!.since}. haftadan beri ${c.main === 'duration' ? (c.downGood ? 'uzuyor' : 'kısalıyor') : c.downGood ? 'artıyor' : 'azalıyor'}` : `başlangıç aralığının ${c.downGood ? 'üstünde' : 'altında'}` });
   for (const c of bads) if (!r4Bad(c)) bad.push({ name: c.title, note: keyNote(c) ?? moreText(c), section: 1 });
   for (const c of downs) bad.push({ name: rNom(c.title), note: bigNote(c) ?? 'onay oranı düştü', section: 2 });
   for (const c of routines?.compare ?? []) if (c.negRun?.toEnd && !downs.includes(c as (typeof rc)[number])) bad.push({ name: rNom(c.title), note: 'onay oranı son haftalarda düşüyor', section: 2 });
@@ -1504,7 +1513,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   const acts: string[] = [];
   for (const c of cards) if (r4Bad(c)) acts.push(`${q(c.title)} için ${c.downGood ? 'artışın' : 'azalmanın'} başladığı dönemde evde neyin değiştiğini sorun`);
   for (const c of cards) if (c.result === 'bad' && !r4Bad(c)) acts.push(`${q(c.title)} için o dönemde evde neyin değiştiğini sorun`);
-  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan') ?? []) acts.push(`${q(x.title)} adımını küçültmeyi ya da saatini değiştirmeyi konuşun`);
+  for (const x of routines?.steps.filter((y) => y.cls === 'Desteğe ihtiyaç duyan').sort((y, z) => (y.last as number) - (z.last as number)) ?? []) acts.push(`${q(x.title)} adımını küçültmeyi ya da saatini değiştirmeyi konuşun`);
   for (const c of routines?.compare ?? []) if (c.negRun?.toEnd) acts.push(`${c.title === 'Rutin dışı adımlar' ? 'rutin dışı adımların' : routineGen(c.title)} uzayıp uzamadığını sorun`);
   // rutininin azalması zaten sorulan adım yinelenmez
   for (const x of routines?.steps.filter((y) => y.cls === 'Gerileyen' && !routines.compare.some((c) => c.id === y.routineId && c.negRun?.toEnd)) ?? []) acts.push(`${q(x.title)} adımında onay oranının düştüğü dönemde neyin değiştiğini sorun`);
@@ -1524,7 +1533,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   if (a1.length) family.push(`${a1.join('; ')}.`);
   const bestR = rc.filter((c) => c.tag.dir === 'up').sort((a, b) => (b.diff as number) - (a.diff as number))[0];
   if (bestR) {
-    const sup = routines?.steps.find((x) => x.cls === 'Desteğe ihtiyaç duyan');
+    const sup = routines?.steps.filter((x) => x.cls === 'Desteğe ihtiyaç duyan').sort((x, y) => (x.last as number) - (y.last as number))[0];
     family.push(`${cap(bestR.title === 'Rutin dışı adımlar' ? bestR.title : routineNom(bestR.title))} son ${N} haftada ${(bestR.diff as number) >= 20 ? 'çok daha sık' : 'daha sık'} tamamlandı.${sup ? ` ${q(sup.title)} adımı hâlâ en çok desteğe ihtiyacı olan adım.` : ''}`);
   }
   for (const c of bads) family.push(`${c.title} son haftalarda ${moreText(c)}; uzmanınız bunu seansta sizinle konuşacak.`);
