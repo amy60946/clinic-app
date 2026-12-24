@@ -61,6 +61,24 @@ test('göreli gün', () => {
   assert.equal(relDay(ago(4), now), '4 gün önce');
 });
 
+test('göreli gün takvime göre (Türkiye): dün akşamki kayıt bu sabah "dün"; gece yarısı sınırı', () => {
+  const sabah = new Date('2026-12-24T06:40:00Z');                               // 09.40 TR
+  assert.equal(relDay('2026-12-23T15:30:00Z', sabah), 'dün');                   // dün 18.30 TR, 15 saat önce
+  assert.equal(relDay('2026-12-23T21:05:00Z', sabah), 'bugün');                 // 00.05 TR (UTC'de hâlâ dün)
+  assert.equal(relDay('2026-12-23T20:55:00Z', sabah), 'dün');                   // 23.55 TR
+  assert.equal(relDay('2026-12-22T20:55:00Z', sabah), '2 gün önce');
+  assert.equal(relDay('2026-12-24T06:41:00Z', sabah), 'bugün');                 // cihaz saati biraz geride
+});
+
+test('yedi gün sınırı sunucudaki pencereyle aynı: aynı kayıt hem yeni hem sessiz sayılmaz', () => {
+  const sabah = new Date('2026-12-24T06:40:00Z');
+  const taze = '2026-12-17T15:30:00Z', eski = '2026-12-17T06:00:00Z';           // ikisi de takvimde 7 gün önce; yalnız ikincisi 7 × 24 saati doldurdu
+  const son = '2026-11-20T09:00:00Z';
+  assert.deepEqual(keys(reasonsFor(att({ last_family_at: taze, abc_7d: 1, abc_last_at: taze }), undefined, son, sabah)), ['abc']);
+  const q = reasonsFor(att({ last_family_at: eski }), undefined, son, sabah);
+  assert.deepEqual(keys(q), ['quiet']); assert.equal(q[0].text, '7 gündür kayıt yok');
+});
+
 // Lansman odağı "A" (10 Kasım 2026): Takip Planı kapalıyken plan nedenleri düşer, "Senin sıran" ebeveyn eğitimine bakar
 test('Takip Planı kapalı: plan nedenleri yok, eğitim nedenleri var', () => {
   const clients = ['incele', 'taslak', 'yok', 'tamam'].map((id) => ({ link_id: id, consent_at: ago(30) }));

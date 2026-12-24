@@ -1,6 +1,8 @@
 // Tüm danışanlar dikkat panosu (kullanıcı kararı 2 Kasım 2026: "liste + neden"; ortak veritabani.md 23, clinic_attention_summary).
 // Saf yardımcılar (veritabanı içe aktarmaz; testleri tests/attention.test.mjs). Danışan başına tek satır, yalnız OLGU söyleyen
 // neden çipleri. Puan, renkli risk ve "en kötüden iyiye" sıralama YOK; her bölümde sıra ailenin son kaydına göre (yeniden eskiye).
+import { trDay } from './sessionCore.ts';
+
 export type Attention = {
   link_id: string; last_family_at: string | null; done_7d: number; abc_7d: number; abc_last_at: string | null; logs_7d: number;
   decided_7d: number; decided_last_at: string | null; pending: number; drafts: number; plan_unsent: number;
@@ -27,7 +29,11 @@ export function trainingReasons(s: TrainingStat | undefined): Reason[] {
 export type BoardRow<C> = { client: C; reasons: Reason[]; last: string | null; section: Section; fresh: boolean };
 
 const DAY = 86400000;
-export const daysSince = (iso: string, now: Date) => Math.floor((now.getTime() - Date.parse(iso)) / DAY);
+// Ekranda yazan gün farkı Türkiye takvim gününe göredir: dün 18.30'daki kayıt bu sabah "dün"dür (24 saat dolmasa da)
+export const daysSince = (iso: string, now: Date) => Math.round((Date.parse(trDay(now.toISOString())) - Date.parse(trDay(iso))) / DAY);
+// "Son 7 gün" eşiği sunucudaki pencereyle aynı kalır (clinic_attention_summary: now() - 7 gün, saatiyle); takvim gününe çevrilirse
+// aynı kayıt hem "yeni kayıt" hem "7 gündür kayıt yok" sayılabilir
+const weekPassed = (iso: string, now: Date) => now.getTime() - Date.parse(iso) >= 7 * DAY;
 export const relDay = (iso: string, now: Date) => {
   const d = daysSince(iso, now);
   return d <= 0 ? 'bugün' : d === 1 ? 'dün' : `${d} gün önce`;
@@ -47,8 +53,8 @@ export function reasonsFor(a: Attention, seenAt: string | undefined, consentAt: 
     out.push({ key: 'decided', text: `${a.decided_7d} öneriye karar verdi`, icon: 'checkmark-done-outline', family: true });
   }
   // sessiz: paylaşım en az 7 günlük ve ailenin son 7 günde hiç kaydı yok
-  const settled = !consentAt || daysSince(consentAt, now) >= 7;
-  if (settled && (!a.last_family_at || daysSince(a.last_family_at, now) >= 7)) {
+  const settled = !consentAt || weekPassed(consentAt, now);
+  if (settled && (!a.last_family_at || weekPassed(a.last_family_at, now))) {
     out.push({ key: 'quiet', text: a.last_family_at ? `${daysSince(a.last_family_at, now)} gündür kayıt yok` : 'Henüz kayıt yok', icon: 'moon-outline' });
   }
   if (a.pending > 0) out.push({ key: 'pending', text: `${a.pending} öneri ebeveyn kararı bekliyor`, icon: 'hourglass-outline' });
