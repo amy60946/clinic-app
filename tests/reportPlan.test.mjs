@@ -141,3 +141,15 @@ test('yarılar arasında kayıtsız hafta varsa metin "kayıtlı hafta" der', ()
   const c = buildTrend({ ...r, weeks: 12, behaviors: [b], incidents, completions: [], events: [], abc: [], noneDays: [], phases: [] }).behaviors[0];
   assert.deepEqual(c.values, vals); assert.match(c.family, /son 4 kayıtlı haftada/); assert.match(c.evaluation[0], /son 4 kayıtlı haftada/);
 });
+
+test('haftalık süre grafiği: süresi yazılmamış olay "kayıt yok" sayılmaz', () => {
+  const s = src(), id = buildTrend({ ...s, weeks: 12 }).behaviors.find((b) => b.main === 'duration').id;
+  // yalnız bir haftanın süreleri eksik: baskının açıklaması iki olasılığı da yazar
+  const wk = buildTrend({ ...s, weeks: 12 }).weeks[6], w = wk.start ?? wk;
+  const day = (x) => new Date(Date.parse(x) + 180 * 60e3).toISOString().slice(0, 10), end = new Date(Date.parse(w) + 6 * 864e5).toISOString().slice(0, 10);
+  const one = buildTrend({ ...s, weeks: 12, incidents: s.incidents.map((i) => (i.behavior_id === id && day(i.occurred_at) >= w && day(i.occurred_at) <= end ? { ...i, duration_min: null } : i)) });
+  const k = one.behaviors.find((b) => b.id === id);
+  assert.equal(k.values[6], null);
+  assert.ok(behaviorChart(k, one.weeks, 'u').alt.includes('7. hafta kayıt yok ya da süre yazılmamış'));
+  assert.ok(buildTrendHtml(one, { ...opts, view: 'u' }).includes('kayıt yok (süre grafiğinde: ya da süre yazılmamış)'));
+});
