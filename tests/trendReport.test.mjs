@@ -128,7 +128,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.equal(inp.tasks.length, 5);
   assert.equal(new Set(inp.tasks.map((x) => x.routine_id)).size, 2);
   // kayıt yeterliliği
-  assert.ok(t.adequacy.badges[0].endsWith('olay, üç hedef davranış'));
+  assert.match(t.adequacy.badges[0], /^\d+ olay, \d+'\S+ üç hedef davranışta$/);   // hedefe bağlı olmayan olay da var
   assert.equal(t.adequacy.badges[1], "Ebeveyn 84 günün 84'ünde işlem yaptı");
   assert.ok(t.adequacy.warnings.includes('Tetikleyici serbest metin'));
   assert.ok(t.adequacy.warnings.includes("Geri alma kaydı bu dönemde yok (1 Aralık 2026'dan beri tutuluyor)"));
@@ -475,7 +475,7 @@ test('bölüm 1: arşivli davranış yok, sıra created_at, olaysız davranış 
   }));
   assert.deepEqual(t.behaviors.map((c) => c.id), ['a', 'c']);
   assert.deepEqual(t.emptyBehaviors, ['bos: bu dönemde kayıt yok', 'kapali: bu dönemde kayıt yok · Ebeveyn kaydı kapalı']);
-  assert.equal(t.adequacy.badges[0], '36 olay, dört hedef davranış');
+  assert.equal(t.adequacy.badges[0], "36 olay, 24'ü dört hedef davranışta");
 });
 
 test('bölüm 1: eksik kayıt haftası (< 4 ebeveyn işlem günü), seans ▲ yalnız yapılanlar', () => {
@@ -721,12 +721,12 @@ test('R2 tam örnek: en çok 3 kart, kartlarda sayı yok, satır numaraları tab
   assert.equal(p.look[0].change, '↑ aralığın üstünde, olumsuz');
   assert.equal(p.ask.length, p.cards.length);
   // 14 günde 4'e karşı önceki 14 günde 8 olay: koşullu binom testinde p ≈ ,19 → yön yazılmaz (13 Aralık 2026, gürültüden soru düşmesin)
-  assert.ok(p.look.some((l) => l.name === 'Ekranı kapatırken ağlama' && l.good === null && l.change === '= değişmedi'), JSON.stringify(p.look));
+  assert.ok(p.look.some((l) => l.name === 'Ekranı kapatırken ağlama' && l.good === null && l.change === '= belirgin değişim yok'), JSON.stringify(p.look));
 });
 
 test('başlık rozeti: hedef davranış sayımı ondan küçükse yazıyla', () => {
   const t = buildTrend(sampleTrendInput(TODAY));
-  assert.ok(t.adequacy.badges[0].endsWith('olay, üç hedef davranış'), t.adequacy.badges[0]);
+  assert.match(t.adequacy.badges[0], /^\d+ olay, \d+'\S+ üç hedef davranışta$/);
 });
 
 /* ---------- Değişim dili (rapor.md §17, 24 Aralık 2026) ---------- */
@@ -766,4 +766,12 @@ test('aralıklar söylenen yönle çelişirse tipik haftanın değeri yazılır;
   assert.match(one([8, 9, 8, 9, 8, 9, 2, 3, 2, 3, 2, 3]).family, /her hafta 8–9 kez, son 6 haftada 2–3 kez/);
   const t = buildTrend(input({ tasks: [T('Diş fırçalama'), T('Çanta')], completions: [...busy(), ...approvals('Diş fırçalama', Array(12).fill(3)), ...approvals('Çanta', Array(12).fill(1))] }));
   assert.ok(t.routines.family.join(' ').includes('"Çanta" adımı hâlâ en çok desteğe ihtiyacı olan adım.'), t.routines.family.join(' '));
+});
+
+test('hazırlık: sayı farklı ama rastlantıyla açıklanabilirse "Belirgin değişim yok" (7 → 10, "Değişmedi" sayılarla çelişiyordu)', () => {
+  const day = (k) => addDays(TODAY, -k);
+  const inc = [...freq('x', [3, 9, 6, 8, 5, 6, 5, 6]), ...Array.from({ length: 10 }, (_, i) => I('x', day(1 + i))), ...Array.from({ length: 7 }, (_, i) => I('x', day(15 + i)))];
+  const p = buildPrep(input({ behaviors: [B('x')], incidents: inc }), X());
+  const all = JSON.stringify(p);
+  assert.ok(all.includes('elirgin değişim yok'), all.slice(0, 600));
 });

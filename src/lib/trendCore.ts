@@ -1424,9 +1424,13 @@ export function buildTrend(r: TrendInput): TrendReport {
   /* --- Başlık, kayıt yeterliliği, özet --- */
   // kısa görünümde rozetler izlemenin başladığı günden düne kadar (kartlardaki sayımlarla aynı aralık)
   const spanAction = shortView ? [...action].filter((d) => d >= spanStart && d <= spanEnd).length : actionDays.length;
-  const badges = [`${spanInc.length ? `${cnt(spanInc.length)} olay` : 'Olay yok'}, ${active.length ? `${cnt(active.length)} hedef davranış` : 'hedef davranış yok'}`,
+  // Bir hedef davranışa bağlanmamış ("Hiçbiri") olaylar da sayılır; bölümler yalnız bağlı olanları sayar (103 ↔ 97 gibi), fark başlıkta yazar
+  const loose = spanInc.length - linked.length;
+  const badges = [loose > 0 && linked.length > 0
+    ? `${cnt(spanInc.length)} olay, ${poss(linked.length)} ${cnt(active.length)} hedef davranışta`
+    : `${spanInc.length ? `${cnt(spanInc.length)} olay` : 'Olay yok'}, ${active.length ? `${cnt(active.length)} hedef davranış` : 'hedef davranış yok'}`,
     `Ebeveyn ${shortView ? spanDays : N * 7} günün ${possLoc(spanAction)} işlem yaptı`];
-  keep(spanInc.length, active.length, shortView ? spanDays : N * 7, spanAction, N);
+  keep(spanInc.length, linked.length, active.length, shortView ? spanDays : N * 7, spanAction, N);
   // Aşama 2: tetikleyici listesi olan bir hedef davranış varsa tetikleyici sayılabilir; yoksa serbest metin
   const warnings = active.some((b) => (b.antecedent_options ?? []).length) ? [] : ['Tetikleyici serbest metin'];
   if (!r.completions.some((c) => c.status === 'declined' && c.decline_reason && inWin(c.date))) warnings.push('"Yapamam" nedeni boş');

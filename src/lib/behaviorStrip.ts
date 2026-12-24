@@ -5,13 +5,15 @@
 // - Sayı: olay sayısı (sıklıkta yazılan sayıların toplamı, ABC'de olay); süre türünde olay başına ortalama dakika
 //   (süresi yazılmış olaylar; süresiz olay ortalamaya girmez).
 // - Etiket: iki dönemde de en az 3 olay ve en az %30 fark varken renkli (sayımda ayrıca rastlantı sınaması, Davranış
-//   menüsündeki hap kuralıyla aynı); yoksa "Değişmedi"; az veride etiket yok.
+//   menüsündeki hap kuralıyla aynı); yoksa "Belirgin değişim yok" (7 → 10 gibi, sayı farklı ama az olayda rastlantıyla
+//   açıklanabilir; "Değişmedi" yanındaki sayılarla çelişiyordu, 24 Aralık 2026); az veride etiket yok.
 // - Gün şeridi: raporun günlük kuralı (§2.5): kayıt yok null, ebeveynin işlemi var ama olay yok 0, süre türünde gün başına
 //   toplam dakika.
 import { addDays } from './metrics.ts';
 import { dailyDays, behaviorDaily, type DailyKind } from './daily.ts';
 
 export const STRIP_DAYS = 14;
+export const NO_CLEAR_CHANGE = 'Belirgin değişim yok';
 const MIN = 3, SHIFT = 0.3, ALPHA = 0.05;
 
 export type StripInc = { day: string; count: number | null; duration_min: number | null };
@@ -27,7 +29,7 @@ export type BehaviorStrip = {
   hasPrev: boolean;
   recorded: number; missing: number;              // sayının kapsadığı günlerde kayıtlı / kayıtsız gün
   tone: StripTone | null;                         // null: etiket yok (az veri ya da karşılaştırma yok)
-  tag: string | null;                             // "Olumlu · azalıyor", "Değişmedi" …
+  tag: string | null;                             // "Olumlu · azalıyor", "Belirgin değişim yok" …
   weekly: boolean;                                // en az 4 haftalık veri: açılan pencerede haftalık çizgi gösterilir
 };
 
@@ -73,7 +75,7 @@ export function behaviorStrip(main: DailyKind, incs: StripInc[], action: Set<str
   }
   const up = (last ?? 0) > (prev ?? 0);
   const verb = kind === 'dk' ? (up ? 'uzuyor' : 'kısalıyor') : (up ? 'artıyor' : 'azalıyor');
-  const tag = tone === null ? null : tone === 'neutral' ? 'Değişmedi' : `${tone === 'good' ? 'Olumlu' : 'Olumsuz'} · ${verb}`;
+  const tag = tone === null ? null : tone === 'neutral' ? (last === prev ? 'Değişmedi' : NO_CLEAR_CHANGE) : `${tone === 'good' ? 'Olumlu' : 'Olumsuz'} · ${verb}`;
   return {
     kind, days: days.map((d, k) => ({ date: d, v: vals[k] })), today, span, last, prev, lastEvents, prevEvents, lastTimed, prevTimed, hasPrev,
     recorded, missing: span - recorded, tone, tag, weekly: start <= addDays(today, -28),
