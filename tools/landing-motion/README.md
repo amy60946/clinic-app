@@ -85,7 +85,7 @@ MOTION_DEVICE=dikey MOTION_FORMAT=jpeg node tools/landing-motion/record.js akis 
   (yalnız `aile.webm`, mp4'ten küçük olduğu için; `site.js` `WEBM`). Makinede başka bir çekim işi çalışırken kaydedildi: kaçan hareket adımı
   %8–20 (imleç yer yer bir kare takılır); boş makinede `node record.js <sahne>` ile yeniden çekilebilir.
 - Açılış turu saniyeleri (`index.html` `data-t` / `data-t-m`) saklanan denemenin ekran değişimlerinden ölçüldü: masaüstü 0 · 10,1 · 22,5;
-  dikey 0 · 11 · 26,6. **24 Aralık 2026 kayıtlarında** masaüstü 0 · 10,3 · 19,1 · 43,1, dikey 0 · 10,6 · 24,6 · 50,9: düğme, yeni ekranın
+  dikey 0 · 11 · 26,6. **24 Aralık 2026 kayıtlarında** masaüstü 0 · 10,6 · 19,1 · 43,1, dikey 0 · 10,6 · 24,6 · 50,9: düğme, yeni ekranın
   bütünüyle açıldığı ana gider (sahnenin başladığı ana değil; o an önceki ekran ya da yükleme göstergesi görünüyor). `record.js` artık saklanan denemenin manifest satırını yazar.
 - `davranis.webp` afişi kaydın 8,4. saniyesinden (açılmış olay tablosu): yük altında `poster` anı tablo açılmadan düştü.
 - `ebeveyn.js`: "İlk onayın tamam!" kutlaması kayıtta gösterilmez (`first-approval-seen`); o pencerede eski oyun adı ve "coin" yazıyor (Moyo uygulaması, ayrı iş).
