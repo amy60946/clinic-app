@@ -50,7 +50,7 @@ if not adresler:
 if len(set(adresler)) != len(adresler):
     hata.append('site haritasında tekrarlanan adres var')
 for a in adresler:
-    if a not in sayfa:
+    if a not in sayfa and not a.endswith('/oyun/'):   # /oyun/ parent-app site/oyun'da, site/moyo dışında
         hata.append(f'site haritasında sayfası olmayan adres: {a}')
 for c, rel in sayfa.items():
     if adresler and c not in adresler:
