@@ -43,12 +43,11 @@ fi
 # Android App Links (ortak android/README.md): aynı /auth bağlantısı Android'de de uygulamayı açsın. Parmak izleri gizli değil
 # (dosya herkese açık); virgülle ayrılır: yükleme anahtarı (CI günlüğü "Yükleme anahtarı SHA-256") + Play Console › Test et ve yayınla ›
 # Uygulama bütünlüğü › Uygulama imzalama anahtarı. Cloudflare değişkeni ANDROID_CERT_SHA256 (virgülle) varsayılana eklenir.
-# Varsayılan: Moyo Mercek'in yükleme anahtarı (Android derlemesi 67, 20 Aralık 2026); ANDROID_CERT_SHA256 verilirse ona eklenir.
+# Varsayılan: Moyo Mercek'in yükleme anahtarı (Android derlemesi 67, 20 Aralık 2026) ve Play imza anahtarı; ANDROID_CERT_SHA256 verilirse onlara eklenir.
 UPLOAD_FP="D0:BB:C3:EF:6F:FB:88:24:98:C6:34:32:F2:EE:E8:FF:F9:EF:D7:92:75:1A:5D:84:A2:4F:85:BD:4C:95:61:3A"
-if ! printf '%s\n' "${ANDROID_CERT_SHA256:-}" | tr -d ' ' | tr ',' '\n' | grep -E '^([0-9A-F]{2}:){31}[0-9A-F]{2}$' | grep -Fxv "$UPLOAD_FP" >/dev/null; then
-  echo "UYARI: ANDROID_CERT_SHA256 içinde geçerli ayrı bir Play imzalama parmak izi yok. Play kurulumlarında uygulama bağlantıları açılmayabilir." >&2
-fi
-ANDROID_FPS="${ANDROID_CERT_SHA256:+$ANDROID_CERT_SHA256,}$UPLOAD_FP"
+# Play'in telefonlara dağıttığı uygulamanın imzası (Android derlemesi 240, 25 Aralık 2026; yükleme işi her seferinde notuna yazar)
+PLAY_FP="2B:72:48:83:08:89:35:4B:06:A4:A2:9D:47:19:BC:F9:C4:9C:BD:F2:E0:C4:F5:07:92:25:08:67:07:47:96:EB"
+ANDROID_FPS="${ANDROID_CERT_SHA256:+$ANDROID_CERT_SHA256,}$PLAY_FP,$UPLOAD_FP"
 if [ -n "$ANDROID_FPS" ]; then
   mkdir -p "$OUT/.well-known"
   fps=$(printf '%s' "$ANDROID_FPS" | tr -d ' ' | tr ',' '\n' | grep -E '^([0-9A-F]{2}:){31}[0-9A-F]{2}$' | sed 's/.*/"&"/' | paste -sd, -)
