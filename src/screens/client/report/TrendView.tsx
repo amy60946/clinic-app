@@ -11,6 +11,7 @@ import { longDate } from '../../../lib/trendText';
 import ChartView, { MiniChart } from './ChartView';
 import { routineGroups, backLines, type RoutineGroup } from '../../../lib/routineGroups';
 import { behaviorRows, routineRows, stepRows } from '../../../lib/reportStrips';
+import { NO_VALUE_DK } from '../../../lib/behaviorStrip';
 import { HDStrip, HDLegend } from '../../../components/HDStrip';
 import { G1Strip, G1Mark, CountToggle } from '../../../components/G1';
 import { useCountMode } from '../../../lib/countMode';
@@ -344,7 +345,7 @@ function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string 
     c.hollow.some((h, k) => h && c.values[k] !== null && (!u || c.values[k] !== 0)) ? (u ? 'taralı: eksik kayıt haftası' : 'içi boş: eksik kayıt haftası') : null,
     u && c.values.some((v, k) => v === 0 && !c.hollow[k]) ? '●: 0 olay' : null,
     u && c.values.some((v, k) => v === 0 && c.hollow[k]) ? '○: 0 olay, eksik kayıt haftası' : null,
-    u && c.values.some((v) => v === null) ? 'kısa çizgi: kayıt yok' : null,
+    u && c.values.some((v) => v === null) ? `kısa çizgi: ${c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok'}` : null,
     u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
   ].filter(Boolean);
   return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;

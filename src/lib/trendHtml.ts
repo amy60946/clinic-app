@@ -84,12 +84,13 @@ function detailHtml(d: Detail): string {
 
 /* ---------- Bölüm 1 · Hedef davranışlar ---------- */
 
-function behaviorLegend(view: 'u' | 'a', phases: boolean): string {
+// noValue: süre türünde değeri olmayan hafta var (olay yazılmış, süresi yazılmamış olabilir)
+function behaviorLegend(view: 'u' | 'a', phases: boolean, noValue = false): string {
   const items = view === 'u'
     ? [
       `${SYM.short} taralı: eksik kayıt haftası (ebeveyn 4 günden az işlem yaptı)`,
       `${SYM.zero} 0 olay (içi boş: eksik kayıt haftası)`,
-      `${SYM.none} kayıt yok`,
+      `${SYM.none} kayıt yok${noValue ? ' (süre grafiğinde: ya da süre yazılmamış)' : ''}`,
       `${SYM.session} yapılan seans`,
       `${SYM.medianInk} dönem ortancası (${phases ? 'müdahale işaretleri arasında; yoksa ilk yarı / son yarı' : 'ilk yarı / son yarı'})`,
       `${SYM.band} başlangıç aralığı (ilk 4 hafta)`,
@@ -153,7 +154,7 @@ function behaviorsSection(t: TrendReport, view: 'u' | 'a', ekRef: (title: string
   const cards = t.behaviors.map((c) => behaviorCardHtml(c, t, view, ekRef));
   const empties = t.emptyBehaviors.length ? `<div class="blok bos">${t.emptyBehaviors.map((x) => `<p class="satir">${esc(x)}</p>`).join('')}</div>` : '';
   const weekly = t.behaviors.filter((c) => !c.daily);
-  const legend = weekly.length ? behaviorLegend(view, weekly.some((c) => c.phases.length > 0)) : '';
+  const legend = weekly.length ? behaviorLegend(view, weekly.some((c) => c.phases.length > 0), weekly.some((c) => c.main === 'duration' && c.values.some((v) => v === null))) : '';
   if (!cards.length) return section('1', 'Hedef davranışlar', empties);
   return section('1', 'Hedef davranışlar', `${legend}${cards[0]}`, cards.slice(1).join(''), empties);
 }
