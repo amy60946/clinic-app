@@ -63,3 +63,19 @@ az veride yön yazmama, NAP ve CDC, "birlikte görüldü" dili, ham haftalık de
 4. Stratejinin plana uygun uygulanıp uygulanmadığı: kısa bir uygulama kontrol listesi.
 
 Bu dördü olmadan rapor bir **ev kaydı ilerleme raporudur**; tam bir işlevsel değerlendirme ya da araştırma raporu değildir ve öyle sunulmaz.
+
+## 6. Değişimin anlatımı (24 Aralık 2026)
+
+Oguz'un sorusu: raporun özetindeki "(40 yüzde puan arttı)" ne demek; literatür ve rapor diliyle güncellensin. Kurallar ortak `sozlesme/rapor.md` §17; burada dayanaklar.
+
+| Kaynak | Ne diyor | Bizdeki karşılığı |
+|---|---|---|
+| [ONS Service Manual, yüzdeler ve yüzde puanlar](https://service-manual.ons.gov.uk/content/numbers/percentages) (açıldı) | Yüzde puan iki yüzdenin farkıdır; yüzde değişimle karıştırılmamalı | "Yüzde puan" yalnız eşik tanımında ve tablo sütununda, örneğiyle; cümlede iki değer |
+| [Cochrane CD006776, Akl ve ark. 2011](https://doi.org/10.1002/14651858.CD006776.pub2) (özet sayfası açıldı) | Göreli değişim mutlak değişimden daha büyük algılanıyor | "%40 azalma" tek başına yazılmaz, iki değerin yanında durur |
+| [CDC Clear Communication Index](https://www.cdc.gov/ccindex/tool/page-16.html) (açıldı) | Sayının ne anlama geldiği bağlamında açıklanmalı; nitel sözcük kullanılınca sayısı da verilmeli | "çıktı / düştü" hep değeriyle; yön "(olumlu)" ya da "(olumsuz)" olarak yazılı |
+| [TÜİK verisini aktaran TRT Haber metni](https://www.trthaber.com/haber/ekonomi/issizlik-rakamlari-aciklandi-939757.html) (açıldı; bültenin kendisi değil) | "0,3 puan artarak yüzde 8,5 oldu": Türkçe kullanımda fark yeni değerle birlikte | İki uç birlikte yazılır |
+| Carelon ABA tedavi raporu kılavuzu (yalnız arama özetinden; sayfa açılmadı) | Her hedef için başlangıç ölçümü ve bugünkü düzey | "ilk 4 haftada %56 iken son 4 haftada %75'e çıktı" |
+
+**Doğrulanamayanlar:** SCRIBE 2016 metni ve Dergipark'taki iki makale bu taramada açılamadı; Türkçe tek denekli çalışmalarda "ortanca" mı "medyan" mı yaygın, doğrulanmadı. "Ortanca" (TDK) kaldı ve yöntem notunda tanımlandı.
+
+**Moyo ile fark:** Moyo kendi ekranlarında yüzde yazmaz ("40 adımın 32'si"). Uzman raporunda yüzde kalır, çünkü dönemlerin plan sayısı farklıdır ve sınıf eşikleri (%60, %80, %90) orandır; adım sayısı eylem planında yanında yazar ("12 / 28 gün"). Aileye giden metinde Moyo'nun terimleri kullanılır.

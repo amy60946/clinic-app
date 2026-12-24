@@ -68,11 +68,11 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
       const phases = [...adds.entries()].sort((a, b) => a[0] - b[0]).slice(-3)
         .map(([index, steps]) => ({ index, label: steps.length > 1 ? `${steps.length} adım eklendi` : `${steps[0]} eklendi` }));
       S.push({
-        type: 'series', title: 'Haftalık onay oranı', unit: '%', weeks,
+        type: 'series', title: 'Haftalık tamamlama oranı', unit: '%', weeks,
         lines: R.lines.slice(0, 4).map((l) => ({ name: l.title, kind: 'rate' as const, style: l.style === 'dashdot' ? 'dash' as const : l.style,
           values: l.rates.map((v) => (v === null ? null : roundHalfUp(v))) })),
         ...(phases.length ? { phases } : {}),
-        alt: `Rutin başına haftalık onay oranı: ${R.lines.slice(0, 4).map((l) => `${l.title} ${l.rates.filter((v) => v !== null).length ? `son hafta %${roundHalfUp(l.rates.filter((v): v is number => v !== null).pop() as number)}` : 'plan yok'}`).join('; ')}.`,
+        alt: `Her hafta planlanan adımların ne kadarının tamamlandığı: ${R.lines.slice(0, 4).map((l) => `${l.title} ${l.rates.filter((v) => v !== null).length ? `son hafta %${roundHalfUp(l.rates.filter((v): v is number => v !== null).pop() as number)}` : 'plan yok'}`).join('; ')}.`,
       });
     } else if (R.lines.length) {
       const rows = t.weeks
@@ -80,7 +80,7 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
           ? [w.label, ...R.lines.map((l) => (l.rates[k] === null ? '' : String(roundHalfUp(l.rates[k] as number))))]
           : null))
         .filter((r): r is string[] => r !== null);
-      if (rows.length) S.push({ type: 'table', title: 'Haftalık onay oranı', columns: ['Hafta', ...R.lines.map((l) => `${l.title} %`)], rows });
+      if (rows.length) S.push({ type: 'table', title: 'Haftalık tamamlama oranı', columns: ['Hafta', ...R.lines.map((l) => `${l.title} %`)], rows });
     }
     if (v2 && R.steps.length) {
       S.push({

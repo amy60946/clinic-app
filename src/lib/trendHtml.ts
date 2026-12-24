@@ -98,7 +98,7 @@ function behaviorLegend(view: 'u' | 'a', phases: boolean): string {
     : [
       `${SYM.hollow} içi boş: o hafta az kayıt girildi`,
       `${SYM.session} uzmanınızla seans yapılan hafta`,
-      `${SYM.median} ${phases ? 'dönemlerde haftaların ortanca değeri' : 'dönemin ilk ve son yarısında haftaların ortanca değeri'}`,
+      `${SYM.median} ${phases ? 'her dönemde tipik bir haftanın değeri' : 'dönemin ilk ve son yarısında tipik bir haftanın değeri'}`,
       ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanınızın verdiği ad`] : []),
     ];
   // Öğeler kendi SVG'lerini taşır; metin kısımları sabit ve kaçış gerektirmez
@@ -238,7 +238,7 @@ function routineGroupsSection(R: RoutineSection, t: TrendReport, ekRef: (title: 
   const legend = `<div class="lejant">${weekly ? `<span>renkli kalın çizgi: o rutin</span><span>ince gri: öteki rutinler</span>${groups.some((g) => g.line.adds.length) ? `<span>${SYM.added} adım eklendi</span>` : ''}` : ''}${
     g1Key({ v: 1 }, 'planlı günlerin hepsi onaylandı')}${g1Key({ v: 0.5 }, 'yarısı')}${g1Key({ v: 0 }, 'onay yok')}${g1Key({ v: null }, 'planlı gün yok')}</div>`;
   const cards = groups.map((g) => (g.line.dayAP ? dayCard(g.line, R, t, 'u') : weekCard(g, back, t)));
-  const foot = weekly ? '<p class="dip"><b>İlk 4 hafta:</b> dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftada onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (artış ≥ 10 puan), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan), gerileyen (son 4 hafta %60–79 ve düşüş ≥ 10 puan), değişmedi (ötekiler). <b>az veri:</b> adım dönemde 8 haftadan az izlendi ya da uçlardan birinde 10\'dan az planlı gün var; oran ve sınıf yazılmaz. <b>a / b:</b> son 4 haftada onaylanan / planlı gün.</p>' : '';
+  const foot = weekly ? '<p class="dip"><b>İlk 4 hafta:</b> dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftada onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (onay oranı en az 10 yüzde puan yükseldi), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve artış &lt; 10 puan), gerileyen (son 4 hafta %60–79 ve en az 10 yüzde puan düştü), değişmedi (ötekiler). <b>az veri:</b> adım dönemde 8 haftadan az izlendi ya da uçlardan birinde 10\'dan az planlı gün var; oran ve sınıf yazılmaz. <b>a / b:</b> son 4 haftada onaylanan / planlı gün.</p>' : '';
   const text = `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}${
     block(R.stepEvaluation.length > 1 ? 'Adımlar · bulgular' : 'Adımlar · bulgu', R.stepEvaluation)}${block(R.stepAdvice.length > 1 ? 'Adımlar · öneriler' : 'Adımlar · öneri', R.stepAdvice)}`;
   const head = '<div class="kbas"><div class="kad"><h3>Rutinlere göre onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün; bütün grafikler aynı ölçekte</div></div></div>';
@@ -265,9 +265,9 @@ function routinesSection(R: RoutineSection | null, t: TrendReport, view: 'u' | '
   if (view === 'u') return routineGroupsSection(R, t, ekRef);
   const anyAdd = R.lines.some((l) => l.adds.length);
   const legend = `<div class="lejant">${R.lines.map((l) => `<span>${SYM.line(routineDash(l.style))} ${esc(l.title)}</span>`).join('')}${anyAdd ? `<span>${SYM.added} adım eklendi</span>` : ''}</div>`;
-  const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks))}</figure>` : '';
-  const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Rutin başına haftalık onay oranı</h3><div class="alt">Onaylanan adım-gün ÷ planlanan adım-gün</div></div></div>${chart}${block('Bu dönemde', R.family)}</div>`;
-  const foot = '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında onaylandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
+  const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks, undefined, undefined, 'a'))}</figure>` : '';
+  const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Haftalık tamamlama oranı</h3><div class="alt">O hafta planlanan adımların yüzde kaçının tamamlandığı</div></div></div>${chart}${block('Bu dönemde', R.family)}</div>`;
+  const foot = '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında tamamlandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
   const k2 = R.steps.length
     ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">İlk 4 hafta ○ → son 4 hafta ●, ölçek %0–100</div></div></div>${dumbbell(R.steps)}${foot}</div>`
     : '';

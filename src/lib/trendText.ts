@@ -66,6 +66,11 @@ export function possLoc(n: number): string {
 export const dec = (n: number) => String(n).replace('.', ',');
 export const roundHalfUp = (x: number) => Math.floor(x + 0.5);
 export const pctText = (x: number) => `%${roundHalfUp(x)}`;
+// Oranda değişim iki ucuyla yazılır, farkı tek başına yazılmaz (rapor.md "Değişim dili", 24 Aralık 2026): "%31'den %71'e çıktı"
+export function pctMove(a: number, b: number): string {
+  const x = roundHalfUp(a), y = roundHalfUp(b);
+  return `${numCase(`%${x}`, 'abl')} ${numCase(`%${y}`, 'dat')} ${y > x ? 'çıktı' : 'düştü'}`;
+}
 export const half = (x: number) => dec(Math.round(x * 2) / 2);
 export const one = (x: number) => dec(Math.round(x * 10) / 10);
 

@@ -6,7 +6,7 @@
 import { addDays, isoDow, occursOn, timeOfDay, DECLINE_LABELS, type Completion, type DeclineReason } from './metrics.ts';
 import { dataStage, spanWeeks, type Stage } from './dataStage.ts';
 import { trendWindow, rateDir, countDir, tagOf, type Dir, type Tag, type TTask } from './trendCore.ts';
-import { roundHalfUp, q } from './trendText.ts';
+import { roundHalfUp, q, numCase } from './trendText.ts';
 import { skillName } from '../skills.ts';
 
 /* ---------- Eşikler (rapor.md §3.3b) ---------- */
@@ -118,7 +118,7 @@ function skillSection(tasks: TTask[], comp: Map<string, Completion>, W: ReturnTy
   const evaluation: string[] = [];
   for (const v of view) {
     if (v.dir !== 'up' && v.dir !== 'down') continue;
-    evaluation.push(`${v.s.name}: onay oranı ilk 4 haftada %${v.a}, son 4 haftada %${v.b}: ${v.dir === 'up' ? 'arttı (olumlu)' : 'azaldı (olumsuz)'}.`);
+    evaluation.push(`${v.s.name}: onay oranı ilk 4 haftada %${v.a} iken son 4 haftada ${numCase(`%${v.b}`, 'dat')} ${v.dir === 'up' ? 'çıktı (olumlu)' : 'düştü (olumsuz)'}.`);
   }
   if (low.b! < SKILL_LOW) {
     let cluster = '';

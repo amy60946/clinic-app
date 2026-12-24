@@ -52,7 +52,7 @@ test('yön: artırılacak davranışta artış olumlu yazılır; yön yoksa azal
   const up = buildTrend(input({ behaviors: [B('x', { direction: 'increase' })], incidents: freq('x', vals) })).behaviors[0];
   assert.equal(up.result, 'good');
   assert.equal(up.tag.text, '↑ Arttı · olumlu');
-  assert.match(up.evaluation[0], /arttı \(olumlu yönde\)/);
+  assert.match(up.evaluation[0], /iken .*'a çıktı \(olumlu yönde\)/);
   const none = buildTrend(input({ behaviors: [B('x')], incidents: freq('x', vals) })).behaviors[0];
   assert.equal(none.result, 'bad');
   assert.equal(none.tag.text, '↑ Arttı · olumsuz');
@@ -68,7 +68,7 @@ test('R2: önce en az 3, sonra en az 5 hafta varsa müdahale öncesi / sonrası;
   assert.equal(c.r2.label, 'Yeni yaklaşım');
   assert.equal(c.r2.index, 4);
   assert.deepEqual([c.r2.a, c.r2.b, c.r2.m0, c.r2.m1], [4, 8, 8, 3]);
-  assert.match(c.evaluation[0], /müdahale öncesi 4 haftada 8, müdahale sonrası 8 haftada 3: %63 azaldı/);
+  assert.match(c.evaluation[0], /müdahale öncesi 4 haftada 8 iken müdahale sonrası 8 haftada 3'e düştü \(%63 azalma; olumlu yönde\)/);
   assert.deepEqual(c.periods.map((p) => p.m), [8, 3]);
   for (const k of [1, 8]) {
     const d = buildTrend(input({ behaviors: [B('x')], incidents: freq('x', DROP), phases: [phase(k)] })).behaviors[0];
@@ -106,7 +106,7 @@ test('örnek aile Aşama 2: müdahale, veri kiti (tetikleyici · sonuç · durum
   assert.ok(rows.includes('Diğer') && rows.at(-1) === 'Seçilmedi');
   assert.equal(k.triggers.rows.reduce((n, r) => n + r.events, 0), k.triggers.total);
   assert.ok(k.consequence.na >= 10 && k.consequence.nb >= 10);
-  assert.ok(k.consequence.evaluation.some((s) => /azaldı/.test(s)));
+  assert.ok(k.consequence.evaluation.some((s) => /payı değişti: "[^"]+" %\d+'\S+ %\d+'\S+ düştü/.test(s)));
   assert.deepEqual(k.focus, { state: 'Oyunun ortasında kesildi', none: true });
   assert.ok(screen.advice[0].includes('Sıradaki odak "Oyunun ortasında kesildi" durumu olsun'));
 });
