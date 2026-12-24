@@ -6,8 +6,10 @@ Kullanım: PLAY_ACCESS_TOKEN=… python3 play_upload.py <paket adı> <aab> [inte
 Paketler: play-requirements.txt. Moyo, Moyo Mercek ve Moyo Oyun aynı betiği kullanır.
 """
 import os
+import re
 import socket
 import sys
+import time
 
 # Dahili testin API'deki adı: Google belgesinde "qa" (https://developers.google.com/android-publisher/tracks), yanıtlarda
 # "internal" da görülüyor. Hangisi geçerliyse uygulamanın kanal listesinden seçilir.
@@ -74,13 +76,31 @@ def upload(edits, package: str, aab: str, media) -> tuple:
                 pass
 
 
+def signing_prints(fetch, package: str, version: int, tries: int = 4, wait=time.sleep) -> list:
+    """Play'in telefonlara dağıttığı APK'nın imza parmak izi (AA:BB:…). Yükleme anahtarından farklıdır; web'deki
+    assetlinks.json'da yoksa bağlantılar Android'de uygulamayı açmaz. Gizli değil. Alınamazsa boş liste: yüklemeyi bozmaz."""
+    for left in reversed(range(tries)):
+        try:
+            hashes = [re.sub("[^0-9A-F]", "", str(k.get("certificateSha256Hash", "")).upper())
+                      for k in fetch(package, version).get("generatedApks", [])]
+            found = sorted({":".join(h[i:i + 2] for i in range(0, 64, 2)) for h in hashes if len(h) == 64})
+            if found:
+                return found
+        except Exception:
+            pass
+        if left:
+            wait(15)   # Play APK'ları yüklemeden sonra üretir
+    return []
+
+
 def connect(token: str):
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
     socket.setdefaulttimeout(SURE)   # kitaplık bağlantı süresini buradan alır; build'den önce verilmeli
     api = build("androidpublisher", "v3", credentials=Credentials(token=token), cache_discovery=False)
-    return api.edits(), lambda path: MediaFileUpload(path, mimetype="application/octet-stream", resumable=True)
+    return (api.edits(), lambda path: MediaFileUpload(path, mimetype="application/octet-stream", resumable=True),
+            lambda package, version: api.generatedapks().list(packageName=package, versionCode=version).execute())
 
 
 def one_line(text: object, token: str = "") -> str:
@@ -100,7 +120,7 @@ def main(argv: list) -> int:
             raise Dur(f"AAB yok: {aab}")
         if not token:
             raise Dur("PLAY_ACCESS_TOKEN boş: Google girişi yapılmamış.")
-        edits, media = connect(token)
+        edits, media, fetch = connect(token)
         track, version, status = upload(edits, package, aab, media)
     except Dur as error:
         print(f"::error::{one_line(error, token)}")
@@ -113,6 +133,8 @@ def main(argv: list) -> int:
               "Play Console › Dahili test'te sürümü elle yayınla.")
     else:
         print(f"::notice::{package} {version} dahili testte ({track}). Testçiler Play Store'dan güncelleyebilir.")
+    prints = signing_prints(fetch, package, version)
+    print(f"::notice::Play imza parmak izi (SHA-256, assetlinks.json için): {', '.join(prints) or 'okunamadı'}")
     return 0
 
 

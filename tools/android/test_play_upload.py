@@ -13,6 +13,9 @@ import play_upload as p  # noqa: E402
 TASLAK = "HttpError 400: Only releases with status draft may be created on draft app."
 
 
+def IMZA(package, version): return {"generatedApks": [{"certificateSha256Hash": "ab" * 32}]}
+
+
 class Play:
     """edits() taklidi: çağrıları yazar, istenen commit hatalarını sırayla verir."""
 
@@ -88,9 +91,18 @@ class Kurallar(unittest.TestCase):
 
     def test_taslak_uyarisi_ve_basari_bildirimi(self):
         for errors, beklenen in (([TASLAK], "::warning::"), ([], "::notice::")):
-            code, out = self.calistir("com.ornek", __file__, connect=lambda token: (Play(commit_errors=errors), str))
+            code, out = self.calistir("com.ornek", __file__, connect=lambda token: (Play(commit_errors=errors), str, IMZA))
             self.assertEqual(code, 0)
             self.assertTrue(out.startswith(beklenen), out)
+            self.assertIn(":".join(["AB"] * 32), out)
+
+    def test_imza_parmak_izi_okunamazsa_yukleme_bozulmaz(self):
+        def yok(package, version): raise RuntimeError("403 GIZLI")
+        bekleme = []
+        self.assertEqual(p.signing_prints(yok, "com.ornek", 1, wait=bekleme.append), [])
+        self.assertEqual(len(bekleme), 3)
+        cevap = iter([{}, {"generatedApks": [{"certificateSha256Hash": "ab" * 32}, {"certificateSha256Hash": "ab" * 32}, {}]}])
+        self.assertEqual(p.signing_prints(lambda *a: next(cevap), "com.ornek", 1, wait=bekleme.append), [":".join(["AB"] * 32)])
 
     def google(self):
         try:
@@ -101,7 +113,8 @@ class Kurallar(unittest.TestCase):
     def test_google_paketi_kullanilan_cagrilari_tanir(self):
         self.google()
         self.addCleanup(socket.setdefaulttimeout, socket.getdefaulttimeout())
-        edits, _ = p.connect("jeton")
+        edits, _, imza = p.connect("jeton")
+        self.assertTrue(callable(imza))
         self.assertEqual(edits._http.http.timeout, 600)   # büyük AAB: 60 saniye yetmiyor
         uri = edits.commit(packageName="com.ornek", editId="e1", changesInReviewBehavior="ERROR_IF_IN_REVIEW").uri
         self.assertIn("changesInReviewBehavior=ERROR_IF_IN_REVIEW", uri)
@@ -117,7 +130,7 @@ class Kurallar(unittest.TestCase):
 
     def test_jeton_loga_yazilmaz(self):
         play = Play(commit_errors=["401 Bearer GIZLI-JETON reddedildi"])
-        code, out = self.calistir("com.ornek", __file__, jeton="GIZLI-JETON", connect=lambda token: (play, str))
+        code, out = self.calistir("com.ornek", __file__, jeton="GIZLI-JETON", connect=lambda token: (play, str, IMZA))
         self.assertEqual(code, 1)
         self.assertNotIn("GIZLI", out)
 
