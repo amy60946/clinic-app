@@ -31,6 +31,9 @@ export const REPORT_AI_FLAG = 'report_ai_family_note';
 // Aileye giden raporda grafik, içerik biçimi v2 (ortak rapor.md §6.3, admin.md). Tanımsızsa kapalı: v1 (tablolar) gider.
 // Eski Moyo v2 bölümünü göstermediği için v2'yi çizen Moyo mağazada yayına girince açılır.
 export const REPORT_V2_FLAG = 'report_content_v2';
+// Ebeveynin tanışma yanıtları uzmana (ortak durumlar.md P16.1). Tanımsızsa kapalı; açma kararı Oguz'un, önce yasal metinler ve
+// `uzman-paylasim-v3` onayı.
+export const INTAKE_FLAG = 'intake_for_clinician';
 
 const EMPTY: ClientConfig = { minVersion: null, maintenance: false, banner: null, flags: {} };
 
