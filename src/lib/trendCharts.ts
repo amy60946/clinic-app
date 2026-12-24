@@ -4,6 +4,7 @@
 import type { BehaviorCard, LogKind, RoutineLine, WeekCol, DailySeries } from './trendCore.ts';
 import { half, roundHalfUp, shortDate } from './trendText.ts';
 import { dayLabel, dayTicks, dailyAlt } from './daily.ts';
+import { NO_VALUE_DK } from './behaviorStrip.ts';
 
 // Çizginin yanındaki 10,5 pt yazıya sığan harf sayısı (ortalama harf ~5,4 px, 6 px pay); yazı grafiğin sağ boşluğuna da uzanabilir
 const fitChars = (px: number) => Math.max(8, Math.floor((px - 6) / 5.4));
@@ -178,7 +179,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   } else if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
   const unit = c.main === 'duration' ? (view === 'u' ? 'dakika (olay başına ortanca)' : 'bir olayın tipik süresi, dakika') : 'olay';
   const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
-  const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
+  const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? (c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok') : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
   return { w: W, h: H, shapes: s, alt };
 }
 
