@@ -484,3 +484,6 @@ body:has(.mc-bant) .dock { display: none !important; }   /* çerez bandı açık
   .nd-bag { margin-top: 16px; }
   .sayfa-moyo #degerler { padding-block: 48px; }
 }
+
+/* Ekosistem kutusundaki uygulama simgeleri: Moyo Oyun'un görseli artık köşeli geliyor (Seki, 24 Aralık 2026) */
+.ekos img { border-radius: 23%; }
