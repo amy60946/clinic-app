@@ -97,6 +97,7 @@
 @media (max-width: 640px) {
   .altb-kutu { grid-template-columns: 1fr 1fr; border-radius: 22px; gap: 28px 18px; }
   .altb-s a { font-size: 15.5px; }
+  .altb-s ul a { padding-block: 5px; line-height: 1.35; }
 }
 
 /* ---------- 6) Dar ekranda menü ---------- */

@@ -20,7 +20,7 @@ OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '../../../parent-app
 SECIM = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else (json.load(open('secim.json')) if os.path.exists('secim.json') else {})
 APP = 'https://ebeveyn.moyoapp.com.tr/'
 MERCEK = 'https://mercek.moyoapp.com.tr/'
-for g in ('yap_c.py', 'yap_m.py', 'yap_k.py', 'yap_b.py'):     # yap_k çatı sayfanın üst/alt bilgisini c.html'den alır: en son
+for g in ('yap_c.py', 'yap_m.py', 'yap_k.py', 'yap_b.py', 'yap_s.py'):     # yap_k çatı sayfanın üst/alt bilgisini c.html'den alır: en son
     if os.path.exists(g):
         subprocess.run([sys.executable, g], check=True, stdout=subprocess.DEVNULL)
 import yap_c  # noqa: E402  (önizleme adresleri için)
@@ -28,8 +28,10 @@ import ai_sema  # noqa: E402  (JSON-LD: kurum ve uygulamalar)
 
 SAYFA = {'c.html': 'index.html', 'ebeveyn.html': 'ebeveyn/index.html',
          'hakkimizda.html': 'hakkimizda/index.html', 'guven.html': 'guven/index.html',
-         'cerez.html': 'cerez-politikasi/index.html'}
-YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/', 'cerez.html': '/cerez-politikasi/'}
+         'cerez.html': 'cerez-politikasi/index.html',
+         'sablonlar.html': 'sablonlar/index.html', 'sozluk.html': 'sozluk/index.html'}   # 24 Aralık 2026; yap_s.py
+YOL = {'c.html': '/', 'ebeveyn.html': '/ebeveyn/', 'hakkimizda.html': '/hakkimizda/', 'guven.html': '/guven/', 'cerez.html': '/cerez-politikasi/',
+       'sablonlar.html': '/sablonlar/', 'sozluk.html': '/sozluk/'}
 # Blog (10 Aralık 2026): blog.html → /blog/, blog-<slug>.html → /blog/<slug>/
 # Liste b-metin.json'dan: silinen ya da adı değişen yazının klasörde kalan eski HTML'i aktarılmaz (Codex incelemesi, 22 Aralık 2026)
 _BLOG = ['blog.html'] + [f'blog-{_y["slug"]}.html' for _y in json.load(open('b-metin.json', encoding='utf-8'))['yazilar']]
@@ -148,6 +150,16 @@ def baglantilar(s):
     return s
 
 
+def paylasim(ad, s):
+    """Paylaşım görseli (WhatsApp, X, LinkedIn; 1200×630). Görseller og/ klasöründe, uret_og.py üretir."""
+    g = f'og/{ad[:-5]}.jpg'
+    assert os.path.isfile(g), f'{ad}: paylaşım görseli yok, `python3 uret_og.py` çalıştırın'
+    assert 'property="og:image"' not in s and s.count('</head>') == 1, f'{ad}: og:image zaten var'
+    adres = f'https://moyoapp.com.tr/c/{g}'
+    return s.replace('</head>', f'<meta property="og:image" content="{adres}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                                f'<meta name="twitter:card" content="summary_large_image">\n</head>')
+
+
 cikti = {}
 for ad in SAYFA:
     if not os.path.exists(ad):
@@ -166,7 +178,7 @@ for ad in SAYFA:
         if 'name="description"' not in s:
             s = s.replace('</title>', '</title><meta name="description" content="Rutini kurun, davranışları kaydedin, ilerlemeyi görün; dilerseniz uzmanınızla paylaşın. Moyo Ebeveyn, Moyo Oyun ve Moyo Uzman.">', 1)
     s = re.sub(r'<!-- ONIZ:BAS -->.*?<!-- ONIZ:SON -->\s*', '', s, flags=re.S)   # yalnız önizleme (ör. ekip yer tutucusu)
-    s = ai_sema.ekle(ad, baglantilar(canli(ad, s)))
+    s = paylasim(ad, ai_sema.ekle(ad, baglantilar(canli(ad, s))))
     assert re.search(r'<link rel="canonical" href="https://moyoapp\.com\.tr/', s), f'{ad}: canonical tam adres değil'
     assert 'claude.ai' not in s and 'Önizleme' not in s, f'{ad}: önizleme izi kaldı'
     assert 'href="#"' not in s, f'{ad}: boş bağlantı kaldı'
@@ -175,7 +187,7 @@ for ad in SAYFA:
     assert FAV in s, f'{ad}: sekme simgesi bağlantısı yok'
     cikti[ad] = s
 
-for d in ('c', 'ebeveyn', 'hakkimizda', 'guven', 'blog', 'cerez-politikasi'):
+for d in ('c', 'ebeveyn', 'hakkimizda', 'guven', 'blog', 'cerez-politikasi', 'sablonlar', 'sozluk'):
     shutil.rmtree(os.path.join(OUT, d), ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'c', 'img'))
 for ad, s in cikti.items():
@@ -187,6 +199,10 @@ for a in VARLIK:
         shutil.copy(a, os.path.join(OUT, 'c', a))
 shutil.copytree('fonts', os.path.join(OUT, 'c', 'fonts'))
 shutil.copytree('m', os.path.join(OUT, 'c', 'm'))
+os.makedirs(os.path.join(OUT, 'c', 'og'))
+for ad in [*cikti, 'rutin-kartlari.html']:         # rutin-kartlari sayfası parent-app'te, görseli buradan
+    shutil.copy(f'og/{ad[:-5]}.jpg', os.path.join(OUT, 'c', 'og'))
+shutil.copy('b-feed.xml', os.path.join(OUT, 'blog', 'feed.xml'))
 if os.path.isdir('indir'):
     shutil.copytree('indir', os.path.join(OUT, 'c', 'indir'))
 for kaynak, hedef in (('k-sitemap.xml', 'sitemap.xml'), ('k-robots.txt', 'robots.txt')):

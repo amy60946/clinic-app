@@ -120,7 +120,7 @@ def alt(sayfa):
     return f'''<footer>
   <div class="wrap">
     <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["slogan"])}</p>{ROZETLER}</div>
-    <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="/rutin-kartlari/">Yazdırılabilir rutin çizelgesi</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
+    <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="/oyun/">Moyo Oyun</a></li><li><a href="/sablonlar/">Yazdırılabilir şablonlar</a></li><li><a href="/rutin-kartlari/">Yazdırılabilir rutin çizelgesi</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
     <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Hemen başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{BLOG}">Blog</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>
     <div><h2 class="fh">Yasal</h2><ul><li><a href="{SITE}yasal/gizlilik">Gizlilik Politikası</a></li><li><a href="{SITE}yasal/kosullar-parentapp">Kullanım Koşulları</a></li><li><a href="{SITE}yasal/kvkk-basvuru">KVKK başvurusu</a></li><li><a href="{SITE}cerez-politikasi/">Çerez Politikası</a></li><li><button type="button" class="cerez-ayar" data-cerez-ayar>Çerez ayarları</button></li></ul></div>

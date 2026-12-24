@@ -35,7 +35,7 @@ def _uygulama(kod, ad, url, sistem, kategori, aciklama):
 
 EBEVEYN = _uygulama('ebeveyn', 'Moyo Ebeveyn', f'{KOK}/ebeveyn/', 'Web', 'LifestyleApplication',
                     'Ebeveynin çocuğunun günlük rutinini planladığı, yapılan adımları onayladığı, zorlandığı anları kaydettiği ve ilerlemeyi gördüğü ücretsiz uygulama.')
-OYUN = _uygulama('oyun', 'Moyo Oyun', f'{KOK}/oyun', None, 'GameApplication',
+OYUN = _uygulama('oyun', 'Moyo Oyun', f'{KOK}/oyun/', None, 'GameApplication',
                  'Rutinin her adımını küçük bir macera olarak hatırlatan, tek oyunculu, reklamsız ve satın almasız çocuk oyunu.')
 OYUN['audience'] = {'@type': 'PeopleAudience', 'suggestedMinAge': 6, 'suggestedMaxAge': 12}   # ortak hukuk/00-olgular.md: hedef yaş 6–12
 SITE = {'@type': 'WebSite', '@id': f'{KOK}/#site', 'url': f'{KOK}/', 'name': 'Moyo', 'inLanguage': 'tr', 'publisher': {'@id': KURUM}}

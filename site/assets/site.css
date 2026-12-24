@@ -762,6 +762,23 @@ body:has(.mc-bant) .dock { display: none !important; }   /* çerez bandı açık
 .kur-karo h3 { font-size: 17px; line-height: 1.35; letter-spacing: -0.01em; }
 .kur-karo p { margin-top: 6px; font-size: 15.5px; line-height: 1.5; color: var(--c-text-2); }
 .kur .docs { margin-top: 0; justify-content: flex-start; }
+/* ihtiyaç sayfaları (24 Aralık 2026; tools/mercek-sayfa/yap.py) */
+.kur-b > .wrap > * { min-width: 0; }
+.kur-b .faq { width: 100%; max-width: none; margin-inline: 0; }
+.kur-metin { display: flex; flex-direction: column; gap: 14px; max-width: 680px; font-size: 17px; line-height: 1.6; color: var(--c-text-2); }
+.kur-metin a { color: var(--c-ink); text-underline-offset: 3px; }
+.kur-tablo { overflow-x: auto; border: 1px solid var(--c-line); border-radius: var(--r-sm); }
+.kur-tablo table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 15.5px; line-height: 1.45; }
+.kur-tablo th, .kur-tablo td { padding: 14px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-line); }
+.kur-tablo tbody tr:last-child > * { border-bottom: 0; }
+.kur-tablo thead th { background: var(--c-soft); font-weight: 700; }
+.kur-tablo tbody th { font-weight: 700; }
+.kur-tablo td { color: var(--c-text-2); }
+@media (max-width: 639px) { .kur-tablo table { min-width: 520px; font-size: 14.5px; } .kur-tablo th, .kur-tablo td { padding: 10px 10px; } }
+.kur-gorsel { margin: 24px 0; }
+.kur-gorsel:last-child { margin-bottom: 0; }
+.kur-gorsel img { display: block; width: 100%; height: auto; border: 1px solid var(--c-line); border-radius: var(--r-sm); }
+.kur-gorsel figcaption { margin-top: 8px; font-size: 14px; color: var(--c-text-2); }
 .kur-son { padding-block: clamp(40px, 6vw, 72px); }
 .kur-son .parentbox { margin-top: 0; }
 .parentbox a { color: var(--c-ink); font-weight: 700; text-underline-offset: 3px; }
