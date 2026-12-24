@@ -9,7 +9,6 @@ function flags(ID) {
   set(`clinic.start.hidden.v1.${ID}`, '1');
   set(`clinic.sample.hidden.v1.${ID}`, '1');
   set(`clinic.sample.seen.v1.${ID}`, new Date().toISOString());
-  set('clinicapp.cookie-notice.v1', '1');
   ['training', 'behaviors', 'summary', 'routine', 'goals', 'sessions', 'notes', 'report', 'details', 'suggestions', 'board']
     .forEach((s) => set(`clinic.hint.v1.${ID}.${s}`, '1'));
   ['tasks', 'todos'].forEach((k) => set(`clinic.explain.v1.${k}`, '1'));

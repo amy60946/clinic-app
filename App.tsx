@@ -14,7 +14,6 @@ import { NotificationsProvider } from './src/lib/notificationsContext';
 import { startTracking } from './src/lib/track';
 import { ClientConfigProvider } from './src/lib/clientConfig';
 import ConfigGate from './src/screens/ConfigGate';
-import CookieNotice from './src/components/CookieNotice';
 import { LayoutProvider } from './src/lib/layout';
 import { WorkspaceProvider } from './src/lib/workspace';
 
@@ -85,7 +84,6 @@ export default function App() {
       <AuthProvider>
         <View style={{ flex: 1 }}>
           <View style={{ flex: 1 }}><Root /></View>
-          <CookieNotice />
         </View>
       </AuthProvider>
       </LayoutProvider>

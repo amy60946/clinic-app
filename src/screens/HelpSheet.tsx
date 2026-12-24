@@ -51,7 +51,6 @@ export function FamilySees({ compact, plan = true, training = true }: { compact?
           </View>
         ))}
       </View>
-      <Text style={styles.small}>Ebeveyn paylaşımı her an durdurabilir; erişimin hemen biter.</Text>
     </View>
   );
 }
@@ -67,7 +66,6 @@ export function FamilySeesPage({ plan, training, onBack }: { plan: boolean; trai
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
           <FamilySees plan={plan} training={training} />
-          <Text style={styles.aText}>Rutin ve adımları sen önerirsin. Eklemek ebeveynin kararıdır.</Text>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -79,7 +77,6 @@ const styles = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   aText: { fontSize: 14, color: colors.text, lineHeight: 20 },
   sees: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   seeCol: { flexGrow: 1, flexBasis: 190, borderRadius: radius.sm, padding: 10, gap: 4 },

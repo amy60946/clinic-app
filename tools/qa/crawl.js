@@ -137,7 +137,6 @@ async function login(b, who) {
   p.on('dialog', (d) => { p.errs.push(`uyarı: ${d.message().slice(0, 160)}`); d.dismiss().catch(() => {}); });
   await p.goto(URL); await p.waitForTimeout(2500);
   await p.evaluate(() => {
-    localStorage.setItem('clinicapp.cookie-notice.v1', '1');
     if (window.__plan) localStorage.setItem('demo.client_config', JSON.stringify({ app: {}, flags: { plan_change_suggestions: true, care_plan: true, parent_training: !!window.__training } }));
     else if (window.__training) localStorage.setItem('demo.client_config', JSON.stringify({ app: {}, flags: { plan_change_suggestions: true, cancel_flow: true, lifecycle_nudges: true, parent_training: true } }));
     else localStorage.removeItem('demo.client_config');

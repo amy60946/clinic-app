@@ -32,7 +32,6 @@ async function open(device, scale) {
     localStorage.setItem(`clinic.start.hidden.v1.${ID}`, '1');
     localStorage.setItem(`clinic.sample.hidden.v1.${ID}`, '1');
     localStorage.setItem(`clinic.sample.seen.v1.${ID}`, new Date().toISOString());
-    localStorage.setItem('clinicapp.cookie-notice.v1', '1');
     SECTIONS.forEach((s) => localStorage.setItem(`clinic.hint.v1.${ID}.${s}`, '1'));
   }, { ID, SECTIONS });
   await p.reload();

@@ -132,17 +132,13 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
               <InfoText text="Ebeveynin e-postasını yaz; davet senin adınla e-postayla gider. Davet 3 gün geçerli." detail={INVITE_HELP} />
               <Label>Ebeveynin adı soyadı</Label>
               <Input value={parent} onChangeText={setParent} placeholder="Ör. Ayşe Yılmaz" maxLength={60} autoCapitalize="words" autoCorrect={false} />
-              <Text style={styles.small}>Davetlerim listesinde bu adla görünür; aileye gitmez.</Text>
               <Label>Ebeveynin e-postası</Label>
               <Input value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" keyboardType="email-address" autoCapitalize="none"
                 autoCorrect={false} maxLength={160} />
-              <Text style={styles.small}>Bu adrese senin adına davet e-postası gider; çocuğun adı e-postada yer almaz. Aile yanıtlarsa yanıt senin e-posta adresine gelir. Daveti yalnız tanıdığın ve hizmet verdiğin aileye gönder.</Text>
               <Label>Çocuğun adı (isteğe bağlı)</Label>
               <Input value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} />
               <Label>Yaş grubu (isteğe bağlı)</Label>
               <Segmented options={[{ id: 'none' as const, label: 'Belirtme' }, ...CHILD_AGE_GROUPS]} value={childAge} onChange={setChildAge} />
-              <InfoText small text="Yalnız daveti kabul eden ebeveyn görür. Sağlık bilgisi yazma."
-                detail={['Çocuğun adını ve yaş grubunu yazarsan yalnız daveti kabul eden ebeveyn görür; kontrol edip onaylar, düzeltirse sana bildirim gelir. Mesajda görünmez, davet bitince silinir.']} />
               <View style={{ marginTop: 16 }}><Cta label="E-posta gönder" onPress={create} busy={busy} disabled={blocked} /></View>
             </>
           ) : (
@@ -167,7 +163,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                 {!!inv.parent_email && <Text style={inv.parent_name ? styles.small : styles.to}>{inv.parent_email}</Text>}
                 <Text style={[styles.small, { fontWeight: '600' }]}>{leftText(inv.expires_at)}</Text>
                 {(!!inv.child_name || !!inv.child_age_group) && (
-                  <Text style={styles.small}>Çocuk: {[inv.child_name, ageGroupLabel(inv.child_age_group) && `${ageGroupLabel(inv.child_age_group)} yaş`].filter(Boolean).join(' · ')} (yalnız daveti kabul eden ebeveyn görür)</Text>
+                  <Text style={styles.small}>Çocuk: {[inv.child_name, ageGroupLabel(inv.child_age_group) && `${ageGroupLabel(inv.child_age_group)} yaş`].filter(Boolean).join(' · ')}</Text>
                 )}
                 {!mail?.sent && (
                   <View style={styles.codeRow}>
