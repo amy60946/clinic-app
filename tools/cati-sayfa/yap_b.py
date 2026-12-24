@@ -5,6 +5,8 @@
 # Canlıya alma: henüz yok (disa_aktar.py bu sayfaları taşımaz); yollar /blog/ ve /blog/<slug>/ olarak düşünüldü.
 # Kullanım: cd tools/cati-sayfa && python3 yap_c.py && python3 yap_b.py
 import html, json, math, os, re
+from email.utils import format_datetime
+from datetime import datetime, timedelta, timezone
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B = json.load(open('b-metin.json', encoding='utf-8'))
@@ -94,10 +96,14 @@ def ic_bag(m):   # {{slug|metin}}: blog içi bağlantı (22 Aralık 2026)
     return f'<a href="blog-{m.group(1)}.html">{m.group(2)}</a>'
 
 
+def kaynak_adresi(k):   # makale: doi; kurum sayfası (Apple, Google, MEB): url (24 Aralık 2026)
+    return f'https://doi.org/{k["doi"]}' if k.get('doi') else k['url']
+
+
 def kunye(k):
     s = re.sub(r'\*([^*]+)\*', r'<i>\1</i>', k['kunye'])
-    doi = f'https://doi.org/{k["doi"]}'
-    s += f' <a href="{doi}" target="_blank" rel="noopener">{doi}</a>'
+    adres = kaynak_adresi(k)
+    s += f' <a href="{e(adres)}" target="_blank" rel="noopener">{e(adres)}</a>'
     if k.get('pmid'):
         s += f' · <a href="https://pubmed.ncbi.nlm.nih.gov/{k["pmid"]}/" target="_blank" rel="noopener">PubMed {k["pmid"]}</a>'
     return s
@@ -134,6 +140,11 @@ def sure(y):
     return max(2, math.ceil(len(metin.split()) / 180))
 
 
+def sablon_img(dosya, ad, tembel=False):   # PDF'in ilk sayfasının küçük resmi (uret_og.py üretir)
+    g, y_ = SABLON_BOYUT[dosya]
+    return f'<img class="b-sablon-img" src="img/s-{dosya}.webp" alt="{e(ad)}: yazdırılabilir A4 sayfanın görünümü" width="{g}" height="{y_}"{" loading=lazy" if tembel else ""}>'
+
+
 def govde_html(y, sira):
     parca = []
     for b in y['govde']:
@@ -152,7 +163,7 @@ def govde_html(y, sira):
             d = b['indir']
             if not re.fullmatch(r'[a-z0-9-]+\.pdf', d['dosya']) or not os.path.isfile(os.path.join('indir', d['dosya'])):
                 raise SystemExit(f'{y["slug"]}: indir/{d["dosya"]} geçersiz ad ya da dosya yok')
-            parca.append(f'<p class="b-indir"><a href="indir/{e(d["dosya"])}" download>{e(d["ad"])} (PDF)</a><span>{e(d["not"])}</span></p>')
+            parca.append(f'<div class="b-indir-kutu">{sablon_img(d["dosya"][:-4], d["ad"])}<p class="b-indir"><a href="indir/{e(d["dosya"])}" download>{e(d["ad"])} (PDF)</a><span>{e(d["not"])}</span></p></div>')
         elif 'sayfa' in b:   # sitedeki başka bir sayfaya düğme, ör. /rutin-kartlari/
             d = b['sayfa']
             assert re.fullmatch(r'/[a-z0-9/#-]+', d['yol']), d['yol']
@@ -160,6 +171,32 @@ def govde_html(y, sira):
         else:
             raise SystemExit(f'{y["slug"]}: bilinmeyen blok {b}')
     return '\n      '.join(parca)
+
+
+AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split()
+
+
+def gun(t):
+    a, b, c = t.split('-')
+    return f'<time datetime="{t}">{int(c)} {AYLAR[int(b) - 1]} {a}</time>'
+
+
+def tarih_satiri(y):   # görünen tarih, yapılandırılmış verideki tarihle aynı (24 Aralık 2026)
+    t, g = y.get('tarih', TARIH), y.get('guncelleme')
+    return f'<span>{gun(t)}</span>' + (f'<span aria-hidden="true">·</span><span>Güncelleme: {gun(g)}</span>' if g and g != t else '')
+
+
+def ld_yaz(x):
+    return f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>\n'
+
+
+def kirinti(adimlar):   # arama sonucunda gezinti yolu; sayfadaki b-iz ile aynı sıra
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i, 'name': ad, 'item': adres} for i, (ad, adres) in enumerate([('Moyo', f'{KOK}/')] + adimlar, 1)]}
+
+
+SABLON_BOYUT = json.load(open('og/sablon-boyut.json'))
+RSS = '<link rel="alternate" type="application/rss+xml" title="Moyo Blog" href="/blog/feed.xml">\n'
 
 
 def meta(y):
@@ -188,11 +225,11 @@ for y in YAZILAR:
           'inLanguage': 'tr-TR', 'datePublished': y.get('tarih', TARIH), 'mainEntityOfPage': kanonik,
           'author': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/hakkimizda/'},
           'publisher': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/'}}
-    if y.get('guncelleme'):
-        ld['dateModified'] = y['guncelleme']
+    ld['dateModified'] = y.get('guncelleme') or y.get('tarih', TARIH)
+    ld['image'] = [f'{KOK}/c/og/blog-{y["slug"]}.jpg'] + [f'{KOK}/c/img/s-{b["indir"]["dosya"][:-4]}.webp' for b in y['govde'] if 'indir' in b]
     if sira:
-        ld['citation'] = [f'https://doi.org/{KAYNAK[k]["doi"]}' for k in sira]
-    ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>\n'
+        ld['citation'] = [kaynak_adresi(KAYNAK[k]) for k in sira]
+    ek = ld_yaz(ld) + ld_yaz(kirinti([('Blog', f'{KOK}/blog/'), (y['baslik'], kanonik)])) + RSS
     # aynı kategoriden ötekiler, sonra öteki kategorilerden biri: üç kart
     ayni = [x for x in YAZILAR if x['kategori'] == y['kategori'] and x is not y]
     baska = [x for x in YAZILAR if x['kategori'] != y['kategori']]
@@ -212,7 +249,7 @@ for y in YAZILAR:
     <nav class="b-iz" aria-label="Konum"><a href="blog.html">Blog</a><span aria-hidden="true">›</span><a href="blog.html#{y["kategori"]}">{e(KAT[y["kategori"]])}</a></nav>
     <h1>{e(y["baslik"])}</h1>
     <p class="k-alt">{e(y["ozet"])}</p>
-    <p class="b-meta-satir">{meta(y)}<span aria-hidden="true">·</span><span>{e(S["tarih"])}</span></p>
+    <p class="b-meta-satir">{meta(y)}<span aria-hidden="true">·</span>{tarih_satiri(y)}</p>
   </div></header>
   <div class="ic b-olcu b-govde">
       {govde}
@@ -257,7 +294,7 @@ SUZGEC_JS = '''<script>/* kategori süzgeci: #ebeveyn, #uzman, #oyun; betik yoks
 ld = {'@context': 'https://schema.org', '@type': 'Blog', 'name': S['og_baslik'], 'description': S['aciklama'], 'url': S['kanonik'],
       'inLanguage': 'tr-TR', 'publisher': {'@type': 'Organization', 'name': 'Moyo', 'url': KOK},
       'blogPost': [{'@type': 'BlogPosting', 'headline': y['baslik'], 'url': f'{KOK}/blog/{y["slug"]}/'} for y in YAZILAR]}
-ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>\n'
+ek = ld_yaz(ld) + ld_yaz(kirinti([('Blog', S['kanonik'])])) + RSS
 liste = bas('b-liste-sayfa', S['title'], S['aciklama'], S['kanonik'], S['og_baslik'], S['og_aciklama'], ek=ek) + f'''<main id="icerik">
   <section class="k-acilis k-sol b-liste-bas"><div class="ic">
     <p class="k-etiket">{e(S["etiket"])}</p>
@@ -281,4 +318,19 @@ open('b-sitemap.xml', 'w', encoding='utf-8').write(
               for u, t in [(S['kanonik'], max(y.get('guncelleme') or y.get('tarih', TARIH) for y in YAZILAR))]
               + [(f'{KOK}/blog/{y["slug"]}/', y.get('guncelleme') or y.get('tarih', TARIH)) for y in YAZILAR])
     + '</urlset>\n')
+
+
+# ---------- RSS: en yeni 20 yazı (dışa aktarırken /blog/feed.xml) ----------
+def rss_tarih(t):
+    return format_datetime(datetime.strptime(t, '%Y-%m-%d').replace(hour=9, tzinfo=timezone(timedelta(hours=3))))
+
+
+_yeni = sorted(YAZILAR, key=lambda y: y.get('tarih', TARIH), reverse=True)[:20]
+open('b-feed.xml', 'w', encoding='utf-8').write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
+    f'<title>{e(S["og_baslik"])}</title><link>{S["kanonik"]}</link><description>{e(S["aciklama"])}</description><language>tr</language>\n'
+    f'<atom:link href="{KOK}/blog/feed.xml" rel="self" type="application/rss+xml"/>\n'
+    + ''.join(f'<item><title>{e(y["baslik"])}</title><link>{KOK}/blog/{y["slug"]}/</link><guid>{KOK}/blog/{y["slug"]}/</guid>'
+              f'<pubDate>{rss_tarih(y.get("tarih", TARIH))}</pubDate><category>{e(KAT[y["kategori"]])}</category><description>{e(y["ozet"])}</description></item>\n' for y in _yeni)
+    + '</channel></rss>\n')
 print(f'ok · blog.html · {len(YAZILAR)} yazı · b-sitemap.xml')

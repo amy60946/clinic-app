@@ -435,8 +435,9 @@ open('cerez.html', 'w', encoding='utf-8').write(bas('cerez', CZ) + govde_cz + so
 # 3) sitemap ve robots (dışa aktarırken sitemap.xml / robots.txt)
 # ======================================================================
 KOK = 'https://moyoapp.com.tr'
-yollar = ['/', '/ebeveyn/', '/hakkimizda/', '/guven/', '/cerez-politikasi/', '/rutin-kartlari/', '/oyun/', '/hesap-silme/']   # /ebeveyn/fiyat/ 8 Aralık 2026'da kalktı (ürün ücretsiz)
-SON = {'/rutin-kartlari/': '2026-12-22', '/oyun/': '2026-12-24', '/hesap-silme/': '2026-12-24'}   # sayfaların kendisi parent-app'te: site/moyo/rutin-kartlari, site/oyun, site/moyo/hesap-silme
+yollar = ['/', '/ebeveyn/', '/sablonlar/', '/sozluk/', '/hakkimizda/', '/guven/', '/cerez-politikasi/', '/rutin-kartlari/', '/oyun/', '/hesap-silme/']   # /ebeveyn/fiyat/ 8 Aralık 2026'da kalktı (ürün ücretsiz)
+SON = {'/': '2026-12-24', '/ebeveyn/': '2026-12-24', '/sablonlar/': '2026-12-24', '/sozluk/': '2026-12-24', '/hakkimizda/': '2026-12-11',
+       '/rutin-kartlari/': '2026-12-22', '/oyun/': '2026-12-24', '/hesap-silme/': '2026-12-24'}   # sayfaların kendisi parent-app'te: site/moyo/rutin-kartlari, site/oyun, site/moyo/hesap-silme
 open('k-sitemap.xml', 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{KOK}{y}</loc><lastmod>{SON.get(y, LASTMOD)}</lastmod></url>\n' for y in yollar) + '</urlset>\n')

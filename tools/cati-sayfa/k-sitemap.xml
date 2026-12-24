@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://moyoapp.com.tr/</loc><lastmod>2026-11-19</lastmod></url>
-  <url><loc>https://moyoapp.com.tr/ebeveyn/</loc><lastmod>2026-11-19</lastmod></url>
-  <url><loc>https://moyoapp.com.tr/hakkimizda/</loc><lastmod>2026-11-19</lastmod></url>
+  <url><loc>https://moyoapp.com.tr/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://moyoapp.com.tr/ebeveyn/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://moyoapp.com.tr/sablonlar/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://moyoapp.com.tr/sozluk/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://moyoapp.com.tr/hakkimizda/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://moyoapp.com.tr/guven/</loc><lastmod>2026-11-19</lastmod></url>
   <url><loc>https://moyoapp.com.tr/cerez-politikasi/</loc><lastmod>2026-11-19</lastmod></url>
   <url><loc>https://moyoapp.com.tr/rutin-kartlari/</loc><lastmod>2026-12-22</lastmod></url>

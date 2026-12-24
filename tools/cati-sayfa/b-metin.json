@@ -157,6 +157,9 @@
         },
         {
           "p": "Tek bir rutin ve üç adımla başlayın. Hafta sonunda kendinize iki soru sorun: Daha az mı hatırlattım? Çocuğum adımları biliyor mu? Yanıt hayırsa önce adımları küçültün, uygulamayı sonra değiştirin."
+        },
+        {
+          "p": "Bizim uygulamalarımızı merak ediyorsanız: {{moyo-nedir|Moyo nedir?}}"
         }
       ],
       "moyo": "Moyo'da adımı ebeveyn onaylar, ödülü ebeveyn belirler. Reklam ve uygulama içi satın alma yoktur, çocuğa ayrı hesap açılmaz. Zor anlar için kısa kayıt tutulur."
@@ -380,6 +383,9 @@
         },
         {
           "p": "Bir adım uzun süre yerleşmiyorsa, onu bir başarısızlık gibi değil, yeniden ayarlanacak bir plan gibi görün: adım fazla büyük, saati uygunsuz ya da çocuğun ilgisi başka yerde olabilir."
+        },
+        {
+          "p": "Unutulan şey eşyaysa: {{unutkan-cocuk|Çocuk hep bir şey unutuyor}}."
         }
       ],
       "moyo": "Moyo Ebeveyn'de onayladığınız her adım kaydedilir; çocuğunuzun bir adıma hatırlatmadan önce başladığı günler de görünür. Böylece hangi alışkanlığın yerleştiğini tahminle değil, kayıtla görürsünüz.",
@@ -939,6 +945,9 @@
         },
         {
           "p": "Ödevi çocuğun yerine yapmak yerine yanında olmak, ilkokul yıllarında en sağlıklı rolüdür: başlamasına yardım edin, takıldığında soru sorarak yönlendirin, bitirdiğinde emeğini fark edin. Ödev sürekli gözyaşıyla bitiyorsa ya da çocuğunuz okulda zorlanıyorsa, bunu öğretmeniyle konuşmak iyi bir adımdır."
+        },
+        {
+          "p": "Çocuk oturmak bile istemiyorsa: {{odev-yapmak-istemeyen-cocuk|Çocuk ödev yapmak istemiyor}}. Yazdırmak için: {{odev-takip-cizelgesi|Ödev takip çizelgesi}}."
         }
       ],
       "arama": "Çocuk ödev yapmak istemiyor: ödev saatini kolaylaştırmak",
@@ -970,6 +979,13 @@
           "p": "Her duygu kabul edilebilir, her davranış değil. \"Kızgın olabilirsin, ama kardeşine vurmak olmaz\" gibi bir cümle hem duyguyu tanır hem sınırı korur. Sınırı sakin ve kısa söylemek, uzun açıklamalardan daha iyi anlaşılır."
         },
         {
+          "indir": {
+            "dosya": "duygu-termometresi.pdf",
+            "ad": "Duygu termometresi",
+            "not": "A4, tek sayfa. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
           "h2": "Zor anda kısa, sonra konuşma"
         },
         {
@@ -989,7 +1005,8 @@
         "okul-caginda-ofke-nobeti",
         "kardes-kavgasi",
         "ceza-yerine-ne-yapmali"
-      ]
+      ],
+      "guncelleme": "2026-12-24"
     },
     {
       "slug": "cocuk-rutin-tablosu",
@@ -1363,6 +1380,9 @@
         },
         {
           "p": "Zorlanma haftalardır sürüyor, okulda da görülüyor ya da evdeki herkesi yoruyorsa okulun rehberlik servisi ya da bir çocuk ruh sağlığı uzmanıyla görüşmek iyi bir adımdır."
+        },
+        {
+          "p": "Kuralı baştan koymak için: {{cocuga-sinir-koymak|Çocuğa sınır koymak}}."
         }
       ],
       "moyo": "Moyo Ebeveyn'de günün isteklerini adım olarak planlarsınız, hatırlatma oyundan gelir. Zorlanılan anı da kısaca kaydedebilirsiniz."
@@ -1407,6 +1427,13 @@
           ]
         },
         {
+          "indir": {
+            "dosya": "dis-fircalama-cizelgesi.pdf",
+            "ad": "Dört haftalık diş fırçalama çizelgesi",
+            "not": "A4, tek sayfa. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
           "h2": "İstemiyorsa"
         },
         {
@@ -1416,13 +1443,14 @@
           "h2": "Kontrolü tartışmaya çevirmeyin"
         },
         {
-          "p": "Her akşam aynı cümle yerine banyoya küçük bir çizelge asın. Çocuk kendisi işaretlesin, siz haftada bir birlikte bakın. {{cocuk-rutin-tablosu|Boş rutin tablosu}} bunun için yeter."
+          "p": "Her akşam aynı cümle yerine banyoya küçük bir çizelge asın. Çocuk kendisi işaretlesin, siz haftada bir birlikte bakın. Yukarıdaki dört haftalık çizelge bunun için. Bütün akşamı izlemek isterseniz {{cocuk-rutin-tablosu|rutin tablosu}} daha uygundur."
         },
         {
           "p": "Bu yazı genel bilgi verir, diş hekimi kontrolünün yerini tutmaz."
         }
       ],
-      "moyo": "Moyo'da \"Dişlerini fırçala\" adımı seçtiğiniz saatte çocuğunuzun oyununda görünür. Dişini fırçalar, \"Yaptım\"a dokunur, siz onaylarsınız."
+      "moyo": "Moyo'da \"Dişlerini fırçala\" adımı seçtiğiniz saatte çocuğunuzun oyununda görünür. Dişini fırçalar, \"Yaptım\"a dokunur, siz onaylarsınız.",
+      "guncelleme": "2026-12-24"
     },
     {
       "slug": "ilkokul-ders-calisma-programi",
@@ -1648,6 +1676,9 @@
         },
         {
           "p": "Öfkenizi durduramadığınızı ya da çocuğunuza zarar verebileceğinizi hissederseniz bir ruh sağlığı uzmanından destek isteyin. Çocuğun güvenliği tehlikedeyse 112'yi arayın."
+        },
+        {
+          "p": "Konu doğruyu söylememekse: {{cocuk-yalan-soyluyor|Çocuk yalan söylüyor}}."
         }
       ]
     },
@@ -1713,6 +1744,9 @@
         },
         {
           "p": "Patlamalar sıklaşıyor, uzun sürüyor, okulda da yaşanıyor ya da çocuk kendine ya da başkasına zarar veriyorsa çocuğunuzun doktoruyla ya da bir çocuk ruh sağlığı uzmanıyla görüşün. Tuttuğunuz notları yanınızda götürün."
+        },
+        {
+          "p": "Evde yatışacak bir yer hazırlamak için: {{duygu-duzenleme-sakinlesme-kosesi|Sakinleşme köşesi}}."
         }
       ]
     },
@@ -2059,6 +2093,24 @@
         },
         {
           "p": "Kuralları yazıya dökmek için {{aile-medya-plani|aile medya planı}} yazısından başlayabilirsiniz."
+        },
+        {
+          "p": "Sınırı cihazda ayarlamak için: {{ekran-suresi-ayarlamak|iPhone ve Android'de ekran süresi}}. Kuralları yazmak için: {{aile-teknoloji-sozlesmesi|Aile teknoloji sözleşmesi}}."
+        },
+        {
+          "p": "Sınırı cihazda ayarlamak için: {{ekran-suresi-ayarlamak|iPhone ve Android'de ekran süresi}}. Kuralları yazmak için: {{aile-teknoloji-sozlesmesi|Aile teknoloji sözleşmesi}}."
+        },
+        {
+          "p": "Sınırı cihazda ayarlamak için: {{ekran-suresi-ayarlamak|iPhone ve Android'de ekran süresi}}. Kuralları yazmak için: {{aile-teknoloji-sozlesmesi|Aile teknoloji sözleşmesi}}."
+        },
+        {
+          "p": "Sınırı cihazda ayarlamak için: {{ekran-suresi-ayarlamak|iPhone ve Android'de ekran süresi}}. Kuralları yazmak için: {{aile-teknoloji-sozlesmesi|Aile teknoloji sözleşmesi}}."
+        },
+        {
+          "p": "Sınırı cihazda ayarlamak için: {{ekran-suresi-ayarlamak|iPhone ve Android'de ekran süresi}}. Kuralları yazmak için: {{aile-teknoloji-sozlesmesi|Aile teknoloji sözleşmesi}}."
+        },
+        {
+          "p": "Sınırı cihazda ayarlamak için: {{ekran-suresi-ayarlamak|iPhone ve Android'de ekran süresi}}. Kuralları yazmak için: {{aile-teknoloji-sozlesmesi|Aile teknoloji sözleşmesi}}."
         }
       ]
     },
@@ -2148,6 +2200,9 @@
         },
         {
           "p": "Yatış saatini her akşam biraz öne çekin. Pazar günü çantayı birlikte hazırlayın, pazartesi kıyafetini seçin. İlk sabah için fazladan on beş dakika ayırın."
+        },
+        {
+          "p": "Tatilden bir gün önce okuyun: {{karne-gunu|Karne günü ilk beş dakikada ne söylemeli?}}"
         }
       ]
     },
@@ -2311,6 +2366,9 @@
         },
         {
           "p": "Sıkılıyorsa süreyi on dakikaya indirin. Tartışma çıkarsa konuyu erteleyin, oyuna geçin. Tek ebeveynli ya da iki kişilik ailede de olur; toplantıyı toplantı yapan kişi sayısı değil, herkesin söz almasıdır."
+        },
+        {
+          "p": "Toplantıyı yemeğe bağlamak isterseniz: {{aile-sofrasi|Aile sofrası}}."
         }
       ]
     },
@@ -3030,6 +3088,1190 @@
           "p": "Yoğun duygular günlük hayatı, okulu ya da arkadaşlıkları uzun süredir zorluyorsa, çocuk kendine ya da başkasına zarar veriyorsa çocuğunuzun doktoruyla ya da bir çocuk ruh sağlığı uzmanıyla görüşün."
         }
       ]
+    },
+    {
+      "slug": "odev-yapmak-istemeyen-cocuk",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Çocuk ödev yapmak istemiyor: tartışmadan başlamanın yolu",
+      "arama": "Ödev yapmak istemeyen çocuğa ne yapılır?",
+      "ozet": "Önce nedeni ayırın: ödev zor mu, uzun mu, saati mi yanlış? Her neden için denenecek tek bir adım ve ödev başında söylenecek cümleler.",
+      "ilgili": [
+        "odev-saati",
+        "odev-takip-cizelgesi",
+        "ilkokul-ders-calisma-programi"
+      ],
+      "govde": [
+        {
+          "p": "Ödev yapmak istemeyen çocuğa önce şunu sorun: \"En zor yeri neresi?\" İsteksizlik çoğu evde aynı görünür ama nedeni farklıdır. Neden bilinmeden konan ödül de ceza da birkaç gün sürer."
+        },
+        {
+          "h2": "Dört neden, dört küçük adım"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Ne görüyorsunuz?",
+              "Olası neden",
+              "Bu hafta deneyin"
+            ],
+            "satir": [
+              [
+                "Defteri açıyor, ilk soruda duruyor",
+                "Konu zor geliyor",
+                "İlk soruyu birlikte yapın, ikincisini o denesin"
+              ],
+              [
+                "Oturuyor ama iki dakikada kalkıyor",
+                "İş gözünde büyüyor",
+                "Ödevi iki parçaya bölün, arada beş dakika mola verin"
+              ],
+              [
+                "Her akşam aynı tartışma çıkıyor",
+                "Saat yanlış, çocuk yorgun",
+                "Saati öne alın: atıştırma, kısa dinlenme, sonra ödev"
+              ],
+              [
+                "\"Ödevim yok\" diyor, ertesi gün ortaya çıkıyor",
+                "Takip edemiyor",
+                "Okuldan gelince çantayı birlikte açıp listeyi yazın"
+              ]
+            ]
+          }
+        },
+        {
+          "h2": "Ödev başında ne söylemeli?"
+        },
+        {
+          "liste": [
+            "\"Hadi artık\" yerine: \"Matematikle mi başlayalım, Türkçeyle mi?\"",
+            "\"Bunu bilmen lazım\" yerine: \"Buraya kadar doğru gelmişsin. Sonraki adım ne olabilir?\"",
+            "\"Aferin, çok zekisin\" yerine: \"Zor soruda bırakmadın, bir yol daha denedin.\""
+          ]
+        },
+        {
+          "p": "Son örneğin bir dayanağı var. Beşinci sınıflarla yapılan deneylerde zekâsı övülen çocuklar, zorlandıktan sonra çabası övülenlere göre devam etmeye daha az istekliydi [[Mueller1998]]."
+        },
+        {
+          "h2": "Ne kadar yardım etmeli?"
+        },
+        {
+          "p": "Yanında olun, yerine yapmayın. Bir derlemedeki 14 çalışmada ailelere ödeve nasıl eşlik edecekleri gösterildi. Bu ailelerin çocukları ödevlerini daha çok tamamladı ve daha az sorun yaşadı. Aynı derlemenin ilişki arayan çalışmalarında kural koymak, öteki yardım türlerine göre okul başarısıyla daha güçlü bağlantılıydı [[Patall2008]]."
+        },
+        {
+          "p": "Evde bu, kısa ve değişmeyen bir kurala dönüşebilir: aynı yer, aynı saat, masada telefon yok."
+        },
+        {
+          "h2": "Ödül vermek doğru mu?"
+        },
+        {
+          "p": "Kısa süre için işe yarayabilir; ödevi değil başlamayı ödüllendirin. \"Saat beşte masaya oturursan akşam oyunu sen seçersin\" cümlesi çocuğun elinde olan bir şeyi ister. Not ya da doğru sayısı her gün onun elinde değildir."
+        },
+        {
+          "h2": "Ne zaman öğretmenle konuşmalı?"
+        },
+        {
+          "p": "Her akşam bir saati geçiyorsa, çocuk aynı derste hep takılıyorsa ya da okula gitmek de istemiyorsa öğretmeniyle konuşun. Yanınızda iki haftalık kısa bir not olsun: hangi gün, hangi ders, ne kadar sürdü, nerede durdu."
+        }
+      ],
+      "moyo": "Ödev saatini Moyo Ebeveyn'de kısa adımlı bir rutin olarak kurabilirsiniz: çantayı aç, listeye bak, ilk işi bitir. Çocuğunuz adımı yapınca siz onaylarsınız."
+    },
+    {
+      "slug": "odev-takip-cizelgesi",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Ödev takip çizelgesi: ilkokul için yazdırılabilir boş şablon",
+      "arama": "Öğrenci ödev takip çizelgesi (PDF, ücretsiz) – ilkokul",
+      "ozet": "Haftalık ödev takip çizelgesi, boş PDF ve çizelgeyi çocuğun kendisinin doldurması için dört haftalık geçiş planı.",
+      "ilgili": [
+        "odev-yapmak-istemeyen-cocuk",
+        "ilkokul-ders-calisma-programi",
+        "unutkan-cocuk"
+      ],
+      "govde": [
+        {
+          "p": "Ödev takip çizelgesi üç soruya yanıt verir: ne verildi, ne zamana, bitti mi? İlkokulda her ders için ayrı sayfa gerekmez; haftalık tek sayfa yeter."
+        },
+        {
+          "indir": {
+            "dosya": "odev-takip-cizelgesi.pdf",
+            "ad": "Haftalık ödev takip çizelgesi",
+            "not": "A4, tek sayfa. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
+          "h2": "Nasıl doldurulur?"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Sütun",
+              "Örnek",
+              "Kim yazar?"
+            ],
+            "satir": [
+              [
+                "Ders",
+                "Matematik",
+                "Çocuk"
+              ],
+              [
+                "Ne yapılacak?",
+                "Sayfa 42, ilk 6 soru",
+                "Çocuk, gerekirse sizinle"
+              ],
+              [
+                "Teslim günü",
+                "Çarşamba",
+                "Çocuk"
+              ],
+              [
+                "Bitti",
+                "İşaret",
+                "Çocuk"
+              ],
+              [
+                "Çantada",
+                "İşaret",
+                "Çocuk"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "\"Çantada\" sütununu atlamayın. Bitmiş ödevin evde kalması, yapılmamış ödev kadar üzer."
+        },
+        {
+          "h2": "Çizelgeyi çocuğa bırakmak: dört hafta"
+        },
+        {
+          "liste": [
+            "1. hafta: Okuldan gelince birlikte doldurursunuz.",
+            "2. hafta: O yazar, siz yanında okursunuz.",
+            "3. hafta: O yazar, siz akşam bir kez bakarsınız.",
+            "4. hafta: Yalnız cuma günü birlikte bakarsınız."
+          ]
+        },
+        {
+          "p": "Bir hafta aksarsa bir önceki haftaya dönün. Amaç boş kutu bırakmamak değil, takibi yavaş yavaş çocuğa bırakmaktır."
+        },
+        {
+          "h2": "Çizelge gerçekten işe yarar mı?"
+        },
+        {
+          "p": "138 deneyi inceleyen bir derlemede, ilerlemesini düzenli izleyen kişiler hedeflerine daha çok ulaştı. İlerleme yazıya döküldüğünde etki daha büyüktü [[Harkin2016]]. Bu sonuç ilkokul ödevine özgü değildir; çizelge ödevi kolaylaştırmaz, yalnız görünür kılar."
+        },
+        {
+          "h2": "Öğretmen zaten uygulamadan bildiriyorsa?"
+        },
+        {
+          "p": "Yine de çocuğun kendi eliyle yazmasında yarar var: telefon sizin elinizde, çizelge onun masasındadır. Uygulamadaki listeye bakıp kendi çizelgesine geçirmesi iki dakika sürer."
+        }
+      ],
+      "moyo": "Her gün tekrarlanan bölümü, \"çantayı aç, çizelgeyi doldur, ödevi çantaya koy\", Moyo Ebeveyn'de bir okul sonrası rutini olarak kurabilirsiniz."
+    },
+    {
+      "slug": "unutkan-cocuk",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Çocuk hep bir şey unutuyor: çanta, matara, ödev",
+      "arama": "Unutkan çocuk için ne yapmalı? Çanta ve ödev",
+      "ozet": "Hatırlatmayı sizden alıp eşyaya ve yere bırakmanın yolu: kapı listesi, akşam çantası ve \"olursa yaparım\" cümlesi.",
+      "ilgili": [
+        "odev-takip-cizelgesi",
+        "hatirlatmadan-yapmak",
+        "sabah-rutini-kucuk-adimlar"
+      ],
+      "govde": [
+        {
+          "p": "Matara evde, ödev masada, mont okulda. İlkokul çağında eşya unutmak sık görülür. Her sabah hatırlatmak yerine hatırlatmayı çocuğun göreceği bir yere koymayı deneyin."
+        },
+        {
+          "h2": "Kapıya üç satırlık liste"
+        },
+        {
+          "p": "Listeyi çıkış kapısının iç yüzüne, çocuğun göz hizasına asın. Beş satırı geçmesin. \"Çanta tamam mı?\" sorusu yerine \"Listeye bir bakar mısın?\" deyin."
+        },
+        {
+          "liste": [
+            "Çanta (ödev içinde)",
+            "Matara",
+            "Mont ya da hırka",
+            "Yalnız o güne özel bir şey: \"Salı: beden kıyafeti\""
+          ]
+        },
+        {
+          "h2": "Çantayı akşamdan hazırlayın"
+        },
+        {
+          "p": "Sabah hem uyanmak hem hatırlamak hem yetişmek gerekir. Çanta akşam kapanırsa sabaha bir iş az kalır. Çantayı kapatıp kapının yanına koymak, akşam rutininin son adımı olsun."
+        },
+        {
+          "h2": "\"Olursa, yaparım\" cümlesi kurun"
+        },
+        {
+          "p": "Çocukla birlikte tek bir cümle seçin: \"Dişimi fırçalayınca matarayı çantaya koyarım.\" Ne zaman ve nerede yapılacağını önceden söyleyen planların, yalnız niyet etmeye göre hedefe ulaşmayı kolaylaştırdığı 94 ayrı sınamayı birleştiren bir derlemede gösterildi [[Gollwitzer2006]]. Bu sonuç çocuklara özgü değildir."
+        },
+        {
+          "h2": "Unuttuğunda okula götürmeli mi?"
+        },
+        {
+          "p": "İlaç, gözlük, yemek ya da suysa götürün. Oyuncak, boya kalemi ya da bir günlük ödevse çoğu zaman götürmemek daha öğreticidir. Bunu ceza gibi söylemeyin: \"Bugün boya kalemlerin evde kaldı. Yarın için listeye ne ekleyelim?\""
+        },
+        {
+          "h2": "Her unutkanlık aynı mı?"
+        },
+        {
+          "p": "Yorgunluk, geç yatmak, yeni okul ya da yoğun bir hafta unutkanlığı artırabilir. Uzun süren, okulda da görülen ve çocuğu üzen bir zorluk varsa öğretmeniyle, gerekirse çocuk doktorunuzla konuşun."
+        }
+      ],
+      "moyo": "Akşam çantası Moyo Ebeveyn'de tek başına bir rutin olabilir. Saatini siz seçersiniz, hatırlatmayı uygulama yapar."
+    },
+    {
+      "slug": "cocuga-sinir-koymak",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Çocuğa sınır koymak: kısa kural, sakin ses, aynı yanıt",
+      "arama": "Çocuğa sınır koyma: örnek cümleler (6–12 yaş)",
+      "ozet": "Sınır ile ceza arasındaki fark, iyi bir ev kuralının dört özelliği ve \"hayır\"ı tartışmaya çevirmeyen örnek cümleler.",
+      "ilgili": [
+        "ceza-yerine-ne-yapmali",
+        "cocuk-soz-dinlemiyor",
+        "cocuk-yalan-soyluyor"
+      ],
+      "govde": [
+        {
+          "p": "Sınır, çocuğa neyin değişmeyeceğini önceden söylemektir. Ceza ise olaydan sonra gelir. İyi konmuş bir sınır, cezaya duyulan gereği azaltır; çünkü çocuk sonucu olay çıkmadan bilir."
+        },
+        {
+          "h2": "İyi bir ev kuralı nasıl olur?"
+        },
+        {
+          "liste": [
+            "Kısa: tek nefeste söylenir.",
+            "Görülebilir: \"Saygılı ol\" değil, \"Konuşurken bağırmıyoruz\".",
+            "Ne yapılacağını söyler: \"Koşma\" değil, \"Evde yürüyoruz\".",
+            "Büyükler için de geçerlidir: sofrada telefon yoksa sizin telefonunuz da yoktur."
+          ]
+        },
+        {
+          "p": "Üç dört kural yeter. On maddelik listeyi siz de aklınızda tutamazsınız."
+        },
+        {
+          "h2": "Sınır anında ne söylemeli?"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Durum",
+              "Uzayan cümle",
+              "Kısa cümle"
+            ],
+            "satir": [
+              [
+                "Tablet süresi doldu",
+                "\"Kaç kere söyledim, hep böyle yapıyorsun\"",
+                "\"Süre bitti. Sen mi kapatırsın, ben mi?\""
+              ],
+              [
+                "Kardeşine vurdu",
+                "\"Niye vurdun, ayıp değil mi?\"",
+                "\"Vurmak yok. Şimdi biraz ayrılıyoruz.\""
+              ],
+              [
+                "Markette bir şey istiyor",
+                "\"Belki sonra, bakarız\"",
+                "\"Bugün listede yok. İstersen doğum günü listene yazalım.\""
+              ]
+            ]
+          }
+        },
+        {
+          "p": "\"Bakarız\" çoğu zaman yumuşak bir hayır değil, uzun bir pazarlığın başıdır. Yanıtınız hayırsa hayır deyin ve duyguyu tanıyın: \"Çok istedin, üzüldün. Yanıtım yine hayır.\""
+        },
+        {
+          "h2": "Ağlar ya da diretirse?"
+        },
+        {
+          "p": "Kuralı sakin sesle bir kez yineleyin, sonra açıklamayı bırakın. Yanında kalın ya da kısa bir ara verin. İkiniz de yatışınca konuşun. Israr edince kural kalkarsa çocuk bir dahaki sefere daha uzun ısrar etmeyi öğrenir."
+        },
+        {
+          "h2": "Katı olmak daha mı iyi?"
+        },
+        {
+          "p": "Hayır. 1.435 çalışmayı inceleyen bir derlemede sıcak ve kurallı ebeveynlik, çocuklarda biraz daha az davranış sorunuyla ilişkiliydi. Sert ve suçluluk duygusu veren denetim ise daha çok sorunla ilişkiliydi, en belirgin bağ da buradaydı [[Pinquart2017]]. İlişki iki yönlüydü: çocuğun davranışı da ebeveyni etkiliyor."
+        },
+        {
+          "h2": "Kural neden bir gün işliyor, bir gün işlemiyor?"
+        },
+        {
+          "p": "Çoğu zaman yanıt değiştiği içindir. Salı günü hayır olan şey perşembe yorgunluktan evet olursa çocuk bir dahaki sefere daha uzun dener. Her gün tutabileceğiniz üç kural, bazen tuttuğunuz on kuraldan iyidir."
+        },
+        {
+          "h2": "Evde iki yetişkin farklı davranıyorsa?"
+        },
+        {
+          "p": "Çocuğun yanında tartışmayın. \"Bunu babanla konuşup sana söyleyeceğiz\" demek yeter. Sonra ikiniz, en çok sorun çıkaran tek kuralda anlaşın."
+        }
+      ]
+    },
+    {
+      "slug": "ekran-suresi-ayarlamak",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Çocuğun telefonunda ekran süresi nasıl ayarlanır?",
+      "arama": "Çocuk için ekran süresi kısıtlama: iPhone ve Android",
+      "ozet": "iPhone ve iPad'de Ekran Süresi, Android'de Family Link ile günlük sınır koyma adımları ve ayarı çocukla konuşmanın yolu.",
+      "ilgili": [
+        "ekran-suresi-kac-saat",
+        "aile-teknoloji-sozlesmesi",
+        "her-gun-hareket"
+      ],
+      "govde": [
+        {
+          "p": "iPhone ve iPad'de \"Ekran Süresi\", Android'de Google'ın \"Family Link\" uygulaması günlük sınır koymanıza yarar. İkisi de ücretsizdir ve ek uygulama satın almanız gerekmez. Aşağıdaki adımları 24 Aralık 2026'da Apple ve Google'ın yardım sayfalarından yazdık; menü adları sürüme göre değişebilir."
+        },
+        {
+          "h2": "iPhone ve iPad'de"
+        },
+        {
+          "liste": [
+            "Önce Aile Paylaşımı'nı kurun; çocuğunuzun kendi Çocuk Hesabı olsun.",
+            "Kendi iPhone'unuzda Ayarlar'ı açın, \"Aile\"ye, ardından çocuğunuzun adına dokunun.",
+            "\"Ekran Süresi\"ne dokunun ve ekrandaki yönergeleri izleyin.",
+            "Ekran Süresi parolasını çocuğun cihazında değil, kendi cihazınızda belirleyin."
+          ]
+        },
+        {
+          "p": "Apple'ın önerisi, ayarları ebeveynin cihazından yönetmektir [[AppleEkran]]."
+        },
+        {
+          "h2": "Android telefon ve tablette"
+        },
+        {
+          "liste": [
+            "Family Link uygulamasını kendi telefonunuza kurun ve çocuğunuzun Google Hesabı'nı bağlayın.",
+            "Sol üstten çocuğunuzu seçin.",
+            "\"Ekran başında kalma süresi\" altında \"Zaman sınırları\"na dokunun.",
+            "\"Günlük sınır\"ı açın, \"Haftalık program\"dan günü ve süreyi seçin.",
+            "Aynı süre her gün geçerliyse \"Haftanın tüm günlerine uygula\" deyin."
+          ]
+        },
+        {
+          "p": "Süre dolunca cihaz kilitlenir. Çocuk gelen aramaları yanıtlayabilir ve telefonda acil durum araması yapabilir. Sınır, Android 7 ve sonrasında çalışır [[GoogleEkran]]."
+        },
+        {
+          "h2": "Ebeveyn iPhone, çocuk Android kullanıyorsa?"
+        },
+        {
+          "p": "Family Link uygulaması iPhone ve iPad'e de kurulur, yani Android telefonu iPhone'unuzdan yönetebilirsiniz. Tersi olmaz: çocuğun iPhone'u ya da iPad'i Family Link ile yönetilemez [[GoogleKurulum]]. Bu durumda Ekran Süresi'ni çocuğun cihazında, yalnız sizin bildiğiniz bir Ekran Süresi parolasıyla ayarlayabilirsiniz [[AppleEkran]]."
+        },
+        {
+          "h2": "Kaç dakika yazmalıyım?"
+        },
+        {
+          "p": "Tek bir doğru sayı yok. Önce uyku, okul, hareket ve sofra saatlerini koruyun; ekran kalan zamana sığsın. Uygulamalara bir hafta sınır koymadan bakmak da iyi bir başlangıçtır: gerçek süreyi görürsünüz."
+        },
+        {
+          "h2": "Ayarı çocukla konuşun"
+        },
+        {
+          "p": "Gizlice konan sınır, ilk kilitlenmede kavga çıkarır. Önce söyleyin: \"Telefonuna günlük süre koyacağım. Süre bitince kendisi kapanacak. Hangi saatlerde kullanmak istersin?\" Süreyi siz belirleyin, saatini o seçsin."
+        },
+        {
+          "h2": "Çocuk sınırı aşmanın yolunu bulursa?"
+        },
+        {
+          "p": "Önce sorun, sonra ayarı düzeltin. Teknik ayar, evdeki anlaşmanın yerini tutmaz. Kuralları yazılı hâle getirmek için aile teknoloji sözleşmesi kullanabilirsiniz."
+        },
+        {
+          "p": "Apple, iPhone ve iPad Apple Inc.'in; Google ve Android Google LLC'nin markalarıdır. Moyo bu şirketlerle bağlantılı değildir."
+        }
+      ]
+    },
+    {
+      "slug": "aile-teknoloji-sozlesmesi",
+      "kategori": "aile",
+      "tarih": "2026-12-24",
+      "baslik": "Aile teknoloji sözleşmesi: telefon ve tablet için örnek",
+      "arama": "Telefon kullanım sözleşmesi örneği (PDF) – aile için",
+      "ozet": "Çocukla birlikte doldurulan bir sayfalık telefon ve tablet anlaşması: örnek maddeler, boş PDF ve anlaşma bozulunca ne yapılacağı.",
+      "ilgili": [
+        "aile-medya-plani",
+        "ekran-suresi-ayarlamak",
+        "aile-sofrasi"
+      ],
+      "govde": [
+        {
+          "p": "Aile teknoloji sözleşmesi, telefonun ve tabletin nerede, ne zaman ve nasıl kullanılacağını yazan bir sayfalık anlaşmadır. Hukuki bir belge değildir. İşe yaraması için çocuğun da söz söylemesi gerekir."
+        },
+        {
+          "indir": {
+            "dosya": "aile-teknoloji-sozlesmesi.pdf",
+            "ad": "Boş aile teknoloji sözleşmesi",
+            "not": "A4, tek sayfa. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
+          "h2": "Örnek maddeler (6–12 yaş)"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Konu",
+              "Örnek madde"
+            ],
+            "satir": [
+              [
+                "Zaman",
+                "Okul günlerinde ödevden sonra, akşam yemeğine kadar"
+              ],
+              [
+                "Yer",
+                "Sofrada ve yatak odasında cihaz yok; gece salonda şarj olur"
+              ],
+              [
+                "İçerik",
+                "Yeni bir oyun ya da uygulamadan önce birlikte bakarız"
+              ],
+              [
+                "Güvenlik",
+                "Adresimi, okulumu, konumumu, şifremi ve fotoğrafımı paylaşmam; tanımadığım biri yazarsa size söylerim"
+              ],
+              [
+                "Rahatsız olursam",
+                "Kapatır ve söylerim; söylediğim için telefonum alınmaz"
+              ],
+              [
+                "Büyüklerin sözü",
+                "Sofrada biz de telefona bakmayız"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Beşinci madde en önemlisidir. Kötü bir şey gördüğünde telefonunun alınacağını düşünen çocuk, çoğu zaman anlatmaz."
+        },
+        {
+          "h2": "Nasıl doldurulur?"
+        },
+        {
+          "liste": [
+            "Sakin bir gün seçin, tartışmanın hemen ardından yapmayın.",
+            "Önce çocuk yazsın: \"Sence bizim evde kural ne olmalı?\"",
+            "En çok altı madde seçin.",
+            "Büyüklerin de uyacağı en az bir madde yazın.",
+            "En alta, sözleşmeye yeniden bakacağınız günü yazın: bir ay sonrası iyidir."
+          ]
+        },
+        {
+          "p": "Amerikan Pediatri Akademisi de her aileye uyan tek bir süre yerine, ailenin kendi planını birlikte yapmasını ve ekransız yerler belirlemesini önerir [[ReidChassiakos2016]]."
+        },
+        {
+          "h2": "Anlaşma bozulursa?"
+        },
+        {
+          "p": "Sonucu önceden yazın, küçük ve kısa olsun: \"Süreyi geçersem ertesi gün o kadar kısalır.\" Bir haftalık telefon yasağı yazarsanız uygulaması size de zor gelir. Aynı madde üç kez bozuluyorsa çocuğu değil maddeyi konuşun."
+        },
+        {
+          "h2": "Kaç yaşında başlamalı?"
+        },
+        {
+          "p": "Kendi telefonu olması gerekmez. Evdeki tableti kullanmaya başlayan çocukla da yapılabilir. Okuma bilmiyorsa maddelerin yanına küçük resimler çizin."
+        }
+      ]
+    },
+    {
+      "slug": "karne-gunu",
+      "kategori": "aile",
+      "tarih": "2026-12-24",
+      "baslik": "Karne günü: ilk beş dakikada ne söylemeli?",
+      "arama": "Karne günü çocuğa ne söylenmeli? Hediye gerekir mi?",
+      "ozet": "Karneye bakmadan önce kurulacak cümle, düşük not gelince yapılacaklar ve karne hediyesi hakkında kısa bir öneri.",
+      "ilgili": [
+        "yariyil-tatilinde-duzen",
+        "odev-yapmak-istemeyen-cocuk",
+        "cocuk-okula-gitmek-istemiyor"
+      ],
+      "govde": [
+        {
+          "p": "2026–2027 öğretim yılında yarıyıl tatili 25 Ocak 2027 Pazartesi başlıyor; karneler ondan önceki cuma, 22 Ocak'ta eve gelir [[MEBTakvim]]. O gün çocuğun en çok hatırlayacağı şey notlar değil, sizin ilk cümleniz olabilir."
+        },
+        {
+          "h2": "Önce çocuk, sonra karne"
+        },
+        {
+          "p": "Karneyi elinden hemen almayın. \"Dönem bitti, nasıl hissediyorsun?\" diye sorun. Sonra birlikte bakın ve ilk konuyu ona seçtirin: \"Bana en çok hangisini göstermek istersin?\""
+        },
+        {
+          "h2": "Düşük not varsa"
+        },
+        {
+          "liste": [
+            "Aynı akşam uzun konuşma yapmayın: \"Bunu gördüm. Hafta sonu birlikte bakacağız.\"",
+            "Notu değil, işi sorun: \"Bu derste en zor gelen neydi?\"",
+            "Başkasıyla karşılaştırmayın; kardeşiyle de.",
+            "Tatilin ilk haftasına ders yığmayın. İkinci hafta için günde on beş dakikalık tek bir iş seçin."
+          ]
+        },
+        {
+          "h2": "Yüksek not varsa"
+        },
+        {
+          "p": "\"Çok zekisin\" yerine yaptığı işi söyleyin: \"Her akşam okudun, karşılığını gördün.\" Beşinci sınıflarla yapılan deneylerde zekâsı övülen çocuklar, zorlandıktan sonra çabası övülenlere göre devam etmeye daha az istekliydi [[Mueller1998]]."
+        },
+        {
+          "h2": "Karne hediyesi almalı mı?"
+        },
+        {
+          "p": "Şart değil. Alacaksanız nota bağlamayın; dönemin bittiğini birlikte kutlayın. Kardeşlerden birinin karnesi iyi, öbürününki değilse nota bağlı hediye ikisini de zorlar. Birlikte seçilen bir gezi ya da yemek çoğu evde daha rahat bir yoldur."
+        },
+        {
+          "h2": "Çocuk karneyi göstermek istemiyorsa"
+        },
+        {
+          "p": "Büyük olasılıkla tepkinizden çekiniyordur. Kapıyı açık bırakın: \"Hazır olunca bakarız. Notun ne olursa olsun bu akşam birlikteyiz.\" Korkusu yoğunsa ya da okuldan uzun süredir kaçınıyorsa sınıf öğretmeni ve rehberlik servisiyle konuşun."
+        }
+      ]
+    },
+    {
+      "slug": "aliskanlik-takip-cizelgesi",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Çocuklar için alışkanlık takip çizelgesi: 30 günlük boş şablon",
+      "arama": "Alışkanlık takip çizelgesi (PDF, ücretsiz) – çocuk",
+      "ozet": "30 günlük boş alışkanlık takip çizelgesi, çocuklar için örnek alışkanlıklar ve boş kalan günlerde ne yapılacağı.",
+      "ilgili": [
+        "aliskanlik-kac-gunde",
+        "cocuk-rutin-tablosu",
+        "kitap-okuma-cizelgesi"
+      ],
+      "govde": [
+        {
+          "p": "Alışkanlık takip çizelgesi, her gün yapılan küçük bir işi işaretlemeye yarar. Çocukta bir ya da iki alışkanlıkla başlayın; çizelge doldukça değil, iş kolaylaştıkça yenisini ekleyin."
+        },
+        {
+          "indir": {
+            "dosya": "aliskanlik-takip-cizelgesi.pdf",
+            "ad": "30 günlük alışkanlık takip çizelgesi",
+            "not": "A4, tek sayfa, üç alışkanlık için yer var. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
+          "h2": "Çocuklar için örnek alışkanlıklar"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Fazla büyük",
+              "Çizelgeye yazılacak hâli"
+            ],
+            "satir": [
+              [
+                "Düzenli ol",
+                "Akşam oyuncakları kutuya koydum"
+              ],
+              [
+                "Kitap oku",
+                "Yatmadan önce 10 dakika okudum"
+              ],
+              [
+                "Sağlıklı beslen",
+                "Okula matara götürdüm"
+              ],
+              [
+                "Sorumluluk al",
+                "Çantamı akşamdan hazırladım"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Yazdığınız işin olup olmadığına ikiniz de aynı yanıtı verebiliyorsanız iyi yazılmıştır."
+        },
+        {
+          "h2": "İşareti kim koyar?"
+        },
+        {
+          "p": "Çocuk. İşten hemen sonra, kendi eliyle. İlerlemesini izleyen kişilerin hedeflerine daha çok ulaştığı 138 deneylik bir derlemede gösterildi [[Harkin2016]]. Sonuç çocuklara özgü değildir."
+        },
+        {
+          "h2": "Bir gün boş kalırsa?"
+        },
+        {
+          "p": "Boş kutuyu olduğu gibi bırakın ve ertesi gün devam edin. Yetişkinlerle yapılan bir çalışmada tek bir günü kaçırmak alışkanlığın oluşmasını belirgin biçimde bozmadı [[Lally2010]]. \"Zincir koptu, baştan başlıyoruz\" demek çocuğun hevesini kırabilir."
+        },
+        {
+          "h2": "30 gün yeter mi?"
+        },
+        {
+          "p": "Kesin bir gün sayısı yok. Aynı çalışmada süre kişiden kişiye 18 ile 254 gün arasında değişti. 30 günü bir sınav değil, birlikte bakılacak bir durak sayın: Kolaylaştı mı? Saati uygun mu? Devam mı, değişsin mi?"
+        },
+        {
+          "h2": "Ödül koymalı mı?"
+        },
+        {
+          "p": "Gerekmiyorsa koymayın; işaretin kendisi çoğu çocuğa yeter. Başlamak zor geliyorsa küçük ve yakın bir hedef seçin, sonra yavaşça kaldırın. Bunun için ödül tablosu yazısına bakabilirsiniz."
+        }
+      ],
+      "moyo": "Aynı çizelgeyi Moyo Ebeveyn'de rutin olarak kurabilirsiniz. Çocuğunuz adımı yapar, siz onaylarsınız; hangi günlerde takıldığı görünür."
+    },
+    {
+      "slug": "kitap-okuma-cizelgesi",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Kitap okuma çizelgesi: ilkokul için boş şablon",
+      "arama": "Kitap okuma çizelgesi (PDF, ücretsiz) – ilkokul",
+      "ozet": "İlkokul için boş kitap okuma çizelgesi ve çizelgenin okumayı ödeve çevirmemesi için dört küçük öneri.",
+      "ilgili": [
+        "kitap-okuma-aliskanligi",
+        "aliskanlik-takip-cizelgesi",
+        "okul-caginda-uyku"
+      ],
+      "govde": [
+        {
+          "p": "Kitap okuma çizelgesi, okunan günleri ve kitapları gösterir. Sayfa sayısı istemeyen, bir cümlelik düşünceye yer açan bir çizelge okumayı yarışa çevirmez."
+        },
+        {
+          "indir": {
+            "dosya": "kitap-okuma-cizelgesi.pdf",
+            "ad": "Kitap okuma çizelgesi",
+            "not": "A4, tek sayfa, 14 kayıt için yer var. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
+          "h2": "Çizelgede ne yazar?"
+        },
+        {
+          "liste": [
+            "Tarih",
+            "Kitabın adı",
+            "Kiminle okudu: kendisi, birlikte, kardeşine",
+            "Bir cümle ya da küçük bir çizim: \"En çok neresini sevdin?\"",
+            "Beğendi mi: gülen, düz ya da üzgün yüzü boyar"
+          ]
+        },
+        {
+          "p": "Öğretmeniniz sayfa ya da dakika istiyorsa onu ekleyin. İstemiyorsa sayı sormayın. Biten kitap sayılınca çocuk kısa kitaplara yönelebilir."
+        },
+        {
+          "h2": "Sınıfa göre küçük farklar"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Sınıf",
+              "Öneri"
+            ],
+            "satir": [
+              [
+                "1. sınıf",
+                "Siz okuyun, o bir sayfa ya da bir cümle okusun; çizsin"
+              ],
+              [
+                "2. sınıf",
+                "Sırayla okuyun; bir cümleyi birlikte yazın"
+              ],
+              [
+                "3 ve 4. sınıf",
+                "Kendisi okusun; akşam bir dakika anlatsın"
+              ]
+            ]
+          }
+        },
+        {
+          "h2": "Okumayı ödeve çevirmemek için"
+        },
+        {
+          "liste": [
+            "Kitabı o seçsin; çizgi roman ve dergi de okumadır.",
+            "Saat hep aynı olsun, süre kısa: yatmadan önce 10 dakika.",
+            "Yarım bırakılan kitabı da yazsın.",
+            "Okumayı ceza olarak kullanmayın."
+          ]
+        },
+        {
+          "p": "Doksan dokuz çalışmayı inceleyen bir derlemede boş zamanda okuma, daha iyi okuduğunu anlama ve dil becerileriyle ilişkiliydi. Araştırmacılar bunun iki yönlü olabileceğini söylüyor: okudukça gelişiyor, geliştikçe daha çok okuyor [[Mol2011]]."
+        },
+        {
+          "h2": "Kaç kitap okumalı?"
+        },
+        {
+          "p": "Bir sayı vermiyoruz. \"Bu hafta kaç akşam okudunuz?\" sorusu, \"Kaç kitap bitti?\" sorusundan daha yararlıdır. Dört akşam varsa iyi gidiyor."
+        }
+      ],
+      "moyo": "Yatmadan önce on dakika okumayı Moyo Ebeveyn'de akşam rutininin bir adımı yapabilirsiniz."
+    },
+    {
+      "slug": "sorumluluk-tablosu",
+      "kategori": "ebeveyn",
+      "tarih": "2026-12-24",
+      "baslik": "Sorumluluk tablosu: ilkokul için örnek ve boş şablon",
+      "arama": "Sorumluluk tablosu örneği (PDF, ücretsiz) – ilkokul",
+      "ozet": "Evde kimin ne yaptığını gösteren haftalık sorumluluk tablosu, 6–8 ve 9–12 yaş için örnek işler ve boş PDF.",
+      "ilgili": [
+        "yasa-gore-ev-isleri",
+        "cocuga-sorumluluk-kazandirmak",
+        "haftalik-harclik"
+      ],
+      "govde": [
+        {
+          "p": "Sorumluluk tablosu, evdeki işlerin kimde olduğunu gösterir. Rutin tablosundan farkı şudur: rutin tablosu çocuğun kendi günüdür, sorumluluk tablosu ailenin ortak işidir. Bu yüzden üzerinde büyüklerin de adı olmalı."
+        },
+        {
+          "indir": {
+            "dosya": "sorumluluk-tablosu.pdf",
+            "ad": "Haftalık aile sorumluluk tablosu",
+            "not": "A4, tek sayfa. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
+          "h2": "Örnek sorumluluk tablosu"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "İş",
+              "6–8 yaş",
+              "9–12 yaş"
+            ],
+            "satir": [
+              [
+                "Sofra",
+                "Kaşık ve peçete koyar",
+                "Sofrayı kurar ya da toplar"
+              ],
+              [
+                "Oda",
+                "Oyuncakları kutuya koyar",
+                "Yatağını toplar, çöpünü boşaltır"
+              ],
+              [
+                "Çamaşır",
+                "Çorapları eşleştirir",
+                "Kendi çamaşırını katlar"
+              ],
+              [
+                "Bitki ya da evcil hayvan",
+                "Bir büyükle su verir",
+                "Bitkinin sulama gününü izler, mamayı bir büyüğün kontrolünde verir"
+              ],
+              [
+                "Mutfak",
+                "Sebze yıkar",
+                "Basit bir kahvaltı hazırlar"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Yaş bir başlangıç noktasıdır. İşi önce birlikte yapın, sonra yanında durun, en son ona bırakın."
+        },
+        {
+          "h2": "Tabloyu kurarken"
+        },
+        {
+          "liste": [
+            "Çocuk başına bir ya da iki iş yeter.",
+            "İşi o seçsin; iki seçenek sunun.",
+            "\"Bitti\" ne demek, birlikte görün: \"Sofra tamam\" deyince masada ne olmalı?",
+            "İki haftada bir işleri değiştirin ya da değiştirmek isteyip istemediğini sorun."
+          ]
+        },
+        {
+          "h2": "Neden uğraşmaya değer?"
+        },
+        {
+          "p": "Yaklaşık 10 bin çocuğun izlendiği bir araştırmada, anaokulunda ev işlerine katılan çocukların üçüncü sınıfta kendi becerilerine ilişkin değerlendirmeleri daha olumluydu [[White2019]]. Bu bir ilişkidir; ev işinin tek başına bunu sağladığını göstermez."
+        },
+        {
+          "h2": "Yapmadığında ne olacak?"
+        },
+        {
+          "p": "Önce işi küçültün. Çoğu zaman sorun isteksizlik değil, işin büyüklüğüdür. \"Odanı topla\" yerine \"Önce kitapları rafa koy\" deyin. Yapılmayan işi sessizce siz yapmayın; akşam birlikte beş dakikada bitirin."
+        },
+        {
+          "h2": "Ev işi için harçlık verilir mi?"
+        },
+        {
+          "p": "Ailelere göre değişir. Pek çok aile günlük ortak işleri harçlıktan ayrı tutar, büyük ve ek bir iş için ödeme yapar. Hangisini seçerseniz seçin, kuralı tabloya yazın."
+        }
+      ],
+      "moyo": "Çocuğunuzun düzenli işini Moyo Ebeveyn'de bir rutin adımı yapabilirsiniz. Yaptığında işaretler, siz onaylarsınız."
+    },
+    {
+      "slug": "sosyal-oyku-nasil-yazilir",
+      "kategori": "uzman",
+      "tarih": "2026-12-24",
+      "baslik": "Sosyal öykü nedir, nasıl yazılır? Cümle türleri ve örnek",
+      "arama": "Sosyal öykü nasıl yazılır? Cümle türleri, örnek",
+      "ozet": "Sosyal öykünün tanımı, dört cümle türü, okul çağı için kısa bir örnek ve öyküyü evde aileyle kullanma adımları.",
+      "ilgili": [
+        "gorsel-cizelge-hazirlamak",
+        "once-sonra-yontemi",
+        "ev-programini-sade-tutmak"
+      ],
+      "govde": [
+        {
+          "p": "Sosyal öykü, çocuğun zorlandığı bir durumu onun gözünden, kısa ve doğru cümlelerle anlatan bir metindir. Ne olacağını, insanların ne hissedebileceğini ve çocuğun ne yapabileceğini söyler. Yaklaşımı Carol Gray geliştirdi; ilk makale 1993 tarihlidir [[Gray1993]]."
+        },
+        {
+          "h2": "Cümle türleri"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Tür",
+              "Ne yapar?",
+              "Örnek"
+            ],
+            "satir": [
+              [
+                "Betimleyici",
+                "Durumu anlatır",
+                "\"Teneffüste zil çalar.\""
+              ],
+              [
+                "Bakış açısı",
+                "Başkasının düşüncesini söyler",
+                "\"Arkadaşım oyunu bitirmek isteyebilir.\""
+              ],
+              [
+                "Yönlendirici",
+                "Çocuğun deneyebileceği şeyi söyler",
+                "\"Sıra bende mi diye sorabilirim.\""
+              ],
+              [
+                "Olumlayıcı",
+                "Ortak bir değeri vurgular",
+                "\"Sırayla oynamak herkes için güzeldir.\""
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Öykü ağırlıkla durumu anlatmalı, az yönlendirmelidir. Her cümlesi \"yapmalıyım\" diye biten metin öykü değil, kural listesidir."
+        },
+        {
+          "h2": "Kısa bir örnek: teneffüste sıra beklemek"
+        },
+        {
+          "p": "\"Teneffüste kaydırağa çok çocuk gelir. Bazen sıra olur. Sırada beklerken sıkılabilirim. Öndeki arkadaşım da kaymak istiyor. Beklerken ona kadar sayabilirim. Sıram gelince kayarım. Beklemek bazen zor ama yapabilirim.\""
+        },
+        {
+          "h2": "Yazarken"
+        },
+        {
+          "liste": [
+            "Tek durum seçin; \"arkadaşlık\" değil, \"teneffüste sıra beklemek\".",
+            "Önce gözleyin: orada gerçekten ne oluyor?",
+            "Çocuğun dil düzeyinde, birinci kişiyle yazın.",
+            "\"Her zaman\" yerine \"çoğu zaman\", \"bazen\" deyin; öykü yanlış çıkarsa güven kaybolur.",
+            "Çocuğun başardığı bir şeyi de anlatın; öykü yalnız sorun için yazılmaz."
+          ]
+        },
+        {
+          "h2": "Evde nasıl kullanılır?"
+        },
+        {
+          "p": "Aile öyküyü sakin bir anda, durumdan kısa süre önce okur. Olay sırasında ya da ceza olarak okunmaz. Bir hafta sonra ailenin tuttuğu kısa kayda bakılır: durum kaç kez yaşandı, çocuk ne yaptı?"
+        },
+        {
+          "h2": "Araştırmalar ne söylüyor?"
+        },
+        {
+          "p": "Sonuçlar karışık. Tek denekli çalışmaları inceleyen bir derlemede genel etki düşük ile tartışmalı arasında bulundu; zorlayıcı davranışı azaltmada, sosyal beceri öğretmeye göre daha iyi sonuç verdi [[Kokina2010]]. Öyküyü tek başına değil, prova ve yerinde destekle birlikte planlamak daha gerçekçidir."
+        }
+      ],
+      "moyo": "Öykünün hedefini Moyo Mercek'te bir hedef davranış olarak açabilirsiniz; ebeveyn paylaşımı onayladıysa ailenin evde tuttuğu kayıtlar o hedefin altında toplanır. 3 aileye kadar ücretsizdir."
+    },
+    {
+      "slug": "pekistirec-belirleme-formu",
+      "kategori": "uzman",
+      "tarih": "2026-12-24",
+      "baslik": "Pekiştireç türleri ve pekiştireç belirleme: örnek tablo ve form",
+      "arama": "Pekiştireç belirleme formu (PDF), türleri ve örnekler",
+      "ozet": "Birincil ve ikincil pekiştireçler, beş türün evden örnekleri, dört adımlı belirleme yolu ve yazdırılabilir pekiştireç belirleme formu.",
+      "ilgili": [
+        "sembol-pekistirme-nedir",
+        "odul-tablosu-hazirlamak",
+        "once-sonra-yontemi"
+      ],
+      "govde": [
+        {
+          "p": "Pekiştireç, ardından geldiği davranışın ileride daha sık görülmesini sağlayan şeydir. Neyin pekiştireç olduğunu liste değil, çocuğun davranışı söyler. Bu yüzden önce sorulur, sonra gözlenir, sonra denenir."
+        },
+        {
+          "indir": {
+            "dosya": "pekistirec-belirleme-formu.pdf",
+            "ad": "Pekiştireç belirleme formu",
+            "not": "A4, tek sayfa. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
+          "h2": "Pekiştireç türleri"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Tür",
+              "Evden örnek"
+            ],
+            "satir": [
+              [
+                "Yiyecek ve içecek",
+                "Sevdiği meyve (aileye danışarak, alerjisi olup olmadığını öğrenerek)"
+              ],
+              [
+                "Nesne",
+                "Çıkartma, küçük araba, boya kalemi"
+              ],
+              [
+                "Etkinlik",
+                "Birlikte kutu oyunu, parkta on dakika fazla"
+              ],
+              [
+                "Sosyal",
+                "Beşlik çakma, ne yaptığını söyleyen övgü"
+              ],
+              [
+                "Sembol",
+                "Biriktirilip değiştirilen yıldız ya da pul"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "Yiyecek gibi öğrenme gerektirmeyenlere birincil, değerini öğrenmeyle kazananlara ikincil pekiştireç denir. Okul çağında çoğu ev programı etkinlik ve sosyal pekiştireçlerle yürür; bunlar hem ucuzdur hem günlük hayatın içindedir."
+        },
+        {
+          "h2": "Dört adımda belirleme"
+        },
+        {
+          "liste": [
+            "Sorun: Çocuğa ve aileye ayrı ayrı. \"Boş kalsan ilk ne yaparsın?\"",
+            "Gözleyin: On beş dakika serbest zamanda neye gidiyor, orada ne kadar kalıyor?",
+            "Seçtirin: Beş altı seçeneği birlikte sunun, seçileni çekip kalanları yeniden sorun.",
+            "Deneyin: Seçileni hedef davranıştan hemen sonra verin. Davranış artıyorsa pekiştireçtir, artmıyorsa yalnız sevilen bir şeydir."
+          ]
+        },
+        {
+          "p": "Üçüncü adıma alanda tercih değerlendirmesi denir; buradaki, çoklu uyaran sunma yönteminin sade hâlidir. Seçileni geri koymadan sunmak, kısa sürede tutarlı bir sıralama verdi [[DeLeon1996]]. Seçenekleri ikişer ikişer sunup seçtirmek de tek tek sunmaya göre daha ayırt edici bulundu [[Fisher1992]]."
+        },
+        {
+          "h2": "Sık karşılaşılan sorunlar"
+        },
+        {
+          "liste": [
+            "Her istediğinde ulaşabildiği şey pekiştireç gücünü yitirir.",
+            "Sıralama değişir; ayda bir yeniden sorun.",
+            "Davranışla pekiştireç arasındaki süre uzadıkça bağ zayıflar.",
+            "Aile karşılayamıyorsa listeye yazmayın."
+          ]
+        },
+        {
+          "h2": "Pekiştireç ile rüşvet aynı şey mi?"
+        },
+        {
+          "p": "Hayır. Pekiştireç önceden konuşulur ve davranıştan sonra gelir. Rüşvet çoğu zaman olay sırasında, davranışı durdurmak için teklif edilir ve istenmeyen davranışı güçlendirebilir."
+        }
+      ],
+      "moyo": "Aileyle kararlaştırdığınız ödülü ebeveyn Moyo Ebeveyn'de kendisi ekler; ödül kararı ailede kalır."
+    },
+    {
+      "slug": "beceri-analizi-ornekleri",
+      "kategori": "uzman",
+      "tarih": "2026-12-24",
+      "baslik": "Beceri analizi örnekleri: el yıkama, diş fırçalama, çanta hazırlama",
+      "arama": "Beceri analizi örnekleri ve boş form (PDF)",
+      "ozet": "Üç günlük beceri için hazır basamaklar, ileri ve geri zincirleme farkı ve ailenin doldurabileceği boş beceri analizi formu.",
+      "ilgili": [
+        "ipucu-turleri",
+        "gorsel-cizelge-hazirlamak",
+        "ev-programini-sade-tutmak"
+      ],
+      "govde": [
+        {
+          "p": "Beceri analizi, bir işi sırayla yapılan küçük ve gözlenebilir basamaklara ayırmaktır. Basamak sayısını işin kendisi değil çocuk belirler: takıldığı yerde basamak ikiye bölünür, akıcı yaptığı yerde birleşir."
+        },
+        {
+          "indir": {
+            "dosya": "beceri-analizi-formu.pdf",
+            "ad": "Beceri analizi kayıt formu",
+            "not": "A4, tek sayfa, 10 basamak ve 7 gün. Kayıt ya da e-posta istemez."
+          }
+        },
+        {
+          "h2": "Üç örnek"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Basamak",
+              "El yıkama",
+              "Diş fırçalama",
+              "Çanta hazırlama"
+            ],
+            "satir": [
+              [
+                "1",
+                "Musluğu açar",
+                "Fırçayı alır",
+                "Yarının programına bakar"
+              ],
+              [
+                "2",
+                "Ellerini ıslatır",
+                "Macunu sürer",
+                "Kitapları koyar"
+              ],
+              [
+                "3",
+                "Sabunu alır",
+                "Dış yüzleri fırçalar",
+                "Defterleri koyar"
+              ],
+              [
+                "4",
+                "Avuç, parmak arası ve üstünü ovar",
+                "İç yüzleri fırçalar",
+                "Kalem kutusunu koyar"
+              ],
+              [
+                "5",
+                "Durular",
+                "Çiğneme yüzeyini fırçalar",
+                "Biten ödevi koyar"
+              ],
+              [
+                "6",
+                "Musluğu kapatır",
+                "Tükürür",
+                "Fermuarı kapatır"
+              ],
+              [
+                "7",
+                "Kurular",
+                "Fırçayı yıkayıp yerine koyar",
+                "Kapının yanına bırakır"
+              ]
+            ]
+          }
+        },
+        {
+          "h2": "Basamakları nasıl çıkarırsınız?"
+        },
+        {
+          "liste": [
+            "İşi kendiniz yapın ve her hareketi yazın.",
+            "İşi iyi yapan bir yaşıtı izleyin.",
+            "Çocuğu bir kez yardım etmeden izleyin; nerede durduğunu işaretleyin.",
+            "Evdeki malzemeyle deneyin: pompalı sabunla kalıp sabunun basamakları aynı değildir."
+          ]
+        },
+        {
+          "h2": "İleri mi, geri zincirleme mi?"
+        },
+        {
+          "p": "İleri zincirlemede ilk basamaktan başlanır. Geri zincirlemede yetişkin işi sona kadar getirir, çocuk son basamağı yapar ve işi kendisi bitirmiş olur. İleri zincirlemede de kalan basamakları yetişkin tamamlar. İkisini karşılaştıran küçük bir çalışmada çocuklar her iki yolla da öğrendi. Yöntemlerden biri herkes için daha hızlı çıkmadı, çocuklar da belirgin bir tercih göstermedi [[Slocum2011]]."
+        },
+        {
+          "p": "Seçerken aileyi düşünün. Sabah vakti darsa geri zincirleme daha kolay uygulanabilir: işin çoğunu yetişkin yapar, son adım çocukta kalır."
+        },
+        {
+          "h2": "Aileye nasıl verilir?"
+        },
+        {
+          "p": "Formu yedi basamakla değil, çocuğun o an çalıştığı bir iki basamakla verin. Kayıt için üç işaret yeter: kendisi yaptı, yardımla yaptı, yapmadı."
+        }
+      ],
+      "moyo": "Basamakları Moyo Mercek'te bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. 3 aileye kadar ücretsizdir."
+    },
+    {
+      "slug": "ipucu-turleri",
+      "kategori": "uzman",
+      "tarih": "2026-12-24",
+      "baslik": "İpucu türleri ve ipucunu azaltma: evde uygulanabilir bir sıra",
+      "arama": "İpucu türleri: sözel, işaret, model olma, fiziksel ipucu",
+      "ozet": "Sözel, görsel, işaret, model olma ve fiziksel ipucunun örnekleri, ipucunu azaltmanın iki yolu ve aileye verilecek kısa yönerge.",
+      "ilgili": [
+        "beceri-analizi-ornekleri",
+        "gorsel-cizelge-hazirlamak",
+        "hatirlatmadan-yapmak"
+      ],
+      "govde": [
+        {
+          "p": "İpucu, çocuğun doğru davranışı göstermesi için verilen geçici yardımdır. Önemli sözcük \"geçici\": verilirken nasıl azaltılacağı da planlanmayan ipucu, çocuğun beklediği bir adıma dönüşür."
+        },
+        {
+          "h2": "Beş ipucu türü"
+        },
+        {
+          "tablo": {
+            "bas": [
+              "Tür",
+              "Diş fırçalamadan örnek"
+            ],
+            "satir": [
+              [
+                "Sözel",
+                "\"Sırada ne var?\""
+              ],
+              [
+                "Görsel",
+                "Aynanın yanındaki resimli kart"
+              ],
+              [
+                "İşaret",
+                "Parmakla fırçayı göstermek"
+              ],
+              [
+                "Model olma",
+                "Yanında kendi dişini fırçalamak"
+              ],
+              [
+                "Fiziksel",
+                "Elini hafifçe yönlendirmek; çocuğun rızası ve rahatlığı gözetilerek"
+              ]
+            ]
+          }
+        },
+        {
+          "h2": "İpucunu azaltmanın iki yolu"
+        },
+        {
+          "liste": [
+            "Çoktan aza: Gereken en yoğun yardımla başlanır, başarı geldikçe azaltılır. Yeni beceride kullanışlıdır.",
+            "Azdan çoğa: Önce beklenir, gerekirse küçük bir ipucu, sonra bir üstü verilir. Bir kısmını bilen çocukta kullanışlıdır."
+          ]
+        },
+        {
+          "p": "İki yolu karşılaştıran küçük bir çalışmada çoktan aza daha az hatayla, azdan çoğa ise bazı çocuklarda daha hızlı öğretti. Çoktan aza yöntemine kısa bir bekleme eklenince öğrenme, daha az hatayla neredeyse azdan çoğa kadar hızlı oldu [[Libby2008]]."
+        },
+        {
+          "h2": "Neden sözel ipucuna dikkat?"
+        },
+        {
+          "p": "Evde en kolay verilen ve en zor geri çekilen ipucu sözdür. \"Dişini fırçala\" cümlesi her akşam söylenirse çocuk fırçayı değil cümleyi bekler. Mümkünse sözü resimli karta ya da işarete çevirin."
+        },
+        {
+          "h2": "Aileye verilecek kısa yönerge"
+        },
+        {
+          "liste": [
+            "Önce beş saniye bekleyin.",
+            "Yapmadıysa karta işaret edin.",
+            "Hâlâ yapmadıysa tek cümle söyleyin.",
+            "Yine başlamadıysa yanında kendiniz yaparak gösterin.",
+            "Yaptığında ne yaptığını söyleyin: \"Karta baktın ve başladın.\"",
+            "Hangi yardımla yaptığını bir harfle yazın: K kendisi, İ işaret, S söz, M model."
+          ]
+        },
+        {
+          "p": "Bir haftalık harfler, \"daha çok hatırlatıyorum galiba\" cümlesinden çok şey anlatır: yardım azalıyor mu, hangi basamakta takılıyor?"
+        }
+      ],
+      "moyo": "Moyo Ebeveyn'in hatırlatması ve Moyo Oyun'daki resimli adım, evde sözel ipucunun yerini alabilecek iki seçenektir."
     }
   ],
   "kaynaklar": {
@@ -3176,6 +4418,397 @@
       "kunye": "Morris, A. S., Silk, J. S., Steinberg, L., Myers, S. S., & Robinson, L. R. (2007). The role of the family context in the development of emotion regulation. *Social Development, 16*(2), 361–388.",
       "doi": "10.1111/j.1467-9507.2007.00389.x",
       "pmid": "19756175"
+    },
+    "Mueller1998": {
+      "kunye": "Mueller, C. M., & Dweck, C. S. (1998). Praise for intelligence can undermine children's motivation and performance. *Journal of Personality and Social Psychology, 75*(1), 33–52.",
+      "doi": "10.1037/0022-3514.75.1.33",
+      "pmid": "9686450"
+    },
+    "Patall2008": {
+      "kunye": "Patall, E. A., Cooper, H., & Robinson, J. C. (2008). Parent involvement in homework: A research synthesis. *Review of Educational Research, 78*(4), 1039–1101.",
+      "doi": "10.3102/0034654308325185"
+    },
+    "Harkin2016": {
+      "kunye": "Harkin, B., Webb, T. L., Chang, B. P. I., Prestwich, A., Conner, M., Kellar, I., Benn, Y., & Sheeran, P. (2016). Does monitoring goal progress promote goal attainment? A meta-analysis of the experimental evidence. *Psychological Bulletin, 142*(2), 198–229.",
+      "doi": "10.1037/bul0000025"
+    },
+    "Gollwitzer2006": {
+      "kunye": "Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. *Advances in Experimental Social Psychology, 38*, 69–119.",
+      "doi": "10.1016/S0065-2601(06)38002-1"
+    },
+    "Pinquart2017": {
+      "kunye": "Pinquart, M. (2017). Associations of parenting dimensions and styles with externalizing problems of children and adolescents: An updated meta-analysis. *Developmental Psychology, 53*(5), 873–932.",
+      "doi": "10.1037/dev0000295",
+      "pmid": "28459276"
+    },
+    "Gray1993": {
+      "kunye": "Gray, C. A., & Garand, J. D. (1993). Social stories: Improving responses of students with autism with accurate social information. *Focus on Autistic Behavior, 8*(1), 1–10.",
+      "doi": "10.1177/108835769300800101"
+    },
+    "Kokina2010": {
+      "kunye": "Kokina, A., & Kern, L. (2010). Social Story interventions for students with autism spectrum disorders: A meta-analysis. *Journal of Autism and Developmental Disorders, 40*(7), 812–826.",
+      "doi": "10.1007/s10803-009-0931-0",
+      "pmid": "20054628"
+    },
+    "DeLeon1996": {
+      "kunye": "DeLeon, I. G., & Iwata, B. A. (1996). Evaluation of a multiple-stimulus presentation format for assessing reinforcer preferences. *Journal of Applied Behavior Analysis, 29*(4), 519–533.",
+      "doi": "10.1901/jaba.1996.29-519",
+      "pmid": "8995834"
+    },
+    "Fisher1992": {
+      "kunye": "Fisher, W., Piazza, C. C., Bowman, L. G., Hagopian, L. P., Owens, J. C., & Slevin, I. (1992). A comparison of two approaches for identifying reinforcers for persons with severe and profound disabilities. *Journal of Applied Behavior Analysis, 25*(2), 491–498.",
+      "doi": "10.1901/jaba.1992.25-491",
+      "pmid": "1634435"
+    },
+    "Slocum2011": {
+      "kunye": "Slocum, S. K., & Tiger, J. H. (2011). An assessment of the efficiency of and child preference for forward and backward chaining. *Journal of Applied Behavior Analysis, 44*(4), 793–805.",
+      "doi": "10.1901/jaba.2011.44-793",
+      "pmid": "22219530"
+    },
+    "Libby2008": {
+      "kunye": "Libby, M. E., Weiss, J. S., Bancroft, S., & Ahearn, W. H. (2008). A comparison of most-to-least and least-to-most prompting on the acquisition of solitary play skills. *Behavior Analysis in Practice, 1*(1), 37–43.",
+      "doi": "10.1007/BF03391719",
+      "pmid": "22477678"
+    },
+    "AppleEkran": {
+      "kunye": "Apple Destek. Çocuğunuzun iPhone veya iPad'ini yönetmek için Ekran Süresi'ni kullanma. 24 Aralık 2026'da okundu.",
+      "url": "https://support.apple.com/tr-tr/108806"
+    },
+    "GoogleEkran": {
+      "kunye": "Google For Families Yardım. Çocuğunuzun ekran başında kalma süresini yönetme. 24 Aralık 2026'da okundu.",
+      "url": "https://support.google.com/families/answer/7103340?hl=tr"
+    },
+    "MEBTakvim": {
+      "kunye": "Millî Eğitim Bakanlığı. 2026-2027 eğitim öğretim yılı çalışma takvimi.",
+      "url": "https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-calisma-takvimi-aciklandi/haber/41057/tr"
+    },
+    "GoogleKurulum": {
+      "kunye": "Google For Families Yardım. Family Link'i kullanmaya başlama. 24 Aralık 2026'da okundu.",
+      "url": "https://support.google.com/families/answer/7101025?hl=tr"
     }
+  },
+  "sablonlar": {
+    "title": "Ücretsiz çizelge ve tablo şablonları (PDF): rutin, ödev, ödül | Moyo",
+    "aciklama": "Yazdırılabilir 13 şablon: rutin, ödül, ödev, kitap okuma, alışkanlık, diş fırçalama ve sorumluluk çizelgeleri; uzmanlar için formlar.",
+    "og_baslik": "Yazdırılabilir çizelgeler ve formlar",
+    "og_aciklama": "Aileler ve uzmanlar için 13 ücretsiz PDF. Kayıt ve e-posta istemez.",
+    "etiket": "Şablonlar",
+    "h1": "Yazdırın, buzdolabına asın, bugün başlayın",
+    "giris": "Ev, okul ve seans için A4 çizelgeler ve formlar. Siyah beyaz yazıcıda da okunur. Hepsi ücretsiz; kayıt ya da e-posta istemez.",
+    "secim_bas": "Hangisiyle başlamalı?",
+    "secim": [
+      [
+        "Sabahlar telaşlı geçiyor",
+        "Rutin tablosu ya da resimli rutin kartları"
+      ],
+      [
+        "Tek bir davranışı desteklemek istiyorum",
+        "Ödül tablosu"
+      ],
+      [
+        "Ödevler unutuluyor",
+        "Ödev takip çizelgesi"
+      ],
+      [
+        "Ev işlerini paylaşmak istiyoruz",
+        "Sorumluluk tablosu"
+      ],
+      [
+        "Yeni bir alışkanlık deniyoruz",
+        "Alışkanlık takip çizelgesi"
+      ],
+      [
+        "Telefon ve tablet yüzünden tartışıyoruz",
+        "Aile teknoloji sözleşmesi"
+      ]
+    ],
+    "secim_not": "Aynı anda tek çizelgeyle başlayın. İki üç hafta sonra birlikte bakın: işe yaradıysa sürdürün, yaramadıysa küçültün ya da kaldırın.",
+    "gruplar": [
+      [
+        "Ev ve okul için",
+        "ev",
+        [
+          [
+            "Rutin tablosu",
+            "Günün bir bölümü için yedi satırlık haftalık tablo.",
+            "cocuk-rutin-tablosu",
+            "rutin-tablosu"
+          ],
+          [
+            "Ödül tablosu",
+            "Tek davranış, yirmi kutu, yakın bir hedef.",
+            "odul-tablosu-hazirlamak",
+            "odul-tablosu"
+          ],
+          [
+            "Ödev takip çizelgesi",
+            "Ne verildi, ne zamana, bitti mi, çantada mı?",
+            "odev-takip-cizelgesi",
+            "odev-takip-cizelgesi"
+          ],
+          [
+            "Haftalık çalışma programı",
+            "Kısa çalışma, kısa mola ve oyun saatleri.",
+            "ilkokul-ders-calisma-programi",
+            "ders-calisma-programi"
+          ],
+          [
+            "Kitap okuma çizelgesi",
+            "Sayfa sayısı değil, en sevilen yer.",
+            "kitap-okuma-cizelgesi",
+            "kitap-okuma-cizelgesi"
+          ],
+          [
+            "Alışkanlık takip çizelgesi",
+            "Üç alışkanlık, otuz gün.",
+            "aliskanlik-takip-cizelgesi",
+            "aliskanlik-takip-cizelgesi"
+          ],
+          [
+            "Diş fırçalama çizelgesi",
+            "Sabah ve akşam, dört hafta.",
+            "dis-fircalama-aliskanligi",
+            "dis-fircalama-cizelgesi"
+          ],
+          [
+            "Sorumluluk tablosu",
+            "Evde hangi iş kimde? Büyükler de yazılır.",
+            "sorumluluk-tablosu",
+            "sorumluluk-tablosu"
+          ],
+          [
+            "Aile teknoloji sözleşmesi",
+            "Telefon ve tablet için birlikte yazılan altı karar.",
+            "aile-teknoloji-sozlesmesi",
+            "aile-teknoloji-sozlesmesi"
+          ],
+          [
+            "Duygu termometresi",
+            "Beş basamak: bedenim nasıl, bana ne iyi gelir?",
+            "duyguyu-adlandirmak",
+            "duygu-termometresi"
+          ]
+        ]
+      ],
+      [
+        "Uzmanlar için",
+        "uzman",
+        [
+          [
+            "ABC kayıt formu",
+            "Öncesi, davranış, sonrası: evde ve okulda.",
+            "abc-kaydi-nedir",
+            "abc-kayit-formu"
+          ],
+          [
+            "Pekiştireç belirleme formu",
+            "Sor, gözle, seçtir; üç denemeli sıralama.",
+            "pekistirec-belirleme-formu",
+            "pekistirec-belirleme-formu"
+          ],
+          [
+            "Beceri analizi kayıt formu",
+            "On basamak, yedi gün, ipucu harfleri.",
+            "beceri-analizi-ornekleri",
+            "beceri-analizi-formu"
+          ]
+        ]
+      ]
+    ],
+    "kart_bas": "Resimli rutin kartları",
+    "kart": "Sabah, okul sonrası ve akşam adımlarını resimlerle seçin, sıralayın ve yazdırın."
+  },
+  "sozluk": {
+    "title": "Davranış, rutin ve alışkanlık terimleri sözlüğü | Moyo",
+    "aciklama": "Pekiştireç, sembol pekiştirme, ABC kaydı, ipucu, beceri analizi ve daha fazlası: 26 terim, kısa tanım ve evden örnek.",
+    "og_baslik": "Davranış ve rutin terimleri sözlüğü",
+    "og_aciklama": "26 terim, sade tanım ve evden bir örnek.",
+    "etiket": "Sözlük",
+    "h1": "Uzmanın kullandığı sözcük evde ne demek?",
+    "giris": "Aileler ve alana yeni başlayanlar için sade tanımlar. Her terimin altında evden bir örnek var.",
+    "terimler": [
+      [
+        "abc-kaydi",
+        "ABC kaydı",
+        "Bir davranışın hemen öncesini, davranışın kendisini ve hemen sonrasını sırayla yazma yöntemi.",
+        "\"Tablet kapandı, bağırdı, beş dakika daha verildi.\"",
+        "abc-kaydi-nedir"
+      ],
+      [
+        "aile-medya-plani",
+        "Aile medya planı",
+        "Evde ekranın nerede, ne zaman ve nasıl kullanılacağına ailenin birlikte verdiği kararlar.",
+        "Sofrada ve yatak odasında cihaz yok.",
+        "aile-medya-plani"
+      ],
+      [
+        "aliskanlik",
+        "Alışkanlık",
+        "Aynı ortamda tekrarlana tekrarlana az düşünerek yapılmaya başlanan davranış.",
+        "Eve girince ayakkabıyı rafa koymak.",
+        "aliskanlik-kac-gunde"
+      ],
+      [
+        "beceri-analizi",
+        "Beceri analizi",
+        "Bir işi sırayla yapılan küçük, gözlenebilir basamaklara ayırma.",
+        "El yıkamayı yedi basamağa bölmek.",
+        "beceri-analizi-ornekleri"
+      ],
+      [
+        "birincil-pekistirec",
+        "Birincil pekiştireç",
+        "Değeri öğrenmeye bağlı olmayan pekiştireç; yiyecek ve içecek gibi.",
+        "Susayınca içilen su.",
+        "pekistirec-belirleme-formu"
+      ],
+      [
+        "davranis-kaydi",
+        "Davranış kayıt formu",
+        "Seçilen bir davranışın ne sıklıkta ya da ne kadar süre görüldüğünü yazmaya yarayan form.",
+        "\"Akşam yemeğinde kaç kez masadan kalktı?\"",
+        "davranis-kayit-formu"
+      ],
+      [
+        "ozellestirilmis-ovgu",
+        "Davranışı söyleyen övgü",
+        "Yalnız \"aferin\" demek yerine beğenilen davranışı açıkça söyleme.",
+        "\"Çantanı söylemeden hazırladın.\"",
+        "ovgu-ve-odul-birlikte"
+      ],
+      [
+        "degisim-orani",
+        "Değişim oranı",
+        "Sembol pekiştirmede kaç sembolün hangi ödüle denk geldiği.",
+        "Üç yıldız, birlikte bir kutu oyunu.",
+        "sembol-pekistirme-nedir"
+      ],
+      [
+        "sonuc",
+        "Doğal sonuç",
+        "Kimse eklemeden, davranışın kendisinden doğan sonuç.",
+        "Boya kalemlerini unutursan resmi kurşun kalemle yaparsın.",
+        "ceza-yerine-ne-yapmali"
+      ],
+      [
+        "duyguyu-adlandirma",
+        "Duyguyu adlandırma",
+        "Çocuğun yaşadığı duyguyu yargılamadan sözle söyleme.",
+        "\"Oyun bitti, hayal kırıklığına uğradın.\"",
+        "duyguyu-adlandirmak"
+      ],
+      [
+        "ev-programi",
+        "Ev programı",
+        "Uzmanın önerdiği, ailenin iki görüşme arasında evde uyguladığı küçük işler.",
+        "Her akşam beş dakikalık tek bir çalışma.",
+        "ev-programini-sade-tutmak"
+      ],
+      [
+        "geri-zincirleme",
+        "Geri zincirleme",
+        "Bir beceriyi son basamağından başlayarak öğretme; işi çocuk bitirir.",
+        "Fermuarı siz takarsınız, o çeker.",
+        "beceri-analizi-ornekleri"
+      ],
+      [
+        "gorsel-cizelge",
+        "Görsel çizelge",
+        "Günün ya da bir işin adımlarını resimlerle sırayla gösteren çizelge.",
+        "Banyoda dört resimli akşam adımı.",
+        "gorsel-cizelge-hazirlamak"
+      ],
+      [
+        "hedef-davranis",
+        "Hedef davranış",
+        "Üzerinde çalışılan, görülebilir ve sayılabilir biçimde yazılmış davranış.",
+        "\"Uslu olmak\" değil, \"yemek bitene kadar masada oturmak\".",
+        "davranis-kayit-formu"
+      ],
+      [
+        "zincirleme",
+        "İleri zincirleme",
+        "Bir beceriyi ilk basamağından başlayarak öğretme. Çocuk o basamağı yapar, kalanını yetişkin tamamlar; öğrendikçe sıradaki basamak eklenir.",
+        "Önce yalnız fırçayı alır; onu kendisi yapınca macun sürmeye geçilir.",
+        "beceri-analizi-ornekleri"
+      ],
+      [
+        "ipucu",
+        "İpucu",
+        "Çocuğun doğru davranışı göstermesi için verilen, zamanla azaltılan yardım.",
+        "Sözle söylemek yerine resimli kartı göstermek.",
+        "ipucu-turleri"
+      ],
+      [
+        "siliklestirme",
+        "İpucunu silikleştirme",
+        "Yardımı adım adım azaltarak davranışın kendi başına yapılmasını sağlama.",
+        "Önce söz, sonra işaret, sonra yalnız bekleme.",
+        "ipucu-turleri"
+      ],
+      [
+        "olumlu-pekistirme",
+        "Olumlu pekiştirme",
+        "Davranıştan sonra ortama bir şey eklenmesi ve davranışın bu yüzden artması.",
+        "Sofrayı kurunca gelen teşekkür, ertesi gün yine kurması.",
+        "sembol-pekistirme-nedir"
+      ],
+      [
+        "olumsuz-pekistirme",
+        "Olumsuz pekiştirme",
+        "Davranıştan sonra rahatsız eden bir şeyin kalkması ve davranışın bu yüzden artması. Ceza demek değildir.",
+        "Kemeri takınca uyarı sesinin susması.",
+        "sembol-pekistirme-nedir"
+      ],
+      [
+        "niyet-plani",
+        "\"Olursa, yaparım\" planı",
+        "Bir işin ne zaman ve nerede yapılacağını önceden tek cümleyle bağlama.",
+        "\"Dişimi fırçalayınca matarayı çantaya koyarım.\"",
+        "unutkan-cocuk"
+      ],
+      [
+        "once-sonra",
+        "Önce–sonra yöntemi",
+        "Az istenen işi, hemen arkasından gelecek sevilen etkinliğe bağlama. Alanda Premack ilkesi olarak da geçer.",
+        "\"Önce diş, sonra kitap.\"",
+        "once-sonra-yontemi"
+      ],
+      [
+        "pekistirec",
+        "Pekiştireç",
+        "Ardından geldiği davranışın ileride daha sık görülmesini sağlayan şey. Ödülden farkı, işe yaradığının davranıştan anlaşılmasıdır.",
+        "Çıkartma davranışı artırmadıysa o çocuk için pekiştireç değildir.",
+        "pekistirec-belirleme-formu"
+      ],
+      [
+        "rutin",
+        "Rutin",
+        "Her gün benzer saatte ve aynı sırayla yapılan işler dizisi.",
+        "Banyo, pijama, diş, kitap.",
+        "cocuk-rutin-tablosu"
+      ],
+      [
+        "mola",
+        "Sakinleşme köşesi",
+        "Çocuğun zorlandığında kendi isteğiyle gidip yatışabildiği, ceza için kullanılmayan yer.",
+        "Minder, kitap ve bir duygu kartı.",
+        "duygu-duzenleme-sakinlesme-kosesi"
+      ],
+      [
+        "sembol-pekistirme",
+        "Sembol pekiştirme (token ekonomisi)",
+        "Davranıştan hemen sonra verilen, sonra istenen bir şeyle değiştirilen simgelere dayanan düzen.",
+        "Kavanozda biriken pullar.",
+        "sembol-pekistirme-nedir"
+      ],
+      [
+        "sosyal-oyku",
+        "Sosyal öykü",
+        "Zorlanılan bir durumu çocuğun gözünden kısa ve doğru cümlelerle anlatan metin.",
+        "Teneffüste sıra beklemeyi anlatan altı cümle.",
+        "sosyal-oyku-nasil-yazilir"
+      ]
+    ]
   }
 }
