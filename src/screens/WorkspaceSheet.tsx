@@ -102,7 +102,6 @@ function WorkspaceSheetBody({ me, onClose }: { me: ClinicianMe; onClose: () => v
                 </View>
               </View>
             )}
-            <Text style={[styles.itemSub, { marginTop: 12, fontSize: 13 }]}>Danışanlar, davetler, notlar ve seanslar seçili hesaba aittir; hesaplar birbirini görmez.</Text>
           </>
         )}
       </View>

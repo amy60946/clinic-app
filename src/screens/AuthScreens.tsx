@@ -9,6 +9,7 @@ import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
 import { APP_AUTH_URL, appLinkFor, linkCopy } from '../lib/authLink';
 import { WEAK_PASSWORD_RULE } from '../lib/authErrors';
 import { signupVersions, openLegal } from '../lib/legal';
+import CookieLink from '../components/CookieLink';
 import { useSocialOn } from '../lib/googleAuth';
 import AppleButton from '../components/AppleButton';
 import { googleName } from '../lib/accountKind';
@@ -42,6 +43,7 @@ function Layout({ title, subtitle, onBack, children }: {
             <Text style={styles.title}>{title}</Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
             <View style={{ gap: 12, marginTop: 24 }}>{children}</View>
+            <CookieLink />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

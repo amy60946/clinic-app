@@ -244,9 +244,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
           </Pressable>
         )}
       </View>
-      <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; eklerse çocuğun listesine düşer.</Text>
       {!q && recRows.length > 0 && (
-        <View style={{ marginBottom: 6 }}>
+        <View style={{ marginTop: 12, marginBottom: 6 }}>
           <RecCard surface="plan" rows={recRows} onHide={hideRec} testID="plan-recs"
             info="Hedef davranışlardan, ailedeki adımların son 14 gününden ve önceki önerilerden bu cihazda hesaplanır." />
         </View>

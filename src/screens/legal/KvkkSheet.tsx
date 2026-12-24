@@ -56,7 +56,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
             : (
               <>
                 <Text style={styles.body}>
-                  Kişisel verilerinle ilgili taleplerini buradan iletebilirsin. En geç 30 gün içinde, ücretsiz yanıt veririz. Yanıt {email} adresine gelir.{' '}
+                  Yanıt {email} adresine gelir.{' '}
                   <InlineLink onPress={() => openLegal('kvkk-basvuru')}>Başvuru usulü</InlineLink>
                 </Text>
 
@@ -87,10 +87,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
 
                 <Label>{kind && KVKK_NEEDS_DETAIL.includes(kind) ? 'Açıklama' : 'Açıklama (isteğe bağlı)'}</Label>
                 <Input value={detail} onChangeText={setDetail} multiline maxLength={2000}
-                  placeholder="Talebini kısaca yaz. Gerekmedikçe sağlık bilgisi ya da başka birinin kişisel bilgisini yazma." />
-                <Text style={[styles.small, { marginTop: 8 }]}>
-                  Başvurun hesabına bağlıdır; kimliğini ayrıca kanıtlaman gerekmez. Bazı taleplerde e-posta adresine bir doğrulama bağlantısı gönderebiliriz.
-                </Text>
+                  placeholder="Talebini kısaca yaz." />
                 <View style={{ marginTop: 12 }}><Cta label="Başvuruyu gönder" onPress={submit} busy={busy} disabled={!kind} /></View>
 
                 {list.length > 0 && (

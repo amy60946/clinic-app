@@ -312,10 +312,6 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                 // kutusunda; burada tek satır, altında Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik bağlantıları.
                 <>
                   <Text style={styles.legal}>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</Text>
-                  {/* hukuk/50 §6.2 son cümle (Koordinatör iletisi 14 Aralık 2026); sayı sunucudan (family_limit), yoksa FREE_FAMILIES */}
-                  <Text style={[styles.legal, { marginTop: 6 }]}>
-                    Üyelik bitince ücretsiz plana dönersin: ilk bağlanan {me.family_limit ?? FREE_FAMILIES} aile açık kalır, öteki aileler kilitlenir; verilerin silinmez.
-                  </Text>
                 </>
               )}
             </>

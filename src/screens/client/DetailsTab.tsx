@@ -37,7 +37,6 @@ export default function DetailsTab({ client, me, data, team, onTeamAccess, onRev
       <Label>Paylaşım</Label>
       <Card style={{ gap: 8 }}>
         <Row k="Ebeveyn onayı" v={dateText(client.consent_at)} />
-        <Text style={styles.small}>Ebeveyn paylaşımı Moyo'dan istediği an durdurabilir; o an erişimin biter.</Text>
       </Card>
 
       {(team.length > 1 || !!responsible) && (

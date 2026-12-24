@@ -38,8 +38,7 @@ export const INVITE_HELP = [
   HAS_BASE
     ? 'Ebeveyn e-postadaki bağlantıyla Moyo\'yu yükler ve kayıt olur.'
     : 'Ebeveyn Moyo\'yu yükler ve e-postadaki 6 karakterlik kodu yazar.',
-  'Ebeveyn daveti onaylar ve paylaşacağı çocuğu seçer. Paylaşımı istediği zaman durdurabilir.',
-  'Çocuğun adını ve yaş grubunu yalnız daveti kabul eden ebeveyn görür.',
+  'Ebeveyn daveti onaylar ve paylaşacağı çocuğu seçer.',
   'Davet 3 gün geçerlidir. Bu sürede e-postayı yeniden gönderebilir ya da daveti iptal edebilirsin.',
   'E-posta gönderilemezse yedek davet kodu görünür. Bu kodu ebeveyne kendin iletirsin.',
   'Aile bağlanınca rutin önerilerini ve hedef davranışları danışanın sayfasında hazırlarsın.',

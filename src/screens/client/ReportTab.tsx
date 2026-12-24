@@ -268,11 +268,10 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
 
       {t && view === 'u' && (
         <>
-          <Label>Uzman yorumu</Label>
+          <Label>Uzman yorumu (yalnız baskıda)</Label>
           <Card style={{ gap: 8 }}>
             <TextInput value={clinicianNote} onChangeText={setClinicianNote} multiline maxLength={3000} placeholder="Klinik görüşün ve kararların. Boş bırakırsan raporda elle yazmak için satır kalır."
               placeholderTextColor={colors.muted} accessibilityLabel="Uzman yorumu" testID="report-clinician-note" style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]} />
-            <Text style={styles.small}>Yalnız yazdırdığın uzman raporunda yer alır. Kaydedilmez, aileye gitmez.</Text>
           </Card>
         </>
       )}

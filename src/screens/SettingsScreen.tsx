@@ -17,6 +17,7 @@ import { LayoutToggle, isPad, tabletLabel, useLayout } from '../lib/layout';
 import TeamCard, { PersonalCodeCard } from './TeamCard';
 import { WorkspaceSheet, PERSONAL_LABEL } from './WorkspaceSheet';
 import { NudgeSettings } from './NudgeParts';
+import CookieLink from '../components/CookieLink';
 import { useMarketingConsent } from '../lib/marketingConsent';
 import InvitesCard from './invite/InvitesCard';
 import PasswordChange from './PasswordChange';
@@ -236,6 +237,7 @@ export default function SettingsScreen({
         <Text style={styles.deleteText}>Hesabı sil</Text>
       </Pressable>
       {!!email && <Text style={styles.foot}>{`Giriş: ${email}`}</Text>}
+      <CookieLink />
     </>
   );
 
