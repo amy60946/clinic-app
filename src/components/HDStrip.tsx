@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { colors } from '../theme';
 import { tick } from '../lib/haptics';
-import { stripDayText, stripValue, stripUnit, stripCaption, type BehaviorStrip } from '../lib/behaviorStrip';
+import { NO_VALUE_DK, stripDayText, stripValue, stripUnit, stripCaption, type BehaviorStrip } from '../lib/behaviorStrip';
 
 // HD1 hedef davranış gösterimi (kullanıcı kararı 15 Aralık 2026; çizim tools/tasarim-alternatif/hd/gen.py): büyük sayı + gün şeridi.
 // Her gün bir sütun: sayımda her olay bir kutu (alttan üste, en çok 4; fazlası "+"), süre türünde sütun boyu dakika (0–30 dk sabit
@@ -105,10 +105,10 @@ export function HDLegend({ kind, today }: { kind: BehaviorStrip['kind']; today?:
     </View>
   );
   return (
-    <View style={st.legend} accessible accessibilityLabel={`Açıklama: ${kind === 'dk' ? 'sütun boyu dakika, en çok 30' : 'her kutu bir olay'}; nokta "Bugün olmadı", 0 olay; kısa çizgi kayıt yok${today === false ? '' : '; kesikli çerçeve bugün, sayılmaz'}.`}>
+    <View style={st.legend} accessible accessibilityLabel={`Açıklama: ${kind === 'dk' ? 'sütun boyu dakika, en çok 30' : 'her kutu bir olay'}; nokta "Bugün olmadı", 0 olay; kısa çizgi ${kind === 'dk' ? NO_VALUE_DK : 'kayıt yok'}${today === false ? '' : '; kesikli çerçeve bugün, sayılmaz'}.`}>
       {kind === 'dk' ? item(<HDMark kind="dk" v={10} mini />, 'süre: boy = dakika') : item(<HDMark kind="n" v={1} />, 'bir olay')}
       {item(<HDMark kind={kind} v={0} />, '"Bugün olmadı" · 0 olay')}
-      {item(<HDMark kind={kind} v={null} />, 'kayıt yok')}
+      {item(<HDMark kind={kind} v={null} />, kind === 'dk' ? NO_VALUE_DK : 'kayıt yok')}
       {today !== false && item(<HDMark kind={kind} v={null} today mini />, 'bugün, sayılmaz')}
     </View>
   );

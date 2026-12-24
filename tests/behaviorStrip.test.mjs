@@ -42,6 +42,10 @@ test('HD1: süre türünde olay başına ortalama dakika; artırılacak davranı
   const s = behaviorStrip('duration', incs, new Set(), d(50), today, true);
   assert.equal(s.kind, 'dk'); assert.equal(s.last, 12); assert.equal(s.prev, 22); assert.equal(s.lastEvents, 4); assert.equal(s.lastTimed, 3);
   assert.match(stripCaption(s), /\(4 olay, 3 tanesinde süre\)/);
+  // süresi yazılmamış olayın günü "kayıt yok" sayılmaz: 14 günün 4'ünde kayıt var, 10'u boş
+  assert.equal(s.missing, 10); assert.match(stripCaption(s), / · 10 gün kayıt yok$/);
+  assert.match(stripAlt('Yatma', s), /3 Aralık Perşembe: olay var, süre yazılmamış/);
+  assert.match(stripAlt('Yatma', s), /4 Aralık Cuma: kayıt yok/);
   assert.equal(stripValue(s), '12 dk'); assert.equal(s.tag, 'Olumlu · kısalıyor');
   const u = behaviorStrip('abc', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 18, 20].map((k) => inc(k)), new Set(), d(40), today, false);
   assert.equal(u.tag, 'Olumlu · artıyor');
@@ -53,4 +57,12 @@ test('HD1: Davranış menüsünün özeti kartla aynı sayıyı söyler', () => 
   const p = behaviorPill(raw.map(([k]) => ({ occurred_at: `${d(k)}T12:00:00Z`, response: 4, strategy: 'Ayırma' })), today, true, true, s);
   assert.match(p.line, /^Son 14 gün: 3 olay \(önceki 14 gün 3\)/);
   assert.match(p.evaluation[0], /Son 14 günde 3 olay; önceki 14 günde 3\./);
+});
+
+test('HD1: uzun süredir izlenen davranışta "birkaç hafta daha kayıt gerekiyor" denmez', () => {
+  const raw = [[2, 1], [20, 1]];
+  const run = (start) => { const s = behaviorStrip('frequency', raw.map(([k, c]) => inc(k, c)), new Set(), d(start), today, true);
+    return behaviorPill(raw.map(([k]) => ({ occurred_at: `${d(k)}T12:00:00Z`, response: 4, strategy: '' })), today, true, true, s).advice.join(' '); };
+  assert.match(run(77), /Son 4 haftada karşılaştırmaya yetecek kadar olay yok; uzun dönem için rapora bakın\./);
+  assert.match(run(21), /birkaç hafta daha kayıt gerekiyor/);
 });
