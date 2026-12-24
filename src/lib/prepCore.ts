@@ -213,7 +213,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const reminders: PrepReport['reminders'] = [];
   if (x.pendingSuggestions.length) {
     const oldest = [...x.pendingSuggestions].sort((a, b) => a.created_at.localeCompare(b.created_at))[0];
-    const g = Math.max(1, Math.round((Date.parse(x.now) - Date.parse(oldest.created_at)) / 864e5));
+    const g = Math.max(1, Math.round((Date.parse(trDay(x.now)) - Date.parse(trDay(oldest.created_at))) / 864e5));
     reminders.push({ text: `${Cnt(x.pendingSuggestions.length)} rutin önerisi ${cnt(g)} gündür ailenin kararını bekliyor (${andList(x.pendingSuggestions.slice(0, 3).map((s) => q(s.title)))}).` });
   }
   const note = (x.lastNote?.next_step || '').trim() || (x.lastNote?.observation || '').trim().slice(0, 200);
