@@ -17,7 +17,7 @@
         "img": "img/k-h-uzman.webp",
         "en": 880,
         "boy": 561,
-        "alt": "Moyo Uzman: bir çocuğun sabah rutini, adım adım son yedi günün işaretleri ve yapılan / planlanan sayıları"
+        "alt": "Moyo Uzman: iki rutinin son yedi gündeki onay oranı ve adımlarının haftalık, günlük durumu"
       },
       {
         "k": "oyun",
@@ -75,7 +75,7 @@
           "ne": "Paylaşılan kayıtları okur, rutin önerir, rapor gönderir.",
           "ekran": {
             "img": "img/k-uzman.webp",
-            "alt": "Moyo Uzman: ebeveynin bildirdiği olaylar tablosu, öncesi, sonrası, uygulanan strateji ve çocuğun tepkisi",
+            "alt": "Moyo Uzman: ebeveynin bildirdiği olaylar, her olayın öncesi ve sonrası",
             "dar": "img/k-uzman-dar.webp"
           },
           "ars": "Terapi araştırmalarında görüşme dışındaki uygulamaya uyum daha iyi sonuçlarla ilişkili bulunmuş [[Mausbach2010]]."

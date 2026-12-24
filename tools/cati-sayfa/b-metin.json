@@ -796,7 +796,7 @@
           "h2": "Bir plan fikri"
         },
         {
-          "p": "Amerikan Pediatri Akademisi'nin 2016 tarihli dijital medya raporu, ailelerin kendilerine özel bir \"aile medya kullanım planı\" yapmasını öneriyor: ekran zamanını öteki etkinliklerle dengelemek, içeriğe sınır koymak ve tutarlı kurallar belirlemek [[ReidChassiakos2016]]. Akademi'nin 2026 bildirisi de konunun yalnız süre sınırıyla ele alınamayacağını vurguluyor [[Munzer2026]]. Plan, her evin kendi ihtiyacına göre yazılır; herkese tek bir doğru sayı yoktur."
+          "p": "Amerikan Pediatri Akademisi'nin 2026 bildirisi, konunun yalnız süre sınırıyla ele alınamayacağını vurguluyor [[Munzer2026]]. Akademi ailelere, kendi düzenlerine ve değerlerine uyan bir \"aile medya planı\" yapmayı; uyku, hareket, okuma, oyun, ödev ve aile için ekransız zaman ayırmayı öneriyor [[AAPAile2026]]. Plan, her evin kendi ihtiyacına göre yazılır; herkese tek bir doğru sayı yoktur."
         },
         {
           "h2": "Planda neler olabilir?"
@@ -829,7 +829,7 @@
         "oyun-zamanini-rutine-yerlestirmek",
         "aile-toplantisi"
       ],
-      "guncelleme": "2026-12-22"
+      "guncelleme": "2026-12-24"
     },
     {
       "slug": "aile-sofrasi",
@@ -3103,7 +3103,7 @@
       ],
       "govde": [
         {
-          "p": "Ödev yapmak istemeyen çocuğa önce şunu sorun: \"En zor yeri neresi?\" İsteksizlik çoğu evde aynı görünür ama nedeni farklıdır. Neden bilinmeden konan ödül de ceza da birkaç gün sürer."
+          "p": "Ödev yapmak istemeyen çocuğa önce şunu sorun: \"En zor yeri neresi?\" İsteksizlik çoğu evde aynı görünür ama nedeni farklıdır. Nedeni bulursanız neyi değiştireceğinizi de bilirsiniz."
         },
         {
           "h2": "Dört neden, dört küçük adım"
@@ -3140,6 +3140,9 @@
           }
         },
         {
+          "p": "Bunlar ilk bakılacak yerlerdir, kesin neden değildir. Bir hafta birini deneyin; değişen bir şey yoksa ötekine geçin."
+        },
+        {
           "h2": "Ödev başında ne söylemeli?"
         },
         {
@@ -3150,7 +3153,7 @@
           ]
         },
         {
-          "p": "Son örneğin bir dayanağı var. Beşinci sınıflarla yapılan deneylerde zekâsı övülen çocuklar, zorlandıktan sonra çabası övülenlere göre devam etmeye daha az istekliydi [[Mueller1998]]."
+          "p": "İlk ve son örneğin dayanağı var. 41 çalışmayı inceleyen bir derlemede seçim yapabilmek isteği ve çabayı artırdı [[PatallSecim2008]]. Beşinci sınıflarla yapılan deneylerde zekâsı övülen çocuklar, zorlandıktan sonra çabası övülenlere göre devam etmeye daha az istekliydi [[Mueller1998]]."
         },
         {
           "h2": "Ne kadar yardım etmeli?"
@@ -3165,16 +3168,17 @@
           "h2": "Ödül vermek doğru mu?"
         },
         {
-          "p": "Kısa süre için işe yarayabilir; ödevi değil başlamayı ödüllendirin. \"Saat beşte masaya oturursan akşam oyunu sen seçersin\" cümlesi çocuğun elinde olan bir şeyi ister. Not ya da doğru sayısı her gün onun elinde değildir."
+          "p": "Başlamak zorsa kısa süre deneyebilirsiniz. Ödülü nota değil, çocuğun elinde olan bir şeye bağlayın: \"Saat beşte masaya oturursan akşam oyunu sen seçersin.\" Zaten severek yaptığı derse ödül koymayın; önceden söz verilen ödül, ilgi duyulan işlerde isteği azaltabiliyor [[Deci1999]]."
         },
         {
           "h2": "Ne zaman öğretmenle konuşmalı?"
         },
         {
-          "p": "Her akşam bir saati geçiyorsa, çocuk aynı derste hep takılıyorsa ya da okula gitmek de istemiyorsa öğretmeniyle konuşun. Yanınızda iki haftalık kısa bir not olsun: hangi gün, hangi ders, ne kadar sürdü, nerede durdu."
+          "p": "Ödev her akşam uzayıp uykudan ya da oyundan yiyorsa, çocuk aynı derste hep takılıyorsa ya da okula gitmek de istemiyorsa öğretmeniyle konuşun. Yanınızda iki haftalık kısa bir not olsun: hangi gün, hangi ders, ne kadar sürdü, nerede durdu."
         }
       ],
-      "moyo": "Ödev saatini Moyo Ebeveyn'de kısa adımlı bir rutin olarak kurabilirsiniz: çantayı aç, listeye bak, ilk işi bitir. Çocuğunuz adımı yapınca siz onaylarsınız."
+      "moyo": "Ödev saatini Moyo Ebeveyn'de kısa adımlı bir rutin olarak kurabilirsiniz: çantayı aç, listeye bak, ilk işi bitir. Çocuğunuz adımı yapınca siz onaylarsınız.",
+      "guncelleme": "2026-12-24"
     },
     {
       "slug": "odev-takip-cizelgesi",
@@ -3349,7 +3353,7 @@
         {
           "liste": [
             "Kısa: tek nefeste söylenir.",
-            "Görülebilir: \"Saygılı ol\" değil, \"Konuşurken bağırmıyoruz\".",
+            "Görülebilir: \"Saygılı ol\" değil, \"Birbirimizle sakin sesle konuşuyoruz\".",
             "Ne yapılacağını söyler: \"Koşma\" değil, \"Evde yürüyoruz\".",
             "Büyükler için de geçerlidir: sofrada telefon yoksa sizin telefonunuz da yoktur."
           ]
@@ -3413,7 +3417,8 @@
         {
           "p": "Çocuğun yanında tartışmayın. \"Bunu aramızda konuşup sana söyleyeceğiz\" demek yeter. Sonra ikiniz, en çok sorun çıkaran tek kuralda anlaşın."
         }
-      ]
+      ],
+      "guncelleme": "2026-12-24"
     },
     {
       "slug": "ekran-suresi-ayarlamak",
@@ -3550,7 +3555,7 @@
           }
         },
         {
-          "p": "Beşinci madde en önemlisidir. Kötü bir şey gördüğünde telefonunun alınacağını düşünen çocuk, çoğu zaman anlatmaz."
+          "p": "Beşinci madde en önemlisidir. Kötü bir şey gördüğünde telefonunun alınacağını düşünen çocuk, anlatmaktan çekinebilir."
         },
         {
           "h2": "Nasıl doldurulur?"
@@ -3565,7 +3570,7 @@
           ]
         },
         {
-          "p": "Amerikan Pediatri Akademisi de her aileye uyan tek bir süre yerine, ailenin kendi planını birlikte yapmasını ve ekransız yerler belirlemesini önerir [[ReidChassiakos2016]]."
+          "p": "Amerikan Pediatri Akademisi'nin 2026 bildirisi, konunun yalnız süre sınırıyla ele alınamayacağını söylüyor [[Munzer2026]]. Akademi ailelere kendi medya planlarını yapmayı, yatak odası ve sofra gibi ekransız yerler belirlemeyi, yemekte ve yatma saatinde kendi telefonlarını da bırakmayı öneriyor [[AAPAile2026]]."
         },
         {
           "h2": "Anlaşma bozulursa?"
@@ -3579,7 +3584,8 @@
         {
           "p": "Kendi telefonu olması gerekmez. Evdeki tableti kullanmaya başlayan çocukla da yapılabilir. Okuma bilmiyorsa maddelerin yanına küçük resimler çizin."
         }
-      ]
+      ],
+      "guncelleme": "2026-12-24"
     },
     {
       "slug": "karne-gunu",
@@ -3730,7 +3736,7 @@
       ],
       "govde": [
         {
-          "p": "Kitap okuma çizelgesi, okunan günleri ve kitapları gösterir. Sayfa sayısı istemeyen, bir cümlelik düşünceye yer açan bir çizelge okumayı yarışa çevirmez."
+          "p": "Kitap okuma çizelgesi, okunan günleri ve kitapları gösterir. Buradaki çizelge sayfa sayısı istemez, bir cümlelik düşünceye yer açar."
         },
         {
           "indir": {
@@ -3752,7 +3758,7 @@
           ]
         },
         {
-          "p": "Öğretmeniniz sayfa ya da dakika istiyorsa onu ekleyin. İstemiyorsa sayı sormayın. Biten kitap sayılınca çocuk kısa kitaplara yönelebilir."
+          "p": "Öğretmeniniz sayfa ya da dakika istiyorsa onu ekleyin. İstemiyorsa sayı sormanız gerekmez."
         },
         {
           "h2": "Sınıfa göre küçük farklar"
@@ -3780,15 +3786,21 @@
           }
         },
         {
+          "p": "Bunlar kural değil, başlangıç önerisidir. Anaokulundan 3. sınıfa kadar 16 çalışmayı inceleyen bir derlemede ailenin okuma etkinliklerine katılması okumayı öğrenmeye katkı yaptı; çocuğun sesli okumasını dinlemek de bunlardan biriydi [[Senechal2008]]."
+        },
+        {
           "h2": "Okumayı ödeve çevirmemek için"
         },
         {
           "liste": [
             "Kitabı o seçsin; çizgi roman ve dergi de okumadır.",
-            "Saat hep aynı olsun, süre kısa: yatmadan önce 10 dakika.",
+            "Saat hep aynı, süre kısa olsun; örneğin yatmadan önce 10 dakika.",
             "Yarım bırakılan kitabı da yazsın.",
             "Okumayı ceza olarak kullanmayın."
           ]
+        },
+        {
+          "p": "Çizelgeyi zorunlu tutmayın. İkinci ve üçüncü sınıftan 112 çocukla yapılan bir çalışmada, çizelgesi zorunlu olanların boş zamanda okumaya ilgisi gönüllü tutanlara göre iki ayda azaldı [[PakWeseley2012]]. Seçim hakkı da işe yarıyor: 41 çalışmayı inceleyen bir derlemede seçim yapabilmek isteği ve çabayı artırdı [[PatallSecim2008]]."
         },
         {
           "p": "Doksan dokuz çalışmayı inceleyen bir derlemede boş zamanda okuma, daha iyi okuduğunu anlama ve dil becerileriyle ilişkiliydi. Araştırmacılar bunun iki yönlü olabileceğini söylüyor: okudukça gelişiyor, geliştikçe daha çok okuyor [[Mol2011]]."
@@ -3797,10 +3809,11 @@
           "h2": "Kaç kitap okumalı?"
         },
         {
-          "p": "Bir sayı vermiyoruz. \"Bu hafta kaç akşam okudunuz?\" sorusu, \"Kaç kitap bitti?\" sorusundan daha yararlıdır. Dört akşam varsa iyi gidiyor."
+          "p": "Bir sayı vermiyoruz. Biten kitapları saymak yerine haftada kaç akşam okuduğunuza bakabilirsiniz. Geçen haftadan bir akşam fazlaysa bunu ona söyleyin."
         }
       ],
-      "moyo": "Yatmadan önce on dakika okumayı Moyo Ebeveyn'de akşam rutininin bir adımı yapabilirsiniz."
+      "moyo": "Yatmadan önce on dakika okumayı Moyo Ebeveyn'de akşam rutininin bir adımı yapabilirsiniz.",
+      "guncelleme": "2026-12-24"
     },
     {
       "slug": "sorumluluk-tablosu",
@@ -4182,7 +4195,7 @@
           "h2": "Aileye nasıl verilir?"
         },
         {
-          "p": "Formu yedi basamakla değil, çocuğun o an çalıştığı bir iki basamakla verin. Kayıt için üç işaret yeter: kendisi yaptı, yardımla yaptı, yapmadı."
+          "p": "Formu yedi basamakla değil, çocuğun o an çalıştığı bir iki basamakla verin. Kayıt için üç işaret yeter: kendisi yaptı (K), yardımla yaptı, yapmadı (–). Yardımın türünü de görmek isterseniz formdaki S, İ, M ve F harflerini kullanın."
         }
       ],
       "moyo": "Basamakları Moyo Mercek'te bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. Moyo Mercek 3 aileye kadar ücretsizdir."
@@ -4279,11 +4292,6 @@
       "kunye": "Paruthi, S., Brooks, L. J., D'Ambrosio, C., Hall, W. A., Kotagal, S., Lloyd, R. M., Malow, B. A., Maski, K., Nichols, C., Quan, S. F., Rosen, C. L., Troester, M. M., & Wise, M. S. (2016). Recommended amount of sleep for pediatric populations: A consensus statement of the American Academy of Sleep Medicine. *Journal of Clinical Sleep Medicine, 12*(6), 785–786.",
       "doi": "10.5664/jcsm.5866",
       "pmid": "27250809"
-    },
-    "ReidChassiakos2016": {
-      "kunye": "Reid Chassiakos, Y. L., Radesky, J., Christakis, D., Moreno, M. A., Cross, C., & Council on Communications and Media. (2016). Children and adolescents and digital media. *Pediatrics, 138*(5), e20162593.",
-      "doi": "10.1542/peds.2016-2593",
-      "pmid": "27940795"
     },
     "Hammons2011": {
       "kunye": "Hammons, A. J., & Fiese, B. H. (2011). Is frequency of shared family meals related to the nutritional health of children and adolescents? *Pediatrics, 127*(6), e1565–e1574.",
@@ -4485,6 +4493,23 @@
     "GoogleKurulum": {
       "kunye": "Google For Families Yardım. Family Link'i kullanmaya başlama. 24 Aralık 2026'da okundu.",
       "url": "https://support.google.com/families/answer/7101025?hl=tr"
+    },
+    "AAPAile2026": {
+      "kunye": "American Academy of Pediatrics (2026). *Helping kids thrive in a digital world: AAP policy explained.* HealthyChildren.org. 3 Haziran 2026'da güncellendi, 24 Aralık 2026'da okundu.",
+      "url": "https://www.healthychildren.org/English/family-life/Media/Pages/helping-kids-thrive-in-a-digital-world-AAP-policy-explained.aspx"
+    },
+    "PakWeseley2012": {
+      "kunye": "Pak, S. S., & Weseley, A. J. (2012). The effect of mandatory reading logs on children's motivation to read. *Journal of Research in Education, 22*(1), 251–265.",
+      "url": "https://eric.ed.gov/?id=EJ1098404"
+    },
+    "PatallSecim2008": {
+      "kunye": "Patall, E. A., Cooper, H., & Robinson, J. C. (2008). The effects of choice on intrinsic motivation and related outcomes: A meta-analysis of research findings. *Psychological Bulletin, 134*(2), 270–300.",
+      "doi": "10.1037/0033-2909.134.2.270",
+      "pmid": "18298272"
+    },
+    "Senechal2008": {
+      "kunye": "Sénéchal, M., & Young, L. (2008). The effect of family literacy interventions on children's acquisition of reading from kindergarten to grade 3: A meta-analytic review. *Review of Educational Research, 78*(4), 880–907.",
+      "doi": "10.3102/0034654308320319"
     }
   },
   "sablonlar": {

@@ -24,8 +24,11 @@ def karo(*x):
 
 
 def tablo(bas, *satir):
-    return ('<div class="kur-tablo" tabindex="0" role="region" aria-label="Tablo"><table><thead><tr>' + ''.join(f'<th scope="col">{e(x)}</th>' for x in bas) + '</tr></thead><tbody>'
-            + ''.join('<tr>' + ''.join(f'<th scope="row">{e(x)}</th>' if i == 0 else f'<td>{e(x)}</td>' for i, x in enumerate(s)) + '</tr>' for s in satir) + '</tbody></table></div>')
+    # Telefonda (site.css .kur-tablo) her satır alt alta bir kutu olur; data-bas sütunun adını taşır. role'ler: display değişince
+    # ekran okuyucuda tablo yapısı kaybolmasın.
+    hucre = lambda i, x: (f'<th scope="row" role="rowheader"' + (f' data-bas="{e(bas[0])}"' if bas[0] else '') + f'>{e(x)}</th>' if i == 0 else f'<td role="cell" data-bas="{e(bas[i])}">{e(x)}</td>')
+    return ('<div class="kur-tablo"><table role="table"><thead role="rowgroup"><tr role="row">' + ''.join(f'<th scope="col" role="columnheader">{e(x)}</th>' for x in bas) + '</tr></thead><tbody role="rowgroup">'
+            + ''.join('<tr role="row">' + ''.join(hucre(i, x) for i, x in enumerate(s)) + '</tr>' for s in satir) + '</tbody></table></div>')
 
 
 def gorsel(dosya, alt):
