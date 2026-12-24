@@ -309,9 +309,9 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
 
               {ios && (
                 // Apple'ın istediği en kısa hâl (30112026, Moyo Mercek: 9.1; App Store İnceleme Kuralları 3.1.2): ad, dönem ve fiyat paket
-                // kutusunda; burada 24 saat kuralı (ortak hukuk/50 §6.2), altında Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik bağlantıları.
+                // kutusunda; burada tek satır, altında Kullanım Koşulları (EULA) · Uzman Hizmet Sözleşmesi · Gizlilik bağlantıları.
                 <>
-                  <Text style={styles.legal}>Üyelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla kendiliğinden yenilenir. Apple hesabından istediğin zaman iptal edebilirsin.</Text>
+                  <Text style={styles.legal}>Kendiliğinden yenilenir; Apple hesabından istediğin zaman iptal edebilirsin.</Text>
                   {/* hukuk/50 §6.2 son cümle (Koordinatör iletisi 14 Aralık 2026); sayı sunucudan (family_limit), yoksa FREE_FAMILIES */}
                   <Text style={[styles.legal, { marginTop: 6 }]}>
                     Üyelik bitince ücretsiz plana dönersin: ilk bağlanan {me.family_limit ?? FREE_FAMILIES} aile açık kalır, öteki aileler kilitlenir; verilerin silinmez.
@@ -323,7 +323,6 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           <View style={styles.links}>
             {ios && owner && <Pressable onPress={() => Linking.openURL(APPLE_EULA)} hitSlop={8}><Text style={styles.smallLink}>Kullanım Koşulları (EULA)</Text></Pressable>}
             {(legalOn || ios) && <Pressable onPress={() => openLegal('sozlesme-uzman')} hitSlop={8}><Text style={styles.smallLink}>Uzman Hizmet Sözleşmesi</Text></Pressable>}
-            {(legalOn || ios) && <Pressable onPress={() => openLegal('aydinlatma-uzman')} hitSlop={8}><Text style={styles.smallLink}>Aydınlatma Metni</Text></Pressable>}
             {(legalOn || ios) ? <Pressable onPress={() => openLegal('gizlilik')} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>
               : !!PRIVACY_URL && <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>}
           </View>

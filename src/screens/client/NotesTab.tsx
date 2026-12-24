@@ -66,10 +66,6 @@ function LiveNotes({ client, me }: Pick<ClientCtx, 'client' | 'me'>) {
       <Label>Yeni not</Label>
       <Card style={{ gap: 10 }}>
         <Input value={body} onChangeText={setBody} placeholder="Seans notu, gözlem, müdahale değişikliği (ör. ödül değişti)…" multiline maxLength={4000} />
-        {/* ortak hukuk/50 §12 (Uzman Hizmet Sözleşmesi Ek-3) */}
-        <Text style={styles.small}>
-          Notlarını aile görmez. Ebeveyn izin verirse notların, adın gizlenerek çocuğun sonraki uzmanına okunur olarak açılabilir. Nota kimlik bilgisi yazma.
-        </Text>
         <Cta label="Notu kaydet" onPress={save} busy={busy} />
       </Card>
       <Label>{`Notlar (${notes?.length ?? 0})`}</Label>
