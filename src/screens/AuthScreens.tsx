@@ -254,7 +254,11 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
       )}
       {/* Tek kısa satır (kullanıcı kararı 28 Ekim 2026): kutu yalnız sözleşmeler için; aydınlatma ve gizlilik bilgilendirmedir */}
       {!!legal && (
-        <View style={{ marginTop: 2 }}>
+        <View style={{ marginTop: 2, gap: 8 }}>
+          {/* Aile bağı bilgisi: ortak hukuk/50 §1.2, Uzman Hizmet Sözleşmesi 6.4-a ve Ek-3 (kullanıcı kararı 20 Kasım 2026) */}
+          <Text style={styles.bond}>
+            Aile paylaşımı bitirirse yeni kayıt göremezsin; aile hesabını ya da çocuğu silerse o aileye ait notların ve kayıtların da silinir. Saklaman gereken kayıtları raporla ya da ilerleme notuyla kendin al.
+          </Text>
           <CheckRow small checked={agree} onToggle={() => setAgree((a) => !a)}>
             <InlineLink onPress={() => openLegal('sozlesme-uzman', legal['sozlesme-uzman'])}>Hizmet Sözleşmesi</InlineLink>
             {' ve '}
@@ -415,4 +419,5 @@ const styles = StyleSheet.create({
   // Klinik / bireysel geçişi: bilerek küçük ve soluk (uzmanların çoğu bireysel); dokunma alanı iç boşlukla büyür
   switch: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 8 },
   switchText: { fontSize: 12, color: colors.muted, textDecorationLine: 'underline' },
+  bond: { fontSize: 12.5, lineHeight: 18, color: colors.muted },
 });
