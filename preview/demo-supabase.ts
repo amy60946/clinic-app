@@ -1311,6 +1311,17 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   if (name === 'register_push_token' || name === 'unregister_push_token') return { data: null, error: null };
   // Uzaktan uygulama ayarı: önizlemede değişiklik önerisi, iptal öncesi akış (cancel_flow) ve hatırlatmalar (lifecycle_nudges) açık
   // (denemek için tarayıcı deposuna 'demo.client_config' JSON yazılabilir; yazılırsa yalnız oradaki bayraklar geçerli olur)
+  // Tanışma yanıtları: bayrak kapalıyken null (denemek için demo.client_config flags.intake_for_clinician = true)
+  if (name === 'clinic_child_profile') {
+    let on = false;
+    try { on = !!JSON.parse(localStorage.getItem('demo.client_config') || 'null')?.flags?.intake_for_clinician; } catch {}
+    return { data: !on ? null : {
+      schema: 'cocuk-profili-v1', child_id: args.p_child, answered: 8, updated_at: new Date(Date.now() - 20 * 864e5).toISOString(),
+      routine: 'struggle', goals: ['chores', 'bedtime'], interests: ['arts', 'animals_nature'], motivators: ['family_activity'], works_with: ['speech_ot'],
+      frequency: { waiting: { value: 'some_days', level: 1 }, tantrums: { value: 'most_days', level: 2 }, transitions: { value: 'every_day', level: 3 } },
+      often: ['transitions', 'tantrums'],
+    }, error: null };
+  }
   if (name === 'client_config') {
     let v: Row = { app: {}, flags: { plan_change_suggestions: true, cancel_flow: true, lifecycle_nudges: true } };
     try { v = JSON.parse(localStorage.getItem('demo.client_config') || 'null') ?? v; } catch {}

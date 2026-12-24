@@ -1,0 +1,130 @@
+{
+ "version": "v2",
+ "questions": {
+  "routine": {
+   "title": "{ad} için oturmuş bir günlük düzen var mı?",
+   "options": {
+    "yes": "Evet",
+    "struggle": "Var ama sürdürmekte zorlanıyoruz",
+    "not_really": "Pek yok"
+   }
+  },
+  "therapists": {
+   "title": "{ad} şu uzmanlardan biriyle çalışıyor mu?",
+   "options": {
+    "behavior": "Davranış terapisti",
+    "speech_ot": "Dil-konuşma terapisti ya da ergoterapist",
+    "psych": "Psikolog ya da psikiyatrist",
+    "other": "Başka bir uzman",
+    "none": "Bir uzmanla çalışmıyor"
+   }
+  },
+  "organizing": {
+   "title": "Geçen hafta {ad} ne sıklıkla… işlerini sıraya koymakta zorlandı?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "effort_avoid": {
+   "title": "Geçen hafta {ad} ne sıklıkla… uzun dikkat isteyen işlerden kaçındı?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "waiting": {
+   "title": "Geçen hafta {ad} ne sıklıkla… yerinde durmakta ya da sırasını beklemekte zorlandı?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "rules_argue": {
+   "title": "Geçen hafta {ad} ne sıklıkla… kurallara itiraz etti ya da büyüklerle tartıştı?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "tantrums": {
+   "title": "Geçen hafta {ad} ne sıklıkla… öfke nöbeti geçirdi ya da çabuk sinirlendi?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "feelings": {
+   "title": "Geçen hafta {ad} ne sıklıkla… duygularını anlamakta ya da anlatmakta zorlandı?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "worry": {
+   "title": "Geçen hafta {ad} ne sıklıkla… olmadan önce bir şeyler için endişelendi?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "transitions": {
+   "title": "Geçen hafta {ad} ne sıklıkla… plan değişince ya da bir işten ötekine geçerken zorlandı?",
+   "options": {
+    "every_day": "Her gün",
+    "most_days": "Çoğu gün",
+    "some_days": "Bazı günler",
+    "never": "Hiç"
+   }
+  },
+  "goals": {
+   "title": "{ad} için hedeflerin neler?",
+   "options": {
+    "chores": "Sorumluluklarını düzenli tamamlamak",
+    "focus": "Yaptığı işe odaklanmak",
+    "impulses": "Ani davranışlarını yönetmek",
+    "bedtime": "Uyku saatine uymak",
+    "siblings": "Kardeşleri ve ailesiyle iyi geçinmek",
+    "emotions": "Duygularını daha iyi düzenlemek",
+    "other": "Başka bir hedef"
+   }
+  },
+  "interests": {
+   "title": "{ad} nelerden hoşlanır?",
+   "options": {
+    "sports": "Spor ve açık havada oyun",
+    "books": "Kitaplar",
+    "games_tech": "Oyunlar ve teknoloji",
+    "arts": "Resim ve el işi",
+    "music_dance": "Müzik ve dans",
+    "animals_nature": "Hayvanlar ve doğa",
+    "other": "Başka bir şey"
+   }
+  },
+  "motivators": {
+   "title": "{ad} en çok neyle motive olur?",
+   "options": {
+    "screen_time": "Ekran ya da oyun süresi",
+    "allowance": "Harçlık",
+    "family_activity": "Aileyle bir etkinlik",
+    "friends_time": "Arkadaşlarıyla fazladan oyun",
+    "treats": "Küçük ikramlar",
+    "other": "Başka bir şey"
+   }
+  }
+ }
+}
