@@ -1,7 +1,7 @@
 // Mercek sitesi "Platform Nasıl Çalışır?" 3. sekme (Moyo Ebeveyn · ebeveynin telefonunda): gerçek Moyo Ebeveyn (ParentApp) ekranından
 // telefon kaydı. Kullanıcı kararı 22 Kasım 2026 ("Gerçek Moyo Ebeveyn ekranı"; önceki klip Mercek'teki "Ebeveyn deneyimi önizlemesi"ydi).
 // 24 Kasım 2026 (ebeveyn eğitimi bütün platformlarda kapalı): ebeveyn uzmanın rutin önerisini Uzmanım'da ekler ("Hepsini ekle"), sonra
-// Bugün'den çocuğun "Yaptım" dediği adımı inceler ve onaylar. Uzmanım'da tek randevu, seans ücretiyle (akislar 27.1).
+// Bugün'den çocuğun "Yaptım" dediği adımı inceler ve onaylar. Uzmanım'da randevu ve ücret görünmez (24 Aralık 2026).
 // Önce: parent-app'te `bash preview/build.sh`. Kullanım: node tools/landing-motion/ebeveyn.js
 // Çıktı: out/aile-m.{mp4,webm,webp} (telefon, 786×1600) + out/aile.{mp4,webm,webp} (geniş: aynı kayıt 1440×900 zeminin ortasında).
 // Veri: parent-app store/capture/prep.js'in uydurma ailesi (çatı sayfa görselleriyle aynı); prep.js'in sildiği bekleyen rutin önerisi
@@ -42,7 +42,7 @@ async function open() {
   }, KEY);
   await prep(page, { clinic: true });
   const cdp = await ctx.newCDPSession(page);
-  await page.evaluate((K) => {
+  await page.evaluate(({ K, randevu }) => {
     const db = JSON.parse(localStorage.getItem(K));
     JSON.parse(localStorage.getItem('__cek_pending') || '[]').filter((x) => x.kind !== 'change' && x.routine_group)
       .forEach((x) => { if (!db.clinic_task_suggestions.some((y) => y.id === x.id)) db.clinic_task_suggestions.push(x); });
@@ -57,12 +57,19 @@ async function open() {
         room: 'Oda 2', location: 'Kadıköy', family_response: null, family_note: null, booked_by: 'clinic', offer_expires_at: null, series: true,
         visible_to_family: true, starts_at: t.toISOString(), status: 'planned' }];
     }
-    db.clinic_sessions = keep.map((x) => ({ ...x, fee: 1200 }));
+    // 24 Aralık 2026 (Oguz: "randevu sunuyormuşuz gibi görünmesin"): kayıtta Randevular bölümü yok. Ailenin seansı kaldırılır, önizlemenin
+    // boş saatleri başka bir bağın seansıyla dolar; bölüm hiç çizilmez (SessionsSection: ne seans ne açık saat). MOTION_RANDEVU=1 eski hâli.
+    if (randevu) db.clinic_sessions = keep.map((x) => ({ ...x, fee: 1200 }));
+    else {
+      keep = [];
+      for (let d = 2; d <= 9; d++) for (const s of [10, 11, 16]) { const t = new Date(); t.setDate(t.getDate() + d); t.setHours(s, 0, 0, 0); keep.push({ id: `dolu-${d}-${s}`, link_id: 'baska-bag', starts_at: t.toISOString(), duration_min: 45, status: 'planned', visible_to_family: false }); }
+      db.clinic_sessions = keep;
+    }
     localStorage.setItem(K, JSON.stringify(db));
     localStorage.setItem('push-ask', `2:${Date.now()}`);   // "Haber verelim mi?" ön sorusu kayıtta çıkmasın
     localStorage.setItem('first-approval-seen', '1');      // "İlk onayın tamam!" kutlaması kayıtta çıkmasın (eski oyun adı ve "coin" yazıyor)
     return keep.map((x) => `${x.id} ${x.starts_at}`).join(', ') || 'yok';
-  }, KEY).then((r) => { if (process.env.MOTION_DEBUG) console.log('  seans:', r); });
+  }, { K: KEY, randevu: process.env.MOTION_RANDEVU === '1' }).then((r) => { if (process.env.MOTION_DEBUG) console.log('  seans:', r); });
   await page.reload();
   await page.waitForTimeout(2500);
   return { browser, ctx, page, cdp, device: d, name: 'phone' };
@@ -87,8 +94,8 @@ const run = async (h, p) => {
   const vis = (t) => p.getByText(t, { exact: true }).filter({ visible: true });
   await nokta(p, false);
   await h.sleep(600);
-  await h.click(vis('Uzmanından 3 adım önerisi').first(), { beat: 'Uzmanım: randevu ve rutin önerisi', dwell: 420, after: 1700 });
-  await h.scroll(330, { ms: 900, after: 900 });
+  await h.click(vis('Uzmanından 3 adım önerisi').first(), { beat: 'Uzmanım: rutin önerisi', dwell: 420, after: 1700 });
+  await h.sleep(900);   // Randevular bölümü kalkınca öneri kaydırmadan görünüyor (24 Aralık 2026)
   await h.click(vis('Hepsini ekle').first(), { beat: 'Rutini ekle', dwell: 420, after: 1500 });
   await h.click(vis('Tamam').last(), { dwell: 380, after: 900 });
   await h.click(vis('Bugün').last(), { beat: 'Bugün', dwell: 380, after: 1200 });
@@ -148,7 +155,7 @@ if (require.main === module) (async () => {
       const seq = path.join(kit.TMP, 'aile-m', 'seq');
       q = kit.sequence(rec, h, end, seq);
       const e = kit.encode('aile-m', seq, q.poster, s.device.out, 1.6e6);
-      // Afiş: ilk dokunuştan 1,1 sn sonraki kare (Uzmanım: randevu ve rutin önerisi; nokta görünmez). kit.encode'un afiş karesi
+      // Afiş: ilk dokunuştan 1,1 sn sonraki kare (Uzmanım: rutin önerisi; nokta görünmez). kit.encode'un afiş karesi
       // bazen dokunma noktasını taşıyordu (22 Kasım 2026 denetimi).
       const at = String(((h.beats[0] && h.beats[0].t) || 1.7) + 1.1);
       ff(['-ss', at, '-i', path.join(kit.OUT, 'aile-m.mp4'), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', path.join(kit.OUT, 'aile-m.webp')]);
