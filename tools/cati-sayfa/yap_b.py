@@ -18,6 +18,7 @@ KAT = B['kategoriler']
 YAZILAR = B['yazilar']
 KOK = 'https://moyoapp.com.tr'
 TARIH = '2026-12-10'
+GUN_BASI = 'T00:00:00+03:00'   # arama verisinde tarih saat dilimiyle yazılır (Google Rich Results uyarısı)
 
 
 # ---------- c.html'den alınanlar (yap_k.py ile aynı) ----------
@@ -222,10 +223,10 @@ for y in YAZILAR:
     govde = govde_html(y, sira)
     kanonik = f'{KOK}/blog/{y["slug"]}/'
     ld = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': y['baslik'], 'description': y['ozet'],
-          'inLanguage': 'tr-TR', 'datePublished': y.get('tarih', TARIH), 'mainEntityOfPage': kanonik,
+          'inLanguage': 'tr-TR', 'datePublished': y.get('tarih', TARIH) + GUN_BASI, 'mainEntityOfPage': kanonik,
           'author': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/hakkimizda/'},
           'publisher': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/'}}
-    ld['dateModified'] = y.get('guncelleme') or y.get('tarih', TARIH)
+    ld['dateModified'] = (y.get('guncelleme') or y.get('tarih', TARIH)) + GUN_BASI
     ld['image'] = [f'{KOK}/c/og/blog-{y["slug"]}.jpg'] + [f'{KOK}/c/img/s-{b["indir"]["dosya"][:-4]}.webp' for b in y['govde'] if 'indir' in b]
     if sira:
         ld['citation'] = [kaynak_adresi(KAYNAK[k]) for k in sira]
