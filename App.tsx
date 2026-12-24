@@ -3,7 +3,7 @@ import { View, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './src/lib/webAlert';
 import AppStatusBar from './src/components/AppStatusBar';
-import { loadAppearance } from './src/lib/appearance';
+import { loadAppearance, useAppearanceReady } from './src/lib/appearance';
 import { AuthProvider, useAuth } from './src/lib/auth';
 import { colors, pageBg } from './src/theme';
 import {
@@ -77,7 +77,9 @@ function Tracking() {
 }
 
 export default function App() {
+  const ready = useAppearanceReady();
   useEffect(() => { loadAppearance(); }, []);
+  if (!ready) return null;
   return (
     <SafeAreaProvider>
       <AppStatusBar />

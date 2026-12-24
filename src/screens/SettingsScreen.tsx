@@ -9,7 +9,7 @@ import type { FamilyInvite } from '../lib/invites';
 import { useWorkspace } from '../lib/workspace';
 import { billingStatus, packageName, familyUsage, FREE_FAMILIES } from '../lib/billing';
 import { MenuButton, useShell } from '../lib/shell';
-import { useAppearance, APPEARANCE_OPTIONS, APPEARANCE_SUPPORTED, type AppearanceMode } from '../lib/appearance';
+import { useAppearance, APPEARANCE_OPTIONS, type AppearanceMode } from '../lib/appearance';
 import { tick } from '../lib/haptics';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
@@ -50,7 +50,7 @@ type Row = { key: string; icon: keyof typeof Ionicons.glyphMap; title: string; v
 // Satıra dokununca o bölümün içeriği aynı ekranda alt sayfa olarak açılır. Davetlerim 30 Kasım 2026'da ana ekrandan buraya taşındı.
 export default function SettingsScreen({
   me, team, clients, email, solo, verified, onBack, onChanged, onPlans, onOpenClient, onSample, onLegal, onGuide, onLogout, onDelete, legalOn, onLeft, nudges,
-  initialPage = null, invites, onInvites,
+  initialPage = null, invites, onInvites, onPage,
 }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; verified: boolean; legalOn: boolean;
   nudges?: boolean;   // yerel veya sunucu hatırlatmaları açık
@@ -59,6 +59,7 @@ export default function SettingsScreen({
   initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)
   invites?: FamilyInvite[] | null;                // bekleyen davet sayısı için (ana ekranın yüklediği liste)
   onInvites?: (list: FamilyInvite[] | null) => void;
+  onPage?: (p: AccountPage | null) => void;      // açık bölüm (Android geri tuşu; görünüm değişince aynı bölüme dönüş)
 }) {
   const { session } = useAuth();
   const owner = me.role === 'owner';
@@ -81,7 +82,7 @@ export default function SettingsScreen({
   };
   const { scrollProps, bottomPad } = useTabBarScroll();     // alt ana menü
   const scrollRef = useRef<ScrollView>(null);
-  const go = (p: AccountPage | null) => { setPage(p); scrollRef.current?.scrollTo({ y: 0, animated: false }); if (p) track('settings.page', { page: p }); };
+  const go = (p: AccountPage | null) => { setPage(p); onPage?.(p); scrollRef.current?.scrollTo({ y: 0, animated: false }); if (p) track('settings.page', { page: p }); };
   // Kendi kliniğini kur (kullanıcı kararı 5 Kasım 2026): hesap seçicide değil, burada; kliniğin adını yalnız sahibi yazar.
   // Sahibi olduğu bir klinik varsa görünmez.
   const { switchTo } = useWorkspace();
@@ -172,8 +173,8 @@ export default function SettingsScreen({
       { key: 'invites', icon: 'mail-outline', title: 'Davetlerim', value: waiting > 0 ? `${waiting} yanıt bekliyor` : undefined, on: () => go('invites') },
       { key: 'clients', icon: 'people-outline', title: 'Danışanlar', value: `${clients.length}`, on: () => go('clients') },
       // Görünüm (7 Aralık 2026): renk seçimi her platformda; iPad'de ayrıca web / iPad düzeni
-      ...(APPEARANCE_SUPPORTED || isPad ? [{ key: 'layout', icon: 'contrast-outline' as const, title: 'Görünüm', value: isPad ? `${APPEARANCE_SUPPORTED ? appearanceLabel + ' · ' : ''}${mode === 'web' ? 'Web' : tabletLabel}` : appearanceLabel,
-        on: () => go('layout'), testID: 'account-row-layout' }] : []),
+      { key: 'layout', icon: 'contrast-outline', title: 'Görünüm', value: isPad ? `${appearanceLabel} · ${mode === 'web' ? 'Web' : tabletLabel}` : appearanceLabel,
+        on: () => go('layout'), testID: 'account-row-layout' },
     ],
     [
       { key: 'help', icon: 'help-circle-outline', title: 'Yardım', on: () => go('help') },
@@ -342,7 +343,6 @@ export default function SettingsScreen({
       case 'layout':
         return (
           <>
-            {APPEARANCE_SUPPORTED && <>
             <Text style={[styles.section, styles.first]}>Renk</Text>
             <View style={styles.group} accessibilityRole="radiogroup">
               {APPEARANCE_OPTIONS.map((o, i) => {
@@ -360,7 +360,6 @@ export default function SettingsScreen({
               })}
             </View>
             <Text style={[styles.small, { marginTop: 8 }]}>Sistem: cihazının görünüm ayarını izler. Yalnız renkler değişir.</Text>
-            </>}
             {isPad && (
               <>
                 <Text style={styles.section}>Düzen</Text>

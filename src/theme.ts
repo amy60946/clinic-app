@@ -1,9 +1,10 @@
-import { Platform, DynamicColorIOS } from 'react-native';
+import { Platform, PlatformColor, DynamicColorIOS } from 'react-native';
 
 /* Yeni görünüm (7 Aralık 2026): çok açık gri zemin + beyaz kart + dar gölge; arayüzde lacivert yok, vurgu siyah; renk yalnız veride.
  * Açık / koyu görünüm: her renk bir çift (açık, koyu). Değerler çalışma anında değişir, stil dosyaları yeniden kurulmaz:
  *   - web: CSS değişkeni (`var(--mm-…)`); seçim <html data-theme>, yoksa tarayıcının tercihi (src/lib/appearance.web.ts)
  *   - iOS: DynamicColorIOS; seçim Appearance.setColorScheme (src/lib/appearance.ts)
+ *   - Android: derlemede bu tablodan yazılan renk kaynağı (plugins/android-renkler.js); yeni renk yeni derlemeyle görünür
  * Bu yüzden `colors.*` bir METİN DEĞİLDİR: birleştirme (`colors.ink + '20'`), karşılaştırma ya da HTML / baskı metnine yazma yapılmaz.
  * Baskı ve aileye giden içerik hep açık görünümdedir; orada `PALETTE.x[0]` kullanılır. */
 
@@ -12,6 +13,7 @@ export const PALETTE = {
   bg: ['#EFEFF2', '#0E0E10'],
   pageTop: ['#F8F8F9', '#0E0E10'],
   fadeBg: ['#EAEAEE', '#0E0E10'],
+  fadeClear: ['rgba(234,234,238,0)', 'rgba(14,14,16,0)'], // fadeBg'nin saydamı (Android'de alt solmanın başı)
   card: ['#FFFFFF', '#1B1B1E'],        // kart, pencere, alan
   inset: ['#EFEFF0', '#27272B'],       // kartın içindeki gri dolgu, seçili satır, iz
   segTrack: ['#E4E4E7', '#27272B'],    // seçici izi (N3 zemini #EFEFF2 inset'le aynı tona geldiği için bir ton koyu; koyuda inset)
@@ -94,6 +96,7 @@ const dyn = (name: ColorName): string => {
   const [light, dark] = PALETTE[name];
   if (Platform.OS === 'web') return `var(--mm-${name})`;
   if (Platform.OS === 'ios') return DynamicColorIOS({ light, dark }) as unknown as string;
+  if (Platform.OS === 'android') return PlatformColor(`@color/mm_${name}`) as unknown as string;
   return light;
 };
 
@@ -123,8 +126,8 @@ export const colors = {
   hard: { bg: c.dangerBg, fg: c.danger },
 };
 
-// Web'de CSS değişkenleri, iOS'ta processColor'a ulaşan dinamik renk nesneleri.
-function gradient(stops: [string, number][], linear = false) {
+// Web'de CSS değişkenleri, iOS ve Android'de processColor'a ulaşan dinamik renk nesneleri.
+export function gradient(stops: [string, number][], linear = false) {
   if (Platform.OS === 'web') {
     const start = linear ? 'linear-gradient(180deg' : 'radial-gradient(120% 140% at 30% 20%';
     return { backgroundImage: `${start}, ${stops.map(([color, pct]) => `${color} ${pct}%`).join(', ')})` };

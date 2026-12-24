@@ -1,8 +1,7 @@
 import React from 'react';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { colors, glass, shadow } from '../theme';
+import { colors, glass, gradient, shadow } from '../theme';
 
 /* Cam malzeme (kullanıcı kararı 8 Aralık 2026: G6 A "açık cam, simge + ad" ve G6.b "iPhone'da gerçek cam bulanıklığı").
  * İki uygulamada aynı malzeme (Moyo Ebeveyn: parent-app/src/components/Glass.tsx; değerler eşit tutulur).
@@ -59,20 +58,10 @@ export function BottomFade({ height }: { height: number }) {
     );
   }
   // Android şeritlerin arasında ince açık çizgi bırakıyor; tek parça geçiş çizilir
-  if (Platform.OS === 'android') {
+  if (ANDROID) {
     return (
-      <View pointerEvents="none" style={[styles.fade, { height }]}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="altSolma" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset={0} stopColor={colors.fadeBg} stopOpacity={0} />
-              <Stop offset={FULL_AT} stopColor={colors.fadeBg} stopOpacity={MAX} />
-              <Stop offset={1} stopColor={colors.fadeBg} stopOpacity={MAX} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#altSolma)" />
-        </Svg>
-      </View>
+      <View pointerEvents="none" style={[styles.fade, { height, opacity: MAX },
+        gradient([[colors.fadeClear, 0], [colors.fadeBg, FULL_AT * 100], [colors.fadeBg, 100]], true) as ViewStyle]} />
     );
   }
   return (
