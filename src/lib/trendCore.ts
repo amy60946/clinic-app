@@ -73,7 +73,7 @@ export function nap(A: number[], Z: number[], downGood: boolean): number | null 
 function napLine(A: number[], Z: number[], downGood: boolean, keep: (...xs: (string | number | null | undefined)[]) => void): string {
   const v = roundHalfUp(nap(A, Z, downGood) ?? 50), pairs = A.length * Z.length;
   keep(v, pairs);
-  return `NAP %${v}: ${pairs} önce-sonra hafta çiftinde sonrası hedef yönünde (%50 fark yok, %100 tam ayrışma).`;
+  return `NAP %${v}: ${pairs} önce-sonra hafta çiftinden sonraki haftası hedef yönünde olanların payı (%50 fark yok, %100 tam ayrışma; eşitlik yarım sayılır).`;
 }
 // Muhafazakâr çift ölçüt (CDC; Fisher, Kelley ve Lomas 2003, JABA 36(3); scan R paketi cdc()): önceki dönemin ortalama ve
 // en küçük kareler eğilim çizgileri sonraki döneme uzatılır, ikisi de beklenen yöne önceki dönemin 0,25 standart sapması kadar
@@ -599,7 +599,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       const c1 = r2 ? cOf(valid.filter((k) => k >= r2!.index)).slice(0, r2.b) : cOf(valid.slice(n - h));
       const cd = c0.length && c1.length ? countDir(median(c0), median(c1)) : 'same';
       if (cd === 'down' || cd === 'up') {
-        evaluation.push(`Haftalık olay sayısı da ${numCase(range(c0), 'abl')} ${numCase(range(c1), 'dat')} ${cd === 'down' ? 'düştü' : 'çıktı'}.`);
+        evaluation.push(`Haftalık olay sayısı${range(c0) === range(c1) ? 'nın ortancası' : ''} da ${numCase(range(c0) === range(c1) ? half(median(c0)) : range(c0), 'abl')} ${numCase(range(c0) === range(c1) ? half(median(c1)) : range(c1), 'dat')} ${cd === 'down' ? 'düştü' : 'çıktı'}.`);
         keep(range(c0), range(c1));
       }
     }
@@ -610,12 +610,12 @@ export function buildTrend(r: TrendInput): TrendReport {
       const m = xs.length ? median(xs) : 0;
       return xs.length < 2 || Math.abs(sl * span) < 1 || (m > 0 && Math.abs(sl * span) / m < 0.2);
     };
-    const word = (sl: number, flat: boolean) => (flat ? 'yatay' : sl < 0 ? 'azalma sürüyor' : 'artış sürüyor');
+    const word = (sl: number, flat: boolean) => (flat ? 'yatay' : sl < 0 ? 'azalma eğilimi' : 'artış eğilimi');
     let slope: number, flat: boolean, trend: string | null;
     if (r2) {
       const sa = slopeOf(ka, before), sz = slopeOf(kz, after);
       slope = sz; flat = flatOf(sz, after, kz);
-      trend = `Seyir: müdahale öncesi ${word(sa, flatOf(sa, before, ka))}; sonrasında ${word(sz, flat)} (haftada yaklaşık ${one(Math.abs(sz))} ${unit})${n < 12 ? ' (erken)' : ''}.`;
+      trend = `Seyir: müdahale öncesinde ${word(sa, flatOf(sa, before, ka))}; sonrasında ${word(sz, flat)} (haftada yaklaşık ${one(Math.abs(sz))} ${unit})${n < 12 ? ' (erken)' : ''}.`;
     } else {
       slope = slopeOf(valid, vv); flat = flatOf(slope, vv, valid);
       trend = n >= 6 ? `Seyir: dönem boyunca ${word(slope, flat)} (haftada yaklaşık ${one(Math.abs(slope))} ${unit})${n < 12 ? ' (erken)' : ''}.` : null;
@@ -1339,8 +1339,9 @@ export function buildTrend(r: TrendInput): TrendReport {
       const usedS = strategyNames.filter((sn) => chosen.some((i) => strategyOf(b, i) === sn));
       const cell = (xs: TIncident[]) => {
         if (!xs.length) return '–';
-        const pos = xs.filter(isPos).length, p = share(xs);
-        return `${pos} / ${xs.length}${xs.length >= 5 && p !== null ? ` · %${roundHalfUp(p)}` : ''}`;
+        // payda tepkisi işaretlenen olay: yazan kesir yüzdeyi verir
+        const pos = xs.filter(isPos).length, rated = xs.filter(hasResp).length, p = share(xs);
+        return rated ? `${pos} / ${rated}${xs.length >= 5 && p !== null ? ` · %${roundHalfUp(p)}` : ''}` : 'tepki yok';
       };
       const ordered = [...byState.entries()].sort((x, y) => Number(x[0] === OTHER) - Number(y[0] === OTHER) || y[1].length - x[1].length);
       for (const [label, xs] of ordered) {
@@ -1378,9 +1379,9 @@ export function buildTrend(r: TrendInput): TrendReport {
         line: groups.length ? null : 'Durum başına strateji için kayıt az: hiçbir durum 5 olaya ulaşmadı.',
         caption: 'Her durumun ilk satırı o durumdaki bütün olaylar; altında ebeveynin uyguladığı stratejiler. 5 olaydan az kullanılan stratejiler tek satırda toplanır.',
         groups, others, general, evaluation, advice,
-        foot: `**Olumlu tepki payı:** çocuğun tepkisinin 4 ya da 5 işaretlendiği olayların, o satırdaki olaylara oranı. **Olay:** o satırdaki olay sayısı.${general === null ? '' : ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${roundHalfUp(general)}).`} —: 5 olaydan az, oran yazılmaz; hücreler Ayrıntı tablosunda.`,
+        foot: `**Olumlu tepki payı:** çocuğun tepkisinin 4 ya da 5 işaretlendiği olayların, o satırda tepkisi işaretlenen olaylara oranı. **Olay:** o satırdaki olay sayısı.${general === null ? '' : ` Kesikli çizgi: bütün olaylarda olumlu tepki payı (%${roundHalfUp(general)}).`} —: 5 olaydan az, oran yazılmaz; hücreler Ayrıntı tablosunda.`,
         details: [{ title: 'Tetikleyici × strateji tablosunun tamamı', lines: [
-          'Hücre: olumlu tepki / o durumda o stratejinin kullanıldığı olay. Gri hücreler 5 olaydan az, yorumlanmaz.',
+          'Hücre: olumlu tepki / o durumda o stratejinin kullanıldığı ve tepkisi işaretlenen olay. Yüzdesi olmayan hücre 5 olaydan az, yorumlanmaz.',
         ], table: { columns: ['Durum', ...usedS, 'Toplam'], rows: matrix } }],
       };
     }

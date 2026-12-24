@@ -236,7 +236,7 @@ export function numberTables(t: TrendReport): NumTable[] {
     const plannedOf = (id: string) => [...t.routines!.lines, ...t.routines!.hidden].find((l) => l.id === id)?.planned ?? 0;
     out.push({ title: 'Rutinler (onaylanan ÷ planlanan adım)', columns: ['Rutin', 'İlk 4 hafta', 'Son 4 hafta', 'Fark (yüzde puan)', 'Planlı adım, dönem'],
       rows: rc.map((c) => [rName(c.title), c.a === null ? '—' : pct(c.a), c.b === null ? '—' : pct(c.b),
-        c.diff === null ? '—' : `${roundHalfUp(c.diff) > 0 ? '+' : roundHalfUp(c.diff) < 0 ? '−' : ''}${Math.abs(roundHalfUp(c.diff))}`, String(plannedOf(c.id))]), note: '' });
+        c.diff === null ? '—' : `${roundHalfUp(c.diff) > 0 ? '+' : roundHalfUp(c.diff) < 0 ? '−' : ''}${Math.abs(roundHalfUp(c.diff))}`, String(plannedOf(c.id))]), note: 'Fark yuvarlanmamış oranlardan hesaplanır; yazan iki oranın farkından 1 değişebilir.' });
   } else if (t.routines?.lines.some((l) => l.count && l.count.p > 0)) {
     out.push({ title: 'Rutinler', columns: ['Rutin', 'Onaylanan / planlı adım', 'Onay oranı', 'Planlı gün'],
       rows: t.routines.lines.map((l) => (l.count && l.count.p ? [rName(l.title), `${l.count.a} / ${l.count.p}`, pct((l.count.a / l.count.p) * 100), String(l.count.days)] : [rName(l.title), '—', '—', '—'])), note: '' });

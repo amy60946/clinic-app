@@ -363,7 +363,7 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   }
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
   weekAxis(s, weeks, x, H - 18);
-  const alt = `${focus ? 'Haftalık' : 'Rutin başına haftalık'} onay oranı: ${(focus ? [focus.line] : lines).map((l) => `${l.title}: ${l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${roundHalfUp(v)}`}`).join(', ')}`).join('. ')}.${focus && drawn.length > 1 ? ' Soluk gri çizgiler öteki rutinler.' : ''}`;
+  const alt = `${focus ? 'Haftalık' : 'Rutin başına haftalık'} ${view === 'u' ? 'onay' : 'tamamlama'} oranı: ${(focus ? [focus.line] : lines).map((l) => `${l.title}: ${l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${roundHalfUp(v)}`}`).join(', ')}`).join('. ')}.${focus && drawn.length > 1 ? ' Soluk gri çizgiler öteki rutinler.' : ''}`;
   return { w: W, h: H, shapes: s, alt };
 }
 export const routineDash = (style: RoutineLine['style']) => DASH[style];

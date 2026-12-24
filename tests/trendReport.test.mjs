@@ -750,3 +750,11 @@ test('değişim dili: anahtar sayı birimiyle (sayı, süre)', () => {
   const t = buildTrend(sampleTrendInput('2026-12-02', 'Deniz', { phase2: true }));
   assert.match(dg(t).Olumlu, /\((haftada [\d,]+'\S+ [\d,]+ olaya düştü|olay başına [\d,]+'\S+ [\d,]+ dakikaya kısaldı)/);
 });
+
+test('sayı anlatımı: durum tablosunda yazan kesir yüzdeyi verir; NAP cümlesi payı söyler', () => {
+  const t = buildTrend(sampleTrendInput('2026-12-02', 'Deniz', { phase2: true }));
+  const cells = JSON.stringify(t).match(/\d+ \/ \d+ · %\d+/g) ?? [];
+  assert.ok(cells.length > 0);
+  for (const c of cells) { const [, a, b, p] = c.match(/(\d+) \/ (\d+) · %(\d+)/).map(Number); assert.equal(Math.round((a / b) * 100), p, c); }
+  assert.ok(JSON.stringify(t.behaviors).includes('hedef yönünde olanların payı'));
+});
