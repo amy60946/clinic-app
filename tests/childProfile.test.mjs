@@ -29,6 +29,14 @@ test('aile yanıtları okunmaz, tanınmayan seçenek ekrana çıkmaz', () => {
   assert.deepEqual(v.week, []);
 });
 
+test('haftalık soruların tarihi: hepsi aynı gün yanıtlandıysa var, yoksa null', () => {
+  const frequency = { waiting: { value: 'never' }, worry: { value: 'every_day' } };
+  const at = (a, b) => intakeView({ ...base, frequency, answered_at: { child_waiting: a, child_worry: b } }, questions).weekBefore;
+  assert.equal(at('2026-12-04T10:00:00Z', '2026-12-04T10:02:00Z'), '2026-12-04T10:00:00Z');
+  assert.equal(at('2026-12-04T10:00:00Z', '2026-12-10T10:00:00Z'), null);
+  assert.equal(at('2026-12-04T10:00:00Z', undefined), null);
+});
+
 test('her çocuk sorusunun adı ve seçenekleri var', () => {
   assert.equal(Object.keys(questions).length, 13);
   for (const q of Object.values(questions)) assert.ok(q.title && Object.keys(q.options).length);

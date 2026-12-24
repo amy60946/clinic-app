@@ -18,14 +18,13 @@ export default function IntakeAnswers({ linkId, childId }: { linkId: string; chi
     return intakeView(r.data, data.questions);
   });
   if (!on || error || !view) return null;
-  const date = view.updatedAt && new Date(view.updatedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = view.weekBefore && new Date(view.weekBefore).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <>
       <Label>Ebeveynin tanışma yanıtları</Label>
       <Card style={{ gap: 12 }}>
-        <Text style={styles.small}>{`Ebeveyn kurulumda yanıtladı${date ? ` · son yanıt ${date}` : ''}. Yanıtlamadığı sorular burada yer almaz.`}</Text>
         {view.about.map((r) => <Answer key={r.key} r={r} />)}
-        {view.week.length > 0 && <Text style={styles.head}>Yanıtladığı günden önceki hafta</Text>}
+        {view.week.length > 0 && <Text style={styles.head}>{date ? `${date} öncesindeki hafta` : 'Yanıtladığı günden önceki hafta'}</Text>}
         {view.week.map((r) => <Answer key={r.key} r={r} />)}
       </Card>
     </>

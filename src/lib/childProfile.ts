@@ -6,7 +6,7 @@
 
 export type IntakeQuestions = Record<string, { title: string; options: Record<string, string> }>;
 export type IntakeRow = { key: string; label: string; values: string[] };
-export type IntakeView = { updatedAt: string | null; about: IntakeRow[]; week: IntakeRow[] };
+export type IntakeView = { weekBefore: string | null; about: IntakeRow[]; week: IntakeRow[] };   // weekBefore: haftalık soruların yanıt anı
 
 const ABOUT: [field: string, question: string, label: string][] = [
   ['routine', 'routine', 'Oturmuş bir günlük düzen var mı?'],
@@ -35,6 +35,9 @@ export function intakeView(raw: unknown, questions: IntakeQuestions): IntakeView
     return { key: k, label: weekLabel(questions[k]?.title ?? ''), values: isObj(f) ? names(k, f.value) : [] };
   }).filter((r) => r.values.length > 0 && r.label);
   if (!about.length && !week.length) return null;
-  const at = typeof raw.updated_at === 'string' && !Number.isNaN(Date.parse(raw.updated_at)) ? raw.updated_at : null;
-  return { updatedAt: at, about, week };
+  // "Geçen hafta" soruları tarihsiz anlamsız: hepsi aynı gün yanıtlandıysa o an, değilse null (başlık tarihsiz kalır)
+  const at = isObj(raw.answered_at) ? raw.answered_at : {};
+  const days = week.map((r) => at[`child_${r.key}`]).map((t) => (typeof t === 'string' && !Number.isNaN(Date.parse(t)) ? t : ''));
+  const same = days.length > 0 && days.every((t) => t && new Date(t).toDateString() === new Date(days[0]).toDateString());
+  return { weekBefore: same ? days[0] : null, about, week };
 }

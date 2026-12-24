@@ -1320,6 +1320,7 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
       routine: 'struggle', goals: ['chores', 'bedtime'], interests: ['arts', 'animals_nature'], motivators: ['family_activity'], works_with: ['speech_ot'],
       frequency: { waiting: { value: 'some_days', level: 1 }, tantrums: { value: 'most_days', level: 2 }, transitions: { value: 'every_day', level: 3 } },
       often: ['transitions', 'tantrums'],
+      answered_at: Object.fromEntries(['waiting', 'tantrums', 'transitions'].map((k) => [`child_${k}`, new Date(Date.now() - 20 * 864e5).toISOString()])),
     }, error: null };
   }
   if (name === 'client_config') {
