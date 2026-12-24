@@ -1,6 +1,7 @@
 import { pushSwitch } from '../lib/notificationState';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, Switch, Alert, Platform, Modal } from 'react-native';
+import { View, Text, FlatList, Pressable, StyleSheet, Alert, Platform, Modal } from 'react-native';
+import { Toggle } from '../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../theme';
@@ -108,7 +109,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
                   : 'Kapalıyken bildirimler yalnız burada görünür.'
               }</Text>
             </View>
-            <Switch value={push} disabled={disabled} onValueChange={togglePush} trackColor={{ true: colors.ink }} />
+            <Toggle value={push} disabled={disabled} onValueChange={togglePush} trackColor={{ true: colors.ink }} />
           </View>
 
           <FlatList

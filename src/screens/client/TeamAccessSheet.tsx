@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Switch, Alert, StyleSheet, Modal } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Modal } from 'react-native';
+import { Toggle } from '../../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { IconButton } from '../../components/ui';
@@ -85,7 +86,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
                       <Text style={styles.cap}>Bu danışanı görmüyor</Text>
                     )}
                   </View>
-                  <Switch value={on} disabled={responsible || busy === m.id} onValueChange={(v) => toggle(m, v)}
+                  <Toggle value={on} disabled={responsible || busy === m.id} onValueChange={(v) => toggle(m, v)}
                     trackColor={{ true: colors.ink, false: colors.faint }} accessibilityLabel={`${m.name} bu danışanı görsün`} />
                 </View>
               );
