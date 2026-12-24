@@ -4,7 +4,7 @@
 import { addDays, isoDow } from './metrics.ts';
 import { nap, median, type BehaviorCard, type TrendReport } from './trendCore.ts';
 import { targetRows } from './reportTargets.ts';
-import { andList, cap, cnt, half, longDate, poss, q, roundHalfUp, routineNom } from './trendText.ts';
+import { andList, cap, cnt, half, longDate, numCase, pctMove, poss, q, roundHalfUp, routineNom } from './trendText.ts';
 
 /* ---------- NAP güven aralığı ---------- */
 
@@ -25,6 +25,12 @@ export function napCI(A: number[], B: number[], downGood: boolean, z = 1.959964)
 /* ---------- Ortak ---------- */
 
 const unitOf = (c: BehaviorCard) => (c.main === 'duration' ? 'dk' : 'olay');
+// Haftalık ortancanın değişimi iki ucuyla: "Haftalık ortanca 13'ten 4 olaya düştü", "12'den 5 dakikaya kısaldı"
+const ortanca = (c: BehaviorCard) => {
+  const m0 = median(c.compared!.a), m1 = median(c.compared!.b), dur = c.main === 'duration';
+  if (half(m0) === half(m1)) return `Haftalık ortanca ${half(m0)} ${dur ? 'dakikada' : 'olayda'} kaldı`;
+  return `Haftalık ortanca ${numCase(half(m0), 'abl')} ${half(m1)} ${dur ? 'dakikaya' : 'olaya'} ${m1 < m0 ? (dur ? 'kısaldı' : 'düştü') : (dur ? 'uzadı' : 'çıktı')}`;
+};
 const rng = (xs: number[]) => { const lo = Math.min(...xs), hi = Math.max(...xs); return lo === hi ? half(lo) : `${half(lo)}–${half(hi)}`; };
 const span = (xs: number[]) => `${half(Math.min(...xs))}–${half(Math.max(...xs))}`;
 const pct = (x: number) => `%${roundHalfUp(x)}`;
@@ -75,7 +81,7 @@ function planRows(t: TrendReport): PlanRow[] {
       const from = since ? t.weeks[since - 1]?.start : null;
       bad.push({ kind: 'bad', topic: c.title, ref: c.id, section: 1,
         basis: r4 && c.band ? `Haftalık değer ilk 4 haftada ${rng([...c.band])}, son 4 ${rec4}haftada ${rng(last4)} ${u}.`
-          : `Haftalık ortanca ${half(median(c.compared!.a))} ${u}, sonra ${half(median(c.compared!.b))} ${u}.`,
+          : `${ortanca(c)}.`,
         action: `${from ? `${cap(change)} ${longDate(from)} haftasında başladı: o` : 'O'} dönemde evde neyin değiştiğini aileyle çıkarın.${
           !c.logging ? ' Ebeveyn kaydını açın.' : !c.kinds.includes('abc') ? ' Olayın öncesini ve sonrasını görmek için ABC kaydını açın.' : ' ABC kayıtlarında olayın hemen öncesine birlikte bakın.'}`,
         who: 'Uzman ve aile, seansta', on: in4,
@@ -91,10 +97,10 @@ function planRows(t: TrendReport): PlanRow[] {
       const what = c.r2 ? `Müdahaleyi (${q(c.r2.label)})` : 'Bugünkü yaklaşımı';
       const sure = c.evidence !== 'tentative';
       (sure ? good : watch).push({ kind: sure ? 'good' : 'watch', topic: c.title, ref: c.id, section: 1,
-        basis: `Haftalık ortanca ${half(m0)}, sonra ${half(m1)} ${u}${sure ? '' : '; değişim ölçütü henüz karşılanmadı'}.`,
+        basis: `${ortanca(c)}${sure ? '' : '; değişim ölçütü henüz karşılanmadı'}.`,
         action: `${what} aynı biçimde sürdürün; ${c.logging ? 'kayıt da aynı biçimde tutulsun' : 'izlemek için ebeveyn kaydını açın'}.`, who: 'Aile, evde', on: sure ? in4 : in3,
         check: sure ? `Haftalık ortanca ${half(m1)} ${u} ya da ${c.downGood ? 'altında' : 'üstünde'} kalıyor mu?`
-          : 'Değişim ölçütü (CDC) karşılandı mı? Karşılanmadıysa seansta yaklaşımı yeniden değerlendirin.' });
+          : 'Değişim ölçütü karşılandı mı? Karşılanmadıysa seansta yaklaşımı yeniden değerlendirin.' });
     }
   }
   // Verisi az hedef davranışlar: başlangıç ölçümü. İlk karşılaştırma günü = izlemenin başladığı haftadan sonraki 6 tam hafta.
@@ -121,7 +127,7 @@ function planRows(t: TrendReport): PlanRow[] {
   const R = t.routines;
   for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Desteğe ihtiyaç duyan').slice(0, 2)) {
     support.push({ kind: 'support', topic: `${s.title} adımı`, section: 2,
-      basis: `Onay ilk 4 haftada ${pct(s.first!)}, son 4 haftada ${pct(s.last!)} (${s.approved} / ${s.planned} gün).`,
+      basis: `Onay oranı ilk 4 haftada ${pct(s.first!)}, son 4 haftada ${pct(s.last!)} (${s.approved} / ${s.planned} gün).`,
       action: 'Adımı küçültün (ör. ilk hareketi ayrı adım yapın) ya da saatini değiştirin; aileyle birini seçin.', who: 'Uzman ve aile, seansta', on: in4,
       check: `Son 4 haftada onay %60'ın altındaysa öteki değişikliği deneyin.` });
   }
@@ -132,16 +138,20 @@ function planRows(t: TrendReport): PlanRow[] {
     if (w) support.push({ kind: 'support', topic: `${w.title} adımı`, section: 2, basis: `Planlı ${w.p} günün ${poss(w.a)} onaylandı; en çok kaçan adım.`,
       action: 'Adımın saatini ve büyüklüğünü aileyle konuşun.', who: 'Uzman ve aile, seansta', on: in2, check: 'Sonraki 14 günde onaylanan gün arttı mı?' });
   }
+  const fall = (c: { id: string | null; negRun: { h1: number; h2: number } | null }) => {
+    const r = [...R!.lines, ...R!.hidden].find((l) => l.id === c.id)?.rates, x = r?.[c.negRun!.h1 - 1], y = r?.[c.negRun!.h2 - 1];
+    return typeof x === 'number' && typeof y === 'number' ? ` (${numCase(pct(x), 'abl')} ${numCase(pct(y), 'dat')})` : '';
+  };
   for (const c of (R?.compare ?? []).filter((x) => x.negRun?.toEnd)) {
-    support.push({ kind: 'support', topic: rName(c.title), ref: c.id, section: 2, basis: `Onay oranı ${c.negRun!.h1}. haftadan beri azalıyor.`,
+    support.push({ kind: 'support', topic: rName(c.title), ref: c.id, section: 2, basis: `Onay oranı ${c.negRun!.h1}. haftadan beri düşüyor${fall(c)}.`,
       action: `${c.negRun!.step ? `${q(c.negRun!.step)} eklendikten sonra rutin uzamış olabilir; ` : ''}Rutinin uzunluğunu ve saatini aileyle gözden geçirin.`.replace(/; R/, '; r'),
       who: 'Uzman ve aile, seansta', on: in4, check: 'Son 4 haftanın onay oranı önceki 4 haftanın altında mı?' });
   }
   // rutini zaten sorulan adım yinelenmez (Seansta satırıyla aynı kural)
   for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Gerileyen' && !R!.compare.some((c) => c.id === x.routineId && c.negRun?.toEnd)).slice(0, 2)) {
     support.push({ kind: 'support', topic: `${s.title} adımı`, section: 2,
-      basis: `Onay ilk 4 haftada ${pct(s.first!)}, son 4 haftada ${pct(s.last!)} (${s.approved} / ${s.planned} gün).`,
-      action: 'Onayın azaldığı dönemde saatin ya da evdeki düzenin değişip değişmediğini sorun.', who: 'Uzman ve aile, seansta', on: in4,
+      basis: `Onay oranı ilk 4 haftadan son 4 haftaya ${pctMove(s.first!, s.last!)} (${s.approved} / ${s.planned} gün).`,
+      action: 'Onay oranının düştüğü dönemde saatin ya da evdeki düzenin değişip değişmediğini sorun.', who: 'Uzman ve aile, seansta', on: in4,
       check: 'Son 4 haftanın onay oranı önceki 4 haftanın altında mı?' });
   }
 
@@ -209,7 +219,7 @@ export function numberTables(t: TrendReport): NumTable[] {
       }), note: 'Önce ile sonrayı karşılaştırmak için en az 6 haftalık kayıt gerekir.' });
   } else if (t.behaviors.length) {
     const anyR2 = t.behaviors.some((c) => c.r2), anyHalf = t.behaviors.some((c) => !c.r2 && c.compared);
-    out.push({ title: 'Hedef davranışlar', columns: ['Hedef davranış', 'Önce: ortanca (aralık)', 'Sonra: ortanca (aralık)', 'Fark', 'NAP [%95 GA]', 'CDC', 'Strateji yazılan'],
+    out.push({ title: 'Hedef davranışlar', columns: ['Hedef davranış', 'Önce: ortanca (aralık)', 'Sonra: ortanca (aralık)', 'Fark', 'NAP [%95 GA]', 'Değişim ölçütü', 'Strateji yazılan'],
       rows: t.behaviors.map((c) => {
         const u = unitOf(c);
         if (!strong(c)) return [`${c.title} (${u})`, 'kayıt az', '—', '—', '—', '—', written(c)];
@@ -219,14 +229,14 @@ export function numberTables(t: TrendReport): NumTable[] {
           d === 0 ? '0' : `${d > 0 ? '+' : '−'}${half(Math.abs(d))}`, `${pct(nap(a, b, c.downGood)!)} [${roundHalfUp(ci[0])}–${roundHalfUp(ci[1])}]`,
           c.cdc ? `${c.cdc.beyond} / ${c.cdc.n} (en az ${c.cdc.need})` : '—', written(c)];
       }),
-      note: `Önce / sonra: ${[anyR2 ? 'müdahale işaretinin öncesi ve sonrası' : '', anyHalf ? `${anyR2 ? 'işaret yoksa ' : ''}kayıtlı haftaların ilk ve son yarısı` : ''].filter(Boolean).join('; ') || 'en az 6 haftalık kayıtla yazılır'}; n: hafta sayısı. NAP: hedef yönünde olan önce-sonra hafta çiftlerinin payı (%50 fark yok, %100 tam ayrışma). CDC: önceki düzeyin ve eğilimin ötesinde kalan hafta sayısı.` });
+      note: `Önce / sonra: ${[anyR2 ? 'müdahale işaretinin öncesi ve sonrası' : '', anyHalf ? `${anyR2 ? 'işaret yoksa ' : ''}kayıtlı haftaların ilk ve son yarısı` : ''].filter(Boolean).join('; ') || 'en az 6 haftalık kayıtla yazılır'}; n: hafta sayısı. NAP: hedef yönünde olan önce-sonra hafta çiftlerinin payı (%50 fark yok, %100 tam ayrışma). Değişim ölçütü: önceki düzeyin ve eğilimin ötesinde kalan hafta sayısı (parantezde gereken en az sayı).` });
   }
   const rc = (t.routines?.compare ?? []);
   if (rc.some((c) => c.a !== null && c.b !== null)) {
     const plannedOf = (id: string) => [...t.routines!.lines, ...t.routines!.hidden].find((l) => l.id === id)?.planned ?? 0;
-    out.push({ title: 'Rutinler (onaylanan ÷ planlanan adım)', columns: ['Rutin', 'İlk 4 hafta', 'Son 4 hafta', 'Fark (puan)', 'Planlı adım, dönem'],
+    out.push({ title: 'Rutinler (onaylanan ÷ planlanan adım)', columns: ['Rutin', 'İlk 4 hafta', 'Son 4 hafta', 'Fark (yüzde puan)', 'Planlı adım, dönem'],
       rows: rc.map((c) => [rName(c.title), c.a === null ? '—' : pct(c.a), c.b === null ? '—' : pct(c.b),
-        c.diff === null ? '—' : `${roundHalfUp(c.diff) > 0 ? '+' : roundHalfUp(c.diff) < 0 ? '−' : ''}${Math.abs(roundHalfUp(c.diff))}`, String(plannedOf(c.id))]), note: '' });
+        c.diff === null ? '—' : `${roundHalfUp(c.diff) > 0 ? '+' : roundHalfUp(c.diff) < 0 ? '−' : ''}${Math.abs(roundHalfUp(c.diff))}`, String(plannedOf(c.id))]), note: 'Fark yuvarlanmamış oranlardan hesaplanır; yazan iki oranın farkından 1 değişebilir.' });
   } else if (t.routines?.lines.some((l) => l.count && l.count.p > 0)) {
     out.push({ title: 'Rutinler', columns: ['Rutin', 'Onaylanan / planlı adım', 'Onay oranı', 'Planlı gün'],
       rows: t.routines.lines.map((l) => (l.count && l.count.p ? [rName(l.title), `${l.count.a} / ${l.count.p}`, pct((l.count.a / l.count.p) * 100), String(l.count.days)] : [rName(l.title), '—', '—', '—'])), note: '' });
@@ -248,13 +258,13 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Davranışın şiddeti ve zarar verip vermediği kaydedilmez; seansta ayrıca sorulmalıdır.',
     ...(undefinedN ? [`${cap(cnt(undefinedN))} hedef davranışın gözlenebilir tanımı yazılmamış; o davranışlarda neyin olay sayıldığı aileye göre değişebilir.`] : []),
   ];
-  const change = 'Değişim sözcüğü ("azaldı", "arttı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 puan. Bu eşikler Moyo\'nun okuma kuralıdır, norm değildir.';
+  const change = 'Değişim sözcüğü ("azaldı", "arttı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 yüzde puan. Yüzde puan iki oranın farkıdır: %30\'dan %40\'a çıkış 10 yüzde puandır. Bu eşikler Moyo\'nun okuma kuralıdır, norm değildir.';
   const read: string[] = weekly ? [
-    'Haftalık değer: sıklık türünde sayıların toplamı, ABC türünde olay sayısı, süre türünde olay başına sürenin ortancası. Hafta pazartesi başlar.',
+    'Haftalık değer: sıklık türünde sayıların toplamı, ABC türünde olay sayısı, süre türünde olay başına sürenin ortancası. Hafta pazartesi başlar. Ortanca, değerler sıralandığında ortada kalan değerdir.',
     change,
     'Müdahale başlangıcı dikey çizgiyle ayrılır ve her dönem ayrı okunur [2].',
     'NAP: önceki dönemin her haftası sonraki dönemin her haftasıyla karşılaştırılır; eşitlik yarım sayılır [3]. Güven aralığı Newcombe yöntemiyle hesaplanır ve haftaların birbirinden bağımsız olduğunu varsayar [4]; ardışık haftalar çoğu zaman benzer olduğu için gerçek belirsizlik daha geniştir.',
-    'CDC (muhafazakâr çift ölçüt): sonraki dönemin haftaları, önceki dönemin ortalama ve eğilim çizgilerinin 0,25 standart sapma ötesiyle karşılaştırılır; gereken hafta sayısı binom testinden gelir [5].',
+    'Değişim ölçütü (CDC, muhafazakâr çift ölçüt): sonraki dönemin haftaları, önceki dönemin ortalama ve eğilim çizgilerinin 0,25 standart sapma ötesiyle karşılaştırılır; gereken hafta sayısı binom testinden gelir [5].',
   ] : [
     ...(routineComparison(t) ? [change] : []),
     'Hedef davranışlarda kayıt kısaysa ölçümler tek tek gösterilir, önce ile sonra karşılaştırılmaz. Bir evrede en az 3, tercihen 5 ve üstü ölçüm gerekir [1]; Moyo haftalık karşılaştırmayı 6 haftalık kayıtla açar.',

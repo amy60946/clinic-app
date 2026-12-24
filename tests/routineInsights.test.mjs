@@ -65,8 +65,8 @@ test('beceri: yön, en düşük alan ve kaçan gün kümesi', () => {
     ['Takım Çalışması', '%100 → %100', '= Değişmedi'],
   ]);
   assert.deepEqual(s.evaluation, [
-    'Güç: onay oranı ilk 4 haftada %50, son 4 haftada %100: arttı (olumlu).',
-    'Odak: onay oranı ilk 4 haftada %50, son 4 haftada %25: azaldı (olumsuz).',
+    'Güç: onay oranı ilk 4 haftada %50 iken son 4 haftada %100\'e çıktı (olumlu).',
+    'Odak: onay oranı ilk 4 haftada %50 iken son 4 haftada %25\'e düştü (olumsuz).',
     'En düşük onay oranı Odak alanında (%25): kaçan günlerin çoğu Sabah rutini içinde, sabah saatlerinde.',
   ]);
   assert.deepEqual(s.advice, [

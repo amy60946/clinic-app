@@ -95,7 +95,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: right0, y2: y(t), stroke: GRID, w: 1 });
     s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: half(t), size: 11, fill: NEUTRAL, anchor: 'end' });
   }
-  s.push({ t: 'text', x: 0, y: 10, s: c.main === 'duration' ? 'Olay başına süre, haftalık ortanca (dakika)' : 'Haftalık olay sayısı', size: 10.5, fill: NEUTRAL, anchor: 'start' });
+  s.push({ t: 'text', x: 0, y: 10, s: c.main === 'duration' ? (view === 'u' ? 'Olay başına süre, haftalık ortanca (dakika)' : 'Bir olayın tipik süresi (dakika)') : 'Haftalık olay sayısı', size: 10.5, fill: NEUTRAL, anchor: 'start' });
   if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: right0 - PAD_L, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
   const meds = c.periods.length ? c.periods
     : c.medians && c.split !== null ? [{ from: 0, to: c.split, m: c.medians[0] }, { from: c.split + 1, to: n - 1, m: c.medians[1] }] : [];
@@ -176,7 +176,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
       if (maxK !== lastK && label[maxK]) put(maxK, lastY !== null && (lastK as number) - maxK < 24 / slot ? lastY - 12 : Infinity);
     }
   } else if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
-  const unit = c.main === 'duration' ? 'dakika (olay başına ortanca)' : 'olay';
+  const unit = c.main === 'duration' ? (view === 'u' ? 'dakika (olay başına ortanca)' : 'dakika (bir olayın tipik süresi)') : 'olay';
   const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
   const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? 'kayıt yok' : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
   return { w: W, h: H, shapes: s, alt };
@@ -329,7 +329,7 @@ export function routineSpark(lines: RoutineLine[], { line, color }: RoutineFocus
 }
 // Rutin başına haftalık onay oranı (%0–100); "{adım} eklendi" kesikli dikey çizgi. focus (uzman, §16.1): tek rutin renkli ve kalın,
 // ötekiler arkada soluk gri. focus yoksa (aile) rutinler çizgi deseniyle ayrılır, renkle değil.
-export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W, focus?: RoutineFocus): Chart {
+export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W, focus?: RoutineFocus, view: 'u' | 'a' = 'u'): Chart {
   const H = focus ? 190 : 212, base = H - 34;
   const TOP = PAD_T + 14;   // "adım eklendi" yazıları %100 çizgisinin üstündeki bantta
   const n = weeks.length;
@@ -344,7 +344,7 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   const adds = new Map<number, string[]>();
   for (const l of focus ? [focus.line] : lines) for (const a of l.adds) adds.set(a.week, [...(adds.get(a.week) ?? []), a.step]);
   (focus ? addFocusMarks : addMarks)(s, [...adds.entries()].map(([wk, steps]) => [x(wk), steps]), W, base, 130);
-  s.push({ t: 'text', x: 0, y: 10, s: 'Haftalık onay oranı (%)', size: 10.5, fill: NEUTRAL, anchor: 'start' });
+  s.push({ t: 'text', x: 0, y: 10, s: view === 'u' ? 'Haftalık onay oranı (%)' : 'Haftalık tamamlama oranı (%)', size: 10.5, fill: NEUTRAL, anchor: 'start' });
   const ends: { x: number; y: number; s: string }[] = [];
   const drawn = focus ? [...lines.filter((l) => l.id !== focus.line.id), focus.line] : lines;
   for (const l of drawn) {
@@ -363,7 +363,7 @@ export function routineChart(lines: RoutineLine[], weeks: WeekCol[], W = PRINT_W
   }
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
   weekAxis(s, weeks, x, H - 18);
-  const alt = `${focus ? 'Haftalık' : 'Rutin başına haftalık'} onay oranı: ${(focus ? [focus.line] : lines).map((l) => `${l.title}: ${l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${roundHalfUp(v)}`}`).join(', ')}`).join('. ')}.${focus && drawn.length > 1 ? ' Soluk gri çizgiler öteki rutinler.' : ''}`;
+  const alt = `${focus ? 'Haftalık' : 'Rutin başına haftalık'} ${view === 'u' ? 'onay' : 'tamamlama'} oranı: ${(focus ? [focus.line] : lines).map((l) => `${l.title}: ${l.rates.map((v, k) => `${k + 1}. hafta ${v === null ? 'plan yok' : `%${roundHalfUp(v)}`}`).join(', ')}`).join('. ')}.${focus && drawn.length > 1 ? ' Soluk gri çizgiler öteki rutinler.' : ''}`;
   return { w: W, h: H, shapes: s, alt };
 }
 export const routineDash = (style: RoutineLine['style']) => DASH[style];

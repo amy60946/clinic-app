@@ -102,7 +102,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
                   ))}
                 </View>
                 <ScaleNote daily={rDaily} t={t} />
-                <ChartView make={(w) => (rDaily ? dailyRoutineChart(t.routines!.lines, t.dailyDays, t.today, w) : routineChart(t.routines!.lines, t.weeks, w))} />
+                <ChartView make={(w) => (rDaily ? dailyRoutineChart(t.routines!.lines, t.dailyDays, t.today, w) : routineChart(t.routines!.lines, t.weeks, w, undefined, u ? 'u' : 'a'))} />
               </>
             )}
             {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
@@ -337,8 +337,8 @@ function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string 
     return k.length ? <Text style={st.key}>{k.join(' · ')}</Text> : null;
   }
   const items = [
-    c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: dönemlerin tipik değeri')
-      : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son haftaların tipik değeri') : null,
+    c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: her dönemde tipik bir haftanın değeri')
+      : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son yarıda tipik bir haftanın değeri') : null,
     c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)${u ? '' : ', veri çizgisi burada kesilir'}` : null,
     c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
     c.hollow.some((h, k) => h && c.values[k] !== null && (!u || c.values[k] !== 0)) ? (u ? 'taralı: eksik kayıt haftası' : 'içi boş: eksik kayıt haftası') : null,
