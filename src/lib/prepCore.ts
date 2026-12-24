@@ -4,6 +4,7 @@
 // 12 haftalık kurallar (R4, R8, R11) Rapor 1'in modelinden gelir. Saf hesap; testleri tests/trendReport.test.mjs.
 import { occursOn, addDays } from './metrics.ts';
 import { trDay } from './sessionCore.ts';
+import { NO_CLEAR_CHANGE } from './behaviorStrip.ts';
 import { buildTrend, median, countDir, countShift, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
 import { andList, cnt, Cnt, poss, possLoc, half, roundHalfUp, q, routineNom, longDate, dayMonth, numCase } from './trendText.ts';
 
@@ -61,7 +62,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   // H1 ölçüleri
   type M = { label: string; now: string; prev: string; tag: Tag; dir: Dir; key: string; name: string; value: string; from: string | null; ref?: string };
   // Bak satırının yön metni: "↓ %93'ten, olumsuz" · "= değişmedi" · "az veri"
-  const changeOf = (m: M) => (m.dir === 'few' ? 'az veri' : m.dir === 'same' ? (m.tag.text.includes('yüksek') ? '= değişmedi, yüksek' : '= değişmedi')
+  const changeOf = (m: M) => (m.dir === 'few' ? 'az veri' : m.dir === 'same' ? (m.tag.text.includes('yüksek') ? '= değişmedi, yüksek' : m.tag.text.includes(NO_CLEAR_CHANGE) ? '= belirgin değişim yok' : '= değişmedi')
     : `${m.dir === 'up' ? '↑' : '↓'}${m.from ? ` ${m.from}` : ''}${m.tag.good === null ? '' : m.tag.good ? ', olumlu' : ', olumsuz'}`);
   const mainKind = (b: TBehavior) => (b.log_types.includes('frequency') ? 'frequency' : b.log_types.includes('duration') ? 'duration' : 'abc');
   // Yön (rapor.md §2.4, Aşama 2): artırılacak davranışta artış olumlu; alan yoksa azaltılacak
@@ -83,7 +84,9 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     // iki eşit dönemin sayı farkı rastlantıyla açıklanabiliyorsa yön yazılmaz (koşullu binom testi, p ≥ ,05): Sor bölümüne
     // gürültüden soru düşmesin (uyarı yorgunluğu; öneri motoru 13 Aralık 2026)
     if ((dir === 'up' || dir === 'down') && countShift(na, nz) >= 0.05) dir = 'same';
-    return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: numCase(String(nz), 'abl') };
+    // iki sayı eşit değilse "Değişmedi" yanındaki sayılarla çelişir; HD1 kartıyla aynı söz
+    const unclear = dir === 'same' && na !== nz;
+    return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: unclear ? { ...tagOf(dir, downGood(b)), text: `= ${NO_CLEAR_CHANGE}` } : tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: numCase(String(nz), 'abl') };
   };
   const stepCounts = (id: string, from: string, to: string) => {
     let p = 0, a = 0, dec = 0;

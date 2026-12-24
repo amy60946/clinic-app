@@ -21,8 +21,10 @@ test('HD1: tamamlanmış son 14 gün ↔ önceki 14 gün; bugün sayılmaz; sık
   assert.equal(s.recorded, 4); assert.equal(s.missing, 10);
   assert.equal(stripValue(s), '3'); assert.equal(stripUnit(s), 'olay · 14 gün');
   assert.match(stripCaption(s), /önceki 14 gün 10 → son 14 gün 3 · 10 gün kayıt yok/);
-  assert.equal(s.tone, 'neutral'); assert.equal(s.tag, 'Değişmedi');   // %70 fark ama 3 ↔ 10 rastlantıyla açıklanabilir
+  assert.equal(s.tone, 'neutral'); assert.equal(s.tag, 'Belirgin değişim yok');   // %70 fark ama 3 ↔ 10 rastlantıyla açıklanabilir
   assert.match(stripAlt('Vurma', s), /bugün, sayılmaz/);
+  const es = behaviorStrip('frequency', [inc(1, 5), inc(4, 1), inc(6, 1), inc(15, 5), inc(18, 1), inc(20, 1)], action, d(60), today, true);
+  assert.equal(es.last, es.prev); assert.equal(es.tag, 'Değişmedi');   // sayılar eşit
 });
 
 test('HD1: karşılaştırma yalnız izleme iki dönemi kapsıyorsa; az veride etiket yok', () => {
