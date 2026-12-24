@@ -475,7 +475,7 @@ test('bölüm 1: arşivli davranış yok, sıra created_at, olaysız davranış 
   }));
   assert.deepEqual(t.behaviors.map((c) => c.id), ['a', 'c']);
   assert.deepEqual(t.emptyBehaviors, ['bos: bu dönemde kayıt yok', 'kapali: bu dönemde kayıt yok · Ebeveyn kaydı kapalı']);
-  assert.equal(t.adequacy.badges[0], "36 olay, 24'ü dört hedef davranışta");
+  assert.equal(t.adequacy.badges[0], "36 olay, 24'ü iki hedef davranışta");   // dört etkin davranışın ikisinde olay var
 });
 
 test('bölüm 1: eksik kayıt haftası (< 4 ebeveyn işlem günü), seans ▲ yalnız yapılanlar', () => {

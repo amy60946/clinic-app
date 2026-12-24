@@ -10,7 +10,7 @@ import { weekCells } from './g1.ts';
 import { BAR, behaviorChart, routineChart, chartSvg, routineDash, KIND, HEAT, TAG_BG, TAG_FG, INK, NEUTRAL } from './trendCharts.ts';
 import { longDate, rangeText, roundHalfUp, one, nameCase, DAY_SHORT } from './trendText.ts';
 import { behaviorRows, routineRows, stepRows } from './reportStrips.ts';
-import { stripDayText } from './behaviorStrip.ts';
+import { NO_VALUE_DK, stripDayText } from './behaviorStrip.ts';
 import type { G1Cell } from './g1.ts';
 import { targetRows, statusText, reviewText, TARGET_COLUMNS, TARGET_NOTE } from './reportTargets.ts';
 import { actionPlan, numberTables, methodNotes, refsFor, hasComparison, routineComparison } from './reportPlan.ts';
@@ -128,7 +128,7 @@ function hdHtml(c: BehaviorCard, d: DailySeries, today: string): string {
       `<g transform="translate(${8.5 + 17 * i} 0)">${hdMark(v, duration, date === today)}<text y="54"${date === today ? ' font-weight="bold"' : ''}>${Number(date.slice(8))}</text></g>`).join('');
     return `${label ? `<p class="dip">${label}</p>` : ''}<svg class="hd1" xmlns="http://www.w3.org/2000/svg" width="${big}" height="${Math.round((57 * big) / width)}" viewBox="0 0 ${width} 57" role="img" aria-label="${esc(c.title + '. ' + alt)}" fill="#646464" font-size="9" text-anchor="middle"><path d="M0 42H${width}" stroke="#ddd"/>${marks}</svg>`;
   }).join('');
-  return `<p class="dip">Son ${d.previous.length + doneDays(d.days, today)} gün · günlük</p>${rows}<p class="dip">${duration ? 'Sütun boyu süreyi gösterir. + işareti 30 dakikayı aşan süreleri gösterir.' : 'Her kutu bir olay, + işareti 4’ten fazla olay'} · nokta “Bugün olmadı” · kısa çizgi kayıt yok · kesikli çerçeve bugün, sayılmaz</p>`;
+  return `<p class="dip">Son ${d.previous.length + doneDays(d.days, today)} gün · günlük</p>${rows}<p class="dip">${duration ? 'Sütun boyu süreyi gösterir. + işareti 30 dakikayı aşan süreleri gösterir.' : 'Her kutu bir olay, + işareti 4’ten fazla olay'} · nokta “Bugün olmadı” · kısa çizgi ${duration ? NO_VALUE_DK : 'kayıt yok'} · kesikli çerçeve bugün, sayılmaz</p>`;
 }
 
 function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {

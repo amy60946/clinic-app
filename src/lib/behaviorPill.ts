@@ -59,7 +59,7 @@ export function behaviorPill(incidents: PillIncident[], today: string, downGood:
   return { resp: resp.length ? `olumlu tepki ${resp.length} olayın ${possLoc(pos)}` : null, line, tone, tier, evaluation, advice: advice.slice(0, 2) };
 }
 
-function strategyAdvice(resp: PillIncident[], pos: number, n: number, tone: BehaviorPill['tone'], tier: string, evaluation: string[], advice: string[]) {
+function strategyAdvice(resp: PillIncident[], pos: number, n: number, tone: BehaviorPill['tone'], tier: string, evaluation: string[], advice: string[], long = false) {
   // stratejiler: en az 3 tepkili olayı olan iki strateji varsa olumlu tepki payı en yüksek olan
   const by = new Map<string, { r: number; p: number }>();
   for (const i of resp) {
@@ -75,7 +75,10 @@ function strategyAdvice(resp: PillIncident[], pos: number, n: number, tone: Beha
   if (n >= MIN && resp.length < Math.ceil(n / 2)) advice.push('Ebeveynden olaylarda çocuğun tepkisini de işaretlemesini isteyin; stratejinin etkisi buradan görünür.');
   else if (resp.length >= 5 && pos / resp.length < 0.5) advice.push('Olumlu tepki payı yarının altında; seansta stratejileri aileyle gözden geçirin.');
   if (tone === 'bad' && advice.length < 2) advice.push('Olaylardaki tetikleyicilere bakıp seansta aileyle bir sonraki adımı belirleyin.');
-  if (tier !== 'Erken sinyal' && !advice.length) advice.push('Eğilim için birkaç hafta daha kayıt gerekiyor; şimdilik sayılar ön bilgi.');
+  if (tier !== 'Erken sinyal' && !advice.length) {
+    // izleme zaten 4 haftadan uzunsa eksik olan hafta değil, son haftaların olayı ("Eğilim · 11 hafta" yanında çelişiyordu)
+    advice.push(long ? 'Son 4 haftada karşılaştırmaya yetecek kadar olay yok; uzun dönem için rapora bakın.' : 'Eğilim için birkaç hafta daha kayıt gerekiyor; şimdilik sayılar ön bilgi.');
+  }
 }
 
 const dec = (x: number) => String(x).replace('.', ',');
@@ -101,6 +104,6 @@ function fromStrip(incidents: PillIncident[], today: string, logging: boolean, s
     : `${per}de ${s.lastEvents} olay${s.last === null ? '' : `, olay başına ortalama ${dec(s.last)} dk`}.`);
   else evaluation.push(s.hasPrev ? `Son 14 günde ${s.last ?? 0} olay; önceki 14 günde ${s.prev ?? 0}.${word}` : `${per}de ${s.last ?? 0} olay.`);
   if (resp.length >= MIN) evaluation.push(`Tepki işaretlenen ${resp.length} olayın ${possLoc(pos)} çocuğun tepkisi iyi ya da çok iyi.`);
-  strategyAdvice(resp, pos, s.lastEvents, tone, tier, evaluation, advice);
+  strategyAdvice(resp, pos, s.lastEvents, tone, tier, evaluation, advice, s.weekly);
   return { resp: resp.length ? `olumlu tepki ${resp.length} olayın ${possLoc(pos)}` : null, line: parts.join(' · '), tone, tier, evaluation, advice: advice.slice(0, 2) };
 }

@@ -1425,9 +1425,10 @@ export function buildTrend(r: TrendInput): TrendReport {
   // kısa görünümde rozetler izlemenin başladığı günden düne kadar (kartlardaki sayımlarla aynı aralık)
   const spanAction = shortView ? [...action].filter((d) => d >= spanStart && d <= spanEnd).length : actionDays.length;
   // Bir hedef davranışa bağlanmamış ("Hiçbiri") olaylar da sayılır; bölümler yalnız bağlı olanları sayar (103 ↔ 97 gibi), fark başlıkta yazar
+  // burada olayı olan davranışlar sayılır; yeni eklenip henüz olayı olmayan davranış sayıya girmez
   const loose = spanInc.length - linked.length;
   const badges = [loose > 0 && linked.length > 0
-    ? `${cnt(spanInc.length)} olay, ${poss(linked.length)} ${cnt(active.length)} hedef davranışta`
+    ? `${cnt(spanInc.length)} olay, ${poss(linked.length)} ${cnt(new Set(linked.map((i) => i.behavior_id)).size)} hedef davranışta`
     : `${spanInc.length ? `${cnt(spanInc.length)} olay` : 'Olay yok'}, ${active.length ? `${cnt(active.length)} hedef davranış` : 'hedef davranış yok'}`,
     `Ebeveyn ${shortView ? spanDays : N * 7} günün ${possLoc(spanAction)} işlem yaptı`];
   keep(spanInc.length, linked.length, active.length, shortView ? spanDays : N * 7, spanAction, N);
