@@ -173,3 +173,9 @@ Kullanıcı isteği: üç ürünün kitlesine (ebeveyn, uzman, oyunla ilgilenen 
 - **SSS:** "Dahası" açıkken "Daha az göster" (`.d-ac` / `.d-kapa`); çatıda sorunun bütün satırı dokunulur.
 
 **Metinler (23 Aralık 2026, Oguz onayıyla canlıda):** ana sayfa ve Moyo Ebeveyn gündelik, Moyo Mercek kurumsal dille kısaldı. Aileye dönük sayfalarda "dilediğiniz" kullanılır, paylaşım çocuk bazında anlatılır.
+
+## Mağazaya çıkınca silinecek cümleler (24 Aralık 2026)
+
+"App Store'a yakında geliyor" cümleleri `<span data-magaza-oncesi>` içindedir. Uygulamalar App Store'da yayına girince hepsi silinir. Bulmak için iki depoda:
+`grep -rn "data-magaza-oncesi\|App Store'a yakında geliyor" site tools/cati-sayfa/*.json` (clinic-app) ve `grep -rn "data-magaza-oncesi" site/oyun` (parent-app).
+Arama verisinde (JSON-LD) işaret yoktur, cümlenin kendisi aranır: `site/index.html`, `site/fiyat.html`. `site/moyo` buradan üretilir.
