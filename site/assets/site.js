@@ -271,9 +271,9 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
   };
 
   // Tek sütunda adımların boyu farklı: düğmeyle ya da parmakla geçince ‹ › satırı ekrandaki yerinde kalır, sayfa parmağın altından kaymaz.
-  var dar = window.matchMedia('(max-width: 900px)');
+  var tekSutun = window.matchMedia('(max-width: 900px)');
   var yerinde = function (el, is) {
-    var once = el.getBoundingClientRect(), gorunur = dar.matches && once.bottom > 0 && once.top < window.innerHeight;
+    var once = el.getBoundingClientRect(), gorunur = tekSutun.matches && once.bottom > 0 && once.top < window.innerHeight;
     is();
     if (!gorunur) return;
     var fark = el.getBoundingClientRect().top - once.top;
@@ -340,7 +340,7 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
       sonW = w;
       var P = canli().map(pan), max = 0;
       hepsi.forEach(function (t) { var p = pan(t); if (p) p.style.minHeight = ''; });
-      if (dar.matches) { kenar(); return; }   // tek sütunda eşitleme yok: kısa adımın altında yüzlerce piksel boşluk kalıyordu (23 Aralık 2026)
+      if (tekSutun.matches) { kenar(); return; }   // tek sütunda eşitleme yok: kısa adımın altında yüzlerce piksel boşluk kalıyordu (23 Aralık 2026)
       P.forEach(function (p) {
         var gizli = p.hidden;
         if (gizli) { p.style.animation = 'none'; p.hidden = false; }
