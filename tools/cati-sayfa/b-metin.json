@@ -276,7 +276,7 @@
           "p": "Bir aileyle, tek rutin ve tek hedef davranışla iki hafta deneyin. Aile kaç gün kayıt tuttu, siz seansa hazırlanırken ne kadar zaman ayırdınız? Kararı bu iki sayıya bakarak verin."
         }
       ],
-      "moyo": "Moyo Mercek'te ev rutinleri, ebeveynin davranış kayıtları, seanslar ve raporlar tek paneldedir. Aile kayıtları yalnız ebeveynin izniyle görünür. 3 aileye kadar ücretsizdir; güncel paketler mercek.moyoapp.com.tr/fiyat sayfasındadır.",
+      "moyo": "Moyo Mercek'te ev rutinleri, ebeveynin davranış kayıtları, seanslar ve raporlar tek paneldedir. Aile kayıtları yalnız ebeveynin izniyle görünür. Moyo Mercek 3 aileye kadar ücretsizdir; güncel paketler mercek.moyoapp.com.tr/fiyat sayfasındadır.",
       "ilgili": [
         "davranis-kayit-formu",
         "seanslar-arasindaki-hafta",
@@ -2468,7 +2468,7 @@
           "p": "Bu yazı mesleki eğitimin ve süpervizyonun yerini tutmaz."
         }
       ],
-      "moyo": "Moyo Mercek'te hedef davranışı siz tanımlarsınız, ebeveyn Moyo Ebeveyn'de birkaç dokunuşla kaydeder. Kayıtlar yalnız ebeveynin izniyle size açılır. 3 aileye kadar ücretsizdir."
+      "moyo": "Moyo Mercek'te hedef davranışı siz tanımlarsınız, ebeveyn Moyo Ebeveyn'de birkaç dokunuşla kaydeder. Kayıtlar yalnız ebeveynin izniyle size açılır. Moyo Mercek 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "davranis-kayit-formu",
@@ -3287,7 +3287,7 @@
           "p": "Matara evde, ödev masada, mont okulda. İlkokul çağında eşya unutmak sık görülür. Her sabah hatırlatmak yerine hatırlatmayı çocuğun göreceği bir yere koymayı deneyin."
         },
         {
-          "h2": "Kapıya üç satırlık liste"
+          "h2": "Kapıya kısa bir liste"
         },
         {
           "p": "Listeyi çıkış kapısının iç yüzüne, çocuğun göz hizasına asın. Beş satırı geçmesin. \"Çanta tamam mı?\" sorusu yerine \"Listeye bir bakar mısın?\" deyin."
@@ -3411,7 +3411,7 @@
           "h2": "Evde iki yetişkin farklı davranıyorsa?"
         },
         {
-          "p": "Çocuğun yanında tartışmayın. \"Bunu babanla konuşup sana söyleyeceğiz\" demek yeter. Sonra ikiniz, en çok sorun çıkaran tek kuralda anlaşın."
+          "p": "Çocuğun yanında tartışmayın. \"Bunu aramızda konuşup sana söyleyeceğiz\" demek yeter. Sonra ikiniz, en çok sorun çıkaran tek kuralda anlaşın."
         }
       ]
     },
@@ -3711,7 +3711,7 @@
           "h2": "Ödül koymalı mı?"
         },
         {
-          "p": "Gerekmiyorsa koymayın; işaretin kendisi çoğu çocuğa yeter. Başlamak zor geliyorsa küçük ve yakın bir hedef seçin, sonra yavaşça kaldırın. Bunun için ödül tablosu yazısına bakabilirsiniz."
+          "p": "Gerekmiyorsa koymayın; işaretin kendisi çoğu çocuğa yeter. Başlamak zor geliyorsa küçük bir ödül ve yakın bir hedef seçin, sonra ödülü yavaşça kaldırın. Bunun için ödül tablosu yazısına bakabilirsiniz."
         }
       ],
       "moyo": "Aynı çizelgeyi Moyo Ebeveyn'de rutin olarak kurabilirsiniz. Çocuğunuz adımı yapar, siz onaylarsınız; hangi günlerde takıldığı görünür."
@@ -3983,7 +3983,7 @@
           "p": "Sonuçlar karışık. Tek denekli çalışmaları inceleyen bir derlemede genel etki düşük ile tartışmalı arasında bulundu; zorlayıcı davranışı azaltmada, sosyal beceri öğretmeye göre daha iyi sonuç verdi [[Kokina2010]]. Öyküyü tek başına değil, prova ve yerinde destekle birlikte planlamak daha gerçekçidir."
         }
       ],
-      "moyo": "Öykünün hedefini Moyo Mercek'te bir hedef davranış olarak açabilirsiniz; ebeveyn paylaşımı onayladıysa ailenin evde tuttuğu kayıtlar o hedefin altında toplanır. 3 aileye kadar ücretsizdir."
+      "moyo": "Öykünün hedefini Moyo Mercek'te bir hedef davranış olarak açabilirsiniz; ebeveyn paylaşımı onayladıysa ailenin evde tuttuğu kayıtlar o hedefin altında toplanır. Moyo Mercek 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "pekistirec-belirleme-formu",
@@ -4084,7 +4084,7 @@
       "tarih": "2026-12-24",
       "baslik": "Beceri analizi örnekleri: el yıkama, diş fırçalama, çanta hazırlama",
       "arama": "Beceri analizi örnekleri ve boş form (PDF)",
-      "ozet": "Üç günlük beceri için hazır basamaklar, ileri ve geri zincirleme farkı ve ailenin doldurabileceği boş beceri analizi formu.",
+      "ozet": "Günlük üç beceri için hazır basamaklar, ileri ve geri zincirleme farkı ve ailenin doldurabileceği boş beceri analizi formu.",
       "ilgili": [
         "ipucu-turleri",
         "gorsel-cizelge-hazirlamak",
@@ -4185,7 +4185,7 @@
           "p": "Formu yedi basamakla değil, çocuğun o an çalıştığı bir iki basamakla verin. Kayıt için üç işaret yeter: kendisi yaptı, yardımla yaptı, yapmadı."
         }
       ],
-      "moyo": "Basamakları Moyo Mercek'te bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. 3 aileye kadar ücretsizdir."
+      "moyo": "Basamakları Moyo Mercek'te bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. Moyo Mercek 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "ipucu-turleri",
@@ -4806,7 +4806,7 @@
         "sosyal-oyku",
         "Sosyal öykü",
         "Zorlanılan bir durumu çocuğun gözünden kısa ve doğru cümlelerle anlatan metin.",
-        "Teneffüste sıra beklemeyi anlatan altı cümle.",
+        "Teneffüste sıra beklemeyi anlatan kısa bir metin.",
         "sosyal-oyku-nasil-yazilir"
       ]
     ]

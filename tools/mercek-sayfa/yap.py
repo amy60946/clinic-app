@@ -56,7 +56,7 @@ S = {
   'alt': 'Ev programı takibi, önerdiğiniz çalışmanın evde hangi günlerde yapıldığını ve nerede takıldığını takip etmektir. Moyo Mercek\'te öneriyi siz yaparsınız, ebeveyn uygular ve kaydeder.',
   'nav': [('nasil', 'Nasıl yürür'), ('gorurum', 'Ne görürsünüz'), ('fark', 'Kâğıt, mesaj, Mercek'), ('sinir', 'Ne yapmaz'), ('sorular', 'Sorular')],
   'govde': [
-   bolum('nasil', 'Nasıl yürür?', 'Davetten ilk rapora dört adım.',
+   bolum('nasil', 'Nasıl yürür?', 'Davetten seansa dört adım.',
          adim(('Aileyi davet edin', 'Ebeveynin e-postasını yazın. Ebeveyn paylaşacağı çocuğu seçer ve onaylar.'),
               ('Bir rutin önerin', 'Yaşa uygun hazır bir rutin seçin ya da kendi adımlarınızı yazın. Eklemek ebeveynin kararıdır.'),
               ('Ebeveyn kaydeder', 'Yapılan adımı onaylar, zor anı kaydeder. Hatırlatmayı uygulama yapar.'),
