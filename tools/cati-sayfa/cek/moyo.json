@@ -32,7 +32,7 @@
  },
  {
   "name": "moyo-gelisim",
-  "mScroll": 80,
+  "scroll": 76, "mScroll": 80,
   "steps": [
    "Gelişim",
    "?Kapat"

@@ -130,7 +130,8 @@ const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-famil
     }, spec.split('|')).then((r) => { if (process.env.CEK_DEBUG) console.log('GİZLE', r); });
     for (const sel of s.hide || []) await p.evaluate((q) => document.querySelectorAll(q).forEach((e) => { e.style.display = 'none'; }), sel);
     // telefon sürümü: yüzen alt menünün üst kenarı bir başlığı ortadan kesmesin diye çekimden önce biraz kaydır (moyo.json "mScroll")
-    if (CEK_EK && s.mScroll) { await p.mouse.move(195, 400); await p.mouse.wheel(0, s.mScroll); await p.waitForTimeout(900); }
+    const kay = CEK_EK ? s.mScroll : s.scroll;   // scroll: büyük sürüm için aynı kaydırma
+    if (kay) { await p.mouse.move(195, 400); await p.mouse.wheel(0, kay); await p.waitForTimeout(900); }
     // odak çerçevesi görünmesin (ör. Davranış kaydı formunda son yazılan alan)
     await p.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
     await p.waitForTimeout(800);
