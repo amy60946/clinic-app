@@ -205,6 +205,7 @@ export default function HomeScreen() {
     if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (drawer) { setDrawer(false); return true; }
+      if (plans) { setPlans(false); load(); return true; }
       if (settings && settings.page) { setSettings({ page: null, key: Date.now() }); return true; }
       if (settings) { setSettings(false); return true; }
       if (calendar) { setCalendar(null); return true; }
@@ -214,7 +215,7 @@ export default function HomeScreen() {
       return false;
     });
     return () => sub.remove();
-  }, [drawer, settings, calendar, library, sampleOpen, selected]);
+  }, [drawer, plans, settings, calendar, library, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshToday = useCallback(() => {
     const d = trDay(new Date().toISOString());
