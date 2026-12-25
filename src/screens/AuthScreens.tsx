@@ -52,7 +52,7 @@ function Layout({ title, subtitle, onBack, children }: {
 /* ---------- Apple ve Google ile devam et (giriş ve kayıtta aynı; sağlayıcı kapalıysa çizilmez) ---------- */
 
 function SocialButtons() {
-  const { signInGoogle, signInApple } = useAuth();
+  const { signInGoogle, signInApple, socialNote } = useAuth();
   const [busy, setBusy] = useState(false);
   const on = useSocialOn();
   if (!on.google) return null;
@@ -74,6 +74,7 @@ function SocialButtons() {
         <Text style={styles.small}>ya da</Text>
         <View style={styles.orLine} />
       </View>
+      {socialNote?.kind === 'open' && <Notice icon="information-circle-outline" text={`${socialNote.who} ile giriş tamamlanmadı, hesap açılmadı. Yeniden dene.`} />}
       {on.apple && <AppleButton onPress={() => press(true)} />}
       <Pressable onPress={() => press(false)} disabled={busy} accessibilityRole="button" accessibilityLabel="Google ile devam et" testID="google-button"
         style={({ pressed }) => [styles.google, (busy || pressed) && { opacity: 0.7 }]}>
@@ -98,8 +99,16 @@ function GoogleMark() {
 
 /* ---------- Uzman girişi ---------- */
 
+// Boş ya da Apple'ın gizlediği adres kişiye bir şey anlatmaz
+const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }) => {
+  const who = !email || /@privaterelay\.appleid\.com$/i.test(email) ? 'Seçtiğin hesap' : email;
+  return kind === 'parent'
+    ? `${who} Moyo'da ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Moyo Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
+    : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@moyoapp.com.tr adresine yaz.`;
+};
+
 export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
-  const { signIn, resendConfirmation } = useAuth();
+  const { signIn, resendConfirmation, socialNote } = useAuth();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -134,6 +143,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
 
   return (
     <Layout title="Uzman girişi" subtitle="Danışanlarının paylaşılan gözlemlerine kaldığın yerden devam et.">
+      {!!socialNote && socialNote.kind !== 'open' && <Notice icon="information-circle-outline" text={accountNote(socialNote)} />}
       <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
         autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Input value={password} onChangeText={setPassword} placeholder="Şifre" secure

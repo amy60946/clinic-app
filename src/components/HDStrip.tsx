@@ -31,7 +31,7 @@ export function HDMark({ kind, v, today, bar = BAR, mini }: { kind: BehaviorStri
   const n = Math.min(MAXU, Math.max(1, Math.round(v)));
   return (
     <View style={{ alignItems: 'center', marginBottom: 2 }}>
-      {v > MAXU && !mini && <Text style={st.plus}>+</Text>}
+      {v > MAXU && !mini && <Text style={st.plus} numberOfLines={1}>{v > 99 ? '99+' : Math.round(v)}</Text>}
       <View style={{ flexDirection: 'column-reverse', gap: UGAP }}>
         {Array.from({ length: n }, (_, i) => <View key={i} style={[st.unit, { width: bar }]} />)}
       </View>
@@ -97,7 +97,9 @@ export function HDCaption({ strip: s }: { strip: BehaviorStrip }) {
 }
 
 // Açılan penceredeki kısa açıklama satırı
-export function HDLegend({ kind, today }: { kind: BehaviorStrip['kind']; today?: boolean }) {
+// times: sıklık türü; kutu kayıt değil, ebeveynin yazdığı "kaç kez"
+export function HDLegend({ kind, today, times }: { kind: BehaviorStrip['kind']; today?: boolean; times?: boolean }) {
+  const unit = times ? 'her kutu 1 kez (ebeveynin yazdığı sayı)' : 'bir olay';
   const item = (mark: React.ReactNode, text: string) => (
     <View key={text} style={st.legItem}>
       <View style={st.legMark}>{mark}</View>
@@ -105,8 +107,8 @@ export function HDLegend({ kind, today }: { kind: BehaviorStrip['kind']; today?:
     </View>
   );
   return (
-    <View style={st.legend} accessible accessibilityLabel={`Açıklama: ${kind === 'dk' ? 'sütun boyu dakika, en çok 30' : 'her kutu bir olay'}; nokta "Bugün olmadı", 0 olay; kısa çizgi ${kind === 'dk' ? NO_VALUE_DK : 'kayıt yok'}${today === false ? '' : '; kesikli çerçeve bugün, sayılmaz'}.`}>
-      {kind === 'dk' ? item(<HDMark kind="dk" v={10} mini />, 'süre: boy = dakika') : item(<HDMark kind="n" v={1} />, 'bir olay')}
+    <View style={st.legend} accessible accessibilityLabel={`Açıklama: ${kind === 'dk' ? 'sütun boyu dakika, en çok 30' : times ? unit : 'her kutu bir olay'}${kind === 'n' ? '; 4\'ten çoksa üstünde toplam sayı' : ''}; nokta "Bugün olmadı", 0 olay; kısa çizgi ${kind === 'dk' ? NO_VALUE_DK : 'kayıt yok'}${today === false ? '' : '; kesikli çerçeve bugün, sayılmaz'}.`}>
+      {kind === 'dk' ? item(<HDMark kind="dk" v={10} mini />, 'süre: boy = dakika') : item(<HDMark kind="n" v={1} />, unit)}
       {item(<HDMark kind={kind} v={0} />, '"Bugün olmadı" · 0 olay')}
       {item(<HDMark kind={kind} v={null} />, kind === 'dk' ? NO_VALUE_DK : 'kayıt yok')}
       {today !== false && item(<HDMark kind={kind} v={null} today mini />, 'bugün, sayılmaz')}

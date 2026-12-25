@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './src/lib/webAlert';
 import AppStatusBar from './src/components/AppStatusBar';
@@ -20,10 +20,11 @@ import { markScreen } from './src/lib/errorLog';
 import ScreenGuard from './src/components/ScreenGuard';
 import { WorkspaceProvider } from './src/lib/workspace';
 
-function Loading() {
+function Loading({ text }: { text?: string }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', ...pageBg }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, ...pageBg }}>
       <ActivityIndicator color={colors.ink} />
+      {!!text && <Text style={{ fontSize: 15, color: colors.text }} accessibilityLiveRegion="polite">{text}</Text>}
     </View>
   );
 }
@@ -48,7 +49,7 @@ function AuthFlow() {
 }
 
 function Root() {
-  const { session, loading, recovery, passwordChange, signOut, pendingLink, confirmedEmail, googleNew, cancelGoogle } = useAuth();
+  const { session, loading, recovery, passwordChange, signOut, pendingLink, confirmedEmail, googleNew, cancelGoogle, socialBusy } = useAuth();
   if (loading || !session || pendingLink || recovery || passwordChange || confirmedEmail !== null || googleNew) markScreen('auth');
   if (loading) return <Loading />;
   // E-posta bağlantısı web'de "Devam et"le doğrulanır (ortak akislar.md 30); açık oturum olsa da önce bu ekran
@@ -56,7 +57,13 @@ function Root() {
   // Yeni şifre ekranı: e-postadaki bağlantıdan (recovery) ya da girişteki "şifren güvenli değil" önerisinden (passwordChange)
   if ((recovery || passwordChange) && session) return <NewPasswordScreen />;
   if (confirmedEmail !== null && session) return <EmailConfirmedScreen />;
-  if (!session) return <AuthFlow />;
+  // Google / Apple penceresi kapandı, oturum açılıyor: şifreli form değil bekleme görünür (form altta durur, yarım kalırsa geri gelir)
+  if (!session) return (
+    <View style={{ flex: 1 }}>
+      <AuthFlow />
+      {!!socialBusy && <View style={StyleSheet.absoluteFill}><Loading text={`${socialBusy} hesabın açılıyor…`} /></View>}
+    </View>
+  );
   // Google ile ilk giriş: ad, hesap türü ve sözleşme onayı alınmadan hesap açılmaz
   if (googleNew) return <SignUpScreen google go={() => { cancelGoogle(); }} />;
   return (

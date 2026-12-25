@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { behaviorStrip, stripValue, stripUnit, stripCaption, stripAlt } from '../src/lib/behaviorStrip.ts';
+import { behaviorStrip, stripValue, stripUnit, stripCaption, stripAlt, stripDayText } from '../src/lib/behaviorStrip.ts';
 import { behaviorPill } from '../src/lib/behaviorPill.ts';
 import { addDays } from '../src/lib/metrics.ts';
 
@@ -65,4 +65,13 @@ test('HD1: uzun süredir izlenen davranışta "birkaç hafta daha kayıt gerekiy
     return behaviorPill(raw.map(([k]) => ({ occurred_at: `${d(k)}T12:00:00Z`, response: 4, strategy: '' })), today, true, true, s).advice.join(' '); };
   assert.match(run(77), /Son 4 haftada karşılaştırmaya yetecek kadar olay yok; uzun dönem için rapora bakın\./);
   assert.match(run(21), /birkaç hafta daha kayıt gerekiyor/);
+});
+
+test('sıklıkta gün, "kaç kez" toplamını ve kaç kayıttan geldiğini ayrı söyler', () => {
+  const s = behaviorStrip('frequency', [inc(4, 6), inc(2, 1), inc(2, 2)], new Set(), d(60), today, true);
+  const day = (k) => s.days.find((x) => x.date === d(k));
+  assert.deepEqual([day(4).v, day(4).rec, day(2).v, day(2).rec], [6, 1, 3, 2]);
+  assert.match(stripDayText(s, day(4)), /6 kez \(ebeveynin 1 kaydında\)/);
+  const a = behaviorStrip('abc', [inc(4), inc(4)], new Set(), d(60), today, true);
+  assert.match(stripDayText(a, a.days.find((x) => x.date === d(4))), /2 olay/);
 });

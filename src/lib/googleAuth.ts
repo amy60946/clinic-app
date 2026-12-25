@@ -25,12 +25,14 @@ export function useSocialOn(): SocialOn {
 }
 
 // url: dönüş adresi (?code=) · null: kişi vazgeçti ya da (web'de) tarayıcı Google'a gitti
-export async function openGoogle(redirectTo: string): Promise<string | null> {
+// null: web, sayfa Google'a gidiyor; false: pencere dönüş adresi olmadan kapandı
+export async function openGoogle(redirectTo: string): Promise<string | null | false> {
   const web = Platform.OS === 'web';
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google', options: { redirectTo, skipBrowserRedirect: !web, queryParams: { prompt: 'select_account' } } });
   if (error) throw error;
-  if (web || !data?.url) return null;
+  if (web) return null;
+  if (!data?.url) return false;
   const r = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  return r.type === 'success' ? r.url : null;
+  return r.type === 'success' ? r.url : false;
 }
