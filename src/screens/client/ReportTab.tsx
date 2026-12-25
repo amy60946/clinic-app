@@ -7,7 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { colors, radius, glass, shadow } from '../../theme';
 import { Card, Label, Cta, SmallButton, Empty, Segmented, Toggle } from '../../components/ui';
-import { ConfirmDialog } from '../training/parts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BottomSheet from '../../components/BottomSheet';
 import { progressNote } from '../../lib/progressNote';
 import { Goal, listGoals } from '../../lib/clinic';
 import { contentBytes } from '../../lib/report';
@@ -114,6 +115,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
   const check = useMemo(() => (t && ai ? checkFamilyComment(commentText, t) : null), [t, ai, commentText]);
   useEffect(() => { if (check && !check.ok) setAddComment(false); }, [check?.ok]);
 
+  const insets = useSafeAreaInsets();
   const halted = stale || reading;
   const print = async () => {
     if (!t || halted) return;
@@ -124,7 +126,6 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
         view, child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
         prepared: today, partial, clinicianNote: clinicianNote.trim() || undefined, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null,
       }));
-      setSeenKey(viewKey);
       emit('report_action');
     } catch (e) {
       Alert.alert('Rapor açılamadı', errorText(e));
@@ -133,14 +134,12 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
     }
   };
 
-  // Raporu aileye gönder (ortak akislar.md 27.2): önce rapor açılır (uzman göndermeden önce görür), sonra gönderilir
+  // Raporu aileye gönder (ortak akislar.md 27.2): önce ailenin göreceği sürüm açılır, uzman onu görüp gönderir
   const [sent, setSent] = useState<Sent>(data.sample ? { state: 'missing' } : { state: 'loading' });
-  const [seenKey, setSeenKey] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const viewKey = `${client.link_id}|${mode}|${today}`;
-  const previewed = seenKey === viewKey || view === 'a';
   const canShare = !data.sample && (sent.state === 'ok' || sent.state === 'error');
 
   const loadSent = useCallback(async (log = false) => {
@@ -319,9 +318,8 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
                     ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
                     : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
-                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !previewed || !t || halted} />
-                {data.sample ? <Text style={styles.small}>Örnek ailede rapor gönderilmez.</Text>
-                  : !previewed ? <Text style={styles.small}>Göndermeden önce raporu aç.</Text> : null}
+                <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !t || halted} />
+                <Text style={styles.small}>{data.sample ? 'Örnek ailede rapor gönderilmez.' : 'Önce ailenin göreceği rapor açılır, oradan gönderirsin.'}</Text>
                 {result && (
                   <View style={styles.result} accessibilityLiveRegion="polite">
                     <Ionicons name={result.ok ? 'checkmark-circle' : 'alert-circle'} size={18} color={result.ok ? colors.ok : colors.danger} />
@@ -332,6 +330,16 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
             </>
           )}
 
+        </>
+      )}
+
+      {partial && canShare && (
+        <>
+          <Label>Raporu aileye gönder</Label>
+          <Card style={{ gap: 12 }}>
+            <Text style={styles.body}>{`${dayLabel} görünümünde yalnız verisi 4 haftadan az olan konular var. Aileye raporun tamamı, en az 4 haftalık dönemle gider.`}</Text>
+            <View style={{ alignItems: 'flex-start' }}><SmallButton label="4 haftalık raporu aç" onPress={() => { setSel(4); track('report.trend_weeks', { weeks: 4 }); }} /></View>
+          </Card>
         </>
       )}
 
@@ -379,8 +387,18 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
       )}
 
       {confirm && (
-        <ConfirmDialog title="Rapor aileye gönderilsin mi?" confirm="Gönder" onCancel={() => setConfirm(false)} onConfirm={send}
-          body="Raporun aile için yazılmış sürümü ailenin Moyo uygulamasına gider. Gönderilen rapor düzeltilemez ve geri çekilemez." />
+        <BottomSheet title="Ailenin göreceği rapor" sub={t?.period} onClose={() => setConfirm(false)} testID="report-family-sheet"
+          footer={(
+            <View style={{ gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderTopColor: colors.line }}>
+              <Text style={styles.small}>Gönderilen rapor düzeltilemez ve geri çekilemez.</Text>
+              <Cta label="Gönder" onPress={send} disabled={!t || halted} />
+            </View>
+          )}>
+          {t && <TrendView t={t} view="a" />}
+          {ai && addComment && !!commentText.trim() && <Card><Text style={styles.body}>{commentText.trim()}</Text></Card>}
+          {!!familyNote.trim() && <><Label>Uzmanınızın notu</Label><Card><Text style={styles.body}>{familyNote.trim()}</Text></Card></>}
+          {!v2 && <Text style={styles.small}>Ailede grafiklerin yerinde haftalık tablolar görünür.</Text>}
+        </BottomSheet>
       )}
     </View>
   );

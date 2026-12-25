@@ -1,5 +1,6 @@
 import { Alert, Platform } from 'react-native';
 import * as Print from 'expo-print';
+import { printClosed } from './printClosed';
 
 // Raporu yazdır / PDF (Davranış trendi, Seans öncesi hazırlık). Web'de rapor sayfanın üstünde bir pencerede açılır; "Yazdır / PDF" tarayıcının yazdırma penceresini getirir
 // ("PDF olarak kaydet" oradan). iPad'de sistem yazdırma/paylaşma (expo-print).
@@ -33,6 +34,12 @@ function showWebReport(html: string): Promise<void> {
 }
 export async function printReport(html: string): Promise<void> {
   if (Platform.OS === 'web') return showWebReport(html);
-  await Print.printAsync({ html });
+  try {
+    await Print.printAsync({ html });
+  } catch (e) {
+    // iOS: yazdırma / paylaşma penceresi yazdırmadan kapatılınca expo-print bunu hata olarak döndürür. Rapor açılmıştır; hata değildir.
+    if (printClosed(e)) return;
+    throw e;
+  }
 }
 

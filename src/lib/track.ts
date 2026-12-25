@@ -2,6 +2,7 @@ import { AppState, Platform } from 'react-native';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { supabase } from './supabase';
+import { createScreenTracker, sampleProps } from './screenTrack';
 
 // Birinci taraf kullanım kaydı (ortak/sozlesme/akislar.md 9): oturum + olaylar sunucuya, üçüncü taraf SDK yok.
 // Olaylarda kişisel veri ya da serbest metin YOK: yalnız ekran/eylem adı ve küçük alanlar (sekme, tür, sayı).
@@ -26,9 +27,20 @@ let started = false;
 
 export function track(event: string, props?: Ev['props']) {
   if (off) return;
-  queue.push({ event, props, at: new Date().toISOString(), session_id: session });
+  queue.push({ event, props: sampleProps(event, props, sample), at: new Date().toISOString(), session_id: session });
   if (queue.length >= 20) flush();
 }
+
+// Sayımın sürümü (ortak akislar.md 9.2): panel yeni satırların oranını yalnız bunu gönderen hesaplara böler
+const CV = 2;
+const opened = () => track('app.open', { cv: CV });
+
+const screens = createScreenTracker(track);
+export const trackScreen = screens.page;
+export const trackCover = screens.cover;
+
+let sample = false;   // açık danışan sayfası örnek aile mi (ClientScreen yazar)
+export const markSample = (on: boolean) => { sample = on; };
 
 export async function flush() {
   if (off || !queue.length) return;
@@ -51,11 +63,16 @@ export function startTracking() {
   started = true;
   off = false;
   session_ping();
-  track('app.open');
+  opened();
   const timer = setInterval(flush, 20_000);
+  // Yalnız arka plandan dönüş yeni oturumdur. iOS'ta ödeme penceresi, izin kutusu ve bildirim merkezi uygulamayı kısa süre
+  // `inactive` yapar; bunlar açılış sayılmaz.
+  let away = AppState.currentState === 'background';
   const sub = AppState.addEventListener('change', (s) => {
-    if (s === 'active') { session = uuid(); session_ping(); track('app.open'); }
-    else flush();
+    if (s !== 'active') { if (s === 'background') away = true; flush(); return; }
+    if (!away) return;
+    away = false;
+    session = uuid(); session_ping(); opened(); screens.resume();
   });
-  return () => { flush(); clearInterval(timer); sub.remove(); started = false; };
+  return () => { flush(); clearInterval(timer); sub.remove(); screens.reset(); sample = false; started = false; };
 }

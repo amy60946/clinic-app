@@ -21,8 +21,8 @@ export type StripInc = { day: string; count: number | null; duration_min: number
 export type StripTone = 'good' | 'bad' | 'neutral';
 export type BehaviorStrip = {
   kind: 'n' | 'dk';
-  // untimed (yalnız süre türü): olay var, süresi yazılmamış
-  days: { date: string; v: number | null; untimed?: boolean }[];    // 14 tamamlanmış gün + bugün (yeni izlemede başladığı günden, en az 7 + bugün)
+  // untimed (yalnız süre türü): olay var, süresi yazılmamış; rec (yalnız sıklık): o günkü kayıt sayısı (`v` kayıtlardaki "kaç kez"lerin toplamı)
+  days: { date: string; v: number | null; untimed?: boolean; rec?: number }[];    // 14 tamamlanmış gün + bugün (yeni izlemede başladığı günden, en az 7 + bugün)
   today: string;
   span: number;                                   // sayının kapsadığı tamamlanmış gün (en çok 14)
   last: number | null; prev: number | null;       // n: olay toplamı; dk: ortalama dakika (süreli olay yoksa null)
@@ -81,7 +81,7 @@ export function behaviorStrip(main: DailyKind, incs: StripInc[], action: Set<str
   const verb = kind === 'dk' ? (up ? 'uzuyor' : 'kısalıyor') : (up ? 'artıyor' : 'azalıyor');
   const tag = tone === null ? null : tone === 'neutral' ? (last === prev ? 'Değişmedi' : NO_CLEAR_CHANGE) : `${tone === 'good' ? 'Olumlu' : 'Olumsuz'} · ${verb}`;
   return {
-    kind, days: days.map((d, k) => (kind === 'dk' ? { date: d, v: vals[k], untimed: untimed(d, k) } : { date: d, v: vals[k] })), today, span, last, prev, lastEvents, prevEvents, lastTimed, prevTimed, hasPrev,
+    kind, days: days.map((d, k) => (kind === 'dk' ? { date: d, v: vals[k], untimed: untimed(d, k) } : main === 'frequency' && vals[k] ? { date: d, v: vals[k], rec: incs.filter((i) => i.day === d).length } : { date: d, v: vals[k] })), today, span, last, prev, lastEvents, prevEvents, lastTimed, prevTimed, hasPrev,
     recorded, missing: span - recorded, tone, tag, weekly: start <= addDays(today, -28),
   };
 }
@@ -115,10 +115,11 @@ export function dayLong(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]} ${DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`;
 }
-export function stripDayText(s: Pick<BehaviorStrip, 'kind' | 'today'>, d: { date: string; v: number | null; untimed?: boolean }): string {
+export function stripDayText(s: Pick<BehaviorStrip, 'kind' | 'today'>, d: { date: string; v: number | null; untimed?: boolean; rec?: number }): string {
   if (d.date === s.today) return `${dayLong(d.date)}: bugün, sayılmaz`;
   // raporun gün görünümü bu ayrımı taşımaz (untimed yok): iki olasılık da yazılır
   if (d.v === null) return `${dayLong(d.date)}: ${d.untimed ? 'olay var, süre yazılmamış' : s.kind === 'dk' && d.untimed === undefined ? NO_VALUE_DK : 'kayıt yok'}`;
+  if (d.rec) return `${dayLong(d.date)}: ${d.v} kez (ebeveynin ${d.rec} kaydında)`;
   return `${dayLong(d.date)}: ${s.kind === 'dk' ? `${dec(d.v)} dk` : `${d.v} olay`}`;
 }
 export function stripAlt(title: string, s: BehaviorStrip): string {

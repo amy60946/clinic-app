@@ -97,13 +97,15 @@ const hasClinic = (ci: CustomerInfo, productId?: string) =>
 const fail = (e: any): StoreResult => {
   if (e?.userCancelled || e?.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return { ok: false, reason: 'canceled' };
   if (e?.code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR) return { ok: false, reason: 'pending' };
-  return { ok: false, reason: 'failed', message: e?.message };
+  const name = Object.entries(PURCHASES_ERROR_CODE).find(([, v]) => v === e?.code)?.[0];
+  return { ok: false, reason: 'failed', message: e?.message, code: name ? name.toLowerCase().replace(/_error$/, '') : 'unknown' };
 };
 
 // Üyelik hangi klinik için: webhook bu niteliği okur (satın almayla birlikte RevenueCat'e gider)
 const tagClinic = (clinicId: string) => Purchases.setAttributes({ clinic_id: clinicId }).catch(() => {});
 
-export async function storePurchase(userId: string, productId: string, clinicId: string): Promise<StoreResult> {
+// opening: mağazanın ödeme penceresi açılmadan hemen önce (ürün bulunamadıysa çağrılmaz)
+export async function storePurchase(userId: string, productId: string, clinicId: string, opening?: () => void): Promise<StoreResult> {
   if (!(await ready(userId))) return { ok: false, reason: 'not_connected' };
   if (!pkgs[productId] && !products[productId]) await storePrices(userId, [productId]);
   const pkg = pkgs[productId];
@@ -111,6 +113,7 @@ export async function storePurchase(userId: string, productId: string, clinicId:
   if (!pkg && !product) return { ok: false, reason: 'unavailable' };
   try {
     await tagClinic(clinicId);
+    opening?.();
     const r = pkg ? await Purchases.purchasePackage(pkg) : await Purchases.purchaseStoreProduct(product);
     return hasClinic(r.customerInfo, productId) ? { ok: true } : { ok: false, reason: 'pending' };
   } catch (e) {

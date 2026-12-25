@@ -10,7 +10,7 @@ import {
   BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
-import { track } from '../lib/track';
+import { track, trackScreen } from '../lib/track';
 import { useLegalOn, openLegal } from '../lib/legal';
 import { useClientConfig, PARENT_TRAINING_FLAG } from '../lib/clientConfig';
 import { CANCEL_FLOW_FLAG } from '../lib/cancelFlow';
@@ -76,7 +76,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   const clinicY = useRef(0);
   const goClinic = useRef(false);
 
-  useEffect(() => { track('screen.membership', { status }); }, [status]);
+  useEffect(() => { trackScreen('membership', { status }); }, [status]);
   useEffect(() => {
     let on = true;
     setPrices(undefined);
@@ -138,7 +138,10 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     track('membership.choose', { plan: p.id });
     setBusy(p.id);
     try {
-      const r = await store.storePurchase(me.id, p.apple_product_id, me.clinic_id);
+      const r = await store.storePurchase(me.id, p.apple_product_id, me.clinic_id, () => track('membership.checkout', { plan: p.id }));
+      if (!r.ok && r.reason === 'canceled') track('membership.checkout_cancel', { plan: p.id });
+      // Ödeme onay bekliyorsa ('pending') hata sayılmaz
+      else if (!r.ok && r.reason !== 'pending') track('membership.checkout_fail', { plan: p.id, code: r.code ?? r.reason });
       if (r.ok) track('membership.purchased', { plan: p.id, source: 'revenuecat' });
       await after(r, (m) => m.plan === p.package, 'Üyeliğin başladı', `${PACKAGES[p.package].title} paketi etkin.`);
     } finally {

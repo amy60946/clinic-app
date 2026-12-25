@@ -6,6 +6,7 @@ import { colors, radius, glass, pageBg } from '../theme';
 import { Card, Label, Input, Cta, IconButton, Notice, InlineLink } from '../components/ui';
 import { useLegalOn, openLegal } from '../lib/legal';
 import { pickPdf, PickedPdf } from '../lib/pickPdf';
+import { coverScreen } from '../lib/errorLog';
 import { track } from '../lib/track';
 import {
   PROFESSIONS, REASONS, MAX_PDF, VerificationState, CheckResult, loadVerification, submitDocument, checkWarnings, professionLabel,
@@ -15,6 +16,7 @@ import { errorText } from '../lib/errors';
 // Belge incelemesi (ortak akislar.md 14): meslek + e-Devlet mezun belgesi (BCBA: sicil no) → ön kontrol → ekip inceler.
 // Onayda ailelere "Uzman diploma belgesini yükledi" + meslek görünür (kullanıcı kararı 14 Kasım 2026, ortak hukuk_notlari M.3; eski "Belgesi incelendi"). Belge karar sonrası silinir.
 export default function VerificationSheet({ visible, onClose }: { visible: boolean; onClose: (changed: boolean) => void }) {
+  useEffect(() => (visible ? coverScreen('verification') : undefined), [visible]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => onClose(false)}>
       {visible && <Body onClose={onClose} />}

@@ -1,9 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { noteScreenError } from '../lib/errorLog';
 import { colors, radius } from '../theme';
 
 // Bir ekran çizilirken hata verirse yalnız o ekran durur: uygulama kapanmaz, web'de sayfa bembeyaz kalmaz, menüden başka
-// ekrana geçilebilir (`resetKey` değişince yeniden denenir). Hata hiçbir yere gönderilmez; yalnız geliştirici günlüğüne yazılır.
+// ekrana geçilebilir (`resetKey` değişince yeniden denenir). Hata iletisi gönderilmez; hata kaydı
+// açıksa yalnız sınıfı ve yeri sayılır (lib/errorLog.ts).
 type Props = { children: React.ReactNode; resetKey?: string };
 type State = { failed: boolean; key?: string };
 export default class ScreenGuard extends React.Component<Props, State> {
@@ -12,7 +14,7 @@ export default class ScreenGuard extends React.Component<Props, State> {
   static getDerivedStateFromProps(p: Props, s: State): State | null {
     return p.resetKey === s.key ? null : { failed: false, key: p.resetKey };
   }
-  componentDidCatch(error: unknown) { console.error('[ekran]', error); }
+  componentDidCatch(error: unknown, info: React.ErrorInfo) { console.error('[ekran]', error); noteScreenError(error, info.componentStack); }
   render() {
     if (!this.state.failed) return this.props.children;
     return (

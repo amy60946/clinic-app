@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import { watchResponse } from './errorLog';
 import { getWorkspace } from './workspace';
 import { WS_PIN } from './workspaceState';
 
@@ -25,9 +26,9 @@ const workspaceFetch: typeof fetch = (input, init) => {
   if (pin !== null) { given.delete(WS_PIN); init = { ...init, headers: given }; }
   const ws = pin !== null ? pin || null : getWorkspace();
   const target = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
-  if (!ws || !(target.includes('/rest/v1/') || target.includes('/functions/v1/clinic-billing'))) return fetch(input, init);
+  if (!ws || !(target.includes('/rest/v1/') || target.includes('/functions/v1/clinic-billing'))) return watchResponse(target, fetch(input, init));
   given.set('x-clinic-id', ws);
-  return fetch(input, { ...init, headers: given });
+  return watchResponse(target, fetch(input, { ...init, headers: given }));
 };
 
 export const supabase = createClient(url ?? 'https://ayarlanmadi.supabase.co', key ?? 'ayarlanmadi', {
