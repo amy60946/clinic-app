@@ -381,10 +381,11 @@ open('guven.html', 'w', encoding='utf-8').write(bas('guven', G) + govde_g + son(
 # 2b) Çerez politikası (11 Aralık 2026; ortak hukuk/47, metin cerez-metin.md = o dosyanın yayın bölümü)
 # ======================================================================
 def md_html(md):
-    """Yalnız bu metnin kullandığı biçimler: ## başlık, paragraf, - liste, | tablo, **kalın**, `kod`."""
+    """Yalnız bu metnin kullandığı biçimler: ## başlık, paragraf, - liste, | tablo, **kalın**, `kod`, [yazı](adres)."""
     def satir_ici(t):
         t = e(t)
         t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+        t = re.sub(r'\[([^\]]+)\]\((https://[^)]+)\)', r'<a href="\2">\1</a>', t)
         t = re.sub(r'`(https://[^`]+)`', r'<a href="\1">\1</a>', t)
         t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
         return t
