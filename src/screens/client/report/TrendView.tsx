@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, glass } from '../../../theme';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
-import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyBehaviorChart, dailyRoutineChart } from '../../../lib/trendCharts';
+import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import { actionPlan, numberTables } from '../../../lib/reportPlan';
 import { longDate } from '../../../lib/trendText';
@@ -287,7 +287,8 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
   // Özet penceresi (head=false) kendi HD1 şeridini gösterir.
   const hd = head && dly;
   const kind = c.main === 'duration' ? 'dk' : 'n';
-  const chart = !!hd || (dly ? dly.values : c.values).filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
+  const enough = !!hd || (dly ? dly.values : c.values).filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
+  const chart = !!hd || (enough && !dly);   // konu penceresinde günlük değerleri üstteki HD1 şeridi gösterir (rapor.md §16.3)
   return (
     <View style={st.card}>
       {(head || chart) && (
@@ -311,9 +312,9 @@ export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: 
           </View>
         ))}
         <HDLegend kind={kind} />
-      </> : chart && <><ScaleNote daily={!!dly} t={t} days={dly ? doneDays(dly.days, t.today) : undefined} /><ChartView make={(w) => (dly ? dailyBehaviorChart(c, dly, t.today, w) : behaviorChart(c, t.weeks, view, w))} /><ChartKey c={c} u={u} today={t.today} /></>}
+      </> : chart && <><ScaleNote daily={false} t={t} /><ChartView make={(w) => behaviorChart(c, t.weeks, view, w)} /><ChartKey c={c} u={u} /></>}
       {u && dly && <CountLine strong={`${dly.count.events} ${c.main === 'duration' ? 'kayıt' : 'olay'}`} rest={` · ${dly.count.recorded} kayıtlı gün${dly.count.empty ? ` · ${dly.count.empty} gün kayıt yok` : ''}${hd && hd.previous.length ? ' · son 14 gün' : ''}`} />}
-      {u ? <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={chart ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={dly?.advice ? [...c.advice, dly.advice] : c.advice} />
+      {u ? <EvalAdvice good={c.tag.dir === 'few' ? null : c.tag.good} evaluation={enough ? c.evaluation : [`${c.evaluation[0]?.startsWith('Kayıt') ? c.evaluation[0].replace('karşılaştırma için', 'grafik için en az 2, karşılaştırma için') : c.evaluation[0] ?? ''}`]} advice={dly?.advice ? [...c.advice, dly.advice] : c.advice} />
         : <Family lines={[c.family]} />}
       {u && !t.short && <Details details={c.details} />}
     </View>
@@ -325,18 +326,7 @@ export function ScaleNote({ daily, t, days }: { daily: boolean; t: TrendReport; 
   return <Text style={st.key}>{daily ? `Son ${days ?? doneDays(t.dailyDays, t.today)} gün · günlük` : `Son ${t.n} hafta · haftalık`}</Text>;
 }
 
-function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string }) {
-  const d = c.daily;
-  if (d) {
-    // günlük grafikte haftalık ögeler (ortanca, eksik kayıt haftası, bant) yok
-    const k = [
-      d.marks.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
-      d.sessions.some(Boolean) ? '▲ yapılan seans' : null,
-      d.days[d.days.length - 1] === today && d.values[d.values.length - 1] !== null ? 'içi boş: bugün (gün bitmedi)' : null,
-      d.values.some((v) => v === null) ? (c.main === 'duration' ? 'boş gün: kayıt yok ya da süre yazılmamış' : 'boş gün: kayıt yok') : null,
-    ].filter(Boolean);
-    return k.length ? <Text style={st.key}>{k.join(' · ')}</Text> : null;
-  }
+function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
   const items = [
     c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'gri çizgi: her dönemde tipik bir haftanın değeri')
       : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'gri çizgi: ilk ve son yarıda tipik bir haftanın değeri') : null,

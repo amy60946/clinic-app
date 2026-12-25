@@ -1,7 +1,7 @@
 // Davranış trendi grafiklerinin geometrisi (ortak sozlesme/rapor.md §2.5): tek şekil listesi; ekranda react-native-svg
 // (screens/client/report/ChartView.tsx), baskıda SVG metni (trendHtml.ts) çizer. Renk yalnız kayıt türünde; her zaman
 // şekil ve adla birlikte. Saf işlevler.
-import type { BehaviorCard, LogKind, RoutineLine, WeekCol, DailySeries } from './trendCore.ts';
+import type { BehaviorCard, LogKind, RoutineLine, WeekCol } from './trendCore.ts';
 import { half, roundHalfUp, shortDate } from './trendText.ts';
 import { dayLabel, dayTicks, dailyAlt } from './daily.ts';
 import { NO_VALUE_DK } from './behaviorStrip.ts';
@@ -54,15 +54,6 @@ function weekAxis(s: Shape[], weeks: WeekCol[], x: (k: number) => number, y: num
 export const PRINT_W = 640;   // baskıdaki genişlik; ekranda ölçülen genişlikle çizilir
 const niceMax = (m: number) => { if (m <= 4) return 4; const p = 10 ** Math.floor(Math.log10(m)); const n = m / p; return ([1, 2, 3, 4, 6, 8].find((v) => n <= v) ?? 10) * p; };
 const yTicks = (max: number) => [0, max / 2, max];
-
-function marker(kind: LogKind, x: number, y: number, hollow: boolean): Shape {
-  const c = KIND[kind].color;
-  const fill = hollow ? '#FFFFFF' : c;
-  if (kind === 'abc') return { t: 'poly', points: `${x},${y - 5} ${x + 5},${y} ${x},${y + 5} ${x - 5},${y}`, fill, stroke: c, sw: 1.6 };
-  // içi boş kare kenar çizgisiyle (dolgusu beyaz dikdörtgen zeminde görünmüyordu: eksik kayıt haftası, günlükte bugün)
-  if (kind === 'duration') return hollow ? { t: 'poly', points: `${x - 4},${y - 4} ${x + 4},${y - 4} ${x + 4},${y + 4} ${x - 4},${y + 4}`, fill, stroke: c, sw: 1.6 } : { t: 'rect', x: x - 4, y: y - 4, w: 8, h: 8, fill: c };
-  return { t: 'circle', cx: x, cy: y, r: 4.2, fill, stroke: c, sw: 1.6 };
-}
 
 // Eksik kayıt haftasının taraması: sütunun içinde 45° çizgiler (desen dolgusu ekran ve baskıda farklı çalıştığı için elle)
 function hatch(x0: number, y0: number, w: number, h: number): string {
@@ -182,48 +173,6 @@ function dayAxis(s: Shape[], days: string[], x: (k: number) => number, y: number
     kept.push(k);
   }
   kept.forEach((k) => s.push({ t: 'text', x: x(k), y, s: dayLabel(days[k]), size: 11, fill: NEUTRAL, anchor: k === 0 ? 'start' : k === last ? 'end' : 'middle' }));
-}
-
-export function dailyBehaviorChart(c: Pick<BehaviorCard, 'title' | 'main'>, dly: DailySeries, today: string, W = PRINT_W): Chart {
-  const H = 178, base = H - 34;
-  const { days, values: vals } = dly;
-  const n = days.length;
-  let top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null)) * 1.1);
-  if (c.main !== 'duration' && top % 2) top += 1;   // olay sayısında ara çizgi tam sayı olsun (5 → 6: 0 · 3 · 6)
-  const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
-  const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / top);
-  const s: Shape[] = [];
-  for (const t of yTicks(top)) {
-    s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
-    s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: half(t), size: 11, fill: NEUTRAL, anchor: 'end' });
-  }
-  s.push({ t: 'text', x: 2, y: 10, s: c.main === 'duration' ? 'Günlük dk' : 'Günlük olay', size: 10, fill: NEUTRAL, anchor: 'start' });
-  dly.marks.slice(-3).forEach((m, i) => {
-    const px = m.index > 0 ? (x(m.index - 1) + x(m.index)) / 2 : x(0);
-    const right = px > W * 0.6;
-    const max = fitChars(right ? px - 4 : W - px - 4);
-    const label = m.label.length > max ? `${m.label.slice(0, max - 1)}…` : m.label;
-    s.push({ t: 'line', x1: px, y1: 4 + (i % 2) * 13 + 14, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
-    s.push({ t: 'text', x: px + (right ? -4 : 4), y: 26 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
-  });
-  const color = KIND[c.main].color;
-  let d = '';
-  const cuts = new Set(dly.marks.map((m) => m.index));   // evre çizgisini geçmez
-  vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null && !cuts.has(k) ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
-  if (d) s.push({ t: 'path', d: d.trim(), stroke: color, w: 2 });
-  vals.forEach((v, k) => { if (v !== null) s.push(marker(c.main, x(k), y(v), days[k] === today)); });
-  dly.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
-  s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
-  dayAxis(s, days, x, H - 4);
-  // son değer: bugünse gün bitmedi, kalın değil soluk yazılır
-  const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
-  if (lastK !== undefined) {
-    const now = days[lastK] === today;
-    s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: now ? NEUTRAL : INK, anchor: 'start', weight: now ? '400' : '700' });
-  }
-  const marks = dly.marks.length ? ` Müdahale: ${dly.marks.map((m) => `${dayLabel(days[m.index])} "${m.label}"`).join('; ')}.` : '';
-  const sess = dly.sessions.some(Boolean) ? ` Yapılan seans: ${days.filter((_, k) => dly.sessions[k]).map(dayLabel).join(', ')}.` : '';
-  return { w: W, h: H, shapes: s, alt: `${dailyAlt(c.title, c.main === 'duration' ? 'dk' : 'olay', days, vals, today)}${marks}${sess}` };
 }
 
 // Rutin başına günlük onay oranı (%0–100): rutinler çizgi deseniyle ayrılır; noktalar küçük, bugün içi boş

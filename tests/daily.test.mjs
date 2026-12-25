@@ -69,7 +69,7 @@ test('etiketler: "Pzt 7 Ara"; ilk gün, pazartesiler ve bugün; ekran okuyucu me
 test('rapor modeli: 2 haftalık pencerede grafikler günlük, 12 haftalıkta haftalık; ölçek karışmaz', async () => {
   const { buildTrend } = await import('../src/lib/trendCore.ts');
   const { sampleTrendInput } = await import('../src/lib/trendSample.ts');
-  const { behaviorChart, dailyBehaviorChart, dailyRoutineChart } = await import('../src/lib/trendCharts.ts');
+  const { behaviorChart, dailyRoutineChart } = await import('../src/lib/trendCharts.ts');
   const t12 = buildTrend(sampleTrendInput(today));
   assert.ok(t12.behaviors.length > 0);
   assert.ok(t12.behaviors.every((c) => c.daily === null));
@@ -82,13 +82,6 @@ test('rapor modeli: 2 haftalık pencerede grafikler günlük, 12 haftalıkta haf
     assert.ok(c.daily, c.title);
     assert.equal(c.daily.days[c.daily.days.length - 1], today);
     assert.ok(c.daily.days.length <= 15);
-    const ch = dailyBehaviorChart(c, c.daily, today);
-    const texts = ch.shapes.filter((s) => s.t === 'text').map((s) => s.s);
-    assert.ok(!texts.some((x) => /hafta/.test(x)), 'günlük grafikte hafta etiketi yok');
-    assert.ok(texts.includes(c.main === 'duration' ? 'Günlük dk' : 'Günlük olay'));
-    assert.match(ch.alt, /günlük/);
-    // bant, ortanca ve eksik hafta çizilmez: yalnız ızgara, eksen, müdahale (kesikli INK) çizgileri
-    assert.ok(!ch.shapes.some((s) => s.t === 'rect' && s.w > 8));   // süre işareti 8 px kare; bant yok
   }
   assert.ok(t2.routines.lines.length > 0);
   for (const l of t2.routines.lines) assert.equal(l.daily.length, t2.dailyDays.length);
