@@ -204,7 +204,8 @@ export default function HomeScreen() {
     if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (drawer) { setDrawer(false); return true; }
-      if (settings && settings.page) { setSettings({ page: null, key: settings.key }); return true; }
+      if (plans) { setPlans(false); load(); return true; }
+      if (settings && settings.page) { setSettings({ page: null, key: Date.now() }); return true; }
       if (settings) { setSettings(false); return true; }
       if (calendar) { setCalendar(null); return true; }
       if (library) { setLibrary(false); return true; }
@@ -213,7 +214,7 @@ export default function HomeScreen() {
       return false;
     });
     return () => sub.remove();
-  }, [drawer, settings, calendar, library, sampleOpen, selected]);
+  }, [drawer, plans, settings, calendar, library, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshToday = useCallback(() => {
     const d = trDay(new Date().toISOString());
@@ -659,6 +660,7 @@ export default function HomeScreen() {
       <>
         <SettingsScreen
           key={settings.key} initialPage={settings.page} invites={nudgeInvites} onInvites={setNudgeInvites}
+          onPage={(page) => setSettings((s) => s && { ...s, page })}
           me={state.me} team={state.team} clients={state.clients} email={session?.user.email ?? ''}
           solo={state.me.personal ?? isSolo(state.me, state.team, session?.user.user_metadata?.practice)}
           onLeft={() => { setSettings(false); ws.switchTo(null); }}

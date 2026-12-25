@@ -50,7 +50,7 @@ type Row = { key: string; icon: keyof typeof Ionicons.glyphMap; title: string; v
 // Satıra dokununca o bölümün içeriği aynı ekranda alt sayfa olarak açılır. Davetlerim 30 Kasım 2026'da ana ekrandan buraya taşındı.
 export default function SettingsScreen({
   me, team, clients, email, solo, verified, onBack, onChanged, onPlans, onOpenClient, onSample, onLegal, onGuide, onLogout, onDelete, legalOn, onLeft, nudges,
-  initialPage = null, invites, onInvites,
+  initialPage = null, invites, onInvites, onPage,
 }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; verified: boolean; legalOn: boolean;
   nudges?: boolean;   // yerel veya sunucu hatırlatmaları açık
@@ -59,6 +59,7 @@ export default function SettingsScreen({
   initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)
   invites?: FamilyInvite[] | null;                // bekleyen davet sayısı için (ana ekranın yüklediği liste)
   onInvites?: (list: FamilyInvite[] | null) => void;
+  onPage?: (p: AccountPage | null) => void;      // açık bölüm (Android geri tuşu)
 }) {
   const { session } = useAuth();
   const owner = me.role === 'owner';
@@ -81,7 +82,7 @@ export default function SettingsScreen({
   };
   const { scrollProps, bottomPad } = useTabBarScroll();     // alt ana menü
   const scrollRef = useRef<ScrollView>(null);
-  const go = (p: AccountPage | null) => { setPage(p); scrollRef.current?.scrollTo({ y: 0, animated: false }); if (p) track('settings.page', { page: p }); };
+  const go = (p: AccountPage | null) => { setPage(p); onPage?.(p); scrollRef.current?.scrollTo({ y: 0, animated: false }); if (p) track('settings.page', { page: p }); };
   // Kendi kliniğini kur (kullanıcı kararı 5 Kasım 2026): hesap seçicide değil, burada; kliniğin adını yalnız sahibi yazar.
   // Sahibi olduğu bir klinik varsa görünmez.
   const { switchTo } = useWorkspace();
