@@ -7,6 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/dist-mercek"
 rm -rf "$OUT" && mkdir -p "$OUT"
 for f in index.html fiyat.html guvenlik.html ev-programi.html ozel-egitim.html sitemap.xml robots.txt; do cp "$ROOT/site/$f" "$OUT/$f"; done
+cp "$ROOT/site/c467b6a82ca4867214e53398dc39bd31.txt" "$OUT/"   # IndexNow anahtarı (herkese açık); bildirim: tools/web/indexnow.mjs
 cp -r "$ROOT/site/assets" "$OUT/assets"
 cp "$ROOT/assets/icon.png" "$OUT/assets/icon.png"   # Moyo Mercek simgesi: koyu zemin, gümüş işaret (kullanıcı seçimi 1 Aralık 2026, "10.1")
 
@@ -17,6 +18,9 @@ for f in "$OUT"/index.html "$OUT"/fiyat.html "$OUT"/guvenlik.html "$OUT"/assets/
   sed -i '/ONIZ:BAS/,/ONIZ:SON/d' "$f"
 done
 sed -i 's/ data-var="[^"]*"//g' "$OUT"/*.html   # önerilen (varsayılan) alternatiflerin işareti; canlıda gereksiz
+# Kaynakta bağlantılar dosya adıyla (önizleme de açabilsin); canlıda uzantılı adres 307 ile uzantısıza gider, bağlantı doğrudan oraya
+sed -i -E 's#href="index\.html(\#[^"]*)?"#href="/\1"#g; s#href="([a-z-]+)\.html(\#[^"]*)?"#href="/\1\2"#g' "$OUT"/*.html
+if grep -nE '(href|content)="[^"]*\.html[#"]' "$OUT"/*.html; then echo "Uzantılı bağlantı kaldı (yukarıda)." >&2; exit 1; fi
 if grep -nE 'ONIZ:|oniz\.js|oniz-gruplar|data-var=' "$OUT"/*.html "$OUT"/assets/site.css; then
   echo "Önizleme parçası kaldı (yukarıda)." >&2; exit 1
 fi

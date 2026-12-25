@@ -19,6 +19,15 @@ export EXPO_PUBLIC_BUILD_DAY="$(TZ=Europe/Istanbul date +%Y%m%d)"   # hata kayd�
 # Cloudflare Workers statik dosyalarda _headers okur. Uygulama başka sayfaya gömülemez (frame-ancestors, tıklama tuzağı);
 # betik yalnız kendi paketinden; bağlantı yalnız Supabase'e (REST, Realtime wss, Edge Function, Storage). React Native Web stilleri
 # satır içi yazdığı için style-src 'unsafe-inline'. Rapor önizlemesi betiksiz srcdoc iframe, PDF blob: adresi.
+# Arama motoru için: dil, açıklama ve tek adres (/?kayit, /?kod ve öteki adresler aynı sayfadır)
+node - "$OUT/index.html" <<'SAYFA'
+const fs = require('fs'), f = process.argv[2], s = fs.readFileSync(f, 'utf8');
+const ek = '<meta name="description" content="Moyo Mercek uzman paneline giriş. Ev programını, ailenin davranış kayıtlarını ve seansları tek yerden takip edin." />'
+  + '<link rel="canonical" href="https://uzman.moyoapp.com.tr/" />';
+const y = s.replace('<html lang="en">', '<html lang="tr">').replace('</head>', ek + '</head>');
+if (!y.includes('<html lang="tr">') || !y.includes(ek)) { console.error('index.html beklenen biçimde değil: dil ya da açıklama eklenemedi'); process.exit(1); }
+fs.writeFileSync(f, y);
+SAYFA
 SB="${EXPO_PUBLIC_SUPABASE_URL%/}"; SBW="wss://${SB#https://}"
 cat > "$OUT/_headers" <<BASLIK
 /*
