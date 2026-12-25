@@ -127,7 +127,7 @@ export function TopicBody({ topic, d, onReport }: { topic: Topic; d: TopicData; 
               {topic.stage && <StagePill stage={topic.stage} />}
             </View>
             <HDStrip strip={s} />
-            <HDLegend kind={s.kind} />
+            <HDLegend kind={s.kind} times={s.days.some((d) => !!d.rec)} />
             <HDCaption strip={s} />
           </View>
           {!c.daily && topic.stage?.early && !!d.incidents && !!d.today && <EarlyBehavior c={c} d={d} />}

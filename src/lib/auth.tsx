@@ -78,6 +78,8 @@ type Auth = {
   signOut: () => Promise<void>;
   // Uzman hesabı olmayan oturum (ör. ParentApp hesabı): kapatılır, kayıt ekranı açılır
   noAccount: boolean;
+  // Google / Apple ile gelen hesap Moyo'da ebeveyn hesabıymış: giriş ekranı nedenini yazar (e-posta ve şifre formu açılmaz)
+  socialParent: string | null;
   rejectAccount: () => Promise<void>;
   clearNoAccount: () => void;
 };
@@ -117,6 +119,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [recovery, setRecovery] = useState(false);
   const [passwordChange, setPasswordChange] = useState(false);
   const [noAccount, setNoAccount] = useState(false);
+  const [socialParent, setSocialParent] = useState<string | null>(null);
+  const viaSocial = useRef(false);   // açık oturum Google / Apple ile mi başladı (aynı e-postanın şifresi de olabilir)
   const [googleUid, setGoogleUid] = useState<string | null>(null);   // kayıt formu yalnız bu kişiye açık; hesap değişirse kapanır
   const googleNew = !!googleUid && session?.user.id === googleUid;
   const [pendingLink, setPendingLink] = useState<OtpLink | null>(null);
@@ -158,6 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     // Aynı kod iki yoldan gelebilir (Android: hem tarayıcı sonucu hem bağlantı olayı); bir kez çözülür
     if (isGoogleReturn(url)) {
+      viaSocial.current = true;
       if (usedCodes.current.has(link.code)) return;
       usedCodes.current.add(link.code);
     }
@@ -204,7 +209,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (verifying.current) return;
       setSession(s);
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
-      if (event === 'SIGNED_OUT') { setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); setGoogleUid(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
+      if (event === 'SIGNED_OUT') { viaSocial.current = false; setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); setGoogleUid(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
     });
     Linking.getInitialURL().then((url) => handleUrl(url, 'initial'));
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url, 'event'));
@@ -216,6 +221,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     verifying.current = true;
+    viaSocial.current = false;
+    setSocialParent(null);
     setPasswordChange(false);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -312,7 +319,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Web'de sayfa Google'a gider; uygulamada dönüş adresi burada çözülür. Vazgeçilirse sessizce biter.
+  const signInApple = useCallback(async () => { viaSocial.current = true; setSocialParent(null); return openApple(); }, []);
   const signInGoogle = useCallback(async () => {
+    setSocialParent(null);
     const url = await openGoogle(googleRedirectUrl());
     if (url) await handleUrl(url, 'event');
   }, [handleUrl]);
@@ -342,7 +351,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const rejectAccount = useCallback(async () => {
     // Google ile ilk kez gelen kişi: hiçbir hesabı yoksa kayıt tamamlanır; ebeveyn hesabı ise eskisi gibi kapatılır
     const { data: cur } = await supabase.auth.getSession();
-    if (cur.session && !hasPassword(cur.session.user)) {
+    if (cur.session && (viaSocial.current || !hasPassword(cur.session.user))) {
       const kind = accountKind(await supabase.rpc('account_kind'));
       // Yanıt gelene kadar hesap değiştiyse bu yanıt başkasınındır
       const { data: now } = await supabase.auth.getSession();
@@ -352,6 +361,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await supabase.auth.signOut({ scope: 'local' });
         return Alert.alert('Hesabın okunamadı', 'Bağlantını kontrol edip yeniden dene.');
       }
+      // Şifreli kayıt formuna düşülmez: aynı e-postayla zaten açılamaz, Google / Apple'ı seçen kişiden şifre istenmez
+      setSocialParent(cur.session.user.email ?? '');
+      await supabase.auth.signOut({ scope: 'local' });
+      return;
     }
     setNoAccount(true);
     await supabase.auth.signOut({ scope: 'local' });
@@ -361,8 +374,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      session, loading, recovery, signIn, signUp, signInGoogle, signInApple: openApple, googleNew, completeGoogle, cancelGoogle, resendConfirmation, sendPasswordReset, updatePassword, signOut,
-      noAccount, rejectAccount, clearNoAccount, passwordChange, cancelPasswordChange,
+      session, loading, recovery, signIn, signUp, signInGoogle, signInApple, googleNew, completeGoogle, cancelGoogle, resendConfirmation, sendPasswordReset, updatePassword, signOut,
+      noAccount, socialParent, rejectAccount, clearNoAccount, passwordChange, cancelPasswordChange,
       pendingLink, confirmLink, dismissLink, confirmedEmail, clearConfirmed, changePassword,
     }}>
       {children}

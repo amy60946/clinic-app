@@ -98,8 +98,11 @@ function GoogleMark() {
 
 /* ---------- Uzman girişi ---------- */
 
+// Boş ya da Apple'ın gizlediği adres kişiye bir şey anlatmaz
+const isRelay = (e: string) => !e || /@privaterelay\.appleid\.com$/i.test(e);
+
 export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
-  const { signIn, resendConfirmation } = useAuth();
+  const { signIn, resendConfirmation, socialParent } = useAuth();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -134,6 +137,9 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
 
   return (
     <Layout title="Uzman girişi" subtitle="Danışanlarının paylaşılan gözlemlerine kaldığın yerden devam et.">
+      {socialParent !== null && (
+        <Notice icon="information-circle-outline" text={`${isRelay(socialParent) ? 'Seçtiğin hesap' : socialParent} Moyo'da ebeveyn hesabı olarak kayıtlı. Bir e-posta iki uygulamada birden kullanılamıyor. Moyo Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`} />
+      )}
       <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
         autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Input value={password} onChangeText={setPassword} placeholder="Şifre" secure
