@@ -3,6 +3,7 @@
 // basılır (report.ts buildReportHtml düzeni). Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
 // Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
+import { familyShort, stepWhole } from './trendCore.ts';
 import type { TrendReport, DailySeries, BehaviorCard, Detail, Tag, LogKind, RoutineSection, RoutineLine, StepRow, TimeSection, StrategySection, KitSection } from './trendCore.ts';
 import type { PrepReport, PrepRow } from './prepCore.ts';
 import { routineGroups, backLines, type RoutineGroup } from './routineGroups.ts';
@@ -135,7 +136,7 @@ function hdHtml(c: BehaviorCard, d: DailySeries, today: string): string {
 }
 
 function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
-  const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${chip(c.tag)}</div>${view === 'u' ? `<p class="tanim"><b>Tanım:</b> ${c.definition ? esc(c.definition) : 'gözlenebilir tanım yazılmamış; neyin olay sayıldığı açıklamaya eklenmeli.'}</p>` : ''}`;
+  const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${view === 'a' && familyShort(t) ? '' : chip(c.tag)}</div>${view === 'u' ? `<p class="tanim"><b>Tanım:</b> ${c.definition ? esc(c.definition) : 'gözlenebilir tanım yazılmamış; neyin olay sayıldığı açıklamaya eklenmeli.'}</p>` : ''}`;
   const dly = c.daily;
   const advice = dly?.advice ? [...c.advice, dly.advice] : c.advice;   // ekrandakiyle aynı (TrendView)
   const fig = dly
@@ -175,6 +176,16 @@ function dumbbell(steps: StepRow[]): string {
     return `<div class="row${ok ? '' : ' dim'}"><div class="ad">${esc(s.title)}<small>${esc(s.routine)}</small></div><div class="bar">${track}</div><div class="n">${ok ? pctT(s.first) : '—'}</div><div class="n">${ok ? pctT(s.last) : '—'}</div></div>`;
   }).join('');
   return `<div class="lst" style="--c:minmax(0,1.25fr) minmax(0,1fr) 72px 72px;--m:minmax(0,1fr) 64px 64px">${head}${rows}</div>`;
+}
+
+// Kısa aile raporu (§17): adım başına bütün dönemin tek oranı
+function stepBars(steps: StepRow[]): string {
+  const rows = steps.map((s) => {
+    const v = stepWhole(s);
+    return `<div class="row${v === null ? ' dim' : ''}"><div class="ad">${esc(s.title)}<small>${esc(s.routine)}</small></div><div class="bar"><div class="iz"><span class="hat"></span>${
+      v === null ? '<span class="az">az veri</span>' : `<span class="dol" style="width:${clamp(v).toFixed(1)}%"></span>`}</div></div><div class="n">${v === null ? '—' : pctT(v)}</div></div>`;
+  }).join('');
+  return `<div class="lst" style="--c:minmax(0,1.25fr) minmax(0,1fr) 72px;--m:minmax(0,1fr) 64px">${rows}</div>`;
 }
 
 // G1 mini sütun şeridi, baskı (ekrandaki components/G1.tsx ile aynı işaret; renkler açık görünümün değerleri = PALETTE.x[0]):
@@ -270,9 +281,10 @@ function routinesSection(R: RoutineSection | null, t: TrendReport, view: 'u' | '
   const legend = `<div class="lejant">${R.lines.map((l) => `<span>${SYM.line(routineDash(l.style))} ${esc(l.title)}</span>`).join('')}${anyAdd ? `<span>${SYM.added} adım eklendi</span>` : ''}</div>`;
   const chart = R.lines.length ? `${legend}<figure class="grafik">${chartSvg(routineChart(R.lines, t.weeks, undefined, undefined, 'a'))}</figure>` : '';
   const k1 = `<div class="kart"><div class="kbas"><div class="kad"><h3>Haftalık tamamlama oranı</h3><div class="alt">O hafta planlanan adımların yüzde kaçının tamamlandığı</div></div></div>${chart}${block('Bu dönemde', R.family)}</div>`;
-  const foot = '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında tamamlandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
+  const one = familyShort(t);   // §17: kısa aile raporunda adım başına tek oran
+  const foot = one ? `<p class="dip">${t.n} haftada adımın planlandığı günlerin yüzde kaçında onaylandığı.</p>` : '<p class="dip"><b>İlk 4 hafta ○ · Son 4 hafta ●:</b> adımın planlandığı günlerin yüzde kaçında tamamlandığı. <b>az veri:</b> karşılaştırma için planlı gün az.</p>';
   const k2 = R.steps.length
-    ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">İlk 4 hafta ○ → son 4 hafta ●, ölçek %0–100</div></div></div>${dumbbell(R.steps)}${foot}</div>`
+    ? `<div class="kart"><div class="kbas"><div class="kad"><h3>Adım başına</h3><div class="alt">${one ? 'Bütün dönemin onay oranı' : 'İlk 4 hafta ○ → son 4 hafta ●'}, ölçek %0–100</div></div></div>${one ? stepBars(R.steps) : dumbbell(R.steps)}${foot}</div>`
     : '';
   return section('2', 'Rutin adımları', k1, k2, '');
 }
@@ -607,8 +619,8 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
 
   const s1 = behaviorsSection(t, view, ekRef);
   const s2 = routinesSection(t.routines, t, view, ekRef);
-  const s3 = o.partial ? '' : timeSection(t.time, t, view, ekRef);
-  const s4 = o.partial ? '' : strategySection(t.strategy, t, view, o.child, ekRef);
+  const s3 = o.partial || (view === 'a' && familyShort(t) && !t.time?.family) ? '' : timeSection(t.time, t, view, ekRef);
+  const s4 = o.partial || (view === 'a' && familyShort(t)) ? '' : strategySection(t.strategy, t, view, o.child, ekRef);
   const s4b = !o.partial && view === 'u' && t.strategy?.kit ? kitSection(t.strategy.kit, ekRef) : '';
   const part = o.partial ? '<p class="sayim"><b>Verisi 4 haftadan az olan konular</b></p>' : '';
 
