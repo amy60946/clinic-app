@@ -6,7 +6,8 @@
 //   node tools/web/indexnow.mjs https://alan.adi yol/<anahtar>.txt --gonder   bildirir
 //
 // Canlı sitemap'teki sayfaların başlığını, açıklamasını ve yazısını son bildirimdekiyle karşılaştırır; yalnız eklenen, değişen
-// ve silinen adresler gider. İlk çalıştırmada kayıt olmadığı için hepsi gider. Kayıt bu bilgisayarda: ~/.moyo-indexnow/<alan adı>.json.
+// ve silinen adresler gider. İlk çalıştırma yalnız başlangıç kaydını alır, hiçbir şey bildirmez: IndexNow, kurulumdan önceki
+// değişikliklerin bildirilmemesini ister (https://www.indexnow.org/faq). Kayıt bu bilgisayarda: ~/.moyo-indexnow/<alan adı>.json.
 // Anahtar gizli değildir: aynı adlı dosya sitenin kökünde herkese açıktır. Bu dosya clinic-app ve parent-app'te aynıdır.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -30,7 +31,7 @@ export function fark(once, simdi) {
   return { eklenen: s.filter((u) => !(u in once)), degisen: s.filter((u) => u in once && once[u] !== simdi[u]), silinen: o.filter((u) => !(u in simdi)) };
 }
 
-// getir: fetch (testte sahte). Dönen kayıt yalnız bildirim kabul edilince (200 / 202) yazılmalıdır.
+// getir: fetch (testte sahte). once null: başlangıç kaydı yok. Dönen kayıt yazılır; bildirimde yalnız bildirim kabul edilince (200 / 202) döner.
 export async function calistir({ site, anahtar, once, gonder, getir = fetch, yaz = console.log }) {
   if (!/^https:\/\/[^/]+$/.test(site)) throw new Error('Site adresi https://alan.adi biçiminde olmalı.');
   if (!/^[A-Za-z0-9-]{8,128}$/.test(anahtar)) throw new Error('Anahtar 8-128 harf, rakam ya da tire olmalı.');
@@ -54,6 +55,7 @@ export async function calistir({ site, anahtar, once, gonder, getir = fetch, yaz
       simdi[u] = ozet(await r.text());
     }));
   }
+  if (!once) { yaz(`Başlangıç kaydı alındı: ${liste.length} sayfa. Hiçbir şey bildirilmedi; bundan sonraki değişiklikler bildirilir.`); return simdi; }
   const f = fark(once, simdi), hepsi = [...f.eklenen, ...f.degisen, ...f.silinen];
   for (const [ad, xs] of Object.entries({ Eklenen: f.eklenen, Değişen: f.degisen, Silinen: f.silinen })) for (const u of xs) yaz(`${ad}: ${u}`);
   if (!hepsi.length) { yaz('Bildirilecek değişiklik yok.'); return null; }
@@ -74,7 +76,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     const anahtar = basename(dosya, '.txt');
     if (readFileSync(dosya, 'utf8').trim() !== anahtar) throw new Error('Anahtar dosyasının içi adıyla aynı olmalı.');
     const klasor = join(homedir(), '.moyo-indexnow'), kayit = join(klasor, `${new URL(site).host}.json`);
-    let once = {};
+    let once = null;
     try { once = JSON.parse(readFileSync(kayit, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     const yeni = await calistir({ site, anahtar, once, gonder });
     if (yeni) { mkdirSync(klasor, { recursive: true }); writeFileSync(kayit, JSON.stringify(yeni, null, 1)); }

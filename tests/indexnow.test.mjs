@@ -13,24 +13,24 @@ const sahte = (sayfa, { anahtar = K, durum = 202, harita } = {}) => {
   };
   return { getir, giden };
 };
-const cal = (o) => calistir({ site: S, anahtar: K, once: {}, gonder: true, yaz: () => {}, ...o });
+const cal = (o) => calistir({ site: S, anahtar: K, once: null, gonder: true, yaz: () => {}, ...o });
 
-test('ilk seferde hepsi, sonra yalnız eklenen, değişen ve silinen adres gider', async () => {
+test('ilk sefer yalnız başlangıç kaydı; sonra yalnız eklenen, değişen ve silinen adres gider', async () => {
   const a = sahte({ [`${S}/`]: '<title>Bir</title>', [`${S}/iki`]: '<p>iki</p>' });
   const kayit = await cal({ getir: a.getir });
-  assert.deepEqual(a.giden[0].urlList, [`${S}/`, `${S}/iki`]);
-  assert.equal(a.giden[0].host, 'ornek.test'); assert.equal(a.giden[0].keyLocation, `${S}/${K}.txt`);
+  assert.equal(a.giden.length, 0); assert.deepEqual(Object.keys(kayit), [`${S}/`, `${S}/iki`]);
   const ayni = sahte({ [`${S}/`]: '<title>Bir</title>', [`${S}/iki`]: '<p>iki</p>' });
   assert.equal(await cal({ getir: ayni.getir, once: kayit }), null); assert.equal(ayni.giden.length, 0);
   const b = sahte({ [`${S}/`]: '<title>Yeni</title>', [`${S}/uc`]: '<p>üç</p>' });
   await cal({ getir: b.getir, once: kayit });
   assert.deepEqual(b.giden[0].urlList, [`${S}/uc`, `${S}/`, `${S}/iki`]);
+  assert.equal(b.giden[0].host, 'ornek.test'); assert.equal(b.giden[0].keyLocation, `${S}/${K}.txt`);
 });
 
 test('--gonder yoksa ve bildirim kabul edilmezse kayıt değişmez', async () => {
   const a = sahte({ [`${S}/`]: 'x' });
-  assert.equal(await cal({ getir: a.getir, gonder: false }), null); assert.equal(a.giden.length, 0);
-  await assert.rejects(cal({ getir: sahte({ [`${S}/`]: 'x' }, { durum: 403 }).getir }), /403/);
+  assert.equal(await cal({ getir: a.getir, once: {}, gonder: false }), null); assert.equal(a.giden.length, 0);
+  await assert.rejects(cal({ getir: sahte({ [`${S}/`]: 'x' }, { durum: 403 }).getir, once: {} }), /403/);
 });
 
 test('anahtar canlıda yoksa, sitemap boşsa, sayfa açılmıyorsa ya da başka alan adı varsa hiçbir şey gitmez', async () => {
