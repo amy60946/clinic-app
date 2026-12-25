@@ -146,7 +146,6 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   }, [main.data]);
   const reloadMain = main.reload, reloadRec = rec.reload;
   const load = useCallback(async () => { await Promise.all([reloadMain(), reloadRec()]); }, [reloadMain, reloadRec]);
-  useEffect(() => { track('screen.calendar'); }, []);
   useEffect(() => { if (fixed.error instanceof SessionsNotInstalled) setMissing(true); }, [fixed.error]);
   // bildirimden: seansı aç (gerekirse o güne git)
   useEffect(() => {
