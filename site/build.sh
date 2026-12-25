@@ -17,6 +17,9 @@ for f in "$OUT"/index.html "$OUT"/fiyat.html "$OUT"/guvenlik.html "$OUT"/assets/
   sed -i '/ONIZ:BAS/,/ONIZ:SON/d' "$f"
 done
 sed -i 's/ data-var="[^"]*"//g' "$OUT"/*.html   # önerilen (varsayılan) alternatiflerin işareti; canlıda gereksiz
+# Kaynakta bağlantılar dosya adıyla (önizleme de açabilsin); canlıda uzantılı adres 307 ile uzantısıza gider, bağlantı doğrudan oraya
+sed -i -E 's#href="index\.html(\#[^"]*)?"#href="/\1"#g; s#href="([a-z-]+)\.html(\#[^"]*)?"#href="/\1\2"#g' "$OUT"/*.html
+if grep -nE '(href|content)="[^"]*\.html[#"]' "$OUT"/*.html; then echo "Uzantılı bağlantı kaldı (yukarıda)." >&2; exit 1; fi
 if grep -nE 'ONIZ:|oniz\.js|oniz-gruplar|data-var=' "$OUT"/*.html "$OUT"/assets/site.css; then
   echo "Önizleme parçası kaldı (yukarıda)." >&2; exit 1
 fi
