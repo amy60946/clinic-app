@@ -9,7 +9,7 @@ WORK="${CLINICAPP_PREVIEW_WORK:-${TMPDIR:-/tmp}/clinicapp-preview}"
 
 echo "› Kaynaklar kopyalanıyor ($WORK)"
 rm -rf "$WORK" && mkdir -p "$WORK"
-cp -r "$ROOT/App.tsx" "$ROOT/index.ts" "$ROOT/app.json" "$ROOT/package.json" "$ROOT/tsconfig.json" "$ROOT/src" "$WORK/"
+cp -r "$ROOT/App.tsx" "$ROOT/index.ts" "$ROOT/app.json" "$ROOT/package.json" "$ROOT/tsconfig.json" "$ROOT/src" "$ROOT/plugins" "$WORK/"
 ln -s "$ROOT/node_modules" "$WORK/node_modules"
 cp "$ROOT/preview/demo-supabase.ts" "$WORK/src/lib/supabase.ts"
 cp "$ROOT/preview/demo-sessions.ts" "$WORK/src/lib/demo-sessions.ts"

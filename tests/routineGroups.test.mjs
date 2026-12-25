@@ -69,7 +69,16 @@ test('haftalık sütun: 0 nokta, kayıt yok kısa çizgi, eksik hafta taralı; d
     const l = behaviorChart({ ...c, values: v, hollow: v.map(() => false), medians: null, periods: [], phases: [], sessions: v.map(() => false), target: value === null ? null : { value } }, w.weeks, 'u', 260).shapes.filter((x) => x.halo);
     assert.equal(l.length, 2); assert.ok(Math.abs(l[0].y - l[1].y) >= 11 && l.every((x) => x.y > 8), `hedef ${value}`);
   }
-  assert.ok(!behaviorChart(c, t.weeks, 'a').shapes.some((s) => s.t === 'path' && s.d.endsWith('Z')));
+});
+
+test('aile sürümünde de haftalık sütun: uzmanla aynı sütunlar, çizgi yok; ortanca sütunların arkasında (rapor.md §16.3)', () => {
+  const t = trend(), c = t.behaviors.find((b) => b.medians || b.periods.length);
+  const u = behaviorChart(c, t.weeks, 'u').shapes, a = behaviorChart(c, t.weeks, 'a').shapes;
+  const cols = (s) => s.filter((x) => x.t === 'path' && x.d.endsWith('Z')).length;
+  assert.equal(cols(a), c.values.filter((v) => v > 0).length); assert.equal(cols(a), cols(u));
+  assert.ok(a.filter((x) => x.t === 'path').every((x) => x.stroke === BAR), 'veri çizgisi yok');
+  const med = a.findIndex((x) => x.t === 'line' && x.w === 2 && !x.dash);
+  assert.ok(med >= 0 && med < a.findIndex((x) => x.t === 'path'), 'ortanca arkada');
 });
 
 test('sütun ve değer yazıları grafiğin içinde kalır (4–26 hafta, dar ve geniş)', () => {

@@ -59,7 +59,7 @@ const SYM = {
   none: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><line x1="1" y1="9" x2="11" y2="9" stroke="${BAR}" stroke-width="2"/></svg>`,
   medianInk: `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="${INK}" stroke-width="2" stroke-dasharray="6 4"/></svg>`,
   session: `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,2 11,10 1,10" fill="${INK}"/></svg>`,
-  median: `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="#9A98AE" stroke-width="2" stroke-dasharray="6 4"/></svg>`,
+  median: `<svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="#9A98AE" stroke-width="2"/></svg>`,
   band: `<svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><rect x="0" y="1" width="18" height="8" fill="#ECEBF2"/></svg>`,
   phase: `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><line x1="5" y1="0" x2="5" y2="12" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 3"/></svg>`,
   added: `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><line x1="5" y1="0" x2="5" y2="12" stroke="#9A98AE" stroke-width="1.2" stroke-dasharray="3 3"/></svg>`,
@@ -97,9 +97,11 @@ function behaviorLegend(view: 'u' | 'a', phases: boolean, noValue = false): stri
       ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanın verdiği ad`] : []),
     ]
     : [
-      `${SYM.hollow} içi boş: o hafta az kayıt girildi`,
+      `${SYM.short} taralı: o hafta az kayıt girildi`,
+      `${SYM.zero} 0 olay`,
+      `${SYM.none} kayıt yok${noValue ? ' (süre grafiğinde: ya da süre yazılmamış)' : ''}`,
       `${SYM.session} uzmanınızla seans yapılan hafta`,
-      `${SYM.median} ${phases ? 'her dönemde tipik bir haftanın değeri' : 'dönemin ilk ve son yarısında tipik bir haftanın değeri'}`,
+      `${SYM.median} gri çizgi: ${phases ? 'her dönemde tipik bir haftanın değeri' : 'dönemin ilk ve son yarısında tipik bir haftanın değeri'}`,
       ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanınızın verdiği ad`] : []),
     ];
   // Öğeler kendi SVG'lerini taşır; metin kısımları sabit ve kaçış gerektirmez

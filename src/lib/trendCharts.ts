@@ -1,7 +1,7 @@
 // Davranış trendi grafiklerinin geometrisi (ortak sozlesme/rapor.md §2.5): tek şekil listesi; ekranda react-native-svg
 // (screens/client/report/ChartView.tsx), baskıda SVG metni (trendHtml.ts) çizer. Renk yalnız kayıt türünde; her zaman
 // şekil ve adla birlikte. Saf işlevler.
-import type { BehaviorCard, LogKind, RoutineLine, WeekCol, DailySeries } from './trendCore.ts';
+import type { BehaviorCard, LogKind, RoutineLine, WeekCol } from './trendCore.ts';
 import { half, roundHalfUp, shortDate } from './trendText.ts';
 import { dayLabel, dayTicks, dailyAlt } from './daily.ts';
 import { NO_VALUE_DK } from './behaviorStrip.ts';
@@ -55,15 +55,6 @@ export const PRINT_W = 640;   // baskıdaki genişlik; ekranda ölçülen geniş
 const niceMax = (m: number) => { if (m <= 4) return 4; const p = 10 ** Math.floor(Math.log10(m)); const n = m / p; return ([1, 2, 3, 4, 6, 8].find((v) => n <= v) ?? 10) * p; };
 const yTicks = (max: number) => [0, max / 2, max];
 
-function marker(kind: LogKind, x: number, y: number, hollow: boolean): Shape {
-  const c = KIND[kind].color;
-  const fill = hollow ? '#FFFFFF' : c;
-  if (kind === 'abc') return { t: 'poly', points: `${x},${y - 5} ${x + 5},${y} ${x},${y + 5} ${x - 5},${y}`, fill, stroke: c, sw: 1.6 };
-  // içi boş kare kenar çizgisiyle (dolgusu beyaz dikdörtgen zeminde görünmüyordu: eksik kayıt haftası, günlükte bugün)
-  if (kind === 'duration') return hollow ? { t: 'poly', points: `${x - 4},${y - 4} ${x + 4},${y - 4} ${x + 4},${y + 4} ${x - 4},${y + 4}`, fill, stroke: c, sw: 1.6 } : { t: 'rect', x: x - 4, y: y - 4, w: 8, h: 8, fill: c };
-  return { t: 'circle', cx: x, cy: y, r: 4.2, fill, stroke: c, sw: 1.6 };
-}
-
 // Eksik kayıt haftasının taraması: sütunun içinde 45° çizgiler (desen dolgusu ekran ve baskıda farklı çalıştığı için elle)
 function hatch(x0: number, y0: number, w: number, h: number): string {
   let d = '';
@@ -74,22 +65,20 @@ function hatch(x0: number, y0: number, w: number, h: number): string {
   return d.trim();
 }
 
-// Hedef davranışın haftalık grafiği. Uzman (u): her hafta bir sütun (rapor.md §16.2); aile (a): çizgi (değişmedi).
+// Hedef davranışın haftalık grafiği: her hafta bir sütun, uzmanda (u) ve ailede (a) aynı (rapor.md §16.2, §16.3).
 // Ortak ögeler: ızgara (3), dönem ortancaları, müdahale başlangıcı, seans ▲, eksik kayıt haftası; yalnız uzmanda
-// başlangıç aralığı bandı ve sayısal hedef çizgisi
+// başlangıç aralığı bandı ve sayısal hedef çizgisi. Ailede ortanca, sütunların arkasında düz gri çizgidir (onaylı taslak)
 export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a', W = PRINT_W): Chart {
   const H = 206, base = H - 46, PAD_T = 42;   // üstte eksen başlığı, altında evre adları
   const n = weeks.length;
   const vals = c.values.map((v) => (v === null ? null : v));
   const goal = view === 'u' && c.target ? c.target.value : null;   // sayısal hedef (rapor.md §15): aileye çizilmez
   const top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null), ...(c.band && view === 'u' ? [c.band[1]] : []), ...(goal !== null ? [goal] : [])) * 1.1);
-  const bars = view === 'u';
   const goalText = goal !== null ? `Hedef ${String(goal).replace('.', ',')}` : '';
-  // sütunda sağ boşluk yalnız "Hedef" yazısı için; çizgide son değerin etiketi için
-  const right0 = bars ? W - (goalText ? goalText.length * 5.9 + 10 : 8) : W - PAD_R + 8;
+  const right0 = W - (goalText ? goalText.length * 5.9 + 10 : 8);   // sağ boşluk yalnız "Hedef" yazısı için
   const slot = (right0 - PAD_L) / n;
-  const x = (k: number) => (bars ? PAD_L + (k + 0.5) * slot : PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1)));
-  const edge = bars ? slot / 2 - 2 : 0;   // yatay çizgiler sütunun kenarından kenarına
+  const x = (k: number) => PAD_L + (k + 0.5) * slot;
+  const edge = slot / 2 - 2;   // yatay çizgiler sütunun kenarından kenarına
   const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / top);
   const s: Shape[] = [];
   for (const t of yTicks(top)) {
@@ -100,24 +89,22 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   if (c.band && view === 'u') s.push({ t: 'rect', x: PAD_L, y: y(c.band[1]), w: right0 - PAD_L, h: Math.max(1.5, y(c.band[0]) - y(c.band[1])), fill: BAND });
   const meds = c.periods.length ? c.periods
     : c.medians && c.split !== null ? [{ from: 0, to: c.split, m: c.medians[0] }, { from: c.split + 1, to: n - 1, m: c.medians[1] }] : [];
-  if (bars) {
-    const bw = Math.min(26, slot * 0.68);
-    vals.forEach((v, k) => {
-      const l = x(k) - bw / 2;
-      if (v === null) s.push({ t: 'path', d: `M${(x(k) - bw / 4).toFixed(1)} ${base - 4}h${(bw / 2).toFixed(1)}`, stroke: BAR, w: 2 });
-      else if (v <= 0) s.push({ t: 'circle', cx: x(k), cy: base - 4, r: 3.2, ...(c.hollow[k] ? { fill: '#FFFFFF', stroke: BAR, sw: 1.6 } : { fill: BAR }) });
-      else {
-        const h = Math.max(3, base - y(v)), r = Math.min(3, bw / 2);
-        s.push({ t: 'path', d: `M${l.toFixed(1)} ${base}V${(base - h + r).toFixed(1)}q0 ${-r} ${r} ${-r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${base}Z`, stroke: BAR, w: 1, fill: c.hollow[k] ? '#FFFFFF' : BAR });
-        if (c.hollow[k]) s.push({ t: 'path', d: hatch(l + 1, base - h + 1.5, bw - 2, h - 1.5), stroke: BAR, w: 1.3 });
-      }
-    });
-  }
-  // Dönem ortancaları: sütunların üstünde okunsun diye altında kart renginde kontur
-  for (const p of meds) {
+  if (view === 'a') for (const p of meds) s.push({ t: 'line', x1: x(p.from) - edge, y1: y(p.m), x2: x(p.to) + edge, y2: y(p.m), stroke: MED, w: 2 });
+  const bw = Math.min(26, slot * 0.68);
+  vals.forEach((v, k) => {
+    const l = x(k) - bw / 2;
+    if (v === null) s.push({ t: 'path', d: `M${(x(k) - bw / 4).toFixed(1)} ${base - 4}h${(bw / 2).toFixed(1)}`, stroke: BAR, w: 2 });
+    else if (v <= 0) s.push({ t: 'circle', cx: x(k), cy: base - 4, r: 3.2, ...(c.hollow[k] ? { fill: '#FFFFFF', stroke: BAR, sw: 1.6 } : { fill: BAR }) });
+    else {
+      const h = Math.max(3, base - y(v)), r = Math.min(3, bw / 2);
+      s.push({ t: 'path', d: `M${l.toFixed(1)} ${base}V${(base - h + r).toFixed(1)}q0 ${-r} ${r} ${-r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${base}Z`, stroke: BAR, w: 1, fill: c.hollow[k] ? '#FFFFFF' : BAR });
+      if (c.hollow[k]) s.push({ t: 'path', d: hatch(l + 1, base - h + 1.5, bw - 2, h - 1.5), stroke: BAR, w: 1.3 });
+    }
+  });
+  // Uzmanda ortancalar sütunların üstünde okunsun diye altında kart renginde kontur
+  if (view === 'u') for (const p of meds) {
     const l = { t: 'line' as const, x1: x(p.from) - edge, y1: y(p.m), x2: x(p.to) + edge, y2: y(p.m) };
-    if (bars) s.push({ ...l, stroke: '#FFFFFF', w: 4 });
-    s.push({ ...l, stroke: bars ? INK : MED, w: 2, dash: '6 4' });
+    s.push({ ...l, stroke: '#FFFFFF', w: 4 }, { ...l, stroke: INK, w: 2, dash: '6 4' });
   }
   if (goal !== null) {
     const gy = y(goal);
@@ -126,7 +113,7 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     s.push({ t: 'text', x: right0 + 4, y: gy + 4, s: goalText, size: 10.5, fill: INK, anchor: 'start', weight: '700' });
   }
   // Müdahale başlangıcı: işaretin haftasından önce kesikli dikey çizgi, üstünde uzmanın verdiği ad (en çok 3; dar grafikte kısaltılır)
-  const shown = c.phases.slice(-3), x0 = bars ? PAD_L : x(0);
+  const shown = c.phases.slice(-3), x0 = PAD_L;
   // Evre adı: ilk işaretten önceki bölüm (tek-denekli grafik kuralı: her evre adlandırılır)
   if (shown.length && shown.length === c.phases.length) {
     const px = shown[0].index > 0 ? (x(shown[0].index - 1) + x(shown[0].index)) / 2 : x0;
@@ -145,38 +132,27 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
     s.push({ t: 'line', x1: px, y1: 17 + (i % 2) * 13, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
     s.push({ t: 'text', x: px + (right ? -4 : 4), y: 25 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
   });
-  if (!bars) {
-    const color = KIND[c.main].color;
-    // Veri çizgisi evre çizgisini geçmez (Kubina ve ark. 2021): evreler ayrı ayrı okunur
-    const starts = new Set(c.phases.map((p) => p.index));
-    let d = '';
-    vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null && !starts.has(k) ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
-    if (d) s.push({ t: 'path', d: d.trim(), stroke: color, w: 2.2 });
-    vals.forEach((v, k) => { if (v !== null) s.push(marker(c.main, x(k), y(v), c.hollow[k])); });
-  }
   c.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: right0, y2: base, stroke: NEUTRAL, w: 1 });
-  weekAxis(s, weeks, x, H - 18, bars ? W : undefined);
+  weekAxis(s, weeks, x, H - 18, W);
   const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
-  if (bars) {
-    // Değer sütunun üstünde; sığmıyorsa yalnız en yüksek ve son değer. Ortanca ya da hedef çizgisi yazının içinden geçiyorsa yazı çizginin üstüne çıkar
-    const label = vals.map((v) => (v === null || v <= 0 ? '' : half(v)));
-    const all = slot >= Math.max(...label.map((l) => l.length)) * 6.6 + 2;
-    const maxK = vals.reduce((m: number, v, k) => (v !== null && v > (vals[m] ?? 0) ? k : m), 0);
-    const put = (k: number, floor = Infinity) => {   // floor: yazı bu çizginin üstünde kalır
-      let ty = Math.min(floor, y(vals[k] as number) - 4);
-      const cross = [...meds.filter((p) => k >= p.from && k <= p.to).map((p) => y(p.m)), ...(goal !== null ? [y(goal)] : [])].sort((a, z) => z - a);
-      for (const cy of cross) if (cy > ty - 12 && cy < ty + 5) ty = cy - 5;
-      s.push({ t: 'text', x: x(k), y: ty, s: label[k], size: 11, fill: INK, anchor: 'middle', weight: '700', halo: true });
-      return ty;
-    };
-    if (all) label.forEach((l, k) => { if (l) put(k); });
-    else {
-      const lastY = lastK !== undefined && label[lastK] ? put(lastK) : null;
-      // en yüksek ve son hafta yan yanaysa en yükseğin yazısı, son yazının bittiği yerden bir satır yukarı çıkar
-      if (maxK !== lastK && label[maxK]) put(maxK, lastY !== null && (lastK as number) - maxK < 24 / slot ? lastY - 12 : Infinity);
-    }
-  } else if (lastK !== undefined) s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: INK, anchor: 'start', weight: '700' });
+  // Değer sütunun üstünde; sığmıyorsa yalnız en yüksek ve son değer. Ortanca ya da hedef çizgisi yazının içinden geçiyorsa yazı çizginin üstüne çıkar
+  const label = vals.map((v) => (v === null || v <= 0 ? '' : half(v)));
+  const all = slot >= Math.max(...label.map((l) => l.length)) * 6.6 + 2;
+  const maxK = vals.reduce((m: number, v, k) => (v !== null && v > (vals[m] ?? 0) ? k : m), 0);
+  const put = (k: number, floor = Infinity) => {   // floor: yazı bu çizginin üstünde kalır
+    let ty = Math.min(floor, y(vals[k] as number) - 4);
+    const cross = [...meds.filter((p) => k >= p.from && k <= p.to).map((p) => y(p.m)), ...(goal !== null ? [y(goal)] : [])].sort((a, z) => z - a);
+    for (const cy of cross) if (cy > ty - 12 && cy < ty + 5) ty = cy - 5;
+    s.push({ t: 'text', x: x(k), y: ty, s: label[k], size: 11, fill: INK, anchor: 'middle', weight: '700', halo: true });
+    return ty;
+  };
+  if (all) label.forEach((l, k) => { if (l) put(k); });
+  else {
+    const lastY = lastK !== undefined && label[lastK] ? put(lastK) : null;
+    // en yüksek ve son hafta yan yanaysa en yükseğin yazısı, son yazının bittiği yerden bir satır yukarı çıkar
+    if (maxK !== lastK && label[maxK]) put(maxK, lastY !== null && (lastK as number) - maxK < 24 / slot ? lastY - 12 : Infinity);
+  }
   const unit = c.main === 'duration' ? (view === 'u' ? 'dakika (olay başına ortanca)' : 'bir olayın tipik süresi, dakika') : 'olay';
   const marks = shown.length ? ` Müdahale: ${shown.map((p) => `${p.index + 1}. hafta "${p.label}"`).join('; ')}.` : '';
   const alt = `${c.title}, haftalık ${unit}: ${vals.map((v, k) => `${k + 1}. hafta ${v === null ? (c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok') : half(v)}${c.hollow[k] && v !== null ? ' (eksik kayıt)' : ''}`).join('; ')}.${marks}`;
@@ -197,48 +173,6 @@ function dayAxis(s: Shape[], days: string[], x: (k: number) => number, y: number
     kept.push(k);
   }
   kept.forEach((k) => s.push({ t: 'text', x: x(k), y, s: dayLabel(days[k]), size: 11, fill: NEUTRAL, anchor: k === 0 ? 'start' : k === last ? 'end' : 'middle' }));
-}
-
-export function dailyBehaviorChart(c: Pick<BehaviorCard, 'title' | 'main'>, dly: DailySeries, today: string, W = PRINT_W): Chart {
-  const H = 178, base = H - 34;
-  const { days, values: vals } = dly;
-  const n = days.length;
-  let top = niceMax(Math.max(1, ...vals.filter((v): v is number => v !== null)) * 1.1);
-  if (c.main !== 'duration' && top % 2) top += 1;   // olay sayısında ara çizgi tam sayı olsun (5 → 6: 0 · 3 · 6)
-  const x = (k: number) => PAD_L + (n <= 1 ? 0 : (k * (W - PAD_L - PAD_R)) / (n - 1));
-  const y = (v: number) => PAD_T + (base - PAD_T) * (1 - v / top);
-  const s: Shape[] = [];
-  for (const t of yTicks(top)) {
-    s.push({ t: 'line', x1: PAD_L, y1: y(t), x2: W - PAD_R + 8, y2: y(t), stroke: GRID, w: 1 });
-    s.push({ t: 'text', x: PAD_L - 6, y: y(t) + 4, s: half(t), size: 11, fill: NEUTRAL, anchor: 'end' });
-  }
-  s.push({ t: 'text', x: 2, y: 10, s: c.main === 'duration' ? 'Günlük dk' : 'Günlük olay', size: 10, fill: NEUTRAL, anchor: 'start' });
-  dly.marks.slice(-3).forEach((m, i) => {
-    const px = m.index > 0 ? (x(m.index - 1) + x(m.index)) / 2 : x(0);
-    const right = px > W * 0.6;
-    const max = fitChars(right ? px - 4 : W - px - 4);
-    const label = m.label.length > max ? `${m.label.slice(0, max - 1)}…` : m.label;
-    s.push({ t: 'line', x1: px, y1: 4 + (i % 2) * 13 + 14, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
-    s.push({ t: 'text', x: px + (right ? -4 : 4), y: 26 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
-  });
-  const color = KIND[c.main].color;
-  let d = '';
-  const cuts = new Set(dly.marks.map((m) => m.index));   // evre çizgisini geçmez
-  vals.forEach((v, k) => { if (v === null) return; d += `${d && vals[k - 1] !== null && !cuts.has(k) ? 'L' : 'M'}${x(k).toFixed(1)} ${y(v).toFixed(1)} `; });
-  if (d) s.push({ t: 'path', d: d.trim(), stroke: color, w: 2 });
-  vals.forEach((v, k) => { if (v !== null) s.push(marker(c.main, x(k), y(v), days[k] === today)); });
-  dly.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
-  s.push({ t: 'line', x1: PAD_L, y1: base, x2: W - PAD_R + 8, y2: base, stroke: NEUTRAL, w: 1 });
-  dayAxis(s, days, x, H - 4);
-  // son değer: bugünse gün bitmedi, kalın değil soluk yazılır
-  const lastK = vals.map((v, k) => (v === null ? -1 : k)).filter((k) => k >= 0).pop();
-  if (lastK !== undefined) {
-    const now = days[lastK] === today;
-    s.push({ t: 'text', x: x(lastK) + 8, y: y(vals[lastK] as number) + 4, s: half(vals[lastK] as number), size: 12, fill: now ? NEUTRAL : INK, anchor: 'start', weight: now ? '400' : '700' });
-  }
-  const marks = dly.marks.length ? ` Müdahale: ${dly.marks.map((m) => `${dayLabel(days[m.index])} "${m.label}"`).join('; ')}.` : '';
-  const sess = dly.sessions.some(Boolean) ? ` Yapılan seans: ${days.filter((_, k) => dly.sessions[k]).map(dayLabel).join(', ')}.` : '';
-  return { w: W, h: H, shapes: s, alt: `${dailyAlt(c.title, c.main === 'duration' ? 'dk' : 'olay', days, vals, today)}${marks}${sess}` };
 }
 
 // Rutin başına günlük onay oranı (%0–100): rutinler çizgi deseniyle ayrılır; noktalar küçük, bugün içi boş
