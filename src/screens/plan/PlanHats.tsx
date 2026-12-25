@@ -34,6 +34,7 @@ import PlanEditor, { GoalSheet, ModuleSheet, PackageSheet } from './PlanEditor';
 import EvaluateSheet, { dayMonth } from './EvaluateSheet';
 import PublishSheet from './PublishSheet';
 import { createTurn } from '../../lib/serial';
+import { useOnce } from '../../lib/once';
 import GoalNotesSheet, { goalTimeline } from './GoalNotesSheet';
 import { PRIVATE, HEAD, STATUS_TONE } from './tones';
 import type { ClientCtx } from '../client/ClientScreen';
@@ -111,6 +112,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   const [suggErr, setSuggErr] = useState(false);   // öneriler ya da bağlar okunamadı: "Aileye gönder" kapalı (görülmeyen değişiklik aileye gitmesin)
   const [reading, setReading] = useState(!preset);   // okuma sürerken de kapalı: ekrandaki özet eski olabilir
   const [turn] = useState(createTurn);
+  const once = useOnce();   // bağlantı yavaşken çift dokunuş aynı hedefi, programı ya da paketi iki kez eklemesin
   const seen = useRef<SeenPlan>({ token: null, drafts: [] });   // ekrandaki planın sürümü
   const [asked, setAsked] = useState(false);   // "Aileye gönder"e basıldı: plan tazelenince özet açılır
   const [localDirty, setLocalDirty] = useState(false);
@@ -251,21 +253,22 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   };
   const openHat = (gid: string) => { setOpenIds((x) => ((x ?? []).includes(gid) ? x : [...(x ?? []), gid])); setFocus(gid); };
 
-  const addGoalFromTemplate = async (gt: GoalT) => {
+  const addGoalFromTemplate = (gt: GoalT) => once(`goal:${gt.key}`, async () => {
     try {
       const [gid] = await addGoals(target, [goalFromTemplate(gt, plan.goals.length)]);
       track('plan.goal', { tpl: gt.key });
       await after();
       if (gid) openHat(gid);
     } catch (e) { fail('Davranış hedefi eklenemedi')(e); }
-  };
-  const addPackage = async (p: PackageT, goalKeys = p.goals) => {
+  });
+  const addPackage = (p: PackageT, goalKeys = p.goals) => once(`pkg:${p.key}`, async () => {
     const { goalIds } = await applyPackage(target, p, plan, goalKeys);
     track('plan.package', { key: p.key });
     await after();
     goalIds.forEach(openHat);
-  };
-  const addTemplateModule = async (key: string, gid: string | null) => {
+    return true;   // ikinci dokunuş (undefined) "Paket eklendi" demez
+  });
+  const addTemplateModule = (key: string, gid: string | null) => once(`module:${key}:${gid ?? ''}`, async () => {
     const t = MODULE_TEMPLATES.find((m) => m.key === key);
     if (!t) return;
     try {
@@ -280,7 +283,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
       track('plan.module', { tpl: key, goal: !!gid });
       await after();
     } catch (e) { fail('Program eklenemedi')(e); }
-  };
+  });
   const setRoutineGoal = async (r: RGroup, gid: string | null) => {
     const ids = r.items.map((s) => s.id);
     try {
@@ -451,7 +454,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
     loadLibrary();
     Alert.alert('Şablon kaydedildi', `Kitaplık › Şablonlarım'da "${title}". Başka bir danışana tek hamlede uygulayabilirsin.`);
   };
-  const applyTemplate = async (t: PlanTemplate) => {
+  const applyTemplate = (t: PlanTemplate) => once(`tpl:${t.id}`, async () => {
     try {
       const tg = t.content.goal;
       const [gid] = await addGoals(target, [{
@@ -485,7 +488,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
       if (gid) openHat(gid);
       Alert.alert('Şablon uygulandı', `Davranış hedefi, ${create.length + reuse.length} program ve ${routines} rutin taslağı eklendi. Gözden geçir, sonra "Aileye gönder".`);
     } catch (e) { fail('Şablon uygulanamadı')(e); }
-  };
+  });
 
   // G1: önce özet; eski sunucuda (gönderilmiş sürüm okunamıyor) hepsi birden gider
   const sendItems = pub ? publishItems({ goals: plan.goals, modules: plan.modules, groups, changes: sugg, pub, links }) : null;
@@ -912,7 +915,7 @@ export default function PlanHats({ client, me, data, today, reload, preset, open
   const library = (
     <Library band={band} goals={goals} target={libTarget} onTarget={setFocus} tpls={tpls} ownRoutines={ownRoutines} meId={me.id} owner={me.role === 'owner'}
       onGoal={(g) => fromLib(() => addGoalFromTemplate(g))}
-      onPackage={(p) => fromLib(() => addPackage(p).then(() => Alert.alert('Paket eklendi', `${p.title}: davranış hedefleri ve programlar eklendi. Gözden geçir, sonra "Aileye gönder".`))
+      onPackage={(p) => fromLib(() => addPackage(p).then((ok) => ok && Alert.alert('Paket eklendi', `${p.title}: davranış hedefleri ve programlar eklendi. Gözden geçir, sonra "Aileye gönder".`))
         .catch(fail('Paket eklenemedi')))}
       onModule={(k) => fromLib(() => addTemplateModule(k, libTarget))}
       onRoutine={(r) => fromLib(() => setRtSheet({ routine: r, goalId: libTarget }))}

@@ -26,6 +26,7 @@ import ParentPreview from './ParentPreview';
 import { ExplainCard, ExampleChips, TASK_EXAMPLES, TODO_EXAMPLES, TaskExample, TodoExample } from './Explain';
 import { CoachTarget, useCoachEmit } from '../../lib/coach';
 import { errorText } from '../../lib/errors';
+import { useSubmit } from '../../lib/once';
 
 const EMPTY_DETAIL: Detail = { modules: [], tasks: [], logs: [], todos: [], data: [] };
 const ORDER: TrainingStatus[] = ['draft', 'active', 'mastered'];
@@ -189,7 +190,12 @@ function TrainingDetail({ training: t, detail, me, onBack, onChanged }: { traini
   const pend = pendingOf({ ...t, seen_at: seenAt }, detail);
   const dots: Record<TabId, boolean> = { summary: false, modules: pend.modules > 0, tasks: pend.logs > 0, todos: pend.todos > 0 };
   const remaining = mods.filter((m) => !m.completed_at).length;
-  const run = async (fn: () => Promise<unknown>) => { try { await fn(); await onChanged(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } };
+  // false: kaydedilemedi; formlar açık kalır, yazılanlar silinmez (useSubmit)
+  const run = async (fn: () => Promise<unknown>) => {
+    try { await fn(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); return false; }
+    try { await onChanged(); } catch { Alert.alert('Kaydedildi', 'Ekran yenilenemedi. Bağlantını kontrol edip sayfayı yeniden aç.'); }
+    return true;
+  };
   const setStatus = (s: TrainingStatus) => {
     if (s === t.status) return;
     if (t.status === 'draft' && s === 'active') return setSheet('activate');
@@ -526,7 +532,8 @@ function TodoReview({ todo, onClose, onEdit, onArchive }: { todo: TTodo; onClose
 }
 
 // Modül seçici: solda süzgeçler, ortada sonuçlar ("Seç" / "Kaldır"), sağda önizleme; altta "n modül seçildi · Temizle"
-function PickSheet({ me, exclude, onClose, onAdd }: { me: ClientCtx['me']; exclude: string[]; onClose: () => void; onAdd: (keys: string[]) => void }) {
+function PickSheet({ me, exclude, onClose, onAdd }: { me: ClientCtx['me']; exclude: string[]; onClose: () => void; onAdd: (keys: string[]) => unknown }) {
+  const { busy, submit } = useSubmit(onClose);
   const [picked, setPicked] = useState<string[]>([]);
   return (
     <SheetFrame wide title="Öğrenme modülü ekle" onClose={onClose}
@@ -535,21 +542,22 @@ function PickSheet({ me, exclude, onClose, onAdd }: { me: ClientCtx['me']; exclu
         {picked.length > 0 && <Pressable onPress={() => setPicked([])} hitSlop={6}><Text style={styles.link}>Temizle</Text></Pressable>}
         <View style={{ flex: 1 }} />
         <GhostButton label="Vazgeç" onPress={onClose} />
-        <Cta label="Modülleri ekle" disabled={!picked.length} onPress={() => { onAdd(picked); onClose(); }} style={FOOT} />
+        <Cta label="Modülleri ekle" disabled={!picked.length} busy={busy} onPress={() => submit(() => onAdd(picked))} style={FOOT} />
       </>}>
       <LibraryBrowser me={me} mode="pick" exclude={exclude} picked={picked} onTogglePick={(k) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))} />
     </SheetFrame>
   );
 }
 
-function TaskSheet({ task, example, onClose, onSave }: { task: TTask | null; example?: TaskExample; onClose: () => void; onSave: (v: { title: string; description: string; measure: Measure }) => void }) {
+function TaskSheet({ task, example, onClose, onSave }: { task: TTask | null; example?: TaskExample; onClose: () => void; onSave: (v: { title: string; description: string; measure: Measure }) => unknown }) {
+  const { busy, submit } = useSubmit(onClose);
   const [title, setTitle] = useState(task?.title ?? example?.title ?? '');
   const [desc, setDesc] = useState(task?.description ?? example?.description ?? '');
   const [measure, setMeasure] = useState<Measure>(task?.measure ?? example?.measure ?? 'frequency');
   const fill = (e: TaskExample) => { setTitle(e.title); setDesc(e.description); setMeasure(e.measure); };
   return (
     <SheetFrame title={task ? 'Uygulama görevini düzenle' : 'Uygulama görevi ekle'} onClose={onClose}
-      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label={task ? 'Kaydet' : 'Görevi ekle'} disabled={!title.trim()} onPress={() => { onSave({ title: title.trim(), description: desc.trim(), measure }); onClose(); }} style={FOOT} /></>}>
+      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label={task ? 'Kaydet' : 'Görevi ekle'} disabled={!title.trim()} busy={busy} onPress={() => submit(() => onSave({ title: title.trim(), description: desc.trim(), measure }))} style={FOOT} /></>}>
       {!task && <ExampleChips items={TASK_EXAMPLES} onPick={fill} />}
       <Text style={styles.label}>Görevin adı</Text>
       <Text style={styles.small}>Ebeveynin evde tekrar tekrar uygulamasını istediğin beceri.</Text>
@@ -569,12 +577,13 @@ function TaskSheet({ task, example, onClose, onSave }: { task: TTask | null; exa
   );
 }
 
-function TodoSheet({ todo, example, onClose, onSave }: { todo: TTodo | null; example?: TodoExample; onClose: () => void; onSave: (v: { title: string; description: string }) => void }) {
+function TodoSheet({ todo, example, onClose, onSave }: { todo: TTodo | null; example?: TodoExample; onClose: () => void; onSave: (v: { title: string; description: string }) => unknown }) {
+  const { busy, submit } = useSubmit(onClose);
   const [title, setTitle] = useState(todo?.title ?? example?.title ?? '');
   const [desc, setDesc] = useState(todo?.description ?? example?.description ?? '');
   return (
     <SheetFrame title={todo ? 'Yapılacağı düzenle' : 'Yapılacak ekle'} onClose={onClose}
-      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label={todo ? 'Kaydet' : 'Yapılacağı ekle'} disabled={!title.trim()} onPress={() => { onSave({ title: title.trim(), description: desc.trim() }); onClose(); }} style={FOOT} /></>}>
+      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label={todo ? 'Kaydet' : 'Yapılacağı ekle'} disabled={!title.trim()} busy={busy} onPress={() => submit(() => onSave({ title: title.trim(), description: desc.trim() }))} style={FOOT} /></>}>
       {!todo && <ExampleChips items={TODO_EXAMPLES} onPick={(e) => { setTitle(e.title); setDesc(e.description.slice(0, 255)); }} />}
       <Text style={styles.label}>Yapılacak iş</Text>
       <Text style={styles.small}>Ebeveynin bir kez yapıp işaretleyeceği iş.</Text>
@@ -586,25 +595,27 @@ function TodoSheet({ todo, example, onClose, onSave }: { todo: TTodo | null; exa
   );
 }
 
-function TextSheet({ title, label, initial, max, multiline, placeholder, onClose, onSave }: { title: string; label: string; initial: string; max: number; multiline?: boolean; placeholder?: string; onClose: () => void; onSave: (v: string) => void }) {
+function TextSheet({ title, label, initial, max, multiline, placeholder, onClose, onSave }: { title: string; label: string; initial: string; max: number; multiline?: boolean; placeholder?: string; onClose: () => void; onSave: (v: string) => unknown }) {
+  const { busy, submit } = useSubmit(onClose);
   const [v, setV] = useState(initial);
   return (
     <SheetFrame title={title} onClose={onClose}
-      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" onPress={() => { onSave(v); onClose(); }} style={FOOT} /></>}>
+      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" busy={busy} onPress={() => submit(() => onSave(v))} style={FOOT} /></>}>
       <Text style={styles.label}>{label}</Text>
       <Input value={v} onChangeText={setV} maxLength={max} multiline={multiline} placeholder={placeholder} />
     </SheetFrame>
   );
 }
 
-function DataSheet({ onClose, onSave }: { onClose: () => void; onSave: (day: string, value: number) => void }) {
+function DataSheet({ onClose, onSave }: { onClose: () => void; onSave: (day: string, value: number) => unknown }) {
+  const { busy, submit } = useSubmit(onClose);
   const [day, setDay] = useState<string | undefined>(todayIso());
   const [val, setVal] = useState('');
   const n = Number(val);
   const ok = !!day && val !== '' && n >= 0 && n <= 100;
   return (
     <SheetFrame title="Gözlem verisi ekle" onClose={onClose}
-      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Ekle" disabled={!ok} onPress={() => { onSave(day!, Math.round(n)); onClose(); }} style={FOOT} /></>}>
+      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Ekle" disabled={!ok} busy={busy} onPress={() => submit(() => onSave(day!, Math.round(n)))} style={FOOT} /></>}>
       <Text style={styles.label}>Tarih</Text>
       <DateField mode="date" value={day} onChange={setDay} placeholder="Tarih seç" maximumDate={new Date()} />
       <Text style={styles.label}>Yüzde (0–100)</Text>
