@@ -16,6 +16,7 @@ import { ClientConfigProvider } from './src/lib/clientConfig';
 import ConfigGate from './src/screens/ConfigGate';
 import CookieNotice from './src/components/CookieNotice';
 import { LayoutProvider } from './src/lib/layout';
+import ScreenGuard from './src/components/ScreenGuard';
 import { WorkspaceProvider } from './src/lib/workspace';
 
 function Loading() {
@@ -86,7 +87,7 @@ export default function App() {
       <LayoutProvider>
       <AuthProvider>
         <View style={{ flex: 1 }}>
-          <View style={{ flex: 1 }}><Root /></View>
+          <View style={{ flex: 1 }}><ScreenGuard><Root /></ScreenGuard></View>
           <CookieNotice />
         </View>
       </AuthProvider>

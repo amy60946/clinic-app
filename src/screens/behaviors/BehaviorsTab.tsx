@@ -61,6 +61,7 @@ import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incide
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
 import IncidentCard, { ChoiceChip } from './IncidentCard';
 import { errorText } from '../../lib/errors';
+import { useSubmit } from '../../lib/once';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
 
 export type { BehaviorFocus } from '../../lib/behaviorRows';
@@ -212,7 +213,12 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   if (missing) return <Notice icon="cloud-offline-outline" text="Davranışlar ve olaylar için veritabanı güncellemesi bekleniyor." />;
   if (!list) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
-  const run = async (fn: () => Promise<unknown>) => { try { await fn(); await reload(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); } };
+  // false: kaydedilemedi; form açık kalır, yazılanlar silinmez (useSubmit)
+  const run = async (fn: () => Promise<unknown>) => {
+    try { await fn(); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); return false; }
+    try { await reload(); } catch { Alert.alert('Kaydedildi', 'Ekran yenilenemedi. Bağlantını kontrol edip sayfayı yeniden aç.'); }
+    return true;
+  };
   const phasesOf = (id: string) => (phases ?? []).filter((p) => p.behavior_id === id);
   // Kaydet: hedef davranış, sonra istenmişse bugün "yeni dönem" işareti (işaret kaydedilemezse davranış yine kaydedilmiş kalır)
   const saveSheet = (edit: TargetBehavior | null, prefill?: Prefill) => (d: BehaviorDraft, period: string | null, target?: NewTarget | null) => run(async () => {
@@ -684,8 +690,9 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
   targetToday: string | null;   // yeni davranışta sayısal hedef sorulabiliyorsa bugün; yoksa bölüm görünmez
   behavior: TargetBehavior | null; others: PreviewBehavior[]; childName: string; multi: boolean; p2: Phase2; periodOk: boolean;
   routine: RoutineCtx; prefill?: Prefill;
-  onClose: () => void; onSave: (d: BehaviorDraft, period: string | null, target?: NewTarget | null) => void;
+  onClose: () => void; onSave: (d: BehaviorDraft, period: string | null, target?: NewTarget | null) => unknown;
 }) {
+  const { busy, submit } = useSubmit(onClose);
   const [title, setTitle] = useState(behavior?.title ?? prefill?.title ?? '');
   const [typed, setTyped] = useState(!behavior);
   const { sug, clean, text: sugText } = useBehaviorSuggest(typed ? title : '');
@@ -752,18 +759,17 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
     if (missingTitle) { setTried(true); return; }
     if (goalHalf) return;
     if (staleSig) { asked.current = staleSig; setRealign(true); return; }
-    onSave({
+    submit(() => onSave({
       title, description: desc, strategies: cleanStrategies(strategies), parent_logging: logging, log_types: chosenTypes,
       ...(p2.behavior ? { direction } : {}),
       ...(lists ? { antecedent_options: cleanOptions(ants), consequence_options: cleanOptions(cons) } : {}),
-    }, askPeriod && period && periodLabel.trim() ? periodLabel.trim() : null, goalValue ? { topic: goalTopic, value: goalValue } : null);
-    onClose();
+    }, askPeriod && period && periodLabel.trim() ? periodLabel.trim() : null, goalValue ? { topic: goalTopic, value: goalValue } : null));
   };
   const draft: PreviewBehavior = { id: behavior?.id ?? '__draft__', title: title.trim() || 'Yeni hedef davranış', strategies: cleanStrategies(strategies), log_types: chosenTypes, parent_logging: logging,
     ...(lists ? { antecedent_options: cleanOptions(ants), consequence_options: cleanOptions(cons) } : {}) };
   return (
     <SheetFrame title={behavior ? 'Hedef davranışı düzenle' : 'Yeni hedef davranış'} onClose={onClose}
-      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" onPress={save} disabled={missingTitle || goalHalf} style={FOOT} /></>}>
+      footer={<><GhostButton label="Vazgeç" onPress={onClose} /><Cta label="Kaydet" onPress={save} busy={busy} disabled={missingTitle || goalHalf} style={FOOT} /></>}>
       <Pressable onPress={() => { setPreview(true); track('behavior.preview', { from: 'form' }); }} style={styles.previewLink} accessibilityRole="button" hitSlop={6}>
         <Text style={styles.link}>Ebeveyn deneyimini önizle ↗</Text>
       </Pressable>

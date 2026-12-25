@@ -60,6 +60,9 @@ import ClientBoard from './ClientBoard';
 import { useNotifications } from '../lib/notificationsContext';
 import { AppNotification, notificationChildren, onNotificationTap, unregisterPush } from '../lib/notifications';
 import { track, flush } from '../lib/track';
+import { createTurn } from '../lib/serial';
+import { useDay } from '../lib/useDay';
+import ScreenGuard from '../components/ScreenGuard';
 import { supabase } from '../lib/supabase';
 import { CANCEL_FLOW_FLAG } from '../lib/cancelFlow';
 import { useStoreSubscription, openAppleSubscriptions } from '../lib/storeState';
@@ -99,6 +102,8 @@ function billingReturn(): 'ok' | 'fail' | null {
   window.history.replaceState(null, '', window.location.pathname);
   return v;
 }
+
+const currentTrDay = () => trDay(new Date().toISOString());
 
 export default function HomeScreen() {
   const { signOut, rejectAccount, cancelGoogle, session } = useAuth();
@@ -208,7 +213,7 @@ export default function HomeScreen() {
       if (plans) { setPlans(false); load(); return true; }
       if (settings && settings.page) { setSettings({ page: null, key: Date.now() }); return true; }
       if (settings) { setSettings(false); return true; }
-      if (calendar) { setCalendar(null); return true; }
+      if (calendar) { setCalendar(null); refreshToday(); return true; }
       if (library) { setLibrary(false); return true; }
       if (sampleOpen) { setSampleOpen(false); return true; }
       if (selected) { setSelected(null); return true; }
@@ -217,13 +222,19 @@ export default function HomeScreen() {
     return () => sub.remove();
   }, [drawer, plans, settings, calendar, library, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [todayTurn] = useState(createTurn);
   const refreshToday = useCallback(() => {
     const d = trDay(new Date().toISOString());
-    loadSessions(trToIso(d, '00:00'), trToIso(d, '23:59')).then(setTodaySessions).catch(() => setTodaySessions(null));
-  }, []);
-  useEffect(() => { refreshToday(); }, [refreshToday]);
+    const mine = todayTurn();   // üst üste istenirse yalnız sonuncunun yanıtı yazılır
+    loadSessions(trToIso(d, '00:00'), trToIso(d, '23:59')).then((l) => { if (mine()) setTodaySessions(l); }).catch(() => { if (mine()) setTodaySessions(null); });
+  }, [todayTurn]);
+  // Sayfa gece açık kalırsa ya da uygulama ertesi gün öne gelirse dünün seansları "bugün" diye kalmaz
+  const day = useDay(currentTrDay);
+  useEffect(() => { refreshToday(); }, [refreshToday, day]);
 
+  const [loadTurn] = useState(createTurn);
   const load = useCallback(async (): Promise<State> => {
+    loadTurn();   // süren sessiz yenileme bu okumanın üstüne yazmaz
     let next: State;
     try {
       // Üçü birlikte istenir ("Moyo Mercek: G2"; önce uzman, sonra liste ve ekip sırayla gidiyordu). Uzman yoksa ya da hesap
@@ -245,7 +256,25 @@ export default function HomeScreen() {
     setState(next);
     stateRef.current = next;
     return next;
-  }, [ws]);
+  }, [ws, loadTurn]);
+
+  // Öne gelince (en çok dakikada bir) liste, ekip ve bugünün seansları sessizce yenilenir: aile paylaşımı durdurduysa danışan
+  // listeden düşer, yeni paylaşım elle yenilemeden görünür. Bağlantı yoksa ekrandaki veri kalır, hata ekranına düşülmez.
+  const refreshedAt = useRef(Date.now());
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', async (st) => {
+      if (st !== 'active' || Date.now() - refreshedAt.current < 60e3) return;
+      refreshedAt.current = Date.now();
+      refreshToday();
+      if (stateRef.current.kind !== 'ready') return;
+      const mine = loadTurn();
+      try {
+        const [clients, team] = await Promise.all([listClients(), listTeam()]);
+        if (mine()) setState((cur) => (cur.kind === 'ready' ? { ...cur, clients, team } : cur));
+      } catch { /* eldeki liste kalır */ }
+    });
+    return () => sub.remove();
+  }, [refreshToday, loadTurn]);
 
   useEffect(() => {
     load();
@@ -839,9 +868,10 @@ export default function HomeScreen() {
     setInviteOpenCode(null); setInviteOpenKey(Date.now()); track(from === 'header' ? 'invite.header' : 'invite.drawer');
   }
 
-  const screen = renderScreen();
+  const page = renderScreen();
   const ready2 = state.kind === 'ready' ? state : null;
   const currentLink = nav === 'client' && selected ? selected.client.link_id : null;
+  const screen = <ScreenGuard resetKey={`${nav}:${currentLink}`}>{page}</ScreenGuard>;   // ekran hata verirse menü çalışır
   // "Ebeveynden yeni" (pano) + okunmamış bildirim: çekmecede / panelde nokta, menü düğmesinde başka danışan için nokta
   const seenMap = meId ? peekSeen(meId) : {};
   const now = new Date();

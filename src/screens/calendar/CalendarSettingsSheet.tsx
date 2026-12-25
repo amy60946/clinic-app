@@ -13,6 +13,7 @@ import {
 } from '../../lib/sessions';
 import { SheetHeader, Chips, FieldLabel, TimeInput, s } from './parts';
 import { DAY_SHORT } from '../../dates';
+import { useOnce } from '../../lib/once';
 import { errorText } from '../../lib/errors';
 
 // Takvim ayarları (ortak akislar.md 20, 6): çalışma saatlerim ve aileye açık saatler (D), odalar ve kurallar (sahip, D),
@@ -66,12 +67,13 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
     try { setFeed(await calendarFeed(action, initials)); } catch (e) { Alert.alert('Olmadı', errorText(e)); }
   };
 
+  const once = useOnce();
   const run = async (fn: () => Promise<unknown>, ok?: string) => {
     try { await fn(); onChanged(); if (ok) Alert.alert(ok); } catch (e) { Alert.alert('Kaydedilemedi', errorText(e)); }
   };
   const addSlot = () => {
     if (hhmmToMin(to) <= hhmmToMin(from)) return Alert.alert('Saatleri kontrol et', 'Bitiş saati başlangıçtan sonra olmalı.');
-    run(() => addAvailability(me.clinic_id, { clinician_id: me.id, weekday: wd, start_time: from, end_time: to, room_id: room, bookable }));
+    once('slot', () => run(() => addAvailability(me.clinic_id, { clinician_id: me.id, weekday: wd, start_time: from, end_time: to, room_id: room, bookable })));   // çift dokunuş aynı saati iki kez eklemesin
     track('calendar.availability', { bookable });
   };
   const saveSt = (patch: Partial<SessionSettings>) => {
@@ -142,7 +144,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
               <View style={[s.row, { flexWrap: 'wrap' }]}>
                 <TextInput value={roomName} onChangeText={setRoomName} placeholder="Oda adı" placeholderTextColor={colors.muted} maxLength={60} style={[s.input, { flex: 1, minWidth: 120 }]} />
                 <TextInput value={roomLoc} onChangeText={setRoomLoc} placeholder="Şube (isteğe bağlı)" placeholderTextColor={colors.muted} maxLength={80} style={[s.input, { flex: 1, minWidth: 140 }]} />
-                <SmallButton label="Ekle" onPress={() => { if (!roomName.trim()) return; run(() => saveRoom(null, roomName.trim(), roomLoc.trim())); setRoomName(''); setRoomLoc(''); }} />
+                <SmallButton label="Ekle" onPress={() => { if (!roomName.trim()) return; once('room', () => run(async () => { await saveRoom(null, roomName.trim(), roomLoc.trim()); setRoomName(''); setRoomLoc(''); })); }} />
               </View>
             </View>
           )}
@@ -213,7 +215,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
               autoCapitalize="none" autoCorrect={false} style={s.input} />
             <View style={s.row}>
               <TextInput value={srcLabel} onChangeText={setSrcLabel} placeholder="Ad (isteğe bağlı)" placeholderTextColor={colors.muted} maxLength={40} style={[s.input, { flex: 1 }]} />
-              <SmallButton label="Ekle" onPress={() => run(async () => { await addSource(srcUrl.trim(), srcLabel.trim()); setSrcUrl(''); setSrcLabel(''); setSources(await listSources()); track('calendar.source'); })} />
+              <SmallButton label="Ekle" onPress={() => once('source', () => run(async () => { await addSource(srcUrl.trim(), srcLabel.trim()); setSrcUrl(''); setSrcLabel(''); setSources(await listSources()); track('calendar.source'); }))} />
             </View>
             {!!sources?.length && (
               <SmallButton label={syncing ? 'Eşitleniyor…' : 'Şimdi eşitle'} busy={syncing} onPress={async () => {
