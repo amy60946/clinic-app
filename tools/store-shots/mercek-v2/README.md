@@ -38,11 +38,11 @@ OUT_DIR=<klasör>/render SLICE_DIR=<çıktı> python3 tools/store-shots/mercek-v
 
 **14 Aralık 2026: 1.0.0 mağaza seti (Koordinatör iletisi: Apple'da 1.0 için görsel yok; iPad 13" zorunlu + iPhone 6,9").** Ekranlar güncel
 önizlemeden yeniden çekildi; iPhone 6,9" için `render.js iphone69` (aynı yerleşim, 1320/402 ölçek → 1320 × 2868) eklendi, `slice.py` `SLICE_FMT=png`
-ile saydamlıksız PNG yazar. Son dosyalar depoda `tools/magaza/ekran/` (`iphone69_01–06.png`, `ipad_01–06.png`); yüklemeyi Koordinatör yapar.
+ile saydamlıksız PNG yazar. 16 Aralık'ın kareleri depoda `tools/magaza/ekran/` (eski set, yüklenmez; `iphone69_01–06.png`, `ipad_01–06.png`); yüklemeyi Koordinatör yapar.
 
 ```bash
 OUT_DIR=<klasör>/render node tools/store-shots/mercek-v2/render.js iphone69 ipad
-OUT_DIR=<klasör>/render SLICE_DIR=tools/magaza/ekran SLICE_FMT=png python3 tools/store-shots/mercek-v2/slice.py
+OUT_DIR=<klasör>/render SLICE_DIR=<yeni klasör> SLICE_FMT=png python3 tools/store-shots/mercek-v2/slice.py
 ```
 
 - iPad bölüm adları 12–13 Aralık'tan beri "Rutin", "Davranış" (`capture-ipad.js`). Telefon 03'te rutin analizi kartları önde: rutin kartını üste

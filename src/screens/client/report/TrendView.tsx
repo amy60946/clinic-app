@@ -338,14 +338,14 @@ function ChartKey({ c, u, today }: { c: BehaviorCard; u: boolean; today: string 
     return k.length ? <Text style={st.key}>{k.join(' · ')}</Text> : null;
   }
   const items = [
-    c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'kesikli gri: her dönemde tipik bir haftanın değeri')
-      : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'kesikli gri: ilk ve son yarıda tipik bir haftanın değeri') : null,
-    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)${u ? '' : ', veri çizgisi burada kesilir'}` : null,
+    c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'gri çizgi: her dönemde tipik bir haftanın değeri')
+      : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'gri çizgi: ilk ve son yarıda tipik bir haftanın değeri') : null,
+    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
     c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
-    c.hollow.some((h, k) => h && c.values[k] !== null && (!u || c.values[k] !== 0)) ? (u ? 'taralı: eksik kayıt haftası' : 'içi boş: eksik kayıt haftası') : null,
-    u && c.values.some((v, k) => v === 0 && !c.hollow[k]) ? '●: 0 olay' : null,
-    u && c.values.some((v, k) => v === 0 && c.hollow[k]) ? '○: 0 olay, eksik kayıt haftası' : null,
-    u && c.values.some((v) => v === null) ? `kısa çizgi: ${c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok'}` : null,
+    c.hollow.some((h, k) => h && c.values[k] !== null && c.values[k] !== 0) ? (u ? 'taralı: eksik kayıt haftası' : 'taralı: o hafta az kayıt girildi') : null,
+    c.values.some((v, k) => v === 0 && !c.hollow[k]) ? '●: 0 olay' : null,
+    c.values.some((v, k) => v === 0 && c.hollow[k]) ? `○: 0 olay, ${u ? 'eksik kayıt haftası' : 'o hafta az kayıt girildi'}` : null,
+    c.values.some((v) => v === null) ? `kısa çizgi: ${c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok'}` : null,
     u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
   ].filter(Boolean);
   return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;

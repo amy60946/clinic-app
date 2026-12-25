@@ -23,7 +23,7 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
   const weeks = t.weeks.map((w) => w.start);
   const idx = (xs: boolean[]) => xs.map((x, k) => (x ? k : -1)).filter((k) => k >= 0);
 
-  // Hedef davranışlar: "Bu dönemde" cümlesi + haftalık çizgi (v2) ya da haftalık değer tablosu (v1)
+  // Hedef davranışlar: "Bu dönemde" cümlesi + haftalık grafik (v2; Moyo sütunla çizer, kind 'rate' dışındaki seri, rapor.md §16.3) ya da haftalık değer tablosu (v1)
   for (const c of t.behaviors) {
     S.push({ type: 'text', title: c.title, body: c.family });
     if (v2) {
