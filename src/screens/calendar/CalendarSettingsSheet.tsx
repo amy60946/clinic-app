@@ -73,7 +73,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
   };
   const addSlot = () => {
     if (hhmmToMin(to) <= hhmmToMin(from)) return Alert.alert('Saatleri kontrol et', 'Bitiş saati başlangıçtan sonra olmalı.');
-    once('slot', () => run(() => addAvailability(me.clinic_id, { clinician_id: me.id, weekday: wd, start_time: from, end_time: to, room_id: room, bookable })));   // çift dokunuş aynı saati iki kez eklemesin
+    once(`slot:${wd}:${from}:${to}:${room ?? ''}`, () => run(() => addAvailability(me.clinic_id, { clinician_id: me.id, weekday: wd, start_time: from, end_time: to, room_id: room, bookable })));   // çift dokunuş aynı saati iki kez eklemesin
     track('calendar.availability', { bookable });
   };
   const saveSt = (patch: Partial<SessionSettings>) => {
@@ -144,7 +144,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
               <View style={[s.row, { flexWrap: 'wrap' }]}>
                 <TextInput value={roomName} onChangeText={setRoomName} placeholder="Oda adı" placeholderTextColor={colors.muted} maxLength={60} style={[s.input, { flex: 1, minWidth: 120 }]} />
                 <TextInput value={roomLoc} onChangeText={setRoomLoc} placeholder="Şube (isteğe bağlı)" placeholderTextColor={colors.muted} maxLength={80} style={[s.input, { flex: 1, minWidth: 140 }]} />
-                <SmallButton label="Ekle" onPress={() => { if (!roomName.trim()) return; once('room', () => run(async () => { await saveRoom(null, roomName.trim(), roomLoc.trim()); setRoomName(''); setRoomLoc(''); })); }} />
+                <SmallButton label="Ekle" onPress={() => { if (!roomName.trim()) return; const n = roomName, l = roomLoc; once(`room:${n.trim()}`, () => run(async () => { await saveRoom(null, n.trim(), l.trim()); setRoomName((v) => (v === n ? '' : v)); setRoomLoc((v) => (v === l ? '' : v)); })); }} />
               </View>
             </View>
           )}
@@ -215,7 +215,7 @@ function Body({ me, rooms, availability, settings, onClose, onChanged }: Paramet
               autoCapitalize="none" autoCorrect={false} style={s.input} />
             <View style={s.row}>
               <TextInput value={srcLabel} onChangeText={setSrcLabel} placeholder="Ad (isteğe bağlı)" placeholderTextColor={colors.muted} maxLength={40} style={[s.input, { flex: 1 }]} />
-              <SmallButton label="Ekle" onPress={() => once('source', () => run(async () => { await addSource(srcUrl.trim(), srcLabel.trim()); setSrcUrl(''); setSrcLabel(''); setSources(await listSources()); track('calendar.source'); }))} />
+              <SmallButton label="Ekle" onPress={() => once(`source:${srcUrl.trim()}`, () => run(async () => { await addSource(srcUrl.trim(), srcLabel.trim()); setSrcUrl((v) => (v === srcUrl ? '' : v)); setSrcLabel((v) => (v === srcLabel ? '' : v)); setSources(await listSources()); track('calendar.source'); }))} />
             </View>
             {!!sources?.length && (
               <SmallButton label={syncing ? 'Eşitleniyor…' : 'Şimdi eşitle'} busy={syncing} onPress={async () => {

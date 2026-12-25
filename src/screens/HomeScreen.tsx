@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, Alert, StyleSheet, ActivityIndicator, RefreshControl, Platform, AppState, ScrollView, BackHandler } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -104,6 +104,8 @@ function billingReturn(): 'ok' | 'fail' | null {
 }
 
 const currentTrDay = () => trDay(new Date().toISOString());
+
+function Rethrow({ error }: { error: unknown }): ReactNode { throw error; }
 
 export default function HomeScreen() {
   const { signOut, rejectAccount, cancelGoogle, session } = useAuth();
@@ -223,18 +225,23 @@ export default function HomeScreen() {
   }, [drawer, plans, settings, calendar, library, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [todayTurn] = useState(createTurn);
+  const todayOf = useRef('');   // ekrandaki seansların günü: aynı gün içinde bağlantı koparsa liste silinmez
   const refreshToday = useCallback(() => {
     const d = trDay(new Date().toISOString());
     const mine = todayTurn();   // üst üste istenirse yalnız sonuncunun yanıtı yazılır
-    loadSessions(trToIso(d, '00:00'), trToIso(d, '23:59')).then((l) => { if (mine()) setTodaySessions(l); }).catch(() => { if (mine()) setTodaySessions(null); });
+    loadSessions(trToIso(d, '00:00'), trToIso(d, '23:59'))
+      .then((l) => { if (mine()) { todayOf.current = d; setTodaySessions(l); } })
+      .catch(() => { if (mine() && todayOf.current !== d) setTodaySessions(null); });
   }, [todayTurn]);
   // Sayfa gece açık kalırsa ya da uygulama ertesi gün öne gelirse dünün seansları "bugün" diye kalmaz
   const day = useDay(currentTrDay);
   useEffect(() => { refreshToday(); }, [refreshToday, day]);
 
   const [loadTurn] = useState(createTurn);
+  const loading = useRef(0);
   const load = useCallback(async (): Promise<State> => {
-    loadTurn();   // süren sessiz yenileme bu okumanın üstüne yazmaz
+    const mine = loadTurn();   // geç gelen eski okuma (ya da süren sessiz yenileme) yenisinin üstüne yazmaz
+    loading.current++;
     let next: State;
     try {
       // Üçü birlikte istenir ("Moyo Mercek: G2"; önce uzman, sonra liste ve ekip sırayla gidiyordu). Uzman yoksa ya da hesap
@@ -252,7 +259,8 @@ export default function HomeScreen() {
       }
     } catch (e) {
       next = e instanceof ClinicNotInstalled ? { kind: 'not_installed' } : { kind: 'error', message: errorText(e) };
-    }
+    } finally { loading.current--; }
+    if (!mine()) return next;
     setState(next);
     stateRef.current = next;
     return next;
@@ -266,7 +274,7 @@ export default function HomeScreen() {
       if (st !== 'active' || Date.now() - refreshedAt.current < 60e3) return;
       refreshedAt.current = Date.now();
       refreshToday();
-      if (stateRef.current.kind !== 'ready') return;
+      if (stateRef.current.kind !== 'ready' || loading.current) return;   // süren okuma zaten güncel veriyi getirecek
       const mine = loadTurn();
       try {
         const [clients, team] = await Promise.all([listClients(), listTeam()]);
@@ -868,10 +876,13 @@ export default function HomeScreen() {
     setInviteOpenCode(null); setInviteOpenKey(Date.now()); track(from === 'header' ? 'invite.header' : 'invite.drawer');
   }
 
-  const page = renderScreen();
+  // Sayfayı seçen kod da korunur: `nav` burada belirlenir, hata sınırın içinde yeniden atılır (menü ayakta kalır)
+  let page: ReactNode = null;
+  let failed: { e: unknown } | null = null;
+  try { page = renderScreen(); } catch (e) { failed = { e }; }
   const ready2 = state.kind === 'ready' ? state : null;
   const currentLink = nav === 'client' && selected ? selected.client.link_id : null;
-  const screen = <ScreenGuard resetKey={`${nav}:${currentLink}`}>{page}</ScreenGuard>;   // ekran hata verirse menü çalışır
+  const screen = <ScreenGuard resetKey={`${nav}:${currentLink}`}>{failed ? <Rethrow error={failed.e} /> : page}</ScreenGuard>;   // ekran hata verirse menü çalışır
   // "Ebeveynden yeni" (pano) + okunmamış bildirim: çekmecede / panelde nokta, menü düğmesinde başka danışan için nokta
   const seenMap = meId ? peekSeen(meId) : {};
   const now = new Date();
