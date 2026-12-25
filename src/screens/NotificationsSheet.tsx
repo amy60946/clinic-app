@@ -9,7 +9,7 @@ import { IconButton } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
 import { AppNotification, notificationChildren, pushEnabled, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
 import { coverScreen } from '../lib/errorLog';
-import { track } from '../lib/track';
+import { track, trackCover } from '../lib/track';
 
 const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   abc_event: 'pulse-outline', clinic_shared: 'person-add-outline', clinic_revoked: 'lock-closed-outline',
@@ -62,7 +62,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
   const [iosPush, setPush] = useState(true);
   const { enabled, disabled } = pushSwitch(useSyncExternalStore(subscribePush, pushResult));
   const push = Platform.OS === 'ios' ? iosPush : enabled;
-  useEffect(() => { if (visible) track('screen.notifications', { scope: childId ? 'child' : 'all' }); }, [visible, childId]);
+  useEffect(() => (visible ? trackCover('notifications', { scope: childId ? 'child' : 'all' }) : undefined), [visible, childId]);
   useEffect(() => (visible ? coverScreen('notifications') : undefined), [visible]);
   useEffect(() => { if (Platform.OS === 'ios') pushEnabled().then(setPush); }, []);
 

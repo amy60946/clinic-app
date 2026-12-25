@@ -29,7 +29,7 @@ export async function storePrices(_userId: string, productIds: string[]): Promis
   }
   return out;
 }
-export async function storePurchase(_userId: string, _productId: string, _clinicId: string): Promise<StoreResult> { return { ok: false, reason: 'not_connected' }; }
+export async function storePurchase(_userId: string, _productId: string, _clinicId: string, _opening?: () => void): Promise<StoreResult> { return { ok: false, reason: 'not_connected' }; }
 export async function storeRestore(_userId: string, _clinicId: string): Promise<StoreResult> { return { ok: false, reason: 'not_connected' }; }
 export async function storeManage(_userId: string): Promise<void> {}
 export async function storeOpenSubscriptions(_userId: string): Promise<boolean> { return false; }

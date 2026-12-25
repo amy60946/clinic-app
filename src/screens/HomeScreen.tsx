@@ -59,7 +59,8 @@ import Bell from '../components/Bell';
 import ClientBoard from './ClientBoard';
 import { useNotifications } from '../lib/notificationsContext';
 import { AppNotification, notificationChildren, onNotificationTap, unregisterPush } from '../lib/notifications';
-import { track, flush } from '../lib/track';
+import { track, trackScreen, markSample, flush } from '../lib/track';
+import { NAV_SCREENS } from '../lib/screenTrack';
 import { createTurn } from '../lib/serial';
 import { useDay } from '../lib/useDay';
 import ScreenGuard from '../components/ScreenGuard';
@@ -287,7 +288,6 @@ export default function HomeScreen() {
 
   useEffect(() => {
     load();
-    track('screen.home');
     const onReturn = () => {
       const r = billingReturn();
       if (r) requested.current = true;
@@ -425,6 +425,7 @@ export default function HomeScreen() {
   // çalışma alanı değişince HomeScreen baştan kurulduğu için yeniden. Bildirim, ödeme dönüşü ya da kullanıcı başka bir ekran
   // istediyse uygulanmaz. Telefonda / iPad görünümünde: son açılan danışan → tek danışan → liste → örnek aile (turu olmadan).
   // Web Danışanlar'la açılır. İlk girişte danışan yoksa örnek aile turu eskisi gibi kendiliğinden başlar (her düzende).
+  const [landed, setLanded] = useState(false);   // açılış kararı verildi: öncesinde görünen Danışanlar sayılmaz
   const gatesOk = state.kind === 'ready' && hasAccess(state.me) && survey === 'hidden' && legal !== 'unknown' && !(Array.isArray(legal) && legal.length > 0);
   useEffect(() => {
     if (!gatesOk || launched.current || state.kind !== 'ready' || !meId) return;
@@ -447,7 +448,7 @@ export default function HomeScreen() {
       track('launch.open', { to: l.to });
       if (l.to === 'client') setSelected({ client: l.client, tab: homeTab, key: Date.now() });
       else if (l.to === 'sample') openSampleQuiet();
-    })();
+    })().finally(() => setLanded(true));
   }, [gatesOk]); // eslint-disable-line react-hooks/exhaustive-deps
   // Açılışta açılacak danışanın verisi kapılar (yasal onay, anket) beklenirken okunmaya başlar ("Moyo Mercek: G2"): sayfa açılınca
   // hazır olur. Karar yukarıdaki açılışla aynı (pickLaunch); açılış başka yere giderse okunan veri yalnız bellekte kalır.
@@ -886,7 +887,10 @@ export default function HomeScreen() {
   let page: ReactNode = null;
   let failed: { e: unknown } | null = null;
   try { page = renderScreen(); } catch (e) { failed = { e }; }
-  if (nav !== 'client') markScreen(nav ?? area);
+  if (nav !== 'client') { markScreen(nav ?? area); markSample(false); }
+  // Ekran sayımı (ortak akislar.md 9.2); danışan sayfası ve üyelik kendi sayımını yazar, yüklenirken yazılmaz
+  const counted = nav === 'clients' && !landed ? null : nav && nav !== 'client' ? NAV_SCREENS[nav] : area === 'onboarding' ? NAV_SCREENS.onboarding : null;
+  useEffect(() => { if (counted) trackScreen(counted); }, [counted]);
   const ready2 = state.kind === 'ready' ? state : null;
   const currentLink = nav === 'client' && selected ? selected.client.link_id : null;
   const screen = <ScreenGuard resetKey={`${nav}:${currentLink}`}>{failed ? <Rethrow error={failed.e} /> : page}</ScreenGuard>;   // ekran hata verirse menü çalışır

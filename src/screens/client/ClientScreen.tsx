@@ -14,7 +14,7 @@ import { useNotifications } from '../../lib/notificationsContext';
 import { markSeen } from '../../lib/boardSeen';
 import { AppNotification, notificationChildren } from '../../lib/notifications';
 import { markScreen } from '../../lib/errorLog';
-import { track } from '../../lib/track';
+import { track, trackCover, trackScreen, markSample } from '../../lib/track';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
 import { Client, ClientData, ClinicianMe, Member, revokeLink } from '../../lib/clinic';
 import { useCached } from '../../lib/cached';
@@ -172,6 +172,7 @@ export default function ClientScreen({
   // Bildirim sekmesi: öneri kararları Ev rutinleri'ndeki öneri penceresinde
   const current: Tab = tab === 'routine' && routineView === 'suggest' ? 'suggestions' : tab;
   markScreen(sample ? 'sample' : `client_${current}`);
+  markSample(!!sample);   // çizilirken: içerideki bölümlerin ilk olayları da örnek sayılsın
   const sectionOf = (t: Tab): Section => (t === 'suggestions' ? 'routine' : t);
   const { items, unreadByChild, markRead } = useNotifications();
   // Danışanın sayfasına girilince (hangi yoldan olursa olsun) bu çocuğun okunmamış bildirimleri okunmuş sayılır ve panoda
@@ -195,7 +196,11 @@ export default function ClientScreen({
       return same ? f : next;
     });
   }, [current, items, client.child_id, markRead, sample]);
-  useEffect(() => { track('screen.client', { tab: current, ...(sample ? { sample: true } : {}) }); }, [current, sample]);
+  const isSample = !!sample;
+  useEffect(() => { trackScreen('client', { tab: current, ...(isSample ? { sample: true } : {}) }); }, [current, isSample]);
+  // Dar düzende Seanslar ve Danışan Bilgileri bölüm değil, pencere: açılınca o bölüm sayılır
+  const over = sessionsOpen ? 'sessions' : infoOpen ? 'details' : null;
+  useEffect(() => (over ? trackCover('client', { tab: over, ...(isSample ? { sample: true } : {}) }) : undefined), [over, isSample]);
   // Bölümde yeni bildirim işareti (bu açılışta henüz bakılmamış bölümler)
   const dots = useMemo(() => {
     const out: Partial<Record<Section, boolean>> = {};

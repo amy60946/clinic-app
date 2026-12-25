@@ -11,7 +11,7 @@ export async function storeLogOut(): Promise<void> {}
 export async function storePrices(_userId: string, _productIds: string[]): Promise<StorePrices | null> {
   return null;
 }
-export async function storePurchase(_userId: string, _productId: string, _clinicId: string): Promise<StoreResult> {
+export async function storePurchase(_userId: string, _productId: string, _clinicId: string, _opening?: () => void): Promise<StoreResult> {
   return { ok: false, reason: 'not_connected' };
 }
 export async function storeRestore(_userId: string, _clinicId: string): Promise<StoreResult> {
