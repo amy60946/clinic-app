@@ -179,3 +179,9 @@ Kullanıcı isteği: üç ürünün kitlesine (ebeveyn, uzman, oyunla ilgilenen 
 "App Store'a yakında geliyor" cümleleri `<span data-magaza-oncesi>` içindedir. Uygulamalar App Store'da yayına girince hepsi silinir. Bulmak için iki depoda:
 `grep -rn "data-magaza-oncesi\|App Store'a yakında geliyor" site tools/cati-sayfa/*.json` (clinic-app) ve `grep -rn "data-magaza-oncesi" site/oyun` (parent-app).
 Arama verisinde (JSON-LD) işaret yoktur, cümlenin kendisi aranır: `site/index.html`, `site/fiyat.html`. `site/moyo` buradan üretilir.
+
+## Google Analytics günü (25 Aralık 2026'da hazırlandı; yayın yeni yasal metinlerle aynı gün, Oguz onayıyla)
+
+- Metin `cerez-metin.md` (ortak `hukuk/47` v2), bant `site/assets/cerez.js`; parent-app `site/cerez.js` birebir kopyadır.
+- Sıra: `yap_k.py` `CEREZ_TARIH`'e yayın günü yazılır → `yap_k.py` → `disa_aktar.py` (yer tutucu kalırsa durur; denemede `TASLAK=1`) → iki Worker'da (moyo-site, moyo-mercek) derleme değişkeni `MOYO_GA_ID`. Web uygulamalarına konmaz.
+- Tarayıcıda denenen: onay yokken ve reddedince Google'a istek yok; geri alınca `_ga` çerezleri silinir, açık öteki sekme de durur.

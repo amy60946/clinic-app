@@ -416,12 +416,13 @@ def md_html(md):
 CZ = {'title': 'Çerez Politikası · Moyo', 'aciklama': 'Moyo tanıtım sitelerinde hangi çerezlerin kullanıldığı, onayın nasıl verilip geri alındığı.',
       'kanonik': 'https://moyoapp.com.tr/cerez-politikasi/', 'og_baslik': 'Çerez Politikası · Moyo',
       'og_aciklama': 'Zorunlu çerez, çerezsiz sayım ve yalnız onayla çalışan Google Analytics ve Meta pikseli.'}
+CEREZ_TARIH = '[YAYIN GÜNÜ]'   # Google Analytics kimliğinin girildiği yayın günü (ör. '3 Ocak 2027'); yazılmadan dışa aktarma durur
 govde_cz = f'''<main id="icerik">
 <section class="k-acilis k-sol" aria-labelledby="h1">
   <div class="ic k-dar">
     <p class="k-etiket">Yasal</p>
     <h1 id="h1">Tanıtım Siteleri Çerez Politikası</h1>
-    <p class="k-alt">Yürürlük tarihi: 11 Aralık 2026 · <button type="button" class="k-cerez-ac" data-cerez-ayar>Çerez ayarlarını aç</button></p>
+    <p class="k-alt">Sürüm 2 · Yürürlük tarihi: {CEREZ_TARIH} · <button type="button" class="k-cerez-ac" data-cerez-ayar>Çerez ayarlarını aç</button></p>
   </div>
 </section>
 <div class="ic k-dar k-cerez">
