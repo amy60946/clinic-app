@@ -181,6 +181,7 @@ for ad in SAYFA:
     s = paylasim(ad, ai_sema.ekle(ad, baglantilar(canli(ad, s))))
     assert re.search(r'<link rel="canonical" href="https://moyoapp\.com\.tr/', s), f'{ad}: canonical tam adres değil'
     assert 'claude.ai' not in s and 'Önizleme' not in s, f'{ad}: önizleme izi kaldı'
+    assert os.environ.get('TASLAK') or not re.search(r'\[(AD SOYAD|ADRES|YAYIN GÜNÜ)\]', s), f'{ad}: doldurulmamış yer tutucu kaldı'
     assert 'href="#"' not in s, f'{ad}: boş bağlantı kaldı'
     assert 'fiyat.html' not in s and '/ebeveyn/fiyat' not in s, f'{ad}: kaldırılan fiyat sayfasına bağlantı kaldı'
     assert not re.search(r'href="(?!https?:|/|#|mailto:)[^"]*\.html', s), f'{ad}: göreli .html bağlantısı kaldı'
