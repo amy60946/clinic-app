@@ -13,6 +13,7 @@ if [[ "$EXPO_PUBLIC_SUPABASE_KEY" == *.*.* ]] && node -e "const p=JSON.parse(Buf
   echo "HATA: service_role anahtarı verilmiş; publishable anahtar gerekir." >&2; exit 1
 fi
 rm -rf "$OUT"
+export EXPO_PUBLIC_BUILD_DAY="$(TZ=Europe/Istanbul date +%Y%m%d)"   # hata kaydında web'in derleme numarası
 (cd "$ROOT" && CI=1 npx expo export --clear --platform web --output-dir "$OUT" >/dev/null)
 # Güvenlik başlıkları (güvenlik denetimi 22 Kasım 2026, koordinatör; oturum tarayıcı deposunda olduğu için önce bu Worker):
 # Cloudflare Workers statik dosyalarda _headers okur. Uygulama başka sayfaya gömülemez (frame-ancestors, tıklama tuzağı);
