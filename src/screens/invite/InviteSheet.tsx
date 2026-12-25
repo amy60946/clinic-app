@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { Card, Label, Input, Cta, IconButton, Segmented, InfoText, Notice } from '../../components/ui';
 import PlanEditor from '../plan/PlanEditor';
+import { coverScreen } from '../../lib/errorLog';
 import { track } from '../../lib/track';
 import {
   NewInvite, ChildAgeGroup, EmailStatus, CHILD_AGE_GROUPS, ageGroupLabel, createInvite, markInvite,
@@ -35,6 +36,7 @@ export default function InviteSheet({ visible, onClose, clinicId, clinicianName,
   onSent?: () => void;                         // yeni davet oluşturuldu (pencere kapanınca bildirim izni açıklaması için)
   onPremium?: () => void;                      // ücretsiz planda sınırdan sonraki aile (sunucu family_limit): pencere kapanır, üyelik ekranı açılır
 }) {
+  useEffect(() => (visible ? coverScreen('invite') : undefined), [visible]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onSent={onSent} onPremium={onPremium} />}

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { AppState, Platform } from 'react-native';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
+import { connectErrorLog, ERRORS_FLAG, setErrorLogging } from './errorLog';
 import { supabase } from './supabase';
 import { versionLess } from './version';
 
@@ -49,10 +50,17 @@ export function ClientConfigProvider({ children }: { children: React.ReactNode }
   const [cfg, setCfg] = useState<ClientConfig>(EMPTY);
   const [status, setStatus] = useState<ConfigStatus>('loading');
 
+  // Hata kaydı yalnız oturum açıkken gider; yanıt ne olursa olsun satır silinir, bağlantı yoksa kalır
+  useEffect(() => connectErrorLog(async (rows, platform) => {
+    const { status: http } = await supabase.rpc('track_app_errors', { p_app: 'clinic', p_platform: platform, p_errors: rows });
+    return http !== 0;
+  }), []);
+
   const reload = useCallback(async () => {
     const { data, error } = await supabase.rpc('client_config', { p_app: 'clinic' }).then((r) => r, () => ({ data: null, error: true }));
     if (error || !data) { setStatus((s) => (s === 'ok' ? s : 'failed')); return; } // eski sunucu ya da ağ yok: son bilinen ayar kalır
     setStatus('ok');
+    setErrorLogging((data as any).flags?.[ERRORS_FLAG] === true);
     const app = (data as any).app ?? {};
     setCfg({
       minVersion: typeof app.min_version === 'string' ? app.min_version : null,

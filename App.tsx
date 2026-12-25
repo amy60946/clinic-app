@@ -16,6 +16,7 @@ import { ClientConfigProvider } from './src/lib/clientConfig';
 import ConfigGate from './src/screens/ConfigGate';
 import CookieNotice from './src/components/CookieNotice';
 import { LayoutProvider } from './src/lib/layout';
+import { markScreen } from './src/lib/errorLog';
 import ScreenGuard from './src/components/ScreenGuard';
 import { WorkspaceProvider } from './src/lib/workspace';
 
@@ -48,6 +49,7 @@ function AuthFlow() {
 
 function Root() {
   const { session, loading, recovery, passwordChange, signOut, pendingLink, confirmedEmail, googleNew, cancelGoogle } = useAuth();
+  if (loading || !session || pendingLink || recovery || passwordChange || confirmedEmail !== null || googleNew) markScreen('auth');
   if (loading) return <Loading />;
   // E-posta bağlantısı web'de "Devam et"le doğrulanır (ortak akislar.md 30); açık oturum olsa da önce bu ekran
   if (pendingLink) return <LinkConfirmScreen />;

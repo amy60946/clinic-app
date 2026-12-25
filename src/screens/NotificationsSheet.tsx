@@ -8,6 +8,7 @@ import { colors, radius, pageBg } from '../theme';
 import { IconButton } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
 import { AppNotification, notificationChildren, pushEnabled, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
+import { coverScreen } from '../lib/errorLog';
 import { track } from '../lib/track';
 
 const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -62,6 +63,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
   const { enabled, disabled } = pushSwitch(useSyncExternalStore(subscribePush, pushResult));
   const push = Platform.OS === 'ios' ? iosPush : enabled;
   useEffect(() => { if (visible) track('screen.notifications', { scope: childId ? 'child' : 'all' }); }, [visible, childId]);
+  useEffect(() => (visible ? coverScreen('notifications') : undefined), [visible]);
   useEffect(() => { if (Platform.OS === 'ios') pushEnabled().then(setPush); }, []);
 
   const list = childId ? items.filter((n) => notificationChildren(n).includes(childId)) : items;

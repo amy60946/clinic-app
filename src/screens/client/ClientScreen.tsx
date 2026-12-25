@@ -13,6 +13,7 @@ import NotificationsSheet, { notificationTab } from '../NotificationsSheet';
 import { useNotifications } from '../../lib/notificationsContext';
 import { markSeen } from '../../lib/boardSeen';
 import { AppNotification, notificationChildren } from '../../lib/notifications';
+import { markScreen } from '../../lib/errorLog';
 import { track } from '../../lib/track';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
 import { Client, ClientData, ClinicianMe, Member, revokeLink } from '../../lib/clinic';
@@ -170,6 +171,7 @@ export default function ClientScreen({
     : '';
   // Bildirim sekmesi: öneri kararları Ev rutinleri'ndeki öneri penceresinde
   const current: Tab = tab === 'routine' && routineView === 'suggest' ? 'suggestions' : tab;
+  markScreen(sample ? 'sample' : `client_${current}`);
   const sectionOf = (t: Tab): Section => (t === 'suggestions' ? 'routine' : t);
   const { items, unreadByChild, markRead } = useNotifications();
   // Danışanın sayfasına girilince (hangi yoldan olursa olsun) bu çocuğun okunmamış bildirimleri okunmuş sayılır ve panoda
