@@ -1,5 +1,7 @@
 // Uygulama hata kaydı, saf bölüm (ortak akislar.md 9.1, durumlar.md P25; testi tests/errorLog.test.mjs). Giden satır yalnız:
 // gün, sürüm, derleme, sistem sürümü, ekran, tür, sınıf ve kendi kodumuzdaki işlev adı. Hata iletisi, yığın, adres, kimlik GİTMEZ.
+import { isOurMessage, NETWORK } from './errors.ts';
+
 export type ErrorKind = 'screen' | 'uncaught' | 'server';
 export type ErrorRow = { day: string; version: string; build: number; os: number; screen: string; kind: ErrorKind; cls: string; place: string };
 
@@ -17,10 +19,13 @@ export function errorClass(e: unknown): string {
   return typeof name === 'string' && CLASSES.includes(name) ? name : 'other';
 }
 
-// Bağlantı yokluğu ve sunucunun bilerek döndürdüğü ileti hata sayılmaz. İleti yalnız burada, cihazda okunur.
+// Beklenen durum hata sayılmaz: bağlantı yokluğu, sunucunun bilerek döndürdüğü ileti (P0…, Türkçe metin) ve sunucu istemcisinin
+// kendi hataları (onlar yanıttan `server` olarak yazılır). İleti yalnız burada, cihazda okunur. Moyo'daki kuralla aynı.
 export function isExpected(e: unknown): boolean {
-  const { code, message } = (e ?? {}) as { code?: unknown; message?: unknown };
-  return code === 'P0001' || (typeof message === 'string' && /network request failed|network ?error|failed to fetch|fetch failed|load failed|internet connection|offline/i.test(message));
+  const { code, status, name, message } = (e ?? {}) as { code?: unknown; status?: unknown; name?: unknown; message?: unknown };
+  if (/^P0/.test(String(code ?? '')) || typeof status === 'number' || /^(Auth|Storage|Postgrest|Functions)\w*Error$/.test(String(name))) return true;
+  const m = typeof e === 'string' ? e : message;
+  return typeof m === 'string' && (NETWORK.test(m) || /load failed/i.test(m) || isOurMessage(m));
 }
 
 /* ---- Yığından yer: kendi kodumuzdaki ilk işlev ya da bileşen ---- */
@@ -82,12 +87,18 @@ export function serverPlace(url: string): string | null {
   const edge = /\/functions\/v1\/([A-Za-z0-9_-]+)/.exec(url);
   return edge ? `edge_${edge[1].replace(/-/g, '_').toLowerCase()}` : null;
 }
-export function serverClass(status: number, code?: string): string {
+// null: beklenen yanıt. İşlevlerimizin bilerek verdiği ret P0001 dışındaki kodlarla da gelir (42501, 22023…); Türkçe metninden
+// ya da kısa anahtarından ('session_in_past') tanınır. Edge Function'ın 4xx yanıtı da reddir (yetki, yok ve çok sık istek dışında).
+export function serverClass(status: number, body: unknown, edge = false): string | null {
+  const { code: c, message, error } = (body ?? {}) as { code?: unknown; message?: unknown; error?: unknown };
+  const code = typeof c === 'string' ? c : '', text = typeof message === 'string' ? message : error;
+  if (/^P0/.test(code) || (typeof text === 'string' && (isOurMessage(text) || (status < 500 && /^[a-z]+(_[a-z0-9]+)+$/.test(text))))) return null;
   if (code === '57014' || status === 408 || status === 504) return 'timeout';
   if (code === '42501' || status === 401 || status === 403) return 'permission';
-  if (['PGRST202', 'PGRST205', '42883', '42P01'].includes(code ?? '') || status === 404) return 'missing';
-  if (/^2[23]/.test(code ?? '') || status === 400 || status === 422) return 'invalid';
-  return status === 429 ? 'rate_limit' : 'server';
+  if (['PGRST202', 'PGRST205', '42883', '42P01'].includes(code) || status === 404) return 'missing';
+  if (status === 429) return 'rate_limit';
+  if (/^2[23]/.test(code) || status === 400 || status === 422) return edge ? null : 'invalid';
+  return edge && status < 500 ? null : 'server';
 }
 
 /* ---- Kuyruk ---- */

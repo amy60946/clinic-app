@@ -36,14 +36,16 @@ const note = (kind: 'screen' | 'uncaught', e: unknown, componentStack?: string |
   isExpected(e) ? Promise.resolve() : log.record(kind, errorClass(e), errorPlace(e, componentStack));
 export const noteScreenError = (e: unknown, componentStack?: string | null) => { note('screen', e, componentStack); };
 
-// Veritabanı ve Edge Function yanıtları (supabase.ts). Yanıtın kopyasından yalnız hata kodu okunur.
+// Veritabanı ve Edge Function yanıtları (supabase.ts). Yanıtın kopyası yalnız cihazda, sınıfı bulmak için okunur.
 export function watchResponse(url: string, answer: Promise<Response>): Promise<Response> {
   const place = serverPlace(url);
   if (!place || place === 'track_app_errors' || !log.active()) return answer;
   answer.then((res) => {
     if (res.ok) return;
-    res.clone().json().then((b: { code?: unknown } | null) => (typeof b?.code === 'string' ? b.code : undefined), () => undefined)
-      .then((code) => { if (code !== 'P0001') log.record('server', serverClass(res.status, code), place); });
+    res.clone().json().catch(() => null).then((body: unknown) => {
+      const cls = serverClass(res.status, body, place.startsWith('edge_'));
+      if (cls) log.record('server', cls, place);
+    });
   }).catch((e) => { if (e?.name === 'AbortError' || e?.name === 'TimeoutError') log.record('server', 'timeout', place); });
   return answer;
 }

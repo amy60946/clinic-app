@@ -82,6 +82,7 @@ test('yer: kendi işlevimiz; React, yerleşik ve adsız satırlar atlanır', () 
 test('bağlantı yokluğu ve sunucunun bilerek döndürdüğü ileti hata sayılmaz', () => {
   for (const m of ['Network request failed', 'Failed to fetch', 'Load failed']) assert.ok(isExpected(new TypeError(m)));
   assert.ok(isExpected({ code: 'P0001', message: 'Kota doldu' })); assert.ok(!isExpected(new TypeError('x is undefined')));
+  assert.ok(isExpected({ code: '22023', message: 'Geçersiz tarih' })); assert.ok(isExpected({ name: 'PostgrestError', message: 'x' }));
 });
 
 test('sunucu çağrısı: adresten yalnız ad; sınıf koddan ve durumdan', () => {
@@ -91,6 +92,9 @@ test('sunucu çağrısı: adresten yalnız ad; sınıf koddan ve durumdan', () =
   assert.equal(serverPlace(`${u}/functions/v1/invite-email`), 'edge_invite_email');
   assert.equal(serverPlace(`${u}/auth/v1/token?grant_type=password`), null); assert.equal(serverPlace(`${u}/storage/v1/object/verify/a.pdf`), null);
   for (const [s, c, k] of [[500, '57014', 'timeout'], [504, undefined, 'timeout'], [403, '42501', 'permission'], [404, 'PGRST202', 'missing'],
-    [409, '23505', 'invalid'], [400, undefined, 'invalid'], [429, undefined, 'rate_limit'], [503, undefined, 'server']]) assert.equal(serverClass(s, c), k);
+    [409, '23505', 'invalid'], [400, undefined, 'invalid'], [429, undefined, 'rate_limit'], [503, undefined, 'server']]) assert.equal(serverClass(s, { code: c, message: 'boom' }), k);
+  for (const [s, b, edge] of [[400, { code: 'P0001', message: 'kota' }], [400, { code: 'P0002', message: 'x' }], [403, { code: '42501', message: 'Giriş gerekli' }],
+    [400, { code: '22023', message: 'Geçersiz tarih' }], [400, { code: '22023', message: 'session_in_past' }], [422, null, true], [400, { error: 'x' }, true]]) assert.equal(serverClass(s, b, edge), null);
+  assert.equal(serverClass(500, null, true), 'server'); assert.equal(serverClass(502, 'html'), 'server');
   assert.equal(errorDay(Date.parse('2026-12-25T21:30:00Z')), '2026-12-26');
 });
