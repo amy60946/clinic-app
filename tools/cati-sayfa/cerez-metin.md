@@ -3,7 +3,7 @@
 
 - Bu sitelerde üç tür ölçüm vardır: **zorunlu** çerez (yalnız çerez tercihinizi hatırlar), **çerezsiz toplu sayım** (kim olduğunuzu bilmeden sayfa ziyaretlerini sayar) ve **yalnız onayınızla** çalışan analiz ve pazarlama çerezleri (Google Analytics, Meta pikseli).
 - Kaç kişinin hangi sayfayı açtığını, çerez kullanmadan ve IP adresini kaydetmeden toplu olarak sayarız.
-- Google Analytics ve Meta pikseli şu an sitelerimizde yüklenmez. Kullanmaya başlarsak bu politikayı önce güncelleriz; yine yalnız onayınızla çalışırlar.
+- Google Analytics yalnız onayınızla yüklenir; onay verirseniz ölçüm verileri Google'a, yurt dışına aktarılır (4.3). Meta pikseli yüklenmez; kullanmaya başlarsak bu politikayı önce güncelleriz.
 - Siteye ilk girişinizde **Kabul et**, **Reddet** ya da **Ayarlar** seçebilirsiniz. Reddetmek de kabul etmek kadar kolaydır; reddederseniz sitenin bütün içeriği yine açıktır.
 - Seçiminizi her sayfanın altındaki **Çerez ayarları** bağlantısından istediğiniz an değiştirebilirsiniz.
 - Moyo uygulamalarında (Moyo Ebeveyn, Moyo Oyun, Moyo Mercek) analiz ya da reklam çerezi yoktur; bu politika yalnız tanıtım sitelerini anlatır.
@@ -11,7 +11,7 @@
 
 ## 1. Kapsam ve veri sorumlusu
 
-1.1. Bu politika, Moyo'yu işleten `[AD SOYAD]` ("biz"; `[ADRES]`) tarafından yayımlanan tanıtım sitelerinde (**moyoapp.com.tr** ve alt sayfaları: Moyo Ebeveyn, Hakkımızda, Güvenlik ve gizlilik, Blog; ve **mercek.moyoapp.com.tr**) kullanılan çerezleri ve benzeri teknolojileri anlatır.
+1.1. Bu politika, İşleten ("biz"; Moyo'yu işleten gerçek kişi, kimlik ve adres bilgileri Gizlilik Politikası 1. bölümde) tarafından yayımlanan tanıtım sitelerinde (**moyoapp.com.tr** ve alt sayfaları: Moyo Ebeveyn, Hakkımızda, Güvenlik ve gizlilik, Blog; ve **mercek.moyoapp.com.tr**) kullanılan çerezleri ve benzeri teknolojileri anlatır.
 
 1.2. Moyo Ebeveyn ve Moyo Mercek'in web sürümleri (ebeveyn.moyoapp.com.tr, uzman.moyoapp.com.tr) ve uygulamalar bu politikanın kapsamında değildir; onlar için Moyo Mercek ve Moyo Ebeveyn Web Çerez Politikası ve aydınlatma metinleri geçerlidir. Uzmanın gönderdiği aile davet sayfası çerez ve ölçüm kullanmaz.
 
@@ -46,7 +46,7 @@
 
 4.2. Analiz ve pazarlama çerezleri yalnız **açık rızanıza** dayanır (KVKK md. 5/1). Rıza vermemeniz siteyi kullanmanızı etkilemez.
 
-4.3. Google ve Meta verileri Türkiye dışında (Avrupa Birliği ve ABD) işler. KVKK md. 9'a göre süreklilik gösteren bir yurt dışı aktarım çerez onayına dayanamaz; açık rıza yalnız arızi (tek ya da birkaç seferlik) aktarımlar için bir istisnadır. Bu yüzden bu araçları, ilgili sağlayıcıyla Kurul'un ilan ettiği standart sözleşme imzalanıp imzadan sonra 5 iş günü içinde Kurul'a bildirilmeden yüklemiyoruz. Bugün ikisi de yüklenmiyor; ziyaretleri yalnız çerezsiz sayımla ölçüyoruz.
+4.3. Google Analytics verileri Google Ireland Limited ve Google LLC tarafından Türkiye dışında (Avrupa Birliği ve ABD) işlenir. Bu ülkeler için Kurul'un yeterlilik kararı yoktur ve Google, Kurul'un standart sözleşmesini Analytics için şu an sunmamaktadır. Bu yüzden aktarım, çerez bandında "Analiz" için verdiğiniz açık rızaya dayanır (KVKK md. 9/6-a). Onay vermeden önce bilmeniz gereken riskler: bu ülkelerde kişisel veriler Türkiye'dekiyle aynı düzeyde korunmayabilir; yabancı kamu makamları verilere erişebilir; haklarınızı Google'a karşı kullanmanız daha zor olabilir. Onay vermezseniz Google Analytics hiç yüklenmez ve hiçbir veri aktarılmaz; onayınızı "Çerez ayarları"ndan istediğiniz an geri alırsınız, geri alınca yükleme durur ve `_ga` çerezleri silinir. Google sözleşmeyi sunarsa imzalayıp Kurul'a bildirir ve bu bölümü güncelleriz. Meta pikseli yüklenmez.
 
 ## 5. Seçiminizi nasıl yönetirsiniz
 
