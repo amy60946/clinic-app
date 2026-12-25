@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
  * (değişkenler src/theme.ts'te). Seçim tarayıcı deposunda; sayfa çizilmeden önce okunur (renk sıçraması olmasın). */
 export type AppearanceMode = 'system' | 'light' | 'dark';
 export const APPEARANCE_KEY = 'clinic.appearance.v1';
-// Web'de görünüm seçimi desteklenir (Ayarlar › Görünüm; iOS ile aynı)
-export const APPEARANCE_SUPPORTED = true;
+// Yalnız Android'de iş yapar (appearance.ts); tarayıcıda renkler kendiliğinden değişir
+export function followSystem(): void {}
+export const useSchemeKey = (): number => 0;
+export const useAppearanceReady = (): boolean => true;
 export const APPEARANCE_OPTIONS: { id: AppearanceMode; label: string }[] = [
   { id: 'system', label: 'Sistem' },
   { id: 'light', label: 'Açık' },

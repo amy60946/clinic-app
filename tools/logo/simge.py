@@ -9,6 +9,10 @@
 #   python3 tools/logo/simge.py <çıktı klasörü>      → ikon-moyo.svg, favicon-moyo.svg, ikon-mercek.svg, favicon-mercek.svg
 #   python3 tools/logo/simge.py <çıktı klasörü> png  → + Moyo Mercek uygulaması: assets/icon.png (1024, saydamlıksız),
 #       assets/favicon.png (48), assets/splash-icon.png (1024, saydam zemin, beyaz "moyo Mercek"; app.json imageWidth 300)
+#       Android'in uyarlanabilir simgesi (app.json android.adaptiveIcon; ölçüler Moyo'nunkiyle aynı, parent-app brand/app_assets.py):
+#       assets/android-icon-background.png (1024, koyu zemin), assets/android-icon-foreground.png (1024, saydam, gümüş işaret %46),
+#       assets/android-icon-monochrome.png (1024, saydam, beyaz işaret %46). Işık kenarı Android'de yok: maskeyi (daire, kare,
+#       damla) telefon seçer, sabit bir kenar maskeye uymaz.
 import os, re, sys
 H = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(H, 'kaynak', 'moyo-isaret.svg')).read()
@@ -51,7 +55,7 @@ if len(sys.argv) > 2 and sys.argv[2] == 'png':
     from PIL import ImageFilter, ImageChops
     import math
     def ust(alt, ustk): alt.alpha_composite(ustk); return alt
-    def mercek101(T, f, ios):
+    def mercek101(T, f, ios, taban_var=True):
         # 10.1: zemin + kenar, işaretin gölgesi (feDropShadow dx 0 dy 1.4 σ 1.8 %60 siyah, 100 birimlik kutuda), işaret
         u = T / 100.0; kal = 2.2 * u
         if ios:
@@ -75,7 +79,7 @@ if len(sys.argv) > 2 and sys.argv[2] == 'png':
         w = f / 100 * T; s = w / IW; h = IH * s
         yer = 'transform="translate(%.2f %.2f) scale(%.5f)"' % ((T - w) / 2, (T - h) / 2, s)
         def katman(ic): return png('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">%s%s</svg>' % (T, T, tan, ic), T).convert('RGBA')
-        taban = katman(zemin + kenar)
+        taban = katman(zemin + kenar) if taban_var else Image.new('RGBA', (T, T), (0, 0, 0, 0))
         sil = katman('<g fill="#000" %s>%s</g>' % (yer, ISARET))
         al = sil.getchannel('A').filter(ImageFilter.GaussianBlur(1.8 * u)).point(lambda v: int(v * 0.6))
         golge = Image.new('RGBA', (T, T), (0, 0, 0, 0)); golge.putalpha(ImageChops.offset(al, 0, round(1.4 * u)))
@@ -83,6 +87,12 @@ if len(sys.argv) > 2 and sys.argv[2] == 'png':
         return ust(ust(taban, golge), isaret)
     mercek101(1024, 60, True).convert('RGB').save(os.path.join(A, 'icon.png'), optimize=True)       # iOS: saydamlık yok
     mercek101(192, 68, False).reduce(4).save(os.path.join(A, 'favicon.png'), optimize=True)
+    # Android: 108 birimlik tuvalin ortadaki 72'si görünür; zemin gradyanı görünen parçaya sığdırılır
+    png('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><defs><linearGradient id="z" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="90">'
+        '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><rect width="108" height="108" fill="url(#z)"/></svg>'
+        % MERCEK['z'], 1024).convert('RGB').save(os.path.join(A, 'android-icon-background.png'), optimize=True)
+    mercek101(1024, 46, True, taban_var=False).save(os.path.join(A, 'android-icon-foreground.png'), optimize=True)
+    png(kare(1024, 46, 'none', BEY), 1024).save(os.path.join(A, 'android-icon-monochrome.png'), optimize=True)
     # Açılış: yazı kuralı (işaret yalnız simgede) → koyu zeminde beyaz "moyo Mercek" kilidi, tuvalin %86'sı (gen.py çıktısı)
     kilit = open(os.path.join(H, '..', '..', 'site', 'assets', 'logo', 'moyo-mercek-beyaz.svg')).read()
     vx, vy, vw, vh = [float(v) for v in re.search(r'viewBox="([^"]+)"', kilit).group(1).split()]

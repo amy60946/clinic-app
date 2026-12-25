@@ -9,7 +9,7 @@ import type { FamilyInvite } from '../lib/invites';
 import { useWorkspace } from '../lib/workspace';
 import { billingStatus, packageName, familyUsage, FREE_FAMILIES } from '../lib/billing';
 import { MenuButton, useShell } from '../lib/shell';
-import { useAppearance, APPEARANCE_OPTIONS, APPEARANCE_SUPPORTED, type AppearanceMode } from '../lib/appearance';
+import { useAppearance, APPEARANCE_OPTIONS, type AppearanceMode } from '../lib/appearance';
 import { tick } from '../lib/haptics';
 import { track } from '../lib/track';
 import { useTabBarScroll } from '../lib/tabBar';
@@ -59,7 +59,7 @@ export default function SettingsScreen({
   initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)
   invites?: FamilyInvite[] | null;                // bekleyen davet sayısı için (ana ekranın yüklediği liste)
   onInvites?: (list: FamilyInvite[] | null) => void;
-  onPage?: (p: AccountPage | null) => void;      // açık bölüm (Android geri tuşu)
+  onPage?: (p: AccountPage | null) => void;      // açık bölüm (Android geri tuşu; görünüm değişince aynı bölüme dönüş)
 }) {
   const { session } = useAuth();
   const owner = me.role === 'owner';
@@ -173,8 +173,8 @@ export default function SettingsScreen({
       { key: 'invites', icon: 'mail-outline', title: 'Davetlerim', value: waiting > 0 ? `${waiting} yanıt bekliyor` : undefined, on: () => go('invites') },
       { key: 'clients', icon: 'people-outline', title: 'Danışanlar', value: `${clients.length}`, on: () => go('clients') },
       // Görünüm (7 Aralık 2026): renk seçimi her platformda; iPad'de ayrıca web / iPad düzeni
-      ...(APPEARANCE_SUPPORTED || isPad ? [{ key: 'layout', icon: 'contrast-outline' as const, title: 'Görünüm', value: isPad ? `${APPEARANCE_SUPPORTED ? appearanceLabel + ' · ' : ''}${mode === 'web' ? 'Web' : tabletLabel}` : appearanceLabel,
-        on: () => go('layout'), testID: 'account-row-layout' }] : []),
+      { key: 'layout', icon: 'contrast-outline', title: 'Görünüm', value: isPad ? `${appearanceLabel} · ${mode === 'web' ? 'Web' : tabletLabel}` : appearanceLabel,
+        on: () => go('layout'), testID: 'account-row-layout' },
     ],
     [
       { key: 'help', icon: 'help-circle-outline', title: 'Yardım', on: () => go('help') },
@@ -343,7 +343,6 @@ export default function SettingsScreen({
       case 'layout':
         return (
           <>
-            {APPEARANCE_SUPPORTED && <>
             <Text style={[styles.section, styles.first]}>Renk</Text>
             <View style={styles.group} accessibilityRole="radiogroup">
               {APPEARANCE_OPTIONS.map((o, i) => {
@@ -361,7 +360,6 @@ export default function SettingsScreen({
               })}
             </View>
             <Text style={[styles.small, { marginTop: 8 }]}>Sistem: cihazının görünüm ayarını izler. Yalnız renkler değişir.</Text>
-            </>}
             {isPad && (
               <>
                 <Text style={styles.section}>Düzen</Text>

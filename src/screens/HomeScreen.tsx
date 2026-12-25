@@ -9,6 +9,7 @@ import AppDrawer, { type NavKey, type NavModel } from '../components/AppDrawer';
 import SidePanel, { PANEL_OPEN, PANEL_RAIL } from '../components/SidePanel';
 import { pickLaunch, quickOrder, initialsOf, readLast, readRecent, saveOpened } from '../lib/lastClient';
 import { reasonsFor } from '../lib/attention';
+import { followSystem, useSchemeKey } from '../lib/appearance';
 import { loadSeen, peekSeen } from '../lib/boardSeen';
 import { loadInviteList } from '../lib/invites';
 import { claimCache, fetchCached } from '../lib/cached';
@@ -372,6 +373,16 @@ export default function HomeScreen() {
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active' && Date.now() - legalAt.current > 10 * 60e3) check(); });
     return () => sub.remove();
   }, [meId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Android, "Sistem" görünümü: telefonun açık / koyu ayarı yalnız listede alınır (ekran yeniden kurulur, açık form silinmesin)
+  const schemeKey = useSchemeKey();
+  const onList = !selected && !settings && !calendar && !library && !plans;
+  useEffect(() => {
+    if (!onList) return;
+    followSystem();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') followSystem(); });
+    return () => sub.remove();
+  }, [onList]);
   // Açılış (kullanıcı kararları 7 Aralık 2026, K1 → A, K2 → E1): kapılar (yasal onay, ödeme duvarı, anket) geçilince bir kez;
   // çalışma alanı değişince HomeScreen baştan kurulduğu için yeniden. Bildirim, ödeme dönüşü ya da kullanıcı başka bir ekran
   // istediyse uygulanmaz. Telefonda / iPad görünümünde: son açılan danışan → tek danışan → liste → örnek aile (turu olmadan).
@@ -895,7 +906,7 @@ export default function HomeScreen() {
   );
   return (
     <ShellProvider value={shellOn ? shell : null}>
-      <View style={styles.root}>
+      <View key={schemeKey} style={styles.root}>
         {body}
         <NotificationsSheet visible={bell} onClose={() => setBell(false)} onOpen={openTarget} />
         {state.kind === 'ready' && (

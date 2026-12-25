@@ -23,6 +23,12 @@
     },
     "android": {
       "package": "com.clinicapp.uzman",
+      "adaptiveIcon": {
+        "backgroundColor": "#14161A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
       "allowBackup": false,
       "versionCode": 1,
       "permissions": [
@@ -77,6 +83,7 @@
         }
       ],
       "@react-native-community/datetimepicker",
+      "./plugins/android-renkler",
       [
         "expo-audio",
         {

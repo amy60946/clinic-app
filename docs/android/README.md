@@ -25,16 +25,18 @@ bugün satın alma görünmez. Aşama 3'te yapılacaklar aşağıda.
 
 ## Aşama 3'te yapılacaklar (kod)
 
-Yapıldı (14 Aralık 2026): geri tuşu (6), koyu görünüm Android'de kapalı (3), satın alma açılana kadar yönlendirme metni yok ve düğme yerinde "Yakında" (1'in Play kuralı kısmı). Kalan: 1–2 (Google Play satın alma ve metinler), 4, 5.
+Yapıldı (14 Aralık 2026): geri tuşu (6), satın alma açılana kadar yönlendirme metni yok ve düğme yerinde "Yakında" (1'in Play kuralı kısmı). 25 Aralık 2026: koyu görünüm (3), rapor yazdırma denemesi (4), uyarlanabilir simge (5). Kalan: 1–2 (Google Play satın alma ve metinler).
 
 1. **Üyelik metinleri:** `MembershipScreen`, `membership/ManageSheet.tsx`, `StoreNotices.tsx`, `cancelFlow.ts` Apple'ı anıyor
    ("Apple hesabından iptal", "Satın alımları geri yükle" vb.). Android'de Google Play diliyle. **Play kuralı:** Android
    uygulamasında "iPhone'dan satın al" gibi başka ödeme yoluna yönlendiren metin olmamalı (web metni Android'e düşmemeli).
 2. **Satın alma arayüzü:** `MembershipScreen` `ios` koşulu `storeKind !== 'web'` olur; fiyatlar mağazadan gelir (aynı).
-3. **Koyu görünüm:** `src/theme.ts` Android'de açık değerleri verir (`DynamicColorIOS` yalnız iOS). Hesap › Görünüm
-   Android'de gizlenir ya da tema renkleri bir bağlamdan okunur.
+3. **Koyu görünüm:** renkler `src/theme.ts` PALETTE'ten derlemede Android kaynağına yazılır (`plugins/android-renkler.js` →
+   `values` ve `values-night` `colors.xml`), tema `PlatformColor` ile okur. PALETTE'e yeni renk eklenince yeni derleme gerekir.
+   Hesap › Görünüm: Sistem / Açık / Koyu. Seçim değişince ekran yeniden kurulur (`src/lib/appearance.ts`); "Sistem"de telefonun
+   yeni ayarı danışan listesine dönünce ya da uygulama listedeyken öne gelince alınır.
 4. **Rapor yazdırma** (`expo-print`) ve CSV paylaşımı Android'de denenir.
-5. **Uygulama simgesi:** `adaptiveIcon` katmanları (`tools/logo/simge.py`'ye Android çıktısı eklenir); bugün `icon.png` kullanılır.
+5. **Uygulama simgesi:** `adaptiveIcon` katmanları (`assets/android-icon-*.png`, `tools/logo/simge.py … png` üretir).
 6. **Gezinme:** geri tuşu açık pencereyi (BottomSheet, ActionMenu, çekmece) kapatmalı.
 
 ## Sunucu
