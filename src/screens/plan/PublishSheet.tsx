@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { IconButton } from '../../components/ui';
 import type { PubItem } from '../../lib/planCore';
+import { Modal } from '../../components/KeyboardSpace';
 
 // "Aileye gönder" özeti (kullanıcı kararı 2 Kasım 2026, "G1"; ortak care_plan_publish_selected): gidecekler hedef hedef listelenir,
 // hepsi işaretli gelir; işareti kaldırılan bu gönderimde bekler. Aile tek bildirim alır. GAS ve gizli hedef listede çıkmaz.

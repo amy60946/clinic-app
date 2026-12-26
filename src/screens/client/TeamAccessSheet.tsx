@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Modal } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
 import { Toggle } from '../../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, glass, pageBg } from '../../theme';
@@ -7,6 +7,7 @@ import { IconButton } from '../../components/ui';
 import { Client, ClinicianMe, Member, assignClient, setResponsible } from '../../lib/clinic';
 import { track } from '../../lib/track';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Klinik sahibi: bu danışanı hangi ekip üyelerinin göreceğini seçer, sorumlu uzmanı değiştirir.
 // Ekip üyesi yalnız kendi davet ettiği ve kendisine atanan danışanları görür (ortak 20261022100000).

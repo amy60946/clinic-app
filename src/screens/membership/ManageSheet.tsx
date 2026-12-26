@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Platform, Linking, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, Platform, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../../theme';
@@ -8,6 +8,7 @@ import { track } from '../../lib/track';
 import { subscriptionUrls } from '../../lib/platformRules';
 import type { Period } from '../../lib/billing';
 import { CancelAction, CancelPlan, CancelReason, SUPPORT_URL, alternativeFor, reasonsFor } from '../../lib/cancelFlow';
+import { Modal } from '../../components/KeyboardSpace';
 
 // "Aboneliği yönet" (uzaktan ayar bayrağı `cancel_flow`; docs/arastirma/iptal-benchmark.md 4.1, 4.3; kurallar src/lib/cancelFlow.ts).
 // Yalnız klinik sahibi görür. İptali Apple yapar: bu pencere Apple'ın abonelik sayfasından ÖNCE açılır.

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, Difficulty, glass, pageBg, shadow } from '../../theme';
@@ -9,6 +9,7 @@ import { OwnRoutine, OwnItem, RoutineRepeat, AGE_LABEL, normalizeTime, shiftTime
 import { templates, AgeGroup } from '../../templates';
 import { track } from '../../lib/track';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 const ICONS = ['sunny-outline', 'moon-outline', 'school-outline', 'home-outline', 'people-outline', 'bicycle-outline', 'book-outline',
   'leaf-outline', 'heart-outline', 'repeat-outline'] as const;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg, shadow } from '../../theme';
@@ -27,6 +27,7 @@ import { errorText } from '../../lib/errors';
 import { taskTopic } from '../../lib/reportTargets';
 import { TargetHint, TargetLine } from './report/TargetsCard';
 import { track } from '../../lib/track';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Ev Rutinleri (uzman), kullanıcı seçimi 2 Aralık 2026 "R2 + dikkat satırı" (ortak rapor.md §3.3a): sekme yok, tek sayfa.
 // Her rutin bir kart (15 Aralık 2026'dan beri): kapalıyken son 7 günün sayısı ve çubuğu, açılınca G1 şeridi ve adım satırları

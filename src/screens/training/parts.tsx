@@ -1,6 +1,6 @@
 // Ebeveyn eğitimi ekranlarının ortak parçaları: tür simgesi, durum çipi, pencere çerçevesi, kısa tarih, yüzde grafiği, öğe önizlemesi
 import React from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Line, Polyline, Polygon, Circle, Text as SvgText } from 'react-native-svg';
@@ -9,6 +9,7 @@ import { IconButton } from '../../components/ui';
 import { Sized } from '../../components/charts';
 import { Platform } from 'react-native';
 import { LibItem, ItemType, typeMeta, STATUS_META, TrainingStatus, Answer } from '../../lib/training';
+import { Modal } from '../../components/KeyboardSpace';
 
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 // "28 Eki" (ISO gün ya da zaman damgası; gün yerel saatle)

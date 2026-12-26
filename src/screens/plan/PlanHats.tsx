@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, Platform, GestureResponderEvent } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator, Platform, GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg, shadow } from '../../theme';
@@ -43,6 +43,7 @@ import { FamilySees } from '../HelpSheet';
 import { CoachTarget, useCoachEmit } from '../../lib/coach';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Takip planı — hedef hatları (kullanıcı kararları 30 Ekim ve 2 Kasım 2026, "C"; ortak akislar.md 12.1):
 // her hedef bir satır: hedef (uzman yazar ve değerlendirir) · aile programı (ebeveyn evde uygular) · rutin ve görevler

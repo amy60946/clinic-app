@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { IconButton, SmallButton } from '../../components/ui';
 import { shiftTime, normalizeTime } from '../../lib/routines';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Takip planında rutini ya da tek görevi düzenlemek (kullanıcı kararı 2 Kasım 2026; ortak akislar.md 12.1 adım 6–7).
 // mode:

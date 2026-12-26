@@ -14,7 +14,7 @@
 // ayrıntıda müdahale işaretleri (kullanıcıya "Dönemler", "+ Yeni dönem"), strateji listesi değişince "Yeni bir dönem mi başlıyor?"
 // (7 Aralık 2026'dan beri açık gelir), tabloda ebeveynin seçimi.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform, Modal } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../../theme';
 import { Cta, Input, Notice, IconButton, Toggle } from '../../components/ui';
@@ -63,6 +63,7 @@ import IncidentCard, { ChoiceChip } from './IncidentCard';
 import { errorText } from '../../lib/errors';
 import { useSubmit } from '../../lib/once';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
+import { Modal } from '../../components/KeyboardSpace';
 
 export type { BehaviorFocus } from '../../lib/behaviorRows';
 

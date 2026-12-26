@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, Modal, StyleSheet, Platform, useWindowDimensions, GestureResponderEvent } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform, useWindowDimensions, GestureResponderEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../theme';
 import { tick } from '../lib/haptics';
+import { Modal } from './KeyboardSpace';
 
 // Uygulamanın kendi menüsü (kullanıcı isteği 3 Kasım 2026: "üç nokta, Sürüyor/Ulaşıldı gibi düğmelerin açılan pencereleri
 // uygulamanın UI'ıyla güncellensin; şu an Apple menüsü gibi"). İşleyiş referansı: Apple HIG — iPad'de dokunulan yerin yanında

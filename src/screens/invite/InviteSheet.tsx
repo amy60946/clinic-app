@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ import {
 } from '../../lib/invites';
 import { errorText } from '../../lib/errors';
 import { FAMILY_LIMIT_TEXT, PRO, FAMILY_LIMIT_TITLE } from '../../lib/billing';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Aileyi davet et (ortak akislar.md 10): 1) ebeveynin adı soyadı + e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu
 // (30 Kasım 2026, Moyo Mercek: 3 ve 8: ad Davetlerim'de e-postanın yerine görünür, aileye gitmez; "kendi notun" / etiket kalktı)

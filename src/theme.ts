@@ -92,10 +92,26 @@ export const PALETTE = {
 
 export type ColorName = keyof typeof PALETTE;
 
+// iOS degrade ve gölge renklerini telefonun görünümüne göre çizer, uygulamada seçilene bakmaz (RN bunları `.CGColor` ile
+// alır): telefon açık, Mercek "Koyu" iken sayfa zemini açık kalıyordu. Görünüm seçiliyken bu renkler doğrudan o görünümün
+// değeriyle verilir (lib/appearance.ts bildirir ve ekranı yeniden kurar).
+const PAIRS = new Map<string, readonly [string, string]>();
+let forced: 0 | 1 | null = null;
+export function forceLayerScheme(mode: 'system' | 'light' | 'dark') { forced = mode === 'system' ? null : mode === 'dark' ? 1 : 0; }
+function layerColor<T extends object>(rest: T, color: string): T & { color: string } {
+  const pair = PAIRS.get(color);
+  if (!pair) return { ...rest, color };
+  return { ...rest, get color() { return forced === null ? color : pair[forced]; } };
+}
+
 const dyn = (name: ColorName): string => {
   const [light, dark] = PALETTE[name];
   if (Platform.OS === 'web') return `var(--mm-${name})`;
-  if (Platform.OS === 'ios') return DynamicColorIOS({ light, dark }) as unknown as string;
+  if (Platform.OS === 'ios') {
+    const color = DynamicColorIOS({ light, dark }) as unknown as string;
+    PAIRS.set(color, PALETTE[name]);
+    return color;
+  }
   if (Platform.OS === 'android') return PlatformColor(`@color/mm_${name}`) as unknown as string;
   return light;
 };
@@ -132,7 +148,7 @@ export function gradient(stops: [string, number][], linear = false) {
     const start = linear ? 'linear-gradient(180deg' : 'radial-gradient(120% 140% at 30% 20%';
     return { backgroundImage: `${start}, ${stops.map(([color, pct]) => `${color} ${pct}%`).join(', ')})` };
   }
-  const colorStops = stops.map(([color, pct]) => ({ color, positions: [`${pct}%`] }));
+  const colorStops = stops.map(([color, pct]) => layerColor({ positions: [`${pct}%`] }, color));
   return { experimental_backgroundImage: [linear
     ? { type: 'linear-gradient' as const, direction: '180deg', colorStops }
     : { type: 'radial-gradient' as const, shape: 'ellipse' as const, size: { x: '120%', y: '140%' },
@@ -145,7 +161,7 @@ export const pageBg = {
 };
 
 const layer = (offsetX: number, offsetY: number, blurRadius: number, color: string, inset = false, spreadDistance = 0) =>
-  ({ offsetX, offsetY, blurRadius, color, inset, spreadDistance });
+  layerColor({ offsetX, offsetY, blurRadius, inset, spreadDistance }, color);
 
 function shadows(...layers: ReturnType<typeof layer>[]) {
   if (Platform.OS !== 'web') return { boxShadow: layers };

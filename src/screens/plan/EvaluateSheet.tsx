@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg, shadow } from '../../theme';
@@ -11,6 +11,7 @@ import { goalWeek, lastRating, shiftDay } from '../../lib/planCore';
 import { GAS_LABELS } from './PlanEditor';
 import { PRIVATE } from './tones';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // "Değerlendir" (kullanıcı kararı 2 Kasım 2026, "A1"): GAS her hafta girilmez; uzman gözden geçirme anında bu pencereyi açar.
 // Hedefe ulaşma düzeyi (GAS −2…+2) bu haftaya yazılır; "Bundan sonra" hedefin durumunu da seçtirir (Sürdür / Ulaşıldı / Ara ver).

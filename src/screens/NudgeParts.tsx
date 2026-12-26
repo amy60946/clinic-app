@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, Modal, Alert, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../theme';
 import { Card, Toggle, SmallButton } from '../components/ui';
 import { readServerTips, writeServerTips, nudgeDeviceOn, nudgesEnabled, setNudgesEnabled, devicePermission, enableNotifications, primerAnswered, type NudgePermission } from '../lib/nudges';
+import { Modal } from '../components/KeyboardSpace';
 
 // Hatırlatmaların iki arayüz parçası (uzaktan ayar bayrağı `lifecycle_nudges`; docs/arastirma/bildirim-benchmark.md M3, 5.9):
 // izin açıklaması (ilk davetten sonra, sistem izin penceresinden önce) ve Ayarlar › Bildirimler.

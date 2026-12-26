@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
-  View, Text, Pressable, ScrollView, Modal, StyleSheet, Platform, Animated, AccessibilityInfo, useWindowDimensions,
+  View, Text, Pressable, ScrollView, StyleSheet, Platform, Animated, AccessibilityInfo, useWindowDimensions,
   NativeSyntheticEvent, NativeScrollEvent, StyleProp, TextStyle, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { colors, shadow, glass, pageBg } from '../theme';
 import { track } from '../lib/track';
 import { useLayout } from '../lib/layout';
 import { FamilySeesPage } from './HelpSheet';
+import { Modal } from '../components/KeyboardSpace';
 
 // "Nasıl kullanılır?" turu (kullanıcı isteği 24 Kasım 2026: soru-yanıt sayfası yerine, Moyo'nun (ParentApp) tanıtımı biçiminde
 // kullanarak gösteren görsel tur: adım adım, az ve net yazı, "n / N"). Her adım uygulamanın bugünkü ekranının sade kopyasıdır;

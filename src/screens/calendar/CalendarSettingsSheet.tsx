@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, TextInput, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, TextInput, Platform, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
@@ -15,6 +15,7 @@ import { SheetHeader, Chips, FieldLabel, TimeInput, s } from './parts';
 import { DAY_SHORT } from '../../dates';
 import { useOnce } from '../../lib/once';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Takvim ayarları (ortak akislar.md 20, 6): çalışma saatlerim ve aileye açık saatler (D), odalar ve kurallar (sahip, D),
 // takvim aboneliği ve dış takvim (E). 30 Kasım 2026 (Moyo Mercek: 13): hatırlatma dışındakiler CALENDAR_EXTRAS kapalıyken gizli.
