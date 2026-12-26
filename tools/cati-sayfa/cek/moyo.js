@@ -23,6 +23,7 @@ const shots = JSON.parse(fs.readFileSync(path.join(__dirname, 'moyo.json'), 'utf
 const only = process.argv.slice(2);
 // Telefon sürümü (23 Kasım 2026): CEK_H=700 CEK_EK=-m → img/<ad>-m.webp, 820 genişlik (çatı ve Ebeveyn sayfasında telefonda kart genişliğinde, 3 kat ekranda keskin)
 const CEK_H = +(process.env.CEK_H || 844), CEK_EK = process.env.CEK_EK || '', CEK_GEN = process.env.CEK_GEN || '600', CEK_DSF = CEK_EK ? 2.2 : 2;
+// CEK_SAAT=2026-12-24T21:30:00+03:00 → saat o andan başlar (yalnız birkaç görsel yenilenirken gün ve sayılar ötekilerle aynı kalsın, 26 Aralık 2026)
 const KEY_RE = '^pofi-onizleme-v\\d+$';   // deneme deposu (parent-app preview/demo-supabase.ts KEY; sürümü derlemeye göre değişir, tarayıcıda bulunur)
 const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-family:BlinkMacSystemFont;src:local('${['Inter', 'Inter Medium', 'Inter SemiBold', 'Inter Bold', 'Inter ExtraBold', 'Inter Black'][i]}');font-weight:${w}}`).join('\n');
 
@@ -32,6 +33,7 @@ const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-famil
     if (only.length && !only.includes(s.name)) continue;
     const ctx = await b.newContext({ viewport: { width: 390, height: CEK_H }, deviceScaleFactor: CEK_DSF, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', colorScheme: 'light' });
     const p = await ctx.newPage();
+    if (process.env.CEK_SAAT) await p.clock.install({ time: new Date(process.env.CEK_SAAT) });
     p.on('pageerror', (e) => console.log('HATA', s.name, String(e.message).slice(0, 160)));
     await p.addInitScript((css) => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }); }, FONT);
     if (s.keep) await p.addInitScript((K) => {
@@ -54,6 +56,13 @@ const FONT = [400, 500, 600, 700, 800, 900].map((w, i) => `@font-face{font-famil
       }, KEY);
       await p.reload(); await p.waitForTimeout(2500);
     }
+    // Bugünün "Yapamam" kaydı tanıtım ekranlarında yok (satırları kaydırır; yap_m.py SAHNE yerleri ölçülü, 26 Aralık 2026)
+    if (await p.evaluate((K) => {
+      const db = JSON.parse(localStorage.getItem(K)); const t = new Date();
+      const gun = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      const n = db.completions.length; db.completions = db.completions.filter((c) => !(c.date === gun && c.status === 'declined'));
+      localStorage.setItem(K, JSON.stringify(db)); return db.completions.length !== n;
+    }, KEY)) { await p.reload(); await p.waitForTimeout(2500); }
     if (s.bekleyen) {
       await p.evaluate(({ K, task, saat }) => {
         const db = JSON.parse(localStorage.getItem(K));

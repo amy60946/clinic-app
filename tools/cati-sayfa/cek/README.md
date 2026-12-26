@@ -37,3 +37,8 @@ bash preview/build.sh && node tools/cati-sayfa/cek/mercek.js            # hepsi;
 
 - `moyo-uzman-oneri` (çatı döngüsünün 5. kartı ve Moyo Ebeveyn 6. adımı): kullanıcı isteğiyle randevu, ücret ve "Randevu al" yok; üstte "Bugün yapılacaklar" (davranış bildirme satırları), altında uzmanın rutin önerisi. `moyo.json`: `noSessions: true`, `hideBlock` yalnız `"Randevular|Randevu al"` (deneme veritabanı boş randevu bölümünü yine çizdiği için; gerçek üründe randevusu olmayan ailede bölüm çıkmaz), `mScroll` 14. Yukarıdaki 24 Kasım notunun `sessions`, ücret ve "Bugün yapılacaklar"ı gizleme kısmı tarihçedir.
 - Uzmanım › Bugün yapılacaklar hedef davranışları adıyla listelemez (`ClinicianScreen.tsx`); adların görünmesi Moyo uygulamasında değişiklik ister.
+
+## 26 Aralık 2026: yeni profil resimleri
+
+- Moyo ekranları yeni hazır profil resimleriyle (parent-app PR 154) yeniden çekildi. Yalnız yüzler değişsin diye `CEK_SAAT=2026-12-24T21:30:00+03:00` ile önceki çekimin gününde; bugünün "Yapamam" kaydı çekimde çıkarılır.
+- `c-baglan` uygulamanın yeni "Açık rıza" ekranını gösterir. `site/assets/motion/aile*` kayıtlarında eski yüzler duruyor.
