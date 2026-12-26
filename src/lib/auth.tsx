@@ -11,7 +11,7 @@ import { markSocialDone } from './socialVerify';
 import { accountKind, hasPassword } from './accountKind';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
 import { NETWORK_ERROR } from './errors';
-import { isNoAnswer } from './linkRetry';
+import { noResponse } from './oneTimeFetch';
 import { createRepeatGuard,
   openLinkGuarded, AUTH_WEB_URL, APP_AUTH_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type LinkSource, type OtpLink,
 } from './authLink';
@@ -152,9 +152,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (link.type === 'recovery') setRecovery(true);
       else if (link.type !== 'magiclink') setConfirmedEmail(data.user?.email ?? '');
     } catch (e) {
-      // Sunucuya hiç ulaşılamadı (linkRetry.ts denedi): anahtar büyük olasılıkla harcanmadı, aynı bağlantı yeniden denenebilir
-      if (isNoAnswer(e)) return Alert.alert('Bağlantı açılamadı', NETWORK_ERROR, [
-        { text: 'Kapat', style: 'cancel' },
+      // Sunucuya hiç ulaşılamadı (oneTimeFetch.ts denedi): anahtar büyük olasılıkla harcanmadı, aynı bağlantı yeniden denenebilir
+      if (noResponse(e)) return Alert.alert('Bağlantı açılamadı', NETWORK_ERROR, [
+        { text: 'Vazgeç', style: 'cancel' },
         { text: 'Tekrar dene', onPress: () => { open(); } },
       ]);
       const code = (e as { code?: string } | null)?.code;
@@ -193,7 +193,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!error && isGoogleReturn(url) && data.user) await markSocialDone(data.user.id);
       if (error && isGoogleReturn(url)) { setSocialNote({ kind: 'open', who: 'Google' }); return Alert.alert('Google ile devam edilemedi', GOOGLE_FAIL); }
       // Kodun anahtarı ağ hatasında silinir; aynı bağlantı yeniden denenemez
-      if (error && isNoAnswer(error)) return Alert.alert('Bağlantı açılamadı', 'İnternet bağlantını kontrol et ve yeni bağlantı iste.');
+      if (error && noResponse(error)) return Alert.alert('Bağlantı açılamadı', 'İnternet bağlantını kontrol et ve yeni bağlantı iste.');
       if (error) {
         // E-postanın doğrulandığını bilemeyiz, öyle denmez. Telefonun tarayıcısında açıldıysa istek uygulamadan yapılmış olabilir.
         if (mobileBrowser()) {
