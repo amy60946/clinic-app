@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { watchResponse } from './errorLog';
+import { oneTimeFetch } from './oneTimeFetch';
 import { getWorkspace } from './workspace';
 import { WS_PIN } from './workspaceState';
 
@@ -32,7 +33,8 @@ const workspaceFetch: typeof fetch = (input, init) => {
 };
 
 export const supabase = createClient(url ?? 'https://ayarlanmadi.supabase.co', key ?? 'ayarlanmadi', {
-  global: { fetch: workspaceFetch },
+  // oneTimeFetch: e-posta bağlantısı ve Google / Apple dönüşü uygulama öne gelince gider, ağ hatasında yeniden denenir
+  global: { fetch: oneTimeFetch(workspaceFetch, AppState) },
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,
