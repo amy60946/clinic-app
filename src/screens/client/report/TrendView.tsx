@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet, useWindowDimensions } fr
 import { Ionicons } from '@expo/vector-icons';
 import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, glass } from '../../../theme';
+import { familyShort, stepWhole } from '../../../lib/trendCore';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
 import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyRoutineChart } from '../../../lib/trendCharts';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
@@ -108,7 +109,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
             )}
             {u ? <EvalAdvice evaluation={t.routines.evaluation} advice={t.routines.advice} />
               : t.routines.family.length > 0 && <Family lines={t.routines.family} />}
-            {!u && <Dumbbells steps={t.routines.steps} view={view} />}
+            {!u && (familyShort(t) ? <StepBars t={t} /> : <Dumbbells steps={t.routines.steps} view={view} />)}
             {u && (t.routines.stepEvaluation.length > 0 || t.routines.stepAdvice.length > 0) && <Text style={st.kicker}>Adımlar</Text>}
             {u && <EvalAdvice evaluation={t.routines.stepEvaluation} advice={t.routines.stepAdvice} />}
             {u && !t.short && <Details details={t.routines.details} />}
@@ -117,7 +118,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
       </Section>
 
       {/* 3 Zaman dağılımı (aileye tek cümle) */}
-      {!partial && !t.noBehaviors && t.time && (
+      {!partial && !t.noBehaviors && t.time && (u || !familyShort(t) || !!t.time.family) && (
         <Section n={3} onSection={onSection}>
           <View style={st.card}>
             {!t.time.enough ? (u && t.time.early ? (
@@ -139,7 +140,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
       )}
 
       {/* 4 Strateji ve tepki */}
-      {!partial && !t.noBehaviors && t.strategy && (
+      {!partial && !t.noBehaviors && t.strategy && (u || !familyShort(t)) && (
         <Section n={4} onSection={onSection}>
           <View style={st.card}>
             {u && t.strategy.choices.length > 1 && strategyPick && (
@@ -599,6 +600,27 @@ export function CountBars({ rows }: { rows: { label: string; k: number; n: numbe
           </View>
         </View>
       ))}
+    </View>
+  );
+}
+
+// Kısa aile raporu (rapor.md §17): adım başına bütün dönemin tek oranı
+function StepBars({ t }: { t: TrendReport }) {
+  return (
+    <View style={{ gap: 6 }}>
+      {(t.routines?.steps ?? []).map((s) => {
+        const v = stepWhole(s);
+        return (
+          <View key={s.id} style={[st.barRow, v === null && { opacity: 0.55 }]}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <Text style={[st.dbName, { flex: 1 }]} numberOfLines={2}>{s.title}</Text>
+              <Text style={st.dbName}>{v === null ? 'az veri' : `%${Math.round(v)}`}</Text>
+            </View>
+            <View style={st.barTrack}>{v !== null && <View style={[st.barFill, { width: `${v}%` }]} />}</View>
+          </View>
+        );
+      })}
+      <Text style={st.key}>{`${t.n} haftada adımın planlandığı günlerin yüzde kaçında onaylandığı`}</Text>
     </View>
   );
 }

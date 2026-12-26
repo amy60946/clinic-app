@@ -345,6 +345,13 @@ function currentTopics(r: Pick<TrendInput, 'today' | 'behaviors' | 'tasks'>) {
   const taskStart = (t: TTask) => (t.routine_id ? groupStart.get(t.routine_id)! : t.start_date);
   return { behaviors, tasks, taskStart };
 }
+// Aile sürümünde kısa rapor (rapor.md §17): ilk 4 ve son 4 hafta ayrı dönemler değilse adımlar bütün dönemin tek oranıyla
+// gösterilir, strateji bölümü gitmez. 5'ten az planlı günde oran yazılmaz.
+export const familyShort = (t: Pick<TrendReport, 'n'>) => t.n < 8;
+export function stepWhole(s: Pick<StepRow, 'weekAP'>): number | null {
+  const a = s.weekAP.reduce((x, w) => x + w.a, 0), p = s.weekAP.reduce((x, w) => x + w.p, 0);
+  return p >= 5 ? (a / p) * 100 : null;
+}
 // Verinin süresi: şu an izlenen konuların en eskisinden düne kadar tam gün (bugün sayılmaz)
 export function dataAge(r: Pick<TrendInput, 'today' | 'behaviors' | 'tasks'>): { days: number; weeklyOk: boolean; left: number } {
   const c = currentTopics(r);
@@ -756,7 +763,19 @@ export function buildTrend(r: TrendInput): TrendReport {
     details.push(...r15s);
 
     // Aile "Bu dönemde" (yön uygulanmış; artırılacak davranışta artış olumlu)
+    // Karşılaştırma yapılamıyorsa dönemin kendisi yazılır (§17): kısa raporda yalnız bu, uzun raporda ardından az kayıt notu
     let family = 'Karşılaştırma için kayıt henüz az.';
+    if (!compared && !shortView && n > 0) {
+      const lastV = values[N - 1], sum = vv.reduce((x, y) => x + y, 0);
+      if (lastV !== null) keep(lastV);
+      if (!isDur) keep(sum);
+      const tail = lastV === null ? 'son hafta kayıt yok' : isDur ? `son hafta ${half(lastV)} dakika` : `son hafta ${half(lastV)}`;
+      const fact = !isDur && sum === 0 ? 'Bu dönemde olay kaydedilmedi.'
+        : n === 1 ? (isDur ? `Kayıt olan tek haftada tipik bir olay ${half(vv[0])} dakika sürdü.` : `Kayıt olan tek haftada ${half(sum)} kez kaydettiniz.`)
+        : isDur ? `Tipik bir olay haftalara göre ${range(vv)} dakika sürdü; ${tail}.`
+        : `${n < N ? `Kayıt olan ${n}` : N} haftada toplam ${half(sum)} kez kaydettiniz; ${tail}.`;
+      family = N < 8 ? fact : `${fact} ${family}`;
+    }
     // Aralık yalnız iki ucu da söylenen yönde değiştiyse yazılır; değilse tipik haftanın değeri (yön ondan geliyor)
     const agrees = (xs: number[], ys: number[]) => {
       const lo = Math.min(...ys) - Math.min(...xs), hi = Math.max(...ys) - Math.max(...xs);
@@ -1545,7 +1564,15 @@ export function buildTrend(r: TrendInput): TrendReport {
   if (time?.focus) family.push(`Zorlanmalar en çok ${time.focus.cluster} ${PART_PL[time.focus.part]} kaydedildi.`);
   // 12 Aralık 2026 (kullanıcı isteği, aile raporu literatüre göre): kısa veride boş kalmasın; ebeveynin kayıt emeği
   // yerine kısa bir ön bilgi. Sayı ve öneri yok.
-  if (!family.length && actionDays.length && perWeekAction.filter((x) => x > 0).length < 5) family.push('İlk kayıtlarınız geldi; değişimi görebilmek için birkaç hafta daha kayıt gerekiyor.');
+  if (!family.length && actionDays.length && perWeekAction.filter((x) => x > 0).length < 5) {
+    // Kayıt daha eskiye gidiyorsa neden kaydın azlığı değil, raporun kısalığıdır (§17)
+    const steps = shortView ? [] : (routines?.steps ?? []).map((x) => ({ title: x.title, v: stepWhole(x) })).filter((x): x is { title: string; v: number } => x.v !== null).sort((x, y) => y.v - x.v);
+    const hi = steps[0], lo = steps[steps.length - 1];
+    if (hi && lo && hi.v - lo.v >= 20) family.push(`En sık tamamlanan adım ${q(hi.title)}, en az tamamlanan ${q(lo.title)}.`);
+    family.push(!shortView && dataAge(r).days > N * 7 + 7
+      ? `Bu rapor ${N} haftayı gösteriyor; değişimi karşılaştırmak için daha uzun bir dönem gerekiyor.`
+      : 'İlk kayıtlarınız geldi; değişimi görebilmek için birkaç hafta daha kayıt gerekiyor.');
+  }
 
   const out: TrendReport = {
     weeks: w.cols, n: N, start: w.start, end: w.end,

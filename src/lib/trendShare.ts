@@ -1,7 +1,7 @@
 // Rapor 1 · Davranış trendinin aileye giden yanı (ortak sozlesme/rapor.md §3.7, §6): içerik biçimi v1 (grafiksiz, §6.2),
 // "Aile için yorum · taslak" kutusunun Aşama 1 taslağı (kural tabanlı, sağlayıcı yok) ve aile yorumunun sayı ve dil
 // denetimi. Saf işlevler; sınırlar ve kırpma report.ts'ten (fitContent, sunucunun report_content_check'i).
-import type { TrendReport } from './trendCore.ts';
+import { familyShort, stepWhole, type TrendReport } from './trendCore.ts';
 import { fitContent, clip, type ReportContent, type ReportSection, type SeriesSection } from './report.ts';
 import { KIND, behaviorChart } from './trendCharts.ts';
 import { half, roundHalfUp, nameCase } from './trendText.ts';
@@ -82,7 +82,13 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
         .filter((r): r is string[] => r !== null);
       if (rows.length) S.push({ type: 'table', title: 'Haftalık tamamlama oranı', columns: ['Hafta', ...R.lines.map((l) => `${l.title} %`)], rows });
     }
-    if (v2 && R.steps.length) {
+    if (R.steps.length && familyShort(t)) {
+      // Kısa rapor (§17): karşılaştıracak ikinci dönem yok; adım başına bütün dönemin oranı
+      const rows = R.steps.map((s) => ({ label: s.title, v: stepWhole(s) }));
+      const note = `${t.n} haftada adımın planlandığı günlerin yüzde kaçında onaylandığı.${rows.some((x) => x.v === null) ? " —: 5'ten az planlı gün, oran yazılmaz." : ''}`;
+      if (v2) S.push({ type: 'bars', title: 'Adımlar', columns: ['Tamamlanan'], rows: rows.slice(0, 20).map((x) => ({ label: x.label, pct: x.v === null ? null : roundHalfUp(x.v), values: [pctT(x.v)], dim: x.v === null })), note });
+      else S.push({ type: 'table', title: 'Adımlar', columns: ['Adım', 'Tamamlanan'], rows: rows.map((x) => [x.label, pctT(x.v)]) }, { type: 'text', body: note });
+    } else if (v2 && R.steps.length) {
       S.push({
         type: 'dumbbell', title: 'Adımlar', columns: ['İlk 4 hafta', 'Son 4 hafta'],
         rows: R.steps.slice(0, 20).map((s) => ({ label: s.title, from: s.first === null ? null : roundHalfUp(s.first), to: s.last === null ? null : roundHalfUp(s.last) })),
@@ -102,7 +108,7 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
 
   // Strateji: pay ve olay, etiketsiz ("genelin üzerinde / altında" gitmez)
   const G = t.strategy;
-  if (G && !G.line && G.rows.length) {
+  if (G && !G.line && G.rows.length && !familyShort(t)) {
     if (G.family) S.push({ type: 'text', title: 'Strateji ve tepki', body: G.family });
     if (v2) S.push({
       type: 'bars', title: `${G.behaviorTitle} · uyguladığınız stratejiler`, columns: ['Olumlu tepki payı', 'Olay'],
