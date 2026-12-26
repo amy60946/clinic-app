@@ -41,4 +41,4 @@ bash preview/build.sh && node tools/cati-sayfa/cek/mercek.js            # hepsi;
 ## 26 Aralık 2026: yeni profil resimleri
 
 - Moyo ekranları yeni hazır profil resimleriyle (parent-app PR 154) yeniden çekildi. Yalnız yüzler değişsin diye `CEK_SAAT=2026-12-24T21:30:00+03:00` ile önceki çekimin gününde; bugünün "Yapamam" kaydı çekimde çıkarılır.
-- `c-baglan` uygulamanın yeni "Açık rıza" ekranını gösterir. `site/assets/motion/aile*` kayıtlarında eski yüzler duruyor.
+- `c-baglan` uygulamanın yeni "Açık rıza" ekranını gösterir. `site/assets/motion/aile*` kayıtları da aynı derlemeyle yenilendi (`tools/landing-motion/ebeveyn.js`).
