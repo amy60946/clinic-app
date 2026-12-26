@@ -10,6 +10,8 @@ import { openApple } from './appleAuth';
 import { markSocialDone } from './socialVerify';
 import { accountKind, hasPassword } from './accountKind';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
+import { NETWORK_ERROR } from './errors';
+import { isNoAnswer } from './linkRetry';
 import { createRepeatGuard,
   openLinkGuarded, AUTH_WEB_URL, APP_AUTH_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type LinkSource, type OtpLink,
 } from './authLink';
@@ -143,13 +145,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Yeni biçim bağlantı (token_hash): isteği yapan cihaz gerekmez. Başarıda yeni şifre ya da "E-postan onaylandı" ekranı;
   // ikisi de hesabın e-postasını gösterir (başkasının hesabına sokan bağlantı fark edilsin; güvenlik denetimi 22 Kasım 2026).
-  const verifyLink = useCallback((link: OtpLink) => guarded(async () => {
+  const verifyLink = useCallback((link: OtpLink) => guarded(async function open(): Promise<void> {
     try {
       const { data, error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
       if (error) throw error;
       if (link.type === 'recovery') setRecovery(true);
       else if (link.type !== 'magiclink') setConfirmedEmail(data.user?.email ?? '');
     } catch (e) {
+      // Sunucuya hiç ulaşılamadı (linkRetry.ts denedi): anahtar büyük olasılıkla harcanmadı, aynı bağlantı yeniden denenebilir
+      if (isNoAnswer(e)) return Alert.alert('Bağlantı açılamadı', NETWORK_ERROR, [
+        { text: 'Kapat', style: 'cancel' },
+        { text: 'Tekrar dene', onPress: () => { open(); } },
+      ]);
       const code = (e as { code?: string } | null)?.code;
       Alert.alert('Bağlantı açılamadı', code === 'otp_expired' ? LINK_EXPIRED : authErrorText(e));
     }
@@ -185,6 +192,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data, error } = await supabase.auth.exchangeCodeForSession(link.code);
       if (!error && isGoogleReturn(url) && data.user) await markSocialDone(data.user.id);
       if (error && isGoogleReturn(url)) { setSocialNote({ kind: 'open', who: 'Google' }); return Alert.alert('Google ile devam edilemedi', GOOGLE_FAIL); }
+      // Kodun anahtarı ağ hatasında silinir; aynı bağlantı yeniden denenemez
+      if (error && isNoAnswer(error)) return Alert.alert('Bağlantı açılamadı', 'İnternet bağlantını kontrol et ve yeni bağlantı iste.');
       if (error) {
         // E-postanın doğrulandığını bilemeyiz, öyle denmez. Telefonun tarayıcısında açıldıysa istek uygulamadan yapılmış olabilir.
         if (mobileBrowser()) {
