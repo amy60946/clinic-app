@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Modal, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../theme';
 import { Cta, Second } from '../components/ui';
 import { useAuth, authErrorText } from '../lib/auth';
@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { errorText } from '../lib/errors';
 import { isRecentLoginRequired, DELETE_SOCIAL_TITLE, DELETE_SOCIAL_READY, REENTER_SOCIAL } from '../lib/accountDelete';
 import { askDelete, clearDeleteAsk, isSocialVerified, onSocialDone } from '../lib/socialVerify';
+import { Modal } from '../components/KeyboardSpace';
 
 // Hesabı sil, son adım: Google ya da Apple ile açılmış hesap. Şifre yerine aynı yoldan yeniden giriş istenir,
 // aynı kişi olduğu denetlenir, silme ayrı bir dokunuştur. Web'de sayfa Google'a gider; dönünce HomeScreen bu pencereyi açar.

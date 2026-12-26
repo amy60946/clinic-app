@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, Alert, Modal, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow, Difficulty, difficultyMeta, MAX_TASK_COINS, glass, pageBg } from '../../theme';
@@ -12,6 +12,7 @@ import { SKILL_LABEL, skillOf, normalizeCategory } from '../../skills';
 import { DAY_SHORT, fromISO, todayISO } from '../../dates';
 import type { Suggestion, SuggestionInput, RepeatKind } from '../../lib/clinic';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Uzmanın görev önerisi: ParentApp "Görev Oluştur" (şablon seçimi) + "Görev ayrıntıları" ekranlarının birebir aynısı.
 // Ebeveyn kabul edince ParentApp görevi bu alanlarla açar (ortak/sozlesme/akislar.md 5.4).

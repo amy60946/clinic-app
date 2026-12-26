@@ -1,8 +1,9 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme';
+import { Modal } from './KeyboardSpace';
 
 // Moyo Ebeveyn'in görünümü: başka uygulamanın ekranı, Mercek'in açık / koyu seçimine uymaz (önizleme iki görünümde de aynı).
 // ParentPreview ve IncidentPreview telefonun içini bu paletle çizer.

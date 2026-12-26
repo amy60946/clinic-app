@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../theme';
@@ -12,6 +12,7 @@ import {
   PROFESSIONS, REASONS, MAX_PDF, VerificationState, CheckResult, loadVerification, submitDocument, checkWarnings, professionLabel,
 } from '../lib/verification';
 import { errorText } from '../lib/errors';
+import { Modal } from '../components/KeyboardSpace';
 
 // Belge incelemesi (ortak akislar.md 14): meslek + e-Devlet mezun belgesi (BCBA: sicil no) → ön kontrol → ekip inceler.
 // Onayda ailelere "Uzman diploma belgesini yükledi" + meslek görünür (kullanıcı kararı 14 Kasım 2026, ortak hukuk_notlari M.3; eski "Belgesi incelendi"). Belge karar sonrası silinir.

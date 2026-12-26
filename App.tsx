@@ -18,6 +18,7 @@ import CookieNotice from './src/components/CookieNotice';
 import { LayoutProvider } from './src/lib/layout';
 import { markScreen } from './src/lib/errorLog';
 import ScreenGuard from './src/components/ScreenGuard';
+import { KeyboardSpace } from './src/components/KeyboardSpace';
 import { WorkspaceProvider } from './src/lib/workspace';
 
 function Loading({ text }: { text?: string }) {
@@ -95,10 +96,12 @@ export default function App() {
       <AppStatusBar />
       <LayoutProvider>
       <AuthProvider>
-        <View style={{ flex: 1 }}>
-          <View style={{ flex: 1 }}><ScreenGuard><Root /></ScreenGuard></View>
-          <CookieNotice />
-        </View>
+        <KeyboardSpace>
+          <View style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}><ScreenGuard><Root /></ScreenGuard></View>
+            <CookieNotice />
+          </View>
+        </KeyboardSpace>
       </AuthProvider>
       </LayoutProvider>
     </SafeAreaProvider>

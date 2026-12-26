@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../../theme';
 import { IconButton, Notice } from '../../components/ui';
 import { LegalDoc, legalDocuments, openLegal, isNotice } from '../../lib/legal';
 import { KvkkBody } from './KvkkSheet';
+import { Modal } from '../../components/KeyboardSpace';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 

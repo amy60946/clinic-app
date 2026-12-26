@@ -3,7 +3,7 @@
 // Hedef davranış formundaki rutin önerisinden açılır (preset: önerilen rutin seçili gelir, gönderim standart).
 // iOS pencere kuralı: açık pencerenin (SheetFrame) içinde, onun çocuğu olarak çizilir.
 import React, { useRef, useState } from 'react';
-import { View, Text, ScrollView, Modal, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, pageBg } from '../../theme';
 import { IconButton } from '../../components/ui';
@@ -11,6 +11,7 @@ import SuggestionsTab from './SuggestionsTab';
 import { PickBar, PickBarState } from './StepPicker';
 import type { ClientCtx } from './ClientScreen';
 import type { Routine } from '../../lib/routineCore';
+import { Modal } from '../../components/KeyboardSpace';
 
 type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
   visible: boolean; onClose: () => void; title?: string;

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Pressable, Modal, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 import { supabase } from '../lib/supabase';
 import { authErrorText, isWrongPassword } from '../lib/authErrors';
 import { errorText } from '../lib/errors';
 import { deleteWithPassword, DELETE_PASSWORD_TITLE, WRONG_PASSWORD, REENTER_PASSWORD } from '../lib/accountDelete';
+import { Modal } from '../components/KeyboardSpace';
 
 // Hesabı sil, son adım (ortak sozlesme/akislar.md 28, satır 4): uyarı metni onaylandıktan sonra şifre sorulur.
 // Aynı e-postayla `signInWithPassword`: yanlışsa "Şifre yanlış" ve hiçbir şey silinmez; doğruysa hemen `onDelete`

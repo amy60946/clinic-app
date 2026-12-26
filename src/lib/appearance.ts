@@ -1,9 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Appearance, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { forceLayerScheme } from '../theme';
 
 /* Görünüm seçimi (kullanıcı isteği 7 Aralık 2026): Sistem · Açık · Koyu. Yalnız renkler değişir, işlevler aynı.
- * Seçim cihazda saklanır. iOS: Appearance.setColorScheme (renkler DynamicColorIOS, src/theme.ts); web: appearance.web.ts.
+ * Seçim cihazda saklanır. iOS: Appearance.setColorScheme (renkler DynamicColorIOS, src/theme.ts); degrade ve gölgeler
+ * bir kez okunduğundan (theme.ts forceLayerScheme) görünüm değişince ekran orada da yeniden kurulur. Web: appearance.web.ts.
  * Android: renk, öğe çizilirken bir kez okunur; görünüm değişince ekran yeniden kurulur (useSchemeKey, HomeScreen). "Sistem"
  * seçiliyken de ekrandaki görünüm sabitlenir, yoksa telefonun ayarı değişince eski öğeler açık, yeniler koyu kalır. Telefonun yeni
  * ayarı danışan listesinde alınır (followSystem); böylece yarım kalmış bir form silinmez. */
@@ -25,7 +27,7 @@ const current = (): Scheme => (Appearance.getColorScheme() === 'dark' ? 'dark' :
 
 let shown: Scheme = ANDROID ? current() : 'light';   // Android: ekrandaki öğelerin çizildiği görünüm
 let schemeKey = 0;
-let ready = !ANDROID;
+let ready = false;
 const watchers = new Set<() => void>();
 const notify = () => watchers.forEach((w) => w());
 const watch = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
@@ -56,15 +58,18 @@ export function followSystem(): void {
   if (ANDROID && ready && mode === 'system') applyAndroid('system');
 }
 
-/** Android'de görünüm değişince değişir; ekranı yeniden kurmak için `key` olarak verilir. Öteki cihazlarda sabittir. */
+/** Görünüm değişince değişir; ekranı yeniden kurmak için `key` olarak verilir. Web'de sabittir. */
 export function useSchemeKey(): number { return useSyncExternalStore(watch, () => schemeKey); }
 
-/** Android'de saklanan seçim uygulanana kadar false (yanlış renkle açılmasın). */
+/** Saklanan seçim uygulanana kadar false (yanlış renkle açılmasın). */
 export function useAppearanceReady(): boolean { return useSyncExternalStore(watch, () => ready); }
 
 function apply(m: AppearanceMode) {
   if (ANDROID) { applyAndroid(m); return; }
+  forceLayerScheme(m);
   try { Appearance.setColorScheme(m === 'system' ? 'unspecified' : m); } catch { /* eski sürüm: sistemle kalır */ }
+  schemeKey += 1;
+  notify();
 }
 
 // Uygulama açılırken bir kez (App.tsx)
@@ -73,9 +78,10 @@ export async function loadAppearance(): Promise<void> {
     const v = await AsyncStorage.getItem(APPEARANCE_KEY);
     if (valid(v)) { mode = v; apply(v); listeners.forEach((l) => l(v)); }
   } catch { /* okunamadıysa sistemle kalır */ }
-  if (!ANDROID) return;
-  if (mode === 'system') applyAndroid(shown); // açılıştaki görünüm sabitlenir
-  await queue;
+  if (ANDROID) {
+    if (mode === 'system') applyAndroid(shown); // açılıştaki görünüm sabitlenir
+    await queue;
+  }
   ready = true;
   notify();
 }

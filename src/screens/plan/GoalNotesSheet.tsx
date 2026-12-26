@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
@@ -9,6 +9,7 @@ import type { Note } from '../../lib/clinic';
 import { dayMonth } from './EvaluateSheet';
 import { PRIVATE } from './tones';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Hedefin notları (kullanıcı kararı "N3", 3 Kasım 2026; sade): üstte yaz + Kaydet, altında tek zaman çizelgesi —
 // hedef notları (clinic_notes.goal_id) ve değerlendirme notları (goal_ratings.note). Aile görmez. Silme danışan › Notlar'da.

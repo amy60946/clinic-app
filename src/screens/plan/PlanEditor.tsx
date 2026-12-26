@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Alert, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { Toggle } from '../../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import {
   goalFromTemplate, moduleFromTemplate, domainLabel, logSummary, lastLogDay, PlanSchemaMissing,
 } from '../../lib/plan';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Takip planı düzenleyicisi (ortak/sozlesme/akislar.md 12): hedefler + aile programı. Bir paylaşımda (danışan › Plan)
 // ya da aile davetinde taslak olarak çalışır. Şablonlar ortak/veri/takip_sablonlari.json; uzman her alanı düzenler.

@@ -5,12 +5,13 @@
 // İç içe pencereler (menü, düzenleme formu) çocuk olarak verilir: iOS'ta açık bir pencerenin dışındaki ikinci pencere açılmaz.
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
-  AccessibilityInfo, Animated, Easing, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
+  AccessibilityInfo, Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadow } from '../theme';
 import { IconButton } from './ui';
+import { Modal, useAndroidKeyboard } from './KeyboardSpace';
 
 const NATIVE = Platform.OS !== 'web';
 const TOUCH = NATIVE || (typeof navigator !== 'undefined' && (navigator.maxTouchPoints ?? 0) > 0);
@@ -24,7 +25,8 @@ export default function BottomSheet({ title, sub, right, onClose, children, foot
   contentRef?: React.RefObject<View | null>;        // kaydırılan içeriğin kabı (measureLayout hedefi)
   maxWidth?: number; testID?: string;
 }) {
-  const { height } = useWindowDimensions();
+  const window = useWindowDimensions();
+  const height = window.height - useAndroidKeyboard(); // Android'de klavyenin üstünde kalan alan
   const insets = useSafeAreaInsets();
   const y = useRef(new Animated.Value(height)).current;
   const fade = useRef(new Animated.Value(0)).current;

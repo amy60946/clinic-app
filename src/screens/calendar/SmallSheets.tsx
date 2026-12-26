@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, Modal, Alert } from 'react-native';
+import { View, Text, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Cta, SmallButton } from '../../components/ui';
 import type { Client } from '../../lib/clinic';
@@ -8,6 +8,7 @@ import { matchClient, trDay, shortDay, trTime, type ExternalEvent } from '../../
 import { markExternal } from '../../lib/sessions';
 import { SheetHeader, Chips, s } from './parts';
 import { errorText } from '../../lib/errors';
+import { Modal } from '../../components/KeyboardSpace';
 
 // Dış takvim etkinliği → seans ya da yok say (E)
 export function ExternalSheet({ event, clients, onClose, onDone }: { event: ExternalEvent | null; clients: Client[]; onClose: () => void; onDone: () => void }) {

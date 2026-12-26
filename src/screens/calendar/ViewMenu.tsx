@@ -3,10 +3,11 @@
 // altta ince çizgi ve "Takvim ayarları". Menü ActionMenu kalıbını izler: iOS'ta bir pencere kapanırken başka pencere
 // açılamadığı için seçilen işlem menü kapandıktan sonra çalışır.
 import React, { useRef, useState } from 'react';
-import { View, Text, Pressable, Modal, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import { colors, radius, shadow, glass } from '../../theme';
 import { tick } from '../../lib/haptics';
+import { Modal } from '../../components/KeyboardSpace';
 
 export type PhoneView = 'list' | 'day' | 'multi' | 'month';
 export const PHONE_VIEWS: PhoneView[] = ['list', 'day', 'multi', 'month'];

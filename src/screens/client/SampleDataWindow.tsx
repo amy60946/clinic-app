@@ -2,7 +2,7 @@
 // Deniz'in aynı ekranı salt okunur bir pencerede açılır. Kayıt azken ekranın içine serpiştirilen "Örnek gösterim"in yerine.
 // Veri cihazda üretilir (sample.ts, trendSample.ts), sunucuya gitmez; pencerede gönderme, yazdırma ve öneri yok.
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../../theme';
@@ -13,6 +13,7 @@ import { loadSampleSource, type TrendSource } from '../../lib/trendData';
 import { SAMPLE_CHILD } from '../../lib/sample';
 import { errorText } from '../../lib/errors';
 import { track } from '../../lib/track';
+import { Modal } from '../../components/KeyboardSpace';
 
 export type SampleWhere = 'report' | 'routines';
 
