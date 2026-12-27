@@ -151,3 +151,14 @@ test('haftalık süre grafiği: süresi yazılmamış olay "kayıt yok" sayılma
   assert.ok(behaviorChart(k, one.weeks, 'u').alt.includes('7. hafta kayıt yok ya da süre yazılmamış'));
   assert.ok(buildTrendHtml(one, { ...opts, view: 'u' }).includes('kayıt yok (süre grafiğinde: ya da süre yazılmamış)'));
 });
+
+// iPhone ve iPad baskısı `break-after: avoid`i uygulamaz: başlık, ilk içeriğiyle aynı bölünmez kutuda olmazsa sayfa dibinde yalnız kalır (27 Aralık 2026)
+test('baskı: her bölüm başlığı ilk içeriğiyle aynı bölünmez kutuda', () => {
+  for (const view of ['u', 'a']) {
+    const h = buildTrendHtml(long(), { ...opts, view });
+    assert.match(h, /\n\.keep,[^{]*\{break-inside:avoid/);
+    const lone = [...h.matchAll(/(.{0,60})<h2>([^<]*)/gs)].filter((m) => !/(<div class="keep">|<section class="bol yorum">|<section class="ekler yeni">)$/.test(m[1])).map((m) => m[2]);
+    assert.deepEqual(lone, []);
+    assert.equal((h.match(/<div\b/g) ?? []).length, (h.match(/<\/div>/g) ?? []).length);
+  }
+});

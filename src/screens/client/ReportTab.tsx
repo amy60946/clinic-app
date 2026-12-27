@@ -327,7 +327,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.sentTitle}>{r.title}</Text>
                     <Text style={styles.small}>
-                      {[r.period_start && r.period_end ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
+                      {[r.period_start && r.period_end && !r.title.includes(periodText(r.period_start, r.period_end)) ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
                         r.mine ? null : r.clinician_name || null].filter(Boolean).join(' · ')}
                     </Text>
                   </View>
@@ -367,9 +367,9 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
               <Cta label="Gönder" onPress={send} disabled={!t || halted} />
             </View>
           )}>
+          {!v2 && <Text style={[styles.small, { marginBottom: 12 }]}>Ailede grafiklerin yerinde haftalık tablolar görünür.</Text>}
           {t && <TrendView t={t} view="a" />}
           {!!familyNote.trim() && <><Label>Uzmanınızın notu</Label><Card><Text style={styles.body}>{familyNote.trim()}</Text></Card></>}
-          {!v2 && <Text style={styles.small}>Ailede grafiklerin yerinde haftalık tablolar görünür.</Text>}
         </BottomSheet>
       )}
     </View>

@@ -15,7 +15,7 @@ import { loadInviteList } from '../lib/invites';
 import { claimCache, fetchCached } from '../lib/cached';
 import { prefetchClient, dropClient } from '../lib/clientCache';
 import { colors, radius, glass, pageBg } from '../theme';
-import { Notice } from '../components/ui';
+import { Notice, SmallButton } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import {
   clinicianMe, listClients, listTeam, deleteAccount, familyKeepsRecords, loadAttention, ClinicNotInstalled, ClinicianMe, Client, Member,
@@ -240,6 +240,7 @@ export default function HomeScreen() {
   const refreshedAt = useRef(Date.now());
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (st) => {
+      if (st === 'active' && stateRef.current.kind === 'error' && !loading.current) { setState({ kind: 'loading' }); load(); return; }   // açılışta okunamadıysa öne gelince yeniden denenir
       if (st !== 'active' || Date.now() - refreshedAt.current < 60e3) return;
       refreshedAt.current = Date.now();
       refreshToday();
@@ -729,7 +730,12 @@ export default function HomeScreen() {
           {state.kind === 'not_installed' && (
             <Notice icon="alert-circle-outline" text={NOT_READY} />
           )}
-          {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${state.message}`} />}
+          {state.kind === 'error' && (
+            <View style={{ gap: 12, alignItems: 'flex-start' }}>
+              <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${state.message}`} />
+              <SmallButton label="Yeniden dene" onPress={() => { setState({ kind: 'loading' }); load(); }} />
+            </View>
+          )}
 
           <ConfigBanner />
           {state.kind === 'ready' && pageReady && (

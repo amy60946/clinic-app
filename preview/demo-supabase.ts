@@ -1139,17 +1139,25 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     }
     const cm = myClinician();
     if (cm) {
-      const others = db.clinicians.filter((x: Row) => x.clinic_id === cm.clinic_id && x.id !== uid)
-        .sort((a: Row, b: Row) => String(a.created_at).localeCompare(String(b.created_at)));
-      if (!others.length) {
-        const k = cm.clinic_id;
-        db.clinics = db.clinics.filter((x: Row) => x.id !== k);
-        CLINIC_OWN.filter((t) => t !== 'clinics').forEach((t) => { db[t] = db[t].filter((r: Row) => r.clinic_id !== k); });
-      } else {
-        if (cm.role === 'owner') others[0].role = 'owner';
-        db.clinic_links.forEach((l: Row) => { if (l.clinician_id === uid) l.clinician_id = cm.role === 'owner' ? others[0].id : null; });
-        db.clinicians = db.clinicians.filter((x: Row) => x.id !== uid);
-      }
+      // Üyelik tablosuna göre (sunucudaki account_delete_of): başka üyesi olmayan alan silinir, sahibi olduğu klinik en eski üyeye geçer
+      const mine = db.clinic_members.filter((y: Row) => y.clinician_id === uid && y.status === 'active');
+      mine.forEach(({ clinic_id: k, role }: Row) => {
+        const next = db.clinic_members.filter((y: Row) => y.clinic_id === k && y.status === 'active' && y.clinician_id !== uid)
+          .sort((a: Row, b: Row) => String(a.joined_at ?? a.created_at).localeCompare(String(b.joined_at ?? b.created_at)))[0];
+        if (!next) {
+          db.clinics = db.clinics.filter((x: Row) => x.id !== k);
+          CLINIC_OWN.filter((t) => t !== 'clinics' && t !== 'clinicians').forEach((t) => { db[t] = db[t].filter((r: Row) => r.clinic_id !== k); });
+          return;
+        }
+        if (role === 'owner') {
+          next.role = 'owner';
+          const person = db.clinicians.find((x: Row) => x.id === next.clinician_id);
+          if (person?.clinic_id === k) person.role = 'owner';
+        }
+        db.clinic_links.forEach((l: Row) => { if (l.clinic_id === k && l.clinician_id === uid) l.clinician_id = role === 'owner' ? next.clinician_id : null; });
+      });
+      db.clinic_members = db.clinic_members.filter((y: Row) => y.clinician_id !== uid);
+      db.clinicians = db.clinicians.filter((x: Row) => x.id !== uid);
     }
     const fid = me?.family_id;
     db.profiles = db.profiles.filter((p: Row) => p.id !== uid);

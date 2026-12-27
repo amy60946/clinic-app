@@ -198,5 +198,19 @@ module.exports = (grup, day) => {
     await h.yaz('Şifre', 'yanlis123'); await h.tap('Hesabı sil', -1, 1500); await h.gor('Şifre yanlış'); h.ok(await var_(), 'yanlış şifreyle silinmez');
     if (await h.vis('Tamam').count()) await h.tap('Tamam'); await h.yaz('Şifre', '12345678'); await h.tap('Hesabı sil', -1, 2500); h.ok(!(await var_()), 'hesap silindi'); await h.gor(/Uzman girişi|Giriş yap/, 'silince giriş ekranı');
   });
+  // Klinik sahibi hesabını silince klinik en eski üyeye geçer; üye girince paneli açılır ve sahip olur
+  grup('sahip-sil', {}, async (h, p) => {
+    await h.hesap(); await h.tap('Hesabı sil', -1, 900); await h.gor('sahiplik ekibin en eski üyesine geçer'); await h.tap('Devam et', -1, 900);
+    await h.yaz('Şifre', '12345678'); await h.tap('Hesabı sil', -1, 2500);
+    await p.locator('input').nth(0).fill('ekip@clinicapp.app'); await p.locator('input').nth(1).fill('12345678'); await p.keyboard.press('Enter'); await h.w(3500);
+    h.ok(!(await h.metin()).includes('Yüklenemedi'), 'üyenin paneli açılır'); await h.hesap(/^Klinik ve ekip/); await h.gor(/Sahip/, 'üye artık sahip');
+  });
+  // Açılışta liste okunamazsa kullanıcı çıkmaza girmez
+  grup('acilis-hata', { kim: null }, async (h, p) => {
+    const gir = async () => { await p.locator('input').nth(0).fill('uzman@clinicapp.app'); await p.locator('input').nth(1).fill('12345678'); };
+    await gir(); await p.evaluate(() => { window.__fail = ['clinician_me']; }); await p.keyboard.press('Enter'); await h.w(2500);
+    await h.gor('Yüklenemedi'); await p.evaluate(() => { window.__fail = []; }); await h.tap('Yeniden dene', -1, 2500);
+    h.ok(!(await h.metin()).includes('Yüklenemedi') && (await h.metin()).includes('Nazlı'), '"Yeniden dene" paneli açar', (await h.metin()).slice(0, 200));
+  });
 };
 module.exports.DENENMEYEN = DENENMEYEN;

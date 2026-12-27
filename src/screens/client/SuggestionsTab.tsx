@@ -237,7 +237,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       </View>
       <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; eklerse çocuğun listesine düşer.</Text>
       {!q && recRows.length > 0 && (
-        <View style={{ marginBottom: 6 }}>
+        <View style={{ marginTop: 10, marginBottom: 6 }}>
           <RecCard surface="plan" rows={recRows} onHide={hideRec} testID="plan-recs"
             info="Hedef davranışlardan, ailedeki adımların son 14 gününden ve önceki önerilerden bu cihazda hesaplanır." />
         </View>
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   meta: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, marginTop: 2 },
-  date: { fontSize: 11, color: colors.faint },
+  date: { fontSize: 12, color: colors.muted },
   routines: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   // hazır rutin kartı: kataloğun renk tonu (tint) kullanılmaz, beyaz kart (yeni görünüm: renk yalnız veride)
   routine: { borderRadius: radius.md, padding: 14, gap: 4, minHeight: 112 },

@@ -47,6 +47,8 @@ const block = (label: string, xs: string[]) => {
 const kindMarks = (kinds: LogKind[]) =>
   kinds.map((k) => `<span class="tur"><span style="color:${KIND[k].color}">${KIND[k].mark}</span>&nbsp;${esc(KIND[k].name)}</span>`).join('');
 // Bölüm başlığı ilk içerikle birlikte (Y5: başlık içeriğinden ayrılmaz)
+// iPhone ve iPad baskısı (WebKit) `break-after: avoid`e uymaz, başlık sayfa dibinde yalnız kalıyordu: başlık ve ilk içerik `.keep` kutusunda
+const keep = (html: string) => `<div class="keep">${html}</div>`;
 const section = (no: string, title: string, first: string, rest = '', extra = '') =>
   `<section class="bol"><div class="keep"><h2>${no ? `<span class="no">${esc(no)}</span> ` : ''}${esc(title)}</h2>${first}</div>${rest}${extra}</section>`;
 
@@ -555,7 +557,7 @@ table.say caption{caption-side:top;text-align:left;font-weight:700;font-size:9.5
 ol.kay{margin:0;padding-left:0;list-style:none;font-size:8.5pt;color:#2F3850}
 .yontem li{font-size:9pt;color:#2F3850}
 tr,li,.lst .row,.kbas,.lejant{break-inside:avoid;page-break-inside:avoid}
-.kart,.kart.tek .ust,.ozet,figure,.blok,.yorum,table,.ayr,footer.altb{break-inside:avoid;page-break-inside:avoid}
+.keep,.kart,.kart.tek .ust,.ozet,figure,.blok,.yorum,table,.ayr,footer.altb{break-inside:avoid;page-break-inside:avoid}
 p{orphans:3;widows:3;break-inside:avoid;page-break-inside:avoid}
 h1,h2,h3,h4,.lbl,.lejant{break-after:avoid;page-break-after:avoid}
 @media screen and (max-width:560px){
@@ -601,11 +603,11 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
 
   // Eylem planı (rapor.md §14): ilk sayfa tek başına yeter; özetin "Seansta" satırının yerine geçer
   const plan = view === 'u' ? actionPlan(t) : [];
-  const planHtml = plan.length ? `<section class="bol"><h2>Eylem planı</h2><table class="plan"><tr><th></th><th style="width:33%">Konu ve dayanak</th><th style="width:37%">Ne yapılacak</th><th>Ne zaman, neye bakılacak</th></tr>${
-    plan.map((p, i) => `<tr><td class="no">${i + 1}</td><td><b>${esc(p.topic)}</b><span class="dyn">${esc(p.basis)}</span></td><td>${esc(p.action)}<div class="dyn">${esc(p.who)}</div></td><td><b>${esc(longDate(p.on))}</b>${esc(p.check)}</td></tr>`).join('')}</table></section>` : '';
+  const planHtml = plan.length ? `<section class="bol"><div class="keep"><h2>Eylem planı</h2><table class="plan"><tr><th></th><th style="width:33%">Konu ve dayanak</th><th style="width:37%">Ne yapılacak</th><th>Ne zaman, neye bakılacak</th></tr>${
+    plan.map((p, i) => `<tr><td class="no">${i + 1}</td><td><b>${esc(p.topic)}</b><span class="dyn">${esc(p.basis)}</span></td><td>${esc(p.action)}<div class="dyn">${esc(p.who)}</div></td><td><b>${esc(longDate(p.on))}</b>${esc(p.check)}</td></tr>`).join('')}</table></div></section>` : '';
   const tables = view === 'u' ? numberTables(t) : [];
-  const numbers = tables.length ? `<section class="bol"><h2>Sayısal özet</h2>${tables.map((x) => `<table class="say"><caption>${esc(x.title)}</caption><tr>${x.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${
-    x.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>${x.note ? `<p class="dip">${esc(x.note)}</p>` : ''}`).join('')}</section>` : '';
+  const numbers = tables.length ? `<section class="bol">${tables.map((x, i) => keep(`${i ? '' : '<h2>Sayısal özet</h2>'}<table class="say"><caption>${esc(x.title)}</caption><tr>${x.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${
+    x.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>${x.note ? `<p class="dip">${esc(x.note)}</p>` : ''}`)).join('')}</section>` : '';
 
   const adequacy = view === 'u'
     ? `<div class="blok yeterlilik"><div class="lbl">Kayıt yeterliliği</div><div>${t.adequacy.badges.map((b) => `<span class="rozet">${esc(b)}</span>`).join('')}${
@@ -625,9 +627,9 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
 
   // Sayısal hedefler (rapor.md §15): yalnız uzman; hedef yoksa görünmez
   const goals = view === 'u' ? targetRows(t) : [];
-  const goalHtml = goals.length ? `<section class="bol"><h2>Sayısal hedefler</h2><table class="hdf"><tr>${TARGET_COLUMNS.map((x) => `<th>${esc(x)}</th>`).join('')}</tr>${
+  const goalHtml = goals.length ? `<section class="bol"><div class="keep"><h2>Sayısal hedefler</h2><table class="hdf"><tr>${TARGET_COLUMNS.map((x) => `<th>${esc(x)}</th>`).join('')}</tr>${
     goals.map((g) => `<tr><td><b>${esc(g.topic.title)}</b></td><td>${esc(g.start)}</td><td>${esc(g.now)}</td><td>${esc(g.goal)}</td><td>${esc(reviewText(g))}</td><td><b>${esc(statusText(g))}</b></td></tr>`).join('')
-  }</table><p class="dip">${esc(TARGET_NOTE)}</p></section>` : '';
+  }</table><p class="dip">${esc(TARGET_NOTE)}</p></div></section>` : '';
 
   let closing = '';
   if (view === 'u') {
@@ -641,12 +643,12 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
 
   const annex = view === 'u' && eks.length
     ? `<section class="ekler yeni"><h2>Ekler · Ayrıntılar</h2><p class="dip">Hafta numaraları: ${esc(t.weeks.map((w, k) => `${k + 1}: ${w.label}`).join(', '))}.</p>${
-      eks.map((e) => `<div class="ek"><h3>Ek ${e.n} · ${esc(e.title)}</h3>${e.details.map(detailHtml).join('')}</div>`).join('')}</section>`
+      eks.map((e) => `<div class="ek">${keep(`<h3>Ek ${e.n} · ${esc(e.title)}</h3>${e.details.slice(0, 1).map(detailHtml).join('')}`)}${e.details.slice(1).map(detailHtml).join('')}</div>`).join('')}</section>`
     : '';
   // Ölçüm, yöntem ve kaynaklar: yalnız uzman baskısında, tek yerde, en sonda (bölüm başına "Yöntem / Dayanak" satırı yok, 2 Aralık 2026)
-  const method = view === 'u' ? `<section class="yontem"><h2>Ölçüm, yöntem ve kaynaklar</h2>${
-    methodNotes(t).map((b) => `<h4>${esc(b.title)}</h4><ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<h4>Kaynaklar</h4><ol class="kay">${
-    refsFor(t).map(({ n, r }) => `<li>[${n}] ${esc(r)}</li>`).join('')}</ol></section>` : '';
+  const refs = refsFor(t).map(({ n, r }) => `<li>[${n}] ${esc(r)}</li>`);
+  const method = view === 'u' ? `<section class="yontem">${
+    methodNotes(t).map((b, i) => keep(`${i ? '' : '<h2>Ölçüm, yöntem ve kaynaklar</h2>'}<h4>${esc(b.title)}</h4><ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)).join('')}${keep(`<h4>Kaynaklar</h4><ol class="kay">${refs.slice(0, 2).join('')}</ol>`)}<ol class="kay">${refs.slice(2).join('')}</ol></section>` : '';
   const r2 = view === 'u' && o.prep ? `<div class="yeni">${buildPrepHtml(o.prep, o.child)}</div>` : '';
 
   return doc(`${t.title} – ${o.child}`, `${head}${part}${adequacy}${summary}${planHtml}${numbers}${s1}${s2}${s3}${s4}${s4b}${goalHtml}${closing}${footer}${annex}${method}${r2}`,
