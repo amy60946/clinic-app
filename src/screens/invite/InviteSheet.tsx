@@ -13,6 +13,7 @@ import {
   leftText, sendInviteEmail, emailReasonText, INVITE_HELP,
 } from '../../lib/invites';
 import { errorText } from '../../lib/errors';
+import { useOnce } from '../../lib/once';
 import { FAMILY_LIMIT_TEXT, PRO, FAMILY_LIMIT_TITLE } from '../../lib/billing';
 import { Modal } from '../../components/KeyboardSpace';
 
@@ -71,7 +72,8 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
     track('invite.email', { sent: r.sent, reason: r.reason ?? '' });
   };
 
-  const create = async () => {
+  const once = useOnce();   // art arda iki dokunuş iki davet ve iki e-posta göndermesin
+  const create = () => once('send', async () => {
     const to = email.trim();
     const who = parent.trim().replace(/\s+/g, ' ');
     if (!who) return Alert.alert('Ebeveynin adını ve soyadını yaz.');
@@ -102,14 +104,14 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
     } finally {
       setBusy(false);
     }
-  };
+  });
 
-  const resend = async () => {
+  const resend = () => once('send', async () => {
     if (!inv) return;
     setBusy(true);
     await send(inv.code);
     setBusy(false);
-  };
+  });
 
   // Yedek (yalnız e-posta gönderilemediyse): uzman kodu kendisi iletir
   const copyCode = async () => {

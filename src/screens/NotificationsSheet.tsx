@@ -7,6 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../theme';
 import { IconButton } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
+import { inWorkspace } from '../lib/notificationTap';
+import { nudgePermission } from '../lib/nudgeDevice';
 import { AppNotification, notificationChildren, pushEnabled, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
 import { coverScreen } from '../lib/errorLog';
 import { track, trackCover } from '../lib/track';
@@ -52,12 +54,13 @@ export const ago = (iso: string) => {
 
 // Bildirim kutusu (ParentApp'in Bildirimler ekranıyla aynı düzen). Ana ekrandan açılınca bütün danışanlar;
 // danışan ekranından açılınca yalnız o çocuğun bildirimleri (aynı ailenin diğer çocukları dahil edilmez).
-export default function NotificationsSheet({ visible, onClose, onOpen, childId, childName }: {
+export default function NotificationsSheet({ visible, onClose, onOpen, childId, childName, clinicId }: {
   visible: boolean;
   onClose: () => void;
   onOpen: (n: AppNotification) => void;
   childId?: string;
   childName?: string;
+  clinicId?: string | null;   // danışan sayfasında: yalnız seçili hesabın bildirimleri (aynı çocuk iki hesapta olabilir)
 }) {
   const { items, markRead, remove } = useNotifications();
   const [iosPush, setPush] = useState(true);
@@ -65,9 +68,13 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
   const push = Platform.OS === 'ios' ? iosPush : enabled;
   useEffect(() => (visible ? trackCover('notifications', { scope: childId ? 'child' : 'all' }) : undefined), [visible, childId]);
   useEffect(() => (visible ? coverScreen('notifications') : undefined), [visible]);
-  useEffect(() => { if (Platform.OS === 'ios') pushEnabled().then(setPush); }, []);
+  // Telefonun izni kapalıysa anahtar açık görünmez
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || !visible) return;
+    Promise.all([pushEnabled(), nudgePermission()]).then(([on, p]) => setPush(on && p !== 'denied')).catch(() => {});
+  }, [visible]);
 
-  const list = childId ? items.filter((n) => notificationChildren(n).includes(childId)) : items;
+  const list = childId ? items.filter((n) => notificationChildren(n).includes(childId) && inWorkspace(n, clinicId)) : items;
   const listUnread = list.filter((n) => !n.readAt).map((n) => n.id);
 
   const togglePush = async (on: boolean) => {

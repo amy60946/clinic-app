@@ -68,7 +68,7 @@ import ScreenGuard from '../components/ScreenGuard';
 import { markScreen } from '../lib/errorLog';
 import { supabase } from '../lib/supabase';
 import { CANCEL_FLOW_FLAG } from '../lib/cancelFlow';
-import { useStoreSubscription, openAppleSubscriptions } from '../lib/storeState';
+import { useStoreSubscription, storeIsHere, openAppleSubscriptions } from '../lib/storeState';
 import { BillingBanner } from './membership/StoreNotices';
 import { useNudges, NUDGES_FLAG, serverNudgesOn, nudgeTarget, syncNudgePref, primerDue, markNudgeOpened, clearNudges } from '../lib/nudges';
 import { NudgePrimer } from './NudgeParts';
@@ -120,6 +120,8 @@ export default function HomeScreen() {
   const stateRef = useRef(state);
   const [refreshing, setRefreshing] = useState(false);
   const [selected, setSelected] = useState<{ client: Client; tab: Tab; key: number; focus?: BehaviorFocus | null } | null>(null);
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
   const [attention, setAttention] = useState<Record<string, Attention> | null>(null);
   const [bell, setBell] = useState(false);
   const [plans, setPlansRaw] = useState(false);
@@ -202,7 +204,7 @@ export default function HomeScreen() {
   const ready = state.kind === 'ready' ? state : null;
   const unreadByChild = useMemo(() => unreadFor(ready?.me.clinic_id), [unreadFor, ready?.me.clinic_id]);
   // App Store'da ödeme sorunu: yalnız sahibe, ana ekranda tek satır (üyelik ekranında başlıklı)
-  const { sub: storeSub, refresh: refreshStoreSub } = useStoreSubscription(ready && ready.me.role === 'owner' ? ready.me.id : null, cancelFlow);
+  const { sub: storeSub, refresh: refreshStoreSub } = useStoreSubscription(ready && ready.me.role === 'owner' && storeIsHere(ready.me) ? ready.me.id : null, cancelFlow);
   // Hatırlatmalar: bayrak uzaktan ayar okununca belli olur (o âna kadar hiçbir şey planlanmaz ya da silinmez)
   useNudges(config.status === 'ok' ? localNudges : null,
     ready ? { me: ready.me, clients: ready.clients, signedUpAt: session?.user.created_at ?? ready.me.joined_at ?? null, noTraining: !trainingOn } : null,
@@ -535,12 +537,16 @@ export default function HomeScreen() {
     if (!ids.length) return;
     let st = stateRef.current;
     let c = st.kind === 'ready' ? st.clients.find((x) => ids.includes(x.child_id)) : undefined;
-    if (!c) {
+    // Paylaşım bitti bildirimi: eldeki liste bayat olabilir, bitmiş paylaşımın sayfası açılmaz (aile yeniden paylaştıysa açılır)
+    const ended = n.kind === 'clinic_revoked';
+    const wasOpen = !!c && selectedRef.current?.client.link_id === c.link_id;
+    if (!c || ended) {
       st = await load();
       c = st.kind === 'ready' ? st.clients.find((x) => ids.includes(x.child_id)) : undefined;
     }
     if (!c) {
       if (st.kind === 'loading') { pending.current = n; return; }
+      if (ended && wasOpen) return;   // açık sayfa kapanırken "Danışan artık listende değil" zaten yazıldı
       Alert.alert('Danışan bulunamadı', n.kind === 'clinic_revoked'
         ? 'Aile bu paylaşımı durdurdu; çocuğun verisine artık erişilemez.'
         : 'Bu çocuğun paylaşımı artık etkin değil.');
@@ -650,7 +656,7 @@ export default function HomeScreen() {
   const renderScreen = () => {
   if (state.kind === 'ready' && Array.isArray(legal) && legal.length > 0) {
     area = 'onboarding';
-    return <><LegalUpdateScreen docs={legal} onDone={setLegal} footer={accountLinks} />{legalSheets}</>;
+    return <><LegalUpdateScreen docs={legal} onDone={setLegal} footer={accountLinks} />{legalSheets}{wsSheet}</>;
   }
 
   // Deneme/üyelik bitti (ya da Bireysel pakette ekip üyesi): panel yerine üyelik ekranı

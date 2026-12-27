@@ -69,7 +69,8 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
   // Kartta yalnız süren adımlar: son 4 haftada (bugün dahil) en az bir planlı günü olanlar. Biten adım raporda kalır.
   const from = addDays(today, -28);
   // Yeni eklenip ilk planlı günü henüz gelmemiş adım da kartta (kullanıcı kararı 15 Aralık 2026: "Planlı gün yok · İlk planlı gün: …")
-  const soon = (t: TTask) => t.start_date >= from && Array.from({ length: 60 }, (_, i) => addDays(today, i + 1)).some((d) => occursOn(t, d));
+  // ve ayda bir gelen adım: planlı günü 28 günün dışında kalan ay sonlarında karttan düşmez (27 Aralık 2026)
+  const soon = (t: TTask) => Array.from({ length: 60 }, (_, i) => addDays(today, i + 1)).some((d) => occursOn(t, d));
   const active = tasks.filter((t) => { for (let d = from; d <= today; d = addDays(d, 1)) if (occursOn(t, d)) return true; return soon(t); });
   const R = trend?.routines ?? null;
   const rowOf = new Map((R?.steps ?? []).map((s) => [s.id, s]));

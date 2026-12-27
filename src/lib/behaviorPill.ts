@@ -4,6 +4,7 @@
 // (ortalama ya da puan yazılmaz). Kısa veride yön iddiası yok: renk yalnız iki dönemde de en az 3 olay ve %30 fark varken.
 // Literatür: tek-denekli tasarımda bir evre için en az 3 ölçüm (WWC, Kratochwill ve ark. 2010); burada "ön bulgu".
 import { addDays } from './metrics.ts';
+import { trDay } from './sessionCore.ts';
 import { possLoc, q } from './trendText.ts';
 import { countShift } from './trendCore.ts';
 import { stripEvents, type BehaviorStrip } from './behaviorStrip.ts';
@@ -21,7 +22,7 @@ export type BehaviorPill = {
 const WINDOW = 14;
 const MIN = 3;            // bir dönemde yorum için en az olay / tepki
 const SHIFT = 0.3;        // renkli yön için iki dönem arası en az göreli fark
-const day = (iso: string) => iso.slice(0, 10);
+const day = trDay;   // şeritle aynı gün: Türkiye saati
 const ALPHA = 0.05;
 
 // strip (HD1, 15 Aralık 2026): verilirse sayılar, dönem ve renk kartla aynı kaynaktan gelir (tamamlanmış son 14 gün, bugün

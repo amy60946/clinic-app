@@ -86,9 +86,13 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
     if (i < 0 || i >= N) return;
     scroller.current?.scrollTo({ x: i * pw, animated: reduce === false });
     setIndex(i);
+    moving.current = { to: i, until: Date.now() + 800 };
   };
+  // Düğmeyle geçerken kaydırmanın ara konumları adımı geri almasın (iki kez hızlı "İleri")
+  const moving = useRef({ to: 0, until: 0 });
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / Math.max(1, pw));
+    if (i !== moving.current.to && Date.now() < moving.current.until) return;
     if (i !== index && i >= 0 && i < N) setIndex(i);
   };
   // kapanış: hangi adımda ve nasıl (atla / bitir / örnek aile)
@@ -172,7 +176,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
   const pager = (
     <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setBox({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })}
       aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32} style={{ flex: 1 }}>
+      <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} onScrollBeginDrag={() => { moving.current.until = 0; }} scrollEventThrottle={32} style={{ flex: 1 }}>
         {STEPS.map((s) => (
           <View key={s.id} style={{ width: pw, overflow: 'hidden' }}>
             <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (wideScene ? styles.pageHomeWide : styles.pageHome), twoPane && styles.pageWide]}>

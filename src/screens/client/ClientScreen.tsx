@@ -20,7 +20,7 @@ import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib
 import { Client, ClientData, ClinicianMe, Member, revokeLink } from '../../lib/clinic';
 import { useCached } from '../../lib/cached';
 import { MAX_WEEKS, clientKey, loadClientFor, dropClient } from '../../lib/clientCache';
-import { getTrendSource, prefetchTrendSource } from '../../lib/trendData';
+import { getTrendSource, prefetchTrendSource, staleTrendSource } from '../../lib/trendData';
 import TeamAccessSheet from './TeamAccessSheet';
 import { isoDate } from '../../lib/metrics';
 import { SummaryTab } from './ObservationTabs';
@@ -229,11 +229,13 @@ export default function ClientScreen({
   useEffect(() => {
     if (decided === seenDecided.current) return;
     seenDecided.current = decided;
+    staleTrendSource(client.link_id);
     load();
   }, [decided, load]);
 
   const refresh = async () => {
     setRefreshing(true);
+    staleTrendSource(client.link_id);   // Rutin, Gelişim ve Rapor da taze okusun
     await load();
     setRefreshing(false);
   };
@@ -553,7 +555,7 @@ export default function ClientScreen({
       )}
       {!sample && (
         <NotificationsSheet
-          visible={bell} onClose={() => setBell(false)} childId={client.child_id} childName={client.child_name}
+          visible={bell} onClose={() => setBell(false)} childId={client.child_id} childName={client.child_name} clinicId={me.clinic_id}
           onOpen={(n) => {
             setBell(false);
             // Bu danışanın bildirimi: ilgili bölüme geç; başka danışan ya da ekip: ana ekran yönlendirir

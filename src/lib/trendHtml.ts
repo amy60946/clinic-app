@@ -137,7 +137,7 @@ function hdHtml(c: BehaviorCard, d: DailySeries, today: string): string {
 
 function behaviorCardHtml(c: BehaviorCard, t: TrendReport, view: 'u' | 'a', ekRef: (title: string, details: Detail[]) => string): string {
   const head = `<div class="kbas"><div class="kad"><h3>${esc(c.title)}</h3><div class="alt">Hedef davranış (${view === 'u' ? 'uzmanın' : 'uzmanınızın'} tanımı)${kindMarks(c.kinds)}</div></div>${view === 'a' && familyShort(t) ? '' : chip(c.tag)}</div>${view === 'u' ? `<p class="tanim"><b>Tanım:</b> ${c.definition ? esc(c.definition) : 'gözlenebilir tanım yazılmamış; neyin olay sayıldığı açıklamaya eklenmeli.'}</p>` : ''}`;
-  const dly = c.daily;
+  const dly = view === 'u' ? c.daily : null;   // aileye haftalık veri gider
   const advice = dly?.advice ? [...c.advice, dly.advice] : c.advice;   // ekrandakiyle aynı (TrendView)
   const fig = dly
     ? `${hdHtml(c, dly, t.today)}${

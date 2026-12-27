@@ -102,7 +102,8 @@ const fail = (e: any): StoreResult => {
 };
 
 // Üyelik hangi klinik için: webhook bu niteliği okur (satın almayla birlikte RevenueCat'e gider)
-const tagClinic = (clinicId: string) => Purchases.setAttributes({ clinic_id: clinicId }).catch(() => {});
+// Yazılamazsa işlem durur: üyelik önceki hesaba yazılmasın
+const tagClinic = (clinicId: string) => Purchases.setAttributes({ clinic_id: clinicId });
 
 // opening: mağazanın ödeme penceresi açılmadan hemen önce (ürün bulunamadıysa çağrılmaz)
 export async function storePurchase(userId: string, productId: string, clinicId: string, opening?: () => void): Promise<StoreResult> {

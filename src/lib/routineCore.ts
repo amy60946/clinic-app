@@ -22,8 +22,11 @@ export const agesText = (ages: AgeGroup[]) => {
   const order: AgeGroup[] = ['K', 'A', 'B', 'C'];
   const s = [...ages].sort((a, b) => order.indexOf(a) - order.indexOf(b));
   if (s.length === 1) return `${AGE_LABEL[s[0]]} yaş`;
-  const lo = AGE_LABEL[s[0]].split(/[–\s]/)[0];
   const last = s[s.length - 1];
+  // Aradaki yaş grubu seçilmemişse aralık yazılmaz
+  if (order.indexOf(last) - order.indexOf(s[0]) !== s.length - 1) return `${s.map((a) => AGE_LABEL[a]).join(', ')} yaş`;
+  if (s[0] === 'K') return `${AGE_LABEL[last].split('–').pop()} ve altı yaş`;
+  const lo = AGE_LABEL[s[0]].split('–')[0];
   return last === 'C' ? `${lo}+ yaş` : `${lo}–${AGE_LABEL[last].split('–').pop()} yaş`;
 };
 

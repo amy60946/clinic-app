@@ -10,7 +10,7 @@ import {
   type Session, type SessionRecord, type Room, type Availability, type SessionSettings, feeText } from '../../lib/sessionCore';
 import { SessionsNotInstalled } from '../../lib/sessions';
 import { useCached } from '../../lib/cached';
-import { linkSessionsKey, loadLinkSessionsFull, SESSION_STATIC_KEY, loadSessionStatic, type LinkSessions, type SessionStatic } from '../../lib/clientCache';
+import { dataFrom, linkSessionsKey, loadLinkSessionsFull, SESSION_STATIC_KEY, loadSessionStatic, type LinkSessions, type SessionStatic } from '../../lib/clientCache';
 
 const NO_RECORDS: Record<string, SessionRecord> = {};
 const NO_ROOMS: Room[] = [];
@@ -57,9 +57,10 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
     return asc.map((x) => {
       const d = trDay(x.starts_at);
       const from = prevDone ?? addDays(d, -14), to = addDays(d, -1);
-      const o = Date.parse(x.starts_at) <= now.getTime() && to >= from ? observations(data.tasks, data.completions, from, to) : null;
+      const o = Date.parse(x.starts_at) <= now.getTime() && to >= from && from >= dataFrom(trDay(now.toISOString())) ? observations(data.tasks, data.completions, from, to) : null;
       const abc = data.abc.filter((e) => { const z = trDay(e.occurred_at); return z >= from && z <= to; }).length;
       if (x.status === 'done') prevDone = d;
+      // verisi okunmamış eski aralıkta oran yazılmaz ("%0" değil)
       return { x, rate: o?.rate ?? null, abc: o ? abc : null };
     }).reverse();
   }, [sessions, data]); // eslint-disable-line react-hooks/exhaustive-deps
