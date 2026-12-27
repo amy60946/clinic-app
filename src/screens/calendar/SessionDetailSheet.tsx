@@ -76,7 +76,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const [record, setRecord] = useState<SessionRecord | null>(null);
   const [recState, setRecState] = useState<'loading' | 'ok' | 'error'>('loading');   // okunana kadar not alanları kapalı
   const seed = useRef<RecordPatch>({});   // kayıt yokken ekranda duran hazır gündem
-  const [pending, setPending] = useState<{ title: string }[]>([]);   // ebeveyn kararı bekleyen öneriler (seans öncesi özet)
+  const [pending, setPending] = useState<{ title: string }[] | null>(null);   // ebeveyn kararı bekleyen öneriler (seans öncesi özet); null: okunuyor
   const [loadErr, setLoadErr] = useState('');
   const [status, setStatus] = useState(session.status);
   const [attendees, setAttendees] = useState<string[]>([]);
@@ -159,7 +159,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
       const dataP = client ? loadClientData(client.child_id, from) : null;
       if (client && dataP) {
         prefetchTrendSource(client.link_id, client.child_id, today);
-        listSuggestions(client.link_id).then((l) => { if (alive.current) setPending(l.filter((x) => x.status === 'pending').map((x) => ({ title: x.title }))); }).catch(() => {});
+        listSuggestions(client.link_id).then((l) => { if (alive.current) setPending(l.filter((x) => x.status === 'pending').map((x) => ({ title: x.title }))); }).catch(() => { if (alive.current) setPending((v) => v ?? []); });
       }
       const [ls, d] = await Promise.all([client ? loadLinkSessions(client.link_id) : Promise.resolve([] as Session[]), dataP]);
       setLinkSessions(ls);
@@ -190,10 +190,11 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
     if (!client || !data) return null;
     const declines = observations(data.tasks, data.completions, addDays(today, -21), addDays(today, -1)).declineReasons;
     const top = (Object.entries(declines) as [keyof typeof DECLINE_LABELS, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])[0];
-    return prepSummary(session, linkSessions, data, { pending, declineTop: top ? DECLINE_LABELS[top[0]] : null }, now);
+    return prepSummary(session, linkSessions, data, { pending: pending ?? [], declineTop: top ? DECLINE_LABELS[top[0]] : null }, now);
   }, [client, data, linkSessions, pending, session]); // eslint-disable-line react-hooks/exhaustive-deps
   // kayıtta gündem yoksa özetin gündemiyle başlar
-  useEffect(() => { if (prep && recState === 'ok' && !record && !saved && !agenda.length) { setAgenda(prep.agenda); seed.current = { agenda: prep.agenda }; } }, [prep, recState]); // eslint-disable-line react-hooks/exhaustive-deps
+  // öneriler de okununca bir kez: gündem hangi okumanın önce bittiğine göre değişmesin
+  useEffect(() => { if (prep && pending && recState === 'ok' && !record && !saved && !agenda.length) { setAgenda(prep.agenda); seed.current = { agenda: prep.agenda }; } }, [prep, pending, recState]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const change = async (next: 'done' | 'no_show') => {
     if (!canMarkDone(session.starts_at, new Date())) {
