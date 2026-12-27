@@ -136,7 +136,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                 autoCorrect={false} maxLength={160} />
               <Text style={styles.small}>Bu adrese senin adına davet e-postası gider; çocuğun adı e-postada yer almaz. Aile yanıtlarsa yanıt senin e-posta adresine gelir. Daveti yalnız tanıdığın ve hizmet verdiğin aileye gönder.</Text>
               <Label>Çocuğun adı (isteğe bağlı)</Label>
-              <Input accessibilityLabel="Çocuğun adı (isteğe bağlı)" value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} />
+              <Input accessibilityLabel="Çocuğun adı (isteğe bağlı)" value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} autoCapitalize="words" autoCorrect={false} />
               <Label>Yaş grubu (isteğe bağlı)</Label>
               <Segmented options={[{ id: 'none' as const, label: 'Belirtme' }, ...CHILD_AGE_GROUPS]} value={childAge} onChange={setChildAge} />
               <InfoText small text="Yalnız daveti kabul eden ebeveyn görür. Sağlık bilgisi yazma."

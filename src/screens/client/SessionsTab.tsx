@@ -124,7 +124,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
               </View>
               {asked.has(x.id) && <Text style={[s.small, { color: colors.amber, fontWeight: '600' }]}>Aile yeni saat öneriyor</Text>}
               <Text style={s.small}>
-                {[x.status === 'done' && (hasNote(records[x.id]) ? 'Not yazıldı' : 'Not yok'), x.family_response && RESPONSE_LABEL[x.family_response],
+                {[x.status === 'done' && (hasNote(records[x.id]) ? 'Not yazıldı' : 'Not yok'), x.family_response && x.status === 'planned' && !asked.has(x.id) && RESPONSE_LABEL[x.family_response],
                   rate !== null && `arada evde: rutin\u00a0%${rate}`, abc !== null && `${abc}\u00a0davranış kaydı`].filter(Boolean).join(', ')}
               </Text>
             </View>

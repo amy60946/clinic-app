@@ -243,7 +243,7 @@ export default function SettingsScreen({
         return (
           <>
             <Label>Adın soyadın</Label>
-            <Input value={name} onChangeText={setName} placeholder="Adın soyadın" maxLength={80} autoComplete="name" />
+            <Input value={name} onChangeText={setName} placeholder="Adın soyadın" maxLength={80} autoComplete="name" autoCapitalize="words" autoCorrect={false} />
             <Label>Unvanın</Label>
             <Input accessibilityLabel="Unvanın" value={title} onChangeText={setTitle} placeholder="Ör. Klinik Psikolog" maxLength={80} />
             <Text style={[styles.small, { marginTop: 8 }]}>Aileler bu ad ve unvanı davet e-postasında ve Moyo › Uzmanım'da görür.</Text>
@@ -263,7 +263,7 @@ export default function SettingsScreen({
                 {owner ? (
                   <>
                     <Label>Kliniğin adı</Label>
-                    <Input value={clinic} onChangeText={setClinic} placeholder="Kliniğin adı" maxLength={120} />
+                    <Input value={clinic} onChangeText={setClinic} placeholder="Kliniğin adı" maxLength={120} autoCapitalize="words" autoCorrect={false} />
                     <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
                       <SmallButton label="Klinik adını kaydet" onPress={saveClinic} busy={busy === 'clinic'} />
                     </View>
@@ -289,7 +289,7 @@ export default function SettingsScreen({
                 ) : (
                   <Card style={{ gap: 8, marginTop: 12 }}>
                     <Text style={styles.rowTitle}>Kendi kliniğini kur</Text>
-                    <Input value={newClinic} onChangeText={setNewClinic} placeholder="Kliniğin adı" maxLength={120} />
+                    <Input value={newClinic} onChangeText={setNewClinic} placeholder="Kliniğin adı" maxLength={120} autoCapitalize="words" autoCorrect={false} />
                     <Text style={styles.small}>Sahibi sen olursun; uzmanları kişisel kodlarıyla ekibine eklersin. Klinik ayrı bir ekip hesabı olur, bireysel hesabın ayrı kalır.</Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       <SmallButton label="Kur" onPress={foundClinic} busy={busy === 'found'} />

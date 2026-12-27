@@ -54,6 +54,7 @@ module.exports = (grup, day) => {
     await h.danisan('Nazlı', 'Ev Rutinleri'); await h.gor('Aile yeni saat öneriyor', 'üst şerit saat önerisini söylüyor'); await h.tap('Aile yeni saat öneriyor', 0, 1200);
     const sira = await h.db('db.clinic_sessions.filter((x) => x.status === "planned" && x.link_id && x.starts_at > new Date().toISOString()).sort((x, y) => x.starts_at.localeCompare(y.starts_at)).findIndex((x) => (db.clinic_session_requests || []).some((r) => r.session_id === x.id))');
     const satir = h.vis(/^Aile yeni saat öneriyor$/); h.ok(await satir.count() >= 1, 'seans listesinde öneri satırda yazıyor, "Dahasını göster"e dokunmadan', await satir.count());
+    h.ok(!(await h.vis('Aile gelecek').count()), 'öneri açıkken satırda eski yanıt ("Aile gelecek") yazmıyor');
     if (await h.vis(/^Dahasını göster/).count()) await h.tap(/^Dahasını göster/); await h.tap(/^15:00–15:45$/, sira, 1200);
     await h.gor('Aile yeni saat öneriyor'); await h.tap('Eski saat kalsın', -1, 1500); h.ok(!(await istek()).some((x) => x.s === 'open' || x.s === 'pending'), 'yanıt yazıldı', await istek());
   });

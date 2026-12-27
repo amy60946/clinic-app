@@ -261,9 +261,9 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
         <Input value={teamCode} onChangeText={(t) => setTeamCode(t.toUpperCase())} placeholder="Kod (klinik sahibinden, 8 karakter)"
           autoCapitalize="characters" autoCorrect={false} maxLength={8} />
       )}
-      <Input value={name} onChangeText={setName} placeholder="Adın soyadın" autoComplete="name" textContentType="name" />
+      <Input value={name} onChangeText={setName} placeholder="Adın soyadın" autoComplete="name" textContentType="name" autoCapitalize="words" autoCorrect={false} />
       <Input value={title} onChangeText={setTitle} placeholder="Unvanın (ör. Klinik Psikolog)" />
-      {clinic && <Input value={clinicName} onChangeText={setClinicName} placeholder="Kliniğinin adı" />}
+      {clinic && <Input value={clinicName} onChangeText={setClinicName} placeholder="Kliniğinin adı" autoCapitalize="words" autoCorrect={false} />}
       {!google && (
         <>
           <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"

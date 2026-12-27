@@ -470,7 +470,7 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
         </View>
       ) : (
         <View key={i} style={[s.row, { alignItems: 'flex-start' }]}>
-          <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start' }]}
+          <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start', paddingVertical: 6 }]}
             accessibilityRole="checkbox" aria-checked={a.done}>
             <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.ink} />
             <View style={{ flex: 1 }}>
