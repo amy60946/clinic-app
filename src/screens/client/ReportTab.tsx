@@ -6,7 +6,7 @@ import { View, Text, TextInput, Alert, Platform, Pressable, StyleSheet } from 'r
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { colors, radius, glass, shadow } from '../../theme';
-import { Card, Label, Cta, SmallButton, Empty, Segmented } from '../../components/ui';
+import { Card, Label, Cta, SmallButton, Empty } from '../../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet from '../../components/BottomSheet';
 import { progressNote } from '../../lib/progressNote';
@@ -31,8 +31,6 @@ import { printReport } from '../../lib/printHtml';
 // yerine geçer (rapor.md §10.1 önerisi); ilerleme notu altta "Not oluştur" olarak kalır. Hesap cihazda (trendCore.ts),
 // yazdırma statik HTML (trendHtml.ts; web'de betiksiz iframe, iPad'de expo-print), aileye içerik biçimi v1, grafiksiz (§6.2).
 
-// Uzman | Aile görünümü seçimi şimdilik gizli (kullanıcı kararı 7 Aralık 2026); true yapınca geri gelir
-const FAMILY_VIEW = false;
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const dayText = (iso: string, year = true) => {
@@ -62,7 +60,6 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
   // (kullanıcı kararı 15 Aralık 2026). Haftalık görünüm 4 haftalık veriyle açılır; o zamana dek hafta seçenekleri soluk.
   const [sel, setSel] = useState<'days' | number | null>(null);
   const [locked, setLocked] = useState(false);
-  const [view, setView] = useState<'u' | 'a'>('u');
   const [pick, setPick] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [example, setExample] = useState(false);
@@ -114,9 +111,9 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
     if (!t || halted) return;
     setBusy(true);
     try {
-      track('report.print', { report: 'trend', view });
+      track('report.print', { report: 'trend', view: 'u' });
       await printReport(buildTrendHtml(t, {
-        view, child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
+        view: 'u', child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
         prepared: today, partial, clinicianNote: clinicianNote.trim() || undefined, familyNote: familyNote.trim() || undefined,
       }));
       emit('report_action');
@@ -236,7 +233,6 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
         {mode !== 'days' && !!t && t.requested > t.n && (
           <Text style={styles.small} testID="report-data-note">{`Veri ${t.n} hafta: grafikler yalnız veri olan haftaları gösterir.`}</Text>
         )}
-        {FAMILY_VIEW && <Segmented options={[{ id: 'u', label: 'Uzman' }, { id: 'a', label: 'Aile görünümü' }]} value={view} onChange={setView} />}
       </View>
 
       {stale && src.state === 'ok' && (
@@ -251,13 +247,13 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
         : (
           <>
             {partial && <Text style={styles.partial} accessibilityRole="header" testID="report-partial">Verisi 4 haftadan az olan konular</Text>}
-            <TrendView t={t} view={view} partial={partial} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />
+            <TrendView t={t} view="u" partial={partial} onJump={jump} onSection={(n, node) => { secs.current[n] = node; }} strategyPick={setPick} />
           </>
         )}
 
-      {t && view === 'u' && src.state === 'ok' && <TargetsCard t={t} link={client} readOnly={data.sample || halted} onChanged={() => { load(true); refreshTopics?.(); }} />}
+      {t && src.state === 'ok' && <TargetsCard t={t} link={client} readOnly={data.sample || halted} onChanged={() => { load(true); refreshTopics?.(); }} />}
 
-      {t && view === 'u' && (
+      {t && (
         <>
           <Label>Uzman yorumu</Label>
           <Card style={{ gap: 8 }}>
