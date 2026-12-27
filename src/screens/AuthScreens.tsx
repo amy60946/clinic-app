@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, KeyboardAvoidingV
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass, pageBg } from '../theme';
+import { isHiddenEmail } from '../lib/platformRules';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
 import * as Linking from 'expo-linking';
 import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
@@ -105,7 +106,7 @@ function GoogleMark() {
 
 // Boş ya da Apple'ın gizlediği adres kişiye bir şey anlatmaz
 const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }) => {
-  const who = !email || /@privaterelay\.appleid\.com$/i.test(email) ? 'Seçtiğin hesap' : email;
+  const who = !email || isHiddenEmail(email) ? 'Seçtiğin hesap' : email;
   return kind === 'parent'
     ? `${who} Moyo'da ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Moyo Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
     : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@moyoapp.com.tr adresine yaz.`;

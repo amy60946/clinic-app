@@ -11,6 +11,7 @@ import { versionLess } from './version';
 // Sunucu fonksiyonu yoksa ya da okunamazsa uygulama hiçbir şey olmamış gibi çalışır.
 export type ClientConfig = {
   minVersion: string | null;
+  iosStoreUrl: string | null;   // "Güncelleme gerekli" düğmesinin adresi (mağazada yayınlanınca panelden)
   maintenance: boolean;
   banner: string | null;
   flags: Record<string, boolean>;
@@ -22,7 +23,7 @@ export const BEHAVIOR_LOG_TYPES_FLAG = 'behavior_log_types';
 // Aileye giden raporda grafik, içerik biçimi v2 (ortak rapor.md §6.3, admin.md). Tanımsızsa kapalı: v1 (tablolar) gider.
 // Eski Moyo v2 bölümünü göstermediği için v2'yi çizen Moyo mağazada yayına girince açılır.
 export const REPORT_V2_FLAG = 'report_content_v2';
-const EMPTY: ClientConfig = { minVersion: null, maintenance: false, banner: null, flags: {} };
+const EMPTY: ClientConfig = { minVersion: null, iosStoreUrl: null, maintenance: false, banner: null, flags: {} };
 
 export const appVersion = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '0';
 
@@ -50,6 +51,7 @@ export function ClientConfigProvider({ children }: { children: React.ReactNode }
     const app = (data as any).app ?? {};
     setCfg({
       minVersion: typeof app.min_version === 'string' ? app.min_version : null,
+      iosStoreUrl: typeof app.ios_store_url === 'string' ? app.ios_store_url : null,
       maintenance: app.maintenance === true,
       banner: typeof app.banner === 'string' && app.banner.trim() ? app.banner.trim() : null,
       flags: (data as any).flags ?? {},

@@ -5,13 +5,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../theme';
 import { Cta, LinkText } from '../components/ui';
 import { useClientConfig, appVersion } from '../lib/clientConfig';
+import { updateStore } from '../lib/platformRules';
 
 // Yönetim panelinin uygulama ayarı (client_config): bakım modu ve zorunlu güncelleme paneli kapatır.
-// App Store bağlantısı uygulama mağazada yayınlanınca EXPO_PUBLIC_APP_STORE_URL ile verilir.
-const STORE_URL = process.env.EXPO_PUBLIC_APP_STORE_URL;
+// App Store adresi uygulama mağazada yayınlanınca panelden (`app.clinic` → ios_store_url) ya da EXPO_PUBLIC_APP_STORE_URL ile verilir.
 
 export default function ConfigGate({ children, onSignOut }: { children: React.ReactNode; onSignOut: () => void }) {
-  const { maintenance, needsUpdate, minVersion, reload } = useClientConfig();
+  const { maintenance, needsUpdate, minVersion, iosStoreUrl, reload } = useClientConfig();
   const [busy, setBusy] = useState(false);
   const retry = async () => { setBusy(true); await reload(); setBusy(false); };
 
@@ -26,15 +26,16 @@ export default function ConfigGate({ children, onSignOut }: { children: React.Re
   }
   if (needsUpdate) {
     const web = Platform.OS === 'web';
+    const store = updateStore(Platform.OS, iosStoreUrl ?? process.env.EXPO_PUBLIC_APP_STORE_URL);
     return (
       <Blocker icon="arrow-up-circle-outline" title="Güncelleme gerekli"
         text={web
           ? 'Moyo Mercek\'in yeni bir sürümü var. Devam etmek için sayfayı yenile.'
-          : `Bu sürüm (${appVersion}) artık desteklenmiyor; en az ${minVersion} gerekli. ${STORE_URL ? 'App Store\'dan güncelle.' : 'App Store ya da TestFlight\'tan güncelle.'}`}>
+          : `Bu sürüm (${appVersion}) artık desteklenmiyor; en az ${minVersion} gerekli. ${store.text}`}>
         {web ? (
           <Cta label="Sayfayı yenile" onPress={() => window.location.reload()} />
-        ) : STORE_URL ? (
-          <Cta label="App Store'da aç" onPress={() => Linking.openURL(STORE_URL)} />
+        ) : store.url ? (
+          <Cta label={store.button} onPress={() => { Linking.openURL(store.url!).catch(() => {}); }} />
         ) : null}
         <LinkText onPress={retry}>Tekrar kontrol et</LinkText>
       </Blocker>
