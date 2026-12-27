@@ -175,7 +175,7 @@ function planRows(t: TrendReport): PlanRow[] {
   if (t.mode === 'weeks' && hollow >= 2) { why.push(`${cap(cnt(hollow))} haftada 4 günden az işlem var.`); what.push('Kaydın aksadığı günleri ve nedenini sorun.'); }
   const empty = t.behaviors.reduce((s, c) => s + (c.daily?.count.empty ?? 0), 0);
   if (t.mode === 'days' && empty && !why.length) { why.push('Bazı günlerde kayıt yok.'); what.push('Olay olmayan günde "Bugün olmadı" işaretlensin.'); }
-  const empty0 = t.emptyBehaviors.filter((x) => x.includes('kayıt yok')).length;
+  const empty0 = t.emptyAsk;   // dönemden sonra eklenen ve ebeveyn kaydı kapalı olan sorulmaz
   if (empty0) { why.push(`${cap(cnt(empty0))} hedef davranışta bu dönemde kayıt yok.`); what.push('Davranış olmadı mı, kaydedilmedi mi, sorun.'); }
   if (why.length) record.push({ kind: 'record', topic: 'Kayıt', section: 1, basis: why.join(' '), action: what.join(' '), who: 'Uzman ve aile, seansta', on: in2, check: 'Bu eksikler tamamlandı mı?' });
 

@@ -1,5 +1,6 @@
 // Yeni başlayan konular (hata düzeltmeleri 27 Aralık 2026): bu hafta başlayan konu gün görünümünde görünür; seans hazırlığı
 // izlenmeyen dönemi 0 olay saymaz, ara günlere planlı adımı atlamaz, "Bugün olmadı"yı kayıt sayar.
+import { actionPlan } from '../src/lib/reportPlan.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDayView, buildTrend } from '../src/lib/trendCore.ts';
@@ -32,7 +33,17 @@ test('eski konunun yanında bu hafta başlayan davranış haftalık raporda yine
   const old = behavior('2026-09-01', { id: 'b0', title: 'Bağırma' });
   const t = buildTrend(input({ behaviors: [old, behavior('2026-12-21')], incidents: [incident('2026-12-22'), { ...incident('2026-12-10'), behavior_id: 'b0' }] }));
   assert.deepEqual(t.behaviors.map((b) => b.id), ['b0']);
-  assert.match(t.emptyBehaviors[0], /^Vurma: bu dönemde kayıt yok/);
+  assert.equal(t.emptyBehaviors[0], "Vurma: 21 Aralık'ta eklendi; bu dönem 20 Aralık'ta bitiyor");
+  assert.equal(t.emptyAsk, 0);
+});
+
+test('kaydı olmayan hedef davranış: yalnız kaydı olabilecek olan sorulur', () => {
+  const old = behavior('2026-09-01', { id: 'b0', title: 'Bağırma' });
+  const ask = (b) => { const t = buildTrend(input({ behaviors: [old, b], incidents: [{ ...incident('2026-12-10'), behavior_id: 'b0' }] })); return [t.emptyAsk, actionPlan(t).some((x) => /kaydedilmedi mi, sorun/.test(x.todo ?? JSON.stringify(x)))]; };
+  assert.deepEqual(ask(behavior('2026-10-01')), [1, true]);
+  assert.deepEqual(ask(behavior('2026-10-01', { parent_logging: false })), [0, false]);   // ebeveyn kaydı kapalı: aile yazamaz
+  assert.deepEqual(ask(behavior('2026-12-18')), [0, false]);   // dönemin son üç gününde eklendi
+  assert.deepEqual(ask(behavior('2026-12-24')), [0, false]);   // dönemden sonra eklendi
 });
 
 test('hazırlık: önceki dönemde izlenmeyen yeni davranış "arttı" olmaz', () => {

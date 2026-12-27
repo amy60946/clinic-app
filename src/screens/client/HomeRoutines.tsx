@@ -16,7 +16,7 @@ import type { ClientCtx } from './ClientScreen';
 import RoutineInsights from './RoutineInsights';
 import SampleDataWindow, { SampleDataButton } from './SampleDataWindow';
 import { sampleClient } from '../../lib/sample';
-import SuggestionsTab from './SuggestionsTab';
+import SuggestionsTab, { sentCount } from './SuggestionsTab';
 import { PickBar, PickBarState } from './StepPicker';
 import { listSuggestions } from '../../lib/clinic';
 import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
@@ -222,7 +222,7 @@ function SampleRoutines({ ctx }: { ctx: ClientCtx }) {
 
 // "Önerdiklerin (n)" sayısı pencere açılmadan da görünsün
 function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => void }) {
-  useEffect(() => { listSuggestions(ctx.client.link_id).then((x) => onCount(x.length)).catch(() => {}); }, [ctx.client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { listSuggestions(ctx.client.link_id).then((x) => onCount(sentCount(x))).catch(() => {}); }, [ctx.client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 

@@ -291,7 +291,7 @@ export default function ClientScreen({
   // Geniş düzen: ad ve bilgiler soldaki bölüm kartında; menü kapalıyken başlıkta
   const stripOn = !!ctx && !sample && (bar || tab !== 'sessions');
   const strip = (inline: boolean) => (
-    <SessionStrip linkId={client.link_id} reloadKey={stripKey} style={inline ? { marginBottom: 0, flex: 1, minHeight: 56 } : undefined}
+    <SessionStrip linkId={client.link_id} reloadKey={stripKey} style={inline ? { marginBottom: 0, flex: 1, minHeight: 56 } : bar && tab !== 'summary' && tab !== 'report' ? { marginBottom: 0 } : undefined}
       onOpen={() => { if (bar) setSessionsOpen(true); else go('sessions'); track('client.sessions_strip', { wide: !bar }); }} />
   );
   const header = bar ? null : (

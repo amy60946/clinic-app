@@ -159,7 +159,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
 
   const [loaded, setLoaded] = useState(false);
   const load = useCallback(() => {
-    listSuggestions(client.link_id).then((x) => { setItems(x); onCount?.(x.length); }).catch((e) => Alert.alert('Öneriler yüklenemedi', errorText(e)))
+    listSuggestions(client.link_id).then((x) => { setItems(x); onCount?.(sentCount(x)); }).catch((e) => Alert.alert('Öneriler yüklenemedi', errorText(e)))
       .finally(() => setLoaded(true));
   }, [client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load]);
@@ -310,7 +310,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
 
       {showSent && (<>
       {/* pencerede sekme adı zaten "Önerdiklerin (n)": başlık yalnız iki bölüm alt alta gösterilirken */}
-      {section !== 'sent' && <Label>{`Önerdiklerin (${items?.length ?? 0})`}</Label>}
+      {section !== 'sent' && <Label>{`Önerdiklerin (${sentCount(items ?? [])})`}</Label>}
       {!items ? <ActivityIndicator color={colors.ink} /> : items.length === 0 ? <Empty text="Henüz öneri gönderilmedi." /> : (
         <View style={{ gap: 10 }}>
           {groupSent(items).map((entry) => entry.kind === 'routine' ? (
@@ -390,6 +390,8 @@ function SuggestionCard({ s, onEdit }: { s: Suggestion; onEdit: () => void }) {
 
 // Önerdiklerin: aynı paketteki öneriler tek kartta (en yeni üstte); paketsiz öneriler tek tek
 type SentEntry = { kind: 'routine'; group: string; items: Suggestion[] } | { kind: 'single'; item: Suggestion };
+// Sekmedeki sayı = listedeki kart sayısı (5 adımlı rutin 5 değil 1 sayılır)
+export const sentCount = (items: Suggestion[]) => groupSent(items).length;
 function groupSent(items: Suggestion[]): SentEntry[] {
   const out: SentEntry[] = [];
   const seen = new Map<string, Suggestion[]>();

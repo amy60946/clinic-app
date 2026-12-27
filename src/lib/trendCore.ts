@@ -7,7 +7,7 @@ import { trDay, trMinutes } from './sessionCore.ts';
 import { behaviorStrip, type BehaviorStrip } from './behaviorStrip.ts';
 import { reportPreviousDays, dailyDays, behaviorDaily, routineDaily, isShort, behaviorDayCount, stepMarks, markCount, DAILY_DAYS, type StepMark } from './daily.ts';
 import {
-  andList, cap, cnt, Cnt, poss, possLoc, numCase, pctMove, nameCase, wordCase, half, one, roundHalfUp, q,
+  andList, cap, cnt, Cnt, poss, possLoc, numCase, pctMove, nameCase, dayMonth, wordCase, half, one, roundHalfUp, q,
   routineGen, routineLoc, routineLocKi, routineNom, PARTS, PART_PL, PART_PL_LOC, PART_GEN, PART_EXAMPLE, partOfMinutes,
   DAY_NAMES, weekLabel, rangeText, longDate, type Part,
 } from './trendText.ts';
@@ -240,7 +240,7 @@ export type TrendReport = {
   title: string; period: string;
   adequacy: { badges: string[]; warnings: string[] };
   digest: DigestRow[]; family: string[];
-  behaviors: BehaviorCard[]; emptyBehaviors: string[]; noBehaviors: boolean;
+  behaviors: BehaviorCard[]; emptyBehaviors: string[]; emptyAsk: number; noBehaviors: boolean;
   quiet: { id: string; title: string; measure: LogKind; bound: 'max' | 'min'; logging: boolean }[];   // dönemde kaydı olmayan etkin davranışlar (hedefi yine görünür)
   routines: RoutineSection | null;
   today: string;
@@ -457,12 +457,16 @@ export function buildTrend(r: TrendInput): TrendReport {
   /* --- Bölüm 1 · Hedef davranışlar --- */
   const cards: BehaviorCard[] = [];
   const emptyBehaviors: string[] = [];
+  let emptyAsk = 0;   // kaydı olabilecekken olmayanlar: dönem bitmeden en az bir hafta izlenmiş, ebeveyn kaydı açık
   for (const b of active) {
     const inc = winInc.filter((i) => i.behavior_id === b.id);
     if (!inc.length && !(shortView && spanInc.some((i) => i.behavior_id === b.id))) {
       // Aile "Bugün olmadı" işaretlediyse kayıt vardır, olay yoktur
+      const from = trDay(b.started_at);
+      if (from > spanEnd) { emptyBehaviors.push(`${b.title}: ${nameCase(dayMonth(from), 'loc')} eklendi; bu dönem ${nameCase(dayMonth(spanEnd), 'loc')} bitiyor`); continue; }
       const none = new Set((r.noneDays ?? []).filter((x) => x.behavior_id === b.id && (shortView ? x.day >= spanStart && x.day <= spanEnd : inWin(x.day))).map((x) => x.day)).size;
       emptyBehaviors.push(none ? `${b.title}: bu dönemde olay yazılmadı; ${none} gün "Bugün olmadı" işaretli` : `${b.title}: bu dönemde kayıt yok${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}`);
+      if (!none && b.parent_logging && days(from, spanEnd) >= 6) emptyAsk++;
       continue;
     }
     cards.push(behaviorCard(b, inc));
@@ -1584,7 +1588,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     title: 'Davranış trendi', period: shortView ? `${rangeText(spanStart, spanEnd)}, ${spanDays}\u00a0gün` : `${rangeText(w.start, w.end)}, ${N}\u00a0hafta`,
     adequacy: { badges, warnings },
     digest, family: family.slice(0, 4),
-    behaviors: cards, emptyBehaviors, noBehaviors: !active.length,
+    behaviors: cards, emptyBehaviors, emptyAsk, noBehaviors: !active.length,
     quiet: active.filter((b) => !cards.some((c) => c.id === b.id)).map((b) => ({ id: b.id, title: b.title, measure: mainKind(b.log_types),
       bound: b.direction === 'increase' ? 'min' as const : 'max' as const, logging: b.parent_logging })),
     routines, time, strategy,
