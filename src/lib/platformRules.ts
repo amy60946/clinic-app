@@ -18,7 +18,3 @@ export const subscriptionUrls = {
   app_store: 'https://apps.apple.com/account/subscriptions',
   play_store: 'https://play.google.com/store/account/subscriptions',
 };
-
-// Mağaza aboneliği kişiye aittir, hesaba değil: birden çok hesabı olan uzmanda yalnız mağazadan ödenen hesapta gösterilir
-export const storeIsHere = (me: { workspaces?: number; billing_source?: string | null }) =>
-  (me.workspaces ?? 1) < 2 || ['revenuecat', 'app_store', 'play_store'].includes(me.billing_source ?? '');

@@ -1309,10 +1309,10 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: n, error: null };
   }
   if (name === 'register_push_token' || name === 'unregister_push_token') return { data: null, error: null };
-  // Uzaktan uygulama ayarı: önizlemede değişiklik önerisi, iptal öncesi akış (cancel_flow) ve hatırlatmalar (lifecycle_nudges) açık
+  // Uzaktan uygulama ayarı: önizlemede değişiklik önerisi ve hatırlatmalar (lifecycle_nudges) açık
   // (denemek için tarayıcı deposuna 'demo.client_config' JSON yazılabilir; yazılırsa yalnız oradaki bayraklar geçerli olur)
   if (name === 'client_config') {
-    let v: Row = { app: {}, flags: { plan_change_suggestions: true, cancel_flow: true, lifecycle_nudges: true } };
+    let v: Row = { app: {}, flags: { plan_change_suggestions: true, lifecycle_nudges: true } };
     try { v = JSON.parse(localStorage.getItem('demo.client_config') || 'null') ?? v; } catch {}
     // Sunucu bildirim motoru (ortak proposed/20261120230000_nudge_engine.sql) önizlemede: kabuktaki "Sunucu hatırlatmalarını dene"
     // (tarayıcı deposu demo.nudges_server = '1') bayrağı açar ve motorun gönderdiği gibi bir bildirim (kind 'nudge') yazar

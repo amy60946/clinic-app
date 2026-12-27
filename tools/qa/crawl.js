@@ -215,20 +215,6 @@ async function login(b, who) {
   await step(p, 'home-no-plan-row', async () => { if (await p.getByText(/· sınırsız aile|^Ücretsiz plan ·/).filter({ visible: true }).count()) throw new Error('üyelik satırı ana ekranda duruyor'); });
   await step(p, 'membership', async () => { await account(p); await accountRow(p, 'Üyelik'); }, 'Neler var');
   await closeTop(p); await closeTop(p, true);
-  // İptal öncesi akış (uzaktan ayar `cancel_flow`: önizlemede açık, PLAN=1 geçişinde kapalı): Üyeliğin → soru → seçenek → çıkış.
-  // Önizlemede mağaza taklit (preview/demo-store.ts, demo.membership); ücretsiz planda abonelik olmadığı için taklit Premium'la açılır.
-  if (!PLAN) {
-  await p.evaluate(() => localStorage.setItem('demo.membership', JSON.stringify({ plan: 'clinic', period: 'monthly', state: 'active' })));
-  await p.reload(); await p.waitForTimeout(2500);
-  await step(p, 'membership-premium', async () => { await account(p); await accountRow(p, 'Üyelik'); }, 'Aboneliği yönet');
-  await step(p, 'manage-summary', async () => { await tap(p, 'Aboneliği yönet'); }, 'Planı değiştir');
-  await step(p, 'manage-reason', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, 'Yanıtlamadan iptale git');
-  await step(p, 'manage-alt', async () => { await tap(p, 'Aileler uygulamayı kullanmıyor'); await tap(p, 'Devam', { last: true }); if (!(await visible(p, 'Aboneliği iptal et').count())) throw new Error('seçenek ekranında "Aboneliği iptal et" yok'); }, 'Bize yaz');
-  await step(p, 'manage-exit', async () => { await tap(p, 'Aboneliği iptal et', { last: true }); }, /aboneliklerini aç|mağazanın abonelikler bölümünden/);
-  await closeTop(p);
-  await p.evaluate(() => localStorage.removeItem('demo.membership'));
-  }
-  await closeTop(p); await closeTop(p, true);
   await step(p, 'calendar', async () => { await go(p, 'calendar'); });
   // Görünümler: telefonda tek düğmeli menü (Liste · Gün · Çoklu gün · Ay; Liste ile açılır), genişte dörtlü seçici
   for (const v of PHONE ? ['day', 'multi', 'month', 'list'] : ['day', 'week', 'month', 'list']) {

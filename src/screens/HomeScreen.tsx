@@ -49,7 +49,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { hasAccess, packageOfProduct, loadPlanStatus, billingStatus, packageName, FAMILY_LIMIT_TEXT, PRO, type PlanStatus, FAMILY_LIMIT_TITLE } from '../lib/billing';
+import { hasAccess, loadPlanStatus, billingStatus, packageName, FAMILY_LIMIT_TEXT, PRO, type PlanStatus, FAMILY_LIMIT_TITLE } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -65,9 +65,6 @@ import { useDay } from '../lib/useDay';
 import ScreenGuard from '../components/ScreenGuard';
 import { markScreen } from '../lib/errorLog';
 import { supabase } from '../lib/supabase';
-import { CANCEL_FLOW_FLAG } from '../lib/cancelFlow';
-import { useStoreSubscription, storeIsHere, openAppleSubscriptions } from '../lib/storeState';
-import { BillingBanner } from './membership/StoreNotices';
 import { useNudges, NUDGES_FLAG, serverNudgesOn, nudgeTarget, syncNudgePref, primerDue, markNudgeOpened, clearNudges } from '../lib/nudges';
 import { NudgePrimer } from './NudgeParts';
 import type { FamilyInvite } from '../lib/invites';
@@ -154,8 +151,7 @@ export default function HomeScreen() {
   // Ebeveyn eğitimi bayrağı (23 Kasım 2026): kapalıyken kütüphane, eğitim maddeleri ve eğitim turu yok; danışan Ev Rutinleri'nde açılır
   const trainingOn = config.flag(PARENT_TRAINING_FLAG);
   const startMode: StartMode = planOn ? 'plan' : trainingOn ? 'training' : 'basic';
-  // İptal öncesi akış ve yaşam döngüsü hatırlatmaları (uzaktan ayar; yoksa kapalı)
-  const cancelFlow = config.flag(CANCEL_FLOW_FLAG);
+  // Yaşam döngüsü hatırlatmaları (uzaktan ayar; yoksa kapalı)
   // Hatırlatmalar iki yoldan: cihaz içi (`lifecycle_nudges`) ya da sunucu motoru (`nudges_server_clinic` / `nudges_server`).
   // Sunucu açıkken cihaz içi planlama yapılmaz (çift bildirim olmasın); izin açıklaması ve Ayarlar › Bildirimler ikisinde de görünür.
   const serverNudges = serverNudgesOn(config.flags);
@@ -199,8 +195,6 @@ export default function HomeScreen() {
   claimCache(userId);   // bellek (lib/cacheCore.ts) bu uzmanın ve seçili hesabın; aşağıdaki ön okumalar kanca dışında
   const ready = state.kind === 'ready' ? state : null;
   const unreadByChild = useMemo(() => unreadFor(ready?.me.clinic_id), [unreadFor, ready?.me.clinic_id]);
-  // App Store'da ödeme sorunu: yalnız sahibe, ana ekranda tek satır (üyelik ekranında başlıklı)
-  const { sub: storeSub, refresh: refreshStoreSub } = useStoreSubscription(ready && ready.me.role === 'owner' && storeIsHere(ready.me) ? ready.me.id : null, cancelFlow);
   // Hatırlatmalar: bayrak uzaktan ayar okununca belli olur (o âna kadar hiçbir şey planlanmaz ya da silinmez)
   useNudges(config.status === 'ok' ? localNudges : null,
     ready ? { me: ready.me, clients: ready.clients, signedUpAt: session?.user.created_at ?? ready.me.joined_at ?? null, noTraining: !trainingOn } : null,
@@ -662,8 +656,7 @@ export default function HomeScreen() {
     return (
       <>
         {/* Ayarlar'dan açılan üyelik ekranında hesap bağlantıları yok (Moyo Mercek 9.4: "ekran sade olsun"); ödeme duvarında kalır */}
-        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load}
-          onHelp={() => { setPlans(false); load(); setHelp(true); }} />
+        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load} />
         {legalSheets}
       </>
     );
@@ -802,10 +795,6 @@ export default function HomeScreen() {
           {state.kind === 'ready' && pageReady && (
             <>
               <TeamRequestsCard me={state.me} reloadKey={reqKey} onAccepted={afterAccept} />
-              {cancelFlow && state.me.role === 'owner' && !!storeSub?.billingIssueAt && (
-                <BillingBanner compact solo={(packageOfProduct(storeSub.productId) ?? state.me.plan) === 'solo'}
-                  onFix={async () => { track('membership.billing_fix'); await openAppleSubscriptions(state.me.id); refreshStoreSub(true); load(); }} />
-              )}
               {start && !start.hidden && startDone(progressOf(start), startMode) < startTotal(startMode) && (
                 <StartCard progress={progressOf(start)} mode={startMode} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
                   onPlan={() => openFirst('plan')} onPublish={() => openFirst('publish')} onReport={() => openFirst('report')}
