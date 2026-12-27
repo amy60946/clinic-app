@@ -64,6 +64,7 @@ import { errorText } from '../../lib/errors';
 import { useSubmit } from '../../lib/once';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
 import { Modal } from '../../components/KeyboardSpace';
+import { byText } from '../../lib/trCase';
 
 export type { BehaviorFocus } from '../../lib/behaviorRows';
 
@@ -513,7 +514,7 @@ function BehaviorDetail({ behavior: b, incidents, pill, phases, phaseList, hl, r
   const cols = useMemo(() => colsFor(typesShown(b, incidents)), [b, incidents]);
   const [open, setOpen] = useState<Record<FoldId, boolean>>({ strategies: allOpen, phases: allOpen, incidents: true });
   const flip = (id: FoldId) => setOpen((o) => { track('behavior.fold', { part: id, open: !o[id] }); return { ...o, [id]: !o[id] }; });
-  const lastPhase = phases?.length ? [...phases].sort((x, y) => y.starts_on.localeCompare(x.starts_on))[0] : null;
+  const lastPhase = phases?.length ? [...phases].sort((x, y) => byText(y.starts_on, x.starts_on))[0] : null;
   const lastIncident = incidents.length ? incidents.reduce((m, i) => (i.occurred_at > m.occurred_at ? i : m)) : null;
   const recent = useMemo(() => (cards ? [...incidents].sort((x, y) => Date.parse(y.occurred_at) - Date.parse(x.occurred_at)) : incidents), [incidents, cards]);
   // arşivde işareti olmayan davranışta işaret satırı yok (eklenemez)

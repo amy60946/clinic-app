@@ -18,6 +18,7 @@ import SuggestWindow from '../client/SuggestWindow';
 import type { ClientCtx } from '../client/ClientScreen';
 import { LIBRARY } from '../../lib/behaviorLibrary';
 import catalogJson from '../../data/taskTemplates.json';
+import { lowerTr } from '../../lib/trCase';
 
 export { LIBRARY };
 const TEMPLATES = (catalogJson as { templates: unknown[] }).templates as (StepTemplate & { difficulty: Difficulty; coins: number })[];
@@ -84,7 +85,7 @@ export function SuggestedBadge() {
 export function NameSuggest({ sug, clean, current, onUse }: {
   sug: Suggestion | null; clean: string | null; current: string; onUse: (name: string) => void;
 }) {
-  const same = (a: string) => a.trim().toLocaleLowerCase('tr') === current.trim().toLocaleLowerCase('tr');
+  const same = (a: string) => lowerTr(a.trim()) === lowerTr(current.trim());
   const named = sug?.name && !same(sug.name) ? sug.name : null;
   const cleaned = !named && !sug?.entry && clean && !same(clean) ? clean : null;
   const value = named ?? cleaned;

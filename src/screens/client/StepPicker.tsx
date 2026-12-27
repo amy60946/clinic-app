@@ -9,12 +9,13 @@ import { ChipBar, DifficultyBadge } from '../../components/ui';
 import { categories, templates, Template, ageGroups, AgeGroup, Category } from '../../templates';
 import { SKILL_LABEL } from '../../skills';
 import { tap, tick } from '../../lib/haptics';
+import { lowerTr } from '../../lib/trCase';
 
 type Filter = 'all' | Category;
 const PAGE = 30;
 
 // Ad karşılaştırması (ailede olan / bekleyen adımı işaretlemek için)
-export const titleKey = (s: string) => s.trim().toLocaleLowerCase('tr');
+export const titleKey = (s: string) => lowerTr(s.trim());
 
 export default function StepPicker({ query, picked, onToggle, onCustom, takenLabel, defaultAge = null, bleed = 0 }: {
   query: string;
@@ -33,7 +34,7 @@ export default function StepPicker({ query, picked, onToggle, onCustom, takenLab
     const q = titleKey(query);
     return templates.filter((t) => (filter === 'all' || t.categories.includes(filter))
       && (age === 'all' || t.ages.includes(age))
-      && (!q || t.title.toLocaleLowerCase('tr').includes(q)))
+      && (!q || lowerTr(t.title).includes(q)))
       // seçili kategori ana kategorisi olan şablonlar önce (öbürleri yalnız süzgeç etiketiyle gelir)
       .sort((a, b) => (filter === 'all' ? 0 : Number(b.category === filter) - Number(a.category === filter)));
   }, [filter, age, query]);

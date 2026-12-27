@@ -13,6 +13,7 @@ import type { PrepExtra } from './prepCore';
 import { sampleTrendInput, sampleTargets } from './trendSample';
 import { fetchCached, peekCached, refreshCached, staleCached } from './cacheCore';
 import { fetchAll } from './fetchAll';
+import { byText } from './trCase';
 
 const TASK_COLS = 'id, title, emoji, skill, start_date, end_date, recurring, repeat_kind, repeat_days, reminder, requires_review';
 const missing = (e: { code?: string } | null) => !!e && ['42703', 'PGRST204', 'PGRST200', '42P01', 'PGRST205'].includes(e.code ?? '');
@@ -95,7 +96,7 @@ export function prefetchTrendSource(linkId: string, childId: string, today: stri
 // R2'nin hatırlatıcıları: bekleyen öneri, son seans notu, ailenin seans değişikliği isteği, son gönderilen rapor
 export async function loadPrepExtra(linkId: string, sessions: TSession[], session: { id?: string; starts_at: string } | null): Promise<PrepExtra> {
   const now = new Date().toISOString();
-  const lastDone = sessions.filter((s) => s.status === 'done' && s.starts_at < now).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
+  const lastDone = sessions.filter((s) => s.status === 'done' && s.starts_at < now).sort((a, b) => byText(b.starts_at, a.starts_at))[0];
   const upcoming = sessions.filter((s) => s.starts_at >= now && s.status === 'planned').map((s) => s.id);
   const [sugg, recs, reqs, reports] = await Promise.all([
     listSuggestions(linkId).catch(() => []),

@@ -11,7 +11,7 @@ import {
   routineGen, routineLoc, routineLocKi, routineNom, PARTS, PART_PL, PART_PL_LOC, PART_GEN, PART_EXAMPLE, partOfMinutes,
   DAY_NAMES, weekLabel, rangeText, longDate, type Part,
 } from './trendText.ts';
-import { lowerTr } from './trCase.ts';
+import { byText, lowerTr } from './trCase.ts';
 
 /* ---------- Girdi ---------- */
 
@@ -435,7 +435,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     return { previous, days, values: behaviorDaily(main, incs, action, days, start), sessions: days.map(sessionOn), marks, count, advice };
   }
 
-  const active = r.behaviors.filter((b) => !b.archived).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const active = r.behaviors.filter((b) => !b.archived).sort((a, b) => byText(a.created_at, b.created_at));
   const winInc = r.incidents.filter((i) => inWin(trDay(i.occurred_at)));
   // Kısa görünüm (kullanıcı kararı 15 Aralık 2026, "veriye göre"): bütün konular pencerenin son iki hafta sütununda başladıysa
   // rapor izlemenin başladığı günden düne kadar anlatılır (dönem, rozetler, zaman, strateji, kit); haftalık hesaplar aynı kalır.
@@ -513,7 +513,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     let before: number[] = [], after: number[] = [];   // karşılaştırılan iki dönemin haftalık değerleri (R2a: ilk / son yarı)
 
     // Müdahale işaretleri (Aşama 2): pencere içindekiler grafikte; aynı haftadaki adlar birleşir ("A · B", ≤ 60)
-    const allPh = (r.phases ?? []).filter((p) => p.behavior_id === b.id).sort((x, y) => x.starts_on.localeCompare(y.starts_on));
+    const allPh = (r.phases ?? []).filter((p) => p.behavior_id === b.id).sort((x, y) => byText(x.starts_on, y.starts_on));
     const inPh = allPh.filter((p) => inWin(p.starts_on) && weekOf(p.starts_on) > 0);
     const merged: BehaviorCard['phases'] = [];
     for (const p of inPh) {
@@ -1071,7 +1071,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       const x = since.get(t.routine_id), on = !t.end_date || t.end_date >= r.today;
       since.set(t.routine_id, { on: on || !!x?.on, from: x && x.from < t.start_date ? x.from : t.start_date });
     }
-    const order = [...since].sort(([i, a], [j, b]) => Number(b.on) - Number(a.on) || a.from.localeCompare(b.from) || i.localeCompare(j)).map(([id]) => id);
+    const order = [...since].sort(([i, a], [j, b]) => Number(b.on) - Number(a.on) || byText(a.from, b.from) || byText(i, j)).map(([id]) => id);
     return { lines, hidden, order, evaluation, advice, steps: rows, stepEvaluation, stepAdvice, details, family, compare };
   }
 

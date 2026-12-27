@@ -7,7 +7,7 @@
 // yanında neden önerildiği, hiçbiri kendiliğinden uygulanmaz, ailede olan / bekleyen / ailenin eklemediği / uzmanın gizlediği tekrar
 // gelmez. Yapay zekâ ve ağ yok: hesap cihazda, sunucudan zaten okunan satırlarla. Saf modül (React yok), testi tests/recEngine.test.mjs.
 import { suggest, findSteps, normalize, MIN_SCORE, type Library, type LibraryEntry, type Dir, type StepTemplate } from './behaviorSuggest.ts';
-import { lowerTr, upperTr } from './trCase.ts';
+import { byText, lowerTr, upperTr } from './trCase.ts';
 
 export const MAX_RECS = 3;               // bir yerde en çok kaç öneri (Smart Reply 3; uyarı yorgunluğu)
 export const FAMILY_DAYS = 56;           // ailenin bildirimlerine bakılan dönem (8 hafta)
@@ -45,7 +45,7 @@ export function entryOf(text: string, library: Library): LibraryEntry | null {
 // Puan sırası, eşitlikte kaynağın önceliği ve anahtar (her çalışmada aynı sıra)
 const SOURCE_ORDER: RecSource[] = ['family', 'goal', 'easier', 'pair', 'start'];
 function sortRecs<T>(list: Rec<T>[]): Rec<T>[] {
-  return [...list].sort((a, b) => b.score - a.score || SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source) || a.key.localeCompare(b.key));
+  return [...list].sort((a, b) => b.score - a.score || SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source) || byText(a.key, b.key));
 }
 // Çeşitlilik: aynı kaynaktan en çok `perSource` öneri, sonra kalan yerler sırayla dolar
 export function pickDiverse<T>(list: Rec<T>[], max = MAX_RECS, perSource = 2): Rec<T>[] {

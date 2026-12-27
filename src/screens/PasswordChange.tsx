@@ -8,25 +8,27 @@ import { useAuth, authErrorText } from '../lib/auth';
 import { PASSWORD_CHANGED, WEAK_PASSWORD_RULE } from '../lib/authErrors';
 import { tap } from '../lib/haptics';
 import { track } from '../lib/track';
+import { useLive } from '../lib/useLive';
 
 const MIN_PASSWORD = 8;
 
 export default function PasswordChange({ email }: { email: string }) {
   const { changePassword, sendPasswordReset } = useAuth();
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [again, setAgain] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [current, setCurrent, currentNow] = useLive('');
+  const [next, setNext, nextNow] = useLive('');
+  const [again, setAgain, againNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
 
   const save = async () => {
-    if (busy) return;
-    if (!current) return Alert.alert('Mevcut şifreni yaz.');
-    if (next.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
-    if (next !== again) return Alert.alert('Şifreler aynı değil.');
+    if (busyNow()) return;
+    const [old, fresh] = [currentNow(), nextNow()];
+    if (!old) return Alert.alert('Mevcut şifreni yaz.');
+    if (fresh.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
+    if (fresh !== againNow()) return Alert.alert('Şifreler aynı değil.');
     tap();
     setBusy(true);
     try {
-      await changePassword(current, next);
+      await changePassword(old, fresh);
       setCurrent(''); setNext(''); setAgain('');
       track('settings.password');
       Alert.alert(PASSWORD_CHANGED);

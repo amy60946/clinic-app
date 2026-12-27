@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { authErrorText, isWrongPassword } from '../lib/authErrors';
 import { errorText } from '../lib/errors';
 import { deleteWithPassword, DELETE_PASSWORD_TITLE, WRONG_PASSWORD, REENTER_PASSWORD } from '../lib/accountDelete';
+import { useLive } from '../lib/useLive';
 import { Modal } from '../components/KeyboardSpace';
 
 // Hesabı sil, son adım (ortak sozlesme/akislar.md 28, satır 4): uyarı metni onaylandıktan sonra şifre sorulur.
@@ -15,8 +16,8 @@ import { Modal } from '../components/KeyboardSpace';
 export default function DeleteAccountDialog({ visible, email, onClose, onDelete }: {
   visible: boolean; email: string; onClose: () => void; onDelete: () => Promise<void>;
 }) {
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [password, setPassword, passwordNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
   const [round, setRound] = useState(0);   // şifre alanı baştan kurulur (boş, gizli, odakta)
   const [hidden, setHidden] = useState(true);
@@ -25,11 +26,12 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
 
   const again = (text: string, error = true) => { setPassword(''); setHidden(true); setNote({ text, error }); setRound((r) => r + 1); };
   const submit = async () => {
-    if (busy || !password) return;
+    const pass = passwordNow();
+    if (busyNow() || !pass) return;
     if (!email) return setNote({ text: 'Hesabının e-postası okunamadı. Çıkış yap, yeniden giriş yap ve tekrar dene.', error: true });
     setBusy(true);
     setNote(null);
-    const r = await deleteWithPassword(password, {
+    const r = await deleteWithPassword(pass, {
       signIn: async (pw) => (await supabase.auth.signInWithPassword({ email, password: pw })).error,
       remove: onDelete,
       wrong: isWrongPassword,

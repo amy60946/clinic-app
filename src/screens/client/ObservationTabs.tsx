@@ -18,6 +18,7 @@ import TopicCard from '../../components/TopicCard';
 import { TopicBody } from './Topics';
 import { useLayout } from '../../lib/layout';
 import { track } from '../../lib/track';
+import { byText } from '../../lib/trCase';
 
 const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 
@@ -151,7 +152,7 @@ export function RoutineTab({ data, today, weeks, noSteps }: ClientCtx & { noStep
   const o = useMemo(() => observations(data.tasks, data.completions, from, lastFullDay(today)), [data, from, today]);
   const notes = data.completions
     .filter((c) => c.status === 'rejected' && c.parent_note && c.date >= from)
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => byText(b.date, a.date))
     .slice(0, 10);
   const titles = new Map(data.tasks.map((t) => [t.id, t.title]));
   const motivation = useMemo(() => motivationStats(data.completions, from, lastFullDay(today)), [data, from, today]);

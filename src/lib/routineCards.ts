@@ -5,6 +5,7 @@
 import { addDays, dayCell, occursOn, type CellState, type Completion } from './metrics.ts';
 import { roundHalfUp } from './trendText.ts';
 import type { StepClass, TrendReport, TTask } from './trendCore.ts';
+import { byText } from './trCase.ts';
 
 export type StepLine = {
   task: TTask; routine: string; cls: StepClass | null;
@@ -88,7 +89,7 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
 
   const cards: RoutineCard[] = ids.map((id) => {
     const g = groups.get(id)!;
-    const sorted = [...g.steps].sort((a, b) => (a.reminder ?? '99').localeCompare(b.reminder ?? '99') || a.start_date.localeCompare(b.start_date));
+    const sorted = [...g.steps].sort((a, b) => byText(a.reminder ?? '99', b.reminder ?? '99') || byText(a.start_date, b.start_date));
     const start = id === NONE ? sorted.map((t) => t.start_date).sort()[0] : (groupStart.get(id) ?? sorted.map((t) => t.start_date).sort()[0]);
     const span = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 864e5);
     const from14 = addDays(today, -14);
@@ -105,7 +106,7 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
       const row = rowOf.get(task.id);
       let once: StepLine['once'] = null;
       if (!task.recurring) {
-        const own = completions.filter((c) => c.task_id === task.id && c.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0];
+        const own = completions.filter((c) => c.task_id === task.id && c.date <= today).sort((a, b) => byText(b.date, a.date))[0];
         once = own ? { date: own.date, state: dayCell(task, own, own.date, today) } : { date: task.start_date, state: dayCell(task, undefined, task.start_date, today) };
       }
       const marks = stripDays.map((d) => (!occursOn(task, d) ? 'off' as const : ok(task.id, d) ? 'ok' as const : 'miss' as const));

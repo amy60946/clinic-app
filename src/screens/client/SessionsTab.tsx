@@ -18,6 +18,7 @@ import SessionDetailSheet from '../calendar/SessionDetailSheet';
 import { StatusChip, s } from '../calendar/parts';
 import type { ClientCtx, Tab } from './ClientScreen';
 import { errorText } from '../../lib/errors';
+import { byText } from '../../lib/trCase';
 
 // Danışan › Seanslar (ortak akislar.md 20, 5): iki sayaç (seans yapıldı / yapılmadı), son 10 hafta, her seansın ara döneminde evden gelenler.
 // Paket, bekleme listesi ve geç iptal yok (kullanıcı kararı 23 Kasım 2026).
@@ -48,7 +49,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   // her yapılan seansın ara dönemi: önceki yapılandan bu seansa kadar rutin oranı ve davranış kaydı sayısı
   const rows = useMemo(() => {
     if (!sessions) return [];
-    const asc = [...sessions].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    const asc = [...sessions].sort((a, b) => byText(a.starts_at, b.starts_at));
     let prevDone: string | null = null;
     return asc.map((x) => {
       const d = trDay(x.starts_at);

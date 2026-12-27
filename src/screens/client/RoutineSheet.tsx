@@ -12,7 +12,9 @@ import {
 import type { AgeGroup } from '../../templates';
 import { repeatSummary } from './SuggestionEditor';
 import { errorText } from '../../lib/errors';
+import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
+import { lowerTr } from '../../lib/trCase';
 
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -35,7 +37,7 @@ export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: 
 function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps & { routine: Routine }) {
   const [draft, setDraft] = useState<RoutineDraft>(() => draftOf(routine, taken));
   const [note, setNote] = useState('');
-  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const [editing, setEditing, editNow] = useLive<{ id: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const picked = draft.tasks.filter((t) => t.on).length;
   const set = (patch: Partial<RoutineDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -44,10 +46,11 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
   const toggleDay = (d: number) => set({ days: draft.days.includes(d) ? draft.days.filter((x) => x !== d) : [...draft.days, d] });
   // Güncel adımlar döner (telefonda alandan çıkmadan "Rutini öner"e basılınca yazılan saat de gitsin); saat geçersizse null
   const saveTime = () => {
-    if (!editing) return draft.tasks;
-    const v = editing.text.trim() ? normalizeTime(editing.text) : '';
+    const e = editNow();
+    if (!e) return draft.tasks;
+    const v = e.text.trim() ? normalizeTime(e.text) : '';
     if (v === null) { Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.'); return null; }
-    const tasks = draft.tasks.map((t) => (t.id === editing.id ? { ...t, time: v } : t));
+    const tasks = draft.tasks.map((t) => (t.id === e.id ? { ...t, time: v } : t));
     set({ tasks });
     setEditing(null);
     return tasks;
@@ -144,7 +147,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <DifficultyBadge d={t.difficulty} coins={t.coins} />
                     {draft.repeat === 'own' && !!t.days?.length && <Text style={styles.small}>{repeatSummary('weekly', t.days)}</Text>}
-                    {!t.on && taken.some((x) => x.trim().toLocaleLowerCase('tr-TR') === t.title.trim().toLocaleLowerCase('tr-TR')) && (
+                    {!t.on && taken.some((x) => lowerTr(x.trim()) === lowerTr(t.title.trim())) && (
                       <Text style={[styles.small, { color: colors.medium.fg }]}>Çocukta zaten var ya da önerildi</Text>
                     )}
                   </View>

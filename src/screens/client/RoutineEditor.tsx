@@ -9,7 +9,9 @@ import { OwnRoutine, OwnItem, RoutineRepeat, AGE_LABEL, normalizeTime, shiftTime
 import { templates, AgeGroup } from '../../templates';
 import { track } from '../../lib/track';
 import { errorText } from '../../lib/errors';
+import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
+import { lowerTr } from '../../lib/trCase';
 
 const ICONS = ['sunny-outline', 'moon-outline', 'school-outline', 'home-outline', 'people-outline', 'bicycle-outline', 'book-outline',
   'leaf-outline', 'heart-outline', 'repeat-outline'] as const;
@@ -41,7 +43,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
   const [adding, setAdding] = useState<'none' | 'catalog' | 'own'>(editing ? 'none' : 'catalog');
   const [q, setQ] = useState('');
   const [own, setOwn] = useState<{ title: string; emoji: string; difficulty: Difficulty }>({ title: '', emoji: '⭐', difficulty: 'easy' });
-  const [timeEdit, setTimeEdit] = useState<{ i: number; text: string } | null>(null);
+  const [timeEdit, setTimeEdit, timeNow] = useLive<{ i: number; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const mine = !editing || editing.created_by === me.id || me.role === 'owner';
 
@@ -54,10 +56,10 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
     setItems((l) => [...l, { ...x, time: x.time ?? nextTime(), ...(repeat === 'weekly' ? { days: x.days ?? [1] } : {}) }]);
   };
   const results = useMemo(() => {
-    const query = q.trim().toLocaleLowerCase('tr-TR');
+    const query = lowerTr(q.trim());
     return templates
       .filter((t) => !ages.length || ages.every((a) => t.ages.includes(a)))
-      .filter((t) => !query || t.title.toLocaleLowerCase('tr-TR').includes(query))
+      .filter((t) => !query || lowerTr(t.title).includes(query))
       .slice(0, 30);
   }, [q, ages]);
   const move = (i: number, d: -1 | 1) => setItems((l) => {
@@ -69,10 +71,11 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
   });
   // Güncel adımlar döner (alandan çıkmadan kaydedilince yazılan saat de gitsin); saat geçersizse null
   const saveTime = () => {
-    if (!timeEdit) return items;
-    const v = timeEdit.text.trim() ? normalizeTime(timeEdit.text) : '';
+    const e = timeNow();
+    if (!e) return items;
+    const v = e.text.trim() ? normalizeTime(e.text) : '';
     if (v === null) { Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.'); return null; }
-    const next = items.map((x, k) => (k === timeEdit.i ? { ...x, time: v || undefined } : x));
+    const next = items.map((x, k) => (k === e.i ? { ...x, time: v || undefined } : x));
     setItems(next);
     setTimeEdit(null);
     return next;

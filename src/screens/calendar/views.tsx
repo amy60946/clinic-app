@@ -10,13 +10,14 @@ import {
   type Session, type OtherBlock, type MonthCell,
 } from '../../lib/sessionCore';
 import { sessionTone, BLOCK_TONE, ToneBar, ToneChip, type Tone } from './parts';
+import { byText } from '../../lib/trCase';
 
 export type ViewCommon = {
   today: string; sessions: Session[]; external: OtherBlock[]; nameOf: (x: Session) => string; asks: Set<string>;
   onOpen: (x: Session) => void; onExt: (e: OtherBlock) => void;
 };
 const extMinutes = (e: OtherBlock) => Math.max(15, (Date.parse(e.ends_at) - Date.parse(e.starts_at)) / 60e3);
-const ofDay = <T extends { starts_at: string }>(list: T[], d: string) => list.filter((x) => trDay(x.starts_at) === d).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+const ofDay = <T extends { starts_at: string }>(list: T[], d: string) => list.filter((x) => trDay(x.starts_at) === d).sort((a, b) => byText(a.starts_at, b.starts_at));
 const nowParts = () => { const iso = new Date().toISOString(); return { day: trDay(iso), min: trMinutes(iso), text: trTime(iso) }; };
 
 /* ---------- Hafta şeridi (Liste, Gün, Çoklu gün) ---------- */

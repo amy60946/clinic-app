@@ -16,6 +16,7 @@ import { useNotifications } from '../lib/notificationsContext';
 import { track } from '../lib/track';
 import { errorText } from '../lib/errors';
 import { useOnce } from '../lib/once';
+import { upperTr } from '../lib/trCase';
 
 export const PERSONAL_LABEL = 'Bireysel hesap';
 export const TEAM_LABEL = 'Ekip hesabı';
@@ -23,7 +24,7 @@ export const TEAM_LABEL = 'Ekip hesabı';
 const roleText = (w: Workspace) => (w.role === 'owner' ? `Sahip · ${w.members} uzman` : `Ekip üyesi · ${w.members} uzman`);
 
 const initialsOf = (name: string) =>
-  name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR') || '?';
+  upperTr(name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')) || '?';
 
 // Hesap seçici (yeni görünüm, 7 Aralık 2026): Hesap › profil kartındaki düğmeden alttan açılır. Seçili hesapta onay işareti.
 // visible false iken hiçbir şey çizilmez (BottomSheet açıkken bağlanır, kapanınca çıkar).

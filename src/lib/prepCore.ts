@@ -7,6 +7,7 @@ import { trDay } from './sessionCore.ts';
 import { NO_CLEAR_CHANGE } from './behaviorStrip.ts';
 import { buildTrend, median, countDir, countShift, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
 import { andList, cnt, Cnt, poss, possLoc, half, roundHalfUp, q, routineNom, longDate, dayMonth, numCase } from './trendText.ts';
+import { byText } from './trCase.ts';
 
 export type PrepExtra = {
   now: string;                                         // ISO: şimdi
@@ -37,7 +38,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const today = r.today;
   const yesterday = addDays(today, -1);
   // Dönem (§2.1): son yapılan seansın günü → dün; seans yoksa son 14 gün; 7'den kısa → 7, 28'den uzun → 28
-  const done = r.sessions.filter((s) => s.status === 'done' && s.starts_at < x.now).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
+  const done = r.sessions.filter((s) => s.status === 'done' && s.starts_at < x.now).sort((a, b) => byText(b.starts_at, a.starts_at))[0];
   let start = done ? trDay(done.starts_at) : addDays(yesterday, -13);
   let N = Math.round((Date.parse(yesterday) - Date.parse(start)) / 864e5) + 1;
   if (N < 7) { N = 7; start = addDays(yesterday, -6); }
@@ -216,7 +217,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   // Hatırlatıcılar (§4.5)
   const reminders: PrepReport['reminders'] = [];
   if (x.pendingSuggestions.length) {
-    const oldest = [...x.pendingSuggestions].sort((a, b) => a.created_at.localeCompare(b.created_at))[0];
+    const oldest = [...x.pendingSuggestions].sort((a, b) => byText(a.created_at, b.created_at))[0];
     const g = Math.max(1, Math.round((Date.parse(trDay(x.now)) - Date.parse(trDay(oldest.created_at))) / 864e5));
     reminders.push({ text: `${Cnt(x.pendingSuggestions.length)} rutin önerisi ${cnt(g)} gündür ailenin kararını bekliyor (${andList(x.pendingSuggestions.slice(0, 3).map((s) => q(s.title)))}).` });
   }

@@ -23,9 +23,10 @@ import PasswordChange from './PasswordChange';
 import { useAuth } from '../lib/auth';
 import { hasPassword } from '../lib/accountKind';
 import { errorText } from '../lib/errors';
+import { upperTr } from '../lib/trCase';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR') || '?';
+const initials = (name: string) => upperTr(name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')) || '?';
 
 // Üyelik özeti (7 Aralık 2026'ya kadar Danışanlar ekranındaki satırdaydı; artık yalnız Hesap › Üyelik'te)
 export function planText(me: ClinicianMe) {

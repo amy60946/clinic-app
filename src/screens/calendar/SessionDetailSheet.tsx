@@ -28,6 +28,7 @@ import { pinnedTopic } from '../../lib/topics';
 import type { Tab } from '../client/ClientScreen';
 import { SheetHeader, StatusChip, Chips, FieldLabel, Private, s } from './parts';
 import { errorText } from '../../lib/errors';
+import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
 
 // Seans ayrıntısı (ortak akislar.md 20, 2–4): Hazırlık = son yapılan seanstan bu yana evde olanlar + kendiliğinden gündem (C);
@@ -444,16 +445,17 @@ function SaveLine({ state, onRetry, compact }: { state: SaveState; onRetry: () =
 // Seans gündemi: kutuya dokun = yapıldı; kalem = yazıyı düzelt (boş bırakılırsa madde silinir); çöp = sil. "Ekle"den sonra klavye kapanır.
 // bare: "Seans notları"ndaki tek bej alanın içinde (kendi kartı ve "yalnız sen" etiketi yok).
 function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaItem[]; setAgenda: (a: AgendaItem[]) => void; own: string; setOwn: (v: string) => void; bare?: boolean }) {
-  const [edit, setEdit] = useState<{ i: number; text: string } | null>(null);
-  const add = () => {
-    if (own.trim()) { setAgenda([...agenda, { text: own.trim(), done: false }]); setOwn(''); }
+  const [edit, setEdit, editNow] = useLive<{ i: number; text: string } | null>(null);
+  const add = (text = own) => {
+    if (text.trim()) { setAgenda([...agenda, { text: text.trim(), done: false }]); setOwn(''); }
     Keyboard.dismiss();
   };
   const commit = () => {
-    if (!edit) return;
-    const t = edit.text.trim();
-    if (!t) setAgenda(agenda.filter((_, j) => j !== edit.i));
-    else if (t !== agenda[edit.i]?.text) setAgenda(agenda.map((x, j) => (j === edit.i ? { ...x, text: t } : x)));
+    const e = editNow();
+    if (!e) return;
+    const t = e.text.trim();
+    if (!t) setAgenda(agenda.filter((_, j) => j !== e.i));
+    else if (t !== agenda[e.i]?.text) setAgenda(agenda.map((x, j) => (j === e.i ? { ...x, text: t } : x)));
     setEdit(null);
   };
   return (
@@ -486,8 +488,8 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
       )))}
       <View style={s.row}>
         <TextInput accessibilityLabel="Gündem maddesi ekle" value={own} onChangeText={setOwn} placeholder="Madde ekle…" placeholderTextColor={colors.muted} style={[s.input, { flex: 1 }]} maxLength={160}
-          onSubmitEditing={add} returnKeyType="done" />
-        <SmallButton label="Ekle" onPress={add} />
+          onSubmitEditing={(e) => add(e.nativeEvent.text)} returnKeyType="done" />
+        <SmallButton label="Ekle" onPress={() => add()} />
       </View>
     </View>
   );

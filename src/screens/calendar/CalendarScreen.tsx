@@ -32,6 +32,7 @@ import { WeekStrip, DayCard, TimeGrid, MonthGrid, Legend, type ViewCommon } from
 import { errorText } from '../../lib/errors';
 import { useCached } from '../../lib/cached';
 import { SESSION_STATIC_KEY, loadSessionStatic, type SessionStatic } from '../../lib/clientCache';
+import { byText } from '../../lib/trCase';
 
 // Takvim (ortak akislar.md 20). Yeni görünüm (kullanıcı kararları 7 Aralık 2026; çizimler R3-Takvim*, R3-WebTakvim*):
 // telefon / iPad görünümünde tek görünüm menüsü Liste · Gün · Çoklu gün (2 gün) · Ay, Liste ile açılır; geniş düzende üstte beşli seçici
@@ -148,7 +149,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const shown = useMemo(() => (sessions ?? []).filter((x) => who === 'all' || (who === 'mine' ? x.clinician_id === me.id : x.clinician_id === who)), [sessions, who, me.id]);
   const inRange = useMemo(() => shown.filter((x) => { const d = trDay(x.starts_at); return d >= firstDay && d <= lastDay; }), [shown, firstDay, lastDay]);
   const due = useMemo(() => noteDue(shown, records, new Date()), [shown, records]);
-  const todayList = shown.filter((x) => trDay(x.starts_at) === today).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const todayList = shown.filter((x) => trDay(x.starts_at) === today).sort((a, b) => byText(a.starts_at, b.starts_at));
   const weekStats = useMemo(() => {
     const wk = shown.filter((x) => !!x.link_id && trDay(x.starts_at) >= mondayOfDay(today) && trDay(x.starts_at) < addDays(mondayOfDay(today), 7));
     return { total: wk.filter((x) => x.status !== 'postponed').length, done: wk.filter((x) => x.status === 'done').length,

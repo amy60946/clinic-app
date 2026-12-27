@@ -13,6 +13,7 @@ import { notificationChildren } from '../lib/notifications';
 import { inWorkspace } from '../lib/notificationTap';
 import { track } from '../lib/track';
 import { useCached } from '../lib/cached';
+import { lowerTr, upperTr } from '../lib/trCase';
 
 // Tüm danışanlar (kullanıcı kararı 2 Kasım 2026: dikkat panosu "liste + neden"; ortak clinic_attention_summary, veritabani.md 23).
 // Danışan başına tek satır; bölümler Ebeveynden yeni · Sessiz kalanlar · Diğer danışanlar. Neden çipleri yalnız olgu
@@ -23,7 +24,7 @@ import { useCached } from '../lib/cached';
 // ama Ebeveynden yeni'de); öteki satırlarda soluk çizgi zil. Renk tek başına değil: sayı ve erişilebilirlik etiketi var.
 // Sahip için uzman süzgeci (uzmanlar karşılaştırılmaz, sayı gösterilmez). Sunucuda işlev yoksa düz liste (eski davranış).
 // Avatar: ad ve soyadın baş harfleri (tek ad varsa bir harf)
-const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w.slice(0, 1).toLocaleUpperCase('tr-TR')).join('') || '?';
+const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => upperTr(w.slice(0, 1))).join('') || '?';
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const SECTIONS: { id: Section; title: string; info: string }[] = [
@@ -70,8 +71,8 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
   const ownerFilter = me.role === 'owner' && team.length > 1;
   const mineOf = (c: Client, id: string) => c.clinician_id === id || (c.assigned ?? []).includes(id);
   const scoped = ownerFilter && who !== 'all' ? clients.filter((c) => mineOf(c, who)) : clients;
-  const query = q.trim().toLocaleLowerCase('tr');
-  const searched = query ? scoped.filter((c) => `${c.child_name} ${c.parents}`.toLocaleLowerCase('tr').includes(query)) : scoped;
+  const query = lowerTr(q.trim());
+  const searched = query ? scoped.filter((c) => lowerTr(`${c.child_name} ${c.parents}`).includes(query)) : scoped;
   const built = useMemo(() => (att ? buildBoard(searched, att, seen, new Date()) : null), [att, searched, seen]);
   const board = query ? null : built;
   // arama listesinde de (bölümsüz düz liste) ebeveynden yenisi olan satırın zili işaretli

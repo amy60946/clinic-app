@@ -1,6 +1,7 @@
 // Seans planlama: saf yardımcılar (sunucusuz; testleri tests/sessions.test.mjs). Sözleşme: ortak sozlesme/veritabani.md 29,
 // durumlar.md P18, akislar.md 20. Saatler Türkiye saatiyle gösterilir (Europe/Istanbul, UTC+3, yaz saati yok).
 import { observations, instances, addDays as addDay, type Task, type Completion, type AbcEvent } from './metrics.ts';
+import { byText } from './trCase.ts';
 
 export type SessionStatus = 'planned' | 'done' | 'no_show' | 'late_cancel' | 'cancelled' | 'postponed' | 'offered';
 export type SessionKind = 'individual' | 'family' | 'parent' | 'group' | 'intake' | 'other';
@@ -101,7 +102,7 @@ export const minToHhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2
 /* ---------- Gün düzeni: çakışan seanslar yan yana sütunlara ---------- */
 export type Placed<T> = { item: T; top: number; height: number; col: number; cols: number };
 export function layoutDay<T extends { starts_at: string; duration_min: number }>(items: T[], fromMin: number, pxPerMin: number, minHeight = 26): Placed<T>[] {
-  const sorted = [...items].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || b.duration_min - a.duration_min);
+  const sorted = [...items].sort((a, b) => byText(a.starts_at, b.starts_at) || b.duration_min - a.duration_min);
   const out: Placed<T>[] = [];
   let group: Placed<T>[] = [], groupEnd = -1, colsEnd: number[] = [];
   const flush = () => { const n = colsEnd.length || 1; group.forEach((p) => { p.cols = n; }); group = []; colsEnd = []; };
@@ -126,7 +127,7 @@ export const canMarkDone = (startsAt: string, now: Date) => Date.parse(startsAt)
 export function noteDue(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date, days = 14): Session[] {
   const from = now.getTime() - days * 864e5;
   return sessions.filter((s) => s.status === 'done' && s.link_id && Date.parse(s.starts_at) >= from && Date.parse(s.starts_at) <= now.getTime()
-    && !hasNote(records[s.id])).sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+    && !hasNote(records[s.id])).sort((a, b) => byText(b.starts_at, a.starts_at));
 }
 export const hasNote = (r: SessionRecord | undefined) => !!r && !!(r.observation || r.worked || r.next_step);
 
@@ -134,7 +135,7 @@ export const hasNote = (r: SessionRecord | undefined) => !!r && !!(r.observation
 export function attendance(sessions: Session[], now: Date) {
   const shown = sessions.filter((s) => !isOfferLeftover(s));
   const past = shown.filter((s) => Date.parse(s.starts_at) <= now.getTime());
-  const next = shown.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) > now.getTime()).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] ?? null;
+  const next = shown.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) > now.getTime()).sort((a, b) => byText(a.starts_at, b.starts_at))[0] ?? null;
   return { done: past.filter((s) => s.status === 'done').length, missed: past.filter((s) => isMissed(s.status)).length, next };
 }
 
@@ -179,7 +180,7 @@ export function prepSummary(target: Pick<Session, 'starts_at' | 'link_id' | 'id'
                             extra: { pending: { title: string }[]; declineTop?: string | null }, now: Date): Prep {
   const day = trDay(target.starts_at);
   const prev = linkSessions.filter((s) => s.id !== target.id && s.status === 'done' && s.starts_at < target.starts_at)
-    .sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
+    .sort((a, b) => byText(b.starts_at, a.starts_at))[0];
   const since = prev ? trDay(prev.starts_at) : addDay(day, -14);
   const lastDay = addDay(trDay(new Date(Math.min(now.getTime(), Date.parse(target.starts_at))).toISOString()), -1);
   const days = Math.max(1, Math.round((Date.parse(`${lastDay}T12:00:00Z`) - Date.parse(`${since}T12:00:00Z`)) / 864e5) + 1);
@@ -187,7 +188,7 @@ export function prepSummary(target: Pick<Session, 'starts_at' | 'link_id' | 'id'
   const prevFrom = addDay(since, -days), prevTo = addDay(since, -1);
   const before = observations(data.tasks, data.completions, prevFrom, prevTo);
   const abc = data.abc.filter((e) => { const d = trDay(e.occurred_at); return d >= since && d <= lastDay; })
-    .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+    .sort((a, b) => byText(b.occurred_at, a.occurred_at));
   const agenda: AgendaItem[] = [];
   if (cur.declined > 0) agenda.push({ text: `"Yapamam" ${cur.declined} kez${extra.declineTop ? ` · en sık: ${extra.declineTop}` : ''}`, done: false, source: 'Ev rutinleri' });
   if (cur.rate !== null && before.rate !== null && cur.rate < before.rate - 10) agenda.push({ text: `Rutin oranı düştü: %${before.rate} → %${cur.rate}`, done: false, source: 'Ev rutinleri' });
@@ -219,7 +220,7 @@ export type StripSummary = { next: Session | null; past: number; due: number };
 export function stripSummary(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date): StripSummary {
   const t = now.getTime();
   const next = sessions.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) + s.duration_min * 60000 > t)
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] ?? null;
+    .sort((a, b) => byText(a.starts_at, b.starts_at))[0] ?? null;
   const past = sessions.filter((s) => s.status === 'done').length;
   return { next, past, due: noteDue(sessions, records, now).length };
 }

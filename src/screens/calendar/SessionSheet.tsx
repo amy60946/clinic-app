@@ -17,6 +17,7 @@ import { SheetHeader, Chips, FieldLabel, s } from './parts';
 import { fromISO } from '../../dates';
 import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
+import { lowerTr } from '../../lib/trCase';
 
 // Yeni seans / seansı düzelt (ortak akislar.md 20, 1). Tekrar: her hafta / iki haftada bir; aileye göster: tarih, saat, yer ve tür
 // ParentApp'te görünür, not ve gündem görünmez. Çakışma (oda / uzman) kaydı engellemez, sonradan uyarır.
@@ -73,7 +74,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
   const valid = timeOk && !offStep && !past && (!!linkId || title.trim().length > 0) && feeVal !== undefined;
   const startsAt = valid ? when : null;
   const dates = startsAt ? seriesDates(startsAt, editing ? 'none' : repeat, count) : [];
-  const shown = clients.filter((c) => !q || c.child_name.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')) || (c.parents ?? '').toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
+  const shown = clients.filter((c) => !q || lowerTr(c.child_name).includes(lowerTr(q)) || lowerTr(c.parents ?? '').includes(lowerTr(q)));
 
   const warn = (conf: Conflict[]) => {
     if (!conf.length) return;

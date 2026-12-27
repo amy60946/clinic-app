@@ -10,6 +10,7 @@ import { supabase } from './supabase';
 import { track } from './track';
 import { behaviorTypes, normLogTypes, cleanOptions } from './behaviorRows';
 import { fetchAll } from './fetchAll';
+import { byText } from './trCase';
 
 export type BehaviorStatus = 'baselining' | 'stable' | 'improving' | 'regressing' | 'mastered';
 export type LogType = 'frequency' | 'abc' | 'duration';
@@ -90,7 +91,7 @@ export async function loadBehaviors(linkId: string): Promise<TargetBehavior[]> {
 export async function loadIncidents(linkId: string): Promise<Incident[]> {
   const { data, error } = await fetchAll((a, b) => supabase.from('behavior_incidents').select('*').eq('link_id', linkId)
     .order('occurred_at', { ascending: false }).order('id').range(a, b));   // sayfa sayfa: 1000 satır sınırı
-  return check((data ?? []) as Incident[], error).sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+  return check((data ?? []) as Incident[], error).sort((a, b) => byText(b.occurred_at, a.occurred_at));
 }
 
 // Boş stratejiler düşer; her biri en çok 200 karakter, en çok 10 (sunucudaki kural)

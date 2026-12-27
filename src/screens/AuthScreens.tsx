@@ -12,6 +12,7 @@ import { signupVersions, openLegal } from '../lib/legal';
 import { useSocialOn } from '../lib/googleAuth';
 import AppleButton from '../components/AppleButton';
 import { googleName } from '../lib/accountKind';
+import { useLive } from '../lib/useLive';
 import Svg, { Path } from 'react-native-svg';
 
 const MIN_PASSWORD = 8;
@@ -109,17 +110,18 @@ const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }
 
 export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
   const { signIn, resendConfirmation, socialNote } = useAuth();
-  const [email, setEmail] = useState(initialEmail);
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [email, setEmail, emailNow] = useLive(initialEmail);
+  const [password, setPassword, passwordNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
 
   const submit = async () => {
-    if (busy) return;   // Enter'a art arda basış ikinci istek göndermesin
-    if (!isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
-    if (!password) return Alert.alert('Şifreni yaz.');
+    if (busyNow()) return;   // Enter'a art arda basış ikinci istek göndermesin
+    const [mail, pass] = [emailNow(), passwordNow()];
+    if (!isEmail(mail)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
+    if (!pass) return Alert.alert('Şifreni yaz.');
     setBusy(true);
     try {
-      await signIn(email, password);
+      await signIn(mail, pass);
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === 'no_clinician_account') {
@@ -129,7 +131,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
           { text: 'Vazgeç', style: 'cancel' },
           {
             text: 'Tekrar gönder',
-            onPress: () => resendConfirmation(email)
+            onPress: () => resendConfirmation(mail)
               .then(() => Alert.alert('Gönderildi', 'Doğrulama bağlantısını tekrar gönderdik.'))
               .catch((err) => Alert.alert('Gönderilemedi', authErrorText(err))),
           },
@@ -178,14 +180,14 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
   const { signUp, resendConfirmation, completeGoogle, session } = useAuth();
   // Ekip koduyla kayıt kalktı (ortak akislar.md 21): uzman kendi hesabını açar, kliniğe kişisel kodunu verir
   const join = false;
-  const [name, setName] = useState(() => (google ? googleName(session?.user.user_metadata) : ''));
-  const [title, setTitle] = useState('');
-  const [clinicName, setClinicName] = useState('');
+  const [name, setName, nameNow] = useLive(() => (google ? googleName(session?.user.user_metadata) : ''));
+  const [title, setTitle, titleNow] = useLive('');
+  const [clinicName, setClinicName, clinicNameNow] = useLive('');
   const [practice, setPractice] = useState<Practice>('solo');
-  const [teamCode, setTeamCode] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [teamCode, setTeamCode, teamCodeNow] = useLive('');
+  const [email, setEmail, emailNow] = useLive('');
+  const [password, setPassword, passwordNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
   const [sentTo, setSentTo] = useState<string | undefined>();
   // Yasal metinler yayındaysa sözleşme kutusu (hukuk/50 bölüm 1.2); değilse eski kayıt (kutusuz)
   const [legal, setLegal] = useState<Record<string, string> | null | undefined>(undefined);
@@ -196,7 +198,8 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
   useEffect(() => { if (given) setName((n) => n || given); }, [given]);
 
   const submit = async () => {
-    if (busy) return;
+    if (busyNow()) return;
+    const v = { name: nameNow(), title: titleNow(), clinicName: clinicNameNow(), teamCode: teamCodeNow(), email: emailNow(), password: passwordNow() };
     // İlk okuma bağlantı yüzünden boş döndüyse burada yeniden okunur; yoksa "yeniden dene" hiçbir zaman işe yaramaz
     let versions = legal;
     if (!versions) {
@@ -209,20 +212,20 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
     }
     // Google / Apple ile kayıtta sözleşme okunamadıysa hesap onaysız açılmaz
     if (google && !versions) return Alert.alert('Sözleşme yüklenemedi', 'Bağlantını kontrol edip yeniden dene.');
-    if (!name.trim()) return Alert.alert('Adını yaz.');
-    if (join && ![6, 8].includes(teamCode.trim().length)) return Alert.alert('Ekip kodu 8 karakterdir.');
-    if (!join && practice === 'clinic' && !clinicName.trim()) return Alert.alert('Kliniğinin adını yaz.');
-    if (!google && !isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
-    if (!google && password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
+    if (!v.name.trim()) return Alert.alert('Adını yaz.');
+    if (join && ![6, 8].includes(v.teamCode.trim().length)) return Alert.alert('Ekip kodu 8 karakterdir.');
+    if (!join && practice === 'clinic' && !v.clinicName.trim()) return Alert.alert('Kliniğinin adını yaz.');
+    if (!google && !isEmail(v.email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
+    if (!google && v.password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
     setBusy(true);
     try {
-      if (google) return await completeGoogle({ name, title, practice, clinicName, legal: versions ?? undefined });
+      if (google) return await completeGoogle({ name: v.name, title: v.title, practice, clinicName: v.clinicName, legal: versions ?? undefined });
       const { needsConfirmation } = await signUp({
-        email, password, name, title, teamCode: join ? teamCode : '', practice, legal: versions ?? undefined,
+        email: v.email, password: v.password, name: v.name, title: v.title, teamCode: join ? v.teamCode : '', practice, legal: versions ?? undefined,
         // Bireysel uzmanın çalışma alanı kendi adıyla açılır; ailelere ve raporda uzmanın adı görünür
-        clinicName: join ? '' : practice === 'solo' ? name.trim() : clinicName.trim(),
+        clinicName: join ? '' : practice === 'solo' ? v.name.trim() : v.clinicName.trim(),
       });
-      if (needsConfirmation) setSentTo(email.trim());
+      if (needsConfirmation) setSentTo(v.email.trim());
     } catch (e) {
       Alert.alert('Kayıt olunamadı', authErrorText(e));
     } finally {
@@ -301,16 +304,17 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
 
 export function ForgotPasswordScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
   const { sendPasswordReset } = useAuth();
-  const [email, setEmail] = useState(initialEmail);
-  const [busy, setBusy] = useState(false);
+  const [email, setEmail, emailNow] = useLive(initialEmail);
+  const [busy, setBusy, busyNow] = useLive(false);
   const [sent, setSent] = useState(false);
 
   const submit = async () => {
-    if (busy) return;
-    if (!isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
+    if (busyNow()) return;
+    const mail = emailNow();
+    if (!isEmail(mail)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
     setBusy(true);
     try {
-      await sendPasswordReset(email);
+      await sendPasswordReset(mail);
       setSent(true);
     } catch (e) {
       Alert.alert('Gönderilemedi', authErrorText(e));
@@ -340,17 +344,18 @@ export function NewPasswordScreen() {
   const { updatePassword, signOut, session, recovery, cancelPasswordChange } = useAuth();
   // Girişteki "şifren güvenli değil" önerisinden gelindi: geri düğmesi vazgeçer, oturum açık kalır (bağlantıdan gelişte çıkış yapar)
   const voluntary = !recovery;
-  const [password, setPassword] = useState('');
-  const [again, setAgain] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [password, setPassword, passwordNow] = useLive('');
+  const [again, setAgain, againNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
 
   const submit = async () => {
-    if (busy) return;
-    if (password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
-    if (password !== again) return Alert.alert('Şifreler aynı değil.');
+    if (busyNow()) return;
+    const pass = passwordNow();
+    if (pass.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
+    if (pass !== againNow()) return Alert.alert('Şifreler aynı değil.');
     setBusy(true);
     try {
-      await updatePassword(password);
+      await updatePassword(pass);
       Alert.alert('Şifren güncellendi');
     } catch (e) {
       Alert.alert('Şifre güncellenemedi', authErrorText(e));

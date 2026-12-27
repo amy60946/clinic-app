@@ -12,6 +12,7 @@ import { DAY_SHORT, fromISO, todayISO } from '../../dates';
 import type { Suggestion, SuggestionInput, RepeatKind } from '../../lib/clinic';
 import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
+import { upperTr } from '../../lib/trCase';
 
 // Uzmanın görev önerisi: ParentApp "Görev Oluştur" (şablon seçimi) + "Görev ayrıntıları" ekranlarının birebir aynısı.
 // Ebeveyn kabul edince ParentApp görevi bu alanlarla açar (ortak/sozlesme/akislar.md 5.4).
@@ -167,7 +168,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
         <View style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 10, ...glass.card }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={styles.initial}>
-              <Text style={{ fontWeight: '700', color: colors.text }}>{(childName || '?').slice(0, 1).toLocaleUpperCase('tr-TR')}</Text>
+              <Text style={{ fontWeight: '700', color: colors.text }}>{upperTr((childName || '?').slice(0, 1))}</Text>
             </View>
             <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: colors.text }}>{childName}</Text>
           </View>

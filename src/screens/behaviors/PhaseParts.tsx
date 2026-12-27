@@ -16,6 +16,7 @@ import { getTrendSource } from '../../lib/trendData';
 import { BehaviorPhase, PhaseKind, MAX_OPTIONS, OPTION_MAX, OTHER_CHOICE, PHASE_TASK_MAX, phaseMultiSupported } from '../../lib/behaviors';
 import { NO_ROUTINE } from '../../lib/routineCards';
 import { errorText } from '../../lib/errors';
+import { byText, lowerTr } from '../../lib/trCase';
 
 const FOOT = { height: 48, marginTop: 0, paddingHorizontal: 18 };
 const LABEL_MAX = 60;
@@ -83,7 +84,7 @@ function groupSteps(steps: Task[], info: Map<string, TTask>): StepGroup[] {
     groups.get(id)!.steps.push(t);
   }
   const list = [...groups.values()].sort((a, b) => Number(a.id === NO_ROUTINE) - Number(b.id === NO_ROUTINE) || a.title.localeCompare(b.title, 'tr'));
-  for (const g of list) g.steps.sort((a, b) => (a.reminder ?? '99').localeCompare(b.reminder ?? '99') || a.title.localeCompare(b.title, 'tr'));
+  for (const g of list) g.steps.sort((a, b) => byText(a.reminder ?? '99', b.reminder ?? '99') || a.title.localeCompare(b.title, 'tr'));
   return list;
 }
 
@@ -276,7 +277,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
 export function OptionList({ label, hint, add, item, values, onChange }: {
   label: string; hint: string; add: string; item: string; values: string[]; onChange: (v: string[]) => void;
 }) {
-  const other = values.some((v) => v.trim().toLocaleLowerCase('tr') === OTHER_CHOICE.toLocaleLowerCase('tr'));
+  const other = values.some((v) => lowerTr(v.trim()) === lowerTr(OTHER_CHOICE));
   return (
     <>
       <Text style={st.formLabel}>{label}</Text>

@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import { AppNotification, notificationChildren, registerForPush, setBadge, toNotification } from './notifications';
 import { mergeReload } from './mergeReload';
 import { inWorkspace } from './notificationTap';
+import { byText } from './trCase';
 
 // Uygulama içi bildirim kutusu: sunucunun yazdığı satırlar (notifications, app='clinic') + Realtime ile anında yenileri
 type Ctx = {
@@ -29,7 +30,7 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     if (error || !data) return;
     const rows = data.map(toNotification);
     // Okuma sürerken canlı gelen ya da okunan bildirim eski yanıtla ezilmez
-    setItems((cur) => (cur === initial ? rows : mergeReload(rows, initial, cur).sort((a, b) => b.createdAt.localeCompare(a.createdAt))));
+    setItems((cur) => (cur === initial ? rows : mergeReload(rows, initial, cur).sort((a, b) => byText(b.createdAt, a.createdAt))));
   }, [userId]);
 
   // Cihaz bildirimi kaydı: izin girişte istenir

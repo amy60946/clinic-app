@@ -28,6 +28,7 @@ import { useRecHidden } from '../../lib/recHidden';
 import { loadBehaviors, type TargetBehavior } from '../../lib/behaviors';
 import { taskSetRate, isoDate } from '../../lib/metrics';
 import { LIBRARY } from '../../lib/behaviorLibrary';
+import { lowerTr } from '../../lib/trCase';
 
 // Öneri motoru şablonu bekler (anahtar = katalog kimliği)
 const catalogTemplates = templates.map((t) => ({ ...t, key: t.id }));
@@ -87,7 +88,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     return m;
   }, [items, data.tasks]);
   const q = titleKey(query);
-  const routineList = (routineTab === 'own' && own !== null ? ownRoutines : catalog).filter((r) => !q || r.title.toLocaleLowerCase('tr').includes(q));
+  const routineList = (routineTab === 'own' && own !== null ? ownRoutines : catalog).filter((r) => !q || lowerTr(r.title).includes(q));
   const showRoutines = !q || routineList.length > 0;
 
   // Öneri motoru (13 Aralık 2026; src/lib/recEngine.ts): hedef davranışlar, ailedeki adımların son 14 günü ve önceki öneriler.

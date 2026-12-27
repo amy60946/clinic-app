@@ -15,6 +15,7 @@ import { longDate } from '../../../lib/trendText';
 import { saveTarget, deleteTarget } from '../../../lib/targetStore';
 import type { TrendReport, TTarget } from '../../../lib/trendCore';
 import { baseline, measureUnit, parseTarget, reviewText, statusText, targetOf, targetRow, targetRows, targetText, targetTopics, TARGET_NOTE, type TargetTopic } from '../../../lib/reportTargets';
+import { lowerTr } from '../../../lib/trCase';
 
 const WEEKS = Array.from({ length: 12 }, (_, i) => i + 1);
 const FOOT = { height: 48, marginTop: 0, paddingHorizontal: 18 };
@@ -59,7 +60,7 @@ export function TargetHint({ t, topic, bare }: { t: TrendReport | null | undefin
   const g = targetOf(t, topic);
   const r = g ? targetRow(t, topic, g) : null;
   if (!r && !baseline(t, topic).ready) return null;
-  return <Text style={[st.hint, bare && { paddingHorizontal: 0, paddingBottom: 0 }]} testID="target-hint">{r ? `Hedef: ${r.goal.charAt(0).toLocaleLowerCase('tr')}${r.goal.slice(1)} · ${statusText(r)}` : 'Başlangıç hazır · sayısal hedef koyabilirsin'}</Text>;
+  return <Text style={[st.hint, bare && { paddingHorizontal: 0, paddingBottom: 0 }]} testID="target-hint">{r ? `Hedef: ${lowerTr(r.goal.charAt(0))}${r.goal.slice(1)} · ${statusText(r)}` : 'Başlangıç hazır · sayısal hedef koyabilirsin'}</Text>;
 }
 
 export default function TargetsCard({ t, link, readOnly, onChanged }: {

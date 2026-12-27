@@ -28,6 +28,7 @@ import { taskTopic } from '../../lib/reportTargets';
 import { TargetHint, TargetLine } from './report/TargetsCard';
 import { track } from '../../lib/track';
 import { Modal } from '../../components/KeyboardSpace';
+import { byText } from '../../lib/trCase';
 
 // Ev Rutinleri (uzman), kullanıcı seçimi 2 Aralık 2026 "R2 + dikkat satırı" (ortak rapor.md §3.3a): sekme yok, tek sayfa.
 // Her rutin bir kart (15 Aralık 2026'dan beri): kapalıyken son 7 günün sayısı ve çubuğu, açılınca G1 şeridi ve adım satırları
@@ -270,7 +271,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
     // planlı olmayan günde de kayıt olabilir (ör. tek seferlik görev başka gün yapıldı)
     const extra = data.completions.filter((c) => c.task_id === task.id && c.date >= from && c.date <= today && !seen.has(c.date))
       .map((c) => ({ task, date: c.date, c }));
-    return [...planned, ...extra].sort((a, b) => b.date.localeCompare(a.date));
+    return [...planned, ...extra].sort((a, b) => byText(b.date, a.date));
   }, [task, data, from, today]);
   const byClinic = data.fromClinic.includes(task.id);
   const repeat = task.recurring ? repeatSummary(task.repeat_kind, task.repeat_days) : 'Tek seferlik';
