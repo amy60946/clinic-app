@@ -8,7 +8,7 @@ import { observations, addDays } from '../../lib/metrics';
 import {
   DEFAULT_SETTINGS, KIND_LABEL, STATUS_META, RESPONSE_LABEL, attendance, hasNote, isOfferLeftover, splitThisMonth, shortDay, trDay, timeRange,
   type Session, type SessionRecord, type SessionSettings, feeText } from '../../lib/sessionCore';
-import { SessionsNotInstalled } from '../../lib/sessions';
+import { SessionsNotInstalled, loadOpenRequests } from '../../lib/sessions';
 import { useCached } from '../../lib/cached';
 import { dataFrom, linkSessionsKey, loadLinkSessionsFull, SESSION_STATIC_KEY, loadSessionStatic, type LinkSessions, type SessionStatic } from '../../lib/clientCache';
 
@@ -62,11 +62,20 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
     }).reverse();
   }, [sessions, data]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Ailenin yanıt bekleyen saat önerileri: satırda işaretlenir (önce yalnız seans açılınca görünüyordu)
+  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    let on = true;
+    const ids = (sessions ?? []).filter((x) => Date.parse(x.starts_at) > Date.now()).map((x) => x.id);
+    loadOpenRequests(ids).then((q) => { if (on) setAsked(new Set(q.map((r) => r.session_id))); }).catch(() => {});
+    return () => { on = false; };
+  }, [sessions]);
+
   const upcoming = rows.filter((r) => Date.parse(r.x.starts_at) > now.getTime()).reverse();
   const past = rows.filter((r) => Date.parse(r.x.starts_at) <= now.getTime()).slice(0, 30);
   const dayOf = (r: (typeof rows)[number]) => `${shortDay(trDay(r.x.starts_at))}, ${timeRange(r.x)}`;
   // yaklaşanlarda önce bu ayın seansları; kalanı "Dahasını göster (n)" (kullanıcı geri bildirimi 7 Aralık 2026)
-  const upSplit = splitThisMonth(upcoming, (r) => r.x.starts_at, now);
+  const upSplit = splitThisMonth(upcoming, (r) => r.x.starts_at, now, (r) => asked.has(r.x.id));
   const groups = [
     { key: 'up' as const, title: 'Yaklaşan seanslar', list: upcoming, hint: upcoming.length ? `Sıradaki: ${dayOf(upcoming[0])}` : '' },
     { key: 'past' as const, title: 'Geçmiş seanslar', list: past, hint: past.length ? `Son: ${dayOf(past[0])}` : '' },
@@ -113,6 +122,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
                 <Text style={[s.body, { flexShrink: 1 }]} numberOfLines={1}>{KIND_LABEL[x.kind]}</Text>
                 {!!feeText(x.fee) && <Text style={[s.body, { flexShrink: 0 }]}>{feeText(x.fee)}</Text>}
               </View>
+              {asked.has(x.id) && <Text style={[s.small, { color: colors.amber, fontWeight: '600' }]}>Aile yeni saat öneriyor</Text>}
               <Text style={s.small}>
                 {[x.status === 'done' && (hasNote(records[x.id]) ? 'Not yazıldı' : 'Not yok'), x.family_response && RESPONSE_LABEL[x.family_response],
                   rate !== null && `arada evde: rutin\u00a0%${rate}`, abc !== null && `${abc}\u00a0davranış kaydı`].filter(Boolean).join(', ')}

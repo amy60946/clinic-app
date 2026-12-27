@@ -181,6 +181,9 @@ test('Yaklaşan seanslar: bu ay görünür, kalanı "Dahasını göster"de', () 
   // hepsi bu ay
   assert.equal(splitThisMonth(up.slice(0, 2), (x) => x.starts_at, now).more.length, 0);
   assert.deepEqual(splitThisMonth([], (x) => x.starts_at, now), { shown: [], more: [] });
+  // yanıt bekleyen saat önerisi sonraki aydaysa da görünür
+  const r4 = splitThisMonth(up.concat(at('2027-02-01T12:00:00Z')), (x) => x.starts_at, now, (x) => x.id === '2027-01-07T12:00:00Z');
+  assert.equal(r4.shown.length, 4); assert.equal(r4.more.length, 1);
   // ay sonu gecesi: Türkiye'de artık Ocak
   const r3 = splitThisMonth(up.slice(2), (x) => x.starts_at, new Date('2026-12-31T21:10:00Z'));
   assert.equal(r3.shown.length, 2);

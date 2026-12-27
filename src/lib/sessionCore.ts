@@ -141,11 +141,13 @@ export function attendance(sessions: Session[], now: Date) {
 
 // Danışan › Seanslar › Yaklaşan seanslar (kullanıcı geri bildirimi 7 Aralık 2026): önce yalnız bu ayın (Türkiye saati) seansları,
 // kalanı "Dahasını göster" ile. Bu ay seans yoksa en yakın tek seans görünür. Liste başlangıç saatine göre artan sıralı verilir.
-export function splitThisMonth<T>(upcoming: T[], startOf: (x: T) => string, now: Date): { shown: T[]; more: T[] } {
+// must: yanıt bekleyen seans (aile yeni saat öneriyor) "Dahasını göster"in altında kalmaz; ona kadar olanlar görünür.
+export function splitThisMonth<T>(upcoming: T[], startOf: (x: T) => string, now: Date, must?: (x: T) => boolean): { shown: T[]; more: T[] } {
   const month = trDay(now.toISOString()).slice(0, 7);
   let n = upcoming.findIndex((x) => trDay(startOf(x)).slice(0, 7) > month);
   if (n === -1) n = upcoming.length;
   if (n === 0 && upcoming.length) n = 1;
+  if (must) upcoming.forEach((x, i) => { if (must(x)) n = Math.max(n, i + 1); });
   return { shown: upcoming.slice(0, n), more: upcoming.slice(n) };
 }
 
