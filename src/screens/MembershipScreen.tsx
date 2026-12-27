@@ -262,7 +262,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                     <Text style={styles.buyNoteText}>{WEB_BUY_NOTE}</Text>
                   </View>
                 )}
-                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · ${gift} ay ücretsiz` : 'Yıllık' }]}
+                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · ${12 - gift} ay fiyatına` : 'Yıllık' }]}
                   value={period} onChange={setPeriod} />
               </View>
 
