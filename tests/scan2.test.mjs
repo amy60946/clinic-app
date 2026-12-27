@@ -59,13 +59,13 @@ test('mağaza aboneliği yalnız ödenen hesapta', () => {
   assert.equal(storeIsHere({ workspaces: 2, billing_source: 'revenuecat' }), true);
 });
 
-test('çok hedefli raporda uzmanın notu ve yorumu kalır', () => {
+test('çok hedefli raporda uzmanın notu kalır', () => {
   const t = buildTrend({ ...sampleTrendInput('2026-12-26', 'Deniz', { phase2: true, latest: true }), weeks: 12 });
   const many = { ...t, behaviors: Array.from({ length: 25 }, () => t.behaviors[0]) };
   for (const v2 of [false, true]) {
-    const s = trendContent(many, { child: 'Deniz', familyNote: 'Not', aiComment: 'Yorum', v2 }).sections;
+    const s = trendContent(many, { child: 'Deniz', familyNote: 'Not', v2 }).sections;
     assert.equal(s.length, 40);
-    assert.deepEqual(s.slice(-2).map((x) => x.title), ['Uzmanınızın yorumu', 'Uzmanınızın notu']);
+    assert.equal(s.at(-1).title, 'Uzmanınızın notu');
   }
 });
 

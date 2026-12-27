@@ -6,7 +6,7 @@ import { View, Text, TextInput, Alert, Platform, Pressable, StyleSheet } from 'r
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { colors, radius, glass, shadow } from '../../theme';
-import { Card, Label, Cta, SmallButton, Empty, Segmented, Toggle } from '../../components/ui';
+import { Card, Label, Cta, SmallButton, Empty, Segmented } from '../../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet from '../../components/BottomSheet';
 import { progressNote } from '../../lib/progressNote';
@@ -16,14 +16,14 @@ import { loadSentReports, shareReport, type SentReport } from '../../lib/reportS
 import { buildTrend, buildDayView, dataAge, WEEK_OPTIONS, DEFAULT_WEEKS } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource, peekTrendSource, type TrendSource } from '../../lib/trendData';
 import { buildTrendHtml } from '../../lib/trendHtml';
-import { trendContent, aiDraft, checkFamilyComment } from '../../lib/trendShare';
+import { trendContent } from '../../lib/trendShare';
 import { parseDate } from '../../lib/metrics';
 import { ageText, type ClientCtx } from './ClientScreen';
 import TrendView from './report/TrendView';
 import TargetsCard from './report/TargetsCard';
 import SampleDataWindow, { SampleDataButton, SampleReport } from './SampleDataWindow';
 import { track } from '../../lib/track';
-import { useClientConfig, REPORT_AI_FLAG, REPORT_V2_FLAG } from '../../lib/clientConfig';
+import { useClientConfig, REPORT_V2_FLAG } from '../../lib/clientConfig';
 import { errorText } from '../../lib/errors';
 import { printReport } from '../../lib/printHtml';
 
@@ -51,7 +51,6 @@ type Src = { state: 'loading' } | { state: 'ok'; src: TrendSource } | { state: '
 
 export default function ReportTab({ client, me, data, today, scrollTo, refreshTopics }: ClientCtx) {
   const cfg = useClientConfig();
-  const ai = cfg.flag(REPORT_AI_FLAG);
   const v2 = cfg.flag(REPORT_V2_FLAG);
   const childLabel = data.child?.name ?? client.child_name;
   // Bellekte kaynak varsa beklemeden çizilir; danışan verisi arkada yenilenince ekran "yükleniyor"a dönmez ("Moyo Mercek: G2")
@@ -104,16 +103,10 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
   const partial = mode === 'days' && built.partial;   // yalnız verisi 4 haftadan az konular (ya da hiçbiri): aileye gönderilmez
   const dayLabel = `${age && age.days < 14 ? Math.max(1, age.days) : 14} gün`;
 
-  // Uzmanın aileye notu ve aile için yorum taslağı (bayrak `report_ai_family_note`, tanımsızsa kapalı; §3.7)
+  // Uzmanın aileye notu (§3.7)
   const [familyNote, setFamilyNote] = useState('');
   // Uzmanın yorumu: yalnız basılan uzman raporuna girer; sunucuya ve cihaza yazılmaz (ekran kapanınca gider)
   const [clinicianNote, setClinicianNote] = useState('');
-  const draft = useMemo(() => (t ? aiDraft(t) : ''), [t]);
-  const [comment, setComment] = useState<string | null>(null);
-  const [addComment, setAddComment] = useState(false);
-  const commentText = comment ?? draft;
-  const check = useMemo(() => (t && ai ? checkFamilyComment(commentText, t) : null), [t, ai, commentText]);
-  useEffect(() => { if (check && !check.ok) setAddComment(false); }, [check?.ok]);
 
   const insets = useSafeAreaInsets();
   const halted = stale || reading;
@@ -124,7 +117,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
       track('report.print', { report: 'trend', view });
       await printReport(buildTrendHtml(t, {
         view, child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
-        prepared: today, partial, clinicianNote: clinicianNote.trim() || undefined, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null,
+        prepared: today, partial, clinicianNote: clinicianNote.trim() || undefined, familyNote: familyNote.trim() || undefined,
       }));
       emit('report_action');
     } catch (e) {
@@ -162,10 +155,9 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
     setSending(true);
     setResult(null);
     try {
-      const content = trendContent(t, { child: childLabel, familyNote: familyNote.trim() || undefined, aiComment: ai && addComment ? commentText.trim() : null, v2 });
+      const content = trendContent(t, { child: childLabel, familyNote: familyNote.trim() || undefined, v2 });
       await shareReport(client.link_id, `Davranış trendi · ${periodText(t.start, t.end)}`, { start: t.start, end: t.end }, content);
       track('report.share', { v: content.v, sections: content.sections.length, bytes: contentBytes(content) });
-      if (ai) track('report.ai_note', { on: addComment, edited: comment !== null && comment !== draft });
       setResult({ ok: true, text: 'Rapor gönderildi' });
       await loadSent();
     } catch (e) {
@@ -279,30 +271,6 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
       {/* Gün görünümünden aileye gönderilmez: içerik haftalıktır, süren haftanın kaydı gitmez ve önizlemeyle uyuşmaz */}
       {t && mode !== 'days' && (
         <>
-          {ai && view === 'a' && (
-            <>
-              <Label>Aile için yorum · taslak</Label>
-              <Card style={{ gap: 10 }}>
-                <Text style={styles.small}>Taslak, aile görünümündeki cümlelerden kurulur; düzeltebilirsin. Sayılar rapordaki değerlerle, sözcükler yasak listeyle denetlenir.</Text>
-                <TextInput value={commentText} onChangeText={setComment} multiline maxLength={2000} accessibilityLabel="Aile için yorum taslağı"
-                  style={[styles.input, { minHeight: 120, textAlignVertical: 'top' }]} />
-                {check && (check.numbers.some((n) => !n.ok) || check.words.length > 0) && (
-                  <View style={styles.checkBox} accessibilityLiveRegion="polite">
-                    {check.numbers.filter((n) => !n.ok).map((n) => (
-                      <Text key={n.value} style={styles.checkText}>{`"${n.value}" raporda yok${n.suggestion ? `; rapordaki değer: ${n.suggestion}` : ''}.`}</Text>
-                    ))}
-                    {check.words.map((w) => <Text key={w} style={styles.checkText}>{`"${w}" raporda kullanılmaz (sonuç iddiası ya da tanı dili).`}</Text>)}
-                  </View>
-                )}
-                <View style={styles.toggleRow}>
-                  <Text style={[styles.body, { flex: 1 }]}>Aileye gönderirken ekle</Text>
-                  <Toggle value={addComment} onChange={(v) => { if (!check || check.ok) setAddComment(v); }} />
-                </View>
-                {check && !check.ok && <Text style={styles.small}>Uyumsuzluk varken eklenemez.</Text>}
-              </Card>
-            </>
-          )}
-
           <Label>Uzmanın aileye notu</Label>
           <Card style={{ gap: 8 }}>
             <TextInput value={familyNote} onChangeText={setFamilyNote} multiline maxLength={2000} placeholder="Aileye gönderilirse “Uzmanınızın notu” başlığıyla gider."
@@ -403,7 +371,6 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
             </View>
           )}>
           {t && <TrendView t={t} view="a" />}
-          {ai && addComment && !!commentText.trim() && <Card><Text style={styles.body}>{commentText.trim()}</Text></Card>}
           {!!familyNote.trim() && <><Label>Uzmanınızın notu</Label><Card><Text style={styles.body}>{familyNote.trim()}</Text></Card></>}
           {!v2 && <Text style={styles.small}>Ailede grafiklerin yerinde haftalık tablolar görünür.</Text>}
         </BottomSheet>
@@ -430,9 +397,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12.5, color: colors.muted, lineHeight: 18, flexShrink: 1 },
   input: { borderRadius: radius.sm, backgroundColor: colors.inset, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, color: colors.text },
-  checkBox: { backgroundColor: colors.amberBg, borderRadius: radius.sm, padding: 10, gap: 4 },
-  checkText: { fontSize: 13, color: colors.amber, lineHeight: 18 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   result: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   resultText: { fontSize: 13.5, fontWeight: '600', flexShrink: 1 },
   sentRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
