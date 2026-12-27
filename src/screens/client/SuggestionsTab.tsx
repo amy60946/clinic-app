@@ -18,7 +18,7 @@ import RoutineSheet from './RoutineSheet';
 import RoutineEditor from './RoutineEditor';
 import { Routine, OwnRoutine, routinesFor, childBand, ownToRoutine, agesText, fitsAge, AGE_LABEL, ROUTINES } from '../../lib/routines';
 import { Segmented } from '../../components/ui';
-import { errorText } from '../../lib/errors';
+import { errorText, NOT_READY } from '../../lib/errors';
 import StepPicker, { PickBar, PickBarState, titleKey } from './StepPicker';
 import { templates, Template } from '../../templates';
 import { hScrollGuard } from '../../lib/tabSwipe';
@@ -29,6 +29,7 @@ import { loadBehaviors, type TargetBehavior } from '../../lib/behaviors';
 import { taskSetRate, isoDate } from '../../lib/metrics';
 import { LIBRARY } from '../../lib/behaviorLibrary';
 import { lowerTr } from '../../lib/trCase';
+import RowTarget, { rowProps } from '../../components/RowTarget';
 
 // Öneri motoru şablonu bekler (anahtar = katalog kimliği)
 const catalogTemplates = templates.map((t) => ({ ...t, key: t.id }));
@@ -152,7 +153,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     load();
     Alert.alert('Rutin önerildi', grouped
       ? `${list.length} adım tek rutin olarak ebeveynin onayına gönderildi.`
-      : `${list.length} adım ebeveynin onayına gönderildi. (Rutin bağı için veritabanı güncellemesi bekleniyor; adımlar ayrı öneri olarak gitti.)`);
+      : `${list.length} adım ebeveynin onayına gönderildi. Adımlar ayrı ayrı öneri olarak gitti.`);
     onSent?.(list.length);
   };
 
@@ -254,8 +255,9 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         const wide = width >= 720;
         const cardW = wide ? '32%' : 150;
         const cards = routineList.map((r) => (
-          <Pressable key={r.id} onPress={() => setRoutine(r)} accessibilityRole="button" accessibilityLabel={`Rutin: ${r.title}, ${r.tasks.length} adım`}
+          <Pressable key={r.id} {...rowProps} onPress={() => setRoutine(r)}
             style={({ pressed }) => [styles.routine, styles.routineFill, { width: cardW }, pressed && { opacity: 0.85 }]}>
+            <RowTarget onPress={() => setRoutine(r)} label={`Rutin: ${r.title}, ${r.tasks.length} adım`} />
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.ink} /></View>
               {r.source === 'own' && (
@@ -303,7 +305,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       )}
       </>)}
       {schemaMissing && (
-        <Notice icon="construct-outline" text="Öneri ayrıntıları (tekrar günleri, hatırlatma, ödül…) için veritabanı güncellemesi bekleniyor. Güncelleme uygulanınca bu özellik açılır." />
+        <Notice icon="alert-circle-outline" text={NOT_READY} />
       )}
 
       {showSent && (<>

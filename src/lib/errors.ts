@@ -4,6 +4,7 @@
 // Ham metin yalnız geliştirmede console'da kalır. Testi tests/errors.test.mjs.
 declare const __DEV__: boolean | undefined;
 export const GENERIC_ERROR = 'Bir şeyler ters gitti. Biraz sonra tekrar dene.';
+export const NOT_READY = 'Bu bölüm şu an açılamıyor. Biraz sonra yeniden dene.';
 export const NETWORK_ERROR = 'İnternet bağlantını kontrol et ve tekrar dene.';
 export const NETWORK = /network|failed to fetch|fetch failed|timed? ?out|offline/i;
 const LETTERS = /[çğıöşüÇĞİÖŞÜ]/; // i bayrağı yok: İngilizce "i/I" Türkçe harf sayılmasın

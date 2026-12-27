@@ -167,7 +167,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
           <Cta label={picking.length ? `Bağla (${picking.length})` : ids.length ? 'Bağı kaldır' : 'Bağla'} disabled={!picking.length && !ids.length}
             onPress={() => { if (!picking.length && !ids.length) return; setIds(picking); setPicking(null); setError(null); }} style={FOOT} testID="phase-steps-done" /></>}>
         <Text style={st.small}>{behaviorTitle}</Text>
-        {multi === false && <Text style={st.small}>Birden çok adım için veritabanı güncellemesi bekleniyor; şimdilik tek adım.</Text>}
+        {multi === false && <Text style={st.small}>Şu an yalnız bir adım bağlanabiliyor.</Text>}
         {full && <Text style={st.small}>En çok {PHASE_TASK_MAX} adım bağlanabilir.</Text>}
         {!info ? <ActivityIndicator color={colors.ink} style={{ marginTop: 20 }} /> : !groups.length ? (
           <Text style={st.body}>Ailede henüz adım yok. Ev Rutinleri › Aileye öner ile rutin önerebilirsin; aile ekleyince buradan bağlarsın.</Text>

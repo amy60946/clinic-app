@@ -29,7 +29,7 @@ import CalendarSettingsSheet from './CalendarSettingsSheet';
 import { StatusChip, s } from './parts';
 import { ViewSwitcher, type PhoneView } from './ViewMenu';
 import { WeekStrip, DayCard, TimeGrid, MonthGrid, Legend, type ViewCommon } from './views';
-import { errorText } from '../../lib/errors';
+import { errorText, NOT_READY } from '../../lib/errors';
 import { useCached } from '../../lib/cached';
 import { SESSION_STATIC_KEY, loadSessionStatic, type SessionStatic } from '../../lib/clientCache';
 import { byText } from '../../lib/trCase';
@@ -269,7 +269,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
       <SafeAreaView style={s.safe}>
         <View style={L.topBar}>{!wide && leftButton}<Text style={[L.title, { fontSize: 24 }]}>Takvim</Text></View>
         <View style={{ padding: 16, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
-          <Notice icon="construct-outline" text="Seans planlama için veritabanı güncellemesi bekleniyor (ortak 20261105100000_sessions.sql). Kurulunca takvim burada açılır." />
+          <Notice icon="alert-circle-outline" text={NOT_READY} />
         </View>
       </SafeAreaView>
     );

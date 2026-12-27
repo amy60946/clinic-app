@@ -65,7 +65,7 @@ import { markScreen } from '../lib/errorLog';
 import { supabase } from '../lib/supabase';
 import { remindersOn, nudgeTarget } from '../lib/nudgeCore';
 import type { FamilyInvite } from '../lib/invites';
-import { errorText } from '../lib/errors';
+import { errorText, NOT_READY } from '../lib/errors';
 
 type State =
   | { kind: 'loading' }
@@ -727,7 +727,7 @@ export default function HomeScreen() {
 
           {(state.kind === 'loading' || state.kind === 'not_clinician' || (state.kind === 'ready' && (survey === 'unknown' || legal === 'unknown'))) && <ActivityIndicator color={colors.ink} style={{ marginTop: 40 }} />}
           {state.kind === 'not_installed' && (
-            <Notice icon="construct-outline" text="Klinik veritabanı henüz kurulmadı. Klinik SQL'i Supabase'e uygulanınca bu panel açılır." />
+            <Notice icon="alert-circle-outline" text={NOT_READY} />
           )}
           {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${state.message}`} />}
 

@@ -6,6 +6,8 @@ import { colors, radius, glass } from '../theme';
 import type { Tab } from './client/ClientScreen';
 import type { CoachStep } from '../lib/coach';
 import { track } from '../lib/track';
+import { PRINT_LABEL } from '../lib/printLabel';
+import RowTarget, { rowProps } from '../components/RowTarget';
 
 // "Başlarken" (ana ekran) ve örnek aile turu. Joon'un "Get started" + "sample patient" işlevinin karşılığı; metinler özgün.
 // Örnek aile gerçek danışan listesine karışmaz (Joon'da karışıyor): kendi satırında, listenin altında durur.
@@ -66,7 +68,7 @@ export function StartCard({ progress: p, userId, onSample, onInvite, onReport, o
   const items = [
     { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’in ev rutinlerine ve raporuna bak', icon: 'sparkles-outline' as const, on: onSample, needs: false },
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
-    { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Yazdır / PDF"', icon: 'document-text-outline' as const, on: onReport, needs: true },
+    { done: p.report, title: 'İlk raporu aç', sub: `Rapor › "${PRINT_LABEL}"`, icon: 'document-text-outline' as const, on: onReport, needs: true },
   ];
   const done = startDone(p);
   return (
@@ -108,7 +110,8 @@ export function StartCard({ progress: p, userId, onSample, onInvite, onReport, o
 // Danışan listesinin altındaki örnek aile satırı (gerçek listeye karışmaz); × ile kaldırılır
 export function SampleRow({ onOpen, onHide }: { onOpen: () => void; onHide?: () => void }) {
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button" style={({ pressed }) => [styles.sampleRow, pressed && { opacity: 0.85 }]}>
+    <Pressable {...rowProps} onPress={onOpen} style={({ pressed }) => [styles.sampleRow, pressed && { opacity: 0.85 }]}>
+      <RowTarget onPress={onOpen} label="Deniz, örnek aile" />
       <View style={styles.initial}><Text style={{ fontSize: 15, fontWeight: '600', color: colors.sampleFg }}>D</Text></View>
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -132,7 +135,7 @@ export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>
   behaviors: { title: 'Davranışlar ve Olaylar', text: 'Hedef davranışı ve stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.' },
   summary: { title: 'Gelişim', text: 'Hedef davranışlar ve rutinler tek listede. Birine dokun: grafiği açılır; iğnelersen her bölümde altta durur.' },
   routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+\u00a0Aileye\u00a0öner".' },
-  report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır\u00a0/\u00a0PDF"; aileye göndermek için "Aileye\u00a0gönder"; kısa not için en altta "Not\u00a0oluştur".' },
+  report: { title: 'Rapor', text: `Davranış trendi: PDF için "${PRINT_LABEL.replace(/ /g, '\u00a0')}"; aileye göndermek için "Aileye\u00a0gönder"; kısa not için en altta "Not\u00a0oluştur".` },
   details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },
 };
 
@@ -183,7 +186,7 @@ export const TOUR: (CoachStep & { tab: Tab })[] = [
       ],
     },
   },
-  { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: '**Yazdır / PDF**' },
+  { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: `**${PRINT_LABEL}**` },
   { key: 'done', tab: 'report', title: 'Hazırsın', text: 'Gerçek ailede aynı ekran. Önce aileni davet et.', final: true },
 ];
 const styles = StyleSheet.create({

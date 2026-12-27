@@ -17,7 +17,7 @@ import SessionSheet, { type SessionPreset } from '../calendar/SessionSheet';
 import SessionDetailSheet from '../calendar/SessionDetailSheet';
 import { StatusChip, s } from '../calendar/parts';
 import type { ClientCtx, Tab } from './ClientScreen';
-import { errorText } from '../../lib/errors';
+import { errorText, NOT_READY } from '../../lib/errors';
 import { byText } from '../../lib/trCase';
 
 // Danışan › Seanslar (ortak akislar.md 20, 5): iki sayaç (seans yapıldı / yapılmadı), son 10 hafta, her seansın ara döneminde evden gelenler.
@@ -72,7 +72,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
     { key: 'past' as const, title: 'Geçmiş seanslar', list: past, hint: past.length ? `Son: ${dayOf(past[0])}` : '' },
   ].filter((g) => g.list.length);
 
-  if (missing) return <Notice icon="construct-outline" text="Seans planlama için veritabanı güncellemesi bekleniyor (ortak 20261105100000_sessions.sql)." />;
+  if (missing) return <Notice icon="alert-circle-outline" text={NOT_READY} />;
   if (!sessions || !att) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
   return (

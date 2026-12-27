@@ -11,6 +11,7 @@ import { track } from '../lib/track';
 import { useLayout } from '../lib/layout';
 import { FamilySeesPage } from './HelpSheet';
 import { Modal } from '../components/KeyboardSpace';
+import { PRINT_LABEL } from '../lib/printLabel';
 
 // "Nasıl kullanılır?" turu (kullanıcı isteği 24 Kasım 2026: soru-yanıt sayfası yerine, Moyo'nun (ParentApp) tanıtımı biçiminde
 // kullanarak gösteren görsel tur: adım adım, az ve net yazı, "n / N"). Her adım uygulamanın bugünkü ekranının sade kopyasıdır;
@@ -748,7 +749,7 @@ function ReportScene({ narrow }: { narrow: boolean }) {
           <T s={12} c={colors.muted}>Nazlı · 8 yaş · 12 hafta</T>
         </View>
         <Box style={[styles.add, { paddingHorizontal: 16 }]}>
-          <T s={13} w="700" n={1}>{Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'}</T>
+          <T s={13} w="700" n={1}>{PRINT_LABEL}</T>
         </Box>
       </View>
       <Box style={styles.cardBox}>

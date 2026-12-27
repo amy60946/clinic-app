@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS } from './sessionCore';
 import { probeOnce } from './probe';
 import { WS_PIN } from './workspaceState';
 import { isBlankRecord, mergeRecord, type RecordPatch } from './sessionRecord';
+import { NOT_READY } from './errors';
 
 export class SessionsNotInstalled extends Error {}
 
@@ -13,7 +14,7 @@ type Err = { code?: string; message: string } | null;
 const MISSING = ['PGRST202', 'PGRST205', '42883', '42P01'];
 function check<T>(data: T, error: Err): T {
   if (error) {
-    if (error.code && MISSING.includes(error.code)) throw new SessionsNotInstalled('Seans veritabanı henüz kurulmadı');
+    if (error.code && MISSING.includes(error.code)) throw new SessionsNotInstalled(NOT_READY);
     throw new Error(errorText(error.message));
   }
   return data;

@@ -185,7 +185,7 @@ export function phaseMultiSupported(): Promise<boolean> {
 export async function savePhase(p: { id?: string; clinic_id: string; link_id: string; behavior_id: string; starts_on: string; label: string; kind: PhaseKind; task_ids: string[] }) {
   const ids = [...new Set(p.task_ids)].slice(0, PHASE_TASK_MAX);
   const multi = await phaseMultiSupported();
-  if (!multi && ids.length > 1) throw new Error('Birden çok adım bağlamak için veritabanı güncellemesi bekleniyor. Şimdilik tek adım seç.');
+  if (!multi && ids.length > 1) throw new Error('Şu an yalnız bir adım bağlanabiliyor. Tek adım seç.');
   const body = { starts_on: p.starts_on, label: p.label.trim().slice(0, 60), kind: p.kind, task_id: ids[0] ?? null, ...(multi ? { task_ids: ids } : {}) };
   const { error } = p.id
     ? await supabase.from('clinic_behavior_phases').update(body).eq('id', p.id)

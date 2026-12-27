@@ -568,7 +568,7 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
 }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
+      <Pressable accessible={false} style={styles.backdrop} onPress={onClose}>
         <View style={styles.pop}>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10 }}>
             <Text style={[styles.small, { flex: 1, fontWeight: '600' }]}>Danışan değiştir</Text>

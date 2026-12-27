@@ -60,7 +60,7 @@ import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
 import IncidentCard, { ChoiceChip } from './IncidentCard';
-import { errorText } from '../../lib/errors';
+import { errorText, NOT_READY } from '../../lib/errors';
 import { useSubmit } from '../../lib/once';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
 import { Modal } from '../../components/KeyboardSpace';
@@ -212,7 +212,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const rowRef = useCallback((key: string) => (node: View | null) => { if (node) rows.current.set(key, node); else rows.current.delete(key); }, []);
 
   if (sample) return <Notice icon="locate-outline" text="Davranışlar ve olaylar gerçek danışanlarda: aileyi davet et, sonra buradan hedef davranış tanımla; ebeveyn olayları aile uygulamasından bildirir." />;
-  if (missing) return <Notice icon="cloud-offline-outline" text="Davranışlar ve olaylar için veritabanı güncellemesi bekleniyor." />;
+  if (missing) return <Notice icon="alert-circle-outline" text={NOT_READY} />;
   if (!list) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
   // false: kaydedilemedi; form açık kalır, yazılanlar silinmez (useSubmit)

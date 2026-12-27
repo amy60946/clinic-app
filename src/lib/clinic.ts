@@ -3,6 +3,7 @@ import type { Attention } from './attention';
 import type { Task, Completion, AbcEvent } from './metrics';
 import type { SampleNote } from './sample';
 import { fetchAll } from './fetchAll';
+import { NOT_READY } from './errors';
 
 // Sunucu sözleşmesi: ortak/sozlesme/veritabani.md bölüm 4 (klinik önerisi).
 // Uzman yalnız ebeveynin rıza verdiği (clinic_links.status = 'active') çocuğu görür ve yalnız okur.
@@ -68,7 +69,7 @@ export class ClinicNotInstalled extends Error {}
 function check<T>(data: T, error: { code?: string; message: string } | null): T {
   if (error) {
     if (error.code === 'PGRST202' || error.code === 'PGRST205' || error.code === '42883' || error.code === '42P01') {
-      throw new ClinicNotInstalled('Klinik veritabanı henüz kurulmadı');
+      throw new ClinicNotInstalled(NOT_READY);
     }
     throw new Error(error.message);
   }
@@ -265,7 +266,7 @@ export type Suggestion = SuggestionInput & {
 
 // Yeni sütunlar Supabase'e uygulanmadıysa (PGRST204 / 42703) açık bir mesaj
 export class SuggestionSchemaMissing extends Error {}
-const SCHEMA_MSG = 'Öneri ayrıntıları için veritabanı güncellemesi bekleniyor (ortak: 20261019140000_clinic_suggestion_details.sql).';
+const SCHEMA_MSG = 'Öneri ayrıntıları şu an kaydedilemiyor. Biraz sonra yeniden dene.';
 function checkSuggestion<T>(data: T, error: { code?: string; message: string } | null): T {
   if (error && (error.code === 'PGRST204' || error.code === '42703' || error.code === 'PGRST202')) throw new SuggestionSchemaMissing(SCHEMA_MSG);
   return check(data, error);
@@ -442,7 +443,7 @@ export const REQUEST_ERROR: Record<string, string> = {
 };
 export async function requestMember(code: string): Promise<RequestResult> {
   const { data, error } = await supabase.rpc('clinic_member_request', { p_code: code.replace(/[^A-Za-z0-9]/g, '').toUpperCase() });
-  if (missingFn(error)) throw new WorkspacesNotInstalled('Bu özellik için veritabanı güncellemesi bekleniyor.');
+  if (missingFn(error)) throw new WorkspacesNotInstalled(NOT_READY);
   if (error?.message?.includes('only_owner')) throw new Error('Uzmanı yalnız klinik sahibi ekler.');
   return check(data as RequestResult, error);
 }
@@ -506,12 +507,12 @@ export async function familyKeepsRecords(): Promise<boolean> {
 // Klinik sahibi: danışanı bir ekip üyesine açar / kapatır; sorumlu uzmanı değiştirir (ortak 20261022100000)
 export async function assignClient(linkId: string, clinicianId: string, assigned: boolean): Promise<void> {
   const { error } = await supabase.rpc('clinic_assign', { p_link_id: linkId, p_clinician_id: clinicianId, p_assigned: assigned });
-  if (error?.code === 'PGRST202') throw new Error('Bu özellik için veritabanı güncellemesi bekleniyor.');
+  if (error?.code === 'PGRST202') throw new Error(NOT_READY);
   check(null, error);
 }
 
 export async function setResponsible(linkId: string, clinicianId: string): Promise<void> {
   const { error } = await supabase.rpc('clinic_set_responsible', { p_link_id: linkId, p_clinician_id: clinicianId });
-  if (error?.code === 'PGRST202') throw new Error('Bu özellik için veritabanı güncellemesi bekleniyor.');
+  if (error?.code === 'PGRST202') throw new Error(NOT_READY);
   check(null, error);
 }

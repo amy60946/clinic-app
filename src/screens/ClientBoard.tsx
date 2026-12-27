@@ -14,6 +14,7 @@ import { inWorkspace } from '../lib/notificationTap';
 import { track } from '../lib/track';
 import { useCached } from '../lib/cached';
 import { lowerTr, upperTr } from '../lib/trCase';
+import RowTarget, { rowProps } from '../components/RowTarget';
 
 // Tüm danışanlar (kullanıcı kararı 2 Kasım 2026: dikkat panosu "liste + neden"; ortak clinic_attention_summary, veritabani.md 23).
 // Danışan başına tek satır; bölümler Ebeveynden yeni · Sessiz kalanlar · Diğer danışanlar. Neden çipleri yalnız olgu
@@ -82,9 +83,17 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
 
   const row = (r: BoardRow<Client> | { client: Client; reasons: []; fresh: boolean }, i: number) => {
     const c = r.client;
+    const foot = [
+      !r.reasons.length || !att ? `Ebeveyn onayı: ${dateText(c.consent_at)}` : '',
+      me.role === 'owner' && team.length > 1 && c.clinician_id && c.clinician_id !== me.id ? `Uzman: ${c.clinician_name || 'ekip üyesi'}` : '',
+      me.role === 'member' && c.clinician_id !== me.id && (c.assigned ?? []).includes(me.id) ? 'Sana atandı' : '',
+    ].filter(Boolean).join(' · ');
+    const news = unread[c.child_id] ?? 0;
+    const said = [c.child_name || 'Adsız', c.parents && `Ebeveyn: ${c.parents}`, ...r.reasons.map((x) => x.text), foot, news > 0 && `${news} okunmamış bildirim`].filter(Boolean).join(', ');
     return (
-      <Pressable key={c.link_id} onPress={() => onOpen(c)} accessibilityRole="button"
+      <Pressable key={c.link_id} {...rowProps} onPress={() => onOpen(c)}
         style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: colors.inset }]}>
+        <RowTarget onPress={() => onOpen(c)} label={said} />
         <View style={styles.initial}>
           <Text style={styles.initialText}>{initials(c.child_name)}</Text>
         </View>
@@ -109,13 +118,9 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
               )}
             </View>
           )}
-          <Text style={styles.small}>
-            {!r.reasons.length || !att ? `Ebeveyn onayı: ${dateText(c.consent_at)}` : ''}
-            {me.role === 'owner' && team.length > 1 && c.clinician_id && c.clinician_id !== me.id ? `${!r.reasons.length || !att ? ' · ' : ''}Uzman: ${c.clinician_name || 'ekip üyesi'}` : ''}
-            {me.role === 'member' && c.clinician_id !== me.id && (c.assigned ?? []).includes(me.id) ? ' · Sana atandı' : ''}
-          </Text>
+          {!!foot && <Text style={styles.small}>{foot}</Text>}
         </View>
-        <Bell count={unread[c.child_id] ?? 0} small dot={r.fresh} />
+        <Bell count={news} small dot={r.fresh} />
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </Pressable>
     );

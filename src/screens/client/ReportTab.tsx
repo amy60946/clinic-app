@@ -26,6 +26,7 @@ import { track } from '../../lib/track';
 import { useClientConfig, REPORT_V2_FLAG } from '../../lib/clientConfig';
 import { errorText } from '../../lib/errors';
 import { printReport } from '../../lib/printHtml';
+import { PRINT_LABEL } from '../../lib/printLabel';
 
 // Danışan › Rapor: Rapor 1 · Davranış trendi (ortak sozlesme/rapor.md §3, Aşama 1). Bugünkü "Ev rutini gözlem raporu"nun
 // yerine geçer (rapor.md §10.1 önerisi); ilerleme notu altta "Not oluştur" olarak kalır. Hesap cihazda (trendCore.ts),
@@ -200,7 +201,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
         <View style={styles.headButtons}>
-          <CoachTarget id="report.open">{!stale && src.state !== 'error' && <SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || reading || (src.state === 'ok' && !t)} />}</CoachTarget>
+          <CoachTarget id="report.open">{!stale && src.state !== 'error' && <SmallButton label={PRINT_LABEL} onPress={print} busy={busy || reading || (src.state === 'ok' && !t)} />}</CoachTarget>
           {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
         </View>
       </View>
