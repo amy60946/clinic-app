@@ -1433,7 +1433,6 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: n, error: null };
   }
   // Belge incelemesi (ortak 20261026050000): önizlemede tarayıcı deposunda; onay için konsolda onizlemeBelgeOnayla()
-  if (name === 'clinician_verification_me') return { data: demoVerification(), error: null };
   // Karşılama anketi (ortak 20261027100000)
   if (name === 'clinician_survey_me') {
     const s = db.clinician_surveys.find((r: Row) => r.clinician_id === sess()?.user.id);
@@ -1480,23 +1479,6 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     db.clinician_surveys.push({ clinician_id: uid, profession: args.p_profession ?? null, challenges: args.p_challenges ?? [], features: args.p_features ?? [],
       intent: args.p_intent ?? null, skipped: !!args.p_skipped, updated_at: now() });
     save();
-    return { data: null, error: null };
-  }
-  if (name === 'clinician_verification_start') {
-    const v = demoVerification();
-    if (!args.p_profession) return err('Meslek seç');
-    if (args.p_profession === 'bcba' && !args.p_bacb_number) return err('BACB sicil numarasını yaz');
-    const id = uuid();
-    v.last = { id, profession: args.p_profession, status: 'pending', reason: null, note: null, submitted: false, checked: false,
-      created_at: now(), decided_at: null };
-    saveVerification(v);
-    return { data: { id, upload_path: `${sess()?.user.id}/${id}.pdf` }, error: null };
-  }
-  if (name === 'clinician_verification_submit') {
-    const v = demoVerification();
-    if (!v.last || v.last.id !== args.p_id) return err('Başvuru bulunamadı');
-    v.last.submitted = true;
-    saveVerification(v);
     return { data: null, error: null };
   }
   // Önceki uzmandan devralınan kayıtlar: önizlemede boş (denemek için tarayıcı deposuna 'demo.inherited' JSON yazılabilir)
@@ -1762,25 +1744,6 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   return { data: null, error: null };
 }
 
-/* ---------- Belge incelemesi (önizleme: tarayıcı deposu, gerçek belge okunmaz) ---------- */
-
-const VKEY = 'demo.verification';
-// Görünürlük bayrağı önizlemede de kapalı; açmak için demo.client_config içinde flags.clinician_verification = true
-function demoVerification(): Row {
-  let enabled = false;
-  try { enabled = JSON.parse(localStorage.getItem('demo.client_config') || '{}')?.flags?.clinician_verification === true; } catch { /* yok say */ }
-  try { return { ...(JSON.parse(localStorage.getItem(VKEY) || 'null') ?? { verified_profession: null, verified_label: null, verified_at: null, last: null }), enabled }; }
-  catch { return { enabled, verified_profession: null, verified_label: null, verified_at: null, last: null }; }
-}
-function saveVerification(v: Row) { try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch { /* yok say */ } }
-(globalThis as any).onizlemeBelgeOnayla = () => {
-  const v = demoVerification();
-  const labels: Record<string, string> = { psikolog: 'Psikolog', klinik_psikolog: 'Klinik psikolog', ergoterapist: 'Ergoterapist' };
-  Object.assign(v, { verified_profession: v.last?.profession ?? 'psikolog', verified_label: labels[v.last?.profession] ?? 'Psikolog', verified_at: now() });
-  if (v.last) v.last.status = 'approved';
-  saveVerification(v);
-};
-
 /* ---------- Edge Function: clinic-billing (önizlemede gerçek ödeme yok) ---------- */
 
 const functions = {
@@ -1804,11 +1767,6 @@ const functions = {
       Object.assign(inv, { email_count: (inv.email_count ?? 0) + 1, email_sent_at: now(), email_status: 'sent', channel: 'email' });
       save();
       return { data: { sent: true }, error: null };
-    }
-    if (name === 'clinician-verify') {
-      const v = demoVerification();
-      if (v.last) { v.last.checked = true; saveVerification(v); }
-      return { data: { status: 'pending', checks: { text: 'ok', edevlet: 'ok', graduate: 'ok', barcode: 'ok', name: 'ok', program: 'ok', degree: 'ok' } }, error: null };
     }
     const uid = sess()?.user.id;
     const m = db.clinicians.find((x: Row) => x.id === uid);

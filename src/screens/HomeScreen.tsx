@@ -37,8 +37,6 @@ import { isoDate } from '../lib/metrics';
 import MembershipScreen from './MembershipScreen';
 import { ConfigBanner } from './ConfigGate';
 import InvitesCard from './invite/InvitesCard';
-import VerificationSheet from './VerificationSheet';
-import { VerificationState, loadVerification } from '../lib/verification';
 import HelpTour, { onboardingSeen, markOnboardingSeen } from './Onboarding';
 import WelcomeSurvey, { SurveyAction } from './WelcomeSurvey';
 import { deleteAccountText } from '../lib/accountDelete';
@@ -131,8 +129,6 @@ export default function HomeScreen() {
   const setPlans = (v: boolean, reason: string | null = null) => { setPlansReason(v ? reason : null); setPlansRaw(v); };
   const [help, setHelp] = useState(false);          // "Nasıl kullanılır?": adım adım görsel tur (Onboarding.tsx; 24 Kasım 2026)
   const [invitesKey, setInvitesKey] = useState(0);
-  const [verify, setVerify] = useState(false);
-  const [verification, setVerification] = useState<VerificationState | null>(null);
   // Karşılama anketi (ortak akislar.md 15): cevap yoksa ilk girişte bir kez; bitince seçilen ilk adım
   const [survey, setSurvey] = useState<'unknown' | 'show' | 'hidden'>('unknown');
   const [inviteOpenKey, setInviteOpenKey] = useState(0);
@@ -340,9 +336,6 @@ export default function HomeScreen() {
     // davet kartıyla aynı okuma (InvitesCard 'invites'); ikisi birlikte açılırsa tek istek gider
     fetchCached('invites', loadInviteList, 30_000).then((list) => setNudgeInvites((cur) => (cur === undefined ? list : cur))).catch(() => {});
   }, [meId]);
-  // Belge incelemesi durumu (sunucu kurulmadıysa null → satır görünmez)
-  const loadVerify = useCallback(() => { loadVerification().then(setVerification).catch(() => setVerification(null)); }, []);
-  useEffect(() => { if (meId) loadVerify(); }, [meId, loadVerify]);
   // Anket uzman bilgisini beklemeden, girişle birlikte okunur ("Moyo Mercek: G2"; ekran yine uzman okununca açılır). Yasal onay
   // uzmanı bekler: kayıtta onaylananları sunucuya yazar, uzman olmayan hesapta yazılmasın
   useEffect(() => {
@@ -524,12 +517,8 @@ export default function HomeScreen() {
     if (n.kind === 'team_joined') { setSelected(null); load(); return; }
     if (n.kind.startsWith('session_')) { setSelected(null); setCalendar({ sessionId: (n.data as { session_id?: string } | null)?.session_id ?? null, key: Date.now() }); return; }
     if (n.kind === 'kvkk_answered') { setSelected(null); setLegalOpen('kvkk'); return; }
-    // bayrak sonradan kapatıldıysa eski bildirim sayfayı açmaz (kapalıyken hiçbir şey görünmez)
-    if (n.kind.startsWith('verification_')) {
-      setSelected(null);
-      loadVerification().then((v) => { setVerification(v); if (v?.enabled) setVerify(true); }).catch(() => setVerification(null));
-      return;
-    }
+    // çıkarılan bölümlerin eski bildirimi: ana ekranda kalınır (arsiv/kapali-ozellikler-2026-12)
+    if (n.kind.startsWith('verification_')) { setSelected(null); return; }
     // davet bildirimleri: ana ekrandaki davet listesi yenilenir
     if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); openAccount('invites'); setInvitesKey((k) => k + 1); return; }   // Davetlerim Hesap'ta (Moyo Mercek: 16)
     // invite_child_updated: ebeveynin düzelttiği çocuk, danışan olarak açılır (aşağıda)
@@ -734,7 +723,7 @@ export default function HomeScreen() {
           me={state.me} team={state.team} clients={state.clients} email={session?.user.email ?? ''}
           solo={state.me.personal ?? isSolo(state.me, state.team, session?.user.user_metadata?.practice)}
           onLeft={() => { setSettings(false); ws.switchTo(null); }}
-          verified={!!verification?.verified_at} legalOn={Array.isArray(legal)}
+          legalOn={Array.isArray(legal)}
           onBack={() => setSettings(false)} onChanged={load} onPlans={() => setPlans(true)}
           onOpenClient={(c) => { setSettings(false); setSelected({ client: c, tab: homeTab, key: Date.now() }); }}
           onSample={() => openSample()}
@@ -817,7 +806,6 @@ export default function HomeScreen() {
                 <BillingBanner compact solo={(packageOfProduct(storeSub.productId) ?? state.me.plan) === 'solo'}
                   onFix={async () => { track('membership.billing_fix'); await openAppleSubscriptions(state.me.id); refreshStoreSub(true); load(); }} />
               )}
-              {!!verification?.enabled && <VerificationRow v={verification} onOpen={() => setVerify(true)} />}
               {start && !start.hidden && startDone(progressOf(start), startMode) < startTotal(startMode) && (
                 <StartCard progress={progressOf(start)} mode={startMode} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
                   onPlan={() => openFirst('plan')} onPublish={() => openFirst('publish')} onReport={() => openFirst('report')}
@@ -856,7 +844,6 @@ export default function HomeScreen() {
           )}
         </View>
       </ScrollView>
-      <VerificationSheet visible={verify} onClose={() => { setVerify(false); loadVerify(); }} />
       {legalSheets}
       {wsSheet}
       {!!userId && <NudgePrimer visible={primer} userId={userId} onClose={() => setPrimer(false)} />}
@@ -984,28 +971,6 @@ export default function HomeScreen() {
           : <SocialDeleteDialog visible={deleteAsk} apple={appleHere} userId={userId ?? ''} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />}
       </View>
     </ShellProvider>
-  );
-}
-
-function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => void }) {
-  const st = v.last?.status;
-  const icon = v.verified_at ? 'shield-checkmark' : st === 'pending' && v.last?.submitted ? 'hourglass-outline' : 'shield-outline';
-  const title = v.verified_at ? `Belge yüklendi: ${v.verified_label}`
-    : st === 'pending' && v.last?.submitted ? 'Belgen incelemede'
-    : st && ['rejected', 'auto_rejected', 'suspended'].includes(st) ? 'Belgeni yeniden yükle' : 'Belgeni yükle';
-  const sub = v.verified_at ? 'Ailelerin davet ekranında görünür'
-    : st === 'pending' && v.last?.submitted ? 'Ekibimiz inceleyince bildirim gelir'
-    : 'Ailelere "Uzman diploma belgesini yükledi" yazısı görünsün';
-  return (
-    <Pressable onPress={onOpen} accessibilityRole="button"
-      style={({ pressed }) => [styles.member, v.verified_at && { backgroundColor: colors.okBg }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name={icon} size={20} color={v.verified_at ? colors.ok : colors.ink} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.memberTitle}>{title}</Text>
-        <Text style={styles.small}>{sub}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-    </Pressable>
   );
 }
 
