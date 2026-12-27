@@ -1,6 +1,6 @@
 // Rapor 1 · Davranış trendi ve Rapor 2 · Seans öncesi hazırlık: basılan ve web'de gösterilen statik HTML (ortak
 // sozlesme/rapor.md §3–5). Betik yok, her metin kaçışlı: web'de betiksiz iframe sandbox içinde, iPad'de expo-print ile
-// basılır (report.ts buildReportHtml düzeni). Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
+// basılır. Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
 // Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
 import { familyShort, stepWhole } from './trendCore.ts';
