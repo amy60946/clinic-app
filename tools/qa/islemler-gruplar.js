@@ -1,8 +1,8 @@
 // tools/qa/islemler.js'in işlem listesi: her grup temiz bir oturumda çalışır.
 // Bilerek denenmeyen sunucu çağrıları (önizlemede yolu yok): neden yazılır.
 const DENENMEYEN = {
-  'rpc register_push_token': 'yalnız gerçek iPhone', 'rpc unregister_push_token': 'yalnız gerçek iPhone',
-  'rpc clinic_calendar_feed': 'takvim eki kapalı (CALENDAR_EXTRAS)', 'rpc clinic_calendar_source_save': 'takvim eki kapalı', 'rpc clinic_external_event_mark': 'takvim eki kapalı', 'rpc clinic_room_save': 'takvim eki kapalı',
+  'rpc register_push_token': 'yalnız gerçek telefon', 'rpc unregister_push_token': 'yalnız gerçek telefon',
+  'rpc clinic_session_record_save': 'eski sunucu yolu (clinic_session_record_patch yoksa)', 'rpc track_app_errors': 'bayrak app_errors; kayıt mantığı tests/errorLog.test.mjs, sunucuya yazma burada denenmez',
 };
 module.exports = (grup, day) => {
   grup('davet', {}, async (h, p) => {
@@ -127,6 +127,8 @@ module.exports = (grup, day) => {
     const r = () => h.db('(db.clinic_routines || []).find((x) => /^Deneme rutini/.test(x.title))'); await h.danisan('Nazlı', 'Rutin'); await h.btn(/Aileye öner/, -1, 1200); await h.rol('radio', /^Rutinlerim/, -1, 800);
     await h.btn('Yeni rutin', -1, 900); await h.yaz('Rutinin adı', 'Deneme rutini'); h.ok(!(await r()), 'kaydetmeden yazılmaz');
     await h.yaz(/Adım ara/, 'diş'); await h.w(500); await h.btn(/[Dd]iş/, 0, 500); await h.btn(/^(Rutini kaydet|Kaydet)/, -1, 1500); const x = await r(); h.ok(x && JSON.stringify(x).includes('iş'), 'rutin yazıldı', x && Object.keys(x)); await h.gor('Deneme rutini', 'listede görünüyor');
+    await h.btn(/^Deneme rutini rutinini düzenle/, -1, 900); await h.yaz('Rutinin adı', 'Deneme rutini iki'); await h.btn(/^(Rutini kaydet|Kaydet)/, -1, 1500); h.ok((await r())?.title === 'Deneme rutini iki', 'rutin düzeltildi', (await r())?.title);
+    await h.btn(/^Deneme rutini iki rutinini düzenle/, -1, 900); await h.tap(/^(Rutini sil|Sil)$/, -1, 800); if (await r()) { h.ok(true, 'silmeden önce sorar'); await h.tap(/^(Sil|Rutini sil)$/, -1, 1300); } h.ok(!(await r()), 'rutin silindi');
   });
   grup('cikis', {}, async (h, p) => {
     await h.hesap(); await h.tap('Çıkış yap', -1, 900); if (await h.vis('Çıkış yap').count() && !(await h.vis('Giriş yap').count())) await h.tap('Çıkış yap', -1, 1200);
@@ -141,6 +143,9 @@ module.exports = (grup, day) => {
       await h.git('clients'); await h.btn(/^Bildirimler/, 0, 900); const satir = h.vis('Eski ' + kind); if (!h.ok(await satir.count(), `${kind}: listede`)) { await h.kapat(); continue; }
       await satir.first().click(); await h.w(1600); const m = await h.metin(); h.ok(m.length > 200 && !/Bir sorun oluştu|undefined|\[object/.test(m), `${kind}: dolu bir ekran açıldı`, m.slice(0, 160)); await h.kapat();
     }
+  });
+  grup('bildirim-sil', {}, async (h, p) => {
+    const n = () => h.db('db.notifications.filter((x) => x.app === "clinic").length'); await h.btn(/^Bildirimler/, 0, 900); const a = await n(); const r = h.vis(/davranış kaydı|bildirdi|paylaştı/i).last(); const k = await r.boundingBox(); await p.mouse.move(k.x + 20, k.y + 5); await p.mouse.down(); await h.w(900); await p.mouse.up(); await h.w(900); h.ok((await n()) === a - 1, 'uzun basınca bir bildirim silindi', [a, await n()]);
   });
   grup('erisim', {}, async (h, p) => {
     const say = (t) => h.db(`(db.${t} || []).length`); await h.danisan('Nazlı', 'Danışan Bilgileri'); const once = await say('clinic_link_access');
@@ -167,6 +172,22 @@ module.exports = (grup, day) => {
     const m = await h.metin(); h.ok(/Geç|İleri/.test(m), 'karşılama anketi açıldı', m.slice(0, 200)); for (let n = 0; n < 6 && await h.vis('Geç').count(); n++) await h.tap('Geç', -1, 700);
     const x = await h.db('(() => { const u = db.users.find((k) => k.email === "yeni.uzman@example.com"); return db.clinician_surveys.find((k) => k.clinician_id === u.id); })()'); h.ok(x && x.skipped === true && !x.profession, 'anket "geçti" diye yazıldı', x);
     await h.tap('Panele geç', -1, 1800); if (await h.vis('Kapat').count()) await h.kapat(); await h.git('clients'); const son = await h.metin(); h.ok(!/Nazlı|Mert Aydın/.test(son) && /davet et/i.test(son), 'yeni hesabın paneli boş, başka uzmanın danışanı yok', son.slice(0, 260));
+  });
+  grup('bildirim-ayar', { flags: { nudges_server_clinic: true }, once: `const u = db.users.find((x) => x.email === 'uzman@clinicapp.app'); localStorage.setItem('demo.marketing', '1');` }, async (h, p) => {
+    const tercih = () => h.db('JSON.stringify(db.clinician_notification_prefs || db.notification_prefs || null)'); const a = await tercih(); await h.hesap(/^Bildirimler/); await h.w(700); await h.gor('Hatırlatmalar ve ipuçları');
+    await h.rol('switch', undefined, 0, 1200); const b = await tercih(); h.ok(a !== b, 'hatırlatma tercihi sunucuya yazıldı', [a, b]); await p.reload(); await h.w(2500); await h.hesap(/^Bildirimler/); await h.w(900);
+    h.ok(!(await p.getByRole('switch').filter({ visible: true }).first().isChecked()), 'yeniden açınca kapalı kalıyor');
+    await h.rol('switch', undefined, 0, 1200); h.ok(JSON.stringify(await tercih()) !== JSON.stringify(b), 'geri açılınca yeniden yazıldı', await tercih());
+    const izin = () => p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('demo.marketing.')).map((k) => localStorage.getItem(k)).join()); const once = await izin(); const n = await p.getByRole('switch').filter({ visible: true }).count(); h.ok(n === 2, 'tanıtım e-postası izni ayrı anahtar', n);
+    if (n === 2) { h.ok(!(await p.getByRole('switch').filter({ visible: true }).last().isChecked()), 'tanıtım izni kapalı başlar'); await h.rol('switch', undefined, -1, 1200); h.ok((await izin()) === '1' && once !== '1', 'tanıtım izni yazıldı', [once, await izin()]); await h.rol('switch', undefined, -1, 1200); h.ok((await izin()) === '0', 'tanıtım izni geri alındı', await izin()); }
+  });
+  grup('google-kayit', { kim: null }, async (h, p) => {
+    const say = () => h.db('[db.users.length, db.clinicians.length].join()'); const a = await say(); await h.btn(/Google ile devam et/, -1, 2500); const m = await h.metin(); h.ok(/Hesabımı aç/.test(m), 'yeni kişide hesap tamamlama ekranı', m.slice(0, 260)); h.ok((await h.db('db.clinicians.length')) === +a.split(',')[1], 'tamamlanmadan uzman hesabı açılmaz');
+    await h.yaz(/^Adın soyadın/, 'Google Uzmanı'); await h.yaz(/^Unvanın/, 'Psikolog'); const o = p.getByRole('checkbox').filter({ visible: true }); if (await o.count()) await o.first().click(); await h.btn('Hesabımı aç', -1, 2500); h.ok(await h.db('db.clinicians.some((x) => x.full_name === "Google Uzmanı" || x.name === "Google Uzmanı")'), 'uzman hesabı açıldı');
+  });
+  grup('google-vazgec', { kim: null }, async (h, p) => {
+    const a = await h.db('db.clinicians.length'); await h.btn(/Google ile devam et/, -1, 2500); await h.btn('Geri', 0, 1500); if (await h.vis(/^(Vazgeç|Evet, vazgeç|Çık)$/).count()) await h.vis(/^(Evet, vazgeç|Çık|Vazgeç)$/).last().click(); await h.w(1200);
+    h.ok((await h.db('db.clinicians.length')) === a && !(await h.db('db.sessions.clinic')), 'vazgeçince hesap ve oturum kalmaz', [a, await h.db('db.clinicians.length'), await h.db('db.sessions.clinic')]); await h.gor(/Uzman girişi|Giriş yap/, 'giriş ekranına döndü');
   });
   grup('hesap-sil', { kim: 'ada' }, async (h, p) => {
     const var_ = () => h.db('db.users.some((x) => x.email === "ada@clinicapp.app")'); await h.hesap(); await h.tap('Hesabı sil', -1, 900); await h.tap('Devam et', -1, 900);

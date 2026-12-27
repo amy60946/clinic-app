@@ -136,11 +136,6 @@ export async function revokeLink(linkId: string): Promise<void> {
   check(null, error);
 }
 
-export async function updateLinkLabel(linkId: string, label: string): Promise<void> {
-  const { error } = await supabase.from('clinic_links').update({ label: label.trim().slice(0, 60) }).eq('id', linkId);
-  check(null, error);
-}
-
 /* ---------- Danışan verisi (yalnız okuma; RLS etkin rıza ister) ---------- */
 
 export type Child = { id: string; name: string; gender: string | null; birthday: string | null; age_band: string | null };
