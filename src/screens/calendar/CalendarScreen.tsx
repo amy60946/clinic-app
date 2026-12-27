@@ -16,17 +16,16 @@ import { MenuButton, useShell } from '../../lib/shell';
 import {
   DEFAULT_SETTINGS, noteDue, trDay, trToIso, mondayOfDay, shortDay, timeRange, isMissed, isOfferLeftover, countable,
   monthGrid, monthRange, multiDays, weekDaysOf, addMonths, dayTitle, monthTitle, rangeTitle, longDay,
-  type Session, type SessionRecord, type Room, type Availability, type SessionSettings, type ExternalEvent,
+  type Session, type SessionRecord, type SessionSettings, type OtherBlock,
   sessionWindows,
 } from '../../lib/sessionCore';
 import {
-  SessionsNotInstalled, loadSessions, loadSession, loadRecords, loadSettings, listRooms, listAvailability, loadExternal, loadBusyElsewhere, loadOpenRequests,
+  SessionsNotInstalled, loadSessions, loadSession, loadRecords, loadBusyElsewhere, loadOpenRequests,
 } from '../../lib/sessions';
 import type { Tab } from '../client/ClientScreen';
 import SessionSheet, { type SessionPreset } from './SessionSheet';
 import SessionDetailSheet from './SessionDetailSheet';
 import CalendarSettingsSheet from './CalendarSettingsSheet';
-import { ExternalSheet } from './SmallSheets';
 import { StatusChip, s } from './parts';
 import { ViewSwitcher, type PhoneView } from './ViewMenu';
 import { WeekStrip, DayCard, TimeGrid, MonthGrid, Legend, type ViewCommon } from './views';
@@ -39,9 +38,7 @@ import { SESSION_STATIC_KEY, loadSessionStatic, type SessionStatic } from '../..
 // Gün · Çoklu gün · Hafta · Ay · Liste, Hafta ile açılır. Seçim cihazda (ikisi ayrı anahtar). Bugün siyah daire; renk yalnız seans durumunda.
 // 30 Kasım 2026 kuralları sürer: her görünüm parmakla kendi birimi kadar kayar (gün / 2 gün / hafta / ay), geçmiş güne seans açılmaz.
 type Kind = PhoneView | 'week';
-const NO_EXTERNAL: ExternalEvent[] = [];
-const NO_ROOMS: Room[] = [];
-const NO_AVAIL: Availability[] = [];
+const NO_EXTERNAL: OtherBlock[] = [];
 const NO_RECORDS: Record<string, SessionRecord> = {};
 const PHONE_KEY = 'clinic.calendar.view.v1';
 const WEB_KEY = 'clinic.calendar.view.web.v1';
@@ -64,27 +61,21 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const kind: Kind = wide ? webView : phoneView;
   const [anchor, setAnchor] = useState(today);
   const [who, setWho] = useState<string>('all');
-  // ayarlar, odalar, çalışma saatleri: danışan › Seanslar ile ortak bellek ("Moyo Mercek: G2")
+  // takvim ayarı: danışan › Seanslar ile ortak bellek ("Moyo Mercek: G2")
   const fixed = useCached<SessionStatic>(SESSION_STATIC_KEY, loadSessionStatic);
-  const rooms: Room[] = fixed.data?.rooms ?? NO_ROOMS;
-  const avail: Availability[] = fixed.data?.avail ?? NO_AVAIL;
   const settings: SessionSettings = fixed.data?.settings ?? DEFAULT_SETTINGS;
   const [staticMissing, setMissing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [detail, setDetail] = useState<Session | null>(null);
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [ext, setExtRaw] = useState<ExternalEvent | null>(null);
   const [asks, setAsks] = useState<Set<string>>(new Set());
   const [whoMenu, openWhoMenu] = useActionMenu();
   const scrollRef = useRef<ScrollView>(null);
   const dayY = useRef<Record<string, number>>({});
   const listTop = useRef(0);
   const bodyTop = useRef(0);
-  const setExt = (e: ExternalEvent | null) => {
-    if (e?.source_id === 'workspace') return Alert.alert(e.summary ?? 'Başka hesap', 'Bu saatte başka hesabında seansın var. Ayrıntısı için o hesaba geç.');
-    setExtRaw(e);
-  };
+  const showOther = (e: OtherBlock) => Alert.alert(e.name, 'Bu saatte başka hesabında seansın var. Ayrıntısı için o hesaba geç.');
   const owner = me.role === 'owner';
   const clientOf = useCallback((linkId: string | null) => (linkId ? clients.find((c) => c.link_id === linkId) ?? null : null), [clients]);
 
@@ -115,23 +106,22 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   // Görünen aralığın seansları bellekte ("Moyo Mercek: G2"): Takvim yeniden açılınca ve daha önce bakılan hafta / aya dönünce
   // beklemeden görünür, yenisi arkada okunur; yeni aralık okunurken eldeki görünüm ekranda kalır.
   const rangeKey = `cal:${rangeFrom}|${rangeTo}`;
-  const main = useCached<{ sessions: Session[]; external: ExternalEvent[] }>(rangeKey, async () => {
+  const main = useCached<{ sessions: Session[]; external: OtherBlock[] }>(rangeKey, async () => {
     // yan kartlar (Bugün, Bu hafta, Notu bekleyen) için bu hafta ve son 15 gün de yüklenir
     const wk = mondayOfDay(trDay(new Date().toISOString()));
     const side: [string, string] = [new Date(Math.min(Date.now() - 15 * 864e5, Date.parse(trToIso(wk, '00:00')))).toISOString(), trToIso(addDays(wk, 7), '00:00')];
-    const [ss, ex, other] = await Promise.all([Promise.all(sessionWindows([rangeFrom, rangeTo], side).map(([a, b]) => loadSessions(a, b))).then((l) => l.flat()), loadExternal(rangeFrom, rangeTo).catch(() => [] as ExternalEvent[]),
+    const [ss, other] = await Promise.all([Promise.all(sessionWindows([rangeFrom, rangeTo], side).map(([a, b]) => loadSessions(a, b))).then((l) => l.flat()),
       loadBusyElsewhere(rangeFrom, rangeTo)]);
     // başka çalışma alanlarındaki kendi seansların gri blok (alanın adıyla; ayrıntı o alanda)
-    const mine: ExternalEvent[] = other.filter((b) => b.clinic).map((b, i) => ({ id: `ws-${i}-${b.starts_at}`, source_id: 'workspace', uid: '',
-      starts_at: b.starts_at, ends_at: b.ends_at, summary: b.clinic, session_id: null, ignored: false }));
-    return { sessions: ss.filter((x) => !isOfferLeftover(x)), external: [...ex.filter((e) => !e.session_id && !e.ignored), ...mine] };
+    const mine: OtherBlock[] = other.filter((b) => b.clinic).map((b, i) => ({ id: `ws-${i}-${b.starts_at}`, starts_at: b.starts_at, ends_at: b.ends_at, name: b.clinic! }));
+    return { sessions: ss.filter((x) => !isOfferLeftover(x)), external: mine };
   });
   const [lastMain, setLastMain] = useState(main.data);
   useEffect(() => { if (main.data) setLastMain(main.data); }, [main.data]);
   // yeni aralık ilk kez okunurken bir önceki görünüm durur (eskiden de seanslar boşalmıyordu)
   const shownMain = main.data ?? (main.error ? undefined : lastMain);
   const sessions: Session[] | null = shownMain?.sessions ?? null;
-  const external: ExternalEvent[] = shownMain?.external ?? NO_EXTERNAL;
+  const external: OtherBlock[] = shownMain?.external ?? NO_EXTERNAL;
   const missing = staticMissing || (!main.data && main.error instanceof SessionsNotInstalled);
   const error = main.error && !(main.error instanceof SessionsNotInstalled) ? errorText(main.error) : '';
   // yapılan seansların kayıtları (notu bekleyen işareti): seanslar gelince, aynı küme için bellekte
@@ -231,7 +221,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const swipeStyle = { transform: [{ translateX: drag }], opacity: drag.interpolate({ inputRange: [-90, 0, 90], outputRange: [0.35, 1, 0.35], extrapolate: 'clamp' }) };
   const openClient = (c: Client, tab: Tab) => { setDetail(null); onOpenClient(c, tab); };
   const nameOf = (x: Session) => clientOf(x.link_id)?.child_name ?? (x.link_id ? 'Paylaşım bitti' : x.title || 'Blok');
-  const common: ViewCommon = { today, sessions: inRange, external, nameOf, asks, onOpen: setDetail, onExt: setExt };
+  const common: ViewCommon = { today, sessions: inRange, external, nameOf, asks, onOpen: setDetail, onExt: showOther };
 
   // Başlık ve alt satır
   const count = (from: string, to: string) => inRange.filter((x) => { const d = trDay(x.starts_at); return d >= from && d <= to && countable(x); }).length;
@@ -260,15 +250,14 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
 
   const sheets = (
     <>
-      <SessionSheet open={!!form} me={me} team={team} clients={clients} rooms={rooms} availability={avail} settings={settings}
+      <SessionSheet open={!!form} me={me} team={team} clients={clients} settings={settings}
         editing={form?.editing} preset={form?.preset} onClose={() => setForm(null)} onSaved={() => { setForm(null); changed(); }} />
-      <SessionDetailSheet session={detail} client={detail ? clientOf(detail.link_id) : null} me={me} team={team} rooms={rooms}
+      <SessionDetailSheet session={detail} client={detail ? clientOf(detail.link_id) : null} me={me} team={team}
         onClose={() => setDetail(null)} onChanged={changed}
         onEdit={(x) => { setDetail(null); setTimeout(() => setForm({ editing: x }), 250); }}
         onOpenClient={openClient} />
-      <CalendarSettingsSheet open={settingsOpen} me={me} team={team} rooms={rooms} availability={avail} settings={settings}
+      <CalendarSettingsSheet open={settingsOpen} me={me} settings={settings}
         onClose={() => setSettingsOpen(false)} onChanged={changed} />
-      <ExternalSheet event={ext?.source_id === 'workspace' ? null : ext} clients={clients} onClose={() => setExt(null)} onDone={() => { setExt(null); changed(); }} />
       {whoMenu}
     </>
   );

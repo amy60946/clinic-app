@@ -1,6 +1,6 @@
 // Takvim ekranlarının ortak küçük parçaları: pencere başlığı, durum çipi, seçim çipleri, alan etiketi.
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { IconButton } from '../../components/ui';
@@ -20,11 +20,10 @@ export function SheetHeader({ title, sub, onClose, right }: { title: string; sub
 }
 
 // Durum renkleri (yeni görünüm, 7 Aralık 2026): renk yalnız veride; saf dosya (sessionCore) renksiz kalsın diye seçim burada.
-// Planlandı siyah / gri, Yapıldı yeşil, Yapılmadı kırmızı, "aile yeni saat öneriyor" sarı, danışansız blok ve dış etkinlik gri kesikli.
+// Planlandı siyah / gri, Yapıldı yeşil, Yapılmadı kırmızı, "aile yeni saat öneriyor" sarı, danışansız blok ve başka hesabın seansı gri kesikli.
 export type Tone = { label: string; fg: string; bg: string; bar: string; dashed?: boolean; ask?: boolean };
 export const ASK_TONE: Tone = { label: 'Aile yeni saat öneriyor', fg: colors.amber, bg: colors.amberBg, bar: colors.amber, ask: true };
 export const BLOCK_TONE: Tone = { label: 'Danışansız blok', fg: colors.muted, bg: colors.inset, bar: colors.muted, dashed: true };
-export const EXTERNAL_TONE: Tone = { label: 'Dış takvim', fg: colors.muted, bg: colors.inset, bar: colors.muted, dashed: true };
 export function statusTone(x: Pick<Session, 'status' | 'cancelled_by'>): Tone {
   const label = statusMetaOf(x).label;
   switch (x.status) {
@@ -81,19 +80,6 @@ export function Chips<T extends string | number>({ options, value, onChange, mul
         </Pressable>
       ))}
     </View>
-  );
-}
-
-// 24 saatlik saat alanı (tarayıcı biçimine bağlı 12 saatlik görünüm yerine): "0930" yazınca "09:30" olur
-export function TimeInput({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
-  const fix = (raw: string) => {
-    const d = raw.replace(/[^0-9]/g, '').slice(0, 4);
-    return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d;
-  };
-  const ok = /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-  return (
-    <TextInput value={value} onChangeText={(v) => onChange(fix(v))} placeholder="09:00" accessibilityLabel={label} keyboardType="number-pad" maxLength={5}
-      style={[s.input, { width: 92, minHeight: 48, textAlign: 'center', fontVariant: ['tabular-nums'], fontSize: 16, fontWeight: '600' }, !ok && value.length >= 4 && { borderColor: colors.danger }]} />
   );
 }
 

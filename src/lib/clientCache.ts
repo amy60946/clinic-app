@@ -4,8 +4,8 @@ import { dropCached, prefetch } from './cacheCore';
 import { loadClientData, type ClientData } from './clinic';
 import { isoDate, windowStarts } from './metrics';
 import { prefetchTrendSource } from './trendData';
-import { loadLinkSessions, loadRecords, loadSettings, listRooms, listAvailability } from './sessions';
-import { isOfferLeftover, type Session, type SessionRecord, type Room, type Availability, type SessionSettings } from './sessionCore';
+import { loadLinkSessions, loadRecords, loadSettings } from './sessions';
+import { isOfferLeftover, type Session, type SessionRecord, type SessionSettings } from './sessionCore';
 
 // Tamamlamalar bu günden başlar: dönem + aynı uzunlukta önceki dönem (ilerleme notu ikisini karşılaştırır). Daha eskisi okunmaz, 0 sayılmaz.
 export const dataFrom = (today: string) => windowStarts(today, MAX_WEEKS * 2)[0];
@@ -36,10 +36,9 @@ export async function loadLinkSessionsFull(linkId: string): Promise<LinkSessions
   return { sessions, records };
 }
 
-// Takvim ayarları, odalar, çalışma saatleri: Takvim ve danışan › Seanslar aynı okumayı kullanır
-export type SessionStatic = { settings: SessionSettings; rooms: Room[]; avail: Availability[] };
+// Takvim ayarı: Takvim ve danışan › Seanslar aynı okumayı kullanır
+export type SessionStatic = { settings: SessionSettings };
 export const SESSION_STATIC_KEY = 'session-static';
 export async function loadSessionStatic(): Promise<SessionStatic> {
-  const [settings, rooms, avail] = await Promise.all([loadSettings(), listRooms(), listAvailability()]);
-  return { settings, rooms, avail };
+  return { settings: await loadSettings() };
 }

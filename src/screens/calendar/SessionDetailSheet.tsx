@@ -15,7 +15,7 @@ import { track } from '../../lib/track';
 import {
   KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf, canDelete,
   type SessionRequest,
-  type Session, type SessionRecord, type Room, type AgendaItem, type HomeworkItem, type Prep, feeText } from '../../lib/sessionCore';
+  type Session, type SessionRecord, type AgendaItem, type HomeworkItem, type Prep, feeText } from '../../lib/sessionCore';
 import { loadLinkSessions, loadRecords, saveRecordFields, setSessionStatus, deleteSession, loadOpenRequests, sessionChangesSupported, sendFamilyNote,
   type RequestAction, type Conflict } from '../../lib/sessions';
 import { getWorkspace } from '../../lib/workspace';
@@ -44,7 +44,7 @@ import { Modal } from '../../components/KeyboardSpace';
 const VIEWS = ['prep', 'record'] as const;
 
 export default function SessionDetailSheet(p: {
-  session: Session | null; client: Client | null; me: ClinicianMe; team: Member[]; rooms: Room[];
+  session: Session | null; client: Client | null; me: ClinicianMe; team: Member[];
   onClose: () => void; onChanged: () => void; onEdit: (s: Session) => void;
   onOpenClient: (c: Client, tab: Tab) => void;
 }) {
@@ -70,7 +70,7 @@ type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 
 const ATTENDEES = ['Çocuk', 'Anne', 'Baba', 'Bakım veren', 'Kardeş'];
 
-function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, onOpenClient, closer }:
+function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenClient, closer }:
   Parameters<typeof SessionDetailSheet>[0] & { session: Session; closer: React.MutableRefObject<(() => void) | null> }) {
   const [view, setView] = useState<'prep' | 'record'>(session.status === 'planned' && Date.parse(session.starts_at) > Date.now() ? 'prep' : 'record');
   // Hazırlık: Rapor 2 (PrepView); altında seans gündemi yerinde açılır (Moyo Mercek: 6, seçenek B)
@@ -105,7 +105,6 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   const [pin, setPin] = usePin(client?.link_id);
   const [topicOpen, setTopicOpen] = useState<string | null>(null);
   const pinned = pinnedTopic(topics?.all ?? [], pin);
-  const room = rooms.find((r) => r.id === session.room_id);
   const who = team.find((m) => m.id === session.clinician_id);
   const clientName = client?.child_name ?? session.title ?? 'Danışansız blok';
 
@@ -284,7 +283,7 @@ function Body({ session, client, me, team, rooms, onClose, onChanged, onEdit, on
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <View style={s.column}>
-        <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${session.mode === 'in_person' ? (room ? `${room.name}${room.location ? ` · ${room.location}` : ''}` : MODE_LABEL.in_person) : MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
+        <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
           onClose={close}
           right={<View style={[s.row, { alignSelf: 'center', gap: 4 }]}>
             {(status === 'planned' || !!client || canDelete(status, !!record || saved)) && (

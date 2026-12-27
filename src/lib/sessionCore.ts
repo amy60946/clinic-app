@@ -8,7 +8,7 @@ export type SessionMode = 'in_person' | 'online' | 'home';
 
 export type Session = {
   id: string; clinic_id: string; clinician_id: string | null; link_id: string | null; title: string | null; series_id: string | null;
-  starts_at: string; duration_min: number; kind: SessionKind; mode: SessionMode; room_id: string | null; status: SessionStatus;
+  starts_at: string; duration_min: number; kind: SessionKind; mode: SessionMode; status: SessionStatus;
   cancel_reason: string | null; visible_to_family: boolean; booked_by: 'clinic' | 'family';
   family_response: 'ok' | 'unavailable' | null; family_note: string | null; family_responded_at: string | null;
   package_id: string | null; waitlist_id: string | null; offer_expires_at: string | null; external_uid: string | null;
@@ -27,18 +27,16 @@ export type SessionRecord = {
 export type DayPart = 'morning' | 'afternoon' | 'evening';
 export type RequestOption = { date: string; part?: DayPart | null; time?: string | null };
 export type SessionRequest = { id: string; session_id: string; options: RequestOption[]; note: string | null; status: string; expires_at: string; created_at: string };
-export type Room = { id: string; name: string; location: string | null; active: boolean };
-export type Availability = { id: string; clinician_id: string; weekday: number; start_time: string; end_time: string; room_id: string | null; bookable: boolean };
 export type SessionSettings = {
   cancel_hours: number; count_late_cancel: boolean; count_no_show: boolean; reminders: number[];
-  booking_enabled: boolean; booking_notice_hours: number; booking_horizon_days: number; slot_minutes: number;
+  slot_minutes: number;
 };
-export type ExternalEvent = { id: string; source_id: string; uid: string; starts_at: string; ends_at: string; summary: string | null; session_id: string | null; ignored: boolean };
-export type Busy = { clinician_id: string | null; room_id: string | null; starts_at: string; ends_at: string };
+// Başka çalışma alanındaki kendi seansın: takvimde gri blok (ad = o hesap)
+export type OtherBlock = { id: string; starts_at: string; ends_at: string; name: string };
 
 export const DEFAULT_SETTINGS: SessionSettings = {
   cancel_hours: 24, count_late_cancel: true, count_no_show: true, reminders: [120],
-  booking_enabled: false, booking_notice_hours: 24, booking_horizon_days: 21, slot_minutes: 45,
+  slot_minutes: 45,
 };
 
 // İki sonuç (kullanıcı kararı 23 Kasım 2026): arayüzde seans yalnız "Yapıldı" (`done`) ya da "Yapılmadı" (`no_show`) işaretlenir,
@@ -151,10 +149,6 @@ export function splitThisMonth<T>(upcoming: T[], startOf: (x: T) => string, now:
   return { shown: upcoming.slice(0, n), more: upcoming.slice(n) };
 }
 
-// Takvimin ek ayarları (çalışma saatleri, odalar, ailenin uygulamadan randevu alması, takvim aktarımı, dış takvim) ilk sürümde
-// gizli (kullanıcı kararı 30 Kasım 2026, Moyo Mercek: 13): kod ve veri durur, Takvim ayarları'nda yalnız aileye hatırlatma görünür.
-export const CALENDAR_EXTRAS = false;
-
 // Son n hafta (pazartesiden), haftada bir durum: yapıldı > yapılmadı > planlandı > seans yok (ertelenen ve teklif kalıntısı yok sayılır)
 export type CellStatus = 'done' | 'no_show' | 'planned';
 export type WeekCell = { start: string; status: CellStatus | null; count: number };
@@ -232,36 +226,11 @@ export function stripSummary(sessions: Session[], records: Record<string, Sessio
   return { next, past, due: noteDue(sessions, records, now).length };
 }
 
-/* ---------- Uygun saatler (yeni seans penceresi) ---------- */
-// Bir gün için uzmanın çalışma saatlerinden, dolu saatler çıkarılarak "slot" dakikalık başlangıçlar
-export function freeStarts(day: string, avail: Availability[], busy: Busy[], clinicianId: string, slot: number, roomId?: string | null): string[] {
-  const wd = weekdayOf(day);
-  const out: string[] = [];
-  for (const a of avail.filter((x) => x.clinician_id === clinicianId && x.weekday === wd)) {
-    for (let m = hhmmToMin(a.start_time); m + slot <= hhmmToMin(a.end_time); m += slot) {
-      const s = Date.parse(trToIso(day, minToHhmm(m))), e = s + slot * 60e3;
-      const clash = busy.some((b) => (b.clinician_id === clinicianId || (!!roomId && b.room_id === roomId))
-        && Date.parse(b.starts_at) < e && s < Date.parse(b.ends_at));
-      if (!clash) out.push(minToHhmm(m));
-    }
-  }
-  return [...new Set(out)].sort();
-}
-
 // Seri önizlemesi
 export function seriesDates(startIso: string, repeat: 'none' | 'weekly' | 'biweekly', count: number): string[] {
   const n = repeat === 'none' ? 1 : Math.min(Math.max(count, 1), 52);
   const step = (repeat === 'biweekly' ? 14 : 7) * 864e5;
   return Array.from({ length: n }, (_, i) => new Date(Date.parse(startIso) + step * i).toISOString());
-}
-
-/* ---------- Dış takvim etkinliği → danışan önerisi ---------- */
-const fold = (s: string) => s.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-export function matchClient<C extends { child_name: string; link_id: string }>(summary: string | null, clients: C[]): C | null {
-  if (!summary) return null;
-  const words = fold(summary).split(/[^a-z0-9]+/).filter(Boolean);
-  const hits = clients.filter((c) => { const n = fold(c.child_name).split(/\s+/)[0]; return n.length >= 2 && words.includes(n); });
-  return hits.length === 1 ? hits[0] : null;
 }
 
 // Türkçe kısa tarih: "11 Kas Çar"
