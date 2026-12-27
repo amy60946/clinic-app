@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, TextInput, Alert, Platform } from 'react-native';
+import { View, Text, Pressable, TextInput, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors } from '../../theme';
 import { Cta, Second } from '../../components/ui';
 import DateField from '../../components/DateField';
 import { track } from '../../lib/track';
@@ -77,7 +77,7 @@ export default function RequestCard({ session, request, onDone }: {
           {!!chosen && !chosen.time && (
             <View style={{ gap: 4 }}>
               <Text style={s.small}>{`${longDay(chosen.date)} için saat`}</Text>
-              <View style={webField}><DateField mode="time" live minuteInterval={5} value={time} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" /></View>
+              <View><DateField mode="time" live minuteInterval={5} value={time} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" /></View>
             </View>
           )}
           {past(acceptAt) && <Text style={[s.small, { color: colors.danger }]}>Geçmiş bir saat seçilemez.</Text>}
@@ -87,8 +87,8 @@ export default function RequestCard({ session, request, onDone }: {
       {other && (
         <View style={{ gap: 6 }}>
           <Text style={s.label}>Başka gün ve saat</Text>
-          <View style={webField}><DateField mode="date" live value={day} minimumDate={fromISO(today)} format={longDay} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" /></View>
-          <View style={webField}><DateField mode="time" live minuteInterval={5} value={otherTime} onChange={(v) => v && setOtherTime(v.slice(0, 5))} placeholder="Saat" /></View>
+          <View><DateField mode="date" live value={day} minimumDate={fromISO(today)} format={longDay} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" /></View>
+          <View><DateField mode="time" live minuteInterval={5} value={otherTime} onChange={(v) => v && setOtherTime(v.slice(0, 5))} placeholder="Saat" /></View>
           {past(otherAt) && <Text style={[s.small, { color: colors.danger }]}>Geçmiş bir tarih ya da saat seçilemez.</Text>}
         </View>
       )}
@@ -127,5 +127,3 @@ export default function RequestCard({ session, request, onDone }: {
   );
 }
 
-// web'de tarih / saat alanı çerçevesiz geldiği için çerçeveyi sarmalayan verir; telefonda alanın kendi çerçevesi var
-const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const, backgroundColor: colors.card } : null;

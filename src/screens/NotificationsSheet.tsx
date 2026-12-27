@@ -116,7 +116,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
                   : 'Kapalıyken bildirimler yalnız burada görünür.'
               }</Text>
             </View>
-            <Toggle value={push} disabled={disabled} onValueChange={togglePush} trackColor={{ true: colors.ink }} />
+            <Toggle value={push} disabled={disabled} onValueChange={togglePush} trackColor={{ true: colors.ink }} accessibilityLabel="Cihaza bildirim gönder" />
           </View>
 
           <FlatList

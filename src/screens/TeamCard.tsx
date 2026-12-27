@@ -191,7 +191,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
               <Text style={styles.body}>Ekip üyeleri aile davet edebilir</Text>
               <Text style={styles.small}>Kapalıyken bu klinik adına aile davetini yalnız sen gönderirsin.</Text>
             </View>
-            <Toggle value={canInvite} onChange={(v) => { if (busy !== 'policy') togglePolicy(v); }} />
+            <Toggle label="Ekip üyeleri aile davet edebilir" value={canInvite} onChange={(v) => { if (busy !== 'policy') togglePolicy(v); }} />
           </View>
         )}
         {!owner && (

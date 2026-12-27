@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, TextInput, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors } from '../../theme';
 import { Cta, Toggle } from '../../components/ui';
 import DateField from '../../components/DateField';
 import type { Client, ClinicianMe, Member } from '../../lib/clinic';
@@ -42,7 +42,9 @@ export default function SessionSheet(p: {
 
 function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }: Parameters<typeof SessionSheet>[0]) {
   const start0 = editing?.starts_at ?? preset?.starts_at ?? nextHour();
-  const [linkId, setLinkId] = useState<string | null>(editing ? editing.link_id : preset?.link_id ?? clients[0]?.link_id ?? null);
+  // Birden çok danışan varken hiçbiri seçili gelmez: önce ilk danışan sessizce seçiliydi ve seçim yapılmadan kaydedilen seans
+  // yanlış aileye gidebiliyordu (27 Aralık 2026)
+  const [linkId, setLinkId] = useState<string | null>(editing ? editing.link_id : preset?.link_id ?? (clients.length === 1 ? clients[0].link_id : null));
   const [title, setTitle] = useState(editing?.title ?? '');
   const [clinician, setClinician] = useState(editing?.clinician_id ?? me.id);
   const [kind, setKind] = useState<SessionKind>(editing?.kind ?? preset?.kind ?? 'individual');
@@ -62,6 +64,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
   const [saving, setSaving] = useState(false);
   const owner = me.role === 'owner';
   const client = clients.find((c) => c.link_id === linkId) ?? null;
+  const block = !linkId && !picking;   // danışansız blok bilerek seçilir
 
   const timeOk = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
   const when = timeOk ? trToIso(day, time.padStart(5, '0')) : null;
@@ -71,7 +74,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
   const past = !!when && moved && Date.parse(when) <= Date.now();
   const minDay = !editing || trDay(editing.starts_at) >= today ? fromISO(today) : undefined;
   const offStep = Platform.OS === 'web' && timeOk && moved && Number(time.slice(3)) % 5 !== 0;
-  const valid = timeOk && !offStep && !past && (!!linkId || title.trim().length > 0) && feeVal !== undefined;
+  const valid = timeOk && !offStep && !past && (!!linkId || (block && title.trim().length > 0)) && feeVal !== undefined;
   const startsAt = valid ? when : null;
   const dates = startsAt ? seriesDates(startsAt, editing ? 'none' : repeat, count) : [];
   const shown = clients.filter((c) => !q || lowerTr(c.child_name).includes(lowerTr(q)) || lowerTr(c.parents ?? '').includes(lowerTr(q)));
@@ -130,11 +133,13 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
                 <TextInput accessibilityLabel="Danışan ara" value={q} onChangeText={setQ} placeholder="Ara" placeholderTextColor={colors.muted} style={[s.input, { marginBottom: 4 }]} />
               )}
               {shown.slice(0, 30).map((c) => (
-                <Pressable accessibilityRole="button" key={c.link_id} onPress={() => { setLinkId(c.link_id); setPicking(false); }} style={{ paddingVertical: 9, paddingHorizontal: 8, borderRadius: 8 }}>
-                  <Text style={s.body}>{c.child_name}{c.parents ? <Text style={s.small}>  ·  {c.parents}</Text> : null}</Text>
+                <Pressable accessibilityRole="button" key={c.link_id} onPress={() => { setLinkId(c.link_id); setPicking(false); if (kind === 'other') setKind('individual'); }}
+                  accessibilityState={{ selected: c.link_id === linkId }} style={[s.row, { paddingVertical: 11, paddingHorizontal: 8, borderRadius: 8 }]}>
+                  <Text style={[s.body, { flex: 1 }]}>{c.child_name}{c.parents ? <Text style={s.small}>  ·  {c.parents}</Text> : null}</Text>
+                  {c.link_id === linkId && <Ionicons name="checkmark" size={18} color={colors.ink} />}
                 </Pressable>
               ))}
-              <Pressable accessibilityRole="button" onPress={() => { setLinkId(null); setPicking(false); setKind('other'); }} style={{ paddingVertical: 9, paddingHorizontal: 8 }}>
+              <Pressable accessibilityRole="button" onPress={() => { setLinkId(null); setPicking(false); setKind('other'); }} style={{ paddingVertical: 11, paddingHorizontal: 8 }}>
                 <Text style={[s.body, { color: colors.muted }]}>Danışansız blok (toplantı, süpervizyon, yeni aile…)</Text>
               </Pressable>
             </View>
@@ -145,7 +150,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
               <Text style={s.link}>Değiştir</Text>
             </Pressable>
           )}
-          {!linkId && (
+          {block && (
             <>
               <FieldLabel hint="Yalnız sende görünür">Başlık</FieldLabel>
               <TextInput accessibilityLabel="Başlık" value={title} onChangeText={setTitle} maxLength={80} placeholder="Ör. Ekip toplantısı" placeholderTextColor={colors.muted} style={s.input} />
@@ -160,15 +165,15 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
           )}
 
           <FieldLabel>Tür</FieldLabel>
-          <Chips options={(Object.keys(KIND_LABEL) as SessionKind[]).filter((k) => (linkId ? k !== 'other' : true)).map((k) => ({ id: k, label: KIND_LABEL[k] }))}
+          <Chips options={(Object.keys(KIND_LABEL) as SessionKind[]).filter((k) => (block || k !== 'other')).map((k) => ({ id: k, label: KIND_LABEL[k] }))}
             value={kind} onChange={setKind} />
 
           <FieldLabel>Tarih ve saat</FieldLabel>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <View style={[dateCol, webField]}>
+            <View style={dateCol}>
               <DateField mode="date" live value={day} minimumDate={minDay} format={longDay} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" />
             </View>
-            <View style={[dateCol, webField]}>
+            <View style={dateCol}>
               <DateField mode="time" live minuteInterval={5} value={timeOk ? time : undefined} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" />
             </View>
           </View>
@@ -196,17 +201,17 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
             </>
           )}
 
-          {!!linkId && (
+          {!block && (
             <View style={[s.card, s.row, { marginTop: 14 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={s.label}>Aile uygulamasında göster</Text>
                 <Text style={s.small}>Tarih, saat, yer ve tür Moyo › Uzmanım'da görünür; ebeveyn hatırlatma alır. Not ve gündem görünmez.</Text>
               </View>
-              <Toggle value={visible} onChange={setVisible} />
+              <Toggle label="Aile uygulamasında göster" value={visible} onChange={setVisible} />
             </View>
           )}
 
-          {!!linkId && feeSupported() && (
+          {!block && feeSupported() && (
             <>
               <FieldLabel hint="İsteğe bağlı; boş bırakılırsa ücret yok">Ücret (TL)</FieldLabel>
               <TextInput value={fee} onChangeText={setFee} placeholder="Ör. 450" placeholderTextColor={colors.muted} keyboardType="decimal-pad"
@@ -219,16 +224,15 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
 
           <Cta label={editing ? 'Kaydet' : dates.length > 1 ? `${dates.length} seansı kaydet` : 'Kaydet'} onPress={ask} busy={saving} disabled={!valid}
             style={{ marginTop: 22 }} />
+          {picking && !linkId && <Text style={[s.small, { textAlign: 'center', marginTop: 8 }]}>Kaydetmek için önce danışan seç.</Text>}
         </ScrollView>
       </View>
     </SafeAreaView>
   );
 }
 
-// web'de tarih / saat alanı çerçevesiz geldiği için çerçeveyi sarmalayan verir; telefonda alanın kendi çerçevesi var
 // iPhone ve iPad'de çark alanın içinde açılır, yarım sütuna sığmaz (yıl kesilir): alanlar hep alt alta
 const dateCol = Platform.OS === 'ios' ? { width: '100%' as const } : { flexGrow: 1, minWidth: 250 };
-const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const } : null;
 
 // Bir sonraki tam saat (Türkiye), en erken 09:00
 function nextHour(): string {

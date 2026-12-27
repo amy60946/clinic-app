@@ -15,6 +15,10 @@ import { lowerTr } from '../../lib/trCase';
 
 const ICONS = ['sunny-outline', 'moon-outline', 'school-outline', 'home-outline', 'people-outline', 'bicycle-outline', 'book-outline',
   'leaf-outline', 'heart-outline', 'repeat-outline'] as const;
+const ICON_NAMES: Record<(typeof ICONS)[number], string> = {
+  'sunny-outline': 'Güneş', 'moon-outline': 'Ay', 'school-outline': 'Okul', 'home-outline': 'Ev', 'people-outline': 'İnsanlar', 'bicycle-outline': 'Bisiklet',
+  'book-outline': 'Kitap', 'leaf-outline': 'Yaprak', 'heart-outline': 'Kalp', 'repeat-outline': 'Tekrar',
+};
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const AGES: AgeGroup[] = ['K', 'A', 'B', 'C'];
 const MAX = 12;
@@ -126,7 +130,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
           <Text style={styles.label}>Simge</Text>
           <View style={styles.icons}>
             {ICONS.map((n) => (
-              <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" accessibilityState={{ selected: icon === n }}
+              <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" accessibilityState={{ selected: icon === n }} accessibilityLabel={ICON_NAMES[n]}
                 style={[styles.icon, icon === n && styles.iconOn]}>
                 <Ionicons name={n} size={20} color={icon === n ? colors.onInk : colors.text} />
               </Pressable>
@@ -235,7 +239,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                 <Text style={styles.task}>Ekibe açık</Text>
                 <Text style={styles.small}>Kliniğindeki diğer uzmanlar bu rutini görür ve önerebilir; değiştiremez.</Text>
               </View>
-              <Toggle value={shared} onChange={(v) => mine && setShared(v)} />
+              <Toggle label="Ekibe açık" value={shared} disabled={!mine} onChange={setShared} />
             </View>
           )}
 

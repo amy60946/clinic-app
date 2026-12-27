@@ -129,7 +129,8 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
           <Ionicons name="search" size={20} color={colors.ink} />
         </Pressable>
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      {/* Seçili satırın zemini yazıdan 12 taşar: kaydırma alanı da o kadar geniş, yoksa sol köşesi kesilir */}
+      <ScrollView style={{ flex: 1, marginHorizontal: -12 }} contentContainerStyle={{ paddingBottom: 24, paddingHorizontal: 12 }} showsVerticalScrollIndicator={false}>
         <View style={styles.navList}>
           {nav.map((n) => {
             const on = m.current === n.key;

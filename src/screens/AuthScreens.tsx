@@ -275,7 +275,7 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
       {/* Tek kısa satır (kullanıcı kararı 28 Ekim 2026): kutu yalnız sözleşmeler için; aydınlatma ve gizlilik bilgilendirmedir */}
       {!!legal && (
         <View style={{ marginTop: 2 }}>
-          <CheckRow small checked={agree} onToggle={() => setAgree((a) => !a)}>
+          <CheckRow small label="Hizmet Sözleşmesi ve Veri İşleme Eki'ni kabul ediyorum" checked={agree} onToggle={() => setAgree((a) => !a)}>
             <InlineLink onPress={() => openLegal('sozlesme-uzman', legal['sozlesme-uzman'])}>Hizmet Sözleşmesi</InlineLink>
             {' ve '}
             <InlineLink onPress={() => openLegal('veri-isleme-eki', legal['veri-isleme-eki'])}>Veri İşleme Eki</InlineLink>

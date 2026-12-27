@@ -97,12 +97,13 @@ export function Segmented<T extends string>({
   );
 }
 
-// ParentApp ile aynı açma/kapama düğmesi
+// ParentApp ile aynı açma/kapama düğmesi. `label` zorunlu: yanındaki yazı ayrı durur, adsız anahtar ekran okuyucuda yalnız "açık / kapalı" okunur.
 export function Toggle({ value, onChange, disabled, label, testID }: {
-  value: boolean; onChange: (v: boolean) => void; disabled?: boolean; label?: string; testID?: string;
+  value: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string; testID?: string;
 }) {
   return (
     <Pressable
+      hitSlop={8}
       onPress={() => { tick(); onChange(!value); }}
       disabled={disabled}
       accessibilityRole="switch"
@@ -196,10 +197,11 @@ export function InfoText({ text, detail, small }: { text: string; detail: string
 }
 
 // Onay kutusu satırı: önceden işaretli gelmez; metindeki bağlantılar (InlineLink) kutuyu değiştirmez
-export function CheckRow({ checked, onToggle, children, small }: { checked: boolean; onToggle: () => void; children: React.ReactNode; small?: boolean }) {
+// `label`: kutunun ekran okuyucudaki adı (kutu yazıdan ayrı bir düğmedir; adsız kalırsa yalnız "onay kutusu" okunur)
+export function CheckRow({ checked, onToggle, children, small, label }: { checked: boolean; onToggle: () => void; children: React.ReactNode; small?: boolean; label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: small ? 8 : 10 }}>
-      <Pressable onPress={onToggle} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+      <Pressable onPress={onToggle} hitSlop={12} accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label}>
         <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={small ? 18 : 22} color={checked ? colors.navy : colors.muted} />
       </Pressable>
       <Text style={[styles.checkText, small && styles.checkSmall]} onPress={onToggle}>{children}</Text>

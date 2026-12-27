@@ -18,8 +18,12 @@ module.exports = (grup, day) => {
   });
   grup('seans', {}, async (h, p) => {
     const NOT = 'Deneme gözlemi: şŞğĞıİ "tırnak" <b>', son = (f = '') => h.db(`db.clinic_sessions.filter((x) => Number(x.fee) === 450.5)${f}`);
-    await h.git('calendar'); await h.id('cal-add'); await h.tap(/^Nazlı {2}·/);
+    await h.git('calendar'); await h.id('cal-add');
     const kaydet = p.getByRole('button', { name: /^Kaydet$|seansı kaydet$/ }).last(), pasif = async () => (await kaydet.getAttribute('aria-disabled')) === 'true';
+    h.ok(await pasif(), 'danışan seçilmeden seans kaydedilmez (yanlış aileye randevu gitmesin)');
+    // Blok seçip vazgeçince "Diğer" türü danışana taşınmaz
+    await h.tap(/^Danışansız blok/); h.ok(await pasif(), 'başlıksız blok kaydedilmez'); await h.btn(/Değiştir$/); await h.tap(/^Nazlı {2}·/);
+    h.ok((await p.getByRole('radio', { name: 'Bireysel seans' }).last().getAttribute('aria-checked')) === 'true', 'bloktan danışana dönünce tür Bireysel seans');
     await h.yaz('Seans ücreti (TL)', '450,5a'); h.ok(await pasif(), 'geçersiz ücrette Kaydet pasif'); await h.yaz('Seans ücreti (TL)', '450,50');
     const d = p.locator('input[type=date]:visible').last(), t = p.locator('input[type=time]:visible').last();
     await d.fill(day(-1)); h.ok(await pasif(), 'geçmiş tarihe seans eklenmez'); await d.fill(day(2)); await t.fill('11:15'); await h.rol('radio', '50 dk'); await h.rol('radio', 'Online'); await h.rol('radio', 'Her hafta'); await h.rol('radio', '4 seans');

@@ -35,3 +35,28 @@ test('düğmenin içinde düğme yok', () => {
   })(src, null);
   assert.deepEqual(bad, []);
 });
+
+// Yalnız simge taşıyan düğme (yazısı yok) ekran okuyucuda adsız kalır; anahtar ve onay kutusunun adını tür denetimi zorunlu tutar (27 Aralık 2026)
+test('yalnız simgeli düğmenin ekran okuyucu adı var', () => {
+  const SIMGE = new Set(['Ionicons', 'View', 'ActivityIndicator', 'Animated.View', 'Image']);
+  const bad = [];
+  for (const [f, src] of parsed) {
+    const walk = (n) => {
+      if (ts.isJsxElement(n) && /^(Pressable|TouchableOpacity)$/.test(n.openingElement.tagName.getText())) {
+        const tag = n.openingElement.getText();
+        const names = []; let kids = false;
+        const inner = (c) => {
+          if (ts.isJsxOpeningElement(c) || ts.isJsxSelfClosingElement(c)) names.push(c.tagName.getText());
+          if (ts.isIdentifier(c) && c.text === 'children') kids = true;
+          ts.forEachChild(c, inner);
+        };
+        n.children.forEach(inner);
+        const named = /accessibilityLabel|aria-label|accessible=\{false\}|accessibilityElementsHidden|\.\.\.rowProps/.test(tag);
+        if (!named && !kids && names.length && names.every((x) => SIMGE.has(x))) bad.push(at(f, src, n));
+      }
+      ts.forEachChild(n, walk);
+    };
+    walk(src);
+  }
+  assert.deepEqual(bad, []);
+});

@@ -247,7 +247,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
             <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>İnceleme gerekli</Text>
             <Text style={styles.sub}>Kapalıysa tamamlanınca otomatik onaylanır</Text>
           </View>
-          <Toggle value={requiresReview} onChange={setRequiresReview} />
+          <Toggle label="İnceleme gerekli" value={requiresReview} onChange={setRequiresReview} />
         </View>
 
         <Label>Ebeveyne not (isteğe bağlı)</Label>

@@ -46,7 +46,7 @@ export function NudgeSettings() {
           <Text style={styles.label}>Hatırlatmalar ve ipuçları</Text>
           {busy ? <Text style={styles.small}>Bekle…</Text> : on === null
             ? <SmallButton label="Yeniden dene" onPress={load} />
-            : <Toggle value={on} onChange={save} />}
+            : <Toggle label="Hatırlatmalar ve ipuçları" value={on} onChange={save} />}
         </View>
         {failed && !busy && <Text style={styles.small}>{on === null ? 'Tercih yüklenemedi.' : 'Tercih kaydedilemedi. Yeniden dene.'}</Text>}
         <Text style={styles.small}>{QUIET_TEXT}</Text>

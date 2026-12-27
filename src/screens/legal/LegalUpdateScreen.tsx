@@ -47,7 +47,7 @@ export default function LegalUpdateScreen({ docs, onDone, footer }: {
           <Text style={styles.title}>{changes.length ? 'Metinlerimiz güncellendi' : 'Devam etmeden önce'}</Text>
           {!!changes.length && <InfoText small text="Kısaca neler değişti?" detail={changes} />}
           {contracts.length > 0 ? (
-            <CheckRow small checked={agree} onToggle={() => setAgree((a) => !a)}>
+            <CheckRow small label={`${contracts.map((d) => d.title).join(', ')}: kabul ediyorum`} checked={agree} onToggle={() => setAgree((a) => !a)}>
               {links(contracts)}
               {'\'ni kabul ediyorum.'}
               {notices.length > 0 && ' Bilgilendirme: '}

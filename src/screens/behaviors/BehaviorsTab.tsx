@@ -839,7 +839,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
             <Text style={styles.small}>Strateji listesi değişti. Açık kalırsa bugün yeni dönem başlar; rapor bu günün öncesini ve sonrasını karşılaştırır.</Text>
             {period && <Input value={periodLabel} onChangeText={setPeriodLabel} maxLength={60} placeholder={PERIOD_LABEL} accessibilityLabel="Dönemin adı" />}
           </View>
-          <Toggle value={period} onChange={setPeriod} />
+          <Toggle label="Yeni bir dönem mi başlıyor?" value={period} onChange={setPeriod} />
         </View>
       )}
 
@@ -848,7 +848,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
           <Text style={styles.optTitle}>Ebeveyn davranış kaydı</Text>
           <Text style={styles.small}>Ebeveyn bu davranışın olaylarını aile uygulamasından bildirir.</Text>
         </View>
-        <Toggle value={logging} onChange={setLogging} />
+        <Toggle label="Ebeveyn davranış kaydı" value={logging} onChange={setLogging} />
       </View>
 
       {logging && (
