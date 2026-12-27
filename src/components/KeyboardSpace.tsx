@@ -37,6 +37,9 @@ export const useAndroidKeyboard = () => useContext(Height);
 // Uygulamada RN'nin Modal'ı yerine bu kullanılır.
 export function Modal({ children, ...props }: ModalProps) {
   const space = useAndroidKeyboard();
+  // iOS'ta pencere, uygulamanın güvenli alan sağlayıcısının dışındadır: SafeAreaView ölçüyü yalnız bir kez, pencere yerleşmeden
+  // okur ve tam ekran / saydam pencerede 0 bulur (başlık saatin altına, alttaki düğme ana ekran çizgisine girer). Kendi sağlayıcısı ölçer.
+  if (Platform.OS === 'ios') return <RNModal {...props}><SafeAreaProvider>{children}</SafeAreaProvider></RNModal>;
   if (Platform.OS !== 'android') return <RNModal {...props}>{children}</RNModal>;
   return <RNModal {...props}><View style={{ flex: 1, marginBottom: space }}>{children}</View></RNModal>;
 }

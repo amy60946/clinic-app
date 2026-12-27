@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, radius } from '../../theme';
-import { Card, Label } from '../../components/ui';
+import { Card, Label, ReadError } from '../../components/ui';
 import { InheritedRecord, loadInherited } from '../../lib/inherited';
 import { skillName } from '../../skills';
 
@@ -9,8 +9,14 @@ import { skillName } from '../../skills';
 // Önceki uzman adsızdır: "Önceki uzman 1" + dönem; sunucu ad, unvan, klinik ve kimlik döndürmez.
 export function useHistory(linkId: string) {
   const [records, setRecords] = useState<InheritedRecord[]>([]);
-  useEffect(() => { loadInherited(linkId).then(setRecords); }, [linkId]);
-  return records;
+  const [lost, setLost] = useState(false);
+  const [turn, setTurn] = useState(0);
+  useEffect(() => {
+    let live = true;
+    loadInherited(linkId).then((r) => { if (live) { setRecords(r); setLost(false); } }).catch(() => { if (live) setLost(true); });
+    return () => { live = false; };
+  }, [linkId, turn]);
+  return { records, lost, retry: () => setTurn((n) => n + 1) };
 }
 
 const month = (ym: string | null) => {
@@ -29,7 +35,8 @@ export function HistoryHeader({ h }: { h: InheritedRecord }) {
 }
 
 export function InheritedNotes({ linkId }: { linkId: string }) {
-  const records = useHistory(linkId);
+  const { records, lost, retry } = useHistory(linkId);
+  if (lost && !records.length) return <ReadError text="Varsa önceki uzmanın notları okunamadı." onRetry={retry} />;
   if (!records.length) return null;
   return (
     <View>
@@ -53,7 +60,8 @@ export function InheritedNotes({ linkId }: { linkId: string }) {
 const STATUS: Record<string, string> = { pending: 'Bekliyor', accepted: 'Eklendi', declined: 'Eklenmedi' };
 
 export function InheritedSuggestions({ linkId }: { linkId: string }) {
-  const records = useHistory(linkId);
+  const { records, lost, retry } = useHistory(linkId);
+  if (lost && !records.length) return <ReadError text="Varsa önceki uzmanın önerileri okunamadı." onRetry={retry} />;
   if (!records.length) return null;
   return (
     <View>

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useAuth } from './auth';
 import { getWorkspaceKey } from './workspace';
-import { EMPTY, Snap, cacheOwner, cachedAge, hasCached, refreshCached, setCached, snapshot, subscribe } from './cacheCore';
+import { EMPTY, Snap, cacheOwner, cachedAge, hasCached, refreshCached, reloadCached, setCached, snapshot, subscribe } from './cacheCore';
 
-export { dropCached, fetchCached, mutateCached, peekCached, prefetch, refreshCached, setCached, staleCached } from './cacheCore';
+export { dropCached, fetchCached, mutateCached, peekCached, prefetch, refreshCached, reloadCached, setCached, staleCached } from './cacheCore';
 
 // Belleğin sahibi: uzmanın kimliği + seçili hesap (çalışma alanı). Çıkışta ya da hesap değişince bellek boşalır.
 // Kanca dışından (ör. danışan açılmadan ön okuma) önbelleğe dokunan kod önce bunu çağırır.
@@ -27,7 +27,7 @@ export function useCached<T>(key: string | null, load: () => Promise<T>, o: { ma
   const snap = useSyncExternalStore(sub, () => (k ? snapshot<T>(k) : (EMPTY as Snap<T>)));
 
   // Hata çağırana fırlatılmaz: eldeki veri durur, `error` dolar
-  const reload = useCallback(async () => { if (k) await refreshCached(k, () => loadRef.current()).catch(() => {}); }, [k]);
+  const reload = useCallback(async () => { if (k) await reloadCached(k, () => loadRef.current()).catch(() => {}); }, [k]);
   const set = useCallback((v: T | ((x: T | undefined) => T)) => {
     if (k) setCached<T>(k, typeof v === 'function' ? (v as (x: T | undefined) => T)(snapshot<T>(k).data) : v);
   }, [k]);

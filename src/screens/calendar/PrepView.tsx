@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../../theme';
-import { SmallButton } from '../../components/ui';
+import { ReadError, SmallButton } from '../../components/ui';
 import { buildTrend, type TSession, type Detail, type Tag } from '../../lib/trendCore';
 import { routineBoard } from '../../lib/routineCards';
 import { trendTopics, hasLine, type Topic } from '../../lib/topics';
@@ -32,7 +32,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
   // Rapor kaynağı ve hatırlatıcılar birlikte okunur (seanslar elimizdeyse), sonuç bellekte ("Moyo Mercek: G2"): Hazırlık'a yeniden
   // dönünce beklemeden görünür, yenisi arkada hesaplanır
   const key = `${sample ? 'prep:sample' : `client:${linkId}`}|prep|${session?.id ?? ''}|${session?.starts_at ?? ''}|${today}|${sessions.length}`;
-  const built = useCached<{ p: PrepReport; topics: Map<string, Topic> }>(key, async () => {
+  const built = useCached<{ p: PrepReport; topics: Map<string, Topic>; lost: boolean }>(key, async () => {
     const srcP = sample ? loadSampleSource(today) : getTrendSource(linkId, childId, today, abc);
     const extraP = sample ? null : sessions.length ? loadPrepExtra(linkId, sessions, session) : srcP.then((src) => loadPrepExtra(linkId, src.sessions, session));
     extraP?.catch(() => {});   // hata aşağıda await ile gelir
@@ -42,7 +42,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
     const input = { ...src, sessions: all, today, weeks: 12, child };
     const trend = buildTrend(input);
     const prep = buildPrep(input, extra, trend);
-    return { p: prep, topics: new Map(trendTopics(trend, routineBoard(src.tasks, src.completions, trend, today)).all.map((x) => [x.id, x])) };
+    return { p: prep, lost: 'lost' in extra && !!extra.lost, topics: new Map(trendTopics(trend, routineBoard(src.tasks, src.completions, trend, today)).all.map((x) => [x.id, x])) };
   });
   const p = built.data?.p ?? null;
   const topics = built.data?.topics ?? NO_TOPICS;
@@ -138,7 +138,8 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
       {/* HATIRLA */}
       <Text style={st.k}>HATIRLA</Text>
       <View style={st.note}>
-        {p.reminders.length === 0 && <Text style={[st.body, { color: colors.muted }]}>Hatırlatıcı yok.</Text>}
+        {built.data?.lost && <ReadError text="Hatırlatıcıların bir kısmı okunamadı." onRetry={() => { built.reload(); }} />}
+        {p.reminders.length === 0 && !built.data?.lost && <Text style={[st.body, { color: colors.muted }]}>Hatırlatıcı yok.</Text>}
         {p.reminders.map((r) => (
           <Text key={r.text} style={st.body}>{r.text}{r.private ? <Text style={st.privTag}>  · yalnız sen</Text> : null}</Text>
         ))}

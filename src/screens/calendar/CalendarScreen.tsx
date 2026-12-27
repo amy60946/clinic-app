@@ -12,6 +12,7 @@ import { track } from '../../lib/track';
 import { tick } from '../../lib/haptics';
 import { MOTION, NATIVE, useReduceMotionState } from '../../lib/motion';
 import { useLayout } from '../../lib/layout';
+import { PAGE_EDGES, usePageBottom } from '../../lib/pageEdges';
 import { MenuButton, useShell } from '../../lib/shell';
 import {
   DEFAULT_SETTINGS, noteDue, trDay, trToIso, mondayOfDay, shortDay, timeRange, isMissed, isOfferLeftover, countable,
@@ -40,7 +41,6 @@ import { byText } from '../../lib/trCase';
 // 30 Kasım 2026 kuralları sürer: her görünüm parmakla kendi birimi kadar kayar (gün / 2 gün / hafta / ay), geçmiş güne seans açılmaz.
 type Kind = PhoneView | 'week';
 const NO_EXTERNAL: OtherBlock[] = [];
-const NO_RECORDS: Record<string, SessionRecord> = {};
 const PHONE_KEY = 'clinic.calendar.view.v1';
 const WEB_KEY = 'clinic.calendar.view.web.v1';
 const WEB_VIEWS: { id: Kind; label: string }[] = [{ id: 'day', label: 'Gün' }, { id: 'multi', label: 'Çoklu gün' }, { id: 'week', label: 'Hafta' }, { id: 'month', label: 'Ay' }, { id: 'list', label: 'Liste' }];
@@ -56,6 +56,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const { desktop: wide, width } = useLayout();
   const shell = useShell();
   const insets = useSafeAreaInsets();
+  const pageBottom = usePageBottom(40);
   const today = trDay(new Date().toISOString());
   const [phoneView, setPhoneView] = useState<PhoneView>('list');
   const [webView, setWebView] = useState<Kind>('week');
@@ -132,12 +133,12 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   // yapılan seansların kayıtları (notu bekleyen işareti): seanslar gelince, aynı küme için bellekte
   const doneIds = useMemo(() => (main.data?.sessions ?? []).filter((x) => x.status === 'done').map((x) => x.id), [main.data]);
   const rec = useCached<Record<string, SessionRecord>>(main.data ? `calrec:${doneIds.join(',')}` : null,
-    () => loadRecords(doneIds).catch(() => ({} as Record<string, SessionRecord>)));
-  const records = rec.data ?? NO_RECORDS;
+    () => loadRecords(doneIds));
+  const records = rec.data ?? null;   // null: okunuyor ya da okunamadı; o sırada "notu bekliyor" denmez
   // ailenin yanıt bekleyen saat önerileri (Moyo Mercek 2.a): seansta işaret, yanda liste; seanslar her okununca
   useEffect(() => {
     if (!main.data) return;
-    loadOpenRequests().then((l) => setAsks(new Set(l.map((r) => r.session_id)))).catch(() => setAsks(new Set()));
+    loadOpenRequests().then((l) => setAsks(new Set(l.map((r) => r.session_id)))).catch(() => { /* okunamadı: eldeki işaretler durur */ });
   }, [main.data]);
   const reloadMain = main.reload, reloadRec = rec.reload;
   const load = useCallback(async () => { await Promise.all([reloadMain(), reloadRec()]); }, [reloadMain, reloadRec]);
@@ -310,7 +311,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
         ? <View style={{ gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' }}>{week.map((d) => <DayCard key={d} {...common} day={d} onNew={(x) => newAt(x, '10:00')} />)}</View>
         : <TimeGrid {...common} days={visible} onNew={newAt} hourH={64} compact={kind !== 'day'} header={kind === 'multi' ? 'multi' : 'week'} minWidth={kind === 'week' ? 720 : undefined} />;
     return (
-      <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
+      <SafeAreaView style={s.safe} edges={PAGE_EDGES}>
         <View style={{ flex: 1, width: '100%', maxWidth: 1400, alignSelf: 'center' }}>
           <View style={L.webHead}>
             <View style={[L.webDate, width < 1100 && { width: '100%' }]}>
@@ -348,7 +349,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
             </Pressable>
           </View>
           {!!error && <Text style={[s.small, { color: colors.danger, paddingHorizontal: 24 }]}>{error}</Text>}
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40, paddingTop: 4 }}
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 24, ...pageBottom, paddingTop: 4 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}>
             {loading ?? (
               <View style={{ flexDirection: sideRight ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>

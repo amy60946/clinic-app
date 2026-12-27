@@ -36,6 +36,7 @@ import { fromISO } from '../../dates';
 import { SectionHint } from '../SampleTour';
 import { isPad, useLayout, LayoutToggle } from '../../lib/layout';
 import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
+import { PAGE_EDGES, PageEnd, usePageBottom } from '../../lib/pageEdges';
 import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE, TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
 import { useTopics, TopicSheet, TopicPill, type TopicData } from './Topics';
@@ -140,6 +141,7 @@ export default function ClientScreen({
   const [stripKey, setStripKey] = useState(0);
   const [fab, setFab] = useState<FabSpec | null>(null);
   const insets = useSafeAreaInsets();
+  const pageBottom = usePageBottom(40);
   const { desktop, width } = useLayout();
   const shell = useShell();
   const hasMenu = !!shell?.phone;   // kabuk çekmecesi varsa sol üstte menü düğmesi; yoksa (sağlayıcı yok) geri oku kalır
@@ -421,7 +423,7 @@ export default function ClientScreen({
 
   return (
     <TabBarProvider visible={bar && !!ctx}>
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={bar ? undefined : PAGE_EDGES}>
       {bar && topBar}
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {sidebar && (
@@ -470,7 +472,7 @@ export default function ClientScreen({
         <TabBarScrollView
           ref={scrollRef}
           style={{ flex: 1 }}
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, !bar && pageBottom]}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
           refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.muted} />}
@@ -512,24 +514,26 @@ export default function ClientScreen({
       {bar && ctx && !sample && (
         <Modal visible={sessionsOpen} animationType="slide" presentationStyle="pageSheet"
           onRequestClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }}>
-          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={['top', 'bottom']}>
+          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Seanslar" sub={client.child_name || undefined} onClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }} />
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               <SessionsTab {...ctx} team={team} clients={clients}
                 onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
+              <PageEnd />
             </ScrollView>
           </SafeAreaView>
         </Modal>
       )}
       {bar && ctx && (
         <Modal visible={infoOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInfoOpen(false)}>
-          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={['top', 'bottom']}>
+          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Danışan Bilgileri" sub={client.child_name || undefined} onClose={() => setInfoOpen(false)} />
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               {/* iOS'ta bir pencere açıkken ikincisi açılmaz: önce bu kapanır, sonra ekip erişimi açılır */}
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => { setInfoOpen(false); setTimeout(() => setAccess(true), 350); } : undefined}
                 onRevoke={sample ? undefined : () => { setInfoOpen(false); setTimeout(revoke, 350); }} />
+              <PageEnd />
             </ScrollView>
           </SafeAreaView>
         </Modal>

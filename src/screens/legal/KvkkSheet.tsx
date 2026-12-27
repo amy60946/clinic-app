@@ -3,11 +3,12 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
-import { Card, Label, Input, Cta, IconButton, Notice, InlineLink } from '../../components/ui';
+import { Card, Label, Input, Cta, IconButton, Notice, InlineLink, ReadError } from '../../components/ui';
 import {
   KvkkKind, KvkkRequest, KVKK_KINDS, KVKK_NEEDS_DETAIL, KVKK_STATUS, kvkkNo, myKvkkRequests, createKvkkRequest, openLegal,
 } from '../../lib/legal';
 import { errorText } from '../../lib/errors';
+import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 const kindLabel = (k: string) => KVKK_KINDS.find((x) => x.kind === k)?.label ?? 'Başvuru';
@@ -22,7 +23,8 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ id: string; due_at: string } | null>(null);
 
-  const load = useCallback(() => { myKvkkRequests().then(setList).catch(() => setList([])); }, []);
+  const [lost, setLost] = useState(false);
+  const load = useCallback(() => { myKvkkRequests().then((l) => { setList(l); setLost(false); }).catch(() => { setList((cur) => cur ?? []); setLost(true); }); }, []);
   useEffect(load, [load]);
 
   const submit = async () => {
@@ -43,7 +45,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
 
   const hint = kind ? KVKK_KINDS.find((x) => x.kind === kind)?.hint : undefined;
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.header}>
           <IconButton name="chevron-back" onPress={onBack} label="Geri" />
@@ -93,6 +95,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
                 </Text>
                 <View style={{ marginTop: 12 }}><Cta label="Başvuruyu gönder" onPress={submit} busy={busy} disabled={!kind} /></View>
 
+                {lost && <View style={{ marginTop: 16 }}><ReadError text="Önceki başvuruların okunamadı." onRetry={load} /></View>}
                 {list.length > 0 && (
                   <>
                     <Label>Başvurularım</Label>
@@ -111,6 +114,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
                 )}
               </>
             )}
+          <PageEnd />
         </ScrollView>
       </View>
     </SafeAreaView>

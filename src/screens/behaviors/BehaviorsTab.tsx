@@ -17,7 +17,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../../theme';
-import { Cta, Input, Notice, IconButton, Toggle } from '../../components/ui';
+import { Cta, Input, Notice, IconButton, Toggle, ReadError } from '../../components/ui';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
 import AbcVoice from '../../components/AbcVoice';
 import PillTabs from '../../components/PillTabs';
@@ -85,7 +85,7 @@ const NO_P2: Phase2 = { behavior: false, phases: false };
 // Bölümün okuduğu her şey tek kayıtta (bellekte 'behaviors:<bağ>'); boş değerler sabit (her çizimde yeni dizi olmasın)
 type Loaded = {
   list: TargetBehavior[]; incidents: Incident[]; abc: AbcEvent[]; goals: Record<string, string>; parents: Record<string, string>;
-  p2: Phase2; phases: BehaviorPhase[] | null;
+  p2: Phase2; phases: BehaviorPhase[] | null; phasesLost?: boolean;
 };
 const NONE: never[] = [];
 const NO_NAMES: Record<string, string> = {};
@@ -125,15 +125,15 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         .then((p) => Object.fromEntries(p.filter((x) => x.id).map((x) => [x.id as string, x.name]))).catch(() => ({} as Record<string, string>)),
       // Rapor Aşama 2: yoklama ya da okuma olmazsa alanlar gizli kalır (ekranı durdurmaz)
       phase2Supported().catch(() => NO_P2),
-      loadPhases(client.link_id).catch(() => null),
+      loadPhases(client.link_id).catch(() => 'okunamadı' as const),
     ]);
-    return { list: bs, incidents: is, abc: ab, goals: gs, parents: ps, p2: sup, phases: sup.phases ? ph : null };
+    return { list: bs, incidents: is, abc: ab, goals: gs, parents: ps, p2: sup, phases: sup.phases && ph !== 'okunamadı' ? ph : null, phasesLost: ph === 'okunamadı' };
   }, [client.link_id, client.child_id, client.parents]);
   const loaded = useCached<Loaded>(sample ? null : `client:${client.link_id}|behaviors`, loadAll);
   const got = loaded.data;
   const missing = !got && loaded.error instanceof BehaviorsNotInstalled;
   const error = loaded.error && !(loaded.error instanceof BehaviorsNotInstalled) ? errorText(loaded.error) : null;
-  const list: TargetBehavior[] | null = got ? got.list : loaded.error ? NONE : null;
+  const list: TargetBehavior[] | null = got ? got.list : null;
   const incidents: Incident[] = got?.incidents ?? NONE;
   const abc: AbcEvent[] = got?.abc ?? NONE;
   const goals = got?.goals ?? NO_NAMES;
@@ -214,6 +214,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
 
   if (sample) return <Notice icon="locate-outline" text="Davranışlar ve olaylar gerçek danışanlarda: aileyi davet et, sonra buradan hedef davranış tanımla; ebeveyn olayları aile uygulamasından bildirir." />;
   if (missing) return <Notice icon="alert-circle-outline" text={NOT_READY} />;
+  // hiç okunamadı: "henüz yok" ve "0" yazan sekmeler çizilmez
+  if (error && !got) return <ReadError text={`Davranışlar okunamadı: ${error}`} onRetry={() => { reload(); }} />;
   if (!list) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
   // false: kaydedilemedi; form açık kalır, yazılanlar silinmez (useSubmit)
@@ -372,7 +374,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   );
   const notices = (
     <>
-      {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
+      {error && <ReadError text={`Yüklenemedi: ${error}`} onRetry={() => { reload(); }} />}
+      {!error && !!got?.phasesLost && <ReadError text="Dönemler okunamadı." onRetry={() => { reload(); }} />}
       {lost && <Notice icon="information-circle-outline" text="Bildirimdeki kayıt artık görünmüyor (silinmiş ya da paylaşım dışında kalmış olabilir)." />}
     </>
   );

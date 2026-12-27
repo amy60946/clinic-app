@@ -12,6 +12,7 @@ import { PickBar, PickBarState } from './StepPicker';
 import type { ClientCtx } from './ClientScreen';
 import type { Routine } from '../../lib/routineCore';
 import { Modal } from '../../components/KeyboardSpace';
+import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
   visible: boolean; onClose: () => void; title?: string;
@@ -24,7 +25,7 @@ export default function SuggestWindow({ visible, client, me, data, onClose, titl
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {visible && (
-        <SafeAreaView style={styles.safe} edges={['top', 'bottom']} testID="suggest-window">
+        <SafeAreaView style={styles.safe} edges={PAGE_EDGES} testID="suggest-window">
           <View style={styles.column}>
             <View style={styles.head}>
               <IconButton name="close" label="Kapat" onPress={onClose} />
@@ -35,6 +36,7 @@ export default function SuggestWindow({ visible, client, me, data, onClose, titl
             <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
               <SuggestionsTab client={client} me={me} data={data} section="suggest" preset={preset} onSent={onSent} onPick={setPick}
                 onSearch={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
+              {!pick && <PageEnd />}
             </ScrollView>
             {pick && <PickBar {...pick} />}
           </View>

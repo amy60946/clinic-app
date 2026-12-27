@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { iconLabel } from '../../lib/iconA11y';
 import { colors, radius, glass } from '../../theme';
 import { useLayout } from '../../lib/layout';
-import { Label, Empty, Notice, DifficultyBadge } from '../../components/ui';
+import { Label, Empty, Notice, DifficultyBadge, ReadError } from '../../components/ui';
 import {
   Suggestion, SuggestionInput, SuggestionSchemaMissing, listSuggestions, addSuggestions, updateSuggestion, withdrawSuggestion,
   listOwnRoutines, listTeam,
@@ -131,7 +132,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     }),
   ];
 
-  const loadOwn = useCallback(() => { listOwnRoutines().then(setOwn).catch(() => setOwn(null)); }, []);
+  const [ownLost, setOwnLost] = useState(false);
+  const loadOwn = useCallback(() => { listOwnRoutines().then((l) => { setOwn(l); setOwnLost(false); }).catch(() => setOwnLost(true)); }, []);
   useEffect(() => {
     loadOwn();
     listTeam().then((t) => setTeamSize(t.length)).catch(() => {});
@@ -245,6 +247,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
 
       {showRoutines && (<>
       <Label>Rutinler</Label>
+      {ownLost && own === null && <View style={{ marginBottom: 10 }}><ReadError text="Kendi rutinlerin okunamadı." onRetry={loadOwn} /></View>}
       {own !== null && (
         <View style={{ marginBottom: 10 }}>
           <Segmented options={[{ id: 'catalog' as const, label: 'Hazır rutinler' }, { id: 'own' as const, label: `Rutinlerim (${ownRoutines.length})` }]}
@@ -300,7 +303,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         takenLabel={(t) => takenMap.get(titleKey(t.title)) ?? null} />
       {!onPick && picked.length > 0 && (
         <View style={{ marginTop: 14, marginHorizontal: -20 }}>
-          <PickBar n={picked.length} onContinue={openPicked} onClear={() => setPicked([])} />
+          <PickBar n={picked.length} onContinue={openPicked} onClear={() => setPicked([])} inline />
         </View>
       )}
       </>)}
@@ -434,7 +437,7 @@ function RoutinePackage({ items, onEdit }: { items: Suggestion[]; onEdit: (s: Su
             <Text style={styles.pkgTime}>{s.reminder ?? ''}</Text>
             <Text style={{ fontSize: 18 }}>{s.emoji}</Text>
             <Text style={[styles.meta, { flex: 1, color: colors.text, fontSize: 13 }]}>{s.title}</Text>
-            <Ionicons name={st.icon} size={16} color={st.fg} accessibilityLabel={st.label} />
+            <Ionicons name={st.icon} size={16} color={st.fg} {...iconLabel(st.label)} />
           </Pressable>
         );
       })}

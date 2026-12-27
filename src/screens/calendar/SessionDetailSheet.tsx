@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, TextInput, ActivityIndicator, Keyboard } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
-import { SmallButton, IconButton } from '../../components/ui';
+import { SmallButton, IconButton, ReadError } from '../../components/ui';
 import PillTabs from '../../components/PillTabs';
 import { PopIn } from '../../components/Motion';
 import { SwipeTabs } from '../../lib/tabSwipe';
@@ -30,6 +30,7 @@ import { SheetHeader, StatusChip, Chips, FieldLabel, Private, s } from './parts'
 import { errorText } from '../../lib/errors';
 import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
+import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 // Seans ayrıntısı (ortak akislar.md 20, 2–4): Hazırlık = son yapılan seanstan bu yana evde olanlar + kendiliğinden gündem (C);
 // Kayıt = durum (yalnız Yapıldı / Yapılmadı, kullanıcı kararı 23 Kasım 2026), katılanlar, gözlem / çalışılan / sonraki adım (yalnız klinik).
@@ -94,12 +95,14 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const topics = useTopics(client && data?.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc } : null, data);
   const [pin, setPin] = usePin(client?.link_id);
   const [topicOpen, setTopicOpen] = useState<string | null>(null);
+  const { bottom } = useSafeAreaInsets();
   const pinned = pinnedTopic(topics?.all ?? [], pin);
   const who = team.find((m) => m.id === session.clinician_id);
   const clientName = client?.child_name ?? session.title ?? 'Danışansız blok';
 
   // Ailenin bekleyen saat önerisi (2.a) ve aileye not (11): sunucu önerisi uygulanmadıysa ikisi de görünmez
   const [request, setRequest] = useState<SessionRequest | null>(null);
+  const [requestLost, setRequestLost] = useState(false);
   const [changesOn, setChangesOn] = useState(false);
   const [familyNote, setFamilyNote] = useState('');
   const [familyNoteSent, setFamilyNoteSent] = useState<{ text: string; at: string | null } | null>(null);
@@ -107,7 +110,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const loadRequest = useCallback(() => {
     sessionChangesSupported().then(setChangesOn).catch(() => {});
     if (session.status !== 'planned') return;
-    loadOpenRequests([session.id]).then((l) => setRequest(l[0] ?? null)).catch(() => setRequest(null));
+    loadOpenRequests([session.id]).then((l) => { setRequest(l[0] ?? null); setRequestLost(false); }).catch(() => setRequestLost(true));
   }, [session.id, session.status]);
   useEffect(() => { loadRequest(); }, [loadRequest]);
   const afterAnswer = (action: RequestAction, conflicts: Conflict[]) => {
@@ -264,7 +267,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const soloNote = team.length > 1 ? 'Yalnız sen ve yetkili ekibin görür; aile görmez.' : 'Yalnız sen görürsün; aile görmez.';
 
   return (
-    <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={s.safe} edges={topicOpen ? ['top', 'bottom'] : PAGE_EDGES}>
       <View style={s.column}>
         <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
           onClose={close}
@@ -290,6 +293,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
           </View>
           {!!session.family_note && <View style={[s.card, { backgroundColor: colors.amberBg }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
           {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>{session.cancelled_by === 'family' ? 'Ailenin notu' : 'Neden'}: {session.cancel_reason}</Text>}
+          {!request && requestLost && status === 'planned' && <ReadError text="Ailenin saat önerisi olup olmadığı okunamadı." onRetry={loadRequest} />}
           {!!request && status === 'planned' && <RequestCard session={session} request={request} onDone={afterAnswer} />}
 
           {client && <PillTabs scroll bleed={0} options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} label="Seans" />}
@@ -374,9 +378,10 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
           )}
           </SwipeTabs>
 
+          <PageEnd />
         </ScrollView>
         {!!pinned && !topicOpen && (
-          <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 12, alignItems: 'center' }}>
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 12 + bottom, alignItems: 'center' }}>
             <TopicPill topic={pinned} onPress={() => { Keyboard.dismiss(); setTopicOpen(pinned.id); }} />
           </View>
         )}

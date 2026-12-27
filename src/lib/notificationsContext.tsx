@@ -9,6 +9,7 @@ import { byText } from './trCase';
 // Uygulama içi bildirim kutusu: sunucunun yazdığı satırlar (notifications, app='clinic') + Realtime ile anında yenileri
 type Ctx = {
   items: AppNotification[];
+  failed: boolean;          // hiç okunamadı: "bildirim yok" denmez
   unread: number;
   unreadByChild: (clinicId: string | null | undefined) => Record<string, number>;   // seçili hesabın bildirimleri (çocuk başına)
   markRead: (ids?: number[]) => void;
@@ -21,6 +22,8 @@ const NotifCtx = createContext<Ctx | null>(null);
 
 export function NotificationsProvider({ userId, children }: { userId: string; children: React.ReactNode }) {
   const [items, setItems] = useState<AppNotification[]>([]);
+  const [failed, setFailed] = useState(false);
+  const known = useRef(false);
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
@@ -28,7 +31,8 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     const initial = itemsRef.current;
     const { data, error } = await supabase.from('notifications').select('*')
       .eq('user_id', userId).eq('app', 'clinic').order('created_at', { ascending: false }).limit(100);
-    if (error || !data) return;
+    if (error || !data) { if (!known.current) setFailed(true); return; }
+    known.current = true; setFailed(false);
     const rows = data.map(toNotification);
     // Okuma sürerken canlı gelen ya da okunan bildirim eski yanıtla ezilmez
     setItems((cur) => (cur === initial ? rows : mergeReload(rows, initial, cur).sort((a, b) => byText(b.createdAt, a.createdAt))));
@@ -44,7 +48,7 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
   }, [userId]);
 
   useEffect(() => {
-    setItems([]);
+    setItems([]); known.current = false; setFailed(false);
     reload();
     const channel = supabase
       .channel(`notif:${userId}`)
@@ -80,7 +84,7 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     supabase.from('notifications').delete().eq('id', id).then(({ error }) => { if (error) reload(); });
   }, [reload]);
 
-  const value = useMemo(() => ({ items, unread, unreadByChild, markRead, remove, reload, enablePush }), [items, unread, unreadByChild, markRead, remove, reload, enablePush]);
+  const value = useMemo(() => ({ items, failed, unread, unreadByChild, markRead, remove, reload, enablePush }), [items, failed, unread, unreadByChild, markRead, remove, reload, enablePush]);
   return <NotifCtx.Provider value={value}>{children}</NotifCtx.Provider>;
 }
 

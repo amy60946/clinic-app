@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../theme';
 import { IconButton } from '../components/ui';
+import { PAGE_EDGES, PageEnd } from '../lib/pageEdges';
 
 // "Aile neyi görür?" (ilk kullanım "A1", 3 Kasım 2026). 24 Kasım 2026 (kullanıcı isteği): soru-yanıt biçimindeki
 // "Nasıl kullanılır?" sayfası kalktı, yerine adım adım görsel tur geldi (Onboarding.tsx). Eski sayfadan yalnız bu kart kaldı,
@@ -22,11 +23,16 @@ function FamilySees() {
       <View style={styles.sees}>
         {SEES.map((c) => (
           <View key={c.title} style={[styles.seeCol, c.tone === 'family' ? styles.seeFamily : c.tone === 'private' ? styles.seePrivate : styles.seeNone]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name={c.icon} size={14} color={c.tone === 'private' ? colors.privateFg : colors.ink} />
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              <Ionicons name={c.icon} size={14} style={{ marginTop: 2 }} color={c.tone === 'private' ? colors.privateFg : colors.ink} />
               <Text style={[styles.seeTitle, c.tone === 'private' && { color: colors.privateFg }]}>{c.title}</Text>
             </View>
-            {c.items.map((t) => <Text key={t} style={[styles.seeItem, c.tone === 'private' && { color: colors.privateFg }]}>• {t}</Text>)}
+            {c.items.map((t) => (
+              <View key={t} style={{ flexDirection: 'row', gap: 6 }}>
+                <Text aria-hidden style={[styles.seeItem, c.tone === 'private' && { color: colors.privateFg }]}>•</Text>
+                <Text style={[styles.seeItem, { flex: 1 }, c.tone === 'private' && { color: colors.privateFg }]}>{t}</Text>
+              </View>
+            ))}
           </View>
         ))}
       </View>
@@ -38,7 +44,7 @@ function FamilySees() {
 // Turun son adımından açılan kısa sayfa (ayrı pencere değil: turun penceresinin içinde çizilir; iOS'ta pencere üstüne pencere açılmaz)
 export function FamilySeesPage({ onBack }: { onBack: () => void }) {
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES} accessibilityViewIsModal>
       <View style={styles.column}>
         <View style={styles.header}>
           <IconButton name="chevron-back" onPress={onBack} label="Tura dön" />
@@ -47,6 +53,7 @@ export function FamilySeesPage({ onBack }: { onBack: () => void }) {
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
           <FamilySees />
           <Text style={styles.aText}>Rutin ve adımları sen önerirsin. Eklemek ebeveynin kararıdır.</Text>
+          <PageEnd />
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -65,6 +72,6 @@ const styles = StyleSheet.create({
   seeFamily: { backgroundColor: colors.inset },
   seePrivate: { backgroundColor: colors.privateBg, borderWidth: 1, borderColor: colors.privateEdge },
   seeNone: { backgroundColor: colors.inset },
-  seeTitle: { fontSize: 13, fontWeight: '700', color: colors.ink },
+  seeTitle: { flex: 1, fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.ink },
   seeItem: { fontSize: 13, color: colors.text, lineHeight: 18 },
 });

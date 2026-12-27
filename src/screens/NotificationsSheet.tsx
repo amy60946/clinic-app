@@ -5,13 +5,14 @@ import { Toggle } from '../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../theme';
-import { IconButton } from '../components/ui';
+import { IconButton, ReadError } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
 import { inWorkspace } from '../lib/notificationTap';
 import { AppNotification, notificationChildren, pushEnabled, pushPermission, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
 import { coverScreen } from '../lib/errorLog';
 import { track, trackCover } from '../lib/track';
 import { Modal } from '../components/KeyboardSpace';
+import { PAGE_EDGES, PageEnd } from '../lib/pageEdges';
 
 const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   abc_event: 'pulse-outline', clinic_shared: 'person-add-outline', clinic_revoked: 'lock-closed-outline',
@@ -59,7 +60,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
   childName?: string;
   clinicId?: string | null;   // danışan sayfasında: yalnız seçili hesabın bildirimleri (aynı çocuk iki hesapta olabilir)
 }) {
-  const { items, markRead, remove } = useNotifications();
+  const { items, failed, markRead, remove, reload } = useNotifications();
   const [iosPush, setPush] = useState(true);
   const { enabled, disabled } = pushSwitch(useSyncExternalStore(subscribePush, pushResult));
   const push = Platform.OS === 'ios' ? iosPush : enabled;
@@ -91,7 +92,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
         <View style={styles.column}>
           <View style={styles.header}>
             <IconButton name="close" onPress={onClose} label="Kapat" />
@@ -123,7 +124,8 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
             data={list}
             keyExtractor={(n) => String(n.id)}
             contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }}
-            ListEmptyComponent={
+            ListFooterComponent={PageEnd}
+            ListEmptyComponent={failed ? <ReadError text="Bildirimler okunamadı. Bağlantını kontrol edip yeniden dene." onRetry={() => { reload(); }} /> :
               <Text style={styles.empty}>
                 {childId ? `${childName || 'Bu danışan'} için henüz bildirim yok.` : 'Henüz bildirim yok. Aile yeni bir çocuk paylaştığında, davranış kaydı girdiğinde ya da önerine karar verdiğinde burada görünür.'}
               </Text>

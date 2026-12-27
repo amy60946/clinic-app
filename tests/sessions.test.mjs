@@ -164,6 +164,9 @@ test('stripSummary: sıradaki planlı seans, yapılan sayısı, notu bekleyen', 
   assert.equal(r.past, 2);
   assert.equal(r.due, 1);
   assert.equal(stripSummary([], {}, now).next, null);
+  // seans kayıtları okunamadıysa "notu bekliyor" denmez
+  assert.equal(stripSummary(ss, null, now).due, 0);
+  assert.equal(stripSummary(ss, null, now).past, r.past);
 });
 
 test('Yaklaşan seanslar: bu ay görünür, kalanı "Dahasını göster"de', () => {

@@ -17,7 +17,7 @@ export type QuickItem = { id: string; name: string; initials: string; dot: boole
 export type NavModel = {
   current: NavKey | null;              // çizilen üst düzey sayfa; danışan / örnek aile sayfasında null
   clientCount: number;
-  todayNote: string;                   // "Bugün 2 seans" / "Bugün yok"
+  todayNote: string;                   // "Bugün 2 seans" / "Bugün seans yok"
   quick: QuickItem[];                  // Hızlı erişim (son açılanlar önce, en çok 6)
   quickOpen: boolean;
   toggleQuick: () => void;

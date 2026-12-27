@@ -59,7 +59,7 @@ export default function PillTabs<T extends string>({ options, value, onChange, s
     return (
       <View style={styles.rowWide}>
         <View style={styles.wide} accessibilityRole="tablist" accessibilityLabel={label}>{options.map((o) => pill(o, false))}</View>
-        {right}
+        {!!right && <View style={{ marginLeft: 'auto' }}>{right}</View>}
       </View>
     );
   }
@@ -76,8 +76,9 @@ export default function PillTabs<T extends string>({ options, value, onChange, s
 }
 
 const styles = StyleSheet.create({
-  rowWide: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  wide: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, flexGrow: 1, flexShrink: 1 },
+  // sığmayınca sağdaki düğme alta iner; sekmeler tek satırda kalır
+  rowWide: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, rowGap: 10 },
+  wide: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, flexGrow: 1, flexShrink: 1 },
   lead: { flexDirection: 'row', gap: GAP },
   pill: {
     height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 16, flexShrink: 0,

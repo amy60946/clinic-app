@@ -19,13 +19,14 @@ export const Label = ({ children }: { children: string }) => (
 const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 // `inset`: beyaz kartın içindeki alan (gri dolgu); verilmezse gri sayfanın üstündeki beyaz alan.
-export function Input({ secure, inset, ...props }: TextInputProps & { secure?: boolean; inset?: boolean }) {
+export function Input({ secure, inset, inputRef, ...props }: TextInputProps & { secure?: boolean; inset?: boolean; inputRef?: React.Ref<TextInput> }) {
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
   return (
     // Odak: tarayıcının köşeli çerçevesi yerine alanın kendi çerçevesi koyulaşır (yuvarlak köşeyle uyumlu)
     <View style={[styles.inputWrap, inset && { backgroundColor: colors.inset }, focused && { borderColor: colors.ink }]}>
       <TextInput
+        ref={inputRef}
         {...props}
         accessibilityLabel={props.accessibilityLabel ?? props.placeholder}
         onFocus={(e) => { setFocused(true); props.onFocus?.(e); }}
@@ -77,6 +78,17 @@ export function Notice({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; t
     <View style={styles.notice}>
       <Ionicons name={icon} size={22} color={colors.navy} />
       <Text style={{ flex: 1, fontSize: 13, color: colors.navy, lineHeight: 19 }}>{text}</Text>
+    </View>
+  );
+}
+
+// Okunamayan veri "yok" gibi görünmesin: boş durum yerine bu satır çizilir
+export function ReadError({ text, onRetry }: { text: string; onRetry: () => void }) {
+  return (
+    <View style={[styles.notice, { flexWrap: 'wrap' }]} accessibilityLiveRegion="polite">
+      <Ionicons name="alert-circle-outline" size={22} color={colors.navy} />
+      <Text style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160, fontSize: 13, color: colors.navy, lineHeight: 19 }}>{text}</Text>
+      <SmallButton label="Yeniden dene" onPress={onRetry} />
     </View>
   );
 }

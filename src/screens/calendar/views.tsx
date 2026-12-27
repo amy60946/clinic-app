@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { iconLabel } from '../../lib/iconA11y';
 import { colors, radius, glass } from '../../theme';
 import { hScrollGuard } from '../../lib/tabSwipe';
 import {
@@ -238,7 +239,7 @@ function Block({ tone, title, line, status, compact, label, onPress, style, stri
                 <Text style={{ fontSize: 12, fontWeight: '600', color: status.fg }} numberOfLines={1}>{status.label}</Text>
               </View>
             )}
-            {compact && tone.ask && <Ionicons name="time-outline" size={12} color={tone.fg} accessibilityLabel="Aile yeni saat öneriyor" />}
+            {compact && tone.ask && <Ionicons name="time-outline" size={12} color={tone.fg} {...iconLabel('Aile yeni saat öneriyor')} />}
           </View>
           <Text style={{ fontSize: compact ? 12 : 13, lineHeight: 16, color: colors.text }} numberOfLines={1}>{line}</Text>
         </View>

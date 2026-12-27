@@ -12,7 +12,6 @@ import { SessionsNotInstalled, loadOpenRequests } from '../../lib/sessions';
 import { useCached } from '../../lib/cached';
 import { dataFrom, linkSessionsKey, loadLinkSessionsFull, SESSION_STATIC_KEY, loadSessionStatic, type LinkSessions, type SessionStatic } from '../../lib/clientCache';
 
-const NO_RECORDS: Record<string, SessionRecord> = {};
 import SessionSheet, { type SessionPreset } from '../calendar/SessionSheet';
 import SessionDetailSheet from '../calendar/SessionDetailSheet';
 import { StatusChip, s } from '../calendar/parts';
@@ -30,7 +29,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   const linked = useCached<LinkSessions>(linkSessionsKey(client.link_id), () => loadLinkSessionsFull(client.link_id));
   const fixed = useCached<SessionStatic>(SESSION_STATIC_KEY, loadSessionStatic);
   const sessions: Session[] | null = linked.data && fixed.data ? linked.data.sessions : null;
-  const records = linked.data?.records ?? NO_RECORDS;
+  const records = linked.data?.records ?? null;
   const settings: SessionSettings = fixed.data?.settings ?? DEFAULT_SETTINGS;
   const missing = !linked.data && (linked.error instanceof SessionsNotInstalled || fixed.error instanceof SessionsNotInstalled);
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
@@ -124,7 +123,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
               </View>
               {asked.has(x.id) && <Text style={[s.small, { color: colors.amber, fontWeight: '600' }]}>Aile yeni saat öneriyor</Text>}
               <Text style={s.small}>
-                {[x.status === 'done' && (hasNote(records[x.id]) ? 'Not yazıldı' : 'Not yok'), x.family_response && x.status === 'planned' && !asked.has(x.id) && RESPONSE_LABEL[x.family_response],
+                {[x.status === 'done' && records && (hasNote(records[x.id]) ? 'Not yazıldı' : 'Not yok'), x.family_response && x.status === 'planned' && !asked.has(x.id) && RESPONSE_LABEL[x.family_response],
                   rate !== null && `arada evde: rutin\u00a0%${rate}`, abc !== null && `${abc}\u00a0davranış kaydı`].filter(Boolean).join(', ')}
               </Text>
             </View>

@@ -10,6 +10,7 @@ import { categories, templates, Template, ageGroups, AgeGroup, Category } from '
 import { SKILL_LABEL } from '../../skills';
 import { tap, tick } from '../../lib/haptics';
 import { lowerTr } from '../../lib/trCase';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Filter = 'all' | Category;
 const PAGE = 30;
@@ -110,9 +111,11 @@ export default function StepPicker({ query, picked, onToggle, onCustom, takenLab
 
 // Seçim yapılınca pencerenin altında yapışık çubuk (çağıranın kabuğu ScrollView'un dışında çizer)
 export type PickBarState = { n: number; onContinue: () => void; onClear: () => void };
-export function PickBar({ n, onContinue, onClear }: PickBarState) {
+// `inline`: pencerenin altında değil, sayfanın içinde çizilir; altta ekran çizgisi payı bırakmaz.
+export function PickBar({ n, onContinue, onClear, inline }: PickBarState & { inline?: boolean }) {
+  const { bottom } = useSafeAreaInsets();
   return (
-    <View style={styles.bar}>
+    <View style={[styles.bar, !inline && { paddingBottom: 12 + bottom }]}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.barCount}>{n} adım seçildi</Text>
         <Pressable onPress={onClear} hitSlop={10} accessibilityRole="button" accessibilityLabel="Seçimi temizle">

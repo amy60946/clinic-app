@@ -124,7 +124,9 @@ export function layoutDay<T extends { starts_at: string; duration_min: number }>
 export const canMarkDone = (startsAt: string, now: Date) => Date.parse(startsAt) <= now.getTime() + 30 * 60e3;
 
 // Notu bekleyen: son 14 günde yapılmış, kaydı olmayan ya da üç alanı da boş seans (danışanlı)
-export function noteDue(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date, days = 14): Session[] {
+// `records` null: kayıtlar okunamadı; "notu bekliyor" denmez (okunamayan not "yazılmamış" sayılmaz)
+export function noteDue(sessions: Session[], records: Record<string, SessionRecord | undefined> | null, now: Date, days = 14): Session[] {
+  if (!records) return [];
   const from = now.getTime() - days * 864e5;
   return sessions.filter((s) => s.status === 'done' && s.link_id && Date.parse(s.starts_at) >= from && Date.parse(s.starts_at) <= now.getTime()
     && !hasNote(records[s.id])).sort((a, b) => byText(b.starts_at, a.starts_at));
@@ -219,7 +221,7 @@ export function prepTasks(data: { tasks: Task[]; completions: Completion[] }, fr
 // Danışan sayfasındaki "Sıradaki seans" şeridi (30112026, Moyo Mercek: 5.b A): planlı sıradaki seans, yapılmış seans sayısı,
 // son 14 günde notu bekleyen yapılmış seans. Ertelenen ve teklif kalıntısı sayılmaz.
 export type StripSummary = { next: Session | null; past: number; due: number };
-export function stripSummary(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date): StripSummary {
+export function stripSummary(sessions: Session[], records: Record<string, SessionRecord | undefined> | null, now: Date): StripSummary {
   const t = now.getTime();
   const next = sessions.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) + s.duration_min * 60000 > t)
     .sort((a, b) => byText(a.starts_at, b.starts_at))[0] ?? null;

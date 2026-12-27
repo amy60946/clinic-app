@@ -767,7 +767,7 @@ function ReportScene({ narrow }: { narrow: boolean }) {
       <Label>Raporu aileye gönder</Label>
       <Box style={styles.cardBox}>
         <T s={13} n={2}>Ailenin Moyo uygulamasına raporun aile sürümü gider.</T>
-        <Spot r={14}><Cta label="Aileye gönder" /></Spot>
+        <View style={{ marginTop: 6 }}><Spot r={14}><Cta label="Aileye gönder" /></Spot></View>
       </Box>
     </>
   );

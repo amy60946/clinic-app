@@ -16,6 +16,7 @@ export type PrepExtra = {
   pendingSuggestions: { created_at: string; title: string }[];
   pendingRequest: boolean;
   lastReport: { created_at: string; seen_at: string | null } | null;
+  lost?: boolean;                                      // hatırlatıcıların bir kısmı okunamadı: "Hatırlatıcı yok" denmez
 };
 export type PrepRow = { n: number | null; label: string; now: string; prev: string; tag: Tag };
 export type PrepCard = { kind: 'behavior' | 'step' | 'strategy' | 'state' | 'silence'; title: string; sub: string; tag: Tag; rows: number[]; link: string | null; question: string; after: string };

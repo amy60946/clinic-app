@@ -23,6 +23,7 @@ import PasswordChange from './PasswordChange';
 import { useAuth } from '../lib/auth';
 import { hasPassword } from '../lib/accountKind';
 import { errorText } from '../lib/errors';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
 import { upperTr } from '../lib/trCase';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -82,6 +83,7 @@ export default function SettingsScreen({
     track('settings.appearance', { mode: m });
   };
   const { scrollProps, bottomPad } = useTabBarScroll();     // alt ana menü
+  const pageBottom = usePageBottom(48 + bottomPad);
   const scrollRef = useRef<ScrollView>(null);
   const go = (p: AccountPage | null) => { setPage(p); onPage?.(p); scrollRef.current?.scrollTo({ y: 0, animated: false }); if (p) track('settings.page', { page: p }); };
   // Kendi kliniğini kur (kullanıcı kararı 5 Kasım 2026): hesap seçicide değil, burada; kliniğin adını yalnız sahibi yazar.
@@ -161,7 +163,7 @@ export default function SettingsScreen({
       // Yalnız Google ile açılmış hesapta şifre yoktur, satır görünmez
       ...(hasPassword(session?.user) ? [{ key: 'password', icon: 'key-outline' as const, title: 'Şifre değiştir', on: () => go('password'), testID: 'account-row-password' }] : []),
       ...(hasClinic ? [{ key: 'clinic', icon: 'business-outline' as const, title: 'Klinik ve ekip',
-        value: !solo ? `${me.clinic} · ${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
+        value: !solo ? `${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
       { key: 'plan', icon: 'ribbon-outline', title: 'Üyelik', value: planText(me), on: onPlans },
     ],
     [
@@ -377,8 +379,8 @@ export default function SettingsScreen({
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, bottomPad > 0 && { paddingBottom: 48 + bottomPad }]} keyboardShouldPersistTaps="handled"
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, pageBottom]} keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets {...scrollProps}>
         <View style={[styles.column, desktop && { alignSelf: 'flex-start' }]}>
           {page === null ? root : (

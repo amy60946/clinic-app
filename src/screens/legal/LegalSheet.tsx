@@ -7,6 +7,7 @@ import { IconButton, Notice } from '../../components/ui';
 import { LegalDoc, legalDocuments, openLegal, isNotice } from '../../lib/legal';
 import { KvkkBody } from './KvkkSheet';
 import { Modal } from '../../components/KeyboardSpace';
+import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -31,7 +32,7 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
   if (view === 'kvkk') return <KvkkBody email={email} onBack={() => setView('docs')} />;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.header}>
           <IconButton name="close" onPress={onClose} label="Kapat" />
@@ -70,6 +71,7 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
               <Ionicons name="chevron-forward" size={18} color={colors.faint} />
             </Pressable>
           </View>
+          <PageEnd />
         </ScrollView>
       </View>
     </SafeAreaView>

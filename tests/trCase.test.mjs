@@ -28,7 +28,7 @@ test('localeCompare yalnız Türkçe ad sıralamasında (\'tr\' ile); tarih ve k
 
 // Klavyedeki "return" son harfle aynı anda gelir: gönderen işlev state'i okursa şifre eksik harfle gider (useLive.ts)
 test('klavyeden gönderilen her alan o andaki değeri okur', () => {
-  const senders = files('src').filter((f) => /onSubmitEditing=/.test(fs.readFileSync(f, 'utf8')) && !/components\/ui\.tsx$/.test(f));
+  const senders = files('src').filter((f) => /onSubmitEditing=|\{\.\.\.field\(\d+, (?!null)\w+\)\}/.test(fs.readFileSync(f, 'utf8')) && !/components\/ui\.tsx$/.test(f));
   assert.ok(senders.length >= 6, `${senders.length}`);
   for (const f of senders) assert.match(fs.readFileSync(f, 'utf8'), /useLive[<(]/, f);
 });

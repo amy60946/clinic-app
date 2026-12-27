@@ -102,3 +102,29 @@ test('sayısal hedef: yeni hedef var olanı ezmez, silinmiş hedef kaydedildi sa
   setServer(() => ({ data: [] }));
   await assert.rejects(saveTarget(link, topic, d, 'g'), /silinmiş/);
 });
+
+// 27 Aralık 2026 taraması: okunamayan veri "yok" sayılmaz; yalnız işlev / tablo sunucuda yoksa boş döner
+test('okuma hatası boş liste olarak dönmez', async () => {
+  const { loadAttention, listClients } = await import('../src/lib/clinic.ts');
+  const { loadOpenRequests, loadBusyElsewhere } = await import('../src/lib/sessions.ts');
+  const { loadInherited } = await import('../src/lib/inherited.ts');
+  const { loadPlanStatus } = await import('../src/lib/billing.ts');
+  const okur = { loadAttention, listClients, loadBusyElsewhere: () => loadBusyElsewhere('a', 'b'), loadInherited: () => loadInherited('l'), loadPlanStatus };
+  setServer(() => ({ data: null, error: { code: '', message: 'Failed to fetch' } }));
+  for (const [ad, oku] of Object.entries(okur)) await assert.rejects(oku(), undefined, ad);
+  setServer((q) => (q.filters.some((f) => f[0] === 'eq') ? { data: null, error: { code: '', message: 'Failed to fetch' } } : { data: [] }));   // yoklama geçti, okuma düştü
+  await assert.rejects(loadOpenRequests(['s']));
+  setServer((q) => (q.rpc ? { data: null, error: { code: 'PGRST202', message: 'yok' } } : { data: [] }));   // eski sunucu
+  assert.equal(await loadAttention(), null);
+  assert.deepEqual(await loadBusyElsewhere('a', 'b'), []);
+  assert.deepEqual(await loadInherited('l'), []);
+  assert.deepEqual(await listClients(), []);
+});
+
+test('takvim ve danışan seansları 1000 satırda kesilmez', async () => {
+  const { loadSessions, loadLinkSessions } = await import('../src/lib/sessions.ts');
+  const hepsi = Array.from({ length: 1230 }, (_, i) => ({ id: `s${i}` }));
+  setServer((q) => ({ data: hepsi.slice(q.range?.[0] ?? 0, Math.min((q.range?.[1] ?? 1e9) + 1, (q.range?.[0] ?? 0) + 1000)) }));
+  assert.equal((await loadSessions('a', 'b')).length, 1230);
+  assert.equal((await loadLinkSessions('l')).length, 1230);
+});

@@ -4,6 +4,7 @@ import type { Task, Completion, AbcEvent } from './metrics';
 import type { SampleNote } from './sample';
 import { fetchAll } from './fetchAll';
 import { NOT_READY } from './errors';
+import { isAbsent } from './probe';
 
 // Sunucu sözleşmesi: ortak/sozlesme/veritabani.md bölüm 4 (klinik önerisi).
 // Uzman yalnız ebeveynin rıza verdiği (clinic_links.status = 'active') çocuğu görür ve yalnız okur.
@@ -83,10 +84,11 @@ export async function clinicianMe(): Promise<ClinicianMe | null> {
 }
 
 // Tüm danışanlar dikkat panosu (ortak clinic_attention_summary, veritabani.md 23): bağlantı kimliğine göre sayılar.
-// İşlev sunucuda yoksa null (pano görünmez, düz liste kalır).
+// İşlev sunucuda yoksa null (pano görünmez, düz liste kalır); okunamadıysa istisna.
 export async function loadAttention(): Promise<Record<string, Attention> | null> {
   const { data, error } = await supabase.rpc('clinic_attention_summary');
-  if (error) return null;
+  if (isAbsent(error)) return null;
+  check(null, error);
   const out: Record<string, Attention> = {};
   ((data ?? []) as any[]).forEach((r) => {
     const n = (v: unknown) => Number(v) || 0;
@@ -107,7 +109,8 @@ export async function listClients(): Promise<Client[]> {
       clinician_id: r.clinician_id ?? null, clinician_name: r.clinician_name ?? '', assigned: r.assigned ?? [],
     }));
   }
-  // clinic_clients henüz uygulanmadıysa (ortak 20261019140000) ebeveyn adı olmadan
+  // clinic_clients henüz uygulanmadıysa (ortak 20261019140000) ebeveyn adı olmadan; başka hatada eksik liste gösterilmez
+  if (!isAbsent(rpc.error)) check(null, rpc.error);
   const { data, error } = await supabase
     .from('clinic_links')
     .select('id, clinic_id, family_id, child_id, label, consent_at, children(name)')
@@ -175,10 +178,11 @@ export async function loadAbcEvents(childId: string): Promise<AbcEvent[]> {
 export async function loadClientData(childId: string, from: string): Promise<ClientData> {
   const [child, assigned, comps, abc, sugg] = await Promise.all([
     supabase.from('children').select('id, name, gender, birthday, age_band').eq('id', childId).maybeSingle(),
-    supabase.from('task_assignments').select(`tasks(${TASK_COLS})`).eq('child_id', childId),
+    fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('task_assignments').select(`tasks(${TASK_COLS})`).eq('child_id', childId)
+      .order('task_id').range(a, b)),
     loadCompletions(childId, from),
     abcQuery(childId),
-    supabase.from('clinic_task_suggestions').select('task_id').eq('child_id', childId).not('task_id', 'is', null),
+    fetchAll((a, b) => supabase.from('clinic_task_suggestions').select('task_id').eq('child_id', childId).not('task_id', 'is', null).order('id').range(a, b)),
   ]);
   const rows = check(assigned.data ?? [], assigned.error) as unknown as { tasks: Task | null }[];
   return {
@@ -205,7 +209,8 @@ export type Note = { id: string; body: string; created_at: string; author_id: st
 const missingColumn = (e: { code?: string } | null) => !!e && (e.code === '42703' || e.code === 'PGRST204');
 
 export async function listNotes(linkId: string): Promise<Note[]> {
-  const q = (cols: string) => supabase.from('clinic_notes').select(cols).eq('link_id', linkId).order('created_at', { ascending: false });
+  const q = (cols: string) => fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('clinic_notes').select(cols).eq('link_id', linkId)
+    .order('created_at', { ascending: false }).order('id').range(a, b));
   let res = await q('id, body, created_at, author_id, goal_id, clinicians(name)');
   if (missingColumn(res.error)) res = await q('id, body, created_at, author_id, clinicians(name)');
   const rows = check(res.data ?? [], res.error) as unknown as (Omit<Note, 'author'> & { clinicians: { name: string } | null })[];

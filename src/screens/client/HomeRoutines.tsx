@@ -29,6 +29,7 @@ import { TargetHint, TargetLine } from './report/TargetsCard';
 import { track } from '../../lib/track';
 import { Modal } from '../../components/KeyboardSpace';
 import { byText } from '../../lib/trCase';
+import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 // Ev Rutinleri (uzman), kullanıcı seçimi 2 Aralık 2026 "R2 + dikkat satırı" (ortak rapor.md §3.3a): sekme yok, tek sayfa.
 // Her rutin bir kart (15 Aralık 2026'dan beri): kapalıyken son 7 günün sayısı ve çubuğu, açılınca G1 şeridi ve adım satırları
@@ -191,7 +192,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
         </SampleDataWindow>
       )}
       {!example && <Modal visible={!!sheet} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
-        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
           <View style={styles.column}>
             <View style={styles.sheetHead}>
               <IconButton name="close" label="Kapat" onPress={() => setSheet(null)} />
@@ -204,6 +205,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
             <ScrollView ref={sheetScroll} contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
               {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} onPick={setPick}
                 onSearch={() => sheetScroll.current?.scrollTo({ y: 0, animated: false })} />}
+              {!pick && <PageEnd />}
             </ScrollView>
             {/* seçili adım varken yapışık alt çubuk ("n adım seçildi" + Devam) */}
             {pick && <PickBar {...pick} />}
@@ -278,7 +280,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
   const stateOf = (c: Completion | undefined, d: string): CellState =>
     c ? (c.status === 'approved' ? 'approved' : c.status === 'pending' ? 'waiting' : c.status) : d >= today ? 'today' : 'missed';
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.sheetHead}>
           <CoachTarget id="sheet.task.close"><IconButton name="close" onPress={onClose} label="Kapat" /></CoachTarget>
@@ -315,6 +317,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
               );
             })}
           </Card>
+          <PageEnd />
         </ScrollView>
         </CoachTarget>
       </View>

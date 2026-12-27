@@ -184,7 +184,7 @@ export function RoutineTab({ data, today, weeks, noSteps }: ClientCtx & { noStep
         ))}
       </Card>
       <Text style={styles.note}>
-        Ustalık: tamamlanmış son {MASTERY_WEEKS} haftanın her birinde ≥ %{MASTERY_RATE}. Ödülü azaltmak ya da yeni davranış hedefi koymak için bir işaret; kalıcı değişimi garanti etmez.
+        Ustalık: tamamlanmış son {MASTERY_WEEKS} haftanın her birinde ≥ %{MASTERY_RATE}. Ödülü azaltmak ya da yeni bir hedef davranış koymak için bir işaret; kalıcı değişimi garanti etmez.
       </Text>
       </>)}
 

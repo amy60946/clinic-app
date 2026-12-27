@@ -13,7 +13,13 @@ module.exports = (grup, day) => {
     const [d] = await inv(); h.ok(d?.child_name === 'Efe' && d.child_age_group === 'A' && d.email_status === 'sent' && d.email_count === 1, 'davet kaydı', d); await h.gor('Davet e-postası gönderildi');
     await h.tap(/E-postayı yeniden gönder/, -1, 900); h.ok((await inv())[0].email_count <= 2, 'yeniden gönderme', (await inv())[0].email_count);
     await h.tap('Bitti'); await h.gor('1 davet yanıt bekliyor');
-    await h.hesap(/^Davetlerim/); await h.gor('Deneme Veli'); await h.btn('İptal', 0, 900); await h.tap('İptal et', -1, 900);
+    await h.hesap(/^Davetlerim/); await h.gor('Deneme Veli');
+    // listedeki "Yeniden gönder" e-postayı gerçekten gönderir; bir dakika dolmadıysa nedenini söyler, "gönderildi" demez
+    const kac = async () => (await inv())[0].email_count; const once = await kac();
+    await h.btn('Yeniden gönder', 0, 1200); await h.gor('Aynı davete bir dakika içinde yeniden e-posta gönderilemez.'); h.ok(await kac() === once, 'bir dakika dolmadan gitmez', await kac()); await h.tap('Bitti');
+    await p.evaluate(() => { const n = Date.now; window.__saat = n; Date.now = () => n() + 120e3; });   // iki dakika sonrası
+    await h.btn('Yeniden gönder', 0, 1200); await h.gor('Davet e-postası yeniden gönderildi'); h.ok(await kac() === once + 1, 'yeniden gönderme kaydı', await kac()); await h.tap('Bitti'); await p.evaluate(() => { Date.now = window.__saat; });
+    await h.btn('İptal', 0, 900); await h.tap('İptal et', -1, 900);
     h.ok((await inv())[0].revoked_at, 'iptal kaydı', (await inv())[0]); await h.gor('İptal edildi');
   });
   grup('seans', {}, async (h, p) => {
@@ -213,6 +219,45 @@ module.exports = (grup, day) => {
     await gir(); await p.evaluate(() => { window.__fail = ['clinician_me']; }); await p.keyboard.press('Enter'); await h.w(2500);
     await h.gor('Yüklenemedi'); await p.evaluate(() => { window.__fail = []; }); await h.tap('Yeniden dene', -1, 2500);
     h.ok(!(await h.metin()).includes('Yüklenemedi') && (await h.metin()).includes('Nazlı'), '"Yeniden dene" paneli açar', (await h.metin()).slice(0, 200));
+  });
+
+  // Klavyeyle kullanım: boşluk tuşu seçenek, onay kutusu ve anahtarda işaretler (react-native-web bunu yalnız düğmede yapıyor)
+  grup('bosluk', {}, async (h, p) => {
+    const dene = async (rol, ad) => {
+      const l = p.getByRole(rol, { name: ad }).filter({ visible: true }).first(); const oku = () => l.getAttribute('aria-checked');
+      await l.focus(); const once = await oku(); await p.keyboard.press('Space'); await h.w(500); h.ok(once !== null && (await oku()) !== once, `boşluk tuşu: ${rol} ${ad}`, [once, await oku()]);
+    };
+    await dene('radio', 'Benim'); await h.danisan('Nazlı'); await h.btn(/Aileye öner/, 0, 1000); await dene('checkbox', /Banyo çöp/);
+    await p.reload(); await h.w(2500); await h.danisan('Nazlı', 'Davranış'); await h.btn(/Hedef davranış ekle/, 0, 900); await dene('switch', /Ebeveyn davranış kaydı/);
+  });
+  // Okunamayan veri "yok" gibi görünmesin: tabloyu / işlevi boz, ekranı aç, uyarı görünsün, "yok" yazmasın; düzelince "Yeniden dene" açsın.
+  // Üç parça: aynı anda çalışabilsin. [bozulan, danışan bölümü ya da adım, uyarı, yazmaması gereken]
+  const OKUMA = {
+    'okuma-hata-1': [['clinic_target_behaviors', 'Davranış', 'Davranışlar okunamadı', /Henüz hedef davranış yok/], ['behavior_incidents', 'Davranış', 'Davranışlar okunamadı', /Henüz hedef davranış yok/],
+      ['clinic_behavior_phases', 'Davranış', 'Dönemler okunamadı', /Henüz hedef davranış yok/], ['completion_events', 'Rapor', 'Veri okunamadı, rapor gösterilmiyor', /Geri alma kaydı/],
+      ['clinic_report_targets', 'Rapor', 'Veri okunamadı, rapor gösterilmiyor', /Eylem planı/]],
+    'okuma-hata-2': [['clinic_notes', 'Notlar', 'Notlar yüklenemedi', /Henüz not yok/], ['clinic_inherited_records', 'Notlar', 'önceki uzmanın notları okunamadı', /^$/],
+      ['clinic_sessions', 'Seanslar', 'Yüklenemedi', /Seans yok|Henüz seans/], ['clinic_session_records', 'Seanslar', null, /Not yok|notu bekliyor/], ['completions', 'Rutin', 'Yüklenemedi', /Henüz rutin/]],
+    'okuma-hata-3': [['notifications', 'zil', 'Bildirimler okunamadı', /Henüz bildirim yok/], ['clinic_invites_list', 'davet', 'Davetlerin okunamadı', /Henüz davet göndermedin/],
+      ['clinic_attention_summary', 'pano', 'yeni kayıtlar okunamadı', /Ebeveynden yeni/], ['clinician_workspaces', 'hesap', 'Hesapların okunamadı', /Bireysel hesabını aç/], ['my_kvkk_requests', 'kvkk', 'Önceki başvuruların okunamadı', /^$/]],
+  };
+  for (const [ad, liste] of Object.entries(OKUMA)) grup(ad, {}, async (h, p) => {
+    await p.addInitScript(() => { const f = sessionStorage.getItem('qa.boz'); if (f) window.__fail = [f]; });   // açılıştaki okumalar da bozulsun
+    for (const [boz, yer, uyari, yazmaz] of liste) {
+      await p.evaluate((b) => sessionStorage.setItem('qa.boz', b), boz); await p.reload(); await p.getByTestId('panel-settings').waitFor(); await h.w(2000);
+      if (yer === 'zil') await h.btn(/^Bildirimler/, 0, 900);
+      else if (yer === 'davet') await h.hesap(/^Davetlerim/);
+      else if (yer === 'hesap') { await h.hesap(); await h.id('account-switch', 0, 900); }
+      else if (yer === 'kvkk') { await h.hesap(/^Yasal ve gizlilik/); await h.tap(/KVKK başvurusu/, -1, 900); }
+      else if (yer === 'pano') await h.git('clients');
+      else await h.danisan('Nazlı', yer);
+      let m = ''; for (let i = 0; i < 12; i++) { await h.w(500); m = await h.metin(); if (!uyari || m.includes(uyari) || p.kutu.length) break; }   // yavaş makinede bekle
+      if (uyari) h.ok(m.includes(uyari) || p.kutu.some((k) => k.includes(uyari)), `${boz} okunamayınca ${yer}: "${uyari}"`, m.slice(0, 500));
+      h.ok(!yazmaz.test(m), `${boz} okunamayınca ${yer} "yok" demez`, (m.match(yazmaz) || [])[0]);
+      const tekrar = h.vis('Yeniden dene');
+      if (uyari && await tekrar.count()) { await p.evaluate(() => { window.__fail = []; }); await tekrar.first().click(); await h.w(1500); h.ok(!(await h.metin()).includes(uyari), `${boz}: "Yeniden dene" düzeltir`, (await h.metin()).slice(0, 300)); }
+      p.kutu.length = 0;
+    }
   });
 };
 module.exports.DENENMEYEN = DENENMEYEN;

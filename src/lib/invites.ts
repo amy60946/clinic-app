@@ -160,9 +160,7 @@ export function emailReasonText(r: EmailResult): string {
     case 'closed': return 'Aile daveti zaten aldı ya da davet kapandı; e-posta gerekmez.';
     case 'no_email': return 'Bu davette e-posta adresi yok. Kodu kopyalayıp kendin ilet.';
     case 'no_access': return 'Üyelik etkin değil.';
-    case 'send_failed': return r.detail === 'EAUTH'
-      ? 'E-posta gönderilemedi: gönderim hesabının ayarı hatalı (uygulama şifresi). Kodu kopyalayıp kendin iletebilirsin.'
-      : 'E-posta gönderilemedi. Adresi kontrol et ya da kodu kopyalayıp kendin ilet.';
+    case 'send_failed': return 'E-posta gönderilemedi. Adresi kontrol et ya da kodu kopyalayıp kendin ilet.';
     default: return 'E-posta gönderilemedi. Kodu kopyalayıp kendin iletebilirsin.';
   }
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, shadow } from '../theme';
-import { Label, Notice } from '../components/ui';
+import { Label, Notice, ReadError } from '../components/ui';
 import Bell from '../components/Bell';
 import { Client, ClinicianMe, Member, loadAttention } from '../lib/clinic';
 import { PRO, type PlanStatus, FAMILY_LOCKED_INFO } from '../lib/billing';
@@ -142,6 +142,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
           : 'Henüz danışanın yok. Aileyi davet et; ebeveyn onaylayınca çocuk burada görünür.'} />
       ) : (
         <>
+          {!att && !!attC.error && <View style={{ marginBottom: 12 }}><ReadError text="Danışanlardaki yeni kayıtlar okunamadı; liste sırasız." onRetry={() => { attC.reload(); }} /></View>}
           {clients.length > 3 && (
             <View style={styles.search}>
               <Ionicons name="search" size={18} color={colors.muted} />

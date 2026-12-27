@@ -15,3 +15,7 @@ test('yazılan her alanın adı var; "Ör. …" örneği ad yerine geçmez', () 
     && (e.ad === 'TextInput' || !e.a.placeholder || /^\{?["'`](Ör|ör|https|\d)/.test(e.a.placeholder)));
   assert.deepEqual(kotu.map((e) => e.yer), []);
 });
+test('simge karakteri ekran okuyucuya gitmez; adı olan simge iconLabel ile yazılır', () => {
+  assert.match(fs.readFileSync('index.ts', 'utf8'), /^hideIconsFromReaders\(\);$/m);
+  assert.deepEqual(eleman.filter((e) => e.ad === 'Ionicons' && 'accessibilityLabel' in e.a).map((e) => e.yer), []);   // gizli kalırdı
+});

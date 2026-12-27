@@ -13,6 +13,8 @@ import { useSocialOn } from '../lib/googleAuth';
 import AppleButton from '../components/AppleButton';
 import { googleName } from '../lib/accountKind';
 import { useLive } from '../lib/useLive';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
+import { useFieldChain } from '../lib/fieldChain';
 import Svg, { Path } from 'react-native-svg';
 
 const MIN_PASSWORD = 8;
@@ -27,10 +29,11 @@ type Go = (r: AuthRoute, email?: string) => void;
 function Layout({ title, subtitle, onBack, children }: {
   title: string; subtitle?: string; onBack?: () => void; children: React.ReactNode;
 }) {
+  const pageBottom = usePageBottom(24);
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scroll, pageBottom]} keyboardShouldPersistTaps="handled">
           <View style={styles.column}>
             <View style={{ height: 44, justifyContent: 'center' }}>
               {onBack && (
@@ -109,6 +112,7 @@ const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }
 };
 
 export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
+  const field = useFieldChain();
   const { signIn, resendConfirmation, socialNote } = useAuth();
   const [email, setEmail, emailNow] = useLive(initialEmail);
   const [password, setPassword, passwordNow] = useLive('');
@@ -147,10 +151,10 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
   return (
     <Layout title="Uzman girişi" subtitle="Danışanlarının paylaşılan gözlemlerine kaldığın yerden devam et.">
       {!!socialNote && socialNote.kind !== 'open' && <Notice icon="information-circle-outline" text={accountNote(socialNote)} />}
-      <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
+      <Input {...field(0)} value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
         autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Input value={password} onChangeText={setPassword} placeholder="Şifre" secure
-        autoComplete="current-password" textContentType="password" onSubmitEditing={submit} />
+        autoComplete="current-password" textContentType="password" {...field(1, submit)} />
       <Pressable accessibilityRole="button" onPress={() => go('forgot', email)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
         <Text style={styles.small}>Şifremi unuttum</Text>
       </Pressable>
@@ -177,6 +181,7 @@ type Practice = 'solo' | 'clinic';
 export function SignUpScreen({ go, initialJoin = false, noAccount = false, google = false }: {
   go: Go; initialJoin?: boolean; noAccount?: boolean; google?: boolean;   // google: oturum Google'dan geldi, e-posta ve şifre sorulmaz
 }) {
+  const field = useFieldChain();
   const { signUp, resendConfirmation, completeGoogle, session } = useAuth();
   // Ekip koduyla kayıt kalktı (ortak akislar.md 21): uzman kendi hesabını açar, kliniğe kişisel kodunu verir
   const join = false;
@@ -258,18 +263,18 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
       {noAccount && <Notice icon="person-add-outline" text="Bu e-postayla bir uzman hesabı bulunamadı. Aşağıdan yeni hesabını aç." />}
       {initialJoin && <Notice icon="people-outline" text="Kliniğin ekibine katılmak için önce kendi hesabını aç. Sonra Hesap › Kişisel kodun'u klinik sahibine ver; seni eklediğinde onay sana gelir." />}
       {join && (
-        <Input value={teamCode} onChangeText={(t) => setTeamCode(t.toUpperCase())} placeholder="Kod (klinik sahibinden, 8 karakter)"
+        <Input {...field(0)} value={teamCode} onChangeText={(t) => setTeamCode(t.toUpperCase())} placeholder="Kod (klinik sahibinden, 8 karakter)"
           autoCapitalize="characters" autoCorrect={false} maxLength={8} />
       )}
-      <Input value={name} onChangeText={setName} placeholder="Adın soyadın" autoComplete="name" textContentType="name" autoCapitalize="words" autoCorrect={false} />
-      <Input value={title} onChangeText={setTitle} placeholder="Unvanın (ör. Klinik Psikolog)" />
-      {clinic && <Input value={clinicName} onChangeText={setClinicName} placeholder="Kliniğinin adı" autoCapitalize="words" autoCorrect={false} />}
+      <Input {...field(1)} value={name} onChangeText={setName} placeholder="Adın soyadın" autoComplete="name" textContentType="name" autoCapitalize="words" autoCorrect={false} />
+      <Input {...(google && !clinic ? field(2, null) : field(2))} value={title} onChangeText={setTitle} placeholder="Unvanın (ör. Klinik Psikolog)" />
+      {clinic && <Input {...(google ? field(3, null) : field(3))} value={clinicName} onChangeText={setClinicName} placeholder="Kliniğinin adı" autoCapitalize="words" autoCorrect={false} />}
       {!google && (
         <>
-          <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
+          <Input {...field(4)} value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
             autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
           <Input value={password} onChangeText={setPassword} placeholder={`Şifre (en az ${MIN_PASSWORD} karakter)`} secure
-            autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
+            autoComplete="new-password" textContentType="newPassword" {...field(5, submit)} />
         </>
       )}
       {/* Tek kısa satır (kullanıcı kararı 28 Ekim 2026): kutu yalnız sözleşmeler için; aydınlatma ve gizlilik bilgilendirmedir */}
@@ -341,6 +346,7 @@ export function ForgotPasswordScreen({ go, initialEmail = '' }: { go: Go; initia
 /* ---------- Yeni şifre (e-postadaki bağlantıdan gelinir) ---------- */
 
 export function NewPasswordScreen() {
+  const field = useFieldChain();
   const { updatePassword, signOut, session, recovery, cancelPasswordChange } = useAuth();
   // Girişteki "şifren güvenli değil" önerisinden gelindi: geri düğmesi vazgeçer, oturum açık kalır (bağlantıdan gelişte çıkış yapar)
   const voluntary = !recovery;
@@ -368,10 +374,10 @@ export function NewPasswordScreen() {
     <Layout title="Yeni şifre belirle"
       subtitle={`${session?.user.email ?? 'Hesabın'} için yeni bir şifre seç.${voluntary ? '' : ' Bu e-posta senin değilse geri dön.'}`}
       onBack={voluntary ? cancelPasswordChange : signOut}>
-      <Input value={password} onChangeText={setPassword} placeholder={`Yeni şifre (en az ${MIN_PASSWORD} karakter)`} secure
+      <Input {...field(0)} value={password} onChangeText={setPassword} placeholder={`Yeni şifre (en az ${MIN_PASSWORD} karakter)`} secure
         autoComplete="new-password" textContentType="newPassword" />
       <Input value={again} onChangeText={setAgain} placeholder="Yeni şifre (tekrar)" secure
-        autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
+        autoComplete="new-password" textContentType="newPassword" {...field(1, submit)} />
       <Cta label="Şifreyi kaydet" onPress={submit} busy={busy} />
     </Layout>
   );

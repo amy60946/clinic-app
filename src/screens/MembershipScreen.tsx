@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { iconLabel } from '../lib/iconA11y';
 import { colors, radius, glass, pageBg } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
@@ -14,6 +15,7 @@ import { track, trackScreen } from '../lib/track';
 import { useLegalOn, openLegal } from '../lib/legal';
 import { openAppleSubscriptions } from '../lib/storeState';
 import { errorText } from '../lib/errors';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
 import { useOnce } from '../lib/once';
 
 const APPLE_EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -44,6 +46,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
   onChanged: () => void;
   footer?: React.ReactNode;
 }) {
+  const pageBottom = usePageBottom(24);
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [prices, setPrices] = useState<StorePrices | null | undefined>(undefined);   // undefined = yükleniyor
   const [reload, setReload] = useState(0);
@@ -187,8 +190,8 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
   );
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, pageBottom]}>
         <View style={styles.column}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
@@ -354,7 +357,7 @@ function StatusCard({ me, status, owner }: { me: ClinicianMe; status: 'free' | '
 function CompareTable({ rows }: { rows: { label: string; free?: string; pro?: string }[] }) {
   const cell = (v: string | undefined, pro: boolean) => (v
     ? <Text style={[styles.cellText, pro && styles.cellPro]}>{v}</Text>
-    : <Ionicons name="checkmark" size={18} color={colors.ok} accessibilityLabel="Var" />);
+    : <Ionicons name="checkmark" size={18} color={colors.ok} {...iconLabel('Var')} />);
   return (
     <View style={styles.table} accessibilityRole="summary" accessibilityLabel="Ücretsiz ve Pro planların karşılaştırması">
       <View style={[styles.tr, styles.trHead]}>

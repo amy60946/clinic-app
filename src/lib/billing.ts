@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import type { ClinicianMe } from './clinic';
+import { isAbsent } from './probe';
 
 // Üyelik: ortak/supabase/migrations/20261022200000_clinic_billing.sql (paketler, durum) + functions/billing-webhook.
 // Plan/süre yalnız sunucuda yazılır: App Store satın alması RevenueCat'ten webhook'la gelir (store.ios.ts),
@@ -74,6 +75,7 @@ export type PlanStatus = { tier: 'free' | 'premium'; family_limit: number | null
   locked: { link_id: string; child_id: string; child: string; since: string }[] };
 export async function loadPlanStatus(): Promise<PlanStatus | null> {
   const { data, error } = await supabase.rpc('clinic_plan_status');
+  if (error && !isAbsent(error)) throw new Error(error.message);
   if (error || !data) return null;
   const d = data as PlanStatus;
   return { ...d, locked: d.locked ?? [] };

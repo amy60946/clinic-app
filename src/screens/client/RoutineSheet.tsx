@@ -15,6 +15,7 @@ import { errorText } from '../../lib/errors';
 import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
 import { lowerTr } from '../../lib/trCase';
+import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -77,7 +78,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.header}>
           <IconButton name="close" onPress={onClose} label="Kapat" />
@@ -161,6 +162,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
           <View style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
             {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Rutini öner ({picked} adım)</Text>}
           </Pressable></View>
+          <PageEnd />
         </ScrollView>
       </View>
     </SafeAreaView>

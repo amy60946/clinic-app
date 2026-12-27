@@ -66,6 +66,7 @@ import { supabase } from '../lib/supabase';
 import { remindersOn, nudgeTarget } from '../lib/nudgeCore';
 import type { FamilyInvite } from '../lib/invites';
 import { errorText, NOT_READY } from '../lib/errors';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
 
 type State =
   | { kind: 'loading' }
@@ -147,6 +148,7 @@ export default function HomeScreen() {
   const [start, setStart] = useState<StartFlags | null>(null);
   const [inviteCount, setInviteCount] = useState(0);
   const { desktop, windowWidth } = useLayout();
+  const pageBottom = usePageBottom(32);
   // Kabuk (yeni görünüm, 7 Aralık 2026): dar düzende soldan çekmece, geniş düzende sol panel; alt ana menü kalktı
   const [drawer, setDrawer] = useState(false);
   useEffect(() => { if (desktop) setDrawer(false); }, [desktop]);
@@ -224,7 +226,7 @@ export default function HomeScreen() {
         if (!teamR.ok) throw teamR.e;
         const clients = clientsR.v, team = teamR.v;
         next = { kind: 'ready', me, clients, team };
-        loadPlanStatus().then(setPlanStatus).catch(() => setPlanStatus(null));
+        loadPlanStatus().then(setPlanStatus).catch(() => { /* okunamadı: eldeki plan bilgisi durur */ });
       }
     } catch (e) {
       next = e instanceof ClinicNotInstalled ? { kind: 'not_installed' } : { kind: 'error', message: errorText(e) };
@@ -696,9 +698,9 @@ export default function HomeScreen() {
   const pageReady = state.kind === 'ready' && survey !== 'unknown' && legal !== 'unknown';
   if (pageReady) nav = 'clients';
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <ScrollView
-        contentContainerStyle={[styles.scroll, desktop && styles.scrollWide]}
+        contentContainerStyle={[styles.scroll, desktop && styles.scrollWide, pageBottom]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}
@@ -840,7 +842,7 @@ export default function HomeScreen() {
   const menu: NavModel | null = ready2 ? {
     current: nav === 'client' ? null : nav,
     clientCount: ready2.clients.length,
-    todayNote: liveToday > 0 ? `Bugün ${liveToday} seans` : 'Bugün yok',
+    todayNote: liveToday > 0 ? `Bugün ${liveToday} seans` : 'Bugün seans yok',
     quick: quickOrder(ready2.clients, recent).map((c) => ({
       id: c.link_id, name: c.child_name, initials: initialsOf(c.child_name), current: c.link_id === currentLink, dot: isNew(c),
       onPress: () => { track('drawer.go', { to: 'client' }); openClient(c); },
