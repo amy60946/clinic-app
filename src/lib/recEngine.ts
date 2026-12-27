@@ -7,6 +7,7 @@
 // yanında neden önerildiği, hiçbiri kendiliğinden uygulanmaz, ailede olan / bekleyen / ailenin eklemediği / uzmanın gizlediği tekrar
 // gelmez. Yapay zekâ ve ağ yok: hesap cihazda, sunucudan zaten okunan satırlarla. Saf modül (React yok), testi tests/recEngine.test.mjs.
 import { suggest, findSteps, normalize, MIN_SCORE, type Library, type LibraryEntry, type Dir, type StepTemplate } from './behaviorSuggest.ts';
+import { lowerTr, upperTr } from './trCase.ts';
 
 export const MAX_RECS = 3;               // bir yerde en çok kaç öneri (Smart Reply 3; uyarı yorgunluğu)
 export const FAMILY_DAYS = 56;           // ailenin bildirimlerine bakılan dönem (8 hafta)
@@ -32,7 +33,7 @@ export const addDays = (d: string, n: number) => {
   t.setUTCDate(t.getUTCDate() + n);
   return t.toISOString().slice(0, 10);
 };
-export const titleKey = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
+export const titleKey = (s: string) => lowerTr(s.trim()).replace(/\s+/g, ' ');
 const quote = (s: string) => `"${s.trim()}"`;
 
 /** Bir adın kütüphane kaydı: yalnız eşitliksiz, en az MIN_SCORE eşleşme (suggest'in kuralı) */
@@ -113,7 +114,7 @@ export function behaviorRecs(inp: BehaviorInput): Rec<BehaviorRec>[] {
     if (n < (g.entry ? FAMILY_MIN_DAYS : FREE_TEXT_MIN_DAYS)) continue;
     if (hidden.has(key) || (g.entry && taken.keys.has(g.entry.key)) || taken.titles.has(titleKey(g.name))) continue;
     const last = [...g.days].sort().pop()!;
-    const name = g.entry ? g.entry.title : g.name.charAt(0).toLocaleUpperCase('tr') + g.name.slice(1);
+    const name = g.entry ? g.entry.title : upperTr(g.name.charAt(0)) + g.name.slice(1);
     recs.push({
       key, source: 'family',
       score: 10 + Math.min(n, 6) + (last >= recent ? 2 : 0),

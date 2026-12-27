@@ -8,6 +8,7 @@ import { dataStage, spanWeeks, type Stage } from './dataStage.ts';
 import { trendWindow, rateDir, countDir, tagOf, type Dir, type Tag, type TTask } from './trendCore.ts';
 import { roundHalfUp, q, numCase } from './trendText.ts';
 import { skillName } from '../skills.ts';
+import { lowerTr } from './trCase.ts';
 
 /* ---------- Eşikler (rapor.md §3.3b) ---------- */
 export const INSIGHT_WEEKS = 12;
@@ -48,7 +49,7 @@ type Part = 'sabah' | 'öğle' | 'akşam' | 'gece';
 const PART_OF: Record<string, Part | null> = { morning: 'sabah', noon: 'öğle', evening: 'akşam', night: 'gece', any: null };
 const partOf = (t: TTask): Part | null => PART_OF[timeOfDay(t)];
 const pct = (a: number, p: number) => (p > 0 ? roundHalfUp((a / p) * 100) : null);
-const lower = (s: string) => (s ? s.charAt(0).toLocaleLowerCase('tr') + s.slice(1) : s);
+const lower = (s: string) => (s ? lowerTr(s.charAt(0)) + s.slice(1) : s);
 const between = (d: string, a: string, b: string) => d >= a && d <= b;
 
 // En çok kayıt taşıyan anahtar; eşitlikte ilk görülen

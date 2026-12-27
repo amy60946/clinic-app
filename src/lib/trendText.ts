@@ -1,6 +1,7 @@
 // Rapor metinleri için Türkçe yardımcılar (ortak sozlesme/rapor.md: "sayımlar ondan küçükse yazıyla", ekler, yuvarlama).
 // Saf işlevler; testleri tests/trendText.test.mjs.
 
+import { lowerTr, upperTr } from './trCase.ts';
 const WORD = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 // Yazıyla sayım + iyelik (3. tekil): "ikisi", "üçü", "dördü"
 const WORD_POSS = ['hiçbiri', 'biri', 'ikisi', 'üçü', 'dördü', 'beşi', 'altısı', 'yedisi', 'sekizi', 'dokuzu'];
@@ -18,12 +19,12 @@ function lastWord(n: number): string {
 }
 
 const VOWELS = 'aeıioöuü';
-const lastVowel = (w: string) => { for (let i = w.length - 1; i >= 0; i--) if (VOWELS.includes(w[i].toLocaleLowerCase('tr'))) return w[i].toLocaleLowerCase('tr'); return 'e'; };
+const lastVowel = (w: string) => { const l = lowerTr(w); for (let i = l.length - 1; i >= 0; i--) if (VOWELS.includes(l[i])) return l[i]; return 'e'; };
 const front = (v: string) => 'eiöü'.includes(v);
 const h2 = (w: string) => (front(lastVowel(w)) ? 'e' : 'a');
 const h4 = (w: string) => { const v = lastVowel(w); return v === 'a' || v === 'ı' ? 'ı' : v === 'e' || v === 'i' ? 'i' : v === 'o' || v === 'u' ? 'u' : 'ü'; };
-const endsVowel = (w: string) => VOWELS.includes(w.slice(-1).toLocaleLowerCase('tr'));
-const hard = (w: string) => 'çfhkpsşt'.includes(w.slice(-1).toLocaleLowerCase('tr'));
+const endsVowel = (w: string) => VOWELS.includes(lowerTr(w.slice(-1)));
+const hard = (w: string) => 'çfhkpsşt'.includes(lowerTr(w.slice(-1)));
 
 // Ekler (okunuşa göre): rakamdan sonra kesme işaretiyle ("6'dan"), sözcükte doğrudan ("akşamdan")
 export type Case = 'abl' | 'dat' | 'loc' | 'gen' | 'acc';
@@ -48,7 +49,7 @@ export const wordCase = (text: string, c: Case) => `${text}${suffixFor(text.trim
 
 // Sayım: ondan küçükse yazıyla ("üç hedef davranış"), değilse rakamla
 export const cnt = (n: number) => (n >= 0 && n < 10 ? WORD[n] : String(n));
-export const Cnt = (n: number) => { const s = cnt(n); return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); };
+export const Cnt = (n: number) => { const s = cnt(n); return upperTr(s.charAt(0)) + s.slice(1); };
 // "… {k}'si" (iyelik): sayım ondan küçükse yazıyla ("ikisi"), değilse "12'si", "60'ı"
 export function poss(n: number): string {
   if (n >= 0 && n < 10) return WORD_POSS[n];
@@ -78,7 +79,7 @@ export function andList(xs: string[]): string {
   if (xs.length <= 1) return xs.join('');
   return `${xs.slice(0, -1).join(', ')} ve ${xs[xs.length - 1]}`;
 }
-export const cap = (s: string) => (s ? s.charAt(0).toLocaleUpperCase('tr') + s.slice(1) : s);
+export const cap = (s: string) => (s ? upperTr(s.charAt(0)) + s.slice(1) : s);
 export const q = (s: string) => `"${s}"`;
 
 // Rutin adı: ad zaten "rutini" ile bitiyorsa ikinci kez eklenmez ("Sabah rutini" → "Sabah rutininin", "Ödev" → "Ödev rutininin")

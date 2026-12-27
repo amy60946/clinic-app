@@ -4,6 +4,7 @@
 // adını başka bir kayda (ya da eşleşmeyen bir ada) çevirdiyse, eklenenlerden hâlâ DEĞİŞTİRİLMEDEN duranlar "artık" sayılır;
 // uzmana sorulur, onaylarsa formdan çıkarılır. Uzmanın kendi yazdıkları ve düzelttikleri dokunulmaz.
 import type { LibraryEntry } from './behaviorSuggest.ts';
+import { lowerTr } from './trCase.ts';
 
 export type AppliedForm = { description: string; strategies: string[]; antecedents: string[]; consequences: string[] };
 export type Applied = { key: string; description: string | null; strategies: string[]; antecedents: string[]; consequences: string[] };
@@ -11,7 +12,7 @@ export type Leftovers = { description: boolean; strategies: string[]; antecedent
 type ListField = 'strategies' | 'antecedents' | 'consequences';
 const LISTS: ListField[] = ['strategies', 'antecedents', 'consequences'];
 
-const norm = (s: string) => s.trim().toLocaleLowerCase('tr');
+const norm = (s: string) => lowerTr(s.trim());
 const has = (list: string[], v: string) => !!v.trim() && list.some((x) => norm(x) === norm(v));
 const empty = (key: string): Applied => ({ key, description: null, strategies: [], antecedents: [], consequences: [] });
 

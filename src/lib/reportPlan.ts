@@ -5,6 +5,7 @@ import { addDays, isoDow } from './metrics.ts';
 import { nap, median, type BehaviorCard, type TrendReport } from './trendCore.ts';
 import { targetRows } from './reportTargets.ts';
 import { andList, cap, cnt, half, longDate, numCase, poss, q, roundHalfUp, routineNom } from './trendText.ts';
+import { lowerTr } from './trCase.ts';
 
 /* ---------- NAP güven aralığı ---------- */
 
@@ -62,7 +63,7 @@ export function actionPlan(t: TrendReport): PlanRow[] {
   const goals = targetRows(t).filter((x) => x.status !== 'stale');
   return planRows(t).map((p) => {
     const g = p.ref ? goals.find((x) => x.topic.id === p.ref) : undefined;
-    return g ? { ...p, on: g.target.review_on >= t.today ? g.target.review_on : p.on, check: `Hedef: ${g.goal.charAt(0).toLocaleLowerCase('tr')}${g.goal.slice(1)}. ${p.check}` } : p;
+    return g ? { ...p, on: g.target.review_on >= t.today ? g.target.review_on : p.on, check: `Hedef: ${lowerTr(g.goal.charAt(0))}${g.goal.slice(1)}. ${p.check}` } : p;
   });
 }
 

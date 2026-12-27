@@ -10,6 +10,7 @@
 // Puan: güçlü kök +3 (öbek +1 / ek parça), zayıf kök +1, yazım hatasıyla güçlü +2, zayıf +0,5; her kök bir kez.
 // En az MIN_SCORE aday, CONFIDENT_SCORE ve üstü "emin"; en iyi iki aday eşit ve öncelik de eşitse emin olunmadıkça öneri yok.
 
+import { lowerTr, upperTr } from './trCase.ts';
 export type LogKind = 'frequency' | 'abc' | 'duration';
 export type Dir = 'increase' | 'decrease';
 export type LibraryEntry = {
@@ -50,7 +51,7 @@ const TR_LETTER = /[çğıöşüÇĞİÖŞÜ]/;
 
 // Türkçe harf hiç yoksa (İngilizce klavye) "I" → "i"; varsa Türkçe kuralı ("I" → "ı"). Kesme işareti sözcüğü bölmez ("Ali'nin").
 export function normalize(text: string): string[] {
-  const low = TR_LETTER.test(text) ? text.toLocaleLowerCase('tr') : text.toLowerCase();
+  const low = TR_LETTER.test(text) ? lowerTr(text) : text.toLowerCase();
   return low.replace(/['’`]/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
 }
 
@@ -95,9 +96,12 @@ function fuzzyHit(token: string, stem: string): boolean {
 }
 
 type Hit = 'exact' | 'fuzzy' | null;
+// kökler kütüphanenin sabit sözcükleri: her biri bir kez hazırlanır
+const PARTS = new Map<string, string[]>();
+const stemParts = (stem: string) => { let p = PARTS.get(stem); if (!p) PARTS.set(stem, p = lowerTr(stem).split(/\s+/).filter(Boolean)); return p; };
 // kök (ya da boşluklu öbek) sözcüklerde geçiyor mu; öbekte her parça ayrı bir sözcükte
 function stemHit(tokens: string[], stem: string, fuzzy: boolean): Hit {
-  const parts = stem.toLocaleLowerCase('tr').split(/\s+/).filter(Boolean);
+  const parts = stemParts(stem);
   if (parts.length === 1) {
     if (tokens.some((t) => wordHit(t, parts[0]))) return 'exact';
     return fuzzy && tokens.some((t) => fuzzyHit(t, parts[0])) ? 'fuzzy' : null;
@@ -152,7 +156,7 @@ export function cleanName(text: string): string | null {
   if (!kept.length || kept.length === words.length) return null;
   const out = kept.join(' ').replace(/[\s,.;:–-]+$/, '');
   if (!out) return null;
-  return out.charAt(0).toLocaleUpperCase('tr') + out.slice(1);
+  return upperTr(out.charAt(0)) + out.slice(1);
 }
 
 // ---------------------------------------------------------------- puan ve öneri
@@ -205,7 +209,7 @@ export function suggest(text: string, library: Library, _opts?: Record<string, n
   const entry = top.e;
   const confident = top.score >= CONFIDENT_SCORE;
   const direction = it.direction ?? entry.direction;
-  const same = entry.title.toLocaleLowerCase('tr').trim() === text.toLocaleLowerCase('tr').trim();
+  const same = lowerTr(entry.title).trim() === lowerTr(text).trim();
   return {
     entry, score: top.score, confident,
     // rutin önerisi yalnız artırılacak hedefte: "tırnak yeme alışkanlığı" bir alışkanlık değil, azaltılacak davranış
@@ -232,7 +236,7 @@ export function stemsFromText(text: string): string[] {
 // Kökler sırayla birer birer (çeşit olsun: "spor", "dans", "bisiklet" …); bir kökün ikinci adımı ancak öteki kökler bitince.
 export function findSteps<T extends StepTemplate>(stems: string[], templates: T[], band: string | null): T[] {
   const fit = templates.filter((t) => !band || t.ages.includes(band));
-  const lists = stems.map((st) => fit.filter((t) => hasStem(normalize(t.title), st.toLocaleLowerCase('tr'))));
+  const lists = stems.map((st) => fit.filter((t) => hasStem(normalize(t.title), lowerTr(st))));
   const out: T[] = [];
   for (let round = 0; out.length < MAX_STEPS && lists.some((l) => l.length > round); round++) {
     for (const l of lists) {
@@ -247,7 +251,7 @@ export function findSteps<T extends StepTemplate>(stems: string[], templates: T[
 // Öneriyi listeye ekler: önce boş kutulara, sonra sona; aynısı (büyük / küçük harf farkı olmadan) varsa atlanır; en çok max.
 export function fillSlots(current: string[], add: string[], max: number): string[] {
   const out = [...current];
-  const has = (s: string) => out.some((v) => v.trim().toLocaleLowerCase('tr') === s.trim().toLocaleLowerCase('tr'));
+  const has = (s: string) => out.some((v) => lowerTr(v.trim()) === lowerTr(s.trim()));
   for (const s of add) {
     if (!s.trim() || has(s)) continue;
     const empty = out.findIndex((v) => !v.trim());
@@ -259,4 +263,4 @@ export function fillSlots(current: string[], add: string[], max: number): string
 
 // Listede henüz olmayan öneriler
 export const missingFrom = (current: string[], items: string[]) =>
-  items.filter((s) => !current.some((v) => v.trim().toLocaleLowerCase('tr') === s.toLocaleLowerCase('tr')));
+  items.filter((s) => !current.some((v) => lowerTr(v.trim()) === lowerTr(s)));

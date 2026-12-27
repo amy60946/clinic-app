@@ -11,6 +11,7 @@ import {
   routineGen, routineLoc, routineLocKi, routineNom, PARTS, PART_PL, PART_PL_LOC, PART_GEN, PART_EXAMPLE, partOfMinutes,
   DAY_NAMES, weekLabel, rangeText, longDate, type Part,
 } from './trendText.ts';
+import { lowerTr } from './trCase.ts';
 
 /* ---------- Girdi ---------- */
 
@@ -306,12 +307,12 @@ const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : null);
 // Olumsuz yönde değişim (yöne göre): azaltılacak davranışta "daha sık kaydedildi / daha uzun sürdü", artırılacakta tersi
 const moreText = (c: { main: LogKind; downGood: boolean }) => (c.main === 'duration'
   ? (c.downGood ? 'daha uzun sürdü' : 'daha kısa sürdü') : (c.downGood ? 'daha sık kaydedildi' : 'daha seyrek kaydedildi'));
-const lowerFirst = (s: string) => (s ? s.charAt(0).toLocaleLowerCase('tr') + s.slice(1) : s);
+const lowerFirst = (s: string) => (s ? lowerTr(s.charAt(0)) + s.slice(1) : s);
 // "{müdahale adı} {eklendikten/başladıktan}" (rapor.md §3.1 Ö2, §3.2 aile): adı zaten "… eklendi / başladı" ise ek ona uyar;
 // rutin adımına bağlı işaret "eklendikten", öteki "başladıktan"
 export function afterPhase(p: { label: string; task_id: string | null }): string {
   const m = p.label.match(/^(.*\S)\s+(eklendi|başladı)$/i);
-  if (m) return `${m[1]} ${m[2].toLocaleLowerCase('tr') === 'eklendi' ? 'eklendikten' : 'başladıktan'}`;
+  if (m) return `${m[1]} ${lowerTr(m[2]) === 'eklendi' ? 'eklendikten' : 'başladıktan'}`;
   return `${p.label} ${p.task_id ? 'eklendikten' : 'başladıktan'}`;
 }
 const pctTxt = (x: number | null) => (x === null ? '—' : `%${roundHalfUp(x)}`);
