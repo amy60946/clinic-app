@@ -154,7 +154,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
           </View>
 
           <Text style={styles.label}>Aileye notun (isteğe bağlı)</Text>
-          <Input value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
+          <Input accessibilityLabel="Aileye notun (isteğe bağlı)" value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
           <View style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
             {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Rutini öner ({picked} adım)</Text>}
           </Pressable></View>
