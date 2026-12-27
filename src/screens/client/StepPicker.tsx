@@ -67,7 +67,7 @@ export default function StepPicker({ query, picked, onToggle, onCustom, takenLab
           const tag = takenLabel?.(t) ?? null;
           return (
             <Pressable key={t.id} testID="suggest-step" onPress={() => { tick(); onToggle(t.id); }}
-              accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+              accessibilityRole="checkbox" aria-checked={on}
               accessibilityLabel={`${t.title}${tag ? `, ${tag}` : ''}`}
               style={({ pressed }) => [styles.row, i > 0 && styles.sep, on && { backgroundColor: colors.inset }, pressed && { opacity: 0.85 }]}>
               <Text style={{ fontSize: 22 }}>{t.emoji}</Text>

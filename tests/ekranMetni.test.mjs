@@ -60,3 +60,23 @@ test('yalnız simgeli düğmenin ekran okuyucu adı var', () => {
   }
   assert.deepEqual(bad, []);
 });
+
+// react-native-web `accessibilityState`i okumaz: web panelinde seçili / işaretli / açık bilgisi kayboluyordu (27 Aralık 2026).
+// Seçenek, kutu ve anahtar `aria-checked`, sekme `aria-selected`, açılır başlık `aria-expanded`, listede seçili düğme `currentProps` (lib/a11y.ts).
+test('durum bilgisi web ekran okuyucusuna da gider', () => {
+  const bad = [];
+  for (const [f, src] of parsed) {
+    const walk = (n) => {
+      if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
+        const s = n.getText(), role = /accessibilityRole=(?:"(\w+)"|\{[^}]*'(radio|checkbox|switch|tab)')/.exec(s);
+        if (/\baccessibilityState=/.test(s)) bad.push(`${at(f, src, n)} accessibilityState`);
+        const r = role?.[1] ?? role?.[2];
+        if (/^(radio|checkbox|switch)$/.test(r) && !/aria-checked=/.test(s)) bad.push(`${at(f, src, n)} ${r}: aria-checked yok`);
+        if (r === 'tab' && !/aria-selected=/.test(s)) bad.push(`${at(f, src, n)} tab: aria-selected yok`);
+      }
+      ts.forEachChild(n, walk);
+    };
+    walk(src);
+  }
+  assert.deepEqual(bad, []);
+});

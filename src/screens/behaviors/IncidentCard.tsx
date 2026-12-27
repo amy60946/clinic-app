@@ -81,7 +81,7 @@ const IncidentCard = forwardRef<View, Props>(function IncidentCard(p, ref) {
   return (
     <View ref={ref} style={[st.card, p.hl && st.hl]} testID="incident-card">
       {before || after ? (
-        <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}
+        <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" aria-expanded={open}
           accessibilityLabel={`${head}, ${reporter}${measure ? `, ${measure}` : ''}`} accessibilityHint={open ? 'Kısalt' : 'Tamamını göster'}
           style={({ pressed }) => [st.inner, pressed && { opacity: 0.75 }]}>
           {body}

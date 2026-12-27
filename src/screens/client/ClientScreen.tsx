@@ -298,7 +298,7 @@ export default function ClientScreen({
     <View style={styles.header}>
       {!sidebar && (
         <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü aç"
-          accessibilityState={{ expanded: false }} hitSlop={6} style={styles.squareBtn}>
+          aria-expanded={false} hitSlop={6} style={styles.squareBtn}>
           <Ionicons name="menu" size={20} color={colors.ink} />
         </Pressable>
       )}
@@ -430,7 +430,7 @@ export default function ClientScreen({
                   <Ionicons name="chevron-back" size={16} color={colors.muted} />
                   <Text style={styles.backText}>Tüm danışanlar</Text>
                 </Pressable>
-                <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü kapat" accessibilityState={{ expanded: true }}
+                <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü kapat" aria-expanded={true}
                   hitSlop={6} style={styles.menuClose}>
                   <Ionicons name="menu" size={18} color={colors.muted} />
                 </Pressable>
@@ -451,7 +451,7 @@ export default function ClientScreen({
                   {SECTIONS.filter((x) => x.group === g.id).map((x) => {
                     const on = x.id === tab;
                     return (
-                      <Pressable key={x.id} onPress={() => go(x.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+                      <Pressable key={x.id} onPress={() => go(x.id)} accessibilityRole="tab" aria-selected={on}
                         style={({ pressed }) => [styles.nav, on && styles.navOn, pressed && !on && { backgroundColor: colors.inset }]}>
                         <Ionicons name={x.icon} size={18} color={on ? colors.ink : colors.muted} />
                         <Text style={[styles.navText, on && { fontWeight: '600' }]} numberOfLines={1}>{x.label}</Text>

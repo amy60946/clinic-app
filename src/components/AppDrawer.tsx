@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, glass, pageBg } from '../theme';
 import { tick } from '../lib/haptics';
 import { useReduceMotion } from './LiquidTabBar';
+import { currentProps } from '../lib/a11y';
 
 /* Çekmece (yeni görünüm, 7 Aralık 2026; kullanıcı kararları 3. ve 4. tur): telefonda ve iPad görünümünde soldan açılır.
  * Kararma YOK: çekmece yüzeyi altta durur, sayfa köşeleri yuvarlak bir kart olarak sağa kayar; kayan sayfaya dokununca ya da
@@ -136,7 +137,7 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
             const on = m.current === n.key;
             return (
               <Pressable key={n.key} onPress={() => { tick(); m.go(n.key); }} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
-                accessibilityState={{ selected: on }} testID={`drawer-${n.key}`}
+                {...currentProps(on)} testID={`drawer-${n.key}`}
                 style={({ pressed }) => [styles.navRow, on && styles.rowOn, pressed && styles.pressed]}>
                 <Ionicons name={n.icon} size={20} color={colors.ink} />
                 <Text style={[styles.navLabel, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
@@ -146,7 +147,7 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
           })}
         </View>
 
-        <Pressable onPress={m.toggleQuick} accessibilityRole="button" accessibilityState={{ expanded: m.quickOpen }}
+        <Pressable onPress={m.toggleQuick} accessibilityRole="button" aria-expanded={m.quickOpen}
           accessibilityLabel="Hızlı erişim" testID="drawer-quick" style={styles.groupHead}>
           <Text style={styles.groupText}>Hızlı erişim</Text>
           <Ionicons name={m.quickOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
@@ -155,7 +156,7 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
           <View style={styles.quick}>
             {m.quick.map((q) => (
               <Pressable key={q.id} onPress={() => { tick(); q.onPress(); }} accessibilityRole="button" testID="drawer-client"
-                accessibilityLabel={q.dot ? `${q.name}, yeni kayıt var` : q.name} accessibilityState={{ selected: q.current }}
+                accessibilityLabel={q.dot ? `${q.name}, yeni kayıt var` : q.name} {...currentProps(q.current)}
                 style={({ pressed }) => [styles.quickRow, q.current && styles.rowOn, pressed && styles.pressed]}>
                 <View style={[styles.avatar, q.current && { backgroundColor: colors.card }]}>
                   <Text style={styles.avatarText}>{q.initials}</Text>
@@ -167,7 +168,7 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
             {m.sample && (
               <>
                 <Pressable onPress={() => { tick(); m.sample!.onPress(); }} accessibilityRole="button" accessibilityLabel="Deniz, örnek aile"
-                  accessibilityState={{ selected: m.sample.current }} testID="drawer-sample"
+                  {...currentProps(m.sample.current)} testID="drawer-sample"
                   style={({ pressed }) => [styles.quickRow, m.sample!.current && styles.rowOn, pressed && styles.pressed]}>
                   <View style={[styles.avatar, { backgroundColor: colors.sampleBg }]}>
                     <Text style={[styles.avatarText, { color: colors.sampleFg }]}>D</Text>

@@ -114,7 +114,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
                   : step === 'features' ? toggle(features, setFeatures, o.key) : setIntent(o.key as Intent));
                 return (
                   <Pressable key={o.key} onPress={press} accessibilityRole={multi ? 'checkbox' : 'radio'}
-                    accessibilityState={multi ? { checked: on } : { selected: on }}
+                    aria-checked={on}
                     style={({ pressed }) => [styles.card, on ? glass.cardEdge : glass.card, { width: `${100 / cols - 2}%` }, on && styles.cardOn, pressed && { opacity: 0.85 }]}>
                     <View style={styles.cardTop}>
                       <View style={[styles.iconWrap, on && { backgroundColor: colors.card }]}>
@@ -137,7 +137,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
               <Text style={styles.backText}>Geri</Text>
             </Pressable>
           ) : <View />}
-          <Pressable onPress={next} disabled={!valid || busy} accessibilityRole="button" accessibilityState={{ disabled: !valid }}
+          <Pressable onPress={next} disabled={!valid || busy} accessibilityRole="button" aria-disabled={!valid}
             style={[styles.next, (!valid || busy) && { opacity: 0.4 }]}>
             {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.nextText}>{i === steps.length - 1 ? 'Bitir' : 'İleri'}</Text>}
           </Pressable>
@@ -168,7 +168,7 @@ function ProfessionList({ q, value, onChange, wide }: { q: SurveyQuestion; value
                 {g.items.map((o, oi) => {
                   const on = value === o.key;
                   return (
-                    <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                    <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="radio" aria-checked={on}
                       style={({ pressed }) => [styles.listRow, oi > 0 && styles.listLine, on && { backgroundColor: colors.inset }, pressed && !on && { backgroundColor: colors.inset }]}>
                       <Text style={[styles.listText, on && { fontWeight: '700' }]}>{o.label}</Text>
                       <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.ink : colors.faint} />

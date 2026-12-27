@@ -5,6 +5,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass } from '../theme';
 import { Wordmark, type NavKey, type NavModel } from './AppDrawer';
+import { currentProps } from '../lib/a11y';
 
 /* Web ve iPad "Web görünümü" sol paneli (yeni görünüm, 7 Aralık 2026; çizim brifi yeni-gorunum-3-tur.md "Web side panel spec").
  * Açık 240 px, düğmeyle 64 px simge şeridine daralır (seçim cihazda, HomeScreen tutar). Zemin sayfa zemini; seçili satır beyaz kart.
@@ -51,21 +52,21 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
   if (!open) {
     return (
       <View style={[styles.rail, pad]} accessibilityRole="none" {...(Platform.OS === 'web' ? { role: 'navigation', 'aria-label': 'Ana menü' } : {})}>
-        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli genişlet" accessibilityState={{ expanded: false }}
+        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli genişlet" aria-expanded={false}
           testID="panel-toggle" {...title('Paneli genişlet')} style={st(styles.railBtn, false)}>
           <PanelIcon />
         </Pressable>
         <ScrollView style={{ flex: 1, alignSelf: 'stretch' }} contentContainerStyle={{ alignItems: 'center', gap: 12 }} showsVerticalScrollIndicator={false}>
           {nav.map((n) => (
             <Pressable key={n.key} onPress={() => m.go(n.key)} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
-              accessibilityState={{ selected: m.current === n.key }} {...title(n.label)} style={st(styles.railBtn, m.current === n.key)}>
+              {...currentProps(m.current === n.key)} {...title(n.label)} style={st(styles.railBtn, m.current === n.key)}>
               <Ionicons name={n.icon} size={20} color={colors.ink} />
             </Pressable>
           ))}
           <View style={styles.hair} />
           {m.quick.map((q) => (
             <Pressable key={q.id} onPress={q.onPress} accessibilityRole="button" accessibilityLabel={q.dot ? `${q.name}, yeni kayıt var` : q.name}
-              accessibilityState={{ selected: q.current }} {...title(q.name)} style={st(styles.railAvatar, q.current)}>
+              {...currentProps(q.current)} {...title(q.name)} style={st(styles.railAvatar, q.current)}>
               <Text style={styles.railInitials}>{q.initials}</Text>
               {q.dot && !q.current && <View style={styles.railDot} />}
             </Pressable>
@@ -89,7 +90,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
     <View style={[styles.panel, pad]} {...(Platform.OS === 'web' ? { role: 'navigation', 'aria-label': 'Ana menü' } : {})}>
       <View style={styles.head}>
         <View style={{ paddingLeft: 8, flexShrink: 1 }}><Wordmark size={20} /></View>
-        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli daralt" accessibilityState={{ expanded: true }}
+        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli daralt" aria-expanded={true}
           testID="panel-toggle" {...title('Paneli daralt')} style={st(styles.toggle, false)}>
           <PanelIcon />
         </Pressable>
@@ -100,7 +101,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
             const on = m.current === n.key;
             return (
               <Pressable key={n.key} onPress={() => m.go(n.key)} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
-                accessibilityState={{ selected: on }} testID={`panel-${n.key}`} style={st(styles.row, on)}>
+                {...currentProps(on)} testID={`panel-${n.key}`} style={st(styles.row, on)}>
                 <Ionicons name={n.icon} size={18} color={colors.ink} />
                 <Text style={[styles.label, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
                 {!!n.note && <Text style={styles.note} numberOfLines={1}>{n.note}</Text>}
@@ -109,14 +110,14 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
           })}
         </View>
         <View>
-          <Pressable onPress={m.toggleQuick} accessibilityRole="button" accessibilityLabel="Hızlı erişim" accessibilityState={{ expanded: m.quickOpen }}
+          <Pressable onPress={m.toggleQuick} accessibilityRole="button" accessibilityLabel="Hızlı erişim" aria-expanded={m.quickOpen}
             style={st(styles.groupHead, false)}>
             <Text style={styles.groupText}>Hızlı erişim</Text>
             <Ionicons name={m.quickOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
           </Pressable>
           {m.quickOpen && m.quick.map((q) => (
             <Pressable key={q.id} onPress={q.onPress} accessibilityRole="button" accessibilityLabel={q.dot ? `${q.name}, yeni kayıt var` : q.name}
-              accessibilityState={{ selected: q.current }} style={st(styles.quickRow, q.current)}>
+              {...currentProps(q.current)} style={st(styles.quickRow, q.current)}>
               <View style={styles.avatar}><Text style={styles.avatarText}>{q.initials}</Text></View>
               <Text style={[styles.label, q.current && styles.bold]} numberOfLines={1}>{q.name}</Text>
               {q.dot && !q.current && <View style={styles.dot} />}

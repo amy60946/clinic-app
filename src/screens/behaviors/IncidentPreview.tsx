@@ -130,7 +130,7 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
               const on = response === r.value;
               return (
                 <Pressable key={r.value} onPress={() => setResponse(r.value)} style={[s.scaleItem, on && s.scaleOn]} accessibilityRole="radio"
-                  accessibilityState={{ selected: on }} accessibilityLabel={`${r.value}: ${r.label}`}>
+                  aria-checked={on} accessibilityLabel={`${r.value}: ${r.label}`}>
                   <Text style={[s.scaleText, on && { color: MOYO.white }]}>{r.value}</Text>
                 </Pressable>
               );
@@ -171,7 +171,7 @@ function Chips({ label, options, value, onChange }: { label: string; options: st
         {[...options, OTHER_CHOICE].map((o) => {
           const on = value === o;
           return (
-            <Pressable key={o} onPress={() => onChange(o)} style={[s.chip, on && s.chipOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+            <Pressable key={o} onPress={() => onChange(o)} style={[s.chip, on && s.chipOn]} accessibilityRole="radio" aria-checked={on}>
               <Text style={[s.chipText, on && { color: MOYO.white }]}>{o}</Text>
             </Pressable>
           );
@@ -183,7 +183,7 @@ function Chips({ label, options, value, onChange }: { label: string; options: st
 
 function Radio({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[s.opt, on && s.optOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+    <Pressable onPress={onPress} style={[s.opt, on && s.optOn]} accessibilityRole="radio" aria-checked={on}>
       <Text style={[s.p, { flex: 1 }]}>{label}</Text>
       <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? MOYO.navy : MOYO.faint} />
     </Pressable>
@@ -214,7 +214,7 @@ function Footer({ back, onBack, next, onNext, nextDisabled }: { back: string; on
     <View style={s.footer}>
       <Pressable onPress={onBack} style={s.ghost} accessibilityRole="button"><Text style={s.ghostText}>{back}</Text></Pressable>
       <Pressable onPress={onNext} disabled={nextDisabled} style={[s.primary, { flex: 1, marginTop: 0 }, nextDisabled && { opacity: 0.4 }]}
-        accessibilityRole="button" accessibilityState={{ disabled: !!nextDisabled }}><Text style={s.primaryText}>{next}</Text></Pressable>
+        accessibilityRole="button" aria-disabled={!!nextDisabled}><Text style={s.primaryText}>{next}</Text></Pressable>
     </View>
   );
 }

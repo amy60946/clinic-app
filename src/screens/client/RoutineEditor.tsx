@@ -130,7 +130,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
           <Text style={styles.label}>Simge</Text>
           <View style={styles.icons}>
             {ICONS.map((n) => (
-              <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" accessibilityState={{ selected: icon === n }} accessibilityLabel={ICON_NAMES[n]}
+              <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" aria-checked={icon === n} accessibilityLabel={ICON_NAMES[n]}
                 style={[styles.icon, icon === n && styles.iconOn]}>
                 <Ionicons name={n} size={20} color={icon === n ? colors.onInk : colors.text} />
               </Pressable>
@@ -145,7 +145,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               const on = ages.includes(a);
               return (
                 <Pressable key={a} disabled={!mine} onPress={() => setAges((l) => (on ? l.filter((x) => x !== a) : [...l, a]))}
-                  accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.age, on && styles.iconOn]}>
+                  accessibilityRole="checkbox" aria-checked={on} style={[styles.age, on && styles.iconOn]}>
                   <Text style={[styles.ageText, on && { color: colors.onInk }]}>{AGE_LABEL[a]}</Text>
                 </Pressable>
               );
@@ -174,7 +174,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                         {DAY_SHORT.map((d, k) => {
                           const on = (x.days ?? []).includes(k + 1);
                           return (
-                            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
+                            <Pressable accessibilityRole="checkbox" aria-checked={on} key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
                               <Text style={[styles.dayMiniText, on && { color: colors.onInk }]}>{d}</Text>
                             </Pressable>
                           );

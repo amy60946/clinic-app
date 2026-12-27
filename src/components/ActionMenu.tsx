@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../theme';
 import { tick } from '../lib/haptics';
 import { Modal } from './KeyboardSpace';
+import { currentProps } from '../lib/a11y';
 
 // Uygulamanın kendi menüsü (kullanıcı isteği 3 Kasım 2026: "üç nokta, Sürüyor/Ulaşıldı gibi düğmelerin açılan pencereleri
 // uygulamanın UI'ıyla güncellensin; şu an Apple menüsü gibi"). İşleyiş referansı: Apple HIG — iPad'de dokunulan yerin yanında
@@ -56,7 +57,7 @@ function ActionMenu({ spec, onClose }: { spec: Open | null; onClose: () => void 
   }
   const rows = (spec?.items ?? []).map((it) => (
     <Pressable key={it.label} onPress={() => pick(it.checked ? undefined : it.onPress)} accessibilityRole="menuitem"
-      accessibilityState={{ selected: !!it.checked }}
+      {...currentProps(!!it.checked)}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.item, (pressed || hovered) && styles.itemOn]}>
       {!!it.icon && <Ionicons name={it.icon} size={18} color={it.destructive ? colors.danger : colors.ink} />}
       <View style={{ flex: 1, gap: 1 }}>

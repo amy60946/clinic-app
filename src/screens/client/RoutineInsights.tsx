@@ -70,7 +70,7 @@ function InsightCard({ s, open, onToggle }: { s: Section & { stage: Stage }; ope
   const lead = s.enough ? (s.evaluation.find((e) => !!s.headlineNote && e.includes(s.headlineNote)) ?? s.evaluation[0] ?? '') : s.need || 'Kayıt az.';
   return (
     <View style={st.card}>
-      <Pressable testID="insight-row" onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}
+      <Pressable testID="insight-row" onPress={onToggle} accessibilityRole="button" aria-expanded={open}
         accessibilityLabel={`${s.title}, ${s.stage.text}${s.enough ? `, ${s.headline} ${s.headlineNote}` : ', kayıt az'}${s.tag && s.enough ? `, ${s.tag.text}` : ''}. ${lead}`}
         style={({ pressed }) => [st.head, pressed && { backgroundColor: colors.inset }]}>
         <View style={st.headRow}>

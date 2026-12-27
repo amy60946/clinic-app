@@ -93,7 +93,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
         const isOpen = open[g.key] ?? (g.key === 'up' || !upcoming.length);
         return (
           <View key={g.key} style={[s.card, { paddingVertical: 0, gap: 0, paddingBottom: isOpen ? 8 : 0 }]}>
-            <Pressable onPress={() => setOpen((o) => ({ ...o, [g.key]: !isOpen }))} accessibilityRole="button" accessibilityState={{ expanded: isOpen }}
+            <Pressable onPress={() => setOpen((o) => ({ ...o, [g.key]: !isOpen }))} accessibilityRole="button" aria-expanded={isOpen}
               accessibilityLabel={`${g.title}, ${g.list.length} seans`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[s.body, { fontWeight: '700', color: colors.text }]}>{g.title} <Text style={{ fontWeight: '500', color: colors.muted }}>· {g.list.length}</Text></Text>

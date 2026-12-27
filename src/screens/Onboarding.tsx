@@ -12,6 +12,7 @@ import { useLayout } from '../lib/layout';
 import { FamilySeesPage } from './HelpSheet';
 import { Modal } from '../components/KeyboardSpace';
 import { PRINT_LABEL } from '../lib/printLabel';
+import { currentProps } from '../lib/a11y';
 
 // "Nasıl kullanılır?" turu (kullanıcı isteği 24 Kasım 2026: soru-yanıt sayfası yerine, Moyo'nun (ParentApp) tanıtımı biçiminde
 // kullanarak gösteren görsel tur: adım adım, az ve net yazı, "n / N"). Her adım uygulamanın bugünkü ekranının sade kopyasıdır;
@@ -140,7 +141,7 @@ export default function HelpTour({ visible, onClose, onSample }: {
           <View style={styles.dots}>
             {STEPS.map((s, i) => (
               <Pressable key={s.id} onPress={() => go(i)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${i + 1}. adım: ${s.title}`}
-                accessibilityState={{ selected: i === index }}>
+                {...currentProps(i === index)}>
                 <View style={[styles.dot, i === index && styles.dotOn]} />
               </Pressable>
             ))}

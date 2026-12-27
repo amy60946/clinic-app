@@ -74,7 +74,7 @@ export function StartCard({ progress: p, userId, onSample, onInvite, onReport, o
   return (
     <View style={[styles.card, !open && { paddingBottom: 16 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Pressable onPress={toggle} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: open }}
+        <Pressable onPress={toggle} hitSlop={6} accessibilityRole="button" aria-expanded={open}
           accessibilityLabel={open ? 'Başlarken: adımları gizle' : 'Başlarken: adımları göster'}
           style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 }, pressed && { opacity: 0.7 }]}>
           <Text style={[styles.cardTitle, { flexShrink: 1 }]}>Başlarken</Text>
@@ -92,7 +92,7 @@ export function StartCard({ progress: p, userId, onSample, onInvite, onReport, o
       {open && items.map((x, i) => {
         const locked = x.needs && !p.hasClient && !x.done;
         return (
-          <Pressable key={x.title} onPress={x.on} disabled={locked} accessibilityRole="button" accessibilityState={{ disabled: locked, checked: x.done }}
+          <Pressable key={x.title} onPress={x.on} disabled={locked} accessibilityRole="button" aria-disabled={locked} aria-checked={x.done}
             style={({ pressed }) => [styles.item, i > 0 && styles.line, pressed && { opacity: 0.8 }]}>
             <Ionicons name={x.done ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={x.done ? colors.ok : colors.faint} />
             <View style={{ flex: 1, gap: 2 }}>

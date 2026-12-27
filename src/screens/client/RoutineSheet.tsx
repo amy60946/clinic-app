@@ -104,7 +104,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
               {DAY_SHORT.map((d, i) => {
                 const on = draft.days.includes(i + 1);
                 return (
-                  <Pressable key={d} onPress={() => toggleDay(i + 1)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+                  <Pressable key={d} onPress={() => toggleDay(i + 1)} accessibilityRole="checkbox" aria-checked={on}
                     style={[styles.day, on && styles.dayOn]}>
                     <Text style={[styles.dayText, on && { color: colors.onInk }]}>{d}</Text>
                   </Pressable>
@@ -128,7 +128,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
           <View style={styles.list}>
             {draft.tasks.map((t, i) => (
               <View key={t.id} style={[styles.row, i > 0 && styles.rowLine]}>
-                <Pressable onPress={() => toggle(t.id)} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: t.on }}
+                <Pressable onPress={() => toggle(t.id)} hitSlop={6} accessibilityRole="checkbox" aria-checked={t.on}
                   accessibilityLabel={t.title}>
                   <Ionicons name={t.on ? 'checkbox' : 'square-outline'} size={22} color={t.on ? colors.ink : colors.faint} />
                 </Pressable>

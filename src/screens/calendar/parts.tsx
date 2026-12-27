@@ -74,7 +74,7 @@ export function Chips<T extends string | number>({ options, value, onChange, mul
     <View style={s.chips}>
       {options.map((o) => (
         <Pressable key={String(o.id)} onPress={() => onChange(o.id)} accessibilityRole={multi ? 'checkbox' : 'radio'}
-          accessibilityState={multi ? { checked: on(o.id) } : { selected: on(o.id) }}
+          aria-checked={on(o.id)}
           style={[s.opt, on(o.id) && s.optOn]}>
           <Text style={[s.optText, on(o.id) && { color: colors.onInk }]}>{o.label}</Text>
         </Pressable>

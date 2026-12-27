@@ -13,6 +13,7 @@ import type { Suggestion, SuggestionInput, RepeatKind } from '../../lib/clinic';
 import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
 import { upperTr } from '../../lib/trCase';
+import { currentProps } from '../../lib/a11y';
 
 // Uzmanın görev önerisi: ParentApp "Görev Oluştur" (şablon seçimi) + "Görev ayrıntıları" ekranlarının birebir aynısı.
 // Ebeveyn kabul edince ParentApp görevi bu alanlarla açar (ortak/sozlesme/akislar.md 5.4).
@@ -139,7 +140,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
               {categories.map((c) => {
                 const on = category === c.id;
                 return (
-                  <Pressable key={c.id} onPress={() => setCategory(c.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                  <Pressable key={c.id} onPress={() => setCategory(c.id)} accessibilityRole="radio" aria-checked={on}
                     style={[styles.catChip, on && { ...glass.ink, backgroundColor: colors.ink }]}>
                     <Text style={{ fontSize: 13, color: on ? colors.onInk : colors.text, fontWeight: on ? '700' : '500' }}>{c.emoji}  {c.label}</Text>
                   </Pressable>
@@ -277,7 +278,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
 
 function DayDot({ label, on, onPress, size }: { label: string; on: boolean; onPress: () => void; size: number }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }}
+    <Pressable accessibilityRole="button" onPress={onPress} accessibilityLabel={label} {...currentProps(on)}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', ...(on ? glass.ink : glass.control), backgroundColor: on ? colors.ink : colors.inset }}>
       <Text style={{ fontSize: label.length > 2 ? 11 : 13, fontWeight: '700', color: on ? colors.onInk : colors.text }}>{label}</Text>
     </Pressable>

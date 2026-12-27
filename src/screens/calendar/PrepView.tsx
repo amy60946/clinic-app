@@ -105,7 +105,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
           );
         })}
         {hidden > 0 && (
-          <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityState={{ expanded: more }} hitSlop={6} style={[st.more, { paddingBottom: 10, minHeight: 44 }]}>
+          <Pressable onPress={() => setMore(!more)} accessibilityRole="button" aria-expanded={more} hitSlop={6} style={[st.more, { paddingBottom: 10, minHeight: 44 }]}>
             <Text style={st.moreText}>{more ? 'Daha az göster' : `+ ${hidden} konu: değişmedi ya da az veri`}</Text>
             <Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
           </Pressable>

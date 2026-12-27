@@ -327,7 +327,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
               {WEB_VIEWS.map((o) => {
                 const on = webView === o.id;
                 return (
-                  <Pressable key={o.id} onPress={() => chooseWeb(o.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} testID={`cal-web-${o.id}`}
+                  <Pressable key={o.id} onPress={() => chooseWeb(o.id)} accessibilityRole="tab" aria-selected={on} testID={`cal-web-${o.id}`}
                     style={[L.segItem, on && L.segOn]}>
                     <Text style={{ fontSize: 14, fontWeight: on ? '600' : '500', color: on ? colors.ink : colors.muted }}>{o.label}</Text>
                   </Pressable>

@@ -413,7 +413,7 @@ function RoutinePackage({ items, onEdit }: { items: Suggestion[]; onEdit: (s: Su
   const drafts = items.filter((s) => s.status === 'draft').length;
   return (
     <View style={styles.pkg}>
-      <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.pkgHead}>
+      <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" aria-expanded={open} style={styles.pkgHead}>
         <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.ink} /></View>
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={styles.cardTitle}>{r.title} · {items.length} adım</Text>

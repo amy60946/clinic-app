@@ -20,6 +20,7 @@ import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
 import { behaviorPill } from '../../lib/behaviorPill';
 import { routineHead } from '../../lib/g1';
+import { currentProps } from '../../lib/a11y';
 
 // Konular (kullanıcı kararı 7 Aralık 2026; 6. tur "T1 → C, T2 → Evet"): hedef davranışlar ve rutinler tek listede (Gelişim › Özet),
 // satıra dokununca o konunun rapordaki bölümü alttan pencerede açılır (yana kaydırınca sıradaki konu), "İğnele" denirse konu
@@ -215,7 +216,7 @@ function Pager({ d, id, onChange }: { d: TopicData; id: string; onChange: (id: s
 
 function PinButton({ on, onPress }: { on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" {...currentProps(on)}
       accessibilityLabel={on ? 'İğneyi kaldır' : 'İğnele: bu konu her bölümde altta durur'} hitSlop={6} style={[st.pinBtn, on && st.pinOn]} testID="topic-pin">
       <Ionicons name={on ? 'pin' : 'pin-outline'} size={15} color={on ? colors.onInk : colors.ink} />
       <Text style={[st.pinText, on && { color: colors.onInk }]}>{on ? 'İğneli' : 'İğnele'}</Text>

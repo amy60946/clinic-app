@@ -76,7 +76,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
                 <Label>Ne istiyorsun?</Label>
                 <View style={{ gap: 8 }}>
                   {KVKK_KINDS.map((x) => (
-                    <Pressable key={x.kind} onPress={() => setKind(x.kind)} accessibilityRole="radio" accessibilityState={{ selected: kind === x.kind }}
+                    <Pressable key={x.kind} onPress={() => setKind(x.kind)} accessibilityRole="radio" aria-checked={kind === x.kind}
                       style={[styles.option, kind === x.kind ? glass.cardEdge : glass.card, kind === x.kind && styles.optionOn]}>
                       <Ionicons name={kind === x.kind ? 'radio-button-on' : 'radio-button-off'} size={20} color={kind === x.kind ? colors.ink : colors.faint} />
                       <Text style={[styles.optionText, { flex: 1 }]}>{x.label}</Text>

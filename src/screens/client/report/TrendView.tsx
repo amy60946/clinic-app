@@ -17,6 +17,7 @@ import { HDStrip, HDLegend } from '../../../components/HDStrip';
 import { G1Strip, G1Mark, CountToggle } from '../../../components/G1';
 import { useCountMode } from '../../../lib/countMode';
 import { countLabel, countText, weekCells } from '../../../lib/g1';
+import { currentProps } from '../../../lib/a11y';
 
 // Rapor 1 · Davranış trendi, ekran (ortak sozlesme/rapor.md §3). Uzman (u) ve aile (a) görünümü aynı modelden;
 // aile görünümünde sayı yorumu, öneri, Ayrıntı, ısı haritası ve "genelin üzerinde/altında" etiketleri yok (§6.1).
@@ -146,7 +147,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
             {u && t.strategy.choices.length > 1 && strategyPick && (
               <View style={st.chips}>
                 {t.strategy.choices.map((c) => (
-                  <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" accessibilityState={{ selected: c.id === t.strategy!.behaviorId }}
+                  <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" {...currentProps(c.id === t.strategy!.behaviorId)}
                     style={[st.chip, c.id === t.strategy!.behaviorId && st.chipOn]}>
                     <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: colors.onInk }]}>{c.title}</Text>
                   </Pressable>
@@ -241,7 +242,7 @@ function NumbersCard({ t }: { t: TrendReport }) {
   if (!tables.length) return null;
   return (
     <View style={[st.summary, { gap: 10 }]} testID="report-numbers">
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={st.foldHead}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" aria-expanded={open} style={st.foldHead}>
         <Text style={st.summaryTitle}>Sayısal özet</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
       </Pressable>
@@ -394,7 +395,7 @@ export function Details({ details, label = 'Ayrıntı' }: { details: Detail[]; l
   if (!details.length) return null;
   return (
     <View style={st.fold}>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={st.foldHead}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" aria-expanded={open} style={st.foldHead}>
         <Text style={st.foldTitle}>{label}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
       </Pressable>
@@ -491,7 +492,7 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
         return (
           <View key={l.id}>
             <Pressable onPress={() => setOpen({ ...open, [l.id]: !on })} style={st.rgRow} testID="report-routine"
-              accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={`${l.title}, ${sub}, ${say}`}>
+              accessibilityRole="button" aria-expanded={on} accessibilityLabel={`${l.title}, ${sub}, ${say}`}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={st.rgName}>{l.title}</Text>
                 <Text style={st.key}>{sub}</Text>
@@ -854,7 +855,7 @@ function StateFolds({ groups, general, focus }: { groups: KitState[]; general: n
         const sum = `${g.events} olay${best ? ` · en iyi: ${best.label} ${pctS(best.pct)}` : ''}`;
         return (
           <View key={g.label} style={st.stateRow}>
-            <Pressable onPress={() => setOpen(on ? null : g.label)} accessibilityRole="button" accessibilityState={{ expanded: on }}
+            <Pressable onPress={() => setOpen(on ? null : g.label)} accessibilityRole="button" aria-expanded={on}
               accessibilityLabel={`${g.label}, ${sum}`} style={st.stateHead}>
               <View style={{ flexShrink: 1, minWidth: 0, gap: 2 }}>
                 <Text style={st.stateName}>{g.label}</Text>

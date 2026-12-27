@@ -48,7 +48,7 @@ export function Cta({ label, onPress, busy, disabled, style, testID }: {
 }) {
   return (
     <Pressable style={[styles.cta, busy && { opacity: 0.7 }, disabled && { opacity: 0.4 }, style]} onPress={() => { tap(); onPress(); }}
-      disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }} testID={testID}>
+      disabled={busy || disabled} accessibilityRole="button" aria-disabled={!!(busy || disabled)} testID={testID}>
       {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>{label}</Text>}
     </Pressable>
   );
@@ -57,7 +57,7 @@ export function Cta({ label, onPress, busy, disabled, style, testID }: {
 // İkincil düğme: ana düğmeyle aynı yükseklik, beyaz zemin, lacivert çerçeve (yan yana iki düğme eşit genişlikte)
 export function Second({ label, onPress, busy, disabled }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean }) {
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }}
+    <Pressable onPress={() => { tap(); onPress(); }} disabled={busy || disabled} accessibilityRole="button" aria-disabled={!!(busy || disabled)}
       style={({ pressed }) => [styles.second, (disabled && !busy) && { opacity: 0.45 }, pressed && { opacity: 0.8 }]}>
       {busy ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.secondText} numberOfLines={1}>{label}</Text>}
     </Pressable>
@@ -87,7 +87,7 @@ export function Segmented<T extends string>({
   return (
     <View style={styles.seg}>
       {options.map((o) => (
-        <Pressable accessibilityRole="radio" accessibilityState={{ selected: value === o.id, checked: value === o.id }} key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} style={[styles.segItem, value === o.id && styles.segActive]}>
+        <Pressable accessibilityRole="radio" aria-checked={value === o.id} key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} style={[styles.segItem, value === o.id && styles.segActive]}>
           <Text style={{ fontSize: 13, fontWeight: value === o.id ? '700' : '500', color: value === o.id ? colors.navy : colors.muted }}>
             {o.label}
           </Text>
@@ -149,7 +149,7 @@ export function ChipBar<T extends string>({ options, value, onChange, inset = 0 
       {options.map((o) => {
         const on = o.id === value;
         return (
-          <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
+          <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" aria-selected={on}
             style={[styles.chip, on && { ...glass.ink, backgroundColor: colors.navy, borderColor: colors.navy }]}>
             {o.icon && <Ionicons name={o.icon} size={16} color={on ? colors.onInk : colors.navy} />}
             <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', color: on ? colors.onInk : colors.navy }}>{o.label}</Text>
@@ -178,7 +178,7 @@ export function InfoText({ text, detail, small }: { text: string; detail: string
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <Text style={[styles.infoText, small && styles.infoSmall]}>{text}</Text>
         <Pressable onPress={() => setOpen((v) => !v)} hitSlop={10} accessibilityRole="button"
-          accessibilityLabel={open ? 'Açıklamayı kapat' : 'Nasıl çalışır?'} accessibilityState={{ expanded: open }}>
+          accessibilityLabel={open ? 'Açıklamayı kapat' : 'Nasıl çalışır?'} aria-expanded={open}>
           <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={small ? 18 : 22} color={colors.navy} />
         </Pressable>
       </View>
@@ -201,7 +201,7 @@ export function InfoText({ text, detail, small }: { text: string; detail: string
 export function CheckRow({ checked, onToggle, children, small, label }: { checked: boolean; onToggle: () => void; children: React.ReactNode; small?: boolean; label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: small ? 8 : 10 }}>
-      <Pressable onPress={onToggle} hitSlop={12} accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label}>
+      <Pressable onPress={onToggle} hitSlop={12} accessibilityRole="checkbox" aria-checked={checked} accessibilityLabel={label}>
         <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={small ? 18 : 22} color={checked ? colors.navy : colors.muted} />
       </Pressable>
       <Text style={[styles.checkText, small && styles.checkSmall]} onPress={onToggle}>{children}</Text>

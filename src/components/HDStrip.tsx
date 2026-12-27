@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, type StyleProp, type ViewStyle } fro
 import { colors } from '../theme';
 import { tick } from '../lib/haptics';
 import { NO_VALUE_DK, stripDayText, stripValue, stripUnit, stripCaption, type BehaviorStrip } from '../lib/behaviorStrip';
+import { currentProps } from '../lib/a11y';
 
 // HD1 hedef davranış gösterimi (kullanıcı kararı 15 Aralık 2026; çizim tools/tasarim-alternatif/hd/gen.py): büyük sayı + gün şeridi.
 // Her gün bir sütun: sayımda her olay bir kutu (alttan üste, en çok 4; fazlası "+"), süre türünde sütun boyu dakika (0–30 dk sabit
@@ -53,7 +54,7 @@ export function HDStrip({ strip: s, interactive = true, style, testID }: { strip
     const on = sel === d.date;
     return (
       <Pressable key={d.date} onPress={() => { tick(); setSel(on ? null : d.date); }} accessibilityRole="button" accessibilityLabel={stripDayText(s, d)}
-        accessibilityState={{ selected: on }} hitSlop={{ top: 6, bottom: 14 }} style={[st.slot, { width: slot }]} testID="hd-cell">
+        {...currentProps(on)} hitSlop={{ top: 6, bottom: 14 }} style={[st.slot, { width: slot }]} testID="hd-cell">
         {mark}
         {on && <View style={[st.pick, { width: bar + 4 }]} />}
       </Pressable>

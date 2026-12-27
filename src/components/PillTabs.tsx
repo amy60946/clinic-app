@@ -44,7 +44,7 @@ export default function PillTabs<T extends string>({ options, value, onChange, s
   const pill = (o: PillTab<T>, grow: boolean) => {
     const on = o.id === value;
     return (
-      <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
+      <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" aria-selected={on}
         accessibilityLabel={o.count != null ? `${o.label}, ${o.count}` : o.label} hitSlop={{ top: 4, bottom: 4 }}
         onLayout={(e: LayoutChangeEvent) => { spots.current.set(o.id, { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }); }}
         style={({ pressed }) => [styles.pill, on && styles.pillOn, grow && { flexGrow: 1 }, pressed && !on && { backgroundColor: colors.inset }]}>

@@ -67,7 +67,7 @@ export default function RequestCard({ session, request, onDone }: {
           {request.options.map((o, i) => {
             const on = pick === i;
             return (
-              <Pressable key={`${o.date}-${i}`} onPress={() => { setPick(i); setTime(optionStart(o)); }} accessibilityRole="radio" accessibilityState={{ selected: on }}
+              <Pressable key={`${o.date}-${i}`} onPress={() => { setPick(i); setTime(optionStart(o)); }} accessibilityRole="radio" aria-checked={on}
                 style={({ pressed }) => [s.row, { paddingVertical: 10, borderTopWidth: i > 0 ? 1 : 0, borderTopColor: colors.line }, pressed && { opacity: 0.7 }]}>
                 <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.ink} />
                 <Text style={[s.body, { flex: 1, fontWeight: on ? '700' : '500' }]}>{optionText(o)}</Text>

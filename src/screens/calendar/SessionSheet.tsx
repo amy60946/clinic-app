@@ -18,6 +18,7 @@ import { fromISO } from '../../dates';
 import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
 import { lowerTr } from '../../lib/trCase';
+import { currentProps } from '../../lib/a11y';
 
 // Yeni seans / seansı düzelt (ortak akislar.md 20, 1). Tekrar: her hafta / iki haftada bir; aileye göster: tarih, saat, yer ve tür
 // ParentApp'te görünür, not ve gündem görünmez. Çakışma (oda / uzman) kaydı engellemez, sonradan uyarır.
@@ -134,7 +135,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
               )}
               {shown.slice(0, 30).map((c) => (
                 <Pressable accessibilityRole="button" key={c.link_id} onPress={() => { setLinkId(c.link_id); setPicking(false); if (kind === 'other') setKind('individual'); }}
-                  accessibilityState={{ selected: c.link_id === linkId }} style={[s.row, { paddingVertical: 11, paddingHorizontal: 8, borderRadius: 8 }]}>
+                  {...currentProps(c.link_id === linkId)} style={[s.row, { paddingVertical: 11, paddingHorizontal: 8, borderRadius: 8 }]}>
                   <Text style={[s.body, { flex: 1 }]}>{c.child_name}{c.parents ? <Text style={s.small}>  ·  {c.parents}</Text> : null}</Text>
                   {c.link_id === linkId && <Ionicons name="checkmark" size={18} color={colors.ink} />}
                 </Pressable>

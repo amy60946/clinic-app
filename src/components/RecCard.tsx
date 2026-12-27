@@ -45,7 +45,7 @@ export default function RecCard({ surface, rows, onHide, info, testID }: {
           </View>
           <View style={styles.actions}>
             <Pressable onPress={() => { tap(); track('rec.open', { surface, key: r.key, source: r.source, rank: i + 1 }); r.action.onPress(); }}
-              accessibilityRole={r.action.on === undefined ? 'button' : 'checkbox'} accessibilityState={r.action.on === undefined ? undefined : { checked: r.action.on }}
+              accessibilityRole={r.action.on === undefined ? 'button' : 'checkbox'} aria-checked={r.action.on}
               accessibilityLabel={r.action.a11y ?? `${r.action.label}: ${r.title}`} hitSlop={4} testID="rec-action"
               style={({ pressed }) => [styles.btn, r.action.on && styles.btnOn, pressed && { opacity: 0.8 }]}>
               {r.action.on && <Ionicons name="checkmark" size={14} color={colors.onInk} />}

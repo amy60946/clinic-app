@@ -345,7 +345,7 @@ export default function SettingsScreen({
               {APPEARANCE_OPTIONS.map((o, i) => {
                 const on = appearance === o.id;
                 return (
-                  <Pressable key={o.id} onPress={() => chooseAppearance(o.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                  <Pressable key={o.id} onPress={() => chooseAppearance(o.id)} accessibilityRole="radio" aria-checked={on}
                     accessibilityLabel={o.label} testID={`appearance-${o.id}`}
                     style={({ pressed }) => [styles.tr, pressed && { backgroundColor: colors.inset }]}>
                     <View style={[styles.trBody, i > 0 && styles.line, { paddingLeft: 0 }]}>

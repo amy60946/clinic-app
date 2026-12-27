@@ -401,7 +401,7 @@ function Tag({ icon, text, warn }: { icon: keyof typeof Ionicons.glyphMap; text:
 function Fold({ open, onToggle, title, value, sub, children }: { open: boolean; onToggle: () => void; title: string; value: string; sub?: string; children: React.ReactNode }) {
   return (
     <View style={[s.card, { padding: 0, overflow: 'hidden' }]}>
-      <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}: ${value}${sub ? `, ${sub}` : ''}`}
+      <Pressable onPress={onToggle} accessibilityRole="button" aria-expanded={open} accessibilityLabel={`${title}: ${value}${sub ? `, ${sub}` : ''}`}
         style={({ pressed }) => [s.row, { paddingHorizontal: 16, paddingVertical: 14, gap: 10 }, pressed && { opacity: 0.8 }]}>
         <Text style={[s.label, { flex: 1 }]}>{title}</Text>
         <View style={{ alignItems: 'flex-end' }}>
@@ -471,7 +471,7 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
       ) : (
         <View key={i} style={[s.row, { alignItems: 'flex-start' }]}>
           <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start' }]}
-            accessibilityRole="checkbox" accessibilityState={{ checked: a.done }}>
+            accessibilityRole="checkbox" aria-checked={a.done}>
             <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.ink} />
             <View style={{ flex: 1 }}>
               <Text style={[s.body, a.done && { color: colors.muted, textDecorationLine: 'line-through' }]}>{a.text}</Text>

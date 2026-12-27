@@ -153,7 +153,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
             <View style={styles.filter} accessibilityRole="radiogroup" accessibilityLabel="Uzmana göre süz">
               {[{ id: 'all', name: 'Hepsi' }, { id: me.id, name: 'Benim' }, ...team.filter((m) => m.id !== me.id)].map((m) => (
                 <Pressable key={m.id} onPress={() => { setWho(m.id); track('board.filter', { all: m.id === 'all' }); }} accessibilityRole="radio"
-                  accessibilityState={{ selected: who === m.id }} style={[styles.fchip, who === m.id && styles.fchipOn]}>
+                  aria-checked={who === m.id} style={[styles.fchip, who === m.id && styles.fchipOn]}>
                   <Text style={[styles.fchipText, who === m.id && { color: colors.onInk }]} numberOfLines={1}>{m.name || 'Uzman'}</Text>
                 </Pressable>
               ))}
@@ -205,7 +205,7 @@ function SectionHead({ title, count, info }: { title: string; count: number; inf
   return (
     <View style={{ gap: 4 }}>
       <Pressable onPress={() => setOpen((v) => !v)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`${title}: açıklama`}
-        accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+        aria-expanded={open} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
         <Text style={styles.secTitle}>{title} · {count}</Text>
         <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={16} color={colors.muted} />
       </Pressable>

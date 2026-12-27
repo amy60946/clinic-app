@@ -60,7 +60,7 @@ function WorkspaceSheetBody({ me, onClose }: { me: ClinicianMe; onClose: () => v
     const title = w.personal ? me.name : w.name;
     const sub = [w.personal ? 'Kendi danışanların' : roleText(w), !w.access && 'üyelik etkin değil'].filter(Boolean).join(' · ');
     return (
-      <Pressable key={w.clinic_id} onPress={() => go(w)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+      <Pressable key={w.clinic_id} onPress={() => go(w)} accessibilityRole="radio" aria-checked={on}
         accessibilityLabel={`${w.personal ? PERSONAL_LABEL : TEAM_LABEL}: ${title}. ${sub}`}
         style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.inset }]}>
         {w.personal

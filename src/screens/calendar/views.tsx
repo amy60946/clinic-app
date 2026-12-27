@@ -11,6 +11,7 @@ import {
 } from '../../lib/sessionCore';
 import { sessionTone, BLOCK_TONE, ToneBar, ToneChip, type Tone } from './parts';
 import { byText } from '../../lib/trCase';
+import { currentProps } from '../../lib/a11y';
 
 export type ViewCommon = {
   today: string; sessions: Session[]; external: OtherBlock[]; nameOf: (x: Session) => string; asks: Set<string>;
@@ -39,7 +40,7 @@ export function WeekStrip({ week, today, selected, sessions, onPick }: {
           const n = sessions.filter((x) => trDay(x.starts_at) === d && x.status !== 'postponed').length;
           const isToday = d === today, sel = selected.includes(d);
           return (
-            <Pressable key={d} onPress={() => onPick(d)} accessibilityRole="button" accessibilityState={{ selected: sel }}
+            <Pressable key={d} onPress={() => onPick(d)} accessibilityRole="button" {...currentProps(sel)}
               accessibilityLabel={`${dayTitle(d)}${isToday ? ', bugün' : ''}${n ? `, ${n} seans` : ''}`}
               style={({ pressed }) => [{ flex: 1, alignItems: 'center', gap: 4, minHeight: 44 }, pressed && { opacity: 0.7 }]}>
               <Text style={{ fontSize: 13, lineHeight: 16, color: isToday ? colors.ink : colors.muted, fontWeight: isToday ? '600' : '400' }}>{WEEKDAY_SHORT[i]}</Text>
@@ -264,7 +265,7 @@ export function MonthGrid({ grid, today, selected, sessions, nameOf, asks, onPic
             const isToday = c.day === today, sel = c.day === selected;
             const n = list.filter(countable).length;
             return (
-              <Pressable key={c.day} onPress={() => onPick(c.day)} accessibilityRole="button" accessibilityState={{ selected: sel }}
+              <Pressable key={c.day} onPress={() => onPick(c.day)} accessibilityRole="button" {...currentProps(sel)}
                 accessibilityLabel={`${dayTitle(c.day)}${isToday ? ', bugün' : ''}, ${n ? `${n} seans` : 'seans yok'}`}
                 style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [{ flex: 1, minWidth: 0, paddingHorizontal: wide ? 6 : 2, paddingTop: 4, paddingBottom: 6, gap: 3,
                   alignItems: wide ? 'stretch' : 'center' },

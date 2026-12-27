@@ -176,7 +176,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
           return (
             <View key={g.id} style={st.group}>
               {many ? (
-                <Pressable onPress={() => toggleAll(g)} style={st.groupHead} accessibilityRole="checkbox" accessibilityState={{ checked: all }}
+                <Pressable onPress={() => toggleAll(g)} style={st.groupHead} accessibilityRole="checkbox"
                   aria-checked={all} accessibilityLabel={`${g.title}: bütün adımlar`} testID="phase-step-all">
                   <Ionicons name={all ? 'checkbox' : 'square-outline'} size={22} color={all ? colors.ink : colors.muted} />
                   <View style={{ flex: 1, minWidth: 0 }}>
@@ -197,7 +197,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
                 const off = full && !on;
                 return (
                   <Pressable key={t.id} onPress={() => toggle(t.id)} disabled={off} style={[st.stepRow, off && { opacity: 0.45 }]}
-                    accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={many ? { checked: on, disabled: off } : { selected: on }}
+                    accessibilityRole={many ? 'checkbox' : 'radio'} aria-disabled={many && off}
                     aria-checked={on} accessibilityLabel={t.title} testID="phase-step">
                     <Ionicons name={many ? (on ? 'checkbox' : 'square-outline') : (on ? 'radio-button-on' : 'radio-button-off')} size={22}
                       color={on ? colors.ink : colors.muted} />
@@ -226,7 +226,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
             const on = pick === d.k;
             return (
               <Pressable key={d.k} onPress={() => choose(d.k)} style={[st.dayChip, on && st.dayChipOn]} accessibilityRole="radio"
-                accessibilityState={{ selected: on }} accessibilityLabel={d.label}>
+                aria-checked={on} accessibilityLabel={d.label}>
                 <Text style={[st.dayText, on && st.dayTextOn]}>{d.label}</Text>
               </Pressable>
             );

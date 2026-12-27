@@ -40,7 +40,7 @@ export default function TopicCard({ topic, onPress, accessory = 'forward', line 
   return (
     <View style={[flat ? null : [st.card, selected ? glass.cardEdge : glass.card], selected && st.selected, style]} testID={testID}>
       <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={topic.label}
-        accessibilityState={expanded === undefined ? undefined : { expanded }} style={press}>
+        aria-expanded={expanded} style={press}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={st.title} numberOfLines={2}>{topic.title}</Text>
           {!!topic.sub && <Text style={st.small} numberOfLines={1}>{topic.sub}</Text>}

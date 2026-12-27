@@ -68,7 +68,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
               style={({ pressed }) => [styles.btn, styles.ghost, (pressed || busy) && { opacity: 0.6 }]}>
               <Text style={styles.ghostText}>Vazgeç</Text>
             </Pressable>
-            <Pressable onPress={submit} disabled={busy || !password} accessibilityRole="button" accessibilityState={{ disabled: busy || !password }}
+            <Pressable onPress={submit} disabled={busy || !password} accessibilityRole="button" aria-disabled={busy || !password}
               style={({ pressed }) => [styles.btn, styles.danger, !password && !busy && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}>
               {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.dangerText}>Hesabı sil</Text>}
             </Pressable>

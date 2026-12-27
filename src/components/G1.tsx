@@ -4,6 +4,7 @@ import { colors, glass } from '../theme';
 import { tick } from '../lib/haptics';
 import { useCountMode, setCountMode } from '../lib/countMode';
 import type { G1Cell } from '../lib/g1';
+import { currentProps } from '../lib/a11y';
 
 // G1 mini sütun şeridi (kullanıcı kararı 15 Aralık 2026; her yerde aynı işaret: Gelişim › Özet penceresi, Rutin menüsü, rapor).
 // Hücre listesi lib/g1.ts'ten (dayCells, markCells, weekCells). Gri zemin = planlı, yeşil dolgu = onay payı, boş zemin = %0,
@@ -71,7 +72,7 @@ export function G1Strip({ cells, numbers, interactive = true, endCaption, style,
           const on = sel === c.key;
           return (
             <Pressable key={c.key} onPress={() => { tick(); setSel(on ? null : c.key); }} accessibilityRole="button" accessibilityLabel={c.label}
-              accessibilityState={{ selected: on }} hitSlop={{ top: 6, bottom: 6 }} style={box} testID="g1-cell">
+              {...currentProps(on)} hitSlop={{ top: 6, bottom: 6 }} style={box} testID="g1-cell">
               {mark}
               {on && <View style={[st.pick, { width: f.bar + 4 }]} />}
             </Pressable>
@@ -89,7 +90,7 @@ export function CountToggle({ style }: { style?: StyleProp<ViewStyle> }) {
   const mode = useCountMode();
   const item = (m: 'pct' | 'frac', text: string, label: string) => (
     <Pressable onPress={() => { if (mode !== m) { tick(); setCountMode(m); } }} accessibilityRole="radio" accessibilityLabel={label}
-      accessibilityState={{ checked: mode === m, selected: mode === m }} hitSlop={{ top: 8, bottom: 8 }} style={[st.togItem, mode === m && st.togOn]} testID={`count-${m}`}>
+      aria-checked={mode === m} hitSlop={{ top: 8, bottom: 8 }} style={[st.togItem, mode === m && st.togOn]} testID={`count-${m}`}>
       <Text style={[st.togText, mode === m && { color: colors.onInk }]}>{text}</Text>
     </Pressable>
   );

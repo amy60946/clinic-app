@@ -212,13 +212,13 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
       <View style={styles.controls}>
         <View style={styles.weekRow} accessibilityRole="radiogroup" accessibilityLabel="Dönem">
           <Pressable onPress={() => { setSel('days'); setLocked(false); track('report.trend_weeks', { weeks: 0 }); }} accessibilityRole="radio" accessibilityLabel={`Son ${dayLabel}, gün gün`}
-            accessibilityState={{ selected: mode === 'days' }} style={[styles.week, mode === 'days' && styles.weekOn]} testID="report-days">
+            aria-checked={mode === 'days'} style={[styles.week, mode === 'days' && styles.weekOn]} testID="report-days">
             <Text style={[styles.weekText, mode === 'days' && { color: colors.onInk }]}>{dayLabel}</Text>
           </Pressable>
           <View style={styles.divider} />
           {WEEK_OPTIONS.map((w) => (
             <Pressable key={w} onPress={() => { if (!weeklyOk) { setLocked(true); return; } setSel(w); track('report.trend_weeks', { weeks: w }); }}
-              accessibilityRole="radio" accessibilityLabel={`${w} hafta`} accessibilityState={{ selected: w === mode }}
+              accessibilityRole="radio" accessibilityLabel={`${w} hafta`} aria-checked={w === mode}
               accessibilityHint={weeklyOk ? undefined : `Haftalık görünüm 4 haftalık veriyle açılır, ${age?.left ?? 0} gün kaldı`}
               style={[styles.week, w === mode && styles.weekOn, !weeklyOk && styles.weekDim]} testID={`report-week-${w}`}>
               <Text style={[styles.weekText, w === mode && { color: colors.onInk }]}>{w}</Text>

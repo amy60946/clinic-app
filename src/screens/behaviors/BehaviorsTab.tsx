@@ -65,6 +65,7 @@ import { useSubmit } from '../../lib/once';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
 import { Modal } from '../../components/KeyboardSpace';
 import { byText } from '../../lib/trCase';
+import { currentProps } from '../../lib/a11y';
 
 export type { BehaviorFocus } from '../../lib/behaviorRows';
 
@@ -456,7 +457,7 @@ function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right, hint
 }) {
   return (
     <View style={[styles.row, b.archived || selected ? glass.cardEdge : glass.card, b.archived && styles.cardArchived, selected && styles.rowOn]}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={b.title} accessibilityState={{ selected }}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={b.title} {...currentProps(selected)}
         style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}>
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
           <Text style={styles.cardTitle}>{b.title}</Text>
@@ -555,7 +556,7 @@ function Fold({ title, count, preview, open, onToggle, children }: {
 }) {
   return (
     <View style={styles.fold}>
-      <Pressable onPress={onToggle} style={styles.foldHead} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}, ${count}`}>
+      <Pressable onPress={onToggle} style={styles.foldHead} accessibilityRole="button" aria-expanded={open} accessibilityLabel={`${title}, ${count}`}>
         <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.ink} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -793,7 +794,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
           {DIRECTIONS.map((d) => {
             const on = direction === d.key;
             return (
-              <Pressable key={d.key} onPress={() => setDirection(d.key)} style={[styles.opt, on && styles.optOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+              <Pressable key={d.key} onPress={() => setDirection(d.key)} style={[styles.opt, on && styles.optOn]} accessibilityRole="radio" aria-checked={on}>
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <Text style={[styles.optTitle, { flexShrink: 1 }]}>{d.label}</Text>
@@ -860,7 +861,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
             const icon = multi ? (on ? 'checkbox' : 'square-outline') : on ? 'radio-button-on' : 'radio-button-off';
             return (
               <Pressable key={t.key} onPress={() => setTypes((x) => (multi ? toggleLogType(x, t.key) : [t.key]))} style={[styles.opt, on && styles.optOn]}
-                accessibilityRole={multi ? 'checkbox' : 'radio'} accessibilityState={multi ? { checked: on } : { selected: on }}
+                accessibilityRole={multi ? 'checkbox' : 'radio'}
                 aria-checked={on}>
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -895,7 +896,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
       {!!targetToday && (logging || goalOn) && (
         <>
           <Pressable onPress={() => { if (goalOpen) setGoal(NO_TARGET); setGoalOpen(!goalOpen); }} style={[styles.toggleRow, { marginTop: 8 }]} accessibilityRole="button"
-            accessibilityState={{ expanded: goalOpen }} testID="behavior-target-toggle">
+            aria-expanded={goalOpen} testID="behavior-target-toggle">
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={styles.optTitle}>Sayısal hedef (isteğe bağlı)</Text>
               <Text style={styles.small}>Başlangıcı biliyorsan şimdi yaz. Bilmiyorsan boş bırak; üç haftalık kayıt birikince kartında hatırlatılır.</Text>
