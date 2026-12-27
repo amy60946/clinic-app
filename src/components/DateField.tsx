@@ -56,6 +56,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
     const d = toDate(mode, value);
     // çark dakikayı adıma yuvarlayarak gösterir; canlı kipte yazılı değer de aynı olsun (09:07 → 09:05)
     if (mode === 'time' && minuteInterval && minuteInterval > 1) d.setMinutes(Math.floor(d.getMinutes() / minuteInterval) * minuteInterval);
+    if (mode === 'date' && maximumDate && d > maximumDate) d.setTime(maximumDate.getTime());
     if (mode === 'date' && minimumDate && d < minimumDate) d.setTime(minimumDate.getTime());
     setDraft(d);
     // Android'de İptal eski değeri korur. Yuvarlanmış değer yalnız Tamam ile yazılır.

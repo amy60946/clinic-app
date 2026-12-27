@@ -11,6 +11,7 @@ import { buildTrend } from '../src/lib/trendCore.ts';
 import { sampleTrendInput } from '../src/lib/trendSample.ts';
 import { trendContent } from '../src/lib/trendShare.ts';
 import { buildTrendHtml } from '../src/lib/trendHtml.ts';
+import { mergeReload, isoStamp } from '../src/lib/mergeReload.ts';
 
 const T = (id, p = {}) => ({ id, title: id, emoji: '', skill: '', start_date: '2026-06-01', end_date: null, recurring: true,
   repeat_kind: 'daily', repeat_days: [], reminder: null, requires_review: true, ...p });
@@ -77,4 +78,16 @@ test('aile görünümünde yeni konu da haftalık çizilir', () => {
   const n = (h) => (h.match(/<figure class="grafik">/g) ?? []).length;
   assert.ok(n(buildTrendHtml(t, { ...o, view: 'a' })) >= t.behaviors.length);
   assert.doesNotMatch(buildTrendHtml(t, { ...o, view: 'a' }), /NaN|undefined|Bugün olmadı/);
+});
+
+test('liste okunurken canlı gelen, okunan ve silinen bildirim eski yanıtla ezilmez', () => {
+  const a = { id: 1, r: 0 }, b = { id: 2, r: 0 }, d = { id: 4, r: 0 };
+  const initial = [d, b, a];
+  const loaded = [{ ...d }, { ...b }, { ...a }];
+  assert.equal(mergeReload(loaded, initial, initial), loaded);
+  const out = mergeReload(loaded, initial, [{ id: 5, r: 0 }, { ...b, r: 1 }, a]);   // 5 geldi, 2 okundu, 4 silindi
+  assert.deepEqual(out.map((x) => [x.id, x.r]).sort(), [[1, 0], [2, 1], [5, 0]]);
+  assert.equal(isoStamp('2026-12-27 10:05:00.12+00'), '2026-12-27T10:05:00.12+00:00');
+  assert.equal(isoStamp('2026-12-27T10:05:00+00:00'), '2026-12-27T10:05:00+00:00');
+  assert.equal(isoStamp('2026-12-27'), '2026-12-27');
 });

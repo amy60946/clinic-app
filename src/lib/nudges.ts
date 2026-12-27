@@ -8,7 +8,7 @@ import { loadTrainingsFor, type Training } from './training';
 import { planNudges, NUDGE_PREFIX, type FiredNudge, type NudgeInput, type PlannedNudge } from './nudgeCore';
 import { nudgeDeviceOn, nudgePermission, requestNudgePermission, replaceNudges, type NudgePermission } from './nudgeDevice';
 import { nudgeSignal, onNudgeSignal } from './nudgeSignal';
-import { registerForPush } from './notifications';
+import { pushEnabled, setPushEnabled } from './notifications';
 import { supabase } from './supabase';
 import { track } from './track';
 
@@ -119,7 +119,7 @@ async function reconcile(ctx: NudgeContext): Promise<void> {
   // üyeliği bitmiş hesapta (ödeme duvarı) hiçbir şey planlanmaz
   const plan = hasAccess(ctx.me)
     ? planNudges(buildNudgeInput(ctx, invites, trainings, {
-      now: new Date(nowMs).toISOString(), history: st.history, enabled: await nudgesEnabled(uid), pausedUntil: st.pausedUntil,
+      now: new Date(nowMs).toISOString(), history: st.history, enabled: (await nudgesEnabled(uid)) && (await pushEnabled()), pausedUntil: st.pausedUntil,
     }))
     : { nudges: [], pauseUntil: st.pausedUntil, pauseStarted: false, holdout: false };
   await replaceNudges(plan.nudges, { clinic_id: ctx.me.clinic_id });
@@ -216,7 +216,7 @@ export const devicePermission = (): Promise<NudgePermission> => nudgePermission(
 // sistem izin penceresi; izin verilirse cihaz anahtarı kaydedilir (sunucu bildirimleri) ve plan kurulur
 export async function enableNotifications(): Promise<NudgePermission> {
   const s = await requestNudgePermission();
-  if (s === 'granted') { registerForPush().catch(() => {}); nudgeSignal(); }
+  if (s === 'granted') setPushEnabled(true).catch(() => {});   // zildeki anahtar kapalıysa o da açılır; plan yeniden kurulur
   return s;
 }
 

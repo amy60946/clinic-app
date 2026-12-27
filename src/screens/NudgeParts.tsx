@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../theme';
 import { Card, Toggle, SmallButton } from '../components/ui';
 import { readServerTips, writeServerTips, nudgeDeviceOn, nudgesEnabled, setNudgesEnabled, devicePermission, enableNotifications, primerAnswered, type NudgePermission } from '../lib/nudges';
+import { pushEnabled } from '../lib/notifications';
 import { Modal } from '../components/KeyboardSpace';
 
 // Hatırlatmaların iki arayüz parçası (uzaktan ayar bayrağı `lifecycle_nudges`; docs/arastirma/bildirim-benchmark.md M3, 5.9):
@@ -74,9 +75,11 @@ function ServerTips() {
 export function NudgeSettings({ userId }: { userId: string }) {
   const [on, setOn] = useState(true);
   const [perm, setPerm] = useState<NudgePermission | null>(null);
+  const [push, setPush] = useState(true);   // zildeki "Cihaza bildirim gönder" anahtarı
   useEffect(() => {
     if (!nudgeDeviceOn) return;
     let live = true;
+    pushEnabled().then((v) => { if (live) setPush(v); }).catch(() => {});
     nudgesEnabled(userId).then((v) => { if (live) setOn(v); });
     devicePermission().then((v) => { if (live) setPerm(v); });
     return () => { live = false; };
@@ -88,6 +91,7 @@ export function NudgeSettings({ userId }: { userId: string }) {
     primerAnswered(userId);
     const r = await enableNotifications();
     setPerm(r);
+    if (r === 'granted') setPush(true);
     if (r === 'denied') DENIED();
   };
   return (
@@ -99,9 +103,9 @@ export function NudgeSettings({ userId }: { userId: string }) {
           <Toggle value={on} onChange={toggle} />
         </View>
         <Text style={styles.small}>{QUIET_TEXT}</Text>
-        {perm !== null && perm !== 'granted' && (
+        {perm !== null && (perm !== 'granted' || !push) && (
           <View style={styles.perm}>
-            <Text style={[styles.small, { flex: 1 }]}>Bu cihazda bildirim izni yok; hatırlatmalar gelmez.</Text>
+            <Text style={[styles.small, { flex: 1 }]}>{perm === 'granted' ? 'Bu cihazda bildirimler kapalı; hatırlatmalar gelmez.' : 'Bu cihazda bildirim izni yok; hatırlatmalar gelmez.'}</Text>
             <SmallButton label="Bildirimleri aç" onPress={allow} />
           </View>
         )}

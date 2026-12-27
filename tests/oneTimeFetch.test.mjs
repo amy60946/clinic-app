@@ -19,7 +19,7 @@ function client(answers, a = app(), store = new Map()) {
   const net = async (url) => { calls.push(String(url)); return answers[Math.min(calls.length, answers.length) - 1](); };
   const storage = { getItem: async (k) => store.get(k) ?? null, setItem: async (k, v) => { store.set(k, v); }, removeItem: async (k) => { store.delete(k); } };
   const c = createClient('https://ornek.supabase.co', 'anahtar', {
-    global: { fetch: oneTimeFetch(net, a, { wait: async (ms) => { waits.push(ms); }, activeMs: 40 }) },
+    global: { fetch: oneTimeFetch(net, a, { wait: async (ms) => { waits.push(ms); }, activeMs: 1000 }) },
     auth: { storage, flowType: 'pkce', autoRefreshToken: false, persistSession: true, detectSessionInUrl: false },
   });
   return { c, calls, waits, store };

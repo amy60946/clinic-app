@@ -178,10 +178,10 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
 
           <FieldLabel>Tarih ve saat</FieldLabel>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <View style={[{ flexGrow: 1, minWidth: 250 }, webField]}>
+            <View style={[dateCol, webField]}>
               <DateField mode="date" live value={day} minimumDate={minDay} format={longDay} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" />
             </View>
-            <View style={[{ flexGrow: 1, minWidth: 250 }, webField]}>
+            <View style={[dateCol, webField]}>
               <DateField mode="time" live minuteInterval={5} value={timeOk ? time : undefined} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" />
             </View>
           </View>
@@ -252,6 +252,8 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
 }
 
 // web'de tarih / saat alanı çerçevesiz geldiği için çerçeveyi sarmalayan verir; telefonda alanın kendi çerçevesi var
+// iPhone ve iPad'de çark alanın içinde açılır, yarım sütuna sığmaz (yıl kesilir): alanlar hep alt alta
+const dateCol = Platform.OS === 'ios' ? { width: '100%' as const } : { flexGrow: 1, minWidth: 250 };
 const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const } : null;
 
 // Bir sonraki tam saat (Türkiye), en erken 09:00
