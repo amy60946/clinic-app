@@ -8,8 +8,7 @@ import { colors, radius, pageBg } from '../theme';
 import { IconButton } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
 import { inWorkspace } from '../lib/notificationTap';
-import { nudgePermission } from '../lib/nudgeDevice';
-import { AppNotification, notificationChildren, pushEnabled, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
+import { AppNotification, notificationChildren, pushEnabled, pushPermission, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
 import { coverScreen } from '../lib/errorLog';
 import { track, trackCover } from '../lib/track';
 import { Modal } from '../components/KeyboardSpace';
@@ -70,7 +69,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
   // Telefonun izni kapalıysa anahtar açık görünmez
   useEffect(() => {
     if (Platform.OS !== 'ios' || !visible) return;
-    Promise.all([pushEnabled(), nudgePermission()]).then(([on, p]) => setPush(on && p !== 'denied')).catch(() => {});
+    Promise.all([pushEnabled(), pushPermission()]).then(([on, p]) => setPush(on && p !== 'denied')).catch(() => {});
   }, [visible]);
 
   const list = childId ? items.filter((n) => notificationChildren(n).includes(childId) && inWorkspace(n, clinicId)) : items;

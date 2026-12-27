@@ -32,24 +32,23 @@ export type SheetInvite = NewInvite & {
 // sent: bu davete en az bir e-posta gitti · text: son denemenin uyarısı (ör. 60 sn dolmadı)
 type Mail = { sent: boolean; text: string };
 
-export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
+export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onPremium }: {
   visible: boolean; onClose: () => void; clinicId: string; clinicianName: string; existing?: SheetInvite | null;
   workspaceName?: string; blocked?: boolean;   // çalışma alanı (ortak akislar.md 21): davet o alana gider; sahip kapattıysa üye gönderemez
-  onSent?: () => void;                         // yeni davet oluşturuldu (pencere kapanınca bildirim izni açıklaması için)
   onPremium?: () => void;                      // ücretsiz planda sınırdan sonraki aile (sunucu family_limit): pencere kapanır, üyelik ekranı açılır
 }) {
   useEffect(() => (visible ? coverScreen('invite') : undefined), [visible]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onSent={onSent} onPremium={onPremium} />}
+      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onPremium={onPremium} />}
     </Modal>
   );
 }
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
-function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
-  onClose: () => void; clinicId: string; clinicianName: string; existing: SheetInvite | null; workspaceName?: string; blocked?: boolean; onSent?: () => void;
+function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onPremium }: {
+  onClose: () => void; clinicId: string; clinicianName: string; existing: SheetInvite | null; workspaceName?: string; blocked?: boolean;
   onPremium?: () => void;
 }) {
   const [inv, setInv] = useState<SheetInvite | null>(existing);
@@ -86,7 +85,6 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
       setInv({ ...r, parent_name: who, parent_email: to.toLowerCase(),
         child_name: r.childSaved ? childName.trim() || null : null, child_age_group: r.childSaved ? age : null });
       track('invite.family', { email: true, link: !!r.token, child: !!childName.trim() || !!age });
-      onSent?.();
       if (!r.childSaved && (childName.trim() || age)) {
         Alert.alert('Çocuk bilgisi kaydedilmedi', 'Sunucu güncellemesi beklendiği için davete çocuğun adı ve yaş grubu eklenemedi. Davet yine geçerli; ebeveyn çocuğu kendisi ekler.');
       }

@@ -53,7 +53,7 @@ export default function SettingsScreen({
   initialPage = null, invites, onInvites, onPage,
 }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; legalOn: boolean;
-  nudges?: boolean;   // yerel veya sunucu hatırlatmaları açık
+  nudges?: boolean;   // hatırlatmalar açık (lib/nudgeCore.ts)
   onBack: () => void; onChanged: () => void; onPlans: () => void; onOpenClient: (c: Client) => void; onSample: () => void;
   onLegal: () => void; onGuide: () => void; onLogout: () => void; onDelete: () => void; onLeft: () => void;
   initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)
@@ -303,7 +303,7 @@ export default function SettingsScreen({
       case 'notifications':
         return (
           <>
-            {notifOn && <NudgeSettings userId={me.id} />}
+            {notifOn && <NudgeSettings />}
             {/* Tanıtım e-postası izni bildirim tercihi değildir: ayrı kart, metni sunucudan (ortak akislar.md 34) */}
             {promo.consent && (
               <Card style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>

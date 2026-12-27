@@ -96,7 +96,6 @@ export const endIso = (s: Pick<Session, 'starts_at' | 'duration_min'>) => new Da
 export const weekdayOf = (day: string) => ((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;   // ISO 1 = Pazartesi
 export const mondayOfDay = (day: string) => addDay(day, 1 - weekdayOf(day));
 export const timeRange = (s: Pick<Session, 'starts_at' | 'duration_min'>) => `${trTime(s.starts_at)}–${trTime(endIso(s))}`;
-export const hhmmToMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
 export const minToHhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 /* ---------- Gün düzeni: çakışan seanslar yan yana sütunlara ---------- */

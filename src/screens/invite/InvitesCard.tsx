@@ -27,7 +27,7 @@ const TONE: Record<string, { bg: string; fg: string }> = {
 
 let lastOpenKey = 0;
 
-export default function InvitesCard({ me, team, part, reloadKey, openKey, openCode, onChanged, onCount, onItems, onInviteSent, onOpenList, canInvite = true, onPremium, compact }: {
+export default function InvitesCard({ me, team, part, reloadKey, openKey, openCode, onChanged, onCount, onItems, onOpenList, canInvite = true, onPremium, compact }: {
   me: ClinicianMe; team: Member[]; reloadKey?: number; openKey?: number; onChanged: () => void;
   compact?: boolean;   // Moyo Mercek: 8 (30112026): kart yok; davet başlıktaki yuvarlak düğmeden (openKey), burada yalnız bekleyen davet satırı
   part: 'invite' | 'list';         // invite: ana ekrandaki davet kartı · list: Ayarlar'daki Davetlerim
@@ -37,7 +37,6 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
   onCount?: (n: number) => void;   // ana ekrandaki "Başlarken": ilk davet gönderildi mi
   openCode?: string | null;        // openKey ile birlikte: yeni davet yerine bu (açık) davetin penceresi ("süresi doluyor" hatırlatması)
   onItems?: (list: FamilyInvite[] | null) => void;   // yüklenen liste (hatırlatma planı aynı listeyi kullanır, yeniden okumaz)
-  onInviteSent?: () => void;       // yeni davet gönderildi ve pencere kapandı (bildirim izni açıklaması)
 }) {
   // Önce eldeki liste, arkada yenileme ("Moyo Mercek: G2"): ana ekrana dönünce kart beklemeden çizilir; ana ekranın hatırlatma
   // planı aynı okumayı kullanır. undefined: henüz okunmadı · null: sunucuda yok ya da okunamadı (eski davranış)
@@ -52,7 +51,6 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
   // dışarıdan aç (karşılama anketi, "Başlarken", örnek aile turu). Her istek bir kez: kart yeniden yüklenince
   // (danışandan ana ekrana dönüş) aynı anahtarla pencere tekrar açılmaz
   const [wantCode, setWantCode] = useState<string | null>(null);
-  const sent = useRef(false);
   useEffect(() => {
     if (!openKey || openKey <= lastOpenKey) return;
     lastOpenKey = openKey;
@@ -200,11 +198,7 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
       <InviteSheet visible={sheet.open} existing={sheet.existing} onPremium={onPremium} clinicId={me.clinic_id} clinicianName={[me.name, me.title].filter(Boolean).join(', ')}
         workspaceName={(me.workspaces ?? 1) > 1 ? (me.personal ? 'bireysel hesabın' : me.clinic) : undefined}
         blocked={me.role === 'member' && me.members_can_invite === false}
-        onSent={() => { sent.current = true; }}
-        onClose={() => {
-          setSheet({ open: false }); load(); onChanged();
-          if (sent.current) { sent.current = false; onInviteSent?.(); }
-        }} />
+        onClose={() => { setSheet({ open: false }); load(); onChanged(); }} />
     </>
   );
 }

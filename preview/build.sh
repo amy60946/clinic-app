@@ -15,9 +15,8 @@ cp "$ROOT/preview/demo-supabase.ts" "$WORK/src/lib/supabase.ts"
 cp "$ROOT/preview/demo-sessions.ts" "$WORK/src/lib/demo-sessions.ts"
 cp "$ROOT/preview/demo-training.ts" "$WORK/src/lib/demo-training.ts"
 cp "$ROOT/preview/demo-behaviors.ts" "$WORK/src/lib/demo-behaviors.ts"
-# Deneme mağazası (App Store aboneliği durumu taklidi) ve deneme cihazı (yerel bildirim planı tarayıcı deposuna): cancel_flow / lifecycle_nudges
+# Deneme mağazası (üyelik ekranının iPhone görünümü)
 cp "$ROOT/preview/demo-store.ts" "$WORK/src/lib/store.ts"
-cp "$ROOT/preview/demo-nudge-device.ts" "$WORK/src/lib/nudgeDevice.web.ts"
 cp "$ROOT/preview/demo-google.ts" "$WORK/src/lib/googleAuth.ts"
 
 echo "› Tip kontrolü"
