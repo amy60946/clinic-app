@@ -738,7 +738,7 @@ class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
         else rows.push(r);
       }
     }
-    if (this.op === 'update') rows.filter(hit).forEach((r) => Object.assign(r, this.payload));
+    if (this.op === 'update') { inserted = rows.filter(hit); inserted.forEach((r) => Object.assign(r, this.payload)); }   // .select() istenirse düzelen satırlar döner
     if (this.op === 'delete') {
       const removed = rows.filter(hit);
       db[this.table] = rows.filter((r) => !hit(r));
@@ -1536,7 +1536,7 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     const ps = args.p_period_start ?? null, pe = args.p_period_end ?? null;
     if ((ps === null) !== (pe === null) || (ps && ps > pe)) return fail('Rapor dönemi geçersiz', 'period_invalid');
     const c = args.p_content;
-    if (!c || c.v !== 1 || !Array.isArray(c.sections) || c.sections.length < 1 || c.sections.length > 40) return fail('Rapor içeriği geçersiz', 'content_invalid');
+    if (!c || ![1, 2].includes(c.v) || !Array.isArray(c.sections) || c.sections.length < 1 || c.sections.length > 40) return fail('Rapor içeriği geçersiz', 'content_invalid');
     if (new TextEncoder().encode(JSON.stringify(c)).length > 262144) return fail('Rapor çok büyük (en çok 256 KB)', 'content_too_large');
     const since = Date.now() - 864e5;
     if (db.clinic_shared_reports.filter((r: Row) => r.link_id === l.id && Date.parse(r.created_at) > since).length >= 20) {

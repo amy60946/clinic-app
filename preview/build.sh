@@ -24,7 +24,7 @@ echo "› Tip kontrolü"
 echo "› Web paketi"
 # Yasal metin bağlantıları gerçek `legal` işlevini açar (herkese açık taslak metinler; deneme verisi değil)
 (cd "$WORK" && CI=1 EXPO_PUBLIC_LEGAL_URL=https://uhelhxqgpcjemadhsifx.supabase.co/functions/v1/legal \
-  npx expo export --clear --platform web --output-dir dist >/dev/null)
+  npx expo export --clear --platform web ${SOURCE_MAPS:+--source-maps} --output-dir dist >/dev/null)   # SOURCE_MAPS=1: işlev kapsaması (tools/qa/coverage.js)
 
 echo "› Paketleniyor"
 node "$ROOT/preview/pack.js" "$WORK/dist" "$ROOT/preview/out"
