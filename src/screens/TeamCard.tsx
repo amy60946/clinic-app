@@ -41,7 +41,7 @@ export function PersonalCodeCard({ compact }: { compact?: boolean }) {
     <Card style={{ gap: 8 }}>
       <View style={styles.codeRow}>
         <Text style={styles.code} selectable>{code ?? '········'}</Text>
-        <Pressable onPress={copy} accessibilityLabel="Kodu kopyala" hitSlop={8} style={styles.iconBtn}>
+        <Pressable accessibilityRole="button" onPress={copy} accessibilityLabel="Kodu kopyala" hitSlop={8} style={styles.iconBtn}>
           <Ionicons name="copy-outline" size={18} color={colors.ink} />
         </Pressable>
         {Platform.OS === 'web' ? (
@@ -51,14 +51,14 @@ export function PersonalCodeCard({ compact }: { compact?: boolean }) {
             </Pressable>
           )
         ) : (
-          <Pressable onPress={share} accessibilityLabel="Kodu paylaş" hitSlop={8} style={styles.iconBtn}>
+          <Pressable accessibilityRole="button" onPress={share} accessibilityLabel="Kodu paylaş" hitSlop={8} style={styles.iconBtn}>
             <Ionicons name="share-outline" size={18} color={colors.ink} />
           </Pressable>
         )}
       </View>
       <Text style={styles.small}>Bir klinikle çalışacaksan bu kodu klinik sahibine ver. Seni ekibine eklemek istediğinde onay sana gelir.</Text>
       {!compact && (
-        <Pressable onPress={rotate} hitSlop={8} style={{ alignSelf: 'flex-start' }} disabled={busy}>
+        <Pressable accessibilityRole="button" onPress={rotate} hitSlop={8} style={{ alignSelf: 'flex-start' }} disabled={busy}>
           <Text style={styles.link}>{busy ? 'Yenileniyor…' : 'Kodu yenile'}</Text>
         </Pressable>
       )}
@@ -143,7 +143,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
             </Text>
             <Text style={[styles.badge, m.role === 'owner' && styles.badgeOwner]}>{m.role === 'owner' ? 'Sahip' : 'Ekip üyesi'}</Text>
             {owner && m.role !== 'owner' && (
-              <Pressable onPress={() => remove(m)} accessibilityLabel={`${m.name} ekipten çıkar`} hitSlop={8}>
+              <Pressable accessibilityRole="button" onPress={() => remove(m)} accessibilityLabel={`${m.name} ekipten çıkar`} hitSlop={8}>
                 <Text style={[styles.link, { fontSize: 12, color: colors.danger }]}>Çıkar</Text>
               </Pressable>
             )}
@@ -155,7 +155,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
               {r.name || 'Uzman'}{r.title ? ` · ${r.title}` : ''}
             </Text>
             <Text style={styles.badge}>{`Onay bekliyor · ${daysTo(r.expires_at)} gün kaldı`}</Text>
-            <Pressable onPress={() => cancel(r.id)} accessibilityLabel="İsteği geri çek" hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => cancel(r.id)} accessibilityLabel="İsteği geri çek" hitSlop={8}>
               <Ionicons name="close-circle-outline" size={18} color={colors.muted} />
             </Pressable>
           </View>
@@ -180,7 +180,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
             )}
           </View>
         ) : (
-          <Pressable onPress={onUpgrade} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+          <Pressable accessibilityRole="button" onPress={onUpgrade} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
             <Text style={styles.link}>{seats <= 1 ? 'Bu pakette ekip yok. Klinik paketine geç (10 uzmana kadar)' : 'Koltuklar dolu. Paketleri gör'}</Text>
           </Pressable>
         ))}
@@ -195,7 +195,7 @@ export default function TeamCard({ me, team: initial, onChanged, onUpgrade, onLe
           </View>
         )}
         {!owner && (
-          <Pressable onPress={leave} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+          <Pressable accessibilityRole="button" onPress={leave} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
             <Text style={[styles.link, { color: colors.danger }]}>Bu klinikten ayrıl</Text>
           </Pressable>
         )}

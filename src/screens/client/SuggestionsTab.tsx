@@ -351,7 +351,7 @@ function SuggestionCard({ s, onEdit }: { s: Suggestion; onEdit: () => void }) {
             const st = STATUS[s.status] ?? STATUS.pending;
             const pending = s.status === 'pending' || s.status === 'draft';
             return (
-              <Pressable key={s.id} disabled={!pending} onPress={onEdit}
+              <Pressable accessibilityRole="button" key={s.id} disabled={!pending} onPress={onEdit}
                 accessibilityHint={pending ? 'Öneriyi düzenle' : undefined} style={styles.card}>
                 <Text style={{ fontSize: 22 }}>{s.emoji}</Text>
                 <View style={{ flex: 1, gap: 5 }}>
@@ -424,7 +424,7 @@ function RoutinePackage({ items, onEdit }: { items: Suggestion[]; onEdit: (s: Su
       {open && items.map((s) => {
         const st = STATUS[s.status] ?? STATUS.pending;
         return (
-          <Pressable key={s.id} disabled={s.status !== 'pending' && s.status !== 'draft'} onPress={() => onEdit(s)} style={styles.pkgRow}
+          <Pressable accessibilityRole="button" key={s.id} disabled={s.status !== 'pending' && s.status !== 'draft'} onPress={() => onEdit(s)} style={styles.pkgRow}
             accessibilityHint={s.status === 'pending' || s.status === 'draft' ? 'Öneriyi düzenle' : undefined}>
             <Text style={styles.pkgTime}>{s.reminder ?? ''}</Text>
             <Text style={{ fontSize: 18 }}>{s.emoji}</Text>

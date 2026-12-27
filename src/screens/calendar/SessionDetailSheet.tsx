@@ -421,7 +421,7 @@ function Note({ label, value, onChange, placeholder }: { label: string; value: s
   return (
     <View style={{ marginTop: 6 }}>
       <Text style={[s.small, { fontWeight: '700', marginBottom: 4 }]}>{label}</Text>
-      <TextInput value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
+      <TextInput accessibilityLabel={label} value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
         style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: colors.card, borderColor: colors.privateEdge }]} />
     </View>
   );
@@ -485,7 +485,7 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
         </View>
       )))}
       <View style={s.row}>
-        <TextInput value={own} onChangeText={setOwn} placeholder="Madde ekle…" placeholderTextColor={colors.muted} style={[s.input, { flex: 1 }]} maxLength={160}
+        <TextInput accessibilityLabel="Gündem maddesi ekle" value={own} onChangeText={setOwn} placeholder="Madde ekle…" placeholderTextColor={colors.muted} style={[s.input, { flex: 1 }]} maxLength={160}
           onSubmitEditing={add} returnKeyType="done" />
         <SmallButton label="Ekle" onPress={add} />
       </View>

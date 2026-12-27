@@ -84,7 +84,7 @@ function ActionMenu({ spec, onClose }: { spec: Open | null; onClose: () => void 
   );
   return (
     <Modal visible={!!spec} transparent animationType="fade" onRequestClose={onClose} onDismiss={run} statusBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Kapat" />
+      <Pressable accessibilityRole="button" style={styles.backdrop} onPress={onClose} accessibilityLabel="Kapat" />
       {wide ? (
         <View style={[styles.pop, { width: W }, pos]} onLayout={(e) => setH(e.nativeEvent.layout.height)} accessibilityRole="menu">
           {head}

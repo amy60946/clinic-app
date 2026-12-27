@@ -101,7 +101,7 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
               <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
             </Pressable>
         {isOpen && (g.key === 'up' && !more ? upSplit.shown : g.list).map(({ x, rate, abc }) => (
-          <Pressable key={x.id} onPress={() => setDetail(x)} style={[s.row, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'flex-start' }]}>
+          <Pressable accessibilityRole="button" key={x.id} onPress={() => setDetail(x)} style={[s.row, { paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'flex-start' }]}>
             {/* 375 px telefonda 128 + 140 + durum çipi ekrandan taşıyordu (5 Kasım 2026) */}
             <View style={{ width: 100 }}>
               <Text style={[s.body, { fontWeight: '600' }]}>{shortDay(trDay(x.starts_at))}</Text>

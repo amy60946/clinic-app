@@ -86,7 +86,7 @@ export default function BottomSheet({ title, sub, right, onClose, children, foot
     <Modal visible transparent animationType="none" onRequestClose={close} statusBarTranslucent>
       <View style={styles.root} testID={testID}>
         <Animated.View style={[styles.scrim, { opacity: fade }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Kapat" />
+          <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Kapat" />
         </Animated.View>
         <Animated.View accessibilityViewIsModal
           style={[styles.panel, { maxWidth, maxHeight: Math.round((height - insets.top) * 0.92), minHeight: Math.round(height * 0.5), transform: [{ translateY: y }] }]}>

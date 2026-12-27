@@ -118,7 +118,7 @@ export function SampleRow({ onOpen, onHide }: { onOpen: () => void; onHide?: () 
         <Text style={styles.small}>Gerçek değil; ekranların nasıl görüneceğini gösterir</Text>
       </View>
       {onHide ? (
-        <Pressable onPress={onHide} hitSlop={10} accessibilityLabel="Örnek aileyi listeden kaldır">
+        <Pressable accessibilityRole="button" onPress={onHide} hitSlop={10} accessibilityLabel="Örnek aileyi listeden kaldır">
           <Ionicons name="close" size={18} color={colors.sampleFg} />
         </Pressable>
       ) : <Ionicons name="chevron-forward" size={18} color={colors.sampleFg} />}

@@ -130,7 +130,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
                   <Ionicons name={t.on ? 'checkbox' : 'square-outline'} size={22} color={t.on ? colors.ink : colors.faint} />
                 </Pressable>
                 {editing?.id === t.id ? (
-                  <TextInput value={editing.text} onChangeText={(x) => setEditing({ id: t.id, text: x })} onBlur={saveTime} onSubmitEditing={saveTime}
+                  <TextInput accessibilityLabel="Adımın saati" value={editing.text} onChangeText={(x) => setEditing({ id: t.id, text: x })} onBlur={saveTime} onSubmitEditing={saveTime}
                     autoFocus maxLength={5} keyboardType="numbers-and-punctuation" placeholder="07:30" style={styles.timeInput} />
                 ) : (
                   <Pressable onPress={() => setEditing({ id: t.id, text: t.time })} accessibilityRole="button" accessibilityLabel={`${t.title} saati`}
@@ -139,7 +139,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
                   </Pressable>
                 )}
                 <Text style={{ fontSize: 20 }}>{t.emoji}</Text>
-                <Pressable onPress={() => toggle(t.id)} style={{ flex: 1, gap: 3 }}>
+                <Pressable accessibilityRole="button" onPress={() => toggle(t.id)} style={{ flex: 1, gap: 3 }}>
                   <Text style={[styles.task, !t.on && { color: colors.muted }]}>{t.title}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <DifficultyBadge d={t.difficulty} coins={t.coins} />

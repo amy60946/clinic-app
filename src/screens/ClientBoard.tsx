@@ -139,7 +139,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
           {clients.length > 3 && (
             <View style={styles.search}>
               <Ionicons name="search" size={18} color={colors.muted} />
-              <TextInput value={q} onChangeText={setQ} placeholder="Çocuk ya da ebeveyn adı ara" placeholderTextColor={colors.muted}
+              <TextInput accessibilityLabel="Çocuk ya da ebeveyn adı ara" value={q} onChangeText={setQ} placeholder="Çocuk ya da ebeveyn adı ara" placeholderTextColor={colors.muted}
                 style={{ flex: 1, fontSize: 15, color: colors.text }} autoCorrect={false} />
             </View>
           )}

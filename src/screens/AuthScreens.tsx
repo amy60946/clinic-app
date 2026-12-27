@@ -33,7 +33,7 @@ function Layout({ title, subtitle, onBack, children }: {
           <View style={styles.column}>
             <View style={{ height: 44, justifyContent: 'center' }}>
               {onBack && (
-                <Pressable onPress={onBack} accessibilityLabel="Geri" hitSlop={8} style={styles.back}>
+                <Pressable accessibilityRole="button" onPress={onBack} accessibilityLabel="Geri" hitSlop={8} style={styles.back}>
                   <Ionicons name="chevron-back" size={20} color={colors.ink} />
                 </Pressable>
               )}
@@ -149,7 +149,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
         autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Input value={password} onChangeText={setPassword} placeholder="Şifre" secure
         autoComplete="current-password" textContentType="password" onSubmitEditing={submit} />
-      <Pressable onPress={() => go('forgot', email)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+      <Pressable accessibilityRole="button" onPress={() => go('forgot', email)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
         <Text style={styles.small}>Şifremi unuttum</Text>
       </Pressable>
       <Cta label="Giriş yap" onPress={submit} busy={busy} />

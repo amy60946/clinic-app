@@ -61,7 +61,7 @@ export default function AbcVoice({ path, durationMs, compact }: { path: string; 
   }
   return (
     <View style={styles.wrap}>
-      <Pressable onPress={toggle} hitSlop={8} disabled={!uri} style={styles.btn}
+      <Pressable accessibilityRole="button" onPress={toggle} hitSlop={8} disabled={!uri} style={styles.btn}
         accessibilityLabel={label}>
         {uri ? <Ionicons name={status.playing ? 'pause' : 'play'} size={18} color={colors.onInk} /> : <ActivityIndicator color={colors.onInk} size="small" />}
       </Pressable>

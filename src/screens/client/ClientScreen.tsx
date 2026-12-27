@@ -576,7 +576,7 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
           </View>
           <ScrollView style={{ maxHeight: 420 }}>
             {clients.map((c) => (
-              <Pressable key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, (pressed || c.link_id === current) && { backgroundColor: colors.inset }]}>
+              <Pressable accessibilityRole="button" key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, (pressed || c.link_id === current) && { backgroundColor: colors.inset }]}>
                 <Text style={[styles.navText, c.link_id === current && { fontWeight: '600' }]} numberOfLines={1}>
                   {c.child_name || 'Adsız'}
                 </Text>

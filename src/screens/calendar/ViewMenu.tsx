@@ -61,7 +61,7 @@ export function ViewSwitcher({ view, onPick, onSettings }: { view: PhoneView; on
         </Svg>
       </Pressable>
       <Modal visible={!!at} transparent animationType="fade" onRequestClose={close} onDismiss={run} statusBarTranslucent>
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Menüyü kapat" />
+        <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Menüyü kapat" />
         {!!at && (
           <View style={[st.pop, { width: Math.min(W, width - 16), right, top: at.y + at.h + 8 }]} accessibilityRole="menu">
             {PHONE_VIEWS.map((v) => {

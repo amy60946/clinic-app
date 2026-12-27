@@ -554,12 +554,12 @@ export default function HomeScreen() {
   const legalOn = Array.isArray(legal);
   const accountLinks = (
     <View style={styles.accountLinks}>
-      {legalOn && <Pressable onPress={() => setLegalOpen('docs')} hitSlop={8}><Text style={styles.link}>Yasal ve gizlilik</Text></Pressable>}
+      {legalOn && <Pressable accessibilityRole="button" onPress={() => setLegalOpen('docs')} hitSlop={8}><Text style={styles.link}>Yasal ve gizlilik</Text></Pressable>}
       {state.kind === 'ready' && (state.me.workspaces ?? 1) > 1 && (
-        <Pressable onPress={() => setWsOpen(true)} hitSlop={8}><Text style={styles.link}>Hesap değiştir</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setWsOpen(true)} hitSlop={8}><Text style={styles.link}>Hesap değiştir</Text></Pressable>
       )}
-      <Pressable onPress={logout} hitSlop={8}><Text style={styles.link}>Çıkış yap</Text></Pressable>
-      <Pressable onPress={removeAccount} hitSlop={8}><Text style={[styles.link, { color: colors.danger }]}>Hesabı sil</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={logout} hitSlop={8}><Text style={styles.link}>Çıkış yap</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={removeAccount} hitSlop={8}><Text style={[styles.link, { color: colors.danger }]}>Hesabı sil</Text></Pressable>
     </View>
   );
   const wsSheet = state.kind === 'ready' && state.me.workspaces !== undefined

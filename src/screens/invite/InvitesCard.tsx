@@ -170,7 +170,7 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
             })}
           </View>
           {items.length > 4 && (
-            <Pressable onPress={() => setAll((v) => !v)} hitSlop={8} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
+            <Pressable accessibilityRole="button" onPress={() => setAll((v) => !v)} hitSlop={8} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
               <Text style={styles.link}>{all ? 'Daha az göster' : `Tümünü göster (${items.length})`}</Text>
             </Pressable>
           )}

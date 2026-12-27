@@ -126,14 +126,14 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
           ) : picking ? (
             <View style={[s.card, { padding: 8, gap: 2 }]}>
               {clients.length > 5 && (
-                <TextInput value={q} onChangeText={setQ} placeholder="Ara" placeholderTextColor={colors.muted} style={[s.input, { marginBottom: 4 }]} />
+                <TextInput accessibilityLabel="Danışan ara" value={q} onChangeText={setQ} placeholder="Ara" placeholderTextColor={colors.muted} style={[s.input, { marginBottom: 4 }]} />
               )}
               {shown.slice(0, 30).map((c) => (
-                <Pressable key={c.link_id} onPress={() => { setLinkId(c.link_id); setPicking(false); }} style={{ paddingVertical: 9, paddingHorizontal: 8, borderRadius: 8 }}>
+                <Pressable accessibilityRole="button" key={c.link_id} onPress={() => { setLinkId(c.link_id); setPicking(false); }} style={{ paddingVertical: 9, paddingHorizontal: 8, borderRadius: 8 }}>
                   <Text style={s.body}>{c.child_name}{c.parents ? <Text style={s.small}>  ·  {c.parents}</Text> : null}</Text>
                 </Pressable>
               ))}
-              <Pressable onPress={() => { setLinkId(null); setPicking(false); setKind('other'); }} style={{ paddingVertical: 9, paddingHorizontal: 8 }}>
+              <Pressable accessibilityRole="button" onPress={() => { setLinkId(null); setPicking(false); setKind('other'); }} style={{ paddingVertical: 9, paddingHorizontal: 8 }}>
                 <Text style={[s.body, { color: colors.muted }]}>Danışansız blok (toplantı, süpervizyon, yeni aile…)</Text>
               </Pressable>
             </View>
@@ -147,7 +147,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
           {!linkId && (
             <>
               <FieldLabel hint="Yalnız sende görünür">Başlık</FieldLabel>
-              <TextInput value={title} onChangeText={setTitle} maxLength={80} placeholder="Ör. Ekip toplantısı" placeholderTextColor={colors.muted} style={s.input} />
+              <TextInput accessibilityLabel="Başlık" value={title} onChangeText={setTitle} maxLength={80} placeholder="Ör. Ekip toplantısı" placeholderTextColor={colors.muted} style={s.input} />
             </>
           )}
 

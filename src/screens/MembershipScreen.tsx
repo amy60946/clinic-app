@@ -196,7 +196,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
               <Text style={styles.title}>Üyelik</Text>
             </View>
             {!blocking && onClose && (
-              <Pressable onPress={onClose} accessibilityLabel="Kapat" hitSlop={8} style={styles.iconBtn}>
+              <Pressable accessibilityRole="button" onPress={onClose} accessibilityLabel="Kapat" hitSlop={8} style={styles.iconBtn}>
                 <Ionicons name="close" size={20} color={colors.ink} />
               </Pressable>
             )}
@@ -239,7 +239,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
               {shop && prices === null && (
                 <View style={styles.notice}>
                   <Text style={[styles.body, { flex: 1 }]}>Paketler App Store'dan yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.</Text>
-                  <Pressable onPress={() => setReload((n) => n + 1)} hitSlop={8}><Text style={styles.link}>Yeniden dene</Text></Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => setReload((n) => n + 1)} hitSlop={8}><Text style={styles.link}>Yeniden dene</Text></Pressable>
                 </View>
               )}
               {ios && !store.storeEnabled && (
@@ -272,7 +272,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
               {shop && (
                 <View style={styles.links}>
                   {shop && (
-                    <Pressable onPress={restore} disabled={!!busy} hitSlop={8}>
+                    <Pressable accessibilityRole="button" onPress={restore} disabled={!!busy} hitSlop={8}>
                       <Text style={styles.link}>{syncing ? 'Üyelik açılıyor…' : busy === 'restore' ? 'Geri yükleniyor…' : 'Satın alımları geri yükle'}</Text>
                     </Pressable>
                   )}
@@ -294,10 +294,10 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
             </>
           )}
           <View style={styles.links}>
-            {ios && owner && <Pressable onPress={() => Linking.openURL(APPLE_EULA)} hitSlop={8}><Text style={styles.smallLink}>Kullanım Koşulları (EULA)</Text></Pressable>}
-            {(legalOn || ios) && <Pressable onPress={() => openLegal('sozlesme-uzman')} hitSlop={8}><Text style={styles.smallLink}>Uzman Hizmet Sözleşmesi</Text></Pressable>}
-            {(legalOn || ios) ? <Pressable onPress={() => openLegal('gizlilik')} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>
-              : !!PRIVACY_URL && <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>}
+            {ios && owner && <Pressable accessibilityRole="button" onPress={() => Linking.openURL(APPLE_EULA)} hitSlop={8}><Text style={styles.smallLink}>Kullanım Koşulları (EULA)</Text></Pressable>}
+            {(legalOn || ios) && <Pressable accessibilityRole="button" onPress={() => openLegal('sozlesme-uzman')} hitSlop={8}><Text style={styles.smallLink}>Uzman Hizmet Sözleşmesi</Text></Pressable>}
+            {(legalOn || ios) ? <Pressable accessibilityRole="button" onPress={() => openLegal('gizlilik')} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>
+              : !!PRIVACY_URL && <Pressable accessibilityRole="button" onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>}
           </View>
           {footer}
         </View>

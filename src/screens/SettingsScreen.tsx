@@ -244,7 +244,7 @@ export default function SettingsScreen({
             <Label>Adın soyadın</Label>
             <Input value={name} onChangeText={setName} placeholder="Adın soyadın" maxLength={80} autoComplete="name" />
             <Label>Unvanın</Label>
-            <Input value={title} onChangeText={setTitle} placeholder="Ör. Klinik Psikolog" maxLength={80} />
+            <Input accessibilityLabel="Unvanın" value={title} onChangeText={setTitle} placeholder="Ör. Klinik Psikolog" maxLength={80} />
             <Text style={[styles.small, { marginTop: 8 }]}>Aileler bu ad ve unvanı davet e-postasında ve Moyo › Uzmanım'da görür.</Text>
             <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
               <SmallButton label="Kaydet" onPress={saveProfile} busy={busy === 'profile'} />

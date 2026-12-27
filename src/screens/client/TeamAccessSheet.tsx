@@ -73,7 +73,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
             {client.clinician_id === me.id ? (
               <Text style={styles.cap}>Sorumlu uzman sensin.</Text>
             ) : self && (
-              <Pressable testID="responsible-me" onPress={() => makeResponsible(self)} disabled={!!busy} hitSlop={6}><Text style={styles.link}>Sorumluluğu bana al</Text></Pressable>
+              <Pressable accessibilityRole="button" testID="responsible-me" onPress={() => makeResponsible(self)} disabled={!!busy} hitSlop={6}><Text style={styles.link}>Sorumluluğu bana al</Text></Pressable>
             )}
             {others.length === 0 && <Text style={styles.cap}>Ekipte başka uzman yok. Ana ekrandaki Ekip bölümünden davet et.</Text>}
             {others.map((m) => {
@@ -86,7 +86,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
                     {responsible ? (
                       <Text style={styles.badge}>Sorumlu uzman</Text>
                     ) : on ? (
-                      <Pressable onPress={() => makeResponsible(m)} hitSlop={6}><Text style={styles.link}>Sorumlu yap</Text></Pressable>
+                      <Pressable accessibilityRole="button" onPress={() => makeResponsible(m)} hitSlop={6}><Text style={styles.link}>Sorumlu yap</Text></Pressable>
                     ) : (
                       <Text style={styles.cap}>Bu danışanı görmüyor</Text>
                     )}

@@ -27,6 +27,7 @@ export function Input({ secure, inset, ...props }: TextInputProps & { secure?: b
     <View style={[styles.inputWrap, inset && { backgroundColor: colors.inset }, focused && { borderColor: colors.ink }]}>
       <TextInput
         {...props}
+        accessibilityLabel={props.accessibilityLabel ?? props.placeholder}
         onFocus={(e) => { setFocused(true); props.onFocus?.(e); }}
         onBlur={(e) => { setFocused(false); props.onBlur?.(e); }}
         secureTextEntry={secure && hidden}
@@ -34,7 +35,7 @@ export function Input({ secure, inset, ...props }: TextInputProps & { secure?: b
         style={[styles.input, WEB_NO_OUTLINE]}
       />
       {secure && (
-        <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
+        <Pressable accessibilityRole="button" onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
           <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.muted} />
         </Pressable>
       )}
@@ -65,7 +66,7 @@ export function Second({ label, onPress, busy, disabled }: { label: string; onPr
 
 export function LinkText({ children, onPress }: { children: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 6 }}>
+    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 6 }}>
       <Text style={styles.link}>{children}</Text>
     </Pressable>
   );
@@ -86,7 +87,7 @@ export function Segmented<T extends string>({
   return (
     <View style={styles.seg}>
       {options.map((o) => (
-        <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} style={[styles.segItem, value === o.id && styles.segActive]}>
+        <Pressable accessibilityRole="radio" accessibilityState={{ selected: value === o.id, checked: value === o.id }} key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} style={[styles.segItem, value === o.id && styles.segActive]}>
           <Text style={{ fontSize: 13, fontWeight: value === o.id ? '700' : '500', color: value === o.id ? colors.navy : colors.muted }}>
             {o.label}
           </Text>
@@ -130,7 +131,7 @@ export function IconButton({ name, onPress, label, size = 20 }: {
   name: keyof typeof Ionicons.glyphMap; onPress?: (e: GestureResponderEvent) => void; label: string; size?: number;
 }) {
   return (
-    <Pressable onPress={onPress && ((e) => { tap(); onPress(e); })} accessibilityLabel={label} hitSlop={8} style={styles.iconBtn}>
+    <Pressable accessibilityRole="button" onPress={onPress && ((e) => { tap(); onPress(e); })} accessibilityLabel={label} hitSlop={8} style={styles.iconBtn}>
       <Ionicons name={name} size={size} color={colors.navy} />
     </Pressable>
   );

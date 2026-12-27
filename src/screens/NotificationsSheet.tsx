@@ -99,7 +99,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
               <Text style={styles.title}>Bildirimler</Text>
               {!!childId && <Text style={styles.cap}>{childName || 'Bu danışan'}</Text>}
             </View>
-            <Pressable onPress={() => markRead(childId ? listUnread : undefined)} disabled={!listUnread.length} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => markRead(childId ? listUnread : undefined)} disabled={!listUnread.length} hitSlop={8}>
               <Text style={[styles.link, !listUnread.length && { color: colors.faint }]}>Tümü okundu</Text>
             </Pressable>
           </View>
@@ -129,7 +129,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
               </Text>
             }
             renderItem={({ item: n }) => (
-              <Pressable onPress={() => open(n)} onLongPress={() => remove(n.id)} style={[styles.row, !n.readAt && styles.unread]}
+              <Pressable accessibilityRole="button" onPress={() => open(n)} onLongPress={() => remove(n.id)} style={[styles.row, !n.readAt && styles.unread]}
                 accessibilityHint="Dokununca ilgili sayfa açılır, uzun basınca silinir">
                 <Ionicons name={ICON[n.kind] ?? 'notifications-outline'} size={20} color={colors.ink} />
                 <View style={{ flex: 1 }}>

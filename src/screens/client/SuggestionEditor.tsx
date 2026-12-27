@@ -131,7 +131,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
         {canTitle ? (
           <>
             <Label>Adımın adı</Label>
-            <TextInput value={title} onChangeText={setTitle} placeholder="Örn. Çantanı hazırla" placeholderTextColor={colors.muted}
+            <TextInput accessibilityLabel="Adımın adı" value={title} onChangeText={setTitle} placeholder="Örn. Çantanı hazırla" placeholderTextColor={colors.muted}
               style={styles.input} maxLength={120} />
             <Label>Kategori</Label>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -159,7 +159,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
         )}
 
         <Label>Açıklama (isteğe bağlı)</Label>
-        <TextInput value={description} onChangeText={setDescription} multiline maxLength={1000}
+        <TextInput accessibilityLabel="Açıklama (isteğe bağlı)" value={description} onChangeText={setDescription} multiline maxLength={1000}
           placeholder="Çocuğa kısa bir ipucu yazın" placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 76, textAlignVertical: 'top' }]} />
 
@@ -250,13 +250,13 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
         </View>
 
         <Label>Ebeveyne not (isteğe bağlı)</Label>
-        <TextInput value={note} onChangeText={setNote} multiline maxLength={300}
+        <TextInput accessibilityLabel="Ebeveyne not (isteğe bağlı)" value={note} onChangeText={setNote} multiline maxLength={300}
           placeholder="Neden bu sorumluluk, ebeveyn nasıl desteklesin?" placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 64, textAlignVertical: 'top' }]} />
         <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; ekleyip eklememek ve ayarları değiştirmek ebeveynin kararıdır.</Text>
 
         {editing && onWithdraw && (
-          <Pressable onPress={onWithdraw} style={{ marginTop: 32, alignItems: 'center', padding: 12 }}>
+          <Pressable accessibilityRole="button" onPress={onWithdraw} style={{ marginTop: 32, alignItems: 'center', padding: 12 }}>
             <Text style={{ color: colors.danger, fontWeight: '600' }}>Öneriyi geri çek</Text>
           </Pressable>
         )}
@@ -276,7 +276,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
 
 function DayDot({ label, on, onPress, size }: { label: string; on: boolean; onPress: () => void; size: number }) {
   return (
-    <Pressable onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }}
+    <Pressable accessibilityRole="button" onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', ...(on ? glass.ink : glass.control), backgroundColor: on ? colors.ink : colors.inset }}>
       <Text style={{ fontSize: label.length > 2 ? 11 : 13, fontWeight: '700', color: on ? colors.onInk : colors.text }}>{label}</Text>
     </Pressable>

@@ -69,7 +69,7 @@ export function ConfigBanner() {
     <View style={styles.banner} accessibilityRole="alert">
       <Ionicons name="megaphone-outline" size={18} color={colors.ink} />
       <Text style={styles.bannerText}>{banner}</Text>
-      <Pressable onPress={() => { dismissed = banner; force((n) => n + 1); }} hitSlop={8} accessibilityLabel="Duyuruyu kapat">
+      <Pressable accessibilityRole="button" onPress={() => { dismissed = banner; force((n) => n + 1); }} hitSlop={8} accessibilityLabel="Duyuruyu kapat">
         <Ionicons name="close" size={18} color={colors.muted} />
       </Pressable>
     </View>

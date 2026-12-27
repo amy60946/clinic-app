@@ -190,7 +190,7 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
           return (
             <View key={d} style={[{ flex: 1, height }, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line }]}>
               {hours.map((h) => (
-                <Pressable key={h} onPress={() => onNew(d, minToHhmm(h * 60))} accessibilityLabel={`${dayTitle(d)} ${String(h).padStart(2, '0')}:00, yeni seans`}
+                <Pressable accessibilityRole="button" key={h} onPress={() => onNew(d, minToHhmm(h * 60))} accessibilityLabel={`${dayTitle(d)} ${String(h).padStart(2, '0')}:00, yeni seans`}
                   style={{ position: 'absolute', top: (h - h0) * hourH, left: 0, right: 0, height: hourH, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }} />
               ))}
               {ext.map((e) => {

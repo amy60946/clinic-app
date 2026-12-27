@@ -480,7 +480,7 @@ function PillLine({ p, onPress, strip }: { p: BehaviorPill; onPress: () => void;
   const text = strip ? p.resp : p.line;
   if (!text) return null;
   return (
-    <Pressable onPress={onPress} accessibilityLabel={text} style={styles.pillLine}>
+    <Pressable accessibilityRole="button" onPress={onPress} accessibilityLabel={text} style={styles.pillLine}>
       <Text style={styles.pillText} numberOfLines={2}>{text}</Text>
     </Pressable>
   );

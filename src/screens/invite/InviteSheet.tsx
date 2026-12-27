@@ -129,14 +129,14 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
               {!!workspaceName && !blocked && <Text style={styles.scope}><Ionicons name="business-outline" size={13} color={colors.ink} />{`  Bu davet ${workspaceName} adına gider.`}</Text>}
               <InfoText text="Ebeveynin e-postasını yaz; davet senin adınla e-postayla gider. Davet 3 gün geçerli." detail={INVITE_HELP} />
               <Label>Ebeveynin adı soyadı</Label>
-              <Input value={parent} onChangeText={setParent} placeholder="Ör. Ayşe Yılmaz" maxLength={60} autoCapitalize="words" autoCorrect={false} />
+              <Input accessibilityLabel="Ebeveynin adı soyadı" value={parent} onChangeText={setParent} placeholder="Ör. Ayşe Yılmaz" maxLength={60} autoCapitalize="words" autoCorrect={false} />
               <Text style={styles.small}>Davetlerim listesinde bu adla görünür; aileye gitmez.</Text>
               <Label>Ebeveynin e-postası</Label>
               <Input value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" keyboardType="email-address" autoCapitalize="none"
                 autoCorrect={false} maxLength={160} />
               <Text style={styles.small}>Bu adrese senin adına davet e-postası gider; çocuğun adı e-postada yer almaz. Aile yanıtlarsa yanıt senin e-posta adresine gelir. Daveti yalnız tanıdığın ve hizmet verdiğin aileye gönder.</Text>
               <Label>Çocuğun adı (isteğe bağlı)</Label>
-              <Input value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} />
+              <Input accessibilityLabel="Çocuğun adı (isteğe bağlı)" value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} />
               <Label>Yaş grubu (isteğe bağlı)</Label>
               <Segmented options={[{ id: 'none' as const, label: 'Belirtme' }, ...CHILD_AGE_GROUPS]} value={childAge} onChange={setChildAge} />
               <InfoText small text="Yalnız daveti kabul eden ebeveyn görür. Sağlık bilgisi yazma."
@@ -171,7 +171,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                   <View style={styles.codeRow}>
                     <Text style={styles.small}>Yedek davet kodu</Text>
                     <Text style={styles.code}>{inv.code}</Text>
-                    <Pressable onPress={copyCode} hitSlop={8} accessibilityLabel="Kodu kopyala" style={styles.round}>
+                    <Pressable accessibilityRole="button" onPress={copyCode} hitSlop={8} accessibilityLabel="Kodu kopyala" style={styles.round}>
                       <Ionicons name="copy-outline" size={16} color={colors.ink} />
                     </Pressable>
                   </View>

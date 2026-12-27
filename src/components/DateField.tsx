@@ -67,11 +67,11 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
   return (
     <View>
       <View style={[box, open && { borderWidth: 1.5, borderColor: colors.ink }]}>
-        <Pressable style={{ flex: 1, paddingVertical: 14 }} onPress={open ? () => setOpen(false) : show}>
+        <Pressable accessibilityRole="button" style={{ flex: 1, paddingVertical: 14 }} onPress={open ? () => setOpen(false) : show}>
           <Text style={{ fontSize: 15, color: value ? colors.text : colors.muted }}>{label}</Text>
         </Pressable>
         {clearable && !!value && !open && (
-          <Pressable onPress={() => onChange(undefined)} hitSlop={10} accessibilityLabel="Temizle">
+          <Pressable accessibilityRole="button" onPress={() => onChange(undefined)} hitSlop={10} accessibilityLabel="Temizle">
             <Ionicons name="close-circle" size={20} color={colors.faint} />
           </Pressable>
         )}
@@ -117,13 +117,13 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             </View>
           ) : (
           <View style={{ flexDirection: 'row', gap: 10, padding: 12 }}>
-            <Pressable
+            <Pressable accessibilityRole="button"
               onPress={() => setOpen(false)}
               style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>Vazgeç</Text>
             </Pressable>
-            <Pressable
+            <Pressable accessibilityRole="button"
               onPress={() => { onChange(fromDate(mode, draft)); setOpen(false); }}
               style={{ flex: 1, height: 44, borderRadius: radius.sm, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
             >

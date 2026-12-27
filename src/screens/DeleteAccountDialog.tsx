@@ -56,7 +56,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
               autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password"
               onSubmitEditing={submit} returnKeyType="done" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
               accessibilityLabel="Şifre" style={[styles.input, WEB_NO_OUTLINE]} />
-            <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
+            <Pressable accessibilityRole="button" onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
               <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.muted} />
             </Pressable>
           </View>

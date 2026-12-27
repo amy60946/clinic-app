@@ -119,7 +119,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
           {!mine && <Text style={[styles.small, { color: colors.medium.fg }]}>Bu rutini ekibinden biri kurdu; yalnız o ya da klinik sahibi değiştirebilir.</Text>}
           <Text style={styles.label}>Rutinin adı</Text>
-          <Input value={title} onChangeText={setTitle} placeholder="Ör. Uyku öncesi sakinleşme" maxLength={60} editable={mine} />
+          <Input accessibilityLabel="Rutinin adı" value={title} onChangeText={setTitle} placeholder="Ör. Uyku öncesi sakinleşme" maxLength={60} editable={mine} />
           <Text style={styles.label}>Simge</Text>
           <View style={styles.icons}>
             {ICONS.map((n) => (
@@ -152,10 +152,10 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               {items.map((x, i) => (
                 <View key={`${x.title}-${i}`} style={[styles.row, i > 0 && styles.rowLine]}>
                   {timeEdit?.i === i ? (
-                    <TextInput value={timeEdit.text} onChangeText={(t) => setTimeEdit({ i, text: t })} onBlur={saveTime} onSubmitEditing={saveTime}
+                    <TextInput accessibilityLabel="Adımın saati" value={timeEdit.text} onChangeText={(t) => setTimeEdit({ i, text: t })} onBlur={saveTime} onSubmitEditing={saveTime}
                       autoFocus maxLength={5} keyboardType="numbers-and-punctuation" placeholder="07:30" style={styles.timeInput} />
                   ) : (
-                    <Pressable disabled={!mine} onPress={() => setTimeEdit({ i, text: x.time ?? '' })} style={styles.timeBtn} accessibilityLabel={`${x.title} saati`}>
+                    <Pressable accessibilityRole="button" disabled={!mine} onPress={() => setTimeEdit({ i, text: x.time ?? '' })} style={styles.timeBtn} accessibilityLabel={`${x.title} saati`}>
                       <Text style={styles.time}>{x.time || '––:––'}</Text>
                     </Pressable>
                   )}
@@ -167,7 +167,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                         {DAY_SHORT.map((d, k) => {
                           const on = (x.days ?? []).includes(k + 1);
                           return (
-                            <Pressable key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
+                            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
                               <Text style={[styles.dayMiniText, on && { color: colors.onInk }]}>{d}</Text>
                             </Pressable>
                           );
@@ -211,7 +211,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               {adding === 'own' && (
                 <View style={{ gap: 8 }}>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <View style={{ width: 64 }}><Input value={own.emoji} onChangeText={(e) => setOwn({ ...own, emoji: e })} maxLength={4} /></View>
+                    <View style={{ width: 64 }}><Input accessibilityLabel="Adımın simgesi" value={own.emoji} onChangeText={(e) => setOwn({ ...own, emoji: e })} maxLength={4} /></View>
                     <View style={{ flex: 1 }}><Input value={own.title} onChangeText={(t) => setOwn({ ...own, title: t })} placeholder="Adımın adı" maxLength={120} /></View>
                   </View>
                   <Segmented options={[{ id: 'easy' as const, label: 'Kolay' }, { id: 'medium' as const, label: 'Orta' }, { id: 'hard' as const, label: 'Zor' }]}
