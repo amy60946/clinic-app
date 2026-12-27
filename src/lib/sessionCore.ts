@@ -303,9 +303,11 @@ export const weekDaysOf = (day: string) => multiDays(mondayOfDay(day), 7);
 const dmy = (day: string) => day.split('-').map(Number);
 export const dayTitle = (day: string) => { const [, m, d] = dmy(day); return `${d} ${MONTH_LONG[m - 1]} ${WEEKDAY_LONG[weekdayOf(day) - 1]}`; };
 export const monthTitle = (day: string) => { const [y, m] = dmy(day); return `${MONTH_LONG[m - 1]} ${y}`; };
-export function rangeTitle(from: string, to: string, withYear = false): string {
+// short: telefonda yıl da yazılınca başlık sığmaz ("28 Aralık 2026 – 3 Oca…"); aylar kısalır, yıl bir kez yazılır
+export function rangeTitle(from: string, to: string, withYear = false, short = false): string {
   const [y1, m1, d1] = dmy(from), [y2, m2, d2] = dmy(to);
   if (from === to) return `${d1} ${MONTH_LONG[m1 - 1]}${withYear ? ` ${y1}` : ''}`;
+  if (short && withYear && m1 !== m2) return `${d1} ${MON[m1 - 1]} – ${d2} ${MON[m2 - 1]} ${y2}`;
   if (y1 !== y2) return `${d1} ${MONTH_LONG[m1 - 1]} ${y1} – ${d2} ${MONTH_LONG[m2 - 1]} ${y2}`;
   if (m1 !== m2) return `${d1} ${MONTH_LONG[m1 - 1]} – ${d2} ${MONTH_LONG[m2 - 1]}${withYear ? ` ${y2}` : ''}`;
   return `${d1}–${d2} ${MONTH_LONG[m2 - 1]}${withYear ? ` ${y2}` : ''}`;

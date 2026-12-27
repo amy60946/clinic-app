@@ -100,7 +100,10 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
     return week;
   }, [kind, anchor, week]);
   const firstDay = visible[0], lastDay = visible[visible.length - 1];
-  const rangeFrom = trToIso(firstDay, '00:00'), rangeTo = trToIso(addDays(lastDay, 1), '00:00');
+  // Gün ve Çoklu gün'de üstteki hafta şeridi bütün haftanın seanslarını noktayla gösterir: okunan aralık haftayı da kapsar
+  // (önce yalnız bakılan gün okunuyordu, öteki günler boş görünüyordu)
+  const strip = kind === 'day' || kind === 'multi';
+  const rangeFrom = trToIso(strip ? week[0] : firstDay, '00:00'), rangeTo = trToIso(addDays(strip && week[6] > lastDay ? week[6] : lastDay, 1), '00:00');
 
   const reloadStatic = fixed.reload;
   const loadStatic = useCallback(async () => { await reloadStatic(); }, [reloadStatic]);
@@ -122,7 +125,8 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   // yeni aralık ilk kez okunurken bir önceki görünüm durur (eskiden de seanslar boşalmıyordu)
   const shownMain = main.data ?? (main.error ? undefined : lastMain);
   const sessions: Session[] | null = shownMain?.sessions ?? null;
-  const external: OtherBlock[] = shownMain?.external ?? NO_EXTERNAL;
+  const allExternal: OtherBlock[] = shownMain?.external ?? NO_EXTERNAL;
+  const external = useMemo(() => allExternal.filter((x) => trDay(x.starts_at) <= lastDay && trDay(x.ends_at) >= firstDay), [allExternal, firstDay, lastDay]);
   const missing = staticMissing || (!main.data && main.error instanceof SessionsNotInstalled);
   const error = main.error && !(main.error instanceof SessionsNotInstalled) ? errorText(main.error) : '';
   // yapılan seansların kayıtları (notu bekleyen işareti): seanslar gelince, aynı küme için bellekte
@@ -228,7 +232,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const count = (from: string, to: string) => inRange.filter((x) => { const d = trDay(x.starts_at); return d >= from && d <= to && countable(x); }).length;
   const yearOf = (d: string) => d.slice(0, 4) !== today.slice(0, 4);
   const title = kind === 'day' ? (wide ? longDay(anchor) : dayTitle(anchor)) : kind === 'month' ? monthTitle(anchor)
-    : kind === 'multi' ? rangeTitle(visible[0], visible[1], yearOf(visible[1])) : rangeTitle(week[0], week[6], wide || yearOf(week[6]));
+    : kind === 'multi' ? rangeTitle(visible[0], visible[1], yearOf(visible[1]), !wide) : rangeTitle(week[0], week[6], wide || yearOf(week[6]), !wide);
   const sub = (() => {
     if (kind === 'day') { const n = count(anchor, anchor); return anchor === today ? `Bugün · ${n} seans` : n ? `${n} seans` : 'Seans yok'; }
     if (kind === 'multi') return `2 gün · ${count(visible[0], visible[1])} seans`;
@@ -386,7 +390,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}>
           <View style={L.titleRow}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={L.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
+              <Text style={L.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} accessibilityRole="header">{title}</Text>
               <Text style={L.sub} numberOfLines={1}>{sub}</Text>
             </View>
             {prevNext(40)}

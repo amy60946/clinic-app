@@ -248,3 +248,12 @@ test('takvim aralıkları: örtüşen tek istek, uzak ay ayrı istek', async () 
   const past = ['2026-08-31T21:00:00.000Z', '2026-09-30T21:00:00.000Z'];
   assert.deepEqual(sessionWindows(past, side), [side, past]);
 });
+
+test('Takvim başlığı: telefonda yıl değişen hafta kesilmeden sığar', async () => {
+  const { rangeTitle } = await import('../src/lib/sessionCore.ts');
+  assert.equal(rangeTitle('2026-12-28', '2027-01-03', true, true), '28 Ara – 3 Oca 2027');
+  assert.equal(rangeTitle('2026-12-28', '2027-01-03', true), '28 Aralık 2026 – 3 Ocak 2027');
+  assert.equal(rangeTitle('2027-08-30', '2027-09-05', true, true), '30 Ağu – 5 Eyl 2027');
+  assert.equal(rangeTitle('2026-08-31', '2026-09-06', false, true), '31 Ağustos – 6 Eylül');
+  assert.equal(rangeTitle('2027-01-04', '2027-01-10', true, true), '4–10 Ocak 2027');
+});
