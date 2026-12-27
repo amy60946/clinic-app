@@ -17,6 +17,7 @@ import {
   DEFAULT_SETTINGS, noteDue, trDay, trToIso, mondayOfDay, shortDay, timeRange, isMissed, isOfferLeftover, countable,
   monthGrid, monthRange, multiDays, weekDaysOf, addMonths, dayTitle, monthTitle, rangeTitle, longDay,
   type Session, type SessionRecord, type Room, type Availability, type SessionSettings, type ExternalEvent,
+  sessionWindows,
 } from '../../lib/sessionCore';
 import {
   SessionsNotInstalled, loadSessions, loadSession, loadRecords, loadSettings, listRooms, listAvailability, loadExternal, loadBusyElsewhere, loadOpenRequests,
@@ -50,8 +51,8 @@ const STEP_LABEL: Record<Kind, [string, string]> = {
   multi: ['Önceki günler', 'Sonraki günler'], month: ['Önceki ay', 'Sonraki ay'],
 };
 
-export default function CalendarScreen({ me, team, clients, initialSessionId, onBack, onOpenClient }: {
-  me: ClinicianMe; team: Member[]; clients: Client[]; initialSessionId?: string | null;
+export default function CalendarScreen({ me, team, clients, initialSessionId, openKey, onBack, onOpenClient }: {
+  me: ClinicianMe; team: Member[]; clients: Client[]; initialSessionId?: string | null; openKey?: number;
   onBack: () => void; onOpenClient: (c: Client, tab: Tab) => void;
 }) {
   const { desktop: wide, width } = useLayout();
@@ -117,9 +118,8 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   const main = useCached<{ sessions: Session[]; external: ExternalEvent[] }>(rangeKey, async () => {
     // yan kartlar (Bugün, Bu hafta, Notu bekleyen) için bu hafta ve son 15 gün de yüklenir
     const wk = mondayOfDay(trDay(new Date().toISOString()));
-    const from = new Date(Math.min(Date.parse(rangeFrom), Date.now() - 15 * 864e5, Date.parse(trToIso(wk, '00:00')))).toISOString();
-    const to = new Date(Math.max(Date.parse(rangeTo), Date.parse(trToIso(addDays(wk, 7), '00:00')))).toISOString();
-    const [ss, ex, other] = await Promise.all([loadSessions(from, to), loadExternal(rangeFrom, rangeTo).catch(() => [] as ExternalEvent[]),
+    const side: [string, string] = [new Date(Math.min(Date.now() - 15 * 864e5, Date.parse(trToIso(wk, '00:00')))).toISOString(), trToIso(addDays(wk, 7), '00:00')];
+    const [ss, ex, other] = await Promise.all([Promise.all(sessionWindows([rangeFrom, rangeTo], side).map(([a, b]) => loadSessions(a, b))).then((l) => l.flat()), loadExternal(rangeFrom, rangeTo).catch(() => [] as ExternalEvent[]),
       loadBusyElsewhere(rangeFrom, rangeTo)]);
     // başka çalışma alanlarındaki kendi seansların gri blok (alanın adıyla; ayrıntı o alanda)
     const mine: ExternalEvent[] = other.filter((b) => b.clinic).map((b, i) => ({ id: `ws-${i}-${b.starts_at}`, source_id: 'workspace', uid: '',
@@ -151,12 +151,12 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, on
   useEffect(() => {
     if (!initialSessionId) return;
     loadSession(initialSessionId).then((x) => { if (x) { setAnchor(trDay(x.starts_at)); if (!isOfferLeftover(x)) setDetail(x); } }).catch(() => {});
-  }, [initialSessionId]);
+  }, [initialSessionId, openKey]);   // aynı seansın ikinci bildirimi de açar
 
   const refresh = async () => { setRefreshing(true); await Promise.all([load(), loadStatic().catch(() => {})]); setRefreshing(false); };
   const changed = () => { load(); loadStatic().catch(() => {}); };
   const shown = useMemo(() => (sessions ?? []).filter((x) => who === 'all' || (who === 'mine' ? x.clinician_id === me.id : x.clinician_id === who)), [sessions, who, me.id]);
-  const inRange = useMemo(() => shown.filter((x) => x.starts_at >= rangeFrom && x.starts_at < rangeTo), [shown, rangeFrom, rangeTo]);
+  const inRange = useMemo(() => shown.filter((x) => { const d = trDay(x.starts_at); return d >= firstDay && d <= lastDay; }), [shown, firstDay, lastDay]);
   const due = useMemo(() => noteDue(shown, records, new Date()), [shown, records]);
   const todayList = shown.filter((x) => trDay(x.starts_at) === today).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const weekStats = useMemo(() => {

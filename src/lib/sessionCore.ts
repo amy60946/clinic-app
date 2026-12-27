@@ -346,3 +346,11 @@ export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 export const dayHead = (day: string) => { const [, m, d] = dmy(day); return `${DOW[weekdayOf(day) - 1]} ${d} ${MON[m - 1]}`; };
 // Görünümün sayılan seansları: danışanlı ve ertelenmemiş (danışansız blok seans sayılmaz)
 export const countable = (x: Pick<Session, 'link_id' | 'status'>) => !!x.link_id && x.status !== 'postponed';
+
+// Takvimin okuyacağı aralıklar: bakılan aralık ve yan kartların aralığı (son 15 gün + bu hafta). Örtüşüyorlarsa tek istek; aylar
+// ilerisine ya da gerisine bakılınca aradaki seanslar okunmaz (satır sınırı dolup bakılan ayın seansları eksik gelmesin).
+export function sessionWindows(range: [string, string], side: [string, string]): [string, string][] {
+  const t = (x: string) => Date.parse(x);
+  if (t(range[0]) > t(side[1]) || t(side[0]) > t(range[1])) return [side, range];
+  return [[t(range[0]) < t(side[0]) ? range[0] : side[0], t(range[1]) > t(side[1]) ? range[1] : side[1]]];
+}

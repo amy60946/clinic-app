@@ -43,3 +43,10 @@ test('depo: kaydet ve oku (uzman + alan başına)', async () => {
   m.set('clinic.recent.v1.u.k3', '{bozuk');
   assert.deepEqual(await readRecent(kv, 'u', 'k3'), []);
 });
+
+test('bildirimle açılan danışan, ekrandaki liste daha okunmadan yazılırsa eski sıra silinmez', async () => {
+  const m = new Map([['clinic.recent.v1.u.k1', JSON.stringify(['b', 'c', 'a'])]]);
+  const kv = { getItem: async (k) => m.get(k) ?? null, setItem: async (k, v) => { m.set(k, v); } };
+  assert.deepEqual(await saveOpened(kv, 'u', 'k1', 'a', []), ['a', 'b', 'c']);
+  assert.deepEqual(await readRecent(kv, 'u', 'k1'), ['a', 'b', 'c']);
+});

@@ -68,25 +68,27 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   // Yön (rapor.md §2.4, Aşama 2): artırılacak davranışta artış olumlu; alan yoksa azaltılacak
   const downGood = (b: TBehavior) => b.direction !== 'increase';
   const behaviorM = (b: TBehavior): M => {
+    // İzleme önceki dönemin tamamını kapsamıyorsa karşılaştırma yok (HD1 şeridiyle aynı kural, behaviorStrip.ts): izlenmeyen gün 0 olay değildir
+    const hasPrev = trDay(b.started_at) <= prevStart;
     const a = incP.filter((i) => i.behavior_id === b.id), z = incQ.filter((i) => i.behavior_id === b.id);
     if (mainKind(b) === 'duration') {
       const da = a.map((i) => i.duration_min).filter((v): v is number => v !== null), dz = z.map((i) => i.duration_min).filter((v): v is number => v !== null);
-      const ok = da.length >= 3 && dz.length >= 3;
-      const ma = da.length ? median(da) : null, mz = dz.length ? median(dz) : null;
+      const ok = hasPrev && da.length >= 3 && dz.length >= 3;
+      const ma = da.length ? median(da) : null, mz = hasPrev && dz.length ? median(dz) : null;
       const dir: Dir = ok && ma !== null && mz !== null ? (Math.abs(ma - mz) < 1 || Math.abs(ma - mz) / mz < 0.2 ? 'same' : ma < mz ? 'down' : 'up') : 'few';
       return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, downGood(b)),
         name: b.title, value: ma === null ? '—' : `${half(ma)} dk`, from: mz === null ? null : `${half(mz)} dakikadan` };
     }
     const sum = (xs: typeof a) => (mainKind(b) === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length);
     const na = sum(a), nz = sum(z);
-    let dir: Dir = na + nz < 10 ? 'few' : countDir(nz, na);
+    let dir: Dir = !hasPrev || na + nz < 10 ? 'few' : countDir(nz, na);
     if (dir !== 'few' && nz > 0 && Math.abs(na - nz) / nz < 0.2) dir = 'same';
     // iki eşit dönemin sayı farkı rastlantıyla açıklanabiliyorsa yön yazılmaz (koşullu binom testi, p ≥ ,05): Sor bölümüne
     // gürültüden soru düşmesin (uyarı yorgunluğu; öneri motoru 13 Aralık 2026)
     if ((dir === 'up' || dir === 'down') && countShift(na, nz) >= 0.05) dir = 'same';
     // iki sayı eşit değilse "Değişmedi" yanındaki sayılarla çelişir; HD1 kartıyla aynı söz
     const unclear = dir === 'same' && na !== nz;
-    return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· olay`, now: String(na), prev: String(nz), dir, tag: unclear ? { ...tagOf(dir, downGood(b)), text: `= ${NO_CLEAR_CHANGE}` } : tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: numCase(String(nz), 'abl') };
+    return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· olay`, now: String(na), prev: hasPrev ? String(nz) : '—', dir, tag: unclear ? { ...tagOf(dir, downGood(b)), text: `= ${NO_CLEAR_CHANGE}` } : tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: hasPrev ? numCase(String(nz), 'abl') : null };
   };
   const stepCounts = (id: string, from: string, to: string) => {
     let p = 0, a = 0, dec = 0;
@@ -192,8 +194,10 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const otherMs: M[] = [];
   for (const b of active) if (!used.has(b.id)) otherMs.push(behaviorM(b));
   const groups = new Map<string, { title: string; ids: string[] }>();
+  // Dönemde en az bir gün planlı olan her adım (hafta sonu adımı dönemin ilk ve son gününe denk gelmeyebilir; hiç yapılmadıysa da sayılır)
+  const plannedInP = (s: TrendInput['tasks'][number]) => { for (let d = start; d <= end; d = addDays(d, 1)) if (occursOn(s, d)) return true; return false; };
   for (const s of r.tasks) {
-    if (!occursOn(s, end) && !occursOn(s, start) && !r.completions.some((c) => c.task_id === s.id && inP(c.date))) continue;
+    if (!plannedInP(s) && !r.completions.some((c) => c.task_id === s.id && inP(c.date))) continue;
     const id = s.routine_id ?? '__none';
     if (!groups.has(id)) groups.set(id, { title: s.routine_id ? routineNom(s.routine_title || 'Rutin') : 'Rutin dışı adımlar', ids: [] });
     groups.get(id)!.ids.push(s.id);
@@ -201,7 +205,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   for (const [id, g] of groups) otherMs.push({ ...rateM(id, `${g.title}\u00a0· onay oranı`, g.ids, g.title), ref: `r:${id}` });
   for (const m of otherMs) others.push({ n: null, label: m.label, now: m.now, prev: m.prev, tag: m.tag });
 
-  const empty = !incP.length && !r.completions.some((c) => inP(c.date) && c.status !== 'pending');
+  const empty = !incP.length && !(r.noneDays ?? []).some((d) => inP(d.day)) && !r.completions.some((c) => inP(c.date) && c.status !== 'pending');
   // Bak: bakılacak konulardan sonra öteki ölçüler; yönü değişenler açık (olumsuz önce), toplam en çok 5 açık satır
   const moved = (m: M) => m.dir === 'up' || m.dir === 'down';
   for (const m of [...otherMs].sort((x, y) => Number(moved(y)) - Number(moved(x)) || Number(x.tag.good === true) - Number(y.tag.good === true))) {
@@ -219,7 +223,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const note = (x.lastNote?.next_step || '').trim() || (x.lastNote?.observation || '').trim().slice(0, 200);
   if (note) reminders.push({ text: `Son seans notu: ${note}`, private: true });
   if (x.pendingRequest) reminders.push({ text: 'Ailenin seans değişikliği isteği var.' });
-  if (x.lastReport && !x.lastReport.seen_at) reminders.push({ text: `${dayMonth(x.lastReport.created_at.slice(0, 10))} tarihinde gönderilen rapor henüz açılmadı.` });
+  if (x.lastReport && !x.lastReport.seen_at) reminders.push({ text: `${dayMonth(trDay(x.lastReport.created_at))} tarihinde gönderilen rapor henüz açılmadı.` });
   for (const b of active) {
     if (trDay(b.created_at) >= start && !r.incidents.some((i) => i.behavior_id === b.id)) reminders.push({ text: `${q(b.title)} dönemde eklendi; henüz kayıt yok.` });
   }

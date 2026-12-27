@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { createSerial, within } from './serial';
+import { createTapGate } from './notificationTap';
 
 // Bildirimler: satırları sunucu tetikleyicileri yazar (ortak/supabase/migrations/20261019130000_notifications.sql);
 // burada iPhone/iPad'in Apple (APNs) cihaz anahtarı kaydedilir ve uygulama açıkken gelen bildirim gösterilir.
@@ -195,15 +196,15 @@ export function pushData(raw: unknown): Record<string, any> {
   return d;
 }
 
+const firstTap = createTapGate();
 export function onNotificationTap(handler: (data: Record<string, any>) => void) {
   if (Platform.OS === 'web') return () => {};
-  const seen = new Set<string>();
+  let live = true;
   const handle = (r: Notifications.NotificationResponse | null) => {
-    if (!r || seen.has(r.notification.request.identifier)) return;
-    seen.add(r.notification.request.identifier);
+    if (!live || !r || !firstTap(r)) return;
     handler(pushData(r.notification.request.content.data));
   };
   Notifications.getLastNotificationResponseAsync().then(handle).catch(() => {});
   const sub = Notifications.addNotificationResponseReceivedListener(handle);
-  return () => sub.remove();
+  return () => { live = false; sub.remove(); };
 }

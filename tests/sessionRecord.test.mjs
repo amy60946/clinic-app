@@ -98,3 +98,28 @@ test('yazma sürerken pencere kapanırsa değişiklik "bekliyor" sayılır ve ha
   assert.deepEqual(seen, [{ observation: 'son' }, { observation: 'son' }]);
   assert.equal(saver.dirty(), false);
 });
+
+test('yalnız "Aileye not" için açılmış boş kayıtta ekranda duran hazır gündem yine yazılır', async () => {
+  const { mergeRecord, isBlankRecord, EMPTY_RECORD } = await import('../src/lib/sessionRecord.ts');
+  const seed = { agenda: [{ text: 'Uyku', done: false }] };
+  const only = { ...EMPTY_RECORD, note_to_family: 'Merhaba' };
+  assert.equal(isBlankRecord(only), true);
+  assert.deepEqual(mergeRecord(only, { observation: 'x' }, seed).agenda, seed.agenda);
+  // başka cihazda yazılmış (ya da gündemi bilerek boşaltılmış) kayıt varsa hazır gündem kullanılmaz
+  assert.equal(isBlankRecord({ ...EMPTY_RECORD }), false);
+  assert.deepEqual(mergeRecord({ ...only, worked: 'y' }, { observation: 'x' }, seed).agenda, []);
+});
+
+test('seans silinirken yoldaki kayıt hata verirse yinelenmez', async () => {
+  const { createRecordSaver } = await import('../src/lib/sessionRecord.ts');
+  let fail, calls = 0;
+  const s = createRecordSaver(() => { calls++; return new Promise((_, no) => { fail = no; }); });
+  s.ready(); s.change({ observation: 'x' });
+  const f = s.flush();
+  s.discard();
+  assert.equal(s.dirty(), false);
+  fail(new Error('seans yok'));
+  assert.equal(await f, true);
+  assert.equal(s.dirty(), false);
+  assert.equal(calls, 1);
+});

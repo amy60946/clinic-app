@@ -276,7 +276,8 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
         </>
       )}
 
-      {t && !partial && (
+      {/* Gün görünümünden aileye gönderilmez: içerik haftalıktır, süren haftanın kaydı gitmez ve önizlemeyle uyuşmaz */}
+      {t && mode !== 'days' && (
         <>
           {ai && view === 'a' && (
             <>
@@ -330,6 +331,13 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
             </>
           )}
 
+        </>
+      )}
+
+      {t && mode === 'days' && !partial && canShare && (
+        <>
+          <Label>Raporu aileye gönder</Label>
+          <Card><Text style={styles.body} testID="report-share-locked">{`Aileye rapor en az 4 haftalık kayıtla gider · ${age?.left ?? 0} gün kaldı.`}</Text></Card>
         </>
       )}
 

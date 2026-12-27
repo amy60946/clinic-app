@@ -10,6 +10,7 @@ import { Attention, BoardRow, Section, TrainingStat, buildBoard } from '../lib/a
 import { loadSeen, markSeen as storeSeen, peekSeen } from '../lib/boardSeen';
 import { useNotifications } from '../lib/notificationsContext';
 import { notificationChildren } from '../lib/notifications';
+import { inWorkspace } from '../lib/notificationTap';
 import { loadTrainingsFor, loadDetail, type Training } from '../lib/training';
 import { track } from '../lib/track';
 import { useCached } from '../lib/cached';
@@ -93,7 +94,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
   // "Gördüm": satır bölümden çıkar, zili söner. Danışanı açınca aynısını danışan sayfası yapar (her yoldan açılışta).
   const markSeen = (c: Client) => {
     storeSeen(me.id, c.link_id).then(setSeen);
-    const ids = notes.filter((n) => !n.readAt && notificationChildren(n).includes(c.child_id)).map((n) => n.id);
+    const ids = notes.filter((n) => !n.readAt && inWorkspace(n, me.clinic_id) && notificationChildren(n).includes(c.child_id)).map((n) => n.id);
     if (ids.length) markRead(ids);
   };
 
