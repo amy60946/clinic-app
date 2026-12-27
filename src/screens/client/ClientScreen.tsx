@@ -34,7 +34,7 @@ import BehaviorsTab from '../behaviors/BehaviorsTab';
 import { focusFromNotification, type BehaviorFocus } from '../../lib/behaviorRows';
 import { fromISO } from '../../dates';
 import { SectionHint } from '../SampleTour';
-import { useLayout, LayoutToggle } from '../../lib/layout';
+import { isPad, useLayout, LayoutToggle } from '../../lib/layout';
 import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
 import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE, TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
@@ -140,7 +140,7 @@ export default function ClientScreen({
   const [stripKey, setStripKey] = useState(0);
   const [fab, setFab] = useState<FabSpec | null>(null);
   const insets = useSafeAreaInsets();
-  const { desktop } = useLayout();
+  const { desktop, width } = useLayout();
   const shell = useShell();
   const hasMenu = !!shell?.phone;   // kabuk çekmecesi varsa sol üstte menü düğmesi; yoksa (sağlayıcı yok) geri oku kalır
   // Bölüm menüsü hep açık gelir; hamburger düğmesiyle kapatılıp açılır (kullanıcı kararı 11 Kasım 2026)
@@ -290,6 +290,9 @@ export default function ClientScreen({
   );
   // Geniş düzen: ad ve bilgiler soldaki bölüm kartında; menü kapalıyken başlıkta
   const stripOn = !!ctx && !sample && (bar || tab !== 'sessions');
+  // Şerit başlık satırına ancak yazısı sığınca girer; dar pencerede (iPad dikey "Web görünümü") altında tam genişlikte durur.
+  // Satırdaki öteki düğmeler: yenile ve zil, iPad'de ayrıca düzen seçici.
+  const stripInline = sidebar && width >= (isPad ? 980 : 820);
   const strip = (inline: boolean) => (
     <SessionStrip linkId={client.link_id} reloadKey={stripKey} style={inline ? { marginBottom: 0, flex: 1, minHeight: 56 } : bar && tab !== 'summary' && tab !== 'report' ? { marginBottom: 0 } : undefined}
       onOpen={() => { if (bar) setSessionsOpen(true); else go('sessions'); track('client.sessions_strip', { wide: !bar }); }} />
@@ -303,7 +306,7 @@ export default function ClientScreen({
         </Pressable>
       )}
       {sidebar ? (
-        <View style={{ flex: 1, minWidth: 0 }}>{stripOn && strip(true)}</View>
+        <View style={{ flex: 1, minWidth: 0 }}>{stripOn && stripInline && strip(true)}</View>
       ) : (
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -361,7 +364,7 @@ export default function ClientScreen({
       )}
       {/* "Sıradaki seans" şeridi: telefonda seans penceresini, geniş ekranda (web) Seanslar bölümünü açar (geri bildirim 9: uygulamadaki
           şerit web'de yoktu). Seanslar bölümünün kendisinde gösterilmez. */}
-      {stripOn && !sidebar && strip(false)}
+      {stripOn && !stripInline && strip(false)}
 
       {ctx && (
         <>

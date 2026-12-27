@@ -169,7 +169,7 @@ export default function HomeScreen() {
   // Yasal ve gizlilik (tek sayfa; KVKK başvurusu içinde): false ya da açılacak görünüm
   const [legalOpen, setLegalOpen] = useState<false | 'docs' | 'kvkk'>(false);
   const legalAt = useRef(0);
-  const { unread, unreadByChild: unreadFor } = useNotifications();
+  const { unread, unreadByChild: unreadFor, enablePush } = useNotifications();
   const pending = useRef<Pick<AppNotification, 'kind' | 'data' | 'childId'> | null>(null);
   const userId = session?.user.id ?? null;
   claimCache(userId);   // bellek (lib/cacheCore.ts) bu uzmanın ve seçili hesabın; aşağıdaki ön okumalar kanca dışında
@@ -435,6 +435,7 @@ export default function HomeScreen() {
   };
   // Açık kalmış uzman olmayan oturum (ör. ParentApp hesabı): kapatılır, kayıt ekranı açılır
   useEffect(() => { if (state.kind === 'not_clinician') rejectAccount(); }, [state.kind, rejectAccount]);
+  useEffect(() => { if (state.kind === 'ready') enablePush(); }, [state.kind, enablePush]);
 
   // Bildirime dokununca ilgili danışan ve sekme. Danışan listede yoksa (yeni paylaşım) liste yenilenip tekrar aranır.
   const openTarget = useCallback(async (n: Pick<AppNotification, 'kind' | 'data' | 'childId'>) => {

@@ -83,3 +83,12 @@ test('liste okunurken canlı gelen, okunan ve silinen bildirim eski yanıtla ezi
   assert.equal(isoStamp('2026-12-27T10:05:00+00:00'), '2026-12-27T10:05:00+00:00');
   assert.equal(isoStamp('2026-12-27'), '2026-12-27');
 });
+
+test('bildirim izni oturum açılır açılmaz değil, uzman hesabı doğrulanınca istenir', async () => {
+  const { readFileSync } = await import('node:fs');
+  const oku = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+  // sağlayıcı izni kendiliğinden istemez: izinli çağrı yalnız enablePush içinde
+  assert.equal(oku('lib/notificationsContext.tsx').match(/registerForPush\(\)/g).length, 1);
+  assert.match(oku('lib/notificationsContext.tsx'), /const enablePush = useCallback\([^]*?registerForPush\(\);\n {2}\}, \[userId\]\);/);
+  assert.match(oku('screens/HomeScreen.tsx'), /if \(state\.kind === 'ready'\) enablePush\(\)/);
+});

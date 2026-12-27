@@ -14,6 +14,7 @@ type Ctx = {
   markRead: (ids?: number[]) => void;
   remove: (id: number) => void;
   reload: () => Promise<void>;
+  enablePush: () => void;   // uzman hesabı doğrulanınca: cihaz bildirimi izni ve kaydı (oturum başına bir kez)
 };
 
 const NotifCtx = createContext<Ctx | null>(null);
@@ -33,8 +34,14 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     setItems((cur) => (cur === initial ? rows : mergeReload(rows, initial, cur).sort((a, b) => byText(b.createdAt, a.createdAt))));
   }, [userId]);
 
-  // Cihaz bildirimi kaydı: izin girişte istenir
-  useEffect(() => { registerForPush(); }, [userId]);
+  // Cihaz bildirimi izni girişte, hesabın uzman hesabı olduğu anlaşılınca istenir (HomeScreen çağırır). Oturum açılır açılmaz
+  // istenince uzman hesabı olmayan kişiye kayıt ekranının üstünde izin soruluyordu; iOS bu izni yalnız bir kez sorar.
+  const asked = useRef<string | null>(null);
+  const enablePush = useCallback(() => {
+    if (asked.current === userId) return;
+    asked.current = userId;
+    registerForPush();
+  }, [userId]);
 
   useEffect(() => {
     setItems([]);
@@ -73,7 +80,7 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     supabase.from('notifications').delete().eq('id', id).then(({ error }) => { if (error) reload(); });
   }, [reload]);
 
-  const value = useMemo(() => ({ items, unread, unreadByChild, markRead, remove, reload }), [items, unread, unreadByChild, markRead, remove, reload]);
+  const value = useMemo(() => ({ items, unread, unreadByChild, markRead, remove, reload, enablePush }), [items, unread, unreadByChild, markRead, remove, reload, enablePush]);
   return <NotifCtx.Provider value={value}>{children}</NotifCtx.Provider>;
 }
 
