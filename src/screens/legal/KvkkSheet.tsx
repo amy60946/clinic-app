@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, Alert, Keyboard, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { Card, Label, Input, Cta, IconButton, Notice, InlineLink, ReadError } from '../../components/ui';
+import { useOnce } from '../../lib/once';
 import {
   KvkkKind, KvkkRequest, KVKK_KINDS, KVKK_NEEDS_DETAIL, KVKK_STATUS, kvkkNo, myKvkkRequests, createKvkkRequest, openLegal,
 } from '../../lib/legal';
@@ -27,7 +28,9 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
   const load = useCallback(() => { myKvkkRequests().then((l) => { setList(l); setLost(false); }).catch(() => { setList((cur) => cur ?? []); setLost(true); }); }, []);
   useEffect(load, [load]);
 
-  const submit = async () => {
+  const page = useRef<ScrollView>(null);
+  const once = useOnce();
+  const submit = () => once('kvkk', async () => {
     if (!kind) return Alert.alert('Ne istediğini seç.');
     if (KVKK_NEEDS_DETAIL.includes(kind) && detail.trim().length < 5) return Alert.alert('Talebini kısaca yaz.');
     setBusy(true);
@@ -36,12 +39,13 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
       setKind(null);
       setDetail('');
       load();
+      Keyboard.dismiss(); page.current?.scrollTo({ y: 0, animated: true });   // onay kutusu sayfanın başında
     } catch (e) {
       Alert.alert('Başvuru gönderilemedi', errorText(e));
     } finally {
       setBusy(false);
     }
-  };
+  });
 
   const hint = kind ? KVKK_KINDS.find((x) => x.kind === kind)?.hint : undefined;
   return (
@@ -51,7 +55,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
           <IconButton name="chevron-back" onPress={onBack} label="Geri" />
           <Text style={styles.title}>KVKK başvurusu</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled"
+        <ScrollView ref={page} contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
           {list === undefined ? <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />
             : list === null ? <Notice icon="time-outline" text="Başvuru formu henüz açık değil." />
@@ -88,7 +92,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
                 {!!hint && <Text style={[styles.small, { marginTop: 8 }]}>{hint}</Text>}
 
                 <Label>{kind && KVKK_NEEDS_DETAIL.includes(kind) ? 'Açıklama' : 'Açıklama (isteğe bağlı)'}</Label>
-                <Input value={detail} onChangeText={setDetail} multiline maxLength={2000}
+                <Input value={detail} onChangeText={setDetail} multiline maxLength={2000} accessibilityLabel="Açıklama"
                   placeholder="Talebini kısaca yaz. Gerekmedikçe sağlık bilgisi ya da başka birinin kişisel bilgisini yazma." />
                 <Text style={[styles.small, { marginTop: 8 }]}>
                   Başvurun hesabına bağlıdır; kimliğini ayrıca kanıtlaman gerekmez. Bazı taleplerde e-posta adresine bir doğrulama bağlantısı gönderebiliriz.
