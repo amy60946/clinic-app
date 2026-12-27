@@ -19,6 +19,7 @@ export default function PasswordChange({ email }: { email: string }) {
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
+    if (busy) return;
     if (!current) return Alert.alert('Mevcut şifreni yaz.');
     if (next.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
     if (next !== again) return Alert.alert('Şifreler aynı değil.');

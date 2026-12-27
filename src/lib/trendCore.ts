@@ -438,9 +438,13 @@ export function buildTrend(r: TrendInput): TrendReport {
   const winInc = r.incidents.filter((i) => inWin(trDay(i.occurred_at)));
   // Kısa görünüm (kullanıcı kararı 15 Aralık 2026, "veriye göre"): bütün konular pencerenin son iki hafta sütununda başladıysa
   // rapor izlemenin başladığı günden düne kadar anlatılır (dönem, rozetler, zaman, strateji, kit); haftalık hesaplar aynı kalır.
-  const winSteps = r.tasks.filter((t) => w.cols.some((c) => { for (let d = c.start; d <= c.end; d = addDays(d, 1)) if (occursOn(t, d)) return true; return false; }));
-  const shortView = daysMode || (active.length + winSteps.length > 0 && active.every((b) => fresh(trDay(b.started_at))) && winSteps.every((t) => fresh(t.start_date)));
+  // Son hafta sütunu geçen pazarda biter; kısa görünüm düne kadar gider: bu hafta başlayan konu da sayılır (yoksa rozet "beş olay",
+  // bölüm "bu dönemde kayıt yok" der).
   const yday = addDays(r.today, -1);
+  const plannedUntil = (end: string) => r.tasks.filter((t) => { for (let d = w.start; d <= end; d = addDays(d, 1)) if (occursOn(t, d)) return true; return false; });
+  const recentSteps = plannedUntil(yday);
+  const shortView = daysMode || (active.length + recentSteps.length > 0 && active.every((b) => fresh(trDay(b.started_at))) && recentSteps.every((t) => fresh(t.start_date)));
+  const winSteps = shortView ? recentSteps : plannedUntil(w.end);
   const first14 = addDays(r.today, -DAILY_DAYS);
   const minStart = [...active.map((b) => trDay(b.started_at)), ...winSteps.map((t) => t.start_date)].sort()[0] ?? first14;
   const spanStart = shortView ? (minStart > first14 ? minStart : first14) : w.start;
@@ -454,9 +458,9 @@ export function buildTrend(r: TrendInput): TrendReport {
   const emptyBehaviors: string[] = [];
   for (const b of active) {
     const inc = winInc.filter((i) => i.behavior_id === b.id);
-    if (!inc.length) {
+    if (!inc.length && !(shortView && spanInc.some((i) => i.behavior_id === b.id))) {
       // Aile "Bugün olmadı" işaretlediyse kayıt vardır, olay yoktur
-      const none = new Set((r.noneDays ?? []).filter((x) => x.behavior_id === b.id && inWin(x.day)).map((x) => x.day)).size;
+      const none = new Set((r.noneDays ?? []).filter((x) => x.behavior_id === b.id && (shortView ? x.day >= spanStart && x.day <= spanEnd : inWin(x.day))).map((x) => x.day)).size;
       emptyBehaviors.push(none ? `${b.title}: bu dönemde olay yazılmadı; ${none} gün "Bugün olmadı" işaretli` : `${b.title}: bu dönemde kayıt yok${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}`);
       continue;
     }
@@ -920,7 +924,7 @@ export function buildTrend(r: TrendInput): TrendReport {
         evaluation.push(d === 'same'
           ? `${cap(nameGen)} onay oranı ilk 4 haftada %${roundHalfUp(a)}, son 4 haftada %${roundHalfUp(b)}: belirgin değişim yok.`
           : `${cap(nameGen)} onay oranı ilk 4 haftada %${roundHalfUp(a)} iken son 4 haftada ${numCase(`%${roundHalfUp(b)}`, 'dat')} ${d === 'up' ? 'çıktı' : 'düştü'} (${goodWord(d === 'up')}).`);
-      } else if (l.planned > 0) {
+      } else if (l.planned > 0 || (shortView && !!l.count && l.count.p > 0)) {
         // Kısa veri (kullanıcı isteği 12 Aralık 2026): "karşılaştırma yapılamadı" yerine kademeli ön bilgi.
         // 1 hafta "İlk izlenim", 2 hafta ve üstü "Erken sinyal" (ön bulgu, yön etiketi yok); ayrıca en çok kaçan adım.
         const shown = withData.slice(-4).map((k) => roundHalfUp(l.rates[k] as number));

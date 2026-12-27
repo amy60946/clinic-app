@@ -100,7 +100,6 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             is24Hour
             locale="tr-TR"
             display="spinner"
-            themeVariant="light"
             textColor={colors.text}
             maximumDate={maximumDate}
             minimumDate={minimumDate}

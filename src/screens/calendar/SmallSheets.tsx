@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Cta, SmallButton } from '../../components/ui';
@@ -14,6 +14,7 @@ import { Modal } from '../../components/KeyboardSpace';
 export function ExternalSheet({ event, clients, onClose, onDone }: { event: ExternalEvent | null; clients: Client[]; onClose: () => void; onDone: () => void }) {
   const guess = useMemo(() => (event ? matchClient(event.summary, clients) : null), [event, clients]);
   const [link, setLink] = useState<string | null>(null);
+  useEffect(() => { setLink(null); }, [event?.id]);   // pencere açık kalır: önceki etkinlikte seçilen danışan taşınmasın
   const [busy, setBusy] = useState(false);
   const chosen = link ?? guess?.link_id ?? null;
   const run = async (p: { link_id?: string | null; ignore?: boolean }) => {

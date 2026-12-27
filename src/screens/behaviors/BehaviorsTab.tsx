@@ -246,13 +246,14 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     await savePhase({ ...d, id: edit?.id, kind: edit?.kind ?? kind, clinic_id: client.clinic_id, link_id: client.link_id, behavior_id: b.id });
     // "behavior.phase" savePhase'in içinde yazılır; bağ ayrıntısı ayrı olayla (çift sayım olmasın)
     if (d.task_ids.length) track('behavior.phase_link', { steps: d.task_ids.length });
+    refreshTopics?.();   // rapor ve Gelişim eldeki eski dönemle çizilmesin
     await reload();
   };
   const removePhase = (p: BehaviorPhase, e?: any) => openMenu(confirmSpec('Dönem silinsin mi?',
     `"${p.label}" rapordan kalkar; karşılaştırma bir önceki döneme göre yapılır. Olaylar silinmez.`, 'Sil',
-    () => run(() => deletePhase(p.id))), e);
+    () => run(async () => { await deletePhase(p.id); refreshTopics?.(); })), e);
   // arşivlenen / geri alınan davranış bulunduğu listeden çıkar: ayrıntısı kapanır (geniş ekranda sıradaki seçilir)
-  const leave = (fn: () => Promise<unknown>) => run(async () => { await fn(); setPicked(null); });
+  const leave = (fn: () => Promise<unknown>) => run(async () => { await fn(); setPicked(null); refreshTopics?.(); });
   const gear = (b: TargetBehavior) => (e: any) => openMenu({ items: [
     { label: 'Düzenle', icon: 'create-outline', onPress: () => setSheet({ edit: b }) },
     { label: 'Arşivle', icon: 'archive-outline', destructive: true, onPress: () => openMenu(confirmSpec('Hedef davranış arşivlensin mi?',

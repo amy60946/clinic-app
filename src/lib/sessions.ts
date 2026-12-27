@@ -5,7 +5,7 @@ import type { Session, SessionRecord, SessionRequest, Room, Availability, Sessio
 import { DEFAULT_SETTINGS } from './sessionCore';
 import { probeOnce } from './probe';
 import { WS_PIN } from './workspaceState';
-import { mergeRecord, type RecordPatch } from './sessionRecord';
+import { isBlankRecord, mergeRecord, type RecordPatch } from './sessionRecord';
 
 export class SessionsNotInstalled extends Error {}
 
@@ -145,7 +145,7 @@ export async function deleteSession(id: string, scope: 'one' | 'following' = 'on
 let patchMissing = false;
 export async function saveRecordFields(sessionId: string, patch: RecordPatch, seed: RecordPatch = {}, ws?: Workspace): Promise<void> {
   const read = async () => (await loadRecords([sessionId], ws))[sessionId] ?? null;
-  const first = Object.keys(seed).length ? !(await read()) : false;   // kayıt yok: hazır gündem de yazılır
+  const first = Object.keys(seed).length ? isBlankRecord(await read()) : false;   // kayıt yok ya da boş: hazır gündem de yazılır
   if (!Object.keys(patch).length) return;   // değişiklik yok: yalnız bakmak kayıt oluşturmaz
   if (!patchMissing) {
     const { error } = await pin(supabase.rpc('clinic_session_record_patch', { p_session: sessionId, p: first ? { ...seed, ...patch } : patch }), ws);

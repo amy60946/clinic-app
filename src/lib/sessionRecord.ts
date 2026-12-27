@@ -12,10 +12,14 @@ export const EMPTY_RECORD: RecordFields = { attendees: [], observation: '', work
 export const addHomework = (cur: HomeworkItem[], sent: HomeworkItem[]): HomeworkItem[] =>
   [...cur.filter((h) => !sent.some((x) => x.kind === h.kind && x.id === h.id)), ...sent];
 
+// Seans notu henüz yok: satır hiç yok ya da yalnız "Aileye not" gönderildiği için açılmış. Ekranda duran hazır gündem ilk notla yazılır
+export const isBlankRecord = (r: (RecordFields & { note_to_family?: string | null }) | null | undefined): boolean =>
+  !r || (!!r.note_to_family && !r.attendees?.length && !r.observation && !r.worked && !r.next_step && !r.agenda?.length && !r.homework?.length);
+
 // Sunucudaki kaydın üstüne değişen alanlar. Sunucudaki işlev bütün alanları yazdığı için (gönderilmeyen alan boşalır) tam kayıt döner.
 // `seed`: kayıt hiç yokken ekranda duran hazır gündem gibi değerler; kayıt varsa kullanılmaz.
 export function mergeRecord(server: RecordFields | null, patch: RecordPatch, seed: RecordPatch = {}): RecordFields {
-  const base = server ?? { ...EMPTY_RECORD, ...seed };
+  const base = isBlankRecord(server) ? { ...EMPTY_RECORD, ...seed } : server!;
   return {
     attendees: patch.attendees ?? base.attendees ?? [],
     observation: patch.observation !== undefined ? patch.observation : base.observation ?? '',
@@ -38,6 +42,7 @@ export function createRecordSaver(save: (patch: RecordPatch) => Promise<void>, o
   let isReady = false;
   let waiting: RecordPatch = {};
   let flying: Promise<boolean> | null = null;
+  let dropped = false;   // bırakıldı (seans silindi / kaydetmeden kapatıldı): yoldaki yazma hata verirse geri konmaz, yinelenmez
   const dirty = () => Object.keys(waiting).length > 0;
   const write = () => {
     const patch = waiting;
@@ -45,7 +50,7 @@ export function createRecordSaver(save: (patch: RecordPatch) => Promise<void>, o
     onState('saving');
     const run: Promise<boolean> = save(patch).then(
       () => { onState(dirty() ? 'pending' : 'saved'); return true; },
-      () => { waiting = { ...patch, ...waiting }; onState('error'); return false; },   // bu arada yazılan yeni değer korunur
+      () => { if (dropped) return true; waiting = { ...patch, ...waiting }; onState('error'); return false; },   // bu arada yazılan yeni değer korunur
     ).finally(() => { if (flying === run) flying = null; });
     flying = run;
     return run;
@@ -54,11 +59,12 @@ export function createRecordSaver(save: (patch: RecordPatch) => Promise<void>, o
     ready() { isReady = true; },
     change(patch) {
       if (!isReady) return false;
+      dropped = false;
       waiting = { ...waiting, ...patch };
       onState('pending');
       return true;
     },
-    dirty: () => dirty() || !!flying,
+    dirty: () => dirty() || (!!flying && !dropped),
     async flush() {
       for (;;) {
         while (flying) await flying;
@@ -66,6 +72,6 @@ export function createRecordSaver(save: (patch: RecordPatch) => Promise<void>, o
         if (!(await write())) return false;   // yazarken gelen değişiklik de bitene kadar döner
       }
     },
-    discard() { waiting = {}; },
+    discard() { waiting = {}; dropped = true; },
   };
 }

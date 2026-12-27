@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { AppState } from 'react-native';
 import { supabase } from './supabase';
 import { AppNotification, notificationChildren, registerForPush, setBadge, toNotification } from './notifications';
+import { inWorkspace } from './notificationTap';
 import { useClientConfig } from './clientConfig';
 import { NUDGES_FLAG, serverNudgesOn } from './nudgeCore';
 
@@ -9,7 +10,7 @@ import { NUDGES_FLAG, serverNudgesOn } from './nudgeCore';
 type Ctx = {
   items: AppNotification[];
   unread: number;
-  unreadByChild: Record<string, number>;
+  unreadByChild: (clinicId: string | null | undefined) => Record<string, number>;   // seçili hesabın bildirimleri (çocuk başına)
   markRead: (ids?: number[]) => void;
   remove: (id: number) => void;
   reload: () => Promise<void>;
@@ -54,9 +55,9 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
   }, [userId, reload]);
 
   const unread = useMemo(() => items.filter((n) => !n.readAt).length, [items]);
-  const unreadByChild = useMemo(() => {
+  const unreadByChild = useCallback((clinicId: string | null | undefined) => {
     const out: Record<string, number> = {};
-    items.forEach((n) => { if (!n.readAt) notificationChildren(n).forEach((c) => { out[c] = (out[c] ?? 0) + 1; }); });
+    items.forEach((n) => { if (!n.readAt && inWorkspace(n, clinicId)) notificationChildren(n).forEach((c) => { out[c] = (out[c] ?? 0) + 1; }); });
     return out;
   }, [items]);
   useEffect(() => { setBadge(unread); }, [unread]);

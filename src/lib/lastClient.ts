@@ -27,6 +27,8 @@ export function pushRecent(list: string[], id: string, max = RECENT_MAX): string
   return [id, ...list.filter((x) => x !== id)].slice(0, max);
 }
 
+export const mergeRecent = (now: string[], stored: string[], max = RECENT_MAX): string[] => [...now, ...stored.filter((x) => !now.includes(x))].slice(0, max);
+
 // Hızlı erişim: önce son açılanlar (sırasıyla), sonra kalanlar ada göre; en çok `max`
 export function quickOrder<T extends C>(clients: T[], recent: string[], max = QUICK_MAX): T[] {
   const byId = new Map(clients.map((c) => [c.link_id, c]));
@@ -52,7 +54,8 @@ export async function readLast(kv: KV, uid: string, clinicId: string): Promise<s
 }
 // Bir danışanın sayfası açıldı: son açılan + son açılanlar listesi yazılır, yeni liste döner
 export async function saveOpened(kv: KV, uid: string, clinicId: string, linkId: string, recent: string[]): Promise<string[]> {
-  const next = pushRecent(recent, linkId);
+  // Açılışta bildirimden gelindiyse ekrandaki liste henüz okunmamıştır (boş): cihazdaki sıra silinmesin, birleştirilir
+  const next = pushRecent(mergeRecent(recent, await readRecent(kv, uid, clinicId)), linkId);
   kv.setItem(lastKey(uid, clinicId), linkId).catch(() => {});
   kv.setItem(recentKey(uid, clinicId), JSON.stringify(next)).catch(() => {});
   return next;

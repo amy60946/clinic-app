@@ -7,7 +7,7 @@ import { useLayout, PanelInsetProvider } from '../lib/layout';
 import { ShellProvider, MenuButton, type ShellValue } from '../lib/shell';
 import AppDrawer, { type NavKey, type NavModel } from '../components/AppDrawer';
 import SidePanel, { PANEL_OPEN, PANEL_RAIL } from '../components/SidePanel';
-import { pickLaunch, quickOrder, initialsOf, readLast, readRecent, saveOpened } from '../lib/lastClient';
+import { mergeRecent, pickLaunch, quickOrder, initialsOf, readLast, readRecent, saveOpened } from '../lib/lastClient';
 import { reasonsFor } from '../lib/attention';
 import { followSystem, useSchemeKey } from '../lib/appearance';
 import { loadSeen, peekSeen } from '../lib/boardSeen';
@@ -59,6 +59,7 @@ import Bell from '../components/Bell';
 import ClientBoard from './ClientBoard';
 import { useNotifications } from '../lib/notificationsContext';
 import { AppNotification, notificationChildren, onNotificationTap, unregisterPush } from '../lib/notifications';
+import { keepAfterInvalid } from '../lib/notificationTap';
 import { track, trackScreen, markSample, flush } from '../lib/track';
 import { NAV_SCREENS } from '../lib/screenTrack';
 import { createTurn } from '../lib/serial';
@@ -140,7 +141,7 @@ export default function HomeScreen() {
   const [settings, setSettings] = useState<false | { page: AccountPage | null; key: number }>(false);
   const openAccount = (page: AccountPage | null = null) => setSettings({ page, key: Date.now() });
   // Takvim (ortak akislar.md 20): ana ekrandan; seans bildirimi o seansı açar
-  const [calendar, setCalendar] = useState<{ sessionId?: string | null } | null>(null);
+  const [calendar, setCalendar] = useState<{ sessionId?: string | null; key?: number } | null>(null);
   const calendarOpen = useRef(false);
   calendarOpen.current = !!calendar;
   // Ebeveyn eğitimi kaynak kütüphanesi (9 Kasım 2026): ana ekrandan; atanınca danışanın Ebeveyn Eğitimi bölümü açılır
@@ -194,11 +195,12 @@ export default function HomeScreen() {
   // Yasal ve gizlilik (tek sayfa; KVKK başvurusu içinde): false ya da açılacak görünüm
   const [legalOpen, setLegalOpen] = useState<false | 'docs' | 'kvkk'>(false);
   const legalAt = useRef(0);
-  const { unread, unreadByChild } = useNotifications();
+  const { unread, unreadByChild: unreadFor } = useNotifications();
   const pending = useRef<Pick<AppNotification, 'kind' | 'data' | 'childId'> | null>(null);
   const userId = session?.user.id ?? null;
   claimCache(userId);   // bellek (lib/cacheCore.ts) bu uzmanın ve seçili hesabın; aşağıdaki ön okumalar kanca dışında
   const ready = state.kind === 'ready' ? state : null;
+  const unreadByChild = useMemo(() => unreadFor(ready?.me.clinic_id), [unreadFor, ready?.me.clinic_id]);
   // App Store'da ödeme sorunu: yalnız sahibe, ana ekranda tek satır (üyelik ekranında başlıklı)
   const { sub: storeSub, refresh: refreshStoreSub } = useStoreSubscription(ready && ready.me.role === 'owner' ? ready.me.id : null, cancelFlow);
   // Hatırlatmalar: bayrak uzaktan ayar okununca belli olur (o âna kadar hiçbir şey planlanmaz ya da silinmez)
@@ -250,7 +252,7 @@ export default function HomeScreen() {
       // geçersizse liste ve ekip yanıtı kullanılmaz; hataları ancak uzman okunduktan sonra (eski sırayla) sayılır.
       const settle = <T,>(p: Promise<T>) => p.then((v) => ({ ok: true as const, v }), (e: unknown) => ({ ok: false as const, e }));
       const [me, clientsR, teamR] = await Promise.all([clinicianMe(), settle(listClients()), settle(listTeam())]);
-      if (me?.workspace_invalid && ws.id) { ws.switchTo(null); return { kind: 'loading' }; }   // ayrıldı / çıkarıldı
+      if (me?.workspace_invalid && ws.id) { ws.switchTo(null, keepAfterInvalid(pending.current, ws.id)); return { kind: 'loading' }; }   // ayrıldı / çıkarıldı
       if (!me) next = { kind: 'not_clinician' };
       else {
         if (!clientsR.ok) throw clientsR.e;
@@ -316,8 +318,14 @@ export default function HomeScreen() {
   useEffect(() => {
     if (state.kind !== 'ready') return;
     const now = state.clients.map((c) => c.link_id);
-    knownLinks.current.filter((id) => !now.includes(id)).forEach(dropClient);
+    const gone = knownLinks.current.filter((id) => !now.includes(id));
+    gone.forEach(dropClient);
     knownLinks.current = now;
+    // O danışanın sayfası açıksa verisi az önce silindi: sayfa dönen göstergede kalmasın, listeye dönülür
+    if (selected && gone.includes(selected.client.link_id)) {
+      setSelected(null);
+      Alert.alert('Danışan artık listende değil', 'Bu çocuğun paylaşımı ya da sana açılan erişim sona erdi.');
+    }
   }, [clientsKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!meId) return;
@@ -435,8 +443,8 @@ export default function HomeScreen() {
       const [seen, last, rec] = await Promise.all([
         onboardingSeen(meId), readLast(AsyncStorage, meId, me.clinic_id), readRecent(AsyncStorage, meId, me.clinic_id),
       ]);
-      recentRef.current = rec;
-      setRecent(rec);
+      recentRef.current = mergeRecent(recentRef.current, rec);   // bildirimle açılan danışan bu arada yazılmış olabilir
+      setRecent(recentRef.current);
       if (skipGuide.current || requested.current) return;     // anketten davet / paket seçildi ya da başka ekran istendi
       if (!seen) {
         // İlk giriş (kullanıcı isteği 3 Kasım 2026): bilgilendirme örnek aile üzerinde, yaptırarak (tur)
@@ -512,7 +520,7 @@ export default function HomeScreen() {
     if (n.kind === 'team_request') { setSelected(null); load(); setReqKey((k) => k + 1); return; }
     if (n.kind === 'team_removed' || n.kind === 'team_left' || n.kind === 'team_request_declined') { setSelected(null); load(); return; }
     if (n.kind === 'team_joined') { setSelected(null); load(); return; }
-    if (n.kind.startsWith('session_')) { setSelected(null); setCalendar({ sessionId: (n.data as { session_id?: string } | null)?.session_id ?? null }); return; }
+    if (n.kind.startsWith('session_')) { setSelected(null); setCalendar({ sessionId: (n.data as { session_id?: string } | null)?.session_id ?? null, key: Date.now() }); return; }
     if (n.kind === 'kvkk_answered') { setSelected(null); setLegalOpen('kvkk'); return; }
     // bayrak sonradan kapatıldıysa eski bildirim sayfayı açmaz (kapalıyken hiçbir şey görünmez)
     if (n.kind.startsWith('verification_')) {
@@ -552,7 +560,8 @@ export default function HomeScreen() {
     else pending.current = n;
   }), [openTarget, userId]);
   useEffect(() => {
-    if (state.kind !== 'ready') return;
+    // Yasal onay ve anket okunmadan açılmaz: danışan bir an görünüp onay ekranına düşüyor, bildirimi okunmuş sayılıyordu
+    if (state.kind !== 'ready' || legal === 'unknown' || survey === 'unknown') return;
     const moved = ws.takePending();           // alan değiştiren bildirim, yeni alanda açılır
     if (moved) { openTarget({ kind: moved.kind, data: moved.data as AppNotification['data'], childId: moved.childId ?? undefined }); return; }
     if (pending.current) {
@@ -560,7 +569,7 @@ export default function HomeScreen() {
       pending.current = null;
       openTarget(n);
     }
-  }, [state, openTarget, ws]);
+  }, [state, openTarget, ws, legal, survey]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -703,7 +712,7 @@ export default function HomeScreen() {
   if (calendar && state.kind === 'ready') {
     nav = 'calendar';
     return (
-      <CalendarScreen me={state.me} team={state.team} clients={state.clients} initialSessionId={calendar.sessionId}
+      <CalendarScreen me={state.me} team={state.team} clients={state.clients} initialSessionId={calendar.sessionId} openKey={calendar.key}
         onBack={() => { setCalendar(null); refreshToday(); }}
         onOpenClient={(c, tab) => { setCalendar(null); setSelected({ client: c, tab, key: Date.now() }); }} />
     );

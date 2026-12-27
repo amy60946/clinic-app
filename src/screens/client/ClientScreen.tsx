@@ -13,6 +13,7 @@ import NotificationsSheet, { notificationTab } from '../NotificationsSheet';
 import { useNotifications } from '../../lib/notificationsContext';
 import { markSeen } from '../../lib/boardSeen';
 import { AppNotification, notificationChildren } from '../../lib/notifications';
+import { inWorkspace } from '../../lib/notificationTap';
 import { markScreen } from '../../lib/errorLog';
 import { track, trackCover, trackScreen, markSample } from '../../lib/track';
 import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
@@ -175,7 +176,8 @@ export default function ClientScreen({
   markScreen(sample ? 'sample' : `client_${current}`);
   markSample(!!sample);   // çizilirken: içerideki bölümlerin ilk olayları da örnek sayılsın
   const sectionOf = (t: Tab): Section => (t === 'suggestions' ? 'routine' : t);
-  const { items, unreadByChild, markRead } = useNotifications();
+  const { items, unreadByChild: unreadFor, markRead } = useNotifications();
+  const unreadHere = useMemo(() => unreadFor(me.clinic_id)[client.child_id] ?? 0, [unreadFor, me.clinic_id, client.child_id]);
   // Danışanın sayfasına girilince (hangi yoldan olursa olsun) bu çocuğun okunmamış bildirimleri okunmuş sayılır ve panoda
   // "Ebeveynden yeni" görüldü işareti yazılır: dönüşte satırdaki zil sönmüş, satır normal listededir (kullanıcı isteği 24 Kasım 2026).
   // Önce yalnız açılan bölümün bildirimleri okunuyordu; danışan Ev Rutinleri'nde açıldığı için davranış kaydı bildirimi
@@ -187,7 +189,7 @@ export default function ClientScreen({
   useEffect(() => {
     if (sample) return;
     const seen = (t: Tab) => t === current || (t === 'suggestions' && (current === 'routine' || current === 'goals'));
-    const mine = items.filter((n) => !n.readAt && notificationChildren(n).includes(client.child_id));
+    const mine = items.filter((n) => !n.readAt && inWorkspace(n, me.clinic_id) && notificationChildren(n).includes(client.child_id));
     if (mine.length) markRead(mine.map((n) => n.id));
     setFresh((f) => {
       const next: Record<string, Tab> = {};
@@ -196,7 +198,7 @@ export default function ClientScreen({
       const same = Object.keys(next).length === Object.keys(f).length && Object.keys(next).every((id) => id in f);
       return same ? f : next;
     });
-  }, [current, items, client.child_id, markRead, sample]);
+  }, [current, items, client.child_id, me.clinic_id, markRead, sample]);
   const isSample = !!sample;
   useEffect(() => { trackScreen('client', { tab: current, ...(isSample ? { sample: true } : {}) }); }, [current, isSample]);
   // Dar düzende Seanslar ve Danışan Bilgileri bölüm değil, pencere: açılınca o bölüm sayılır
@@ -300,7 +302,7 @@ export default function ClientScreen({
         {sampleTag}
       </View>
       <LayoutToggle />
-      {sample ? <View style={{ width: 44 }} /> : <Bell count={unreadByChild[client.child_id] ?? 0} onPress={() => setBell(true)} />}
+      {sample ? <View style={{ width: 44 }} /> : <Bell count={unreadHere} onPress={() => setBell(true)} />}
     </View>
   );
   // Geniş düzen: ad ve bilgiler soldaki bölüm kartında; menü kapalıyken başlıkta
@@ -338,7 +340,7 @@ export default function ClientScreen({
           <Pressable onPress={refresh} accessibilityRole="button" accessibilityLabel="Yenile" hitSlop={6} style={styles.squareBtn}>
             <Ionicons name="refresh" size={18} color={colors.ink} />
           </Pressable>
-          <Bell count={unreadByChild[client.child_id] ?? 0} onPress={() => setBell(true)} />
+          <Bell count={unreadHere} onPress={() => setBell(true)} />
         </>
       )}
     </View>
@@ -555,7 +557,7 @@ export default function ClientScreen({
           onOpen={(n) => {
             setBell(false);
             // Bu danışanın bildirimi: ilgili bölüme geç; başka danışan ya da ekip: ana ekran yönlendirir
-            if (notificationChildren(n).includes(client.child_id) && n.kind !== 'clinic_revoked') {
+            if (inWorkspace(n, me.clinic_id) && notificationChildren(n).includes(client.child_id) && n.kind !== 'clinic_revoked') {
               const t = notificationTab(n.kind);
               setBehFocus(focusFromNotification(n, client.child_id));
               setTab(sectionOf(t));

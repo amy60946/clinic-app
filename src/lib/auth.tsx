@@ -118,6 +118,11 @@ const openEmail = async () => {
   return u ? u.email ?? '' : null;
 };
 const guarded = (open: () => Promise<void>) => openLinkGuarded({ current: openEmail, ask, open });
+// Uzman hesabı olmadığı için kapatılan oturum: panel bir an açıldıysa cihazın bildirim kaydı da alınmış olabilir, o da silinir
+const leaveLocal = async () => {
+  await unregisterPush().catch(() => {});
+  await supabase.auth.signOut({ scope: 'local' });
+};
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -149,6 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const { data, error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
       if (error) throw error;
+      setPasswordChange(false);   // başka hesaba geçildiyse öncekinin "şifreni yenile" ekranı kalmasın
       if (link.type === 'recovery') setRecovery(true);
       else if (link.type !== 'magiclink') setConfirmedEmail(data.user?.email ?? '');
     } catch (e) {
@@ -379,6 +385,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Kayıt tamamlanmadan vazgeçildi: sunucu yalnız rolü olmayan yarım kaydı siler, sonra oturum kapanır
   const cancelGoogle = useCallback(async () => {
+    await unregisterPush().catch(() => {});   // hesap silinmeden: sonra oturumun yetkisi kalmaz
     await supabase.rpc('signup_cancel').then(() => {}, () => {});
     await supabase.auth.signOut({ scope: 'local' });
   }, []);
@@ -394,16 +401,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const password = hasPassword(cur.session.user);
       if (kind === 'none' && !password) return setGoogleUid(cur.session.user.id);
       if (kind !== 'parent' && kind !== 'none') {
-        await supabase.auth.signOut({ scope: 'local' });
+        await leaveLocal();
         return Alert.alert('Hesabın okunamadı', 'Bağlantını kontrol edip yeniden dene.');
       }
       // Şifreli kayıt formuna düşülmez: aynı e-postayla zaten açılamaz, Google / Apple'ı seçen kişiden şifre istenmez
       setSocialNote({ kind: kind === 'none' ? 'half' : 'parent', email: cur.session.user.email ?? '' });
-      await supabase.auth.signOut({ scope: 'local' });
+      await leaveLocal();
       return;
     }
     setNoAccount(true);
-    await supabase.auth.signOut({ scope: 'local' });
+    await leaveLocal();
   }, []);
   const clearNoAccount = useCallback(() => setNoAccount(false), []);
   const cancelPasswordChange = useCallback(() => setPasswordChange(false), []);

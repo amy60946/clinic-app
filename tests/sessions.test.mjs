@@ -248,3 +248,14 @@ test('takvim görünümleri: Türkiye saatiyle gün sınırı (gece yarısından
   assert.equal(trDay('2027-01-03T21:30:00Z'), '2027-01-04');   // ızgaranın dışı
   assert.equal(trDay(trToIso(last, '23:30')), '2027-01-03');
 });
+
+test('takvim aralıkları: örtüşen tek istek, uzak ay ayrı istek', async () => {
+  const { sessionWindows } = await import('../src/lib/sessionCore.ts');
+  const side = ['2026-12-12T09:00:00.000Z', '2026-12-27T21:00:00.000Z'];
+  assert.deepEqual(sessionWindows(['2026-12-20T21:00:00.000Z', '2026-12-27T21:00:00.000Z'], side), [side]);
+  assert.deepEqual(sessionWindows(['2026-12-27T21:00:00.000Z', '2027-01-03T21:00:00.000Z'], side), [[side[0], '2027-01-03T21:00:00.000Z']]);
+  const far = ['2027-03-31T21:00:00.000Z', '2027-04-30T21:00:00.000Z'];
+  assert.deepEqual(sessionWindows(far, side), [side, far]);
+  const past = ['2026-08-31T21:00:00.000Z', '2026-09-30T21:00:00.000Z'];
+  assert.deepEqual(sessionWindows(past, side), [side, past]);
+});

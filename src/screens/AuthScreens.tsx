@@ -114,6 +114,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
+    if (busy) return;   // Enter'a art arda basış ikinci istek göndermesin
     if (!isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
     if (!password) return Alert.alert('Şifreni yaz.');
     setBusy(true);
@@ -195,7 +196,13 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
   useEffect(() => { if (given) setName((n) => n || given); }, [given]);
 
   const submit = async () => {
-    const versions = legal === undefined ? await signupVersions() : legal;
+    if (busy) return;
+    // İlk okuma bağlantı yüzünden boş döndüyse burada yeniden okunur; yoksa "yeniden dene" hiçbir zaman işe yaramaz
+    let versions = legal;
+    if (!versions) {
+      setBusy(true);
+      try { versions = await signupVersions(); } finally { setBusy(false); }
+    }
     if (versions && !agree) {
       setLegal(versions);
       return Alert.alert('Sözleşmeyi onayla', 'Hesap açmak için Uzman Hizmet Sözleşmesi\'ni ve Veri İşleme Eki\'ni okuyup kutuyu işaretle.');
@@ -299,6 +306,7 @@ export function ForgotPasswordScreen({ go, initialEmail = '' }: { go: Go; initia
   const [sent, setSent] = useState(false);
 
   const submit = async () => {
+    if (busy) return;
     if (!isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
     setBusy(true);
     try {
@@ -337,6 +345,7 @@ export function NewPasswordScreen() {
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
+    if (busy) return;
     if (password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
     if (password !== again) return Alert.alert('Şifreler aynı değil.');
     setBusy(true);

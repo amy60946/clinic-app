@@ -81,7 +81,7 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
         <>
           <Text style={s.h}>Hangi davranış oldu?</Text>
           {[...list.map((x) => ({ id: x.id, title: x.title })), { id: NONE, title: 'Hiçbiri' }].map((o) => (
-            <Radio key={o.id} label={o.title} on={pick === o.id} onPress={() => setPick(o.id)} />
+            <Radio key={o.id} label={o.title} on={pick === o.id} onPress={() => { if (o.id !== pick) reset(); setPick(o.id); }} />
           ))}
         </>
       );
