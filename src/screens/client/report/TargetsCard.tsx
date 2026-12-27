@@ -8,7 +8,7 @@ import { colors, radius, glass } from '../../../theme';
 import { Card, Cta, Input, Label, SmallButton } from '../../../components/ui';
 import DateField from '../../../components/DateField';
 import { confirmSpec, useActionMenu } from '../../../components/ActionMenu';
-import { SheetFrame, GhostButton } from '../../training/parts';
+import { SheetFrame, GhostButton } from '../../../components/SheetFrame';
 import { fromISO, toISO, addDays } from '../../../dates';
 import { errorText } from '../../../lib/errors';
 import { longDate } from '../../../lib/trendText';

@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Keyboard, Platform, Pressable, Sty
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { tick } from '../lib/haptics';
-import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT, useTabBarShrunk, type TabId } from '../lib/tabBar';
+import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT, useTabBarShrunk } from '../lib/tabBar';
 import { colors } from '../theme';
 import { BottomFade, GlassFill, glassSurface } from './Glass';
 
@@ -11,12 +11,6 @@ import { BottomFade, GlassFill, glassSurface } from './Glass';
 // ya da kaydırma durunca geri büyür; dokununca hafifçe şişer, seçili sekmenin arkasındaki tek kapsül yeni sekmeye kayar.
 // Hareket azaltma açıksa ölçek ve kayma yok, durumlar anında değişir. Ek paket yok: yalnız RN `Animated` (dönüşümler).
 export type BarItem<T extends string = string> = { id: T; label: string; icon: keyof typeof Ionicons.glyphMap; iconOn: keyof typeof Ionicons.glyphMap; dot?: boolean };
-const TABS: BarItem<TabId>[] = [
-  { id: 'clients', label: 'Danışanlar', icon: 'people-outline', iconOn: 'people' },
-  { id: 'calendar', label: 'Takvim', icon: 'calendar-outline', iconOn: 'calendar' },
-  { id: 'library', label: 'Kütüphane', icon: 'library-outline', iconOn: 'library' },
-  { id: 'settings', label: 'Hesap', icon: 'person-circle-outline', iconOn: 'person-circle' },
-];
 const SHRUNK = 0.84;
 const PRESSED = 1.045;
 const RIM = 1;
@@ -62,12 +56,11 @@ function useKeyboardOpen() {
   return open;
 }
 
-// hide: gösterilmeyen sekmeler (ör. ebeveyn eğitimi bayrağı kapalıyken Kütüphane, 23 Kasım 2026).
-// items: başka bir sekme takımı (danışan sayfasının bölümleri, Moyo Mercek: 4); active null ise kapsül görünmez.
-export default function LiquidTabBar<T extends string = TabId>({ active, onSelect, hide = [], items }: {
-  active: T | null; onSelect: (to: T) => void; hide?: T[]; items?: BarItem<T>[];
+// items: danışan sayfasının bölümleri (Moyo Mercek: 4); active null ise kapsül görünmez.
+export default function LiquidTabBar<T extends string>({ active, onSelect, items }: {
+  active: T | null; onSelect: (to: T) => void; items: BarItem<T>[];
 }) {
-  const tabs = ((items ?? TABS) as BarItem<T>[]).filter((t) => !hide.includes(t.id));
+  const tabs = items;
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();

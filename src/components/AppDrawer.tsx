@@ -11,13 +11,12 @@ import { useReduceMotion } from './LiquidTabBar';
  * sola sürükleyince kapanır. Kenardan kaydırarak açılmaz (danışan sayfasının sekme kaydırmasıyla çakışır); yalnız MenuButton açar.
  * İçeriği (NavModel) HomeScreen kurar; web paneli (SidePanel) aynı modeli kullanır. */
 
-export type NavKey = 'clients' | 'calendar' | 'library' | 'settings';
+export type NavKey = 'clients' | 'calendar' | 'settings';
 export type QuickItem = { id: string; name: string; initials: string; dot: boolean; current: boolean; onPress: () => void };
 export type NavModel = {
   current: NavKey | null;              // çizilen üst düzey sayfa; danışan / örnek aile sayfasında null
   clientCount: number;
   todayNote: string;                   // "Bugün 2 seans" / "Bugün yok"
-  training: boolean;                   // Kütüphane satırı (ebeveyn eğitimi bayrağı)
   quick: QuickItem[];                  // Hızlı erişim (son açılanlar önce, en çok 6)
   quickOpen: boolean;
   toggleQuick: () => void;
@@ -120,7 +119,6 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
   const nav: { key: NavKey; label: string; icon: keyof typeof Ionicons.glyphMap; note?: string }[] = [
     { key: 'clients', label: 'Danışanlar', icon: 'people-outline', note: String(m.clientCount) },
     { key: 'calendar', label: 'Takvim', icon: 'calendar-outline', note: m.todayNote },
-    ...(m.training ? [{ key: 'library' as const, label: 'Kütüphane', icon: 'library-outline' as const }] : []),
   ];
   return (
     <View style={[styles.menu, { paddingTop: insets.top + 20 }]}>

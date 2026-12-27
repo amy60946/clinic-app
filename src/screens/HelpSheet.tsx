@@ -24,24 +24,18 @@ const SEES: { title: string; tone: 'family' | 'private' | 'none'; icon: keyof ty
     items: ['Ebeveynin e-posta ve telefonu', 'Ailenin posta kutusu, İnci defteri'],
   },
 ];
-// Takip Planı kapalıyken (lansman odağı "A") aile tarafı: etkin eğitimler, rutin ve adım önerileri
-const SEES_TRAINING: typeof SEES = [
-  { title: 'Aile görür', tone: 'family', icon: 'people-outline', items: ['Etkin eğitimler: modüller, uygulama görevleri, yapılacaklar', 'Hedef davranışlar ve stratejiler', 'Rutin ve adım önerileri'] },
-  { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Taslak eğitimler', 'Ustalık ölçütü verisi'] },
-  SEES[2],
-];
-// Takip Planı ve ebeveyn eğitimi kapalıyken (23 Kasım 2026); seans ve rapor ortak akislar.md 27.1–27.2
+// Takip Planı kapalıyken; seans ve rapor ortak akislar.md 27.1–27.2
 const SEES_BASIC: typeof SEES = [
   { title: 'Aile görür', tone: 'family', icon: 'people-outline', items: ['Hedef davranışlar ve stratejiler', 'Rutin ve adım önerileri', 'Aileye açık seanslar ve ücreti', 'Gönderdiğin raporlar'] },
   { title: 'Yalnız sen ve yetkili ekibin', tone: 'private', icon: 'eye-off-outline', items: ['Notlar', 'Seans notları ve gündemi'] },
   SEES[2],
 ];
-export function FamilySees({ compact, plan = true, training = true }: { compact?: boolean; plan?: boolean; training?: boolean }) {
+export function FamilySees({ compact, plan = true }: { compact?: boolean; plan?: boolean }) {
   return (
     <View style={{ gap: 8 }}>
       {!compact && plan && <Text style={styles.aText}>Bej = aileye gitmez.</Text>}
       <View style={styles.sees}>
-        {(plan ? SEES : training ? SEES_TRAINING : SEES_BASIC).map((c) => (
+        {(plan ? SEES : SEES_BASIC).map((c) => (
           <View key={c.title} style={[styles.seeCol, c.tone === 'family' ? styles.seeFamily : c.tone === 'private' ? styles.seePrivate : styles.seeNone]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Ionicons name={c.icon} size={14} color={c.tone === 'private' ? colors.privateFg : colors.ink} />
@@ -57,7 +51,7 @@ export function FamilySees({ compact, plan = true, training = true }: { compact?
 }
 
 // Turun son adımından açılan kısa sayfa (ayrı pencere değil: turun penceresinin içinde çizilir; iOS'ta pencere üstüne pencere açılmaz)
-export function FamilySeesPage({ plan, training, onBack }: { plan: boolean; training: boolean; onBack: () => void }) {
+export function FamilySeesPage({ plan, onBack }: { plan: boolean; onBack: () => void }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.column}>
@@ -66,7 +60,7 @@ export function FamilySeesPage({ plan, training, onBack }: { plan: boolean; trai
           <Text style={[styles.title, { flex: 1 }]} accessibilityRole="header">Aile neyi görür?</Text>
         </View>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
-          <FamilySees plan={plan} training={training} />
+          <FamilySees plan={plan} />
           <Text style={styles.aText}>Rutin ve adımları sen önerirsin. Eklemek ebeveynin kararıdır.</Text>
         </ScrollView>
       </View>

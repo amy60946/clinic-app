@@ -7,12 +7,11 @@ import { colors, radius, glass, pageBg } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, FREE_FAMILIES } from '../lib/billing';
+  BillingPlan, PackageId, Period, PACKAGES, COMPARE_ROWS, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, FREE_FAMILIES } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
 import { track, trackScreen } from '../lib/track';
 import { useLegalOn, openLegal } from '../lib/legal';
-import { useClientConfig, PARENT_TRAINING_FLAG } from '../lib/clientConfig';
 import { openAppleSubscriptions } from '../lib/storeState';
 import { errorText } from '../lib/errors';
 import { useOnce } from '../lib/once';
@@ -61,7 +60,6 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
   const shop = ios && owner && store.storeEnabled;
   const scrollRef = useRef<ScrollView>(null);
   const packagesY = useRef(0);
-  const trainingOn = useClientConfig().flag(PARENT_TRAINING_FLAG);
   // Klinik paketi (9.3 / 9.4): tablonun altındaki "Ekibin mi var?" satırına dokununca fiyat kutularının altında açılır;
   // kliniği zaten Klinik paketindeyse ya da ekibi varsa baştan açık
   const [clinicOpen, setClinicOpen] = useState(me.plan === 'clinic' || (me.member_count ?? 1) > 1);
@@ -223,7 +221,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
             <>
               {/* 30112026, Moyo Mercek: 9.4 (kullanıcı kararı 1 Aralık 2026): fark tablosu üstte, ekip satırı altında, dönem seçimi
                   ve fiyat kutuları en altta; "0 TL" yok; Pro'ya geç kutunun parçası */}
-              <CompareTable rows={compareRows(trainingOn)} />
+              <CompareTable rows={COMPARE_ROWS} />
               <TeamRow open={clinicOpen} onPress={openClinic} />
 
               <View style={{ marginTop: 28 }} onLayout={(e) => { packagesY.current = e.nativeEvent.layout.y; }}>

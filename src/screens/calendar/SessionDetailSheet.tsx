@@ -28,7 +28,7 @@ import { usePin } from '../../lib/pins';
 import { pinnedTopic } from '../../lib/topics';
 import { loadHomework, sendHomework, type Homework } from '../../lib/homework';
 import PublishSheet from '../plan/PublishSheet';
-import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../../lib/clientConfig';
+import { useClientConfig, CARE_PLAN_FLAG } from '../../lib/clientConfig';
 import type { Tab } from '../client/ClientScreen';
 import type { Task } from '../../lib/metrics';
 import { SheetHeader, StatusChip, Chips, FieldLabel, Private, s } from './parts';
@@ -92,8 +92,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const [agenda, setAgenda] = useState<AgendaItem[]>([]);
   const [homework, setHomework] = useState<HomeworkItem[]>([]);
   const config = useClientConfig();
-  const planOn = config.flag(CARE_PLAN_FLAG);   // Takip Planı kapalıyken ev çalışması Ebeveyn Eğitimi'nde
-  const trainingOn = config.flag(PARENT_TRAINING_FLAG);   // kapalıyken "Ebeveyn Eğitimi'ni aç" yok
+  const planOn = config.flag(CARE_PLAN_FLAG);
   const [own, setOwn] = useState('');
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [pub, setPub] = useState(false);
@@ -386,18 +385,12 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
                     </View>
                   )}
 
-                  {!planOn && (trainingOn || homework.length > 0) && (
+                  {!planOn && homework.length > 0 && (
                     <View style={s.card}>
                       <Text style={s.label}>Ebeveynin ev çalışması</Text>
                       {homework.map((h) => (
                         <View key={`${h.kind}:${h.id}`} style={s.row}><Ionicons name="paper-plane-outline" size={14} color={colors.ok} /><Text style={s.body}>{h.title}</Text></View>
                       ))}
-                      {trainingOn && (
-                        <>
-                          <Text style={s.small}>Uygulama görevleri ve yapılacaklar Ebeveyn Eğitimi'nde eklenir; eğitim "Etkin" olunca ebeveyn görür.</Text>
-                          <Pressable onPress={() => openClient('training')}><Text style={s.link}>Ebeveyn Eğitimi'ni aç</Text></Pressable>
-                        </>
-                      )}
                     </View>
                   )}
                   {planOn && <View style={s.card}>

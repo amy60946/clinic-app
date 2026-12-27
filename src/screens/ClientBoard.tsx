@@ -6,12 +6,11 @@ import { Label, Notice } from '../components/ui';
 import Bell from '../components/Bell';
 import { Client, ClinicianMe, Member, loadAttention } from '../lib/clinic';
 import { PRO, type PlanStatus, FAMILY_LOCKED_INFO } from '../lib/billing';
-import { Attention, BoardRow, Section, TrainingStat, buildBoard } from '../lib/attention';
+import { Attention, BoardRow, Section, buildBoard } from '../lib/attention';
 import { loadSeen, markSeen as storeSeen, peekSeen } from '../lib/boardSeen';
 import { useNotifications } from '../lib/notificationsContext';
 import { notificationChildren } from '../lib/notifications';
 import { inWorkspace } from '../lib/notificationTap';
-import { loadTrainingsFor, loadDetail, type Training } from '../lib/training';
 import { track } from '../lib/track';
 import { useCached } from '../lib/cached';
 
@@ -28,7 +27,6 @@ const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2)
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Takip Planı kapalıyken (lansman odağı "A") "Senin sıran" açıklaması
-const MINE_TRAINING_INFO = 'Ebeveynin bitirdiği ve senin henüz açmadığın yanıtlar, ebeveynin göremediği taslak eğitimler ya da henüz eğitimi olmayan danışanlar.';
 const SECTIONS: { id: Section; title: string; info: string }[] = [
   { id: 'mine', title: 'Senin sıran', info: 'Aileye gönderilmemiş değişikliğin, değerlendirme zamanı gelen davranış hedefinin ya da takip planı henüz olmayan danışanlar.' },
   { id: 'family', title: 'Ebeveynden yeni', info: 'Son 7 günde ebeveynin girdiği davranış kaydını ve diğer iletileri listeler. Danışanın sayfasına girdiğinde normal listeye döner.' },
@@ -36,17 +34,14 @@ const SECTIONS: { id: Section; title: string; info: string }[] = [
   { id: 'rest', title: 'Diğer danışanlar', info: 'Şu an bir şey beklemeyen danışanlar.' },
 ];
 
-export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, training: trainingOn = true, onTraining, onTrainings, locked = [], onLocked, headerAction, belowHeader }: {
+export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, locked = [], onLocked, headerAction, belowHeader }: {
   clients: Client[]; unread: Record<string, number>; me: ClinicianMe; team: Member[]; onOpen: (c: Client) => void;
   locked?: PlanStatus['locked'];                                    // ücretsiz planın sınırını aşan aileler (Moyo Mercek 17; clinic_plan_status)
   onLocked?: () => void;                                            // kilitli satıra dokununca üyelik ekranı
   headerAction?: React.ReactNode;   // Moyo Mercek: 8 (30112026): başlığın sağında yuvarlak davet düğmesi
   belowHeader?: React.ReactNode;    // başlığın altında ince satır (bekleyen davetler)
   onAttention?: (a: Record<string, Attention> | null) => void;      // ana ekrandaki Başlarken kartı aynı özeti kullanır
-  plan?: boolean;                                                   // Takip Planı açık mı (uzaktan ayar care_plan); kapalıyken nedenler eğitimden
-  training?: boolean;                                               // ebeveyn eğitimi açık mı (parent_training); kapalıyken eğitim okunmaz, nedeni yok
-  onTraining?: (s: { any: boolean; active: boolean }) => void;      // Başlarken: ilk eğitim / Etkin eğitim var mı
-  onTrainings?: (ts: Training[] | null) => void;                    // yüklenen eğitim listesi (hatırlatma planı yeniden okumasın); null: okunamadı
+  plan?: boolean;                                                   // Takip Planı açık mı (uzaktan ayar care_plan); kapalıyken plan nedenleri yok
 }) {
   const [q, setQ] = useState('');
   // Önce eldeki pano, arkada yenileme ("Moyo Mercek: G2"): danışandan dönünce bölümler beklemeden çizilir (önce düz liste
@@ -63,29 +58,6 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
     if (attC.data !== undefined) onAttention?.(attC.data);
     else if (attC.error) onAttention?.(null);
   }, [attC.data, attC.error]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Takip Planı kapalıyken danışan başına eğitim özeti (sunucuda eğitim tabloları yoksa neden eklenmez)
-  const [training, setTraining] = useState<Record<string, TrainingStat> | null>(null);
-  useEffect(() => {
-    if (plan || !trainingOn) { setTraining(null); return; }
-    let live = true;
-    (async () => {
-      try {
-        const ts = await loadTrainingsFor(clients.map((c) => c.link_id));
-        if (live) onTrainings?.(ts);
-        const d = await loadDetail(ts.map((t) => t.id));
-        const stat: Record<string, TrainingStat> = {};
-        clients.forEach((c) => { stat[c.link_id] = { total: 0, drafts: 0, review: 0 }; });
-        const linkOf: Record<string, string> = {};
-        ts.forEach((t) => { linkOf[t.id] = t.link_id; const x = stat[t.link_id]; if (x) { x.total += 1; if (t.status === 'draft') x.drafts += 1; } });
-        [...d.modules.filter((m) => !m.archived && m.completed_at && !m.reviewed_at), ...d.todos.filter((k) => !k.archived && k.done_at && !k.reviewed_at)]
-          .forEach((r) => { const x = stat[linkOf[r.training_id]]; if (x) x.review += 1; });
-        if (!live) return;
-        setTraining(stat);
-        onTraining?.({ any: ts.length > 0, active: ts.some((t) => t.status !== 'draft') });
-      } catch { if (live) setTraining(null); }
-    })();
-    return () => { live = false; };
-  }, [clients, plan, trainingOn]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true;
     loadSeen(me.id).then((v) => { if (live) setSeen(v); });
@@ -103,11 +75,11 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
   const scoped = ownerFilter && who !== 'all' ? clients.filter((c) => mineOf(c, who)) : clients;
   const query = q.trim().toLocaleLowerCase('tr');
   const searched = query ? scoped.filter((c) => `${c.child_name} ${c.parents}`.toLocaleLowerCase('tr').includes(query)) : scoped;
-  const built = useMemo(() => (att ? buildBoard(searched, att, seen, new Date(), { plan, training }) : null), [att, searched, seen, plan, training]);
+  const built = useMemo(() => (att ? buildBoard(searched, att, seen, new Date(), { plan }) : null), [att, searched, seen, plan]);
   const board = query ? null : built;
   // arama listesinde de (bölümsüz düz liste) ebeveynden yenisi olan satırın zili işaretli
   const freshIds = useMemo(() => new Set(built ? Object.values(built).flat().filter((r) => r.fresh).map((r) => r.client.link_id) : []), [built]);
-  const sections = board ? SECTIONS.filter((s) => board[s.id].length > 0).map((s) => (s.id === 'mine' && !plan ? { ...s, info: MINE_TRAINING_INFO } : s)) : [];
+  const sections = board ? SECTIONS.filter((s) => board[s.id].length > 0) : [];
   const onlyRest = sections.length === 1 && sections[0].id === 'rest';
 
   const row = (r: BoardRow<Client> | { client: Client; reasons: []; fresh: boolean }, i: number) => {

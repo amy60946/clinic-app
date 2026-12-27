@@ -24,13 +24,11 @@ import SettingsScreen, { type AccountPage } from './SettingsScreen';
 import { WorkspaceSheet, TeamRequestsCard, PERSONAL_LABEL } from './WorkspaceSheet';
 import { useWorkspace } from '../lib/workspace';
 import CalendarScreen from './calendar/CalendarScreen';
-import LibraryScreen from './training/Library';
 import { loadSessions } from '../lib/sessions';
 import { trDay, trToIso, isClosed, type Session } from '../lib/sessionCore';
 import { CoachProvider, CoachOverlay } from '../lib/coach';
-import { StartCard, SampleRow, TOUR, TRAINING_TOUR, BASIC_TOUR, StartFlags, StartMode, StartProgress, startFlags, startDone, startTotal, markSampleSeen, hideStart, hideSample } from './SampleTour';
-import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../lib/clientConfig';
-import { resetSampleTraining } from '../lib/trainingSample';
+import { StartCard, SampleRow, TOUR, BASIC_TOUR, StartFlags, StartMode, StartProgress, startFlags, startDone, startTotal, markSampleSeen, hideStart, hideSample } from './SampleTour';
+import { useClientConfig, CARE_PLAN_FLAG } from '../lib/clientConfig';
 import type { Attention } from '../lib/attention';
 import { sampleClient } from '../lib/sample';
 import { isoDate } from '../lib/metrics';
@@ -137,24 +135,19 @@ export default function HomeScreen() {
   const [calendar, setCalendar] = useState<{ sessionId?: string | null; key?: number } | null>(null);
   const calendarOpen = useRef(false);
   calendarOpen.current = !!calendar;
-  // Ebeveyn eğitimi kaynak kütüphanesi (9 Kasım 2026): ana ekrandan; atanınca danışanın Ebeveyn Eğitimi bölümü açılır
-  const [library, setLibrary] = useState(false);
   const [todaySessions, setTodaySessions] = useState<Session[] | null>(null);
   const [sampleOpen, setSampleOpen] = useState(false);
   const [sampleTab, setSampleTab] = useState<Tab>('summary');     // "Göster" örnek ailede bir bölümü açar (tur olmadan)
   const [tourStep, setTourStep] = useState<number | null>(null);
-  // Lansman odağı "A" (11 Kasım 2026): Takip Planı uzaktan ayar bayrağı açık değilse tur, Başlarken ve danışanın açılış bölümü ebeveyn eğitimine göre
+  // Lansman odağı "A" (11 Kasım 2026): Takip Planı uzaktan ayar bayrağı açık değilse tur, Başlarken ve danışanın açılış bölümü ev rutinlerine göre
   const config = useClientConfig();
   const planOn = config.flag(CARE_PLAN_FLAG);
-  // Ebeveyn eğitimi bayrağı (23 Kasım 2026): kapalıyken kütüphane, eğitim maddeleri ve eğitim turu yok; danışan Ev Rutinleri'nde açılır
-  const trainingOn = config.flag(PARENT_TRAINING_FLAG);
-  const startMode: StartMode = planOn ? 'plan' : trainingOn ? 'training' : 'basic';
+  const startMode: StartMode = planOn ? 'plan' : 'basic';
   const nudgesOn = remindersOn(config.flags);            // hatırlatmaları sunucu gönderir (lib/nudgeCore.ts); yoksa kapalı
   // ana ekranın yüklediği davet listesi: çekmece ve Hesap aynı listeyi kullanır (undefined: henüz yüklenmedi)
   const [inviteList, setInviteList] = useState<FamilyInvite[] | null | undefined>(undefined);
-  const tour = planOn ? TOUR : trainingOn ? TRAINING_TOUR : BASIC_TOUR;
-  const homeTab: Tab = planOn ? 'summary' : trainingOn ? 'training' : 'routine';
-  const [trainStat, setTrainStat] = useState<{ any: boolean; active: boolean }>({ any: false, active: false });
+  const tour = planOn ? TOUR : BASIC_TOUR;
+  const homeTab: Tab = planOn ? 'summary' : 'routine';
   const [start, setStart] = useState<StartFlags | null>(null);
   const [inviteCount, setInviteCount] = useState(0);
   const { desktop, windowWidth } = useLayout();
@@ -197,13 +190,12 @@ export default function HomeScreen() {
       if (settings && settings.page) { setSettings({ page: null, key: Date.now() }); return true; }
       if (settings) { setSettings(false); return true; }
       if (calendar) { setCalendar(null); refreshToday(); return true; }
-      if (library) { setLibrary(false); return true; }
       if (sampleOpen) { setSampleOpen(false); return true; }
       if (selected) { setSelected(null); return true; }
       return false;
     });
     return () => sub.remove();
-  }, [drawer, plans, settings, calendar, library, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [drawer, plans, settings, calendar, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [todayTurn] = useState(createTurn);
   const todayOf = useRef('');   // ekrandaki seansların günü: aynı gün içinde bağlantı koparsa liste silinmez
@@ -328,7 +320,6 @@ export default function HomeScreen() {
   const openSample = (tab?: Tab) => {
     setSettings(false);
     setSampleStarter(false);
-    resetSampleTraining();
     setSampleOpen(true);
     setSampleTab(tab ?? homeTab);
     setTourStep(tab ? null : 0);
@@ -338,8 +329,7 @@ export default function HomeScreen() {
   };
   // Örnek aile turu olmadan, başında "Bu bir örnek aile" kartıyla (açılışta ve çekmeceden; danışan yokken)
   const openSampleQuiet = () => {
-    setSettings(false); setCalendar(null); setLibrary(false); setSelected(null); setPlans(false);
-    resetSampleTraining();
+    setSettings(false); setCalendar(null); setSelected(null); setPlans(false);
     setSampleOpen(true);
     setSampleTab(homeTab);
     setTourStep(null);
@@ -353,8 +343,8 @@ export default function HomeScreen() {
   const attRows = Object.values(attention ?? {});
   const progressOf = (f: StartFlags): StartProgress => ({
     sampleSeen: f.sampleSeen, invited: inviteCount > 0 || clientList.length > 0, hasClient: clientList.length > 0,
-    planned: planOn ? attRows.some((a) => a.goals_active > 0 || !!a.plan_published_at) : trainStat.any,
-    published: planOn ? attRows.some((a) => !!a.plan_published_at) : trainStat.active, report: f.report,
+    planned: planOn ? attRows.some((a) => a.goals_active > 0 || !!a.plan_published_at) : false,
+    published: planOn ? attRows.some((a) => !!a.plan_published_at) : false, report: f.report,
   });
   const openFirst = (step: 'plan' | 'publish' | 'report') => {
     const att = (c: Client) => attention?.[c.link_id];
@@ -363,7 +353,7 @@ export default function HomeScreen() {
     const c = pick ?? clientList[0];
     if (!c) return;
     track('start.step', { step });
-    setSelected({ client: c, tab: step === 'report' ? 'report' : planOn ? 'goals' : trainingOn ? 'training' : 'routine', key: Date.now() });
+    setSelected({ client: c, tab: step === 'report' ? 'report' : planOn ? 'goals' : 'routine', key: Date.now() });
   };
   // "Nasıl kullanılır?" turunun sonu › "Örnek aileyle dene": tur kapanır, örnek aile turu açılır (iOS'ta pencere kapanınca)
   const afterTour = (f: () => void) => { setHelp(false); if (Platform.OS === 'ios') setTimeout(f, 450); else f(); };
@@ -391,7 +381,7 @@ export default function HomeScreen() {
 
   // Android, "Sistem" görünümü: telefonun açık / koyu ayarı yalnız listede alınır (ekran yeniden kurulur, açık form silinmesin)
   const schemeKey = useSchemeKey();
-  const onList = !selected && !settings && !calendar && !library && !plans;
+  const onList = !selected && !settings && !calendar && !plans;
   useEffect(() => {
     if (!onList) return;
     followSystem();
@@ -463,7 +453,6 @@ export default function HomeScreen() {
     setSampleStarter(false);
     // hangi sekme ya da ekran açıksa (Takvim, Kütüphane, Ayarlar, Üyelik) kapanır: hedef her yerden açılır
     setSettings(false);
-    setLibrary(false);
     if (calendarOpen.current) refreshToday();   // takvimden çıkılıyor: ana ekrandaki "bugün" satırı yenilenir (Geri ve alt menü gibi)
     setCalendar(null);
     setPlans(false);
@@ -488,7 +477,7 @@ export default function HomeScreen() {
     // çıkarılan bölümlerin eski bildirimi: ana ekranda kalınır (arsiv/kapali-ozellikler-2026-12)
     if (n.kind.startsWith('verification_')) { setSelected(null); return; }
     // davet bildirimleri: ana ekrandaki davet listesi yenilenir
-    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); openAccount('invites'); setInvitesKey((k) => k + 1); return; }   // Davetlerim Hesap'ta (Moyo Mercek: 16)
+    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); openAccount('invites'); setInvitesKey((k) => k + 1); return; }   // Davetlerim Hesap'ta (Moyo Mercek: 16)
     // invite_child_updated: ebeveynin düzelttiği çocuk, danışan olarak açılır (aşağıda)
     const ids = notificationChildren(n);
     if (!ids.length) return;
@@ -547,7 +536,7 @@ export default function HomeScreen() {
     const kind = state.kind === 'ready' && state.team.length <= 1 ? 'solo' : state.kind === 'ready' && state.me.role === 'owner' ? 'owner' : 'member';
     const keeps = kind === 'solo' ? await familyKeepsRecords() : false;
     // Son adım şifre (ortak akislar.md 28): uyarı onaylanınca şifre penceresi; silme ancak şifre doğruysa (iOS'ta uyarı kapanınca açılır)
-    Alert.alert('Hesabın silinsin mi?', deleteAccountText(kind, keeps, trainingOn), [{ text: 'Vazgeç', style: 'cancel' }, {
+    Alert.alert('Hesabın silinsin mi?', deleteAccountText(kind, keeps), [{ text: 'Vazgeç', style: 'cancel' }, {
       text: 'Devam et', style: 'destructive', onPress: () => { setTimeout(() => setDeleteAsk(true), Platform.OS === 'ios' ? 350 : 0); },
     }]);
   };
@@ -655,14 +644,6 @@ export default function HomeScreen() {
         onFinish={() => { track('sample.tour_done'); inviteFirst(); }}>
         {screen}
       </CoachProvider>
-    );
-  }
-
-  if (library && trainingOn && state.kind === 'ready') {
-    nav = 'library';
-    return (
-      <LibraryScreen me={state.me} clients={state.clients} onBack={() => setLibrary(false)}
-        onOpenTraining={(c) => { setLibrary(false); setSelected({ client: c, tab: 'training', key: Date.now() }); }} />
     );
   }
 
@@ -782,7 +763,7 @@ export default function HomeScreen() {
                     onItems={setInviteList} />
                 ) : undefined}
                 locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
-                plan={planOn} training={trainingOn} onTraining={setTrainStat}
+                plan={planOn}
                 onOpen={(c) => openClient(c)} />
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
               {(state.clients.length === 0 || !!start?.sampleRow) && (
@@ -817,7 +798,6 @@ export default function HomeScreen() {
     setSelected(null);
     setSampleOpen(false); setTourStep(null); setSampleStarter(false);
     setPlans(false);
-    setLibrary(to === 'library');
     setCalendar(to === 'calendar' ? (calendar ?? {}) : null);
     // Hesap'ın alt sayfasındayken yeniden Hesap seçilirse Hesap'ın başına dönülür
     setSettings(to === 'settings' ? { page: null, key: Date.now() } : false);
@@ -826,7 +806,7 @@ export default function HomeScreen() {
     requested.current = true;
     setDrawer(false);
     if (calendar) refreshToday();
-    setSettings(false); setCalendar(null); setLibrary(false); setPlans(false);
+    setSettings(false); setCalendar(null); setPlans(false);
     setSampleOpen(false); setTourStep(null); setSampleStarter(false);
     setSelected({ client: c, tab, key: Date.now() });
   }
@@ -865,7 +845,6 @@ export default function HomeScreen() {
     current: nav === 'client' ? null : nav,
     clientCount: ready2.clients.length,
     todayNote: liveToday > 0 ? `Bugün ${liveToday} seans` : 'Bugün yok',
-    training: trainingOn,
     quick: quickOrder(ready2.clients, recent).map((c) => ({
       id: c.link_id, name: c.child_name, initials: initialsOf(c.child_name), current: c.link_id === currentLink, dot: isNew(c),
       onPress: () => { track('drawer.go', { to: 'client' }); openClient(c); },
@@ -921,7 +900,7 @@ export default function HomeScreen() {
         {body}
         <NotificationsSheet visible={bell} onClose={() => setBell(false)} onOpen={openTarget} />
         {state.kind === 'ready' && (
-          <HelpTour visible={help} plan={planOn} training={trainingOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
+          <HelpTour visible={help} plan={planOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
         )}
         {hasPassword(session?.user) && !appleHere
           ? <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />

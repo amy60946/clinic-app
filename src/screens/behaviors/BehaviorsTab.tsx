@@ -23,7 +23,7 @@ import AbcVoice from '../../components/AbcVoice';
 import PillTabs from '../../components/PillTabs';
 import BottomSheet from '../../components/BottomSheet';
 import type { ClientCtx } from '../client/ClientScreen';
-import { SheetFrame, GhostButton } from '../training/parts';
+import { SheetFrame, GhostButton } from '../../components/SheetFrame';
 import { track } from '../../lib/track';
 import { useCached } from '../../lib/cached';
 import { mainKind, type TTarget } from '../../lib/trendCore';
@@ -34,7 +34,7 @@ import { NO_TARGET, readTarget, TargetFields, TargetHint, TargetLine, targetStar
 import { useLayout } from '../../lib/layout';
 import { SwipeTabs, hScrollGuard } from '../../lib/tabSwipe';
 import { loadAbcEvents, listGoals } from '../../lib/clinic';
-import { loadParents } from '../../lib/training';
+import { loadParents } from '../../lib/parents';
 import { longDate } from '../../lib/trendText';
 import type { AbcEvent } from '../../lib/metrics';
 import {

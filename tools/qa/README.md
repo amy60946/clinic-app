@@ -26,10 +26,10 @@ görüntüleri `deviceScaleFactor` 1 ile.
 `npm i -g axe-core`); bulgular adım satırına ve sonda kural başına özete yazılır. Bu ortamda tarayıcı indirilemediği için
 GitHub'da çalışır: Actions › Erişilebilirlik › Run workflow (haftada bir de kendiliğinden), özet iş sayfasında.
 
-Dört deneme hesabıyla (uzman@, ekip@, ada@, bitti@) ana ekran, pencereler, Kaynak kütüphanesi, danışanın bütün
-bölümleri (Ebeveyn Eğitimi ve Davranışlar ve Olaylar dahil, iki "Ebeveyn deneyimini önizle" akışı uçtan uca), takvim ve
-ayarlar gezilir. Varsayılan geçiş Takip Planı kapalıyken (uzaktan ayar `care_plan` yok; lansman düzeni: menü aç/kapat, örnekli anlatım
-kartları, örnek aile eğitim turu); Takip Planı açıkken eski düzeni gezmek için `PLAN=1`, ebeveyn eğitimi açıkken (kütüphane, eğitim, eğitim turu) `TRAINING=1` (23 Kasım 2026: ikisi de varsayılan kapalı). Yalnız kütüphane + eğitim + davranış adımları için `TRAINING=1 ONLY=training` (masaüstü: `W=1440 H=900`). Yalnız "Nasıl kullanılır?" turunun yedi adımı için `ONLY=help` (`help`, `help-2`, `help-routine`, `help-behavior`, `help-5`, `help-report`, `help-7`). Her adımda `yoga-emu.js` iOS'u taklit eder:
+Dört deneme hesabıyla (uzman@, ekip@, ada@, bitti@) ana ekran, pencereler, danışanın bütün bölümleri (Davranışlar ve Olaylar
+dahil, "Ebeveyn deneyimini önizle" uçtan uca), takvim ve ayarlar gezilir. Yalnız davranış adımları için `ONLY=behavior`
+(masaüstü: `W=1440 H=900`). Yalnız "Nasıl kullanılır?" turunun yedi adımı için `ONLY=help` (`help`, `help-2`, `help-routine`,
+`help-behavior`, `help-5`, `help-report`, `help-7`). Her adımda `yoga-emu.js` iOS'u taklit eder:
 - çok satırlı flex kapsayıcıda satırlar gerilmez (Yoga `alignContent: flex-start`),
 - `flex: 1` (temel 0) öğe, satır yönündeki kapsayıcının içerik genişliğine katkı vermez,
 - metin (Text) kendiliğinden daralmaz (Yoga `flexShrink: 0`),

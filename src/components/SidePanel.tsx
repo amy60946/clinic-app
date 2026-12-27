@@ -44,7 +44,6 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
   const nav: { key: NavKey; label: string; icon: keyof typeof Ionicons.glyphMap; note?: string }[] = [
     { key: 'clients', label: 'Danışanlar', icon: 'people-outline', note: String(m.clientCount) },
     { key: 'calendar', label: 'Takvim', icon: 'calendar-outline', note: m.todayNote },
-    ...(m.training ? [{ key: 'library' as const, label: 'Kütüphane', icon: 'library-outline' as const }] : []),
     { key: 'settings', label: 'Hesap', icon: 'person-circle-outline' },
   ];
   const pad = { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 };

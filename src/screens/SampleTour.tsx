@@ -46,14 +46,12 @@ export const hideSample = (userId: string) => AsyncStorage.setItem(SAMPLE_HIDE_K
 // Beşi bitince ya da × ile kapanınca görünmez. Başlığa dokununca açılır / kapanır (Moyo Mercek: 1, 30 Kasım 2026): kapalıyken
 // yalnız başlık, sayaç ve ilerleme çizgisi kalır; seçim cihazda saklanır (`userId` verilirse).
 export type StartProgress = { sampleSeen: boolean; invited: boolean; hasClient: boolean; planned: boolean; published: boolean; report: boolean };
-// plan = Takip Planı açık (uzaktan ayar `care_plan`). Kapalıyken (lansman odağı "A", 11 Kasım 2026) kart ebeveyn eğitimine göre dört adım:
-// örnek aile · davet · ilk eğitim (planned) · eğitim Etkin (published).
-// Ebeveyn eğitimi de kapalıyken (`parent_training`, 23 Kasım 2026) üç adım: örnek aile · davet · ilk rapor.
-export type StartMode = 'plan' | 'training' | 'basic';
-export const startTotal = (mode: StartMode) => (mode === 'plan' ? 5 : mode === 'training' ? 4 : 3);
+// plan = Takip Planı açık (uzaktan ayar `care_plan`); kapalıyken üç adım: örnek aile · davet · ilk rapor.
+export type StartMode = 'plan' | 'basic';
+export const startTotal = (mode: StartMode) => (mode === 'plan' ? 5 : 3);
 export const startDone = (p: StartProgress, mode: StartMode = 'plan') => (mode === 'basic'
   ? [p.sampleSeen, p.invited, p.report]
-  : [p.sampleSeen, p.invited, p.planned, p.published, ...(mode === 'plan' ? [p.report] : [])]).filter(Boolean).length;
+  : [p.sampleSeen, p.invited, p.planned, p.published, p.report]).filter(Boolean).length;
 
 export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvite, onPlan, onPublish, onReport, onHide }: {
   progress: StartProgress; mode?: StartMode; userId?: string | null;
@@ -75,11 +73,6 @@ export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvi
     { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’in ev rutinlerine ve raporuna bak', icon: 'sparkles-outline' as const, on: onSample, needs: false },
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
     { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Yazdır / PDF"', icon: 'document-text-outline' as const, on: onReport, needs: true },
-  ] : mode === 'training' ? [
-    { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’in eğitimini aç: modüller, uygulama görevleri, yapılacaklar', icon: 'sparkles-outline' as const, on: onSample, needs: false },
-    { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
-    { done: p.planned, title: 'İlk eğitimi oluştur', sub: 'Ebeveyn Eğitimi › "+ Eğitim ekle"', icon: 'school-outline' as const, on: onPlan, needs: true },
-    { done: p.published, title: 'Eğitimi Etkin yap', sub: 'Ebeveyn o zaman görür', icon: 'paper-plane-outline' as const, on: onPublish, needs: true },
   ] : [
     { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’le davranış hedefi aç, rutin bağla, gönder', icon: 'sparkles-outline' as const, on: onSample, needs: false },
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
@@ -148,7 +141,6 @@ export function SampleRow({ onOpen, onHide }: { onOpen: () => void; onHide?: () 
 // Gerçek danışanda bölüm ilk açıldığında bir kez: kısa ipucu (örnek aile turunun bölüm metinleri, gerçek veriye göre)
 // Kısa (kullanıcı isteği 3 Kasım 2026: "yazıları daha kısa tut"); dokunulacak tuş tırnak içinde
 export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>> = {
-  training: { title: 'Ebeveyn Eğitimi', text: 'Bir eğitim aç: modüller, uygulama görevleri, yapılacaklar. Ebeveyn, sen "Etkin" yapınca görür.' },
   behaviors: { title: 'Davranışlar ve Olaylar', text: 'Hedef davranışı ve stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.' },
   summary: { title: 'Gelişim', text: 'Hedef davranışlar ve rutinler tek listede. Birine dokun: grafiği açılır; iğnelersen her bölümde altta durur.' },
   routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+\u00a0Aileye\u00a0öner".' },
@@ -193,19 +185,7 @@ export function OnceHint({ userId, id, hint }: { userId: string; id: string; hin
 // Olaylar: PlanHats (goal_added, routine_added, published, evaluated), HomeRoutines (routine_row), ReportTab (report_action).
 // Yazı en az, gösterim önde (kullanıcı isteği 3 Kasım 2026): kartta başlık + en çok bir kısa satır; pencerelerde de perdeyle
 // sırayla gösterilir (önce "bak" → "Tamam", sonra dokunulacak tuş).
-// Eğitim turu (lansman odağı "A", 11 Kasım 2026): Takip Planı kapalıyken örnek ailenin eğitiminde gezdirir.
-// Olaylar TrainingTab'dan: training_open, training_tab_modules / _tasks / _todos. Açıklama kartları "bak" adımıdır (İleri).
-export const TRAINING_TOUR: (CoachStep & { tab: Tab })[] = [
-  { key: 'intro', tab: 'training', title: 'Deniz’le dene', text: 'Örnek aile. Kaydedilmez, aileye gitmez.' },
-  { key: 'open', tab: 'training', target: 'training.card', until: 'training_open', title: 'Eğitimi aç', text: 'Ebeveynin evde çalışacağı konu. **Karta dokun**' },
-  { key: 'modules', tab: 'training', target: 'training.tab.modules', until: 'training_tab_modules', title: 'Öğrenme modülleri', text: 'Ebeveynin okuduğu ve yanıtladığı içerik. **Sekmeye dokun**' },
-  { key: 'tasks', tab: 'training', target: 'training.tab.tasks', until: 'training_tab_tasks', title: 'Uygulama görevleri', text: 'Evde tekrarlanan beceri. **Sekmeye dokun**' },
-  { key: 'tasks_look', tab: 'training', target: 'training.explain.tasks', title: 'Üç adım, üç örnek', text: 'Ebeveyn her uyguladığında kayıt girer.' },
-  { key: 'todos', tab: 'training', target: 'training.tab.todos', until: 'training_tab_todos', title: 'Hızlı yapılacaklar', text: 'Bir kez yapılıp işaretlenen iş. **Sekmeye dokun**' },
-  { key: 'todos_look', tab: 'training', target: 'training.explain.todos', title: 'Örnekler hazır', text: 'Sonra bir örneğe dokun; form dolu açılır.' },
-  { key: 'done', tab: 'training', title: 'Hazırsın', text: 'Gerçek ailede aynı ekran. Önce aileni davet et.', final: true },
-];
-// Kısa tur (Takip Planı ve ebeveyn eğitimi kapalıyken, 23 Kasım 2026): ev rutinleri ve rapor.
+// Kısa tur (Takip Planı kapalıyken): ev rutinleri ve rapor.
 export const BASIC_TOUR: (CoachStep & { tab: Tab })[] = [
   { key: 'intro', tab: 'routine', title: 'Deniz’le dene', text: 'Örnek aile. Kaydedilmez, aileye gitmez.' },
   {

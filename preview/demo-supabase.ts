@@ -9,7 +9,6 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SESSION_TABLES, seedSessions, sessionVisible, sessionRpc } from './demo-sessions';
-import { TRAINING_TABLES, TRAINING_DEFAULTS, seedTraining, trainingVisible, trainingRpc } from './demo-training';
 import { BEHAVIOR_TABLES, BEHAVIOR_DEFAULTS, seedBehaviors, seedLongBehavior, seedParentRecords, seedPhaseSteps, behaviorNotifications, behaviorVisible } from './demo-behaviors';
 import { getWorkspace } from './workspace';
 
@@ -26,7 +25,7 @@ const TABLES = ['profiles', 'families', 'children', 'tasks', 'task_assignments',
   'clinics', 'clinicians', 'clinic_invites', 'clinic_links', 'clinic_notes', 'clinic_goals', 'goal_ratings', 'abc_events',
   'clinic_task_suggestions', 'clinic_routines', 'family_subscriptions', 'notifications', 'push_tokens', 'user_activity', 'app_events', 'billing_plans', 'clinic_link_access',
   'care_modules', 'care_module_logs', 'clinic_link_history', 'clinician_surveys', 'legal_acceptances', 'kvkk_requests',
-  'care_module_goals', 'clinic_plan_templates', 'clinic_members', 'clinician_codes', 'clinic_member_requests', ...SESSION_TABLES, ...TRAINING_TABLES, ...BEHAVIOR_TABLES];
+  'care_module_goals', 'clinic_plan_templates', 'clinic_members', 'clinician_codes', 'clinic_member_requests', ...SESSION_TABLES, 'parent_trainings', ...BEHAVIOR_TABLES];
 
 const uuid = () =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -385,7 +384,6 @@ function upgrade(x: Db): Db {
   // Ücretsiz plan (1 Aralık 2026, Moyo Mercek 17): örnek klinik bir kez ücretsiz plana geçer (deneme yok)
   if (!x.freePlanSeeded) { const k = x.clinics?.find((c: Row) => c.id === 'demo-clinic'); if (k && k.plan === 'trial') k.plan = 'free'; x.freePlanSeeded = true; }
   // Ebeveyn eğitimi (önizleme, 9 Kasım 2026): örnek ailede etkin / taslak / ustalaşılan eğitim
-  seedTraining(x);
   // Davranışlar ve olaylar (ortak proposed/20261110110000): örnek ailede üç hedef davranış ve olayları
   seedBehaviors(x);
   // Ebeveynin davranış kayıtları bu bölümde (23 Kasım 2026): gün bölümü, hedef bağı, sesli kayıt, arşivlenmiş hedef davranış
@@ -665,8 +663,6 @@ function visible(table: string, r: Row): boolean {
   const m = myClinician();
   const sv = sessionVisible(table, r, m ?? null, db, linkVisible);
   if (sv !== undefined) return sv && (!m || clinicianAccess(m));
-  const tv = trainingVisible(table, r, m ?? null, db, linkVisible);
-  if (tv !== undefined) return tv && (!m || clinicianAccess(m));
   const bv = behaviorVisible(table, r, m ?? null, db, linkVisible);
   if (bv !== undefined) return bv && (!m || clinicianAccess(m));
   // Aile: taslak öneriyi, program ↔ hedef tablosunu ve uzman şablonlarını görmez (sunucuda RLS)
@@ -701,7 +697,6 @@ function visible(table: string, r: Row): boolean {
 
 // Sunucudaki sütun varsayılanları (yalnız uygulamanın eklerken boş bıraktıkları)
 const DEFAULTS: Record<string, Row> = {
-  ...TRAINING_DEFAULTS,
   ...BEHAVIOR_DEFAULTS,
   clinic_task_suggestions: { status: 'pending', decided_at: null, task_id: null, updated_at: null, kind: 'new', target_task_id: null, change_remove: false, goal_id: null },
   clinic_plan_templates: { archived: false, shared: false },
@@ -1728,8 +1723,13 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: null, error: null };
   }
   {
-    const trr = trainingRpc(name, args, { db, save });
-    if (trr) return trr;
+    if (name === 'clinic_link_parents') {
+      const l = db.clinic_links.find((x: Row) => x.id === args.p_link);
+      const rows = !l ? [] : db.profiles.filter((p: Row) => p.family_id === l.family_id)
+        .sort((x: Row, y: Row) => String(x.created_at).localeCompare(String(y.created_at)))
+        .map((p: Row) => ({ user_id: p.id, name: String(p.name ?? '').trim() || p.nickname }));
+      return { data: rows, error: null };
+    }
     const sr = sessionRpc(name, args, { db, me: myClinician() ?? null, uid, linkVisible, save,
       notify: (u, app, kind, title, body, data, childId) => {
         const nid = db.notifications.reduce((acc: number, n: Row) => Math.max(acc, Number(n.id) || 0), 0) + 1;

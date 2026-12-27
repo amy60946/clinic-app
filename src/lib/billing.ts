@@ -26,7 +26,7 @@ const DEFAULT_PLANS: BillingPlan[] = [
   { id: 'clinic_yearly', package: 'clinic', period: 'yearly', seat_limit: 10, price_try: null, apple_product_id: 'com.clinicapp.uzman.clinic.yearly', iyzico_plan_ref: null },
 ];
 
-// Paketler: ad ve kime göre. İçerik listesi 1 Aralık 2026'da kalktı; üyelik ekranında yerine karşılaştırma tablosu (compareRows).
+// Paketler: ad ve kime göre. İçerik listesi 1 Aralık 2026'da kalktı; üyelik ekranında yerine karşılaştırma tablosu (COMPARE_ROWS).
 export { PRO, BRAND } from './planName.ts';
 import { PRO, BRAND } from './planName.ts';
 
@@ -35,19 +35,6 @@ export const PACKAGES: Record<PackageId, { title: string; full: string; who: str
   solo: { title: PRO.name, full: `${BRAND} ${PRO.name}`, who: 'Tek başına çalışan uzman için' },
   clinic: { title: 'Klinik', full: `${BRAND} Klinik`, who: 'Ekiple çalışan klinikler için · 10 uzmana kadar' },
 };
-
-// Üyelik ekranının karşılaştırma tablosu (30112026, Moyo Mercek: 9.4; kullanıcı kararı 1 Aralık 2026): fark tek satır (Aile),
-// öteki satırlar iki planda da açık. "Klinik notları" → "Notlar" (aynı karar). Ebeveyn eğitimi satırı yalnız bayrak açıkken.
-export type CompareRow = { label: string; free?: string; pro?: string };
-export const compareRows = (training: boolean): CompareRow[] => [
-  { label: 'Aile', free: String(FREE_FAMILIES), pro: 'Sınırsız' },
-  { label: 'Ev rutinleri' },
-  { label: 'Davranış kaydı' },
-  { label: 'Seans ve takvim' },
-  { label: 'Rapor (PDF)' },
-  { label: 'Notlar' },
-  ...(training ? [{ label: 'Ebeveyn eğitimi' }] : []),
-];
 
 // Yıllıkta kaç ay hediye: fiyatlardan hesaplanır (fiyat değişince metin de değişir; bilinmiyorsa 0)
 export function yearlyGift(monthly: number | null | undefined, yearly: number | null | undefined): number {
@@ -95,6 +82,19 @@ export async function loadPlanStatus(): Promise<PlanStatus | null> {
 // Ücretsiz planın aile sınırı (kullanıcı kararı 7 Aralık 2026: 5 → 3; ortak ekonomi.md 9, akislar.md 5.8a). Sunucudaki değer
 // clinic_plan_status / clinician_me ile gelir; bu sabit yalnız sunucu sayıyı vermediğinde ve tanıtım metinlerinde kullanılır.
 export const FREE_FAMILIES = 3;
+
+// Üyelik ekranının karşılaştırma tablosu (30112026, Moyo Mercek: 9.4; kullanıcı kararı 1 Aralık 2026): fark tek satır (Aile),
+// öteki satırlar iki planda da açık. "Klinik notları" → "Notlar" (aynı karar).
+export type CompareRow = { label: string; free?: string; pro?: string };
+export const COMPARE_ROWS: CompareRow[] = [
+  { label: 'Aile', free: String(FREE_FAMILIES), pro: 'Sınırsız' },
+  { label: 'Ev rutinleri' },
+  { label: 'Davranış kaydı' },
+  { label: 'Seans ve takvim' },
+  { label: 'Rapor (PDF)' },
+  { label: 'Notlar' },
+];
+
 export const FAMILY_LIMIT_TITLE = `${FREE_FAMILIES} aile sınırı`;
 export const FAMILY_LIMIT_TEXT = `Ücretsiz planda ${FREE_FAMILIES} aileye kadar çalışabilirsin. ${FREE_FAMILIES + 1}. aile için ${PRO.dat} geç.`;
 export const FAMILY_FULL_TEXT = `Ücretsiz planda ${FREE_FAMILIES} aile doldu. ${FREE_FAMILIES + 1}. aile için ${PRO.name}.`;
