@@ -391,6 +391,7 @@ body:has(.mc-bant) .dock { display: none !important; }   /* çerez bandı açık
 .period button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-on-dark); --focus: var(--c-focus); }
 .period .save { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: var(--r-pill); background: var(--c-inset); color: var(--c-text); white-space: nowrap; }
 .period button[aria-pressed="true"] .save { background: var(--c-bg); color: var(--c-text); }
+@media (max-width: 359px) { .period button { padding: 0 14px; gap: 7px; } .period .save { padding: 3px 7px; } }   /* 320 px: "12 ay, 10 ay fiyatına" tek satırda sığsın */
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 416px)); justify-content: center; gap: 24px; }
 .plan { position: relative; background: var(--c-bg); border: 1px solid transparent; box-shadow: var(--shadow-card); border-radius: var(--r-md); padding: 40px 32px 32px; display: flex; flex-direction: column; min-width: 0; }
 .plan.plus { border: 2px solid var(--c-plan-line); padding: 39px 31px 31px; } /* çerçeve 2 px: içerik iki kartta aynı hizada */
