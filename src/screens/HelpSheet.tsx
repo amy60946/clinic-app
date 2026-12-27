@@ -50,7 +50,7 @@ export function FamilySeesPage({ onBack }: { onBack: () => void }) {
           <IconButton name="chevron-back" onPress={onBack} label="Tura dön" />
           <Text style={[styles.title, { flex: 1 }]} accessibilityRole="header">Aile neyi görür?</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
           <FamilySees />
           <Text style={styles.aText}>Rutin ve adımları sen önerirsin. Eklemek ebeveynin kararıdır.</Text>
           <PageEnd />

@@ -349,7 +349,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
             </Pressable>
           </View>
           {!!error && <Text style={[s.small, { color: colors.danger, paddingHorizontal: 24 }]}>{error}</Text>}
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 24, ...pageBottom, paddingTop: 4 }}
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 24, ...pageBottom, paddingTop: 4 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}>
             {loading ?? (
               <View style={{ flexDirection: sideRight ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
@@ -387,7 +387,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
           <View style={{ flex: 1 }} />
           <ViewSwitcher view={phoneView} onPick={choosePhone} onSettings={() => setSettingsOpen(true)} />
         </View>
-        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottomGap + 52 + 32 }}
+        <ScrollView keyboardShouldPersistTaps="handled" ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottomGap + 52 + 32 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}>
           <View style={L.titleRow}>
             <View style={{ flex: 1, minWidth: 0 }}>

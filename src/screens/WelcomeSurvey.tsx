@@ -89,7 +89,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
             <Text style={styles.skipText}>Geç</Text>
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
           {i === 0 && (
             <View style={{ marginBottom: 18 }}>
               <Text style={styles.hello}>{name ? `Hoş geldin, ${name}` : 'Hoş geldin'}</Text>

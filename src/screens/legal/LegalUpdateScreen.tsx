@@ -41,7 +41,7 @@ export default function LegalUpdateScreen({ docs, onDone, footer }: {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <View style={styles.card}>
           <Text style={styles.brand}>Moyo Mercek</Text>
           <Text style={styles.title}>{changes.length ? 'Metinlerimiz güncellendi' : 'Devam etmeden önce'}</Text>

@@ -131,7 +131,7 @@ function DrawerMenu({ menu: m }: { menu: NavModel }) {
         </Pressable>
       </View>
       {/* Seçili satırın zemini yazıdan 12 taşar: kaydırma alanı da o kadar geniş, yoksa sol köşesi kesilir */}
-      <ScrollView style={{ flex: 1, marginHorizontal: -12 }} contentContainerStyle={{ paddingBottom: 24, paddingHorizontal: 12 }} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, marginHorizontal: -12 }} contentContainerStyle={{ paddingBottom: 24, paddingHorizontal: 12 }} showsVerticalScrollIndicator={false}>
         <View style={styles.navList}>
           {nav.map((n) => {
             const on = m.current === n.key;

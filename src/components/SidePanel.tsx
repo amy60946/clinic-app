@@ -56,7 +56,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
           testID="panel-toggle" {...title('Paneli genişlet')} style={st(styles.railBtn, false)}>
           <PanelIcon />
         </Pressable>
-        <ScrollView style={{ flex: 1, alignSelf: 'stretch' }} contentContainerStyle={{ alignItems: 'center', gap: 12 }} showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, alignSelf: 'stretch' }} contentContainerStyle={{ alignItems: 'center', gap: 12 }} showsVerticalScrollIndicator={false}>
           {nav.map((n) => (
             <Pressable key={n.key} onPress={() => m.go(n.key)} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
               {...currentProps(m.current === n.key)} {...title(n.label)} style={st(styles.railBtn, m.current === n.key)}>
@@ -95,7 +95,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
           <PanelIcon />
         </Pressable>
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 12 }} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ gap: 12 }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 2 }}>
           {nav.map((n) => {
             const on = m.current === n.key;

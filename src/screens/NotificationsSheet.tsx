@@ -120,7 +120,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
             <Toggle value={push} disabled={disabled} onValueChange={togglePush} trackColor={{ true: colors.ink }} accessibilityLabel="Cihaza bildirim gönder" />
           </View>
 
-          <FlatList
+          <FlatList keyboardShouldPersistTaps="handled"
             data={list}
             keyExtractor={(n) => String(n.id)}
             contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }}

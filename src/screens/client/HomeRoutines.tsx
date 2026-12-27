@@ -287,7 +287,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
           <Text style={styles.sheetTitle} numberOfLines={2}>{task.emoji} {task.title}</Text>
         </View>
         <CoachTarget id="sheet.task.body" style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 4 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 4 }}>
           <Card style={{ gap: 6 }}>
             <Info k="Başlangıç" v={parseDate(task.start_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} />
             <Info k="Tekrar" v={repeat} />

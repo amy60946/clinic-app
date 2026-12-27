@@ -177,7 +177,7 @@ export default function HelpTour({ visible, onClose, onSample }: {
   const pager = (
     <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setBox({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })}
       aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} onScrollBeginDrag={() => { moving.current.until = 0; }} scrollEventThrottle={32} style={{ flex: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} onScrollBeginDrag={() => { moving.current.until = 0; }} scrollEventThrottle={32} style={{ flex: 1 }}>
         {STEPS.map((s) => (
           <View key={s.id} style={{ width: pw, overflow: 'hidden' }}>
             <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (wideScene ? styles.pageHomeWide : styles.pageHome), twoPane && styles.pageWide]}>

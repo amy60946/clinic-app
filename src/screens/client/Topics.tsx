@@ -266,7 +266,7 @@ export function TopicInline({ d, id, onChange, onClose, pin, onPin, back = 'Sean
         <View style={{ flex: 1 }} />
         {onPin && <PinButton on={pinned} onPress={() => { onPin(pinned ? null : id); track('topic.pin', { on: !pinned, kind: topic.kind, session: true }); }} />}
       </View>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 28 + insets.bottom, gap: 12 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 28 + insets.bottom, gap: 12 }}>
         <View style={{ gap: 2 }}>
           <Text style={st.inlineTitle} accessibilityRole="header">{topic.title}</Text>
           <Text style={st.small}>{topic.sub}</Text>

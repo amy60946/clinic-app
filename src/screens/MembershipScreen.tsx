@@ -191,7 +191,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
 
   return (
     <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
-      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, pageBottom]}>
+      <ScrollView keyboardShouldPersistTaps="handled" ref={scrollRef} contentContainerStyle={[styles.scroll, pageBottom]}>
         <View style={styles.column}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>

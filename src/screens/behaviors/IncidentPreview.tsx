@@ -49,7 +49,7 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
   const body = (() => {
     if (step === 'home') {
       return (
-        <ScrollView contentContainerStyle={s.pad}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.pad}>
           <Text style={s.big}>Ben</Text>
           <Text style={s.sec}>Görevlerin</Text>
           <Pressable onPress={() => { reset(); setStep('pick'); }} style={s.row} accessibilityRole="button">
@@ -62,7 +62,7 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
     }
     if (step === 'thanks') {
       return (
-        <ScrollView contentContainerStyle={[s.pad, { flexGrow: 1, justifyContent: 'center' }]}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.pad, { flexGrow: 1, justifyContent: 'center' }]}>
           <View style={s.intro}>
             <Ionicons name="checkmark-circle-outline" size={34} color={MOYO.ok} />
             <Text style={[s.big, { textAlign: 'center' }]}>Bu olayı kaydettiğin için teşekkürler</Text>

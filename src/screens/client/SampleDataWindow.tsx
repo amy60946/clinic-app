@@ -40,7 +40,7 @@ export default function SampleDataWindow({ visible, onClose, what, children }: {
             <IconButton name="close" label="Kapat" onPress={onClose} />
             <Text style={st.title} numberOfLines={1}>{`Örnek veri · ${SAMPLE_CHILD.name}`}</Text>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 48 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 48 }}>
             <View style={st.banner}>
               <Ionicons name="eye-outline" size={16} color={colors.sampleFg} style={{ marginTop: 2 }} />
               <Text style={st.bannerText}>{`Örnek danışan ${SAMPLE_CHILD.name}'in verisi; sayılar örnektir. Yeterli kayıt toplanınca ${what} böyle görünür.`}</Text>

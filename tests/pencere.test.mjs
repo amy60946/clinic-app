@@ -10,3 +10,20 @@ test("RN Modal'ı yalnız components/KeyboardSpace.tsx alır", () => {
 test('iOS penceresinin kendi güvenli alan sağlayıcısı var', () => {
   assert.match(fs.readFileSync('src/components/KeyboardSpace.tsx', 'utf8'), /'ios'\) return <RNModal \{\.\.\.props\}><SafeAreaProvider>\{children\}<\/SafeAreaProvider><\/RNModal>/);
 });
+
+// Klavye açıkken düğmeye ilk dokunuş çalışsın: kaydırma alanı bu ayarı taşımazsa ilk dokunuş yalnız klavyeyi kapatır. Pencerenin
+// arkasındaki sayfa da sayılır (React ağacında pencere onun içindedir), bu yüzden her kaydırma alanında yazılı olmalı
+test('her kaydırma alanı keyboardShouldPersistTaps taşır', () => {
+  const eksik = [];
+  for (const f of dosyalar("src").filter((x) => x.endsWith(".tsx"))) {
+    const t = fs.readFileSync(f, "utf8");
+    for (const m of t.matchAll(/(?<![\w.])<(ScrollView|FlatList|SectionList|TabBarScrollView|Animated\.ScrollView)(?=\s)/g)) {
+      const line = t.slice(t.lastIndexOf('\n', m.index) + 1, m.index); if (line.includes('//')) continue;
+      let i = m.index + m[0].length, d = 0;
+      for (; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}') d--; else if (t[i] === '>' && d === 0 && t[i - 1] !== '=') break; }
+      if (!t.slice(m.index, i).includes('keyboardShouldPersistTaps')) eksik.push(`${f}:${t.slice(0, m.index).split('\n').length}`);
+    }
+    assert.ok(!/(?<=[\s(])<(ScrollView|FlatList|SectionList)>/.test(t.replace(/\/\/.*$/gm, '')), `${f}: ayarsız <ScrollView>`);
+  }
+  assert.deepEqual(eksik, []);
+});

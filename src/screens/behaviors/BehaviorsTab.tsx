@@ -659,7 +659,7 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
     <View style={{ gap: 4 }}>
     {scrolls && <Text style={[styles.small, { textAlign: 'right' }]}>{`Öteki sütunlar için sağa kaydır ›`}</Text>}
     <View style={styles.table} onLayout={(e) => setAvail(Math.floor(e.nativeEvent.layout.width) - 2)}>
-      <ScrollView horizontal showsHorizontalScrollIndicator testID="table-scroll" {...hScrollGuard}>
+      <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator testID="table-scroll" {...hScrollGuard}>
         <View style={{ width }}>
           <View style={[styles.trow, styles.thead]}>
             {cols.map((c) => <View key={c.key} style={[cell(c), { justifyContent: 'center' }]}><Text style={styles.th}>{c.label}</Text></View>)}

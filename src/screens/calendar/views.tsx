@@ -219,7 +219,7 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
     </View>
   );
   if (!minWidth) return grid;
-  return <ScrollView horizontal {...hScrollGuard} contentContainerStyle={{ minWidth: '100%', paddingBottom: 4 }} showsHorizontalScrollIndicator={false}>{grid}</ScrollView>;
+  return <ScrollView keyboardShouldPersistTaps="handled" horizontal {...hScrollGuard} contentContainerStyle={{ minWidth: '100%', paddingBottom: 4 }} showsHorizontalScrollIndicator={false}>{grid}</ScrollView>;
 }
 
 function Block({ tone, title, line, status, compact, label, onPress, style, strike }: {

@@ -66,7 +66,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
               <Text style={styles.cap}>{client.child_name || 'Bu danışan'}</Text>
             </View>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 16 }}>
             <Text style={styles.body}>
               Bu danışanı hangi ekip üyelerinin göreceğini seç. Açtığın uzman çocuğun kayıtlarını, notlarını ve davranış hedeflerini görür; kapatınca erişimi hemen biter.
             </Text>

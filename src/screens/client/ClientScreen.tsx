@@ -516,7 +516,7 @@ export default function ClientScreen({
           onRequestClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }}>
           <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Seanslar" sub={client.child_name || undefined} onClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }} />
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               <SessionsTab {...ctx} team={team} clients={clients}
                 onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
               <PageEnd />
@@ -528,7 +528,7 @@ export default function ClientScreen({
         <Modal visible={infoOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInfoOpen(false)}>
           <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Danışan Bilgileri" sub={client.child_name || undefined} onClose={() => setInfoOpen(false)} />
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
               {/* iOS'ta bir pencere açıkken ikincisi açılmaz: önce bu kapanır, sonra ekip erişimi açılır */}
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => { setInfoOpen(false); setTimeout(() => setAccess(true), 350); } : undefined}
@@ -581,7 +581,7 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
             <Text style={[styles.small, { flex: 1, fontWeight: '600' }]}>Danışan değiştir</Text>
             <IconButton name="close" onPress={onClose} label="Kapat" size={18} />
           </View>
-          <ScrollView style={{ maxHeight: 420 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 420 }}>
             {clients.map((c) => (
               <Pressable accessibilityRole="button" key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, (pressed || c.link_id === current) && { backgroundColor: colors.inset }]}>
                 <Text style={[styles.navText, c.link_id === current && { fontWeight: '600' }]} numberOfLines={1}>
