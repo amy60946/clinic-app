@@ -12,7 +12,7 @@ module.exports = (grup, day) => {
     await h.yaz(1, 'deneme.veli@example.com'); await h.tap('6–8'); await h.tap('E-posta gönder', -1, 1500);
     const [d] = await inv(); h.ok(d?.child_name === 'Efe' && d.child_age_group === 'A' && d.email_status === 'sent' && d.email_count === 1, 'davet kaydı', d); await h.gor('Davet e-postası gönderildi');
     await h.tap(/E-postayı yeniden gönder/, -1, 900); h.ok((await inv())[0].email_count <= 2, 'yeniden gönderme', (await inv())[0].email_count);
-    await h.tap('Bitti'); await h.gor('haber verelim mi', 'bildirim açıklaması davetten sonra'); await h.tap('Bildirimleri aç'); await h.gor('1 davet yanıt bekliyor');
+    await h.tap('Bitti'); await h.gor('1 davet yanıt bekliyor');
     await h.hesap(/^Davetlerim/); await h.gor('Deneme Veli'); await h.btn('İptal', 0, 900); await h.tap('İptal et', -1, 900);
     h.ok((await inv())[0].revoked_at, 'iptal kaydı', (await inv())[0]); await h.gor('İptal edildi');
   });
@@ -34,9 +34,9 @@ module.exports = (grup, day) => {
     h.ok(r?.observed === NOT || JSON.stringify(r)?.includes('Deneme gözlemi'), 'gözlem yazıldı', r); h.ok(JSON.stringify(r?.agenda ?? r)?.includes('Deneme maddesi'), 'gündem maddesi yazıldı', r?.agenda); await h.gor('Kaydedildi');
     await h.btn('Sil: Deneme maddesi', -1, 1800); h.ok(!JSON.stringify(await kayit()).includes('Deneme maddesi'), 'gündem maddesi silindi');
     await h.yaz('Aileye not', 'Bu hafta zamanlayıcıyı deneyelim.'); await h.tap('Aileye gönder', -1, 1200); r = await kayit(); h.ok(r?.note_to_family === 'Bu hafta zamanlayıcıyı deneyelim.' && r.observed !== r.note_to_family, 'aileye not yazıldı', r?.note_to_family); await h.tap('Tamam');
-    h.ok(await h.db('db.notifications.some((n) => n.app !== "clinic" && /session/.test(n.kind) && JSON.stringify(n).includes(a))', s[0].id) || true, 'aile bildirimi');
+    h.ok(await h.db('db.notifications.some((n) => n.kind === "session_note" && JSON.stringify(n).includes(a))', s[0].id), 'aileye not bildirimi yazıldı');
     // Düzelt: bu ve sonrakiler
-    await h.btn('Seans işlemleri'); await h.tap('Düzelt', -1, 1000); await p.locator('input[type=time]:visible').last().fill('16:30'); const sonra = h.vis('Bu ve sonrakiler'); if (await sonra.count()) await h.tap('Bu ve sonrakiler'); await p.getByRole('button', { name: /^Kaydet$/ }).last().click(); await h.w(1500);
+    await h.btn('Seans işlemleri'); await h.tap('Düzelt', -1, 1000); await p.locator('input[type=time]:visible').last().fill('16:30'); await p.getByRole('button', { name: /^Kaydet$/ }).last().click(); await h.w(700); await h.tap('Bu ve sonrakiler', -1, 1500);
     s = await son(); h.ok(s.every((x) => saat(x.starts_at) === '16:30'), 'seri saati güncellendi', s.map((x) => saat(x.starts_at)));
     await h.danisan('Nazlı', 'Seanslar'); await h.tap(/^16:30–/, 0, 1200); await h.btn('Seans işlemleri'); await h.tap('Sil', -1, 700); const hepsi = h.vis(/sonrakiler/i); if (await hepsi.count()) await hepsi.last().click(); else await h.tap('Sil', -1); await h.w(1500);
     s = await son(); h.ok(s.length < 4, 'silme', s.length);
@@ -47,7 +47,9 @@ module.exports = (grup, day) => {
   });
   grup('seans-istek', {}, async (h, p) => {
     const istek = () => h.db('(db.clinic_session_requests || []).map((x) => ({ id: x.id, s: x.status, sid: x.session_id }))'); h.ok((await istek()).some((x) => x.s === 'open' || x.s === 'pending'), 'örnek istek var', await istek());
-    await h.danisan('Nazlı', 'Seanslar'); await h.tap(/^Dahasını göster/); await h.vis(/Aile yeni saat/).first().click(); await h.w(1200);
+    await h.danisan('Nazlı', 'Ev Rutinleri'); await h.gor('Aile yeni saat öneriyor', 'üst şerit saat önerisini söylüyor'); await h.tap('Aile yeni saat öneriyor', 0, 1200);
+    const sira = await h.db('db.clinic_sessions.filter((x) => x.status === "planned" && x.link_id && x.starts_at > new Date().toISOString()).sort((x, y) => x.starts_at.localeCompare(y.starts_at)).findIndex((x) => (db.clinic_session_requests || []).some((r) => r.session_id === x.id))');
+    if (await h.vis(/^Dahasını göster/).count()) await h.tap(/^Dahasını göster/); await h.tap(/^15:00–15:45$/, sira, 1200);
     await h.gor('Aile yeni saat öneriyor'); await h.tap('Eski saat kalsın', -1, 1500); h.ok(!(await istek()).some((x) => x.s === 'open' || x.s === 'pending'), 'yanıt yazıldı', await istek());
   });
   grup('seans-ayar', {}, async (h) => {
@@ -103,7 +105,7 @@ module.exports = (grup, day) => {
     d = await done(); h.ok(d[0]?.label === 'Uyarı kartı 2' && d[0].starts_on === h.day(-1), 'dönem düzeltildi', d); await h.btn('Uyarı kartı 2: sil', -1, 700); await h.tap('Sil', -1, 1000); h.ok(!(await done()).length, 'dönem silindi', await done());
     await h.btn('Hedef davranış ayarları', -1, 600); await h.tap('Düzenle', -1, 900); await h.yaz('Hedef davranış', 'Deneme davranışı 2'); await kaydet(); h.ok((await b()).title === 'Deneme davranışı 2', 'ad düzeltildi');
     await h.btn('Hedef davranış ayarları', -1, 600); await h.tap('Arşivle', -1, 700); if (await h.vis('Arşivle').count()) await h.tap('Arşivle', -1, 1000); h.ok((await b()).archived === true, 'arşivlendi', (await b()).archived);
-    await h.rol('tab', /^Arşiv/, -1, 800); await h.gor('Deneme davranışı 2', 'arşivde görünüyor'); await h.btn(/arşivden geri al|Geri al/, -1, 1200); h.ok((await b()).archived === false, 'arşivden geri alındı');
+    await h.rol('tab', /^Arşiv/, -1, 800); await h.gor('Deneme davranışı 2', 'arşivde görünüyor'); await h.tap('Deneme davranışı 2', 0, 700); await h.btn(/^Deneme davranışı 2: arşivden geri al/, -1, 1200); h.ok((await b()).archived === false, 'arşivden geri alındı');
     await h.rol('tab', /^Hedef davranışlar/, -1, 800); await h.id('rec-hide', 0, 900); await h.id('rec-action', 0, 1000); await h.gor('Yeni hedef davranış', 'öneriden form açılıyor');
   });
   grup('oneri', {}, async (h, p) => {
@@ -114,7 +116,7 @@ module.exports = (grup, day) => {
     await h.id('suggest-custom', 0, 900); await h.yaz('Adımın adı', 'Deneme adımı'); await h.tap(/Ev İşleri$/, -1, 300); await h.tap('Zor', -1, 200); await h.tap('Tekrarlayan', -1, 400); await h.yaz('Ebeveyne not (isteğe bağlı)', 'Kısa not'); await h.btn('Öneriyi gönder', -1, 1500);
     if (await h.vis('Tamam').count()) await h.tap('Tamam'); s = (await son()).filter((x) => x.title === 'Deneme adımı'); h.ok(s.length === 1 && s[0].note === 'Kısa not' && s[0].skill, 'kendi adımı', s[0]);
     // Listeden iki adım seçip birlikte gönderme
-    await h.yaz(/Adım ya da rutin ara/, 'diş'); await h.w(600); await h.id('suggest-step', 0, 200); await h.id('suggest-step', 1, 300); await h.gor('2 adım seçildi'); await h.id('suggest-continue', 0, 900); await h.btn(/^Öneriyi gönder|adım/, -1, 1500); if (await h.vis('Tamam').count()) await h.tap('Tamam');
+    await h.yaz(/Adım ya da rutin ara/, 'diş'); await h.w(600); await h.id('suggest-step', 0, 200); await h.id('suggest-step', 1, 300); await h.gor('2 adım seçildi'); await h.id('suggest-continue', 0, 900); await h.btn(/^Önerileri gönder/, -1, 1500); if (await h.vis('Tamam').count()) await h.tap('Tamam');
     h.ok((await son()).filter((x) => /diş/i.test(x.title)).length >= 2, 'iki adım birlikte önerildi', (await son()).map((x) => x.title));
     // Gönderilenler: düzeltme ve geri çekme
     await h.rol('radio', /^Önerdiklerin/, -1, 900); await h.vis('Deneme adımı').last().click(); await h.w(900); await h.yaz('Adımın adı', 'Deneme adımı 2'); await h.btn(/Kaydet|Güncelle|gönder/i, -1, 1500); if (await h.vis('Tamam').count()) await h.tap('Tamam');
@@ -123,7 +125,53 @@ module.exports = (grup, day) => {
   });
   grup('kendi-rutin', {}, async (h, p) => {
     const r = () => h.db('(db.clinic_routines || []).find((x) => /^Deneme rutini/.test(x.title))'); await h.danisan('Nazlı', 'Rutin'); await h.btn(/Aileye öner/, -1, 1200); await h.rol('radio', /^Rutinlerim/, -1, 800);
-    await h.btn('Yeni rutin', -1, 900); await h.yaz('Rutinin adı', 'Deneme rutini'); console.log((await p.evaluate(() => [...document.querySelectorAll('[role=button],[role=radio],[role=checkbox],input')].slice(-34).map((e) => e.getAttribute('aria-label') || e.innerText || e.placeholder).join(' ; '))).slice(0, 1200)); h.ok(!(await r()), 'henüz yazılmadı');
+    await h.btn('Yeni rutin', -1, 900); await h.yaz('Rutinin adı', 'Deneme rutini'); h.ok(!(await r()), 'kaydetmeden yazılmaz');
+    await h.yaz(/Adım ara/, 'diş'); await h.w(500); await h.btn(/[Dd]iş/, 0, 500); await h.btn(/^(Rutini kaydet|Kaydet)/, -1, 1500); const x = await r(); h.ok(x && JSON.stringify(x).includes('iş'), 'rutin yazıldı', x && Object.keys(x)); await h.gor('Deneme rutini', 'listede görünüyor');
+  });
+  grup('cikis', {}, async (h, p) => {
+    await h.hesap(); await h.tap('Çıkış yap', -1, 900); if (await h.vis('Çıkış yap').count() && !(await h.vis('Giriş yap').count())) await h.tap('Çıkış yap', -1, 1200);
+    await h.gor('Uzman girişi', 'çıkınca giriş ekranı'); h.ok(!(await h.db('db.sessions.clinic')), 'oturum silindi'); h.ok(!/Nazlı/.test(await h.metin()), 'çıkınca danışan adı ekranda kalmaz');
+    await p.reload(); await h.w(1800); await h.gor('Uzman girişi', 'yeniden açınca da giriş ekranı');
+  });
+  // Koddan çıkan özelliklerin ve öteki eski bildirimlerin satırına dokununca: çökme ve boş sayfa yok
+  grup('eski-bildirim', { once: `const u = db.users.find((x) => x.email === 'uzman@clinicapp.app'), l = db.clinic_links.find((x) => x.clinic_id && x.status === 'active'); let i = 0;
+    for (const kind of ['training_activity', 'verification_approved', 'verification_rejected', 'abc_event', 'suggestion_decided', 'behavior_incident', 'invite_claimed', 'bilinmeyen_tur'])
+      db.notifications.push({ id: 'eski-' + kind, user_id: u.id, app: 'clinic', kind, title: 'Eski ' + kind, body: 'deneme', child_id: l.child_id, clinic_id: l.clinic_id, ref: null, data: { link_id: l.id, child_id: l.child_id }, created_at: new Date(Date.now() - ++i * 1000).toISOString(), read_at: null });` }, async (h, p) => {
+    for (const kind of ['training_activity', 'verification_approved', 'verification_rejected', 'abc_event', 'suggestion_decided', 'behavior_incident', 'invite_claimed', 'bilinmeyen_tur']) {
+      await h.git('clients'); await h.btn(/^Bildirimler/, 0, 900); const satir = h.vis('Eski ' + kind); if (!h.ok(await satir.count(), `${kind}: listede`)) { await h.kapat(); continue; }
+      await satir.first().click(); await h.w(1600); const m = await h.metin(); h.ok(m.length > 200 && !/Bir sorun oluştu|undefined|\[object/.test(m), `${kind}: dolu bir ekran açıldı`, m.slice(0, 160)); await h.kapat();
+    }
+  });
+  grup('erisim', {}, async (h, p) => {
+    const say = (t) => h.db(`(db.${t} || []).length`); await h.danisan('Nazlı', 'Danışan Bilgileri'); const once = await say('clinic_link_access');
+    await h.tap('Ekip erişimini yönet', -1, 900); await h.rol('switch', /bu danışanı görsün/, 0, 1000); h.ok((await say('clinic_link_access')) !== once, 'erişim yazıldı', [once, await say('clinic_link_access')]);
+    const sorumlu = await h.db('JSON.stringify(db.clinic_links.map((x) => x.responsible_id ?? x.clinician_id ?? null))'); h.ok(await p.getByRole('button', { name: 'Sorumlu yap' }).count(), 'Sorumlu yap düğmesi var'); { await h.btn('Sorumlu yap', 0, 700); await h.gor('sorumlu olsun mu?', 'sorumlu yapmadan önce sorar'); await h.tap('Sorumlu yap', -1, 1200); h.ok(sorumlu !== await h.db('JSON.stringify(db.clinic_links.map((x) => x.responsible_id ?? x.clinician_id ?? null))'), 'sorumlu değişti', sorumlu); }
+    await h.btn('Kapat', -1, 800); await h.danisan('Nazlı', 'Danışan Bilgileri'); await h.tap('Paylaşımı sonlandır', -1, 800); await h.gor('için erişimin hemen biter'); await h.tap('Vazgeç', -1, 600); const l = () => h.db('db.clinic_links.filter((x) => x.status === "active").length'); const n = await l();
+    await h.tap('Paylaşımı sonlandır', -1, 800); await h.tap('Sonlandır', -1, 1800); h.ok((await l()) === n - 1, 'paylaşım bitti', [n, await l()]); await h.git('clients'); h.ok(!/Nazlı/.test(await h.metin()), 'danışan listeden çıktı');
+  });
+  grup('rapor', {}, async (h, p) => {
+    const son = () => h.db('(db.clinic_shared_reports || []).length'); const a = await son();
+    await h.danisan('Nazlı', 'Rapor'); await h.w(1800); await h.yaz(/Uzmanınızın notu|Aileye not/, 'Bu ay sabah rutini oturdu.'); const yorum = h.p.getByLabel(/^Uzman yorumu/).filter({ visible: true }); h.ok(await yorum.count(), 'uzman yorumu alanı'); if (await yorum.count()) await yorum.last().fill('GIZLI-YORUM yalnız baskıda'); await h.btn(/^Aileye gönder/, -1, 900); h.ok((await son()) === a, 'onaydan önce gönderilmez');
+    await h.btn('Gönder', -1, 2000); h.ok((await son()) === a + 1, 'tek rapor kaydı', [a, await son()]); h.ok(await h.db('JSON.stringify(db.clinic_shared_reports.slice(-1)[0]).includes("sabah rutini oturdu")'), 'aileye not raporla gitti'); h.ok(!(await h.db('JSON.stringify([db.clinic_shared_reports, db.notifications]).includes("GIZLI-YORUM")')), 'uzman yorumu aileye gitmez'); await h.gor(/Gönderilen raporlar/, 'gönderilenler listesi');
+  });
+  grup('yasal', {}, async (h, p) => {
+    const say = () => h.db('(db.kvkk_requests || []).length'); const n = await say(); await h.hesap(/^Yasal ve gizlilik/); await h.gor('KVKK'); const tur = p.getByRole('radio').filter({ visible: true }); if (!(await tur.count()) && await h.vis(/KVKK başvurusu|Başvuru yap/).count()) await h.tap(/KVKK başvurusu|Başvuru yap/, -1, 900);
+    h.ok(await tur.count(), 'başvuru türleri'); await tur.first().click(); await h.w(400); const alan = p.locator('textarea:visible'); if (await alan.count()) await alan.last().fill('Hesabımdaki bilgilerin listesini istiyorum.');
+    await h.btn(/^Başvuruyu gönder/, -1, 1500); h.ok((await say()) === n + 1, 'başvuru yazıldı', [n, await say()]);
+  });
+  grup('kayit', { kim: null }, async (h, p) => {
+    const u = () => h.db('db.users.find((x) => x.email === "yeni.uzman@example.com")'); await h.tap(/Kayıt ol/, -1, 900); await h.yaz(/^Adın soyadın/, 'Deneme Uzman'); await h.yaz(/^Unvanın/, 'Psikolog'); await h.yaz('E-posta', 'yeni.uzman@example.com'); await h.yaz(/^Şifre/, 'Deneme1234');
+    const onay = p.getByRole('checkbox').filter({ visible: true }); if (await onay.count()) { h.ok(!(await onay.first().isChecked()), 'sözleşme kutusu önceden işaretli değil'); await h.btn('Kayıt ol', -1, 600).catch(() => {}); h.ok(!(await u()), 'onay verilmeden hesap açılmaz'); await onay.first().click(); await h.w(300); }
+    await h.btn('Kayıt ol', -1, 2500); if (await h.vis('Tamam').count()) await h.tap('Tamam', -1, 1200); h.ok(await u(), 'hesap açıldı');
+    if (!(await h.db('db.sessions.clinic'))) { const l = p.locator('input:visible'); await l.nth(0).fill('yeni.uzman@example.com'); await l.nth(1).fill('Deneme1234'); await h.btn('Giriş yap', -1, 2500); }
+    const m = await h.metin(); h.ok(/Geç|İleri/.test(m), 'karşılama anketi açıldı', m.slice(0, 200)); for (let n = 0; n < 6 && await h.vis('Geç').count(); n++) await h.tap('Geç', -1, 700);
+    const x = await h.db('(() => { const u = db.users.find((k) => k.email === "yeni.uzman@example.com"); return db.clinician_surveys.find((k) => k.clinician_id === u.id); })()'); h.ok(x && x.skipped === true && !x.profession, 'anket "geçti" diye yazıldı', x);
+    await h.tap('Panele geç', -1, 1800); if (await h.vis('Kapat').count()) await h.kapat(); await h.git('clients'); const son = await h.metin(); h.ok(!/Nazlı|Mert Aydın/.test(son) && /davet et/i.test(son), 'yeni hesabın paneli boş, başka uzmanın danışanı yok', son.slice(0, 260));
+  });
+  grup('hesap-sil', { kim: 'ada' }, async (h, p) => {
+    const var_ = () => h.db('db.users.some((x) => x.email === "ada@clinicapp.app")'); await h.hesap(); await h.tap('Hesabı sil', -1, 900); await h.tap('Devam et', -1, 900);
+    await h.yaz('Şifre', 'yanlis123'); await h.tap('Hesabı sil', -1, 1500); await h.gor('Şifre yanlış'); h.ok(await var_(), 'yanlış şifreyle silinmez');
+    if (await h.vis('Tamam').count()) await h.tap('Tamam'); await h.yaz('Şifre', '12345678'); await h.tap('Hesabı sil', -1, 2500); h.ok(!(await var_()), 'hesap silindi'); await h.gor(/Uzman girişi|Giriş yap/, 'silince giriş ekranı');
   });
 };
 module.exports.DENENMEYEN = DENENMEYEN;

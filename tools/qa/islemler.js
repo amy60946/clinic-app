@@ -39,7 +39,7 @@ async function ac(b, g) {
   await p.goto('file://' + path.join(ROOT, 'preview/out/clinic.html')); await p.waitForTimeout(1500);
   await p.evaluate(([KEY, flags, once]) => {
     localStorage.setItem('clinicapp.cookie-notice.v1', '1'); const db = JSON.parse(localStorage.getItem(KEY)); db.sessions = {};
-    if (flags) localStorage.setItem('demo.client_config', JSON.stringify({ app: {}, flags: { plan_change_suggestions: true, cancel_flow: true, lifecycle_nudges: true, behavior_log_types: true, ...flags } }));
+    if (flags) localStorage.setItem('demo.client_config', JSON.stringify({ app: {}, flags: { behavior_log_types: true, ...flags } }));
     if (once) new Function('db', once)(db); localStorage.setItem(KEY, JSON.stringify(db));
     for (const u of db.users) for (const f of ['onboarding', 'start.hidden', 'sample.hidden']) localStorage.setItem(`clinic.${f}.v1.${u.id}`, '1');
   }, [KEY, g.flags ?? null, g.once ?? null]);
