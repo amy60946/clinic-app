@@ -5,8 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow, Difficulty, difficultyMeta, MAX_TASK_COINS, glass, pageBg } from '../../theme';
 import { IconButton, Segmented, Toggle, Label } from '../../components/ui';
 import DateField from '../../components/DateField';
-import { categories, templates, Template } from '../../templates';
-import StepPicker from './StepPicker';
+import { categories, Template } from '../../templates';
 import { tap } from '../../lib/haptics';
 import { SKILL_LABEL, skillOf, normalizeCategory } from '../../skills';
 import { DAY_SHORT, fromISO, todayISO } from '../../dates';
@@ -18,8 +17,7 @@ import { Modal } from '../../components/KeyboardSpace';
 // Ebeveyn kabul edince ParentApp görevi bu alanlarla açar (ortak/sozlesme/akislar.md 5.4).
 // Farklar yalnız uzmana özgü: tek çocuk (danışan), "Ebeveyne not" alanı, "Görevi ata" yerine "Öneriyi gönder".
 
-export default function SuggestionEditor({ visible, childName, editing, start = null, onClose, onSubmit, onWithdraw, asDraft = false }: {
-  asDraft?: boolean;   // takip planından: öneri taslak eklenir, "Aileye gönder" ile gider
+export default function SuggestionEditor({ visible, childName, editing, start = null, onClose, onSubmit, onWithdraw }: {
   visible: boolean;
   childName: string;
   editing?: Suggestion | null;
@@ -32,87 +30,17 @@ export default function SuggestionEditor({ visible, childName, editing, start = 
 }) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {visible && <Editor childName={childName} editing={editing ?? undefined} start={start} onClose={onClose} onSubmit={onSubmit} onWithdraw={onWithdraw} asDraft={asDraft} />}
+      {visible && (
+        <Details childName={childName} editing={editing ?? undefined} picked={start?.picked ?? []} custom={start?.custom ?? false}
+          onBack={onClose} onClose={onClose} onSubmit={onSubmit} onWithdraw={onWithdraw} />
+      )}
     </Modal>
   );
 }
 
-function Editor({ childName, editing, start, onClose, onSubmit, onWithdraw, asDraft }: {
-  childName: string; editing?: Suggestion; start: { picked: Template[]; custom: boolean } | null; onClose: () => void; asDraft: boolean;
-  onSubmit: (list: SuggestionInput[]) => Promise<void>; onWithdraw?: () => void;
-}) {
-  const [step, setStep] = useState<'pick' | 'details'>(editing || start ? 'details' : 'pick');
-  const [picked, setPicked] = useState<Template[]>(start?.picked ?? []);
-  const [custom, setCustom] = useState(start?.custom ?? false);
+/* ---------- Görev ayrıntıları (ParentApp TaskDetailsScreen) ---------- */
 
-  if (step === 'pick') {
-    return (
-      <TemplatePicker
-        onClose={onClose}
-        onNext={(t) => { setPicked(t); setCustom(false); setStep('details'); }}
-        onCustom={() => { setPicked([]); setCustom(true); setStep('details'); }}
-      />
-    );
-  }
-  return (
-    <Details
-      childName={childName} editing={editing} picked={picked} custom={custom}
-      onBack={editing || start ? onClose : () => setStep('pick')} onClose={onClose} onSubmit={onSubmit} onWithdraw={onWithdraw} asDraft={asDraft}
-    />
-  );
-}
-
-/* ---------- 1. Adım seçimi (Takip Planı'ndan açılınca; liste StepPicker) ---------- */
-
-function TemplatePicker({ onClose, onNext, onCustom }: {
-  onClose: () => void; onNext: (t: Template[]) => void; onCustom: () => void;
-}) {
-  const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<string[]>([]);
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-
-  return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.column}>
-      <View style={styles.top}>
-        <IconButton name="chevron-back" label="Geri" onPress={onClose} />
-        <Text style={styles.topTitle}>Adım Öner</Text>
-        <IconButton name="close" label="Kapat" onPress={onClose} />
-      </View>
-
-      <View style={styles.search}>
-        <Ionicons name="search" size={18} color={colors.muted} />
-        <TextInput value={query} onChangeText={setQuery} placeholder="Şablon ara" placeholderTextColor={colors.muted}
-          accessibilityLabel="Şablon ara" style={{ flex: 1, fontSize: 15, color: colors.text }} />
-      </View>
-
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: 220 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        <StepPicker query={query} picked={picked} onToggle={toggle} bleed={20} />
-      </ScrollView>
-
-      <View style={styles.bottomPick}>
-        {picked.length > 0 && (
-          <Pressable style={[styles.cta, { marginBottom: 12 }]} accessibilityRole="button"
-            onPress={() => { tap(); onNext(templates.filter((t) => picked.includes(t.id))); }}>
-            <Text style={styles.ctaText}>Devam · {picked.length} adım</Text>
-          </Pressable>
-        )}
-        <Text style={{ fontSize: 12, color: colors.muted, textAlign: 'center', marginBottom: 8 }}>Aradığını bulamadın mı?</Text>
-        <Pressable style={[styles.cta, picked.length > 0 && { ...glass.control, backgroundColor: colors.inset }]} onPress={onCustom} accessibilityRole="button">
-          <Text style={[styles.ctaText, picked.length > 0 && { color: colors.text }]}>
-            <Text style={{ fontSize: 22, lineHeight: 22 }}>+ </Text>Yeni bir adım oluştur
-          </Text>
-        </Pressable>
-      </View>
-      </View>
-    </SafeAreaView>
-  );
-}
-
-/* ---------- 2. Görev ayrıntıları (ParentApp TaskDetailsScreen) ---------- */
-
-function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit, onWithdraw, asDraft }: {
-  asDraft: boolean;
+function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit, onWithdraw }: {
   childName: string; editing?: Suggestion; picked: Template[]; custom: boolean;
   onBack: () => void; onClose: () => void; onSubmit: (list: SuggestionInput[]) => Promise<void>; onWithdraw?: () => void;
 }) {
@@ -337,7 +265,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
       <View style={styles.bottom}>
         <Pressable style={[styles.cta, busy && { opacity: 0.7 }]} onPress={() => { tap(); submit(); }} disabled={busy} accessibilityRole="button">
           {busy ? <ActivityIndicator color={colors.onInk} /> : (
-            <Text style={styles.ctaText}>{editing ? 'Kaydet' : asDraft ? (picked.length > 1 ? `Plana ekle · ${picked.length}` : 'Plana ekle') : picked.length > 1 ? `Önerileri gönder · ${picked.length}` : 'Öneriyi gönder'}</Text>
+            <Text style={styles.ctaText}>{editing ? 'Kaydet' : picked.length > 1 ? `Önerileri gönder · ${picked.length}` : 'Öneriyi gönder'}</Text>
           )}
         </Pressable>
       </View>

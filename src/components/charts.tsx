@@ -70,42 +70,6 @@ function CountBarsDraw({ data, height = 140, width = 520, color = colors.ink }: 
   );
 }
 
-// GAS çizgisi: -2 … +2, hafta başına bir nokta (puanlanmamış hafta boş geçer)
-function GasLineDraw({ weeks, ratings, height = 110, width = 520 }: {
-  weeks: string[]; ratings: Record<string, number>; height?: number; width?: number;
-}) {
-  const top = 10, bottom = 20, left = 24;
-  const h = height - top - bottom;
-  const slot = (width - left) / Math.max(weeks.length, 1);
-  const y = (r: number) => top + h - ((r + 2) / 4) * h;
-  const pts = weeks.map((w, i) => (ratings[w] === undefined ? null : { x: left + slot * i + slot / 2, y: y(ratings[w]) }));
-  // Ardışık puanlı haftalar çizgiyle birleşir; puansız hafta çizgiyi böler
-  const runs: { x: number; y: number }[][] = [];
-  let run: { x: number; y: number }[] = [];
-  pts.forEach((p) => {
-    if (p) run.push(p);
-    else { if (run.length) runs.push(run); run = []; }
-  });
-  if (run.length) runs.push(run);
-  return (
-    <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
-      {[-2, -1, 0, 1, 2].map((g) => (
-        <React.Fragment key={g}>
-          <Line x1={left} x2={width} y1={y(g)} y2={y(g)} stroke={g === 0 ? colors.faint : colors.line} strokeWidth={1} />
-          <SvgText fontFamily={FONT} x={left - 6} y={y(g) + 4} fontSize={10} fill={colors.muted} textAnchor="end">{g > 0 ? `+${g}` : g}</SvgText>
-        </React.Fragment>
-      ))}
-      {runs.filter((r) => r.length > 1).map((r, i) => (
-        <Polyline key={i} points={r.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={colors.ink} strokeWidth={2} />
-      ))}
-      {pts.map((p, i) => p && <Circle key={i} cx={p.x} cy={p.y} r={4} fill={colors.ink} />)}
-      {weeks.map((w, i) => (
-        <SvgText fontFamily={FONT} key={w} x={left + slot * i + slot / 2} y={height - 5} fontSize={10} fill={colors.muted} textAnchor="middle">{short(w)}</SvgText>
-      ))}
-    </Svg>
-  );
-}
-
 // Çizgi renkleri (çoklu görev): veri jetonlarından, açık / koyu görünümde ayırt edilebilir tonlar
 export const SERIES_COLORS = [colors.blue, colors.orange, colors.ok, colors.danger, colors.purple, colors.amber];
 
@@ -162,7 +126,6 @@ export function Sized({ height, children }: { height: number; children: (w: numb
 type Without<T> = Omit<T, 'width'>;
 export const WeeklyRateBars = (p: Without<Parameters<typeof WeeklyRateBarsDraw>[0]>) => <Sized height={p.height ?? 150}>{(w) => <WeeklyRateBarsDraw {...p} width={w} />}</Sized>;
 export const CountBars = (p: Without<Parameters<typeof CountBarsDraw>[0]>) => <Sized height={p.height ?? 140}>{(w) => <CountBarsDraw {...p} width={w} />}</Sized>;
-export const GasLine = (p: Without<Parameters<typeof GasLineDraw>[0]>) => <Sized height={p.height ?? 110}>{(w) => <GasLineDraw {...p} width={w} />}</Sized>;
 export const MultiLine = (p: Without<Parameters<typeof MultiLineDraw>[0]>) => <Sized height={p.height ?? 200}>{(w) => <MultiLineDraw {...p} width={w} />}</Sized>;
 
 export function RateBar({ rate }: { rate: number | null }) {

@@ -62,15 +62,15 @@ const routine = {
   ],
 };
 
-test('paket: seçilenler aynı grupta, sırayla; çocukta olan baştan seçili değil; hedef ve gün seçimi taşınır', () => {
+test('paket: seçilenler aynı grupta, sırayla; çocukta olan baştan seçili değil; gün seçimi taşınır', () => {
   const d = draftOf(routine, ['dişlerini fırçala ']);
   assert.deepEqual(d.tasks.map((t) => t.on), [true, false, true]);
   const group = newGroupId();
   assert.match(group, /^[0-9a-f-]{36}$/);
-  let list = routineSuggestions(routine, d, '2026-10-29', 'Görsel çizelge', { group, goalId: 'g1' });
+  let list = routineSuggestions(routine, d, '2026-10-29', 'Görsel çizelge', { group });
   assert.equal(list.length, 2);
   assert.deepEqual(list.map((s) => s.routine.position), [0, 1]);
-  assert.ok(list.every((s) => s.routine.group === group && s.routine.title === 'Sabah rutini' && s.goal_id === 'g1'));
+  assert.ok(list.every((s) => s.routine.group === group && s.routine.title === 'Sabah rutini'));
   assert.deepEqual(list[0].repeat_days, [1, 2, 3, 4, 5]);
   assert.equal(list[1].reminder, '07:30');
   // not alanında rutin adı: "rutini" ile biten ad yinelenmez ("Sabah rutini rutini" olmaz), ötekilere eklenir
@@ -78,7 +78,6 @@ test('paket: seçilenler aynı grupta, sırayla; çocukta olan baştan seçili d
   assert.equal(routineSuggestions({ ...routine, title: 'Sakin bir akşam' }, d, '2026-10-29', '', { group })[0].note, 'Sakin bir akşam rutini');
   list = routineSuggestions(routine, { ...d, repeat: 'days', days: [6, 1] }, '2026-10-29', '', { group });
   assert.deepEqual(list[0].repeat_days, [1, 6]);
-  assert.equal(list[0].goal_id, null);
   list = routineSuggestions(routine, { ...d, repeat: 'daily' }, '2026-10-29', '', { group });
   assert.equal(list[0].repeat_kind, 'daily');
   list = routineSuggestions({ ...routine, source: 'own', id: 'r9' }, d, '2026-10-29', '', { group });

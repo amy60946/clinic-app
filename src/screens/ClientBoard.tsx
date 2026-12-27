@@ -15,7 +15,7 @@ import { track } from '../lib/track';
 import { useCached } from '../lib/cached';
 
 // Tüm danışanlar (kullanıcı kararı 2 Kasım 2026: dikkat panosu "liste + neden"; ortak clinic_attention_summary, veritabani.md 23).
-// Danışan başına tek satır; bölümler Senin sıran · Ebeveynden yeni · Sessiz kalanlar · Diğer danışanlar. Neden çipleri yalnız olgu
+// Danışan başına tek satır; bölümler Ebeveynden yeni · Sessiz kalanlar · Diğer danışanlar. Neden çipleri yalnız olgu
 // söyler, hepsi aynı nötr renkte: puan, renkli risk ve "en kötüden iyiye" sıralama yok; bölüm içinde sıra ailenin son kaydına göre.
 // "Gördüm" (ya da danışanın sayfasına girmek) Ebeveynden yeni'yi o danışan için yeni bir şey gelene kadar kapatır (bu cihazda;
 // lib/boardSeen.ts) ve o danışanın okunmamış bildirimlerini okunmuş sayar: satırdaki zil işareti de söner.
@@ -26,22 +26,19 @@ import { useCached } from '../lib/cached';
 const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w.slice(0, 1).toLocaleUpperCase('tr-TR')).join('') || '?';
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-// Takip Planı kapalıyken (lansman odağı "A") "Senin sıran" açıklaması
 const SECTIONS: { id: Section; title: string; info: string }[] = [
-  { id: 'mine', title: 'Senin sıran', info: 'Aileye gönderilmemiş değişikliğin, değerlendirme zamanı gelen davranış hedefinin ya da takip planı henüz olmayan danışanlar.' },
   { id: 'family', title: 'Ebeveynden yeni', info: 'Son 7 günde ebeveynin girdiği davranış kaydını ve diğer iletileri listeler. Danışanın sayfasına girdiğinde normal listeye döner.' },
   { id: 'quiet', title: 'Sessiz kalanlar', info: 'Ebeveynin 7 gündür hiç kaydı yok: adım onayı, davranış kaydı, program uygulaması, öneri kararı.' },
   { id: 'rest', title: 'Diğer danışanlar', info: 'Şu an bir şey beklemeyen danışanlar.' },
 ];
 
-export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, plan = true, locked = [], onLocked, headerAction, belowHeader }: {
+export default function ClientBoard({ clients, unread, me, team, onOpen, onAttention, locked = [], onLocked, headerAction, belowHeader }: {
   clients: Client[]; unread: Record<string, number>; me: ClinicianMe; team: Member[]; onOpen: (c: Client) => void;
   locked?: PlanStatus['locked'];                                    // ücretsiz planın sınırını aşan aileler (Moyo Mercek 17; clinic_plan_status)
   onLocked?: () => void;                                            // kilitli satıra dokununca üyelik ekranı
   headerAction?: React.ReactNode;   // Moyo Mercek: 8 (30112026): başlığın sağında yuvarlak davet düğmesi
   belowHeader?: React.ReactNode;    // başlığın altında ince satır (bekleyen davetler)
   onAttention?: (a: Record<string, Attention> | null) => void;      // ana ekrandaki Başlarken kartı aynı özeti kullanır
-  plan?: boolean;                                                   // Takip Planı açık mı (uzaktan ayar care_plan); kapalıyken plan nedenleri yok
 }) {
   const [q, setQ] = useState('');
   // Önce eldeki pano, arkada yenileme ("Moyo Mercek: G2"): danışandan dönünce bölümler beklemeden çizilir (önce düz liste
@@ -75,7 +72,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
   const scoped = ownerFilter && who !== 'all' ? clients.filter((c) => mineOf(c, who)) : clients;
   const query = q.trim().toLocaleLowerCase('tr');
   const searched = query ? scoped.filter((c) => `${c.child_name} ${c.parents}`.toLocaleLowerCase('tr').includes(query)) : scoped;
-  const built = useMemo(() => (att ? buildBoard(searched, att, seen, new Date(), { plan }) : null), [att, searched, seen, plan]);
+  const built = useMemo(() => (att ? buildBoard(searched, att, seen, new Date()) : null), [att, searched, seen]);
   const board = query ? null : built;
   // arama listesinde de (bölümsüz düz liste) ebeveynden yenisi olan satırın zili işaretli
   const freshIds = useMemo(() => new Set(built ? Object.values(built).flat().filter((r) => r.fresh).map((r) => r.client.link_id) : []), [built]);

@@ -13,7 +13,7 @@ export type FamilyInvite = {
   code: string; token: string | null; clinician_id: string; clinician: string; label: string;
   parent_name: string; parent_email: string | null; channel: string | null; status: InviteStatus;
   created_at: string; expires_at: string; opened_at: string | null; claimed_at: string | null; used_at: string | null;
-  has_plan: boolean; child_name?: string | null; child_age_group?: ChildAgeGroup | null;
+  child_name?: string | null; child_age_group?: ChildAgeGroup | null;
   // sistem e-postası (ortak 20261027000000); eski sunucuda yok
   email_status?: EmailStatus | null; email_count?: number; email_sent_at?: string | null;
 };

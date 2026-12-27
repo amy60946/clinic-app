@@ -7,7 +7,7 @@ import { ClinicianMe, Member } from '../../lib/clinic';
 import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, loadInviteList, inviteStats, revokeInvite, leftText, ageGroupLabel } from '../../lib/invites';
 import { useCached } from '../../lib/cached';
 import { useNotifications } from '../../lib/notificationsContext';
-import InviteSheet, { SheetInvite, PLAN_IN_INVITE } from './InviteSheet';
+import InviteSheet, { SheetInvite } from './InviteSheet';
 import { errorText } from '../../lib/errors';
 import { FAMILY_LIMIT_TEXT, PRO, FAMILY_LIMIT_TITLE, FAMILY_FULL_TEXT } from '../../lib/billing';
 import { track } from '../../lib/track';
@@ -155,15 +155,11 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
                     {i.status === 'sent' || i.status === 'opened' ? ` · ${leftText(i.expires_at)}` : ''}
                     {owner && i.clinician_id !== me.id ? ` · ${i.clinician}` : ''}
                     {i.email_status === 'sent' ? ' · e-posta gönderildi' : i.email_status === 'failed' ? ' · e-posta gönderilemedi' : i.channel ? ` · ${CH[i.channel] ?? i.channel}` : ''}
-                    {i.has_plan ? ' · plan hazır' : ''}
                   </Text>
                   {open && (
                     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                       {i.status !== 'claimed' && (
-                        <SmallButton label={PLAN_IN_INVITE ? 'Yeniden gönder / plan' : 'Yeniden gönder'} onPress={() => setSheet({ open: true, existing: sheet })} />
-                      )}
-                      {PLAN_IN_INVITE && i.status === 'claimed' && (
-                        <SmallButton label="Plan" onPress={() => setSheet({ open: true, existing: sheet })} />
+                        <SmallButton label="Yeniden gönder" onPress={() => setSheet({ open: true, existing: sheet })} />
                       )}
                       <SmallButton label="İptal" danger onPress={() => revoke(i)} />
                     </View>

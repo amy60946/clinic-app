@@ -337,7 +337,7 @@ function StatusCard({ me, status, owner }: { me: ClinicianMe; status: 'free' | '
   } else {
     icon = 'lock-closed-outline';
     title = 'Üyeliğin sona erdi';
-    text = 'Danışanların, notların ve davranış hedeflerin silinmedi. Bir paket seçince kaldığın yerden devam edersin; o zamana kadar çocuk verileri görünmez.';
+    text = 'Danışanların, notların ve hedef davranışların silinmedi. Bir paket seçince kaldığın yerden devam edersin; o zamana kadar çocuk verileri görünmez.';
   }
   return (
     <View style={[styles.status, status === 'expired' && { backgroundColor: colors.dangerBg }]}>

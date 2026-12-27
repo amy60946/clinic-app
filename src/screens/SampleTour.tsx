@@ -40,22 +40,16 @@ export const hideStart = (userId: string) => AsyncStorage.setItem(HIDE_KEY(userI
 export const markReportSeen = (userId: string) => AsyncStorage.setItem(REPORT_KEY(userId), '1').catch(() => {});
 export const hideSample = (userId: string) => AsyncStorage.setItem(SAMPLE_HIDE_KEY(userId), '1').catch(() => {});
 
-// Ana ekrandaki kart (ilk kullanım "B1", 3 Kasım 2026): ilk haftanın beş adımı, ilerlemeyle. Maddeler gerçek duruma göre işaretlenir:
-// örnek aile açıldı · davet ya da danışan var · bir danışanda hedef var · plan aileye gönderildi (clinic_attention_summary
-// plan_published_at) · gerçek bir danışanın raporu açıldı (bu cihazda). Aile bağlanmadan son üçü soluk ve "Aile bağlanınca" der.
-// Beşi bitince ya da × ile kapanınca görünmez. Başlığa dokununca açılır / kapanır (Moyo Mercek: 1, 30 Kasım 2026): kapalıyken
+// Ana ekrandaki kart (ilk kullanım "B1", 3 Kasım 2026): örnek aile · davet · ilk rapor, ilerlemeyle. Maddeler gerçek duruma göre işaretlenir;
+// aile bağlanmadan sonuncusu soluk ve "Aile bağlanınca" der. Üçü bitince ya da × ile kapanınca görünmez. Başlığa dokununca açılır / kapanır (Moyo Mercek: 1, 30 Kasım 2026): kapalıyken
 // yalnız başlık, sayaç ve ilerleme çizgisi kalır; seçim cihazda saklanır (`userId` verilirse).
-export type StartProgress = { sampleSeen: boolean; invited: boolean; hasClient: boolean; planned: boolean; published: boolean; report: boolean };
-// plan = Takip Planı açık (uzaktan ayar `care_plan`); kapalıyken üç adım: örnek aile · davet · ilk rapor.
-export type StartMode = 'plan' | 'basic';
-export const startTotal = (mode: StartMode) => (mode === 'plan' ? 5 : 3);
-export const startDone = (p: StartProgress, mode: StartMode = 'plan') => (mode === 'basic'
-  ? [p.sampleSeen, p.invited, p.report]
-  : [p.sampleSeen, p.invited, p.planned, p.published, p.report]).filter(Boolean).length;
+export type StartProgress = { sampleSeen: boolean; invited: boolean; hasClient: boolean; report: boolean };
+export const START_TOTAL = 3;
+export const startDone = (p: StartProgress) => [p.sampleSeen, p.invited, p.report].filter(Boolean).length;
 
-export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvite, onPlan, onPublish, onReport, onHide }: {
-  progress: StartProgress; mode?: StartMode; userId?: string | null;
-  onSample: () => void; onInvite: () => void; onPlan: () => void; onPublish: () => void; onReport: () => void; onHide: () => void;
+export function StartCard({ progress: p, userId, onSample, onInvite, onReport, onHide }: {
+  progress: StartProgress; userId?: string | null;
+  onSample: () => void; onInvite: () => void; onReport: () => void; onHide: () => void;
 }) {
   const [open, setOpen] = useState(true);
   useEffect(() => {
@@ -69,18 +63,12 @@ export function StartCard({ progress: p, mode = 'plan', userId, onSample, onInvi
     track('start.fold', { open: !v });
     return !v;
   });
-  const items = mode === 'basic' ? [
+  const items = [
     { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’in ev rutinlerine ve raporuna bak', icon: 'sparkles-outline' as const, on: onSample, needs: false },
     { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
     { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Yazdır / PDF"', icon: 'document-text-outline' as const, on: onReport, needs: true },
-  ] : [
-    { done: p.sampleSeen, title: 'Örnek aileyle dene', sub: 'Deniz’le davranış hedefi aç, rutin bağla, gönder', icon: 'sparkles-outline' as const, on: onSample, needs: false },
-    { done: p.invited, title: 'İlk aileni davet et', sub: p.invited && !p.hasClient ? 'Davet gitti; ebeveyn onaylayınca burada' : '"Aileyi davet et" › e-posta', icon: 'mail-outline' as const, on: onInvite, needs: false },
-    { done: p.planned, title: 'İlk davranış hedefini ekle', sub: 'Takip Planı › "+ Davranış hedefi"', icon: 'flag-outline' as const, on: onPlan, needs: true },
-    { done: p.published, title: 'Aileye gönder', sub: 'Takip Planı › "Aileye gönder"', icon: 'paper-plane-outline' as const, on: onPublish, needs: true },
-    { done: p.report, title: 'İlk raporu aç', sub: 'Rapor › "Yazdır / PDF"', icon: 'document-text-outline' as const, on: onReport, needs: true },
   ];
-  const done = startDone(p, mode);
+  const done = startDone(p);
   return (
     <View style={[styles.card, !open && { paddingBottom: 16 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -144,7 +132,6 @@ export const SECTION_HINTS: Partial<Record<Tab, { title: string; text: string }>
   behaviors: { title: 'Davranışlar ve Olaylar', text: 'Hedef davranışı ve stratejileri ekle; ebeveyn olayları aile uygulamasından bildirir.' },
   summary: { title: 'Gelişim', text: 'Hedef davranışlar ve rutinler tek listede. Birine dokun: grafiği açılır; iğnelersen her bölümde altta durur.' },
   routine: { title: 'Ev Rutinleri', text: 'Her rutin bir kart. Bir adıma dokun: gün gün ayrıntı. Öneri için "+\u00a0Aileye\u00a0öner".' },
-  goals: { title: 'Takip Planı', text: 'Eklediğin her şey taslak (bej), aile görmez. Göndermek için "Aileye gönder".' },
   report: { title: 'Rapor', text: 'Davranış trendi: PDF için "Yazdır\u00a0/\u00a0PDF"; aileye göndermek için "Aileye\u00a0gönder"; kısa not için en altta "Not\u00a0oluştur".' },
   details: { title: 'Danışan Bilgileri', text: 'Ebeveyn adları, onay tarihi, ekip erişimi.' },
 };
@@ -182,11 +169,10 @@ export function OnceHint({ userId, id, hint }: { userId: string; id: string; hin
 
 // Yaptırarak öğreten tur (kullanıcı isteği 3 Kasım 2026): örnek aile Deniz üzerinde her adım tek bir tuşu vurgular, ekranın
 // geri kalanı hafif kararır; uzman o tuşa dokununca adım ilerler. Yazılar kısa, dokunulacak tuş kalın. Yapılanlar örnekte kalır.
-// Olaylar: PlanHats (goal_added, routine_added, published, evaluated), HomeRoutines (routine_row), ReportTab (report_action).
+// Olaylar: HomeRoutines (routine_row), ReportTab (report_action).
 // Yazı en az, gösterim önde (kullanıcı isteği 3 Kasım 2026): kartta başlık + en çok bir kısa satır; pencerelerde de perdeyle
 // sırayla gösterilir (önce "bak" → "Tamam", sonra dokunulacak tuş).
-// Kısa tur (Takip Planı kapalıyken): ev rutinleri ve rapor.
-export const BASIC_TOUR: (CoachStep & { tab: Tab })[] = [
+export const TOUR: (CoachStep & { tab: Tab })[] = [
   { key: 'intro', tab: 'routine', title: 'Deniz’le dene', text: 'Örnek aile. Kaydedilmez, aileye gitmez.' },
   {
     key: 'watch', tab: 'routine', target: 'routine.row', until: 'routine_row', title: 'Ailenin kaydı', text: 'Bir **adıma** dokun',
@@ -200,55 +186,6 @@ export const BASIC_TOUR: (CoachStep & { tab: Tab })[] = [
   { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: '**Yazdır / PDF**' },
   { key: 'done', tab: 'report', title: 'Hazırsın', text: 'Gerçek ailede aynı ekran. Önce aileni davet et.', final: true },
 ];
-export const TOUR: (CoachStep & { tab: Tab })[] = [
-  { key: 'intro', tab: 'goals', title: 'Deniz’le dene', text: 'Örnek aile. Kaydedilmez, aileye gitmez.' },
-  {
-    key: 'goal', tab: 'goals', target: 'plan.addGoal', until: 'goal_added', title: 'Davranış hedefi ekle', text: '**+ Davranış hedefi**',
-    sheets: {
-      goal: [{ target: 'sheet.goal.pick', title: 'Hazır davranış hedefi seç' }],
-      goalForm: [{ target: 'sheet.goal.save', title: 'Kaydet', text: 'Alanlar hazır.' }],
-    },
-  },
-  {
-    key: 'routine', tab: 'goals', target: 'plan.newRoutine', until: 'routine_added', title: 'Rutin ekle', text: '**{label}**',
-    sheets: {
-      routine: [
-        { target: 'sheet.routine.goal', title: 'Davranış hedefine bağlı', text: 'Rutin bu davranış hedefinin altına gelir.', info: true },
-        { target: 'sheet.routine.add', title: 'Plana ekle' },
-      ],
-    },
-  },
-  {
-    key: 'publish', tab: 'goals', target: 'plan.publish', until: 'published', title: 'Aileye gönder', text: 'Bej = taslak. **Aileye gönder**',
-    sheets: {
-      publish: [
-        { target: 'sheet.publish.list', title: 'Gidecekler', text: 'İşareti kaldırılan bekler.', info: true },
-        { target: 'sheet.publish.send', title: 'Gönder' },
-      ],
-    },
-  },
-  {
-    key: 'evaluate', tab: 'goals', target: 'plan.evaluate', until: 'evaluated', title: 'Değerlendir', text: '**Değerlendirme zamanı**',
-    sheets: {
-      evaluate: [
-        { target: 'sheet.eval.scale', title: 'Puan seç', until: 'rated' },
-        { target: 'sheet.eval.save', title: 'Kaydet', text: 'Aile görmez.' },
-      ],
-    },
-  },
-  {
-    key: 'watch', tab: 'routine', target: 'routine.row', until: 'routine_row', title: 'Ailenin kaydı', text: 'Bir **adıma** dokun',
-    sheets: {
-      taskDetail: [
-        { target: 'sheet.task.body', title: 'Gün gün kayıt', info: true },
-        { target: 'sheet.task.close', title: 'Kapat' },
-      ],
-    },
-  },
-  { key: 'report', tab: 'report', target: 'report.open', until: 'report_action', title: 'Rapor', text: '**Yazdır / PDF**' },
-  { key: 'done', tab: 'report', title: 'Hazırsın', text: 'Sıra gerçek ailede.', final: true },
-];
-
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, paddingBottom: 6, marginTop: 12, ...glass.card },
   cardTitle: { fontSize: 16, fontWeight: '600', color: colors.text },

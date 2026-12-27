@@ -8,36 +8,31 @@ import PillTabs from '../../components/PillTabs';
 import { PopIn } from '../../components/Motion';
 import { SwipeTabs } from '../../lib/tabSwipe';
 import { useActionMenu } from '../../components/ActionMenu';
-import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member } from '../../lib/clinic';
+import { loadClientData, type Client, type ClientData, type ClinicianMe, type Member, listSuggestions } from '../../lib/clinic';
 import { prefetchTrendSource } from '../../lib/trendData';
 import { DECLINE_LABELS, observations, addDays } from '../../lib/metrics';
 import { track } from '../../lib/track';
 import {
   KIND_LABEL, MODE_LABEL, RESPONSE_LABEL, STATUS_META, prepSummary, sessionWhen, trDay, canMarkDone, isClosed, hasNote, outcomeOf, canDelete,
   type SessionRequest,
-  type Session, type SessionRecord, type AgendaItem, type HomeworkItem, type Prep, feeText } from '../../lib/sessionCore';
+  type Session, type SessionRecord, type AgendaItem, type Prep, feeText } from '../../lib/sessionCore';
 import { loadLinkSessions, loadRecords, saveRecordFields, setSessionStatus, deleteSession, loadOpenRequests, sessionChangesSupported, sendFamilyNote,
   type RequestAction, type Conflict } from '../../lib/sessions';
 import { getWorkspace } from '../../lib/workspace';
-import { createRecordSaver, type RecordSaver, addHomework, type RecordFields, type RecordPatch } from '../../lib/sessionRecord';
-import { createTurn } from '../../lib/serial';
+import { createRecordSaver, type RecordSaver, type RecordFields, type RecordPatch } from '../../lib/sessionRecord';
 import RequestCard from './RequestCard';
 import PrepView from './PrepView';
 import { useTopics, TopicInline, TopicPill } from '../client/Topics';
 import { usePin } from '../../lib/pins';
 import { pinnedTopic } from '../../lib/topics';
-import { loadHomework, sendHomework, type Homework } from '../../lib/homework';
-import PublishSheet from '../plan/PublishSheet';
-import { useClientConfig, CARE_PLAN_FLAG } from '../../lib/clientConfig';
 import type { Tab } from '../client/ClientScreen';
-import type { Task } from '../../lib/metrics';
 import { SheetHeader, StatusChip, Chips, FieldLabel, Private, s } from './parts';
 import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
 
 // Seans ayrıntısı (ortak akislar.md 20, 2–4): Hazırlık = son yapılan seanstan bu yana evde olanlar + kendiliğinden gündem (C);
-// Kayıt = durum (yalnız Yapıldı / Yapılmadı, kullanıcı kararı 23 Kasım 2026), katılanlar, gözlem / çalışılan / sonraki adım (yalnız klinik),
-// aileye ev ödevi (Takip Planı'nın "Aileye gönder"i). Danışansız blokta yalnız durum ve düzeltme.
+// Kayıt = durum (yalnız Yapıldı / Yapılmadı, kullanıcı kararı 23 Kasım 2026), katılanlar, gözlem / çalışılan / sonraki adım (yalnız klinik).
+// Danışansız blokta yalnız durum ve düzeltme.
 // 30 Kasım 2026 (Moyo Mercek: 2.b.ii–iv, 10): "Kayıt" sekmesinin adı "Seans notları"; sayfanın üstünde tek "yalnız sen görürsün"
 // bandı (alan alan tekrar yok); yazılanlar kendiliğinden kaydedilir ("Kaydet" düğmesi ve kapatırken soru yok; yalnız kayıt
 // başarısız olursa sorulur); gündem maddesi düzenlenir ve silinir, "Ekle"den sonra klavye kapanır.
@@ -81,8 +76,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const [record, setRecord] = useState<SessionRecord | null>(null);
   const [recState, setRecState] = useState<'loading' | 'ok' | 'error'>('loading');   // okunana kadar not alanları kapalı
   const seed = useRef<RecordPatch>({});   // kayıt yokken ekranda duran hazır gündem
-  const [hw, setHw] = useState<Homework | null>(null);
-  const [hwErr, setHwErr] = useState(false);   // plan ya da öneriler okunamadı: gönderim kapalı
+  const [pending, setPending] = useState<{ title: string }[]>([]);   // ebeveyn kararı bekleyen öneriler (seans öncesi özet)
   const [loadErr, setLoadErr] = useState('');
   const [status, setStatus] = useState(session.status);
   const [attendees, setAttendees] = useState<string[]>([]);
@@ -90,12 +84,8 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const [worked, setWorked] = useState('');
   const [nextStep, setNextStep] = useState('');
   const [agenda, setAgenda] = useState<AgendaItem[]>([]);
-  const [homework, setHomework] = useState<HomeworkItem[]>([]);
-  const config = useClientConfig();
-  const planOn = config.flag(CARE_PLAN_FLAG);
   const [own, setOwn] = useState('');
   const [saveState, setSaveState] = useState<SaveState>('idle');
-  const [pub, setPub] = useState(false);
   const now = new Date();
   const today = trDay(now.toISOString());
   // Konular (6. tur T2, kullanıcı kararı 7 Aralık 2026): danışanda iğnelenen konu seans penceresinde de hap olarak durur; hap ya da
@@ -154,8 +144,8 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const alive = useRef(true);
   const [saved, setSaved] = useState(false);   // bu açılışta kayıt yazıldı (kaydı olan seans silinmez)
-  const latest = useRef({ note: false, agenda: 0, homework: 0 });
-  latest.current = { note: !!(observation || worked || nextStep), agenda: agenda.length, homework: homework.length };
+  const latest = useRef({ note: false, agenda: 0 });
+  latest.current = { note: !!(observation || worked || nextStep), agenda: agenda.length };
   const [saver] = useState(() => { const ws = getWorkspace(); return createRecordSaver(async (patch) => {   // kayıt, pencerenin açıldığı alana gider
     await saveRecordFields(session.id, patch, seed.current, ws);
     seed.current = {};
@@ -163,21 +153,13 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
     if (!tracked.current) { tracked.current = true; track('session.record', latest.current); }
     if (alive.current) setSaved(true);
   }, (x) => { if (alive.current) setSaveState(x); }); });
-  const [hwTurn] = useState(createTurn);
-  const loadHw = useCallback((c: Client, tasks: Task[] | Promise<Task[]>) => {
-    const mine = hwTurn();   // geç dönen eski okuma, gönderilmiş listeyi geri getirmesin
-    setHwErr(false);
-    setHw(null);   // okuma bitene kadar eski özetten gönderilmesin
-    setPub(false);
-    return loadHomework(c, tasks, today).then((h) => { if (!mine()) return 0; setHw(h); return h.items?.length ?? 0; }).catch(() => { if (mine()) { setHw(null); setHwErr(true); } return 0; });
-  }, [today, hwTurn]);
   const load = useCallback(async () => {
     try {
       const from = client ? addDays(trDay(session.starts_at), -70) : '';
       const dataP = client ? loadClientData(client.child_id, from) : null;
       if (client && dataP) {
         prefetchTrendSource(client.link_id, client.child_id, today);
-        loadHw(client, dataP.then((d) => d.tasks));
+        listSuggestions(client.link_id).then((l) => { if (alive.current) setPending(l.filter((x) => x.status === 'pending').map((x) => ({ title: x.title }))); }).catch(() => {});
       }
       const [ls, d] = await Promise.all([client ? loadLinkSessions(client.link_id) : Promise.resolve([] as Session[]), dataP]);
       setLinkSessions(ls);
@@ -185,7 +167,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
     } catch (e) {
       setLoadErr(errorText(e));
     }
-  }, [client, session.id, session.starts_at, today, loadHw]);
+  }, [client, session.id, session.starts_at, today]);
   // Seans kaydı ayrı okunur ve bir kez yerleşir: danışan verisi yenilenince yazılmakta olan notun üstüne gelmez
   const loadRecord = useCallback(async () => {
     setRecState('loading');
@@ -195,7 +177,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
       if (r?.note_to_family) { setFamilyNote(r.note_to_family); setFamilyNoteSent({ text: r.note_to_family, at: r.note_to_family_at ?? null }); }
       if (r) {
         setAttendees(r.attendees); setObservation(r.observation ?? ''); setWorked(r.worked ?? ''); setNextStep(r.next_step ?? '');
-        setAgenda(r.agenda ?? []); setHomework(r.homework ?? []);
+        setAgenda(r.agenda ?? []);
       }
       saver.ready();
       setRecState('ok');
@@ -208,8 +190,8 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
     if (!client || !data) return null;
     const declines = observations(data.tasks, data.completions, addDays(today, -21), addDays(today, -1)).declineReasons;
     const top = (Object.entries(declines) as [keyof typeof DECLINE_LABELS, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])[0];
-    return prepSummary(session, linkSessions, data, { pending: hw?.pending ?? [], reviewDue: planOn ? hw?.reviewDue ?? [] : [], declineTop: top ? DECLINE_LABELS[top[0]] : null }, now);
-  }, [client, data, linkSessions, hw, session, planOn]); // eslint-disable-line react-hooks/exhaustive-deps
+    return prepSummary(session, linkSessions, data, { pending, declineTop: top ? DECLINE_LABELS[top[0]] : null }, now);
+  }, [client, data, linkSessions, pending, session]); // eslint-disable-line react-hooks/exhaustive-deps
   // kayıtta gündem yoksa özetin gündemiyle başlar
   useEffect(() => { if (prep && recState === 'ok' && !record && !saved && !agenda.length) { setAgenda(prep.agenda); seed.current = { agenda: prep.agenda }; } }, [prep, recState]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -384,37 +366,6 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
                       ) : <Text style={s.small}>Bu seans aileye gösterilmiyor. Not göndermek için seansı düzeltip "Aile uygulamasında göster"i aç.</Text>}
                     </View>
                   )}
-
-                  {!planOn && homework.length > 0 && (
-                    <View style={s.card}>
-                      <Text style={s.label}>Ebeveynin ev çalışması</Text>
-                      {homework.map((h) => (
-                        <View key={`${h.kind}:${h.id}`} style={s.row}><Ionicons name="paper-plane-outline" size={14} color={colors.ok} /><Text style={s.body}>{h.title}</Text></View>
-                      ))}
-                    </View>
-                  )}
-                  {planOn && <View style={s.card}>
-                    <Text style={s.label}>Aileye bu haftanın ev ödevi</Text>
-                    {homework.length > 0 && homework.map((h) => (
-                      <View key={`${h.kind}:${h.id}`} style={s.row}><Ionicons name="paper-plane-outline" size={14} color={colors.ok} /><Text style={s.body}>{h.title}</Text></View>
-                    ))}
-                    {hwErr ? (
-                      <View style={{ gap: 8 }}>
-                        <Text style={s.small}>Takip Planı okunamadı. Gönderilecekler görülmeden aileye gönderilemez.</Text>
-                        <SmallButton label="Yeniden dene" onPress={() => { setHw(null); loadHw(client, data ? data.tasks : loadClientData(client.child_id, today).then((d) => d.tasks)); }} />
-                      </View>
-                    ) : hw === null ? <Text style={s.small}>Takip Planı okunuyor…</Text>
-                      : hw.items === null ? <Text style={s.small}>Buradan göndermek için veritabanı güncellemesi bekleniyor; Takip Planı'ndan gönderebilirsin.</Text>
-                      : hw.items.length > 0 ? (
-                        <>
-                          <Text style={s.small}>Takip Planı'nda aileye gönderilmemiş {hw.items.length} madde var. Seçtiklerin tek bildirimle Moyo › Uzmanım'a gider.</Text>
-                          <SmallButton label={`Aileye gönder (${hw.items.length})`} onPress={() => { loadHw(client, data?.tasks ?? []).then((n) => { if (n) setPub(true); }); }} />
-                        </>
-                      ) : (
-                        <Text style={s.small}>{homework.length ? 'Gönderildi.' : 'Gönderilmemiş madde yok. Takip Planı\'nda rutin, adım ya da program ekleyince burada seçebilirsin.'}</Text>
-                      )}
-                    <Pressable onPress={() => openClient('goals')}><Text style={s.link}>Takip Planı'nı aç</Text></Pressable>
-                  </View>}
                 </>
               )}
             </>
@@ -432,34 +383,6 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
           <TopicInline d={topics} id={topicOpen} onChange={setTopicOpen} onClose={() => setTopicOpen(null)} pin={pin} onPin={setPin} />
         )}
       </View>
-      {client && recordOk && !hwErr && hw?.items && (
-        <PublishSheet items={pub ? hw.items : null} groups={hw.groups} onClose={() => setPub(false)}
-          onSend={async (hold) => {
-            try { await sendHomework(client.link_id, hold, false, hw.seen); } catch (e) {
-              setPub(false);
-              setHw(null);
-              loadHw(client, data?.tasks ?? []);
-              Alert.alert('Gönderilemedi', errorText(e));
-              return;
-            }
-            hwTurn();   // yoldaki okuma artık eski
-            const sent = (hw.items ?? []).filter((i) => !i.hold.every((id) => hold.includes(id)))
-              .map((i): HomeworkItem => ({ kind: i.kind === 'module' ? 'module' : i.kind === 'goal' ? 'goal' : 'suggestion', id: i.key, title: i.title }));
-            setHw(null);   // eski liste yeniden gönderilemesin; tazesi aşağıda okunur
-            // Aileye gitti: bundan sonraki hata yalnız seans kaydınındır; "Yeniden dene" kaydı yeniler, aileye ikinci kez gitmez
-            const next = addHomework(homework, sent);
-            setHomework(next);
-            saver.change({ homework: next });
-            setPub(false);
-            track('session.homework', { n: sent.length, held: hold.length });
-            const noted = await flush();
-            loadHw(client, data?.tasks ?? []);
-            if (noted) Alert.alert('Aileye gönderildi', 'Ebeveyn tek bildirim alır; seans notlarına da yazıldı.');
-            else Alert.alert('Aileye gönderildi, seans notuna yazılamadı', 'Ebeveyn bildirimi aldı; yeniden gönderme. Yalnız seans kaydı eksik.', [
-              { text: 'Sonra', style: 'cancel' }, { text: 'Kaydı yeniden dene', onPress: () => { flush(); } },
-            ]);
-          }} />
-      )}
     </SafeAreaView>
   );
 }

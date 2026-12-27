@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import type { Attention } from './attention';
 import type { Task, Completion, AbcEvent } from './metrics';
-import type { SamplePlan, SampleNote } from './sample';
+import type { SampleNote } from './sample';
 import { fetchAll } from './fetchAll';
 
 // Sunucu sözleşmesi: ortak/sozlesme/veritabani.md bölüm 4 (klinik önerisi).
@@ -91,8 +91,7 @@ export async function loadAttention(): Promise<Record<string, Attention> | null>
     const n = (v: unknown) => Number(v) || 0;
     out[r.link_id] = {
       link_id: r.link_id, last_family_at: r.last_family_at ?? null, done_7d: n(r.done_7d), abc_7d: n(r.abc_7d), abc_last_at: r.abc_last_at ?? null,
-      logs_7d: n(r.logs_7d), decided_7d: n(r.decided_7d), decided_last_at: r.decided_last_at ?? null, pending: n(r.pending), drafts: n(r.drafts),
-      plan_unsent: n(r.plan_unsent), goals_active: n(r.goals_active), review_due: n(r.review_due), plan_published_at: r.plan_published_at ?? null,
+      logs_7d: n(r.logs_7d), decided_7d: n(r.decided_7d), decided_last_at: r.decided_last_at ?? null, pending: n(r.pending),
     };
   });
   return out;
@@ -149,7 +148,7 @@ export type Child = { id: string; name: string; gender: string | null; birthday:
 // fromClinic: uzman önerisinden eklenmiş görevler (kabul edilen önerinin task_id'si; "Ekleyen" süzgeci). sample: örnek aile (salt okunur)
 export type ClientData = {
   child: Child | null; tasks: Task[]; completions: Completion[]; abc: AbcEvent[]; fromClinic: string[];
-  sample?: boolean; samplePlan?: SamplePlan; sampleNotes?: SampleNote[];
+  sample?: boolean; sampleNotes?: SampleNote[];
 };
 
 const TASK_COLS = 'id, title, emoji, skill, start_date, end_date, recurring, repeat_kind, repeat_days, reminder, requires_review';
@@ -205,31 +204,21 @@ export async function abcAudioUrl(path: string): Promise<string> {
 
 /* ---------- Uzman notları (aile görmez) ---------- */
 
-// goal_id: hedefe bağlı not (ortak proposed/20261103100000_goal_notes.sql, veritabani.md 24); sütun yoksa null
+// goal_id: eskiden hedefe bağlanmış not (veritabani.md 24); sütun yoksa null
 export type Note = { id: string; body: string; created_at: string; author_id: string | null; author: string; goal_id?: string | null };
 const missingColumn = (e: { code?: string } | null) => !!e && (e.code === '42703' || e.code === 'PGRST204');
 
 export async function listNotes(linkId: string): Promise<Note[]> {
-  return (await listNotesRaw(linkId)).notes;
-}
-// goals: sunucuda notun hedef bağı var mı (yoksa hedef notu simgesi görünmez)
-async function listNotesRaw(linkId: string): Promise<{ notes: Note[]; goals: boolean }> {
   const q = (cols: string) => supabase.from('clinic_notes').select(cols).eq('link_id', linkId).order('created_at', { ascending: false });
-  let goals = true;
   let res = await q('id, body, created_at, author_id, goal_id, clinicians(name)');
-  if (missingColumn(res.error)) { goals = false; res = await q('id, body, created_at, author_id, clinicians(name)'); }
+  if (missingColumn(res.error)) res = await q('id, body, created_at, author_id, clinicians(name)');
   const rows = check(res.data ?? [], res.error) as unknown as (Omit<Note, 'author'> & { clinicians: { name: string } | null })[];
-  return { notes: rows.map(({ clinicians, ...n }) => ({ ...n, author: clinicians?.name ?? '' })), goals };
-}
-// Takip Planı: hedefe bağlı notlar; sunucuda bağ yoksa null
-export async function listGoalNotes(linkId: string): Promise<Note[] | null> {
-  const r = await listNotesRaw(linkId);
-  return r.goals ? r.notes.filter((n) => !!n.goal_id) : null;
+  return rows.map(({ clinicians, ...n }) => ({ ...n, author: clinicians?.name ?? '' }));
 }
 
-export async function addNote(c: Pick<Client, 'link_id' | 'clinic_id'>, authorId: string, body: string, goalId?: string | null): Promise<void> {
+export async function addNote(c: Pick<Client, 'link_id' | 'clinic_id'>, authorId: string, body: string): Promise<void> {
   const { error } = await supabase.from('clinic_notes')
-    .insert({ link_id: c.link_id, clinic_id: c.clinic_id, author_id: authorId, body: body.trim(), ...(goalId ? { goal_id: goalId } : {}) });
+    .insert({ link_id: c.link_id, clinic_id: c.clinic_id, author_id: authorId, body: body.trim() });
   check(null, error);
 }
 
@@ -238,7 +227,7 @@ export async function deleteNote(id: string): Promise<void> {
   check(null, error);
 }
 
-/* ---------- Hedefler ve haftalık GAS puanı (rapor için; düzenleme lib/plan.ts) ---------- */
+/* ---------- Eski davranış hedefleri ve GAS puanı (yalnız okunur: ilerleme notu, not ve kayıt etiketi; Takip Planı 27 Aralık 2026'da çıktı) ---------- */
 
 export type GoalRating = { week: string; rating: number; note: string };
 export type Goal = { id: string; title: string; description: string; archived: boolean; created_at: string; ratings: GoalRating[] };
@@ -269,9 +258,9 @@ export type SuggestionInput = {
   difficulty: Difficulty; coins: number;
   start_date: string; recurring: boolean; repeat_kind: RepeatKind; repeat_days: number[]; end_date: string | null;
   reminder: string | null; requires_review: boolean; note: string;
-  routine?: RoutineRef | null; goal_id?: string | null;
+  routine?: RoutineRef | null;
 };
-// draft: gönderilmemiş taslak (aile görmez; "Aileye gönder" ile gider). kind 'change': ailede ekli göreve değişiklik önerisi
+// 'draft' ve kind 'change': çıkarılan Takip Planı'ndan kalma satırlar (yeni yazılmaz); listede görünür, geri çekilebilir
 // (ortak migrations/20261102100000_plan_redesign.sql, akislar.md 12.1)
 export type Suggestion = SuggestionInput & {
   id: string; status: 'draft' | 'pending' | 'accepted' | 'declined'; created_at: string; updated_at: string | null;
@@ -291,7 +280,7 @@ function checkSuggestion<T>(data: T, error: { code?: string; message: string } |
 // gömme hangi bağın okunacağını adıyla söyler, yoksa PostgREST "more than one relationship" (PGRST201) der.
 const SUGGESTION_COLS = 'id, title, emoji, skill, description, category, template_key, difficulty, coins, start_date, recurring, '
   + 'repeat_kind, repeat_days, end_date, reminder, requires_review, note, status, created_at, updated_at, decided_at, task_id, tasks!clinic_task_suggestions_task_id_fkey(title)';
-const ROUTINE_COLS = ', routine_group, routine_title, routine_icon, routine_position, routine_key, goal_id';
+const ROUTINE_COLS = ', routine_group, routine_title, routine_icon, routine_position, routine_key';
 const CHANGE_COLS = ', kind, target_task_id, change_remove';
 const OLD_COLS = 'id, title, emoji, skill, difficulty, recurring, note, status, created_at, decided_at, task_id, tasks!clinic_task_suggestions_task_id_fkey(title)';
 const missingCol = (e: { code?: string } | null) => e?.code === '42703' || e?.code === 'PGRST204';
@@ -300,7 +289,7 @@ type SuggestionRow = Partial<Suggestion> & { tasks: { title: string } | null; ro
   routine_icon?: string | null; routine_position?: number | null; routine_key?: string | null };
 
 export async function listSuggestions(linkId: string): Promise<Suggestion[]> {
-  // sayfa sayfa: satır sınırının dışında kalan taslak gönderim özetinde görünmeden aileye gidebilirdi
+  // sayfa sayfa: satır sınırının dışında kalan öneri listede eksik kalmasın
   const q = (cols: string) => fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('clinic_task_suggestions').select(cols).eq('link_id', linkId)
     .order('created_at', { ascending: false }).order('id').range(a, b));
   let res: { data: unknown[] | null; error: { code?: string; message: string } | null } = await q(SUGGESTION_COLS + ROUTINE_COLS + CHANGE_COLS);
@@ -319,7 +308,6 @@ export async function listSuggestions(linkId: string): Promise<Suggestion[]> {
     updated_at: r.updated_at ?? null, decided_at: r.decided_at ?? null, task_title: tasks?.title ?? null, task_id: r.task_id ?? null,
     routine: routine_group ? { group: routine_group, title: routine_title ?? '', icon: routine_icon ?? 'repeat-outline',
       position: routine_position ?? 0, key: routine_key ?? '' } : null,
-    goal_id: r.goal_id ?? null,
     kind: r.kind === 'change' ? 'change' : 'new', target_task_id: r.target_task_id ?? null, change_remove: !!r.change_remove,
   }));
 }
@@ -335,10 +323,9 @@ function payload(s: SuggestionInput) {
     repeat_kind: recurring ? s.repeat_kind : 'daily',
     repeat_days: recurring && s.repeat_kind !== 'daily' ? s.repeat_days : [],
     end_date: recurring ? s.end_date : null, reminder: s.reminder, requires_review: s.requires_review, note: s.note.trim(),
-    // rutin paketi ve hedef yalnız varsa gönderilir (eski sunucuda sıradan öneri yine çalışır)
+    // rutin paketi yalnız varsa gönderilir (eski sunucuda sıradan öneri yine çalışır)
     ...(s.routine ? { routine_group: s.routine.group, routine_title: s.routine.title.slice(0, 60), routine_icon: s.routine.icon,
       routine_position: s.routine.position, routine_key: s.routine.key.slice(0, 60) } : {}),
-    ...(s.goal_id ? { goal_id: s.goal_id } : {}),
   };
 }
 
@@ -349,36 +336,16 @@ const legacy = (s: SuggestionInput): SuggestionInput => ({
   ...s, category: s.category === 'health' ? ('self' as Category) : ['home', 'mind', 'learn'].includes(s.category ?? '') ? s.category : null,
 });
 
-// Dönüş: paket olarak gitti mi (rutin v2 sütunları sunucuda yoksa görevler ayrı öneri olarak gider) ve taslak mı.
-// Sunucu, bekletilmeyen her taslağı gönderir. Göndermeden hemen önce taslaklar yeniden okunur; ekranda görülmemiş bir taslak varsa
-// (öteki cihaz ya da ekip eklediyse) gönderilmez, ekran listeyi yeniler.
-export class UnseenDrafts extends Error {
-  constructor() { super('Bu arada taslaklar değişmiş; aileye hiçbir şey gönderilmedi. Liste yenilendi, bakıp yeniden gönder.'); }
-}
-// Görülen taslakların anahtarı: kimlik + son değişiklik (öteki cihaz içeriğini değiştirdiyse de yeniden bakılır)
-export const draftKeys = (l: Suggestion[]) => l.filter((s) => s.status === 'draft').map((s) => `${s.id}|${s.updated_at ?? ''}`);
-export async function assertDraftsSeen(linkId: string, seen: string[]): Promise<void> {
-  if (draftKeys(await listSuggestions(linkId)).some((k) => !seen.includes(k))) {
-    throw new UnseenDrafts();
-  }
-}
-
-// draft: öneri taslak yazılır (aile görmez); "Aileye gönder" (care_plan_publish) gönderir. Sunucu taslağı reddederse hiçbir
-// şey yazılmaz: uzmanın taslağı aileye kendiliğinden gitmez.
-const isDraftRejected = (e: { code?: string; message: string } | null) =>
-  (e?.code === '23514' && e.message.includes('status_check')) || e?.code === '42501';
-export async function addSuggestions(c: Client, by: string, list: SuggestionInput[], opts: { draft?: boolean } = {}): Promise<{ grouped: boolean }> {
-  const draft = !!opts.draft;
+// Dönüş: paket olarak gitti mi (rutin v2 sütunları sunucuda yoksa görevler ayrı öneri olarak gider).
+export async function addSuggestions(c: Client, by: string, list: SuggestionInput[]): Promise<{ grouped: boolean }> {
   const insert = (items: SuggestionInput[]) => supabase.from('clinic_task_suggestions').insert(items.map((s) => ({
     link_id: c.link_id, clinic_id: c.clinic_id, family_id: c.family_id, child_id: c.child_id, created_by: by, ...payload(s),
-    ...(draft ? { status: 'draft' } : {}),
   })));
   let items = list;
   let { error } = await insert(items);
-  if (draft && isDraftRejected(error)) throw new Error('Taslak kaydedilemedi; aileye hiçbir şey gönderilmedi. Biraz sonra yeniden dene.');
-  const grouped = list.some((s) => s.routine || s.goal_id);
+  const grouped = list.some((s) => s.routine);
   if (grouped && missingCol(error)) {
-    items = list.map((s) => ({ ...s, routine: null, goal_id: null }));
+    items = list.map((s) => ({ ...s, routine: null }));
     ({ error } = await insert(items));
     if (!error) return { grouped: false };
   }
@@ -387,58 +354,10 @@ export async function addSuggestions(c: Client, by: string, list: SuggestionInpu
   return { grouped };
 }
 
-// Ailede ekli göreve değişiklik önerisi (taslak; "Aileye gönder" ile gider). Görev başına tek açık öneri:
-// varsa onu günceller. Sunucu desteklemiyorsa SuggestionSchemaMissing.
-export type ChangeInput = {
-  task: Task; reminder: string | null; remove: boolean;
-  routine?: RoutineRef | null; goal_id?: string | null;
-};
-export async function proposeChanges(c: Client, by: string, list: ChangeInput[], open: Suggestion[]): Promise<void> {
-  for (const ch of list) {
-    const existing = open.find((s) => s.kind === 'change' && s.target_task_id === ch.task.id && (s.status === 'draft' || s.status === 'pending'));
-    if (existing) {
-      const { error } = await supabase.rpc('clinic_update_suggestion', { p_id: existing.id, p: { reminder: ch.reminder, change_remove: ch.remove } });
-      checkSuggestion(null, error);
-      continue;
-    }
-    const t = ch.task;
-    const { error } = await supabase.from('clinic_task_suggestions').insert({
-      link_id: c.link_id, clinic_id: c.clinic_id, family_id: c.family_id, child_id: c.child_id, created_by: by,
-      status: 'draft', kind: 'change', target_task_id: t.id, change_remove: ch.remove,
-      title: t.title, emoji: t.emoji || '⭐', skill: t.skill ?? '', recurring: t.recurring, repeat_kind: t.repeat_kind,
-      repeat_days: t.repeat_days ?? [], end_date: t.end_date, reminder: ch.reminder, requires_review: t.requires_review,
-      ...(ch.routine ? { routine_group: ch.routine.group, routine_title: ch.routine.title.slice(0, 60), routine_icon: ch.routine.icon,
-        routine_position: ch.routine.position, routine_key: ch.routine.key.slice(0, 60) } : {}),
-      ...(ch.goal_id ? { goal_id: ch.goal_id } : {}),
-    });
-    if (error && (missingCol(error) || isDraftRejected(error))) {
-      throw new SuggestionSchemaMissing('Değişiklik önerisi için veritabanı güncellemesi bekleniyor (ortak: 20261102100000_plan_redesign.sql).');
-    }
-    checkSuggestion(null, error);
-  }
-}
-
-// Rutin ya da tek görev ↔ hedef bağı (ailede ekli olanlar dahil; ortak migrations/20261102100000_plan_redesign.sql 6).
-// goalId null: bağı kaldır. Sunucuda işlev yoksa SuggestionSchemaMissing.
-export async function setSuggestionGoal(ids: string[], goalId: string | null): Promise<void> {
-  if (!ids.length) return;
-  const { error } = await supabase.rpc('clinic_set_suggestion_goal', { p_ids: ids, p_goal_id: goalId });
-  if (error && (error.code === 'PGRST202' || error.code === '42883')) {
-    throw new SuggestionSchemaMissing('Davranış hedefine bağlamak için veritabanı güncellemesi bekleniyor (ortak: 20261102100000_plan_redesign.sql).');
-  }
-  check(null, error);
-}
-
 // Uzman bekleyen öneriyi günceller (karar verilmişse sunucu reddeder)
 export async function updateSuggestion(id: string, s: SuggestionInput): Promise<void> {
   let { error } = await supabase.rpc('clinic_update_suggestion', { p_id: id, p: payload(s) });
   if (isCategoryCheck(error)) ({ error } = await supabase.rpc('clinic_update_suggestion', { p_id: id, p: payload(legacy(s)) }));
-  checkSuggestion(null, error);
-}
-
-// Taslak ya da bekleyen önerinin tek alanları (ör. rutin düzenlemede saat); karar verilmişse sunucu reddeder
-export async function updateSuggestionFields(id: string, p: { reminder?: string | null; goal_id?: string | null; change_remove?: boolean }): Promise<void> {
-  const { error } = await supabase.rpc('clinic_update_suggestion', { p_id: id, p });
   checkSuggestion(null, error);
 }
 

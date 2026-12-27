@@ -24,8 +24,8 @@ const KEY = 'pofi-onizleme-v4';
 const TABLES = ['profiles', 'families', 'children', 'tasks', 'task_assignments', 'completions', 'messages', 'saved_templates', 'invite_codes',
   'clinics', 'clinicians', 'clinic_invites', 'clinic_links', 'clinic_notes', 'clinic_goals', 'goal_ratings', 'abc_events',
   'clinic_task_suggestions', 'clinic_routines', 'family_subscriptions', 'notifications', 'push_tokens', 'user_activity', 'app_events', 'billing_plans', 'clinic_link_access',
-  'care_modules', 'care_module_logs', 'clinic_link_history', 'clinician_surveys', 'legal_acceptances', 'kvkk_requests',
-  'care_module_goals', 'clinic_plan_templates', 'clinic_members', 'clinician_codes', 'clinic_member_requests', ...SESSION_TABLES, 'parent_trainings', ...BEHAVIOR_TABLES];
+  'clinic_link_history', 'clinician_surveys', 'legal_acceptances', 'kvkk_requests',
+  'clinic_members', 'clinician_codes', 'clinic_member_requests', ...SESSION_TABLES, 'parent_trainings', ...BEHAVIOR_TABLES];
 
 const uuid = () =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -310,18 +310,6 @@ function upgrade(x: Db): Db {
       }
     });
   }
-  // Takip planı (ortak 20261026100000): örnek hedef alanları + aile programı ve ebeveyn kaydı
-  if (!x.care_modules.length && x.clinic_links.some((l: Row) => l.id === 'demo-link')) {
-    x.clinic_goals.forEach((g: Row) => {
-      if (g.id === 'g-sabah') Object.assign(g, { domain: 'routine', measure: 'yesno', baseline: 'Haftada 2 gün', target: "7 günün 5'i", weeks: 8, home_support: 'Resimli sabah çizelgesi; bitince kısa övgü.', shared: true, status: 'active', position: 0 });
-      if (g.id === 'g-gecis') Object.assign(g, { domain: 'rules', measure: 'percent', baseline: '%30', target: '%80', weeks: 8, home_support: '5 dakika önce uyarı ve zamanlayıcı.', shared: true, status: 'active', position: 1 });
-    });
-    x.care_modules.push(
-      { id: 'm-ovgu', clinic_id: 'demo-clinic', link_id: 'demo-link', invite_code: null, title: 'Övgü ve olumlu pekiştirme', aim: 'İstenen davranışı fark edip hemen ve adıyla övmek.', practice: 'Her gün hedef davranışı en az 5 kez fark et ve öv.', checklist: ['Davranışı adıyla övdüm', 'Hemen övdüm', 'Küçük bir adımı da fark ettim'], position: 0, status: 'active', template_key: 'm_praise', created_by: 'demo-clinician', created_at: ago(20 * 1440) },
-      { id: 'm-gecis', clinic_id: 'demo-clinic', link_id: 'demo-link', invite_code: null, title: 'Geçişlere hazırlık', aim: 'Etkinlik değişimlerini önceden haber verip kolaylaştırmak.', practice: 'Günün en zor geçişinde uygula (ör. ekran kapatma).', checklist: ['Önceden uyardım', 'Zamanlayıcı kullandım', 'Geçişi övdüm'], position: 1, status: 'planned', template_key: 'm_transitions', created_by: 'demo-clinician', created_at: ago(20 * 1440) },
-    );
-    [1, 2, 3, 5, 6, 8, 9, 10].forEach((d, i) => x.care_module_logs.push({ id: uuid(), module_id: 'm-ovgu', family_id: 'demo-family', day: day(-d), practiced: i !== 3, difficulty: i % 3 === 0 ? 3 : 2, barrier: i === 3 ? 'no_time' : null, note: '', created_by: 'demo-user', created_at: ago(d * 1440) }));
-  }
   if (!x.users.some((u: Row) => u.email === 'bitti@clinicapp.app')) {
     x.users.push({ id: 'demo-expired', email: 'bitti@clinicapp.app', password: '12345678' });
     x.clinics.push({ id: 'demo-clinic-expired', name: 'Deneme Süresi Biten Klinik', plan: 'trial', seat_limit: 10,
@@ -366,19 +354,7 @@ function upgrade(x: Db): Db {
     x.notifications.forEach((n: Row) => { if (n.app === 'clinic' && latest && n.data?.abc_id === latest.id) n.read_at = null; });
     x.clinicNotifSeeded = true;
   }
-  // Takip planı yeniden tasarımı (ortak migrations/20261102100000): örnek programlar hedeflerine bağlı, plan bir kez gönderilmiş
   TABLES.forEach((t) => { x[t] = x[t] ?? []; });
-  if (!x.planRedesignSeeded) {
-    if (x.care_modules.some((m: Row) => m.id === 'm-ovgu') && x.clinic_goals.some((g: Row) => g.id === 'g-sabah')) {
-      x.care_module_goals.push({ module_id: 'm-ovgu', goal_id: 'g-sabah', clinic_id: 'demo-clinic', created_at: ago(20 * 1440) });
-    }
-    if (x.care_modules.some((m: Row) => m.id === 'm-gecis') && x.clinic_goals.some((g: Row) => g.id === 'g-gecis')) {
-      x.care_module_goals.push({ module_id: 'm-gecis', goal_id: 'g-gecis', clinic_id: 'demo-clinic', created_at: ago(20 * 1440) });
-    }
-    x.clinic_task_suggestions.forEach((r: Row) => { r.kind = r.kind ?? 'new'; r.target_task_id = r.target_task_id ?? null; r.change_remove = !!r.change_remove; });
-    x.clinic_links.filter((l: Row) => l.status === 'active').forEach((l: Row) => snapshot(x, l.id));
-    x.planRedesignSeeded = true;
-  }
   // Seans planlama (ortak 20261105100000): örnek seanslar, odalar, çalışma saatleri, bekleme listesi, paket, dış takvim
   seedSessions(x);
   // Ücretsiz plan (1 Aralık 2026, Moyo Mercek 17): örnek klinik bir kez ücretsiz plana geçer (deneme yok)
@@ -543,24 +519,7 @@ const PK: Record<string, string[]> = {
   clinic_invites: ['code'],
   goal_ratings: ['goal_id', 'week'],
   family_subscriptions: ['family_id'],
-  care_module_goals: ['module_id', 'goal_id'],
 };
-
-// Aileye gönderilen sürüm (sunucudaki care_plan_snapshot): hedefte aileye açık olan, programda "Planlandı" olmayan
-// hold: bu gönderimde bekletilen hedef/program kimlikleri (ortak care_plan_snapshot_hold); program yalnız gönderilmiş hedefleri anar
-function snapshot(x: Db, linkId: string, hold: Set<string> = new Set()) {
-  x.clinic_goals.filter((g: Row) => g.link_id === linkId && !hold.has(g.id)).forEach((g: Row) => {
-    g.pub = g.shared && !g.archived ? { title: g.title, description: g.description ?? '', domain: g.domain ?? '', measure: g.measure, baseline: g.baseline ?? '',
-      target: g.target ?? '', weeks: g.weeks ?? null, home_support: g.home_support ?? '', status: g.status, position: g.position ?? 0 } : null;
-  });
-  x.care_modules.filter((m: Row) => m.link_id === linkId && !hold.has(m.id)).forEach((m: Row) => {
-    const goals = (x.care_module_goals ?? []).filter((c: Row) => c.module_id === m.id).map((c: Row) => c.goal_id)
-      .filter((id: string) => x.clinic_goals.some((g: Row) => g.id === id && g.pub));
-    m.pub = m.status !== 'planned' ? { title: m.title, aim: m.aim ?? '', practice: m.practice ?? '', checklist: m.checklist ?? [], status: m.status,
-      position: m.position ?? 0, goal_ids: goals } : null;
-  });
-  return x.clinic_goals.filter((g: Row) => g.link_id === linkId && g.pub).length + x.care_modules.filter((m: Row) => m.link_id === linkId && m.pub).length;
-}
 
 function cascade(table: string, removed: Row[]) {
   const ids = new Set(removed.map((r) => r.id));
@@ -576,12 +535,7 @@ function cascade(table: string, removed: Row[]) {
   }
   if (table === 'clinic_goals') {
     db.goal_ratings = db.goal_ratings.filter((r: Row) => !ids.has(r.goal_id));
-    db.care_module_goals = db.care_module_goals.filter((r: Row) => !ids.has(r.goal_id));
     db.clinic_task_suggestions.forEach((r: Row) => { if (ids.has(r.goal_id)) r.goal_id = null; });
-  }
-  if (table === 'care_modules') {
-    db.care_module_logs = db.care_module_logs.filter((r: Row) => !ids.has(r.module_id));
-    db.care_module_goals = db.care_module_goals.filter((r: Row) => !ids.has(r.module_id));
   }
 }
 
@@ -667,24 +621,19 @@ function visible(table: string, r: Row): boolean {
   if (bv !== undefined) return bv && (!m || clinicianAccess(m));
   // Aile: taslak öneriyi, program ↔ hedef tablosunu ve uzman şablonlarını görmez (sunucuda RLS)
   if (!m && table === 'clinic_task_suggestions') return r.status !== 'draft';
-  if (!m && ['care_module_goals', 'clinic_plan_templates'].includes(table)) return false;
   if (!m && ['clinic_members', 'clinician_codes', 'clinic_member_requests'].includes(table)) return false;
   if (!m) return true;
   if (table === 'clinician_codes') return false;
   if (table === 'clinic_members') return r.clinician_id === m.id || r.clinic_id === m.clinic_id;
   if (table === 'clinic_member_requests') return r.clinician_id === m.id || (r.clinic_id === m.clinic_id && m.role === 'owner');
   if (table === 'clinicians') return r.id === m.id || db.clinic_members.some((y: Row) => y.clinician_id === r.id && y.clinic_id === m.clinic_id);
-  if (table === 'care_module_goals') { const mod = db.care_modules.find((x: Row) => x.id === r.module_id); return r.clinic_id === m.clinic_id && !!mod && (!mod.link_id || linkVisible(m, db.clinic_links.find((l: Row) => l.id === mod.link_id))); }
-  if (table === 'clinic_plan_templates') return r.clinic_id === m.clinic_id && (r.shared || r.created_by === m.id || m.role === 'owner');
   // Deneme/üyelik bitince çocuk verisi ve klinik çalışma alanı kapanır (sunucudaki clinician_access)
-  if (!clinicianAccess(m) && [...CHILD_SHARED, 'tasks', 'clinic_notes', 'clinic_goals', 'goal_ratings', 'clinic_task_suggestions', 'care_modules', 'care_module_logs'].includes(table)) return false;
+  if (!clinicianAccess(m) && [...CHILD_SHARED, 'tasks', 'clinic_notes', 'clinic_goals', 'goal_ratings', 'clinic_task_suggestions'].includes(table)) return false;
   if (table === 'clinic_link_access') return r.clinic_id === m.clinic_id && (m.role === 'owner' || r.clinician_id === m.id);
   const byLink = (id: string) => linkVisible(m, db.clinic_links.find((l: Row) => l.id === id));
   if (table === 'clinic_links') return linkVisible(m, r);
   const myInvite = (code: string) => db.clinic_invites.some((i: Row) => i.code === code && i.clinic_id === m.clinic_id && (i.clinician_id === m.id || m.role === 'owner'));
-  if (['clinic_goals', 'care_modules'].includes(table) && r.invite_code) return r.clinic_id === m.clinic_id && myInvite(r.invite_code);
-  if (table === 'care_modules') return r.clinic_id === m.clinic_id && byLink(r.link_id);
-  if (table === 'care_module_logs') { const mod = db.care_modules.find((x: Row) => x.id === r.module_id); return !!mod && mod.clinic_id === m.clinic_id && byLink(mod.link_id); }
+  if (table === 'clinic_goals' && r.invite_code) return r.clinic_id === m.clinic_id && myInvite(r.invite_code);
   if (table === 'clinic_invites') return r.clinic_id === m.clinic_id && (r.clinician_id === m.id || m.role === 'owner');
   if (['clinic_notes', 'clinic_goals', 'clinic_task_suggestions'].includes(table)) return r.clinic_id === m.clinic_id && byLink(r.link_id);
   if (table === 'goal_ratings') return r.clinic_id === m.clinic_id && byLink(db.clinic_goals.find((g: Row) => g.id === r.goal_id)?.link_id);
@@ -699,10 +648,8 @@ function visible(table: string, r: Row): boolean {
 const DEFAULTS: Record<string, Row> = {
   ...BEHAVIOR_DEFAULTS,
   clinic_task_suggestions: { status: 'pending', decided_at: null, task_id: null, updated_at: null, kind: 'new', target_task_id: null, change_remove: false, goal_id: null },
-  clinic_plan_templates: { archived: false, shared: false },
   clinic_goals: { link_id: null, invite_code: null, description: '', archived: false, domain: '', measure: 'level', baseline: '', target: '', weeks: null,
     home_support: '', shared: false, status: 'active', position: 0, template_key: null },
-  care_modules: { link_id: null, invite_code: null, aim: '', practice: '', checklist: [], position: 0, status: 'planned', template_key: null },
 };
 
 // Denetim kaydı (tools/qa/api-check): `window.__apiLog` dizi olarak verilirse her istek (tablo, sütunlar, süzgeç ve gövde
@@ -777,7 +724,6 @@ class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
       const list: Row[] = (Array.isArray(this.payload) ? this.payload : [this.payload]).map((r: Row) => ({
         ...(PK[this.table] ? {} : { id: uuid() }), created_at: now(), ...DEFAULTS[this.table], ...r,
         // sunucuda tetikleyici yazar: şablonun kliniği ve yazarı
-        ...(this.table === 'clinic_plan_templates' && me ? { clinic_id: me.clinic_id, created_by: me.id, updated_at: now() } : {}),
       }));
       if (this.table === 'clinic_task_suggestions' && list.some((r) => r.kind === 'change' && db.clinic_task_suggestions.some((x: Row) =>
         x.kind === 'change' && x.target_task_id === r.target_task_id && ['draft', 'pending'].includes(x.status)))) {
@@ -1308,10 +1254,10 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: n, error: null };
   }
   if (name === 'register_push_token' || name === 'unregister_push_token') return { data: null, error: null };
-  // Uzaktan uygulama ayarı: önizlemede değişiklik önerisi açık
+  // Uzaktan uygulama ayarı: önizlemede bayrak yok
   // (denemek için tarayıcı deposuna 'demo.client_config' JSON yazılabilir; yazılırsa yalnız oradaki bayraklar geçerli olur)
   if (name === 'client_config') {
-    let v: Row = { app: {}, flags: { plan_change_suggestions: true } };
+    let v: Row = { app: {}, flags: {} };
     try { v = JSON.parse(localStorage.getItem('demo.client_config') || 'null') ?? v; } catch {}
     // Sunucu bildirim motoru (ortak proposed/20261120230000_nudge_engine.sql) önizlemede: kabuktaki "Sunucu hatırlatmalarını dene"
     // (tarayıcı deposu demo.nudges_server = '1') bayrağı açar ve motorun gönderdiği gibi bir bildirim (kind 'nudge') yazar
@@ -1377,7 +1323,6 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   // Aile davet bağlantısı (ortak 20261026100000)
   const inviteStatus = (i: Row) => (i.revoked_at ? 'revoked' : i.used_at ? 'shared' : i.claimed_at ? 'claimed' : i.expires_at <= now() ? 'expired' : i.opened_at ? 'opened' : 'sent');
   const myInvites = (m: Row) => db.clinic_invites.filter((i: Row) => i.kind === 'family' && i.clinic_id === m.clinic_id && (i.clinician_id === m.id || m.role === 'owner'));
-  const hasPlan = (code: string) => db.clinic_goals.some((g: Row) => g.invite_code === code) || db.care_modules.some((x: Row) => x.invite_code === code);
   if (name === 'clinic_invite_mark') {
     const m = myClinician();
     const inv = m && myInvites(m).find((i: Row) => i.code === args.p_code);
@@ -1388,7 +1333,6 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
       inv.child_name = null;
       inv.child_age_group = null;
       db.clinic_goals = db.clinic_goals.filter((g: Row) => g.invite_code !== inv.code);
-      db.care_modules = db.care_modules.filter((x: Row) => x.invite_code !== inv.code);
     } else if (args.p_channel) inv.channel = args.p_channel;
     save();
     return { data: null, error: null };
@@ -1401,7 +1345,7 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
       code: i.code, token: !i.used_at && !i.revoked_at ? i.token ?? null : null, clinician_id: i.clinician_id,
       clinician: db.clinicians.find((x: Row) => x.id === i.clinician_id)?.name ?? '', label: i.label ?? '', parent_name: i.parent_name ?? '',
       parent_email: i.parent_email ?? null, channel: i.channel ?? null, status: inviteStatus(i), created_at: i.created_at, expires_at: i.expires_at,
-      opened_at: i.opened_at ?? null, claimed_at: i.claimed_at ?? null, used_at: i.used_at, has_plan: hasPlan(i.code),
+      opened_at: i.opened_at ?? null, claimed_at: i.claimed_at ?? null, used_at: i.used_at, has_plan: false,
       child_name: i.child_name ?? null, child_age_group: i.child_age_group ?? null,
       email_status: i.email_status ?? null, email_count: i.email_count ?? 0, email_sent_at: i.email_sent_at ?? null })), error: null };
   }
@@ -1486,73 +1430,6 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     try { v = JSON.parse(localStorage.getItem('demo.inherited') || 'null') ?? v; } catch {}
     return { data: v, error: null };
   }
-  // Tek gönderim (ortak migrations/20261102100000): plan anlık görüntüsü + taslak öneriler bekleyen; aileye tek bildirim
-  // Görülmeyen taslak gitmesin: imza plan + taslaklardan (ortak proposed/20261222230000_plan_publish_expected.sql)
-  const draftToken = (id: unknown) => JSON.stringify([db.clinic_goals, db.care_modules, db.clinic_task_suggestions.filter((s: Row) => s.status === 'draft')]
-    .map((t: Row[]) => t.filter((r) => r.link_id === id)));
-  if (name === 'care_plan_draft_token') return { data: draftToken(args.p_link_id), error: null };
-  if (name === 'care_plan_publish_selected') {
-    const l = db.clinic_links.find((x: Row) => x.id === args.p_link_id);
-    if (!l) return err('Paylaşım bulunamadı');
-    if (args.p_expected && args.p_expected !== draftToken(l.id)) return { data: null, error: { code: 'P0001', message: 'Taslaklar değişti', hint: 'drafts_changed' } };
-    const hold = new Set<string>((args.p_hold as string[] | null) ?? []);
-    const pubs = () => JSON.stringify([...db.clinic_goals, ...db.care_modules].filter((r: Row) => r.link_id === l.id).map((r: Row) => [r.id, r.pub ?? null]));
-    const was = pubs();
-    const n = snapshot(db, l.id, hold);
-    const changed = pubs() !== was;
-    const drafts = db.clinic_task_suggestions.filter((s: Row) => s.link_id === l.id && s.status === 'draft' && !hold.has(s.id));
-    const k = drafts.filter((s: Row) => s.kind !== 'change').length;
-    const ch = drafts.length - k;
-    drafts.forEach((s: Row) => { s.status = 'pending'; s.updated_at = now(); });
-    if (!n && !drafts.length && !changed) return err('Aileye gösterilecek bir şey yok: "Aile görür" açık bir hedef, etkin bir program ya da bir öneri ekle');
-    if (drafts.length || (changed && n)) {
-      const child = db.children.find((c: Row) => c.id === l.child_id)?.name ?? '';
-      const body = [changed ? 'Hedefler ve aile programı' : '', k ? `${k} adım önerisi` : '', ch ? `${ch} değişiklik önerisi` : ''].filter(Boolean).join(' · ');
-      db.profiles.filter((p: Row) => p.family_id === l.family_id).forEach((p: Row) => {
-        const nid = db.notifications.reduce((a: number, x: Row) => Math.max(a, Number(x.id) || 0), 0) + 1;
-        db.notifications.push({ id: nid, user_id: p.id, app: 'parent', kind: changed ? 'care_plan_shared' : 'clinic_suggestion',
-          title: changed ? `Takip planı güncellendi: ${child}` : `Uzmanın ${child} için öneri gönderdi`,
-          body: `${body} Uzmanım bölümünde.`, data: { link_id: l.id }, family_id: l.family_id, child_id: l.child_id, created_at: now(), read_at: null });
-      });
-    }
-    l.plan_published_at = now();
-    save();
-    return { data: null, error: null };
-  }
-  if (name === 'care_plan_publish') {
-    const l = db.clinic_links.find((x: Row) => x.id === args.p_link_id);
-    if (!l) return err('Paylaşım bulunamadı');
-    const before = db.clinic_goals.filter((g: Row) => g.link_id === l.id && g.pub).length + db.care_modules.filter((m: Row) => m.link_id === l.id && m.pub).length;
-    const n = snapshot(db, l.id);
-    const drafts = db.clinic_task_suggestions.filter((s: Row) => s.link_id === l.id && s.status === 'draft');
-    const k = drafts.filter((s: Row) => s.kind !== 'change').length;
-    const ch = drafts.length - k;
-    drafts.forEach((s: Row) => { s.status = 'pending'; s.updated_at = now(); });
-    if (!n && !before && !drafts.length) return err('Aileye gösterilecek bir şey yok: "Aile görür" açık bir hedef, etkin bir program ya da bir öneri ekle');
-    const child = db.children.find((c: Row) => c.id === l.child_id)?.name ?? '';
-    const body = [n ? 'Hedefler ve aile programı' : '', k ? `${k} adım önerisi` : '', ch ? `${ch} değişiklik önerisi` : ''].filter(Boolean).join(' · ');
-    db.profiles.filter((p: Row) => p.family_id === l.family_id).forEach((p: Row) => {
-      const nid = db.notifications.reduce((a: number, x: Row) => Math.max(a, Number(x.id) || 0), 0) + 1;
-      db.notifications.push({ id: nid, user_id: p.id, app: 'parent', kind: n || !drafts.length ? 'care_plan_shared' : 'clinic_suggestion',
-        title: n ? `Takip planı güncellendi: ${child}` : `Uzmanın ${child} için öneri gönderdi`,
-        body: `${body || 'Uzmanının hedefleri ve aile programı'} Uzmanım bölümünde.`, data: { link_id: l.id }, family_id: l.family_id, child_id: l.child_id, created_at: now(), read_at: null });
-    });
-    l.plan_published_at = now();
-    save();
-    return { data: null, error: null };
-  }
-  if (name === 'clinic_set_suggestion_goal') {
-    const m = myClinician();
-    const ids: string[] = args.p_ids ?? [];
-    const rows = db.clinic_task_suggestions.filter((x: Row) => ids.includes(x.id));
-    if (!m || rows.length !== ids.length || rows.some((x: Row) => x.clinic_id !== m.clinic_id)) return err('Öneri bulunamadı');
-    if (args.p_goal_id && rows.some((x: Row) => !db.clinic_goals.some((g: Row) => g.id === args.p_goal_id && g.link_id === x.link_id))) {
-      return err('Hedef bu danışanın takip planında değil');
-    }
-    rows.forEach((x: Row) => { x.goal_id = args.p_goal_id ?? null; });
-    save();
-    return { data: rows.length, error: null };
-  }
   if (name === 'clinic_invite_preview') {
     if (!me?.family_id) return err('Önce ebeveyn olarak giriş yapmalısın');
     const inv = openInvite(args.p_code, 'family');
@@ -1599,43 +1476,23 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     const since = t - 7 * 86400000;
     const ms = (v: unknown) => (v ? Date.parse(String(v)) : 0);
     const maxIso = (xs: unknown[]) => { const v = Math.max(0, ...xs.map(ms)); return v ? new Date(v).toISOString() : null; };
-    const istToday = new Date(t + 3 * 3600000).toISOString().slice(0, 10);
-    const addD = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
     const rows = db.clinic_links.filter((l: Row) => l.status === 'active' && linkVisible(m, l)).map((l: Row) => {
       const comps = db.completions.filter((c: Row) => c.child_id === l.child_id);
       const compAt = (c: Row) => Math.max(ms(c.created_at), ms(c.child_done_at), ms(c.reviewed_at));
       const abc = db.abc_events.filter((e: Row) => e.child_id === l.child_id);
-      const mods = db.care_modules.filter((x: Row) => x.link_id === l.id);
-      const logs = db.care_module_logs.filter((g: Row) => mods.some((x: Row) => x.id === g.module_id));
       const sug = db.clinic_task_suggestions.filter((x: Row) => x.link_id === l.id);
       const decided = sug.filter((x: Row) => x.status === 'accepted' || x.status === 'declined');
-      const goals = db.clinic_goals.filter((g: Row) => g.link_id === l.id);
-      const goalWant = (g: Row) => (g.shared && !g.archived ? { title: g.title, description: g.description ?? '', domain: g.domain ?? '', measure: g.measure,
-        baseline: g.baseline ?? '', target: g.target ?? '', weeks: g.weeks ?? null, home_support: g.home_support ?? '', status: g.status, position: g.position ?? 0 } : null);
-      const modWant = (x: Row) => (x.status !== 'planned' ? { title: x.title, aim: x.aim ?? '', practice: x.practice ?? '', checklist: x.checklist ?? [], status: x.status,
-        position: x.position ?? 0, goal_ids: (db.care_module_goals ?? []).filter((c: Row) => c.module_id === x.id).map((c: Row) => c.goal_id)
-          .filter((id: string) => db.clinic_goals.some((g: Row) => g.id === id && g.pub)) } : null);
-      const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-      const active = goals.filter((g: Row) => g.status === 'active' && !g.archived);
-      const due = active.filter((g: Row) => {
-        const start = String(g.created_at).slice(0, 10);
-        const last = db.goal_ratings.filter((r: Row) => r.goal_id === g.id).map((r: Row) => String(r.week)).sort().pop();
-        if ((last ?? start) <= addD(istToday, -28)) return true;
-        if (g.weeks) { const end = addD(start, g.weeks * 7); if (istToday >= end && (!last || last < addD(end, -7))) return true; }
-        return false;
-      }).length;
       return {
         link_id: l.id,
         last_family_at: maxIso([...comps.map((c: Row) => new Date(compAt(c)).toISOString()), ...abc.map((e: Row) => e.created_at),
-          ...logs.map((g: Row) => g.created_at), ...decided.map((x: Row) => x.decided_at)]),
+          ...decided.map((x: Row) => x.decided_at)]),
         done_7d: comps.filter((c: Row) => Math.max(ms(c.child_done_at || c.created_at), ms(c.reviewed_at || c.created_at)) >= since).length,
         abc_7d: abc.filter((e: Row) => ms(e.created_at) >= since).length, abc_last_at: maxIso(abc.map((e: Row) => e.created_at)),
-        logs_7d: logs.filter((g: Row) => ms(g.created_at) >= since).length,
+        logs_7d: 0,
         decided_7d: decided.filter((x: Row) => ms(x.decided_at) >= since).length, decided_last_at: maxIso(decided.map((x: Row) => x.decided_at)),
         pending: sug.filter((x: Row) => x.status === 'pending').length,
-        drafts: new Set(sug.filter((x: Row) => x.status === 'draft').map((x: Row) => x.routine_group ?? x.id)).size,
-        plan_unsent: goals.filter((g: Row) => !same(goalWant(g), g.pub)).length + mods.filter((x: Row) => !same(modWant(x), x.pub)).length,
-        goals_active: active.length, review_due: due, plan_published_at: l.plan_published_at ?? null,
+        // Takip Planı sayıları gerçek sunucuda durur, uygulama okumaz
+        drafts: 0, plan_unsent: 0, goals_active: 0, review_due: 0, plan_published_at: null,
       };
     });
     return { data: rows, error: null };

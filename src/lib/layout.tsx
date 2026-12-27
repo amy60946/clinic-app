@@ -6,7 +6,7 @@ import { androidTablet, desktopLayout } from './platformRules';
 import { colors, radius, glass, shadow } from '../theme';
 
 // iPad'de iki görünüm (kullanıcı kararları 2 Kasım 2026): "ipad" = dokunmaya göre (üstte bölüm seçici) VARSAYILAN,
-// "web" = web panelinin düzeni (sol menü, geniş takip planı). Uzman sağ üstteki iki seçenekli düğmeyle seçer; seçim cihazda saklanır.
+// "web" = web panelinin düzeni (sol menü). Uzman sağ üstteki iki seçenekli düğmeyle seçer; seçim cihazda saklanır.
 // Web tarayıcısında ve iPhone'da düğme yok: web her zaman web düzeni, telefon her zaman dar düzen.
 // Anahtar v2: ilk sürümde varsayılan "web" idi; herkes iPad görünümüyle yeniden başlar.
 export type LayoutMode = 'web' | 'ipad';

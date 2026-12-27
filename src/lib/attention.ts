@@ -5,14 +5,10 @@ import { trDay } from './sessionCore.ts';
 
 export type Attention = {
   link_id: string; last_family_at: string | null; done_7d: number; abc_7d: number; abc_last_at: string | null; logs_7d: number;
-  decided_7d: number; decided_last_at: string | null; pending: number; drafts: number; plan_unsent: number;
-  goals_active: number; review_due: number; plan_published_at: string | null;
+  decided_7d: number; decided_last_at: string | null; pending: number;
 };
-export type Section = 'mine' | 'family' | 'quiet' | 'rest';
-export type Reason = { key: 'unsent' | 'review' | 'noplan' | 'abc' | 'decided' | 'quiet' | 'pending'; text: string; icon: string; family?: boolean };
-export type BoardOptions = { plan?: boolean };
-const PLAN_KEYS = ['unsent', 'review', 'noplan'];
-// "Senin sıran" yalnız plan nedenleriyle dolar (Takip Planı açık, `care_plan`); kapalıyken pano iki başlıktır.
+export type Section = 'family' | 'quiet' | 'rest';
+export type Reason = { key: 'abc' | 'decided' | 'quiet' | 'pending'; text: string; icon: string; family?: boolean };
 export type BoardRow<C> = { client: C; reasons: Reason[]; last: string | null; section: Section; fresh: boolean };
 
 const DAY = 86400000;
@@ -29,10 +25,6 @@ const after = (a: string | null, b: string | undefined) => !!a && (!b || Date.pa
 
 export function reasonsFor(a: Attention, seenAt: string | undefined, consentAt: string | null, now: Date): Reason[] {
   const out: Reason[] = [];
-  const unsent = a.drafts + a.plan_unsent;
-  if (unsent > 0) out.push({ key: 'unsent', text: `${unsent} değişiklik gönderilmedi`, icon: 'paper-plane-outline' });
-  if (a.review_due > 0) out.push({ key: 'review', text: `Değerlendirme zamanı: ${a.review_due} davranış hedefi`, icon: 'time-outline' });
-  if (a.goals_active === 0 && !a.plan_published_at && unsent === 0) out.push({ key: 'noplan', text: 'Takip planı yok', icon: 'flag-outline' });
   if (a.abc_7d > 0 && after(a.abc_last_at, seenAt)) {
     out.push({ key: 'abc', text: `${a.abc_7d} davranış kaydı · ${relDay(a.abc_last_at!, now)}`, icon: 'pulse-outline', family: true });
   }
@@ -49,7 +41,6 @@ export function reasonsFor(a: Attention, seenAt: string | undefined, consentAt: 
 }
 
 export function sectionOf(reasons: Reason[]): Section {
-  if (reasons.some((r) => PLAN_KEYS.includes(r.key))) return 'mine';
   if (reasons.some((r) => r.family)) return 'family';
   if (reasons.some((r) => r.key === 'quiet')) return 'quiet';
   return 'rest';
@@ -57,15 +48,12 @@ export function sectionOf(reasons: Reason[]): Section {
 
 // Bölümlere ayır; özetinde olmayan danışan (ör. yeni paylaşım) "rest"e düşer. Sıra: ailenin son kaydı yeniden eskiye, kaydı olmayan sonda.
 export function buildBoard<C extends { link_id: string; consent_at: string | null }>(
-  clients: C[], att: Record<string, Attention>, seen: Record<string, string>, now: Date, opt: BoardOptions = {},
+  clients: C[], att: Record<string, Attention>, seen: Record<string, string>, now: Date,
 ): Record<Section, BoardRow<C>[]> {
-  const plan = opt.plan !== false;
-  const out: Record<Section, BoardRow<C>[]> = { mine: [], family: [], quiet: [], rest: [] };
+  const out: Record<Section, BoardRow<C>[]> = { family: [], quiet: [], rest: [] };
   for (const c of clients) {
     const a = att[c.link_id];
-    const base = a ? reasonsFor(a, seen[c.link_id], c.consent_at, now) : [];
-    // Takip Planı kapalı: plan nedenleri düşer
-    const reasons = plan ? base : base.filter((r) => !PLAN_KEYS.includes(r.key));
+    const reasons = a ? reasonsFor(a, seen[c.link_id], c.consent_at, now) : [];
     const section = sectionOf(reasons);
     out[section].push({ client: c, reasons, last: a?.last_family_at ?? null, section, fresh: reasons.some((r) => r.family) });
   }

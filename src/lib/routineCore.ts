@@ -95,7 +95,7 @@ export const routineNoteName = (title: string) => {
 // Seçili görevlerden öneri satırları: aynı paket kimliği, sıra, rutin adı; isteğe bağlı hedef. Not alanında rutin adı
 // (paket alanlarını okumayan eski ParentApp sürümü de hangi rutinden geldiğini görür).
 export function routineSuggestions(r: Routine, d: RoutineDraft, startDate: string, note: string,
-  opts: { group: string; goalId?: string | null }): SuggestionInput[] {
+  opts: { group: string }): SuggestionInput[] {
   const n = [routineNoteName(r.title), note.trim()].filter(Boolean).join(' · ');
   const picked = d.tasks.filter((t) => t.on);
   return picked.map((t, i) => {
@@ -103,7 +103,7 @@ export function routineSuggestions(r: Routine, d: RoutineDraft, startDate: strin
     return {
       title: t.title, emoji: t.emoji, skill: t.skill, description: '', category: t.category, template_key: t.template_key,
       difficulty: t.difficulty, coins: t.coins, start_date: startDate, ...schedule(d, t), end_date: null,
-      reminder: t.time || null, requires_review: true, note: n, routine, goal_id: opts.goalId ?? null,
+      reminder: t.time || null, requires_review: true, note: n, routine,
     };
   });
 }

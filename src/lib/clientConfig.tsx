@@ -16,9 +16,6 @@ export type ClientConfig = {
   flags: Record<string, boolean>;
 };
 
-// Takip Planı bayrağı (lansman odağı "A", kullanıcı kararı 11 Kasım 2026): açık değilse ClinicApp'te Takip Planı menüde yok
-// (ortak sozlesme/admin.md bayrak listesi). Verisi durur; bayrak açılınca geri gelir.
-export const CARE_PLAN_FLAG = 'care_plan';
 // Kayıt türü çoklu seçim bayrağı (kullanıcı kararı 23 Kasım 2026; ortak akislar.md 27.3): açık değilse hedef davranış formunda
 // tek kayıt türü seçilir (yine log_types: [tür] yazılır). Eski Moyo çok türlü davranışa olay gönderemediği için Moyo güncellenince açılır.
 export const BEHAVIOR_LOG_TYPES_FLAG = 'behavior_log_types';

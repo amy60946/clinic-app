@@ -3,7 +3,6 @@ import { View, Text, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors } from '../../theme';
 import { Card, Label, Input, Cta, Empty, SmallButton } from '../../components/ui';
 import { Note, listNotes, addNote, deleteNote, listGoals } from '../../lib/clinic';
-import { PRIVATE } from '../plan/tones';
 import type { ClientCtx } from './ClientScreen';
 import { InheritedNotes } from './History';
 import { errorText } from '../../lib/errors';
@@ -96,5 +95,5 @@ function LiveNotes({ client, me }: Pick<ClientCtx, 'client' | 'me'>) {
 const styles = StyleSheet.create({
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   small: { fontSize: 12, color: colors.muted },
-  goalTag: { alignSelf: 'flex-start', fontSize: 11.5, fontWeight: '700', color: PRIVATE.fg, backgroundColor: PRIVATE.bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', maxWidth: '100%' },
+  goalTag: { alignSelf: 'flex-start', fontSize: 11.5, fontWeight: '700', color: colors.privateFg, backgroundColor: colors.privateBg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden', maxWidth: '100%' },
 });

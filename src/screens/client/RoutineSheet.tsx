@@ -3,7 +3,6 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg, shadow } from '../../theme';
-import { CoachSheetOverlay, CoachTarget } from '../../lib/coach';
 import { Input, IconButton, DifficultyBadge, Segmented } from '../../components/ui';
 import { todayISO } from '../../dates';
 import { SuggestionInput } from '../../lib/clinic';
@@ -16,16 +15,14 @@ import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
 
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-export type RoutineGoal = { id: string; title: string; meta?: string };   // meta: alan · bağlı program/rutin sayısı
 
 // Günlük rutin önerisi v2 (ortak akislar.md 5.4 "Günlük rutin v2"; kullanıcı kararı 28 Ekim 2026):
 // görev seç/çıkar, saatleri tek tek ya da hep birlikte kaydır, tekrar (hafta içi · her gün · seçili günler), isteğe bağlı hedef.
 // Seçili görevler TEK PAKET olarak gider (aynı routine_group); ebeveyn tek kartta görür, isterse görev çıkarır.
 // Kabul edilen her görev ayrı görevdir: onay ve oyun görev görev.
-// asDraft: öneri plana taslak eklenir (Takip planı › "Aileye gönder" ile gider); initialGoal: hedef satırından açıldıysa seçili gelir
 type SheetProps = {
-  childName: string; band: AgeGroup | null; taken: string[]; goals: RoutineGoal[];
-  onClose: () => void; onSubmit: (list: SuggestionInput[]) => Promise<void>; initialGoal?: string | null; asDraft?: boolean;
+  childName: string; band: AgeGroup | null; taken: string[];
+  onClose: () => void; onSubmit: (list: SuggestionInput[]) => Promise<void>;
 };
 export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: Routine | null }) {
   return (
@@ -35,10 +32,9 @@ export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: 
   );
 }
 
-function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initialGoal = null, asDraft = false }: SheetProps & { routine: Routine }) {
+function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps & { routine: Routine }) {
   const [draft, setDraft] = useState<RoutineDraft>(() => draftOf(routine, taken));
   const [note, setNote] = useState('');
-  const [goalId, setGoalId] = useState<string | null>(initialGoal);
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const picked = draft.tasks.filter((t) => t.on).length;
@@ -66,7 +62,7 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
     if (!tasks) return;
     if (!picked) return Alert.alert('En az bir adım seç');
     if (draft.repeat === 'days' && !draft.days.length) return Alert.alert('En az bir gün seç');
-    const list = routineSuggestions(routine, { ...draft, tasks }, todayISO(), note, { group: newGroupId(), goalId });
+    const list = routineSuggestions(routine, { ...draft, tasks }, todayISO(), note, { group: newGroupId() });
     setBusy(true);
     try {
       await onSubmit(list);
@@ -157,36 +153,13 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
             ))}
           </View>
 
-          {goals.length > 0 && (
-            <>
-              <Text style={styles.label}>Hangi davranış hedefi için? (isteğe bağlı)</Text>
-              <CoachTarget id="sheet.routine.goal"><View style={styles.goals}>
-                {[{ id: '', title: 'Davranış hedefine bağlama' }, ...goals].map((g) => {
-                  const on = (goalId ?? '') === g.id;
-                  return (
-                    <Pressable key={g.id || 'none'} onPress={() => setGoalId(g.id || null)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-                      style={[styles.goal, on && styles.goalOn]}>
-                      <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? colors.ink : colors.faint} />
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={[styles.goalText, !g.id && { color: colors.muted }]}>{g.title}</Text>
-                        {'meta' in g && !!g.meta && <Text style={styles.small}>{g.meta}</Text>}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View></CoachTarget>
-              <Text style={styles.small}>Bağlarsan Takip Planı'nda davranış hedefinin altında rutinin evde ne kadar yapıldığı görünür (ebeveyn kaydı).</Text>
-            </>
-          )}
-
           <Text style={styles.label}>Aileye notun (isteğe bağlı)</Text>
           <Input value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
-          <CoachTarget id="sheet.routine.add" style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
-            {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>{asDraft ? `Plana ekle (${picked} adım)` : `Rutini öner (${picked} adım)`}</Text>}
-          </Pressable></CoachTarget>
+          <View style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
+            {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Rutini öner ({picked} adım)</Text>}
+          </Pressable></View>
         </ScrollView>
       </View>
-      <CoachSheetOverlay sheet="routine" />
     </SafeAreaView>
   );
 }
@@ -218,10 +191,6 @@ const styles = StyleSheet.create({
   timeEmpty: { color: colors.muted, fontWeight: '600' },
   timeInput: { width: 62, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, fontSize: 13, fontWeight: '700', color: colors.text },
   task: { fontSize: 14, fontWeight: '600', color: colors.text },
-  goals: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
-  goal: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  goalOn: { backgroundColor: colors.inset },
-  goalText: { flex: 1, fontSize: 14, color: colors.text },
   cta: { height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, radius } from '../../theme';
 import { Card, Label } from '../../components/ui';
-import { InheritedRecord, loadInherited } from '../../lib/plan';
+import { InheritedRecord, loadInherited } from '../../lib/inherited';
 import { skillName } from '../../skills';
 
 // Önceki uzman(lar)dan devralınan kayıtlar (ortak akislar.md 11): ebeveyn rızasıyla, salt okunur.

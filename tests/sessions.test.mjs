@@ -84,13 +84,12 @@ test('seans öncesi özet: son yapılan seanstan bu yana, gündem', () => {
   const target = S({ id: 'now', starts_at: '2026-11-11T12:00:00Z' });
   const prev = S({ id: 'prev', status: 'done', starts_at: '2026-11-04T12:00:00Z' });
   const p = prepSummary(target, [prev, target], { tasks: [task], completions: comps, abc },
-    { pending: [{ title: 'Kıyafetini akşamdan hazırla' }], reviewDue: [{ title: 'Sabah rutini' }], declineTop: 'Zaman yetmedi' }, new Date('2026-11-11T08:00:00Z'));
+    { pending: [{ title: 'Kıyafetini akşamdan hazırla' }], declineTop: 'Zaman yetmedi' }, new Date('2026-11-11T08:00:00Z'));
   assert.equal(p.since, '2026-11-04');
   assert.equal(p.sinceSession, true);
   assert.equal(p.abc.length, 1);
   assert.equal(p.pending, 1);
   assert.ok(p.agenda.some((x) => x.text.startsWith('"Yapamam"')));
-  assert.ok(p.agenda.some((x) => x.text === 'Değerlendirme zamanı: Sabah rutini'));
   assert.ok(p.declined > 0);
 });
 

@@ -169,7 +169,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
   const [noteOpen, setNoteOpen] = useState(false);
   useEffect(() => {
     if (!noteOpen) return;
-    if (data.sample) { setGoals((data.samplePlan?.goals ?? []).map(({ id, title, description, archived, created_at, ratings }) => ({ id, title, description, archived, created_at, ratings }))); return; }
+    if (data.sample) return;   // örnek ailede hedef yok
     listGoals(client.link_id).then(setGoals).catch(() => setGoals([]));
   }, [noteOpen, client.link_id, data]);
   // not, danışan verisinin penceresinden (en çok 8 hafta): seçili pencereye yakın olan

@@ -27,8 +27,8 @@ import CalendarScreen from './calendar/CalendarScreen';
 import { loadSessions } from '../lib/sessions';
 import { trDay, trToIso, isClosed, type Session } from '../lib/sessionCore';
 import { CoachProvider, CoachOverlay } from '../lib/coach';
-import { StartCard, SampleRow, TOUR, BASIC_TOUR, StartFlags, StartMode, StartProgress, startFlags, startDone, startTotal, markSampleSeen, hideStart, hideSample } from './SampleTour';
-import { useClientConfig, CARE_PLAN_FLAG } from '../lib/clientConfig';
+import { StartCard, SampleRow, TOUR, StartFlags, StartProgress, startFlags, startDone, START_TOTAL, markSampleSeen, hideStart, hideSample } from './SampleTour';
+import { useClientConfig } from '../lib/clientConfig';
 import type { Attention } from '../lib/attention';
 import { sampleClient } from '../lib/sample';
 import { isoDate } from '../lib/metrics';
@@ -139,15 +139,11 @@ export default function HomeScreen() {
   const [sampleOpen, setSampleOpen] = useState(false);
   const [sampleTab, setSampleTab] = useState<Tab>('summary');     // "Göster" örnek ailede bir bölümü açar (tur olmadan)
   const [tourStep, setTourStep] = useState<number | null>(null);
-  // Lansman odağı "A" (11 Kasım 2026): Takip Planı uzaktan ayar bayrağı açık değilse tur, Başlarken ve danışanın açılış bölümü ev rutinlerine göre
   const config = useClientConfig();
-  const planOn = config.flag(CARE_PLAN_FLAG);
-  const startMode: StartMode = planOn ? 'plan' : 'basic';
   const nudgesOn = remindersOn(config.flags);            // hatırlatmaları sunucu gönderir (lib/nudgeCore.ts); yoksa kapalı
   // ana ekranın yüklediği davet listesi: çekmece ve Hesap aynı listeyi kullanır (undefined: henüz yüklenmedi)
   const [inviteList, setInviteList] = useState<FamilyInvite[] | null | undefined>(undefined);
-  const tour = planOn ? TOUR : BASIC_TOUR;
-  const homeTab: Tab = planOn ? 'summary' : 'routine';
+  const homeTab: Tab = 'routine';
   const [start, setStart] = useState<StartFlags | null>(null);
   const [inviteCount, setInviteCount] = useState(0);
   const { desktop, windowWidth } = useLayout();
@@ -338,22 +334,16 @@ export default function HomeScreen() {
     if (meId) markSampleSeen(meId);
     setStart((s) => (s ? { ...s, sampleSeen: true } : s));
   };
-  // Başlarken: gerçek duruma göre beş adım; "İlk hedefi ekle / Aileye gönder / İlk raporu aç" uygun ilk danışanı açar
+  // Başlarken: gerçek duruma göre üç adım; "İlk raporu aç" ilk danışanın raporunu açar
   const clientList = state.kind === 'ready' ? state.clients : [];
-  const attRows = Object.values(attention ?? {});
   const progressOf = (f: StartFlags): StartProgress => ({
-    sampleSeen: f.sampleSeen, invited: inviteCount > 0 || clientList.length > 0, hasClient: clientList.length > 0,
-    planned: planOn ? attRows.some((a) => a.goals_active > 0 || !!a.plan_published_at) : false,
-    published: planOn ? attRows.some((a) => !!a.plan_published_at) : false, report: f.report,
+    sampleSeen: f.sampleSeen, invited: inviteCount > 0 || clientList.length > 0, hasClient: clientList.length > 0, report: f.report,
   });
-  const openFirst = (step: 'plan' | 'publish' | 'report') => {
-    const att = (c: Client) => attention?.[c.link_id];
-    const pick = step === 'plan' ? clientList.find((c) => !att(c)?.goals_active)
-      : step === 'publish' ? clientList.find((c) => (att(c)?.plan_unsent ?? 0) + (att(c)?.drafts ?? 0) > 0) : undefined;
-    const c = pick ?? clientList[0];
+  const openFirstReport = () => {
+    const c = clientList[0];
     if (!c) return;
-    track('start.step', { step });
-    setSelected({ client: c, tab: step === 'report' ? 'report' : planOn ? 'goals' : 'routine', key: Date.now() });
+    track('start.step', { step: 'report' });
+    setSelected({ client: c, tab: 'report', key: Date.now() });
   };
   // "Nasıl kullanılır?" turunun sonu › "Örnek aileyle dene": tur kapanır, örnek aile turu açılır (iOS'ta pencere kapanınca)
   const afterTour = (f: () => void) => { setHelp(false); if (Platform.OS === 'ios') setTimeout(f, 450); else f(); };
@@ -624,8 +614,8 @@ export default function HomeScreen() {
     nav = 'client';
     const screen = (
       <ClientScreen
-        client={sample.client} me={state.me} sample={sample.data} initialTab={tourStep !== null ? tour[tourStep].tab : sampleTab}
-        focusTab={tourStep !== null ? tour[tourStep].tab : undefined}
+        client={sample.client} me={state.me} sample={sample.data} initialTab={tourStep !== null ? TOUR[tourStep].tab : sampleTab}
+        focusTab={tourStep !== null ? TOUR[tourStep].tab : undefined}
         onBack={() => { setSampleOpen(false); setTourStep(null); setSampleStarter(false); }}
         onRevoked={() => setSampleOpen(false)}
         starter={sampleStarter && tourStep === null ? {
@@ -638,9 +628,9 @@ export default function HomeScreen() {
     );
     // sağlayıcı tur kapalıyken de sarar: ağaç değişmez, örnekte yapılanlar tur kapanınca kaybolmaz
     return (
-      <CoachProvider steps={tour} index={tourStep}
-        onIndex={(i) => { if (i >= tour.length) setTourStep(null); else { setTourStep(i); track('sample.tour_step', { step: tour[i].key }); } }}
-        onClose={(i) => { setTourStep(null); track('sample.tour', { step: tour[i]?.key ?? i }); }}
+      <CoachProvider steps={TOUR} index={tourStep}
+        onIndex={(i) => { if (i >= TOUR.length) setTourStep(null); else { setTourStep(i); track('sample.tour_step', { step: TOUR[i].key }); } }}
+        onClose={(i) => { setTourStep(null); track('sample.tour', { step: TOUR[i]?.key ?? i }); }}
         onFinish={() => { track('sample.tour_done'); inviteFirst(); }}>
         {screen}
       </CoachProvider>
@@ -745,10 +735,10 @@ export default function HomeScreen() {
           {state.kind === 'ready' && pageReady && (
             <>
               <TeamRequestsCard me={state.me} reloadKey={reqKey} onAccepted={afterAccept} />
-              {start && !start.hidden && startDone(progressOf(start), startMode) < startTotal(startMode) && (
-                <StartCard progress={progressOf(start)} mode={startMode} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
-                  onPlan={() => openFirst('plan')} onPublish={() => openFirst('publish')} onReport={() => openFirst('report')}
-                  onHide={() => { if (meId) hideStart(meId); setStart((s) => (s ? { ...s, hidden: true } : s)); track('start.hide', { done: startDone(progressOf(start), startMode) }); }} />
+              {start && !start.hidden && startDone(progressOf(start)) < START_TOTAL && (
+                <StartCard progress={progressOf(start)} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
+                  onReport={openFirstReport}
+                  onHide={() => { if (meId) hideStart(meId); setStart((s) => (s ? { ...s, hidden: true } : s)); track('start.hide', { done: startDone(progressOf(start)) }); }} />
               )}
               <ClientBoard clients={state.clients} unread={unreadByChild} me={state.me} team={state.team} onAttention={setAttention}
                 headerAction={state.clients.length > 0 ? (
@@ -763,7 +753,6 @@ export default function HomeScreen() {
                     onItems={setInviteList} />
                 ) : undefined}
                 locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
-                plan={planOn}
                 onOpen={(c) => openClient(c)} />
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
               {(state.clients.length === 0 || !!start?.sampleRow) && (
@@ -900,7 +889,7 @@ export default function HomeScreen() {
         {body}
         <NotificationsSheet visible={bell} onClose={() => setBell(false)} onOpen={openTarget} />
         {state.kind === 'ready' && (
-          <HelpTour visible={help} plan={planOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
+          <HelpTour visible={help} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
         )}
         {hasPassword(session?.user) && !appleHere
           ? <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />

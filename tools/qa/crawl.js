@@ -73,7 +73,7 @@ async function tap(p, text, opt = {}) {
 // Danışan bölümleri: telefonda ve iPad görünümünde (< 900) alt çubukta (30112026, Moyo Mercek: 4); Rapor Gelişim'in içinde (eski adı Özet; 2 Aralık 2026),
 // Danışan Bilgileri çocuğun adına dokununca. Genişte sol menüde yazıyla.
 const BAR = W < 900;
-const BAR_LABEL = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', 'Ebeveyn Eğitimi': 'Eğitim', 'Takip Planı': 'Plan', Notlar: 'Notlar', 'Gelişim': 'Gelişim' };
+const BAR_LABEL = { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış', Notlar: 'Notlar', 'Gelişim': 'Gelişim' };
 const barTab = (p, label) => p.locator(`[role="tab"][aria-label^="${label}"]`).filter({ visible: true });
 async function sec(p, label, opt = {}) {
   if (!BAR) return tap(p, { 'Ev Rutinleri': 'Rutin', 'Davranışlar ve Olaylar': 'Davranış' }[label] || label, opt);   // web menüsü 12 Aralık 2026'dan beri uygulamanın adlarıyla
@@ -131,15 +131,14 @@ async function step(p, name, fn, marker) {
 }
 async function login(b, who) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, colorScheme: THEME, deviceScaleFactor: +process.env.DSF || 1, isMobile: W < 700, hasTouch: true, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
-  await ctx.addInitScript((plan) => { window.__apiLog = []; window.__plan = plan; }, !!process.env.PLAN);
+  await ctx.addInitScript(() => { window.__apiLog = []; });
   const p = await ctx.newPage(); p.errs = [];
   p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 160)));
   p.on('dialog', (d) => { p.errs.push(`uyarı: ${d.message().slice(0, 160)}`); d.dismiss().catch(() => {}); });
   await p.goto(URL); await p.waitForTimeout(2500);
   await p.evaluate(() => {
     localStorage.setItem('clinicapp.cookie-notice.v1', '1');
-    if (window.__plan) localStorage.setItem('demo.client_config', JSON.stringify({ app: {}, flags: { plan_change_suggestions: true, care_plan: true } }));
-    else localStorage.removeItem('demo.client_config');
+    localStorage.removeItem('demo.client_config');
     const k = 'pofi-onizleme-v4'; const db = JSON.parse(localStorage.getItem(k)); db.sessions = {}; localStorage.setItem(k, JSON.stringify(db));
     for (const u of db.users) {
       for (const f of ['onboarding', 'start.hidden', 'sample.hidden']) localStorage.setItem(`clinic.${f}.v1.${u.id}`, '1');
@@ -157,7 +156,6 @@ async function login(b, who) {
   let { ctx, p } = await login(b, 'uzman');
   const subTab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true });
   const ONLY = process.env.ONLY === 'behavior';   // ONLY=behavior: yalnız davranışlar ve olaylar
-  const PLAN = !!process.env.PLAN;                // PLAN=1: Takip Planı bayrağı açık (varsayılan kapalı: lansman odağı "A")
   // Açılış: telefonda son açılan danışan, yoksa tek danışan (uzman@'ın bir danışanı var: Nazlı), birden çoksa liste; geniş düzen hep Danışanlar
   await step(p, 'home', async () => { if (PHONE && !(await tid(p, 'menu-button').count())) throw new Error('menü düğmesi yok'); if (await p.locator('[role="tab"][aria-label^="Takvim"]').filter({ visible: true }).count()) throw new Error('alt ana menü duruyor'); }, PHONE ? 'Nazlı' : 'Danışanlar');
   if (!ONLY) {
@@ -236,26 +234,11 @@ async function login(b, who) {
   await closeTop(p, true);
   }
   // danışan
-  await step(p, 'client-open', async () => { await openClient(p); }, PLAN ? 'Dönem' : 'son 7 gün');
-  await step(p, 'plan-menu-state', async () => { const n = await hasSec(p, 'Takip Planı'); if (PLAN ? !n : n) throw new Error(PLAN ? 'Takip Planı menüde yok' : 'Takip Planı menüde duruyor'); });
+  await step(p, 'client-open', async () => { await openClient(p); }, 'son 7 gün');
+  await step(p, 'plan-menu-state', async () => { if (await hasSec(p, 'Takip Planı')) throw new Error('Takip Planı menüde duruyor'); });
   if (!BAR) {
   await step(p, 'menu-closed', async () => { await tap(p, p.locator('[aria-label="Menüyü kapat"]').filter({ visible: true })); if (await visible(p, 'Danışan Bilgileri').count()) throw new Error('menü kapanmadı'); });
   await step(p, 'menu-open', async () => { await tap(p, p.locator('[aria-label="Menüyü aç"]').filter({ visible: true }).first()); }, 'Danışan Bilgileri');
-  }
-  if (!ONLY && PLAN) {
-  await step(p, 'client-plan', async () => { await sec(p, 'Takip Planı', { wait: 2000 }); });
-  await step(p, 'plan-goal-tab', async () => { await tap(p, 'Davranış hedefi'); });
-  if (W < 1000) await step(p, 'plan-program-tab', async () => { await tap(p, p.getByText(/^Program \d/).filter({ visible: true })); });
-  await step(p, 'plan-goal-menu', async () => { await tap(p, p.locator('[aria-label="Diğer işlemler"]').filter({ visible: true })); });
-  await closeTop(p);
-  await step(p, 'plan-add-goal', async () => { await tap(p, '+ Davranış hedefi'); });
-  await closeTop(p);
-  await step(p, 'plan-publish', async () => { await tap(p, p.getByText(/^Aileye gönder/).filter({ visible: true })); });
-  await closeTop(p);
-  await ensureClosed(p); await step(p, 'plan-evaluate', async () => { await tap(p, 'Davranış hedefi'); await tap(p, p.getByText(/^Değerlendir/).filter({ visible: true })); });
-  await closeTop(p);
-  await step(p, 'plan-library', async () => { await tap(p, p.getByText(/^Kitaplık/).filter({ visible: true })); });
-  await closeTop(p);
   }
   // Davranışlar ve Olaylar (danışan › İzle)
   const B = 'Ekranı kapatırken ağlama';
@@ -415,8 +398,8 @@ async function login(b, who) {
     }
   }
   }
-  // Örnek aile + kısa tur (Takip Planı ve ebeveyn eğitimi kapalıyken, 23 Kasım 2026): Ev Rutinleri ile başlar
-  if (!PLAN) {
+  // Örnek aile + kısa tur: Ev Rutinleri ile başlar
+  {
   await ensureClosed(p);
   await step(p, 'home-again', async () => { await go(p, 'clients'); }, 'Danışanlar');
   await step(p, 'tour-intro', async () => { await account(p); await accountRow(p, 'Yardım'); await tap(p, 'Örnek aileyi aç', { wait: 2000 }); }, 'Deniz’le dene');
@@ -426,17 +409,6 @@ async function login(b, who) {
   await step(p, 'sample-support', async () => { await tap(p, p.getByRole('link', { name: 'Çanta hazırlama' }).filter({ visible: true }).first()); }, 'gün gün');
   await closeTop(p);
   await step(p, 'sample-report', async () => { await sec(p, 'Rapor', { wait: 2500 }); }, 'Özet ve öneriler');
-  }
-  // App Store durumu (önizlemede taklit, tarayıcı deposunda demo.membership): ödeme alınamadı (ana ekran + üyelik), yenileme kapatıldı
-  if (!ONLY && !PLAN) {
-    for (const [state, mark] of [['billing', 'Ödeme yöntemini güncelle'], ['cancelled', 'Aboneliği sürdür']]) {
-      await p.evaluate((s) => localStorage.setItem('demo.membership', JSON.stringify({ plan: 'clinic', period: 'monthly', state: s })), state);
-      await p.reload(); await p.waitForTimeout(3000);
-      if (state === 'billing') await step(p, 'store-billing-home', async () => { await go(p, 'clients'); }, mark);
-      await step(p, `store-${state}`, async () => { await account(p); await accountRow(p, 'Üyelik'); }, mark);
-      await closeTop(p); await closeTop(p, true);
-    }
-    await p.evaluate(() => localStorage.removeItem('demo.membership'));
   }
   // Ücretsiz plan sınırı (önizlemede 3 aile; uzman@'ın tek ailesi var): sınır 1 yapılınca örnek kilitli aile "Kilitli" altında
   if (!ONLY) {
