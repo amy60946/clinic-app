@@ -18,6 +18,8 @@ module.exports = function editDb() {
   const K = 'demo-clinic', D = 'demo-clinician', M2 = 'demo-clinician-2', F = 'demo-family', L = 'demo-link';
 
   /* 1. Obviously fictional names; paid plan (no trial banner) */
+  // Koddan çıkarılan özelliklerin tabloları önizlemede yoktur; betik onlara da yazar
+  for (const t of ['care_modules', 'care_module_logs', 'care_module_goals', 'clinic_goals', 'goal_ratings', 'parent_trainings', 'parent_training_modules', 'parent_training_tasks', 'parent_training_logs', 'parent_training_todos', 'parent_training_data']) db[t] ??= [];
   const clinic = db.clinics.find((c) => c.id === K);
   Object.assign(clinic, { name: 'Örnek Danışmanlık Merkezi', plan: 'clinic', seat_limit: 10, billing_period: 'monthly',
     billing_source: 'apple', auto_renew: true, period_end: new Date(Date.now() + 24 * 864e5).toISOString() });
