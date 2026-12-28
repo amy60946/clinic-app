@@ -139,6 +139,9 @@ function skillSection(tasks: TTask[], comp: Map<string, Completion>, W: ReturnTy
       : 'İlk 4 haftayla karşılaştırmak için yeterli planlı gün yok; son 4 haftanın oranları aşağıda.');
   }
 
+  // Kartın büyük sayısı en düşük alanınki: bulgularda o alan hiç geçmiyorsa sayının neyi söylediği yazılır (kapalı kartta da bu okunur)
+  if (ok.length > 1 && !evaluation.some((e) => e.includes(low.s.name))) evaluation.push(`En düşük onay oranı ${low.s.name} alanında (%${low.b}).`);
+
   const advice: string[] = [];
   if (low.b! < SKILL_LOW || low.dir === 'down') advice.push(`${low.s.name} adımlarını küçültmeyi ya da saatini değiştirmeyi aileyle konuşun.`);
   for (const v of ok) {

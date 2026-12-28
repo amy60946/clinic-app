@@ -210,7 +210,7 @@ export function routineRecs(inp: PlanInput): Rec<RoutineRec>[] {
     }
     if (!source || (r.theme && seenTheme.has(r.theme))) continue;
     if (r.theme) seenTheme.add(r.theme);
-    reasons.push(fresh === r.tasks.length ? `${fresh} adım, çocuğun yaşına uygun` : `${fresh} adımı ailede yok, çocuğun yaşına uygun`);
+    reasons.push(fresh === r.tasks.length ? 'Çocuğun yaşına uygun' : `${fresh} adımı ailede yok, çocuğun yaşına uygun`);
     recs.push({ key: r.key, source, score, item: { routine: r, fresh }, reasons });
   }
   return pickDiverse(recs, 2, 2);

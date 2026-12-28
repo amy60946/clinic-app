@@ -95,7 +95,7 @@ function behaviorLegend(view: 'u' | 'a', phases: boolean, noValue = false): stri
       `${SYM.none} kayıt yok${noValue ? ' (süre grafiğinde: ya da süre yazılmamış)' : ''}`,
       `${SYM.session} yapılan seans`,
       `${SYM.medianInk} dönem ortancası (${phases ? 'müdahale işaretleri arasında; yoksa ilk yarı / son yarı' : 'ilk yarı / son yarı'})`,
-      `${SYM.band} başlangıç aralığı (ilk 4 hafta)`,
+      `${SYM.band} başlangıç aralığı (ilk 4 hafta; ilk haftalar boşsa ilk 4 kayıtlı hafta)`,
       ...(phases ? [`${SYM.phase} kesikli dikey çizgi: müdahale başlangıcı; üstünde uzmanın verdiği ad`] : []),
     ]
     : [

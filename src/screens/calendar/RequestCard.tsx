@@ -8,6 +8,7 @@ import { track } from '../../lib/track';
 import {
   optionText, optionStart, leftText, sessionWhen, trDay, trTime, trToIso, longDay,
   type Session, type SessionRequest,
+  shortDay,
 } from '../../lib/sessionCore';
 import { answerRequest, type RequestAction, type Conflict } from '../../lib/sessions';
 import { fromISO } from '../../dates';
@@ -104,7 +105,8 @@ export default function RequestCard({ session, request, onDone }: {
 
       {!other ? (
         <>
-          <Cta label="Kabul et" onPress={() => run('accept', acceptAt)} busy={busy === 'accept'} disabled={!chosen || past(acceptAt) || !!busy} />
+          {/* Aile yalnız gün bölümü seçtiyse kesinleşecek saat düğmede yazar */}
+          <Cta label={chosen ? `Kabul et · ${shortDay(chosen.date)} ${time}` : 'Kabul et'} onPress={() => run('accept', acceptAt)} busy={busy === 'accept'} disabled={!chosen || past(acceptAt) || !!busy} />
           {/* ikincil iki düğme eşit genişlikte; iptal yalnız yazı (kutu içinde kutu yok) */}
           <View style={[s.row, { gap: 10 }]}>
             <View style={{ flex: 1 }}><Second label="Başka saat" onPress={() => setOther(true)} /></View>

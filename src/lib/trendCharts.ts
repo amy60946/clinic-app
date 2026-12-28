@@ -65,6 +65,33 @@ function hatch(x0: number, y0: number, w: number, h: number): string {
   return d.trim();
 }
 
+// Grafik açıklamasının simgeleri: grafikte kullanılan işaretin kendisi (ekranda; baskıdakiler trendHtml SYM)
+export type LegendKey = 'median' | 'medianFamily' | 'phase' | 'session' | 'hollow' | 'zero' | 'zeroHollow' | 'none' | 'band';
+export function legendSym(k: LegendKey): Chart {
+  const S: Record<LegendKey, Shape[]> = {
+    median: [{ t: 'line', x1: 1, y1: 7, x2: 21, y2: 7, stroke: INK, w: 2, dash: '6 3' }],
+    medianFamily: [{ t: 'line', x1: 1, y1: 7, x2: 21, y2: 7, stroke: MED, w: 2 }],
+    phase: [{ t: 'line', x1: 11, y1: 0, x2: 11, y2: 14, stroke: INK, w: 1.2, dash: '4 3' }],
+    session: [{ t: 'poly', points: '11,2 16,11 6,11', fill: INK }],
+    hollow: [{ t: 'rect', x: 5, y: 1, w: 12, h: 12, fill: BAR }, { t: 'rect', x: 6, y: 2, w: 10, h: 10, fill: '#FFFFFF' }, { t: 'path', d: hatch(6, 2, 10, 10), stroke: BAR, w: 1.3 }],
+    zero: [{ t: 'circle', cx: 11, cy: 8, r: 3.2, fill: BAR }],
+    zeroHollow: [{ t: 'circle', cx: 11, cy: 8, r: 3.2, fill: '#FFFFFF', stroke: BAR, sw: 1.6 }],
+    none: [{ t: 'line', x1: 6, y1: 8, x2: 16, y2: 8, stroke: BAR, w: 2 }],
+    band: [{ t: 'rect', x: 1, y: 3, w: 20, h: 9, fill: BAND }],
+  };
+  return { w: 22, h: 14, shapes: S[k], alt: '' };
+}
+
+// Müdahale adı: sağında bundan dar yer kalan işaretin adı çizginin soluna geçer
+const NAME_MIN = 64;
+// Metni `max` harflik en çok iki satıra böler; sığmayan kısım "…" ile kesilir. `wrap` yoksa tek satır.
+export function twoLines(text: string, max: number, wrap: boolean): string[] {
+  const cut = (t: string) => (t.length > max ? `${t.slice(0, Math.max(1, max - 1)).trimEnd()}…` : t);
+  if (text.length <= max || !wrap) return [text.endsWith(' →') && text.length > max ? `${text.slice(0, Math.max(1, max - 3)).trimEnd()}… →` : cut(text)];
+  const at = text.lastIndexOf(' ', max);
+  return at > 0 ? [text.slice(0, at), cut(text.slice(at + 1))] : [cut(text)];
+}
+
 // Hedef davranışın haftalık grafiği: her hafta bir sütun, uzmanda (u) ve ailede (a) aynı (rapor.md §16.2, §16.3).
 // Ortak ögeler: ızgara (3), dönem ortancaları, müdahale başlangıcı, seans ▲, eksik kayıt haftası; yalnız uzmanda
 // başlangıç aralığı bandı ve sayısal hedef çizgisi. Ailede ortanca, sütunların arkasında düz gri çizgidir (onaylı taslak)
@@ -117,20 +144,19 @@ export function behaviorChart(c: BehaviorCard, weeks: WeekCol[], view: 'u' | 'a'
   // Evre adı: ilk işaretten önceki bölüm (tek-denekli grafik kuralı: her evre adlandırılır)
   if (shown.length && shown.length === c.phases.length) {
     const px = shown[0].index > 0 ? (x(shown[0].index - 1) + x(shown[0].index)) / 2 : x0;
-    // sağa sığmayan müdahale adı çizginin soluna yazılır: onun kapladığı yer düşülür
-    const taken = px > W * 0.6 ? Math.min(shown[0].label.length * 5.9 + 10, px) : 0;
-    const room = px - taken - x0;
+    const room = px - x0 - (W - px < NAME_MIN ? Math.min(shown[0].label.length * 5.9 + 24, px) : 0);
     const name = room > 96 ? 'Müdahale öncesi' : room > 36 ? 'Önce' : '';
-    if (name) s.push({ t: 'text', x: x0, y: 25, s: name, size: 10.5, fill: NEUTRAL, anchor: 'start' });
+    if (name) s.push({ t: 'text', x: x0 + room / 2, y: 25, s: name, size: 10.5, fill: NEUTRAL, anchor: 'middle' });   // kendi döneminin ortasında
   }
   shown.forEach((p, i) => {
     const px = p.index > 0 ? (x(p.index - 1) + x(p.index)) / 2 : x0;
-    // ad, çizginin yazıldığı yanında kalan yere göre kısalır (10,5 pt yazıda harf başına ~5,9 px); sabit harf sayısıyla değil
-    const right = px > W * 0.6;
-    const max = fitChars(right ? px - 4 : W - px - 4);
-    const label = p.label.length > max ? `${p.label.slice(0, max - 1)}…` : p.label;
+    // Ad, müdahalenin uygulandığı dönemin üstünde, çizginin sağında durur (solda durunca önceki dönemin adı sanılıyordu). Tek işarette
+    // uzun ad ikinci satıra geçer, sonra kısalır (10,5 pt yazıda harf başına ~5,9 px). İşaret son haftalardaysa sola, okla yazılır.
+    const left = W - px < NAME_MIN;
+    const next = shown[i + 2], end = next ? (x(next.index - 1) + x(next.index)) / 2 : W;   // aynı satırdaki sonraki ad
+    const lines = twoLines(left ? `${p.label} →` : p.label, fitChars((left ? px : end - px) - 4), shown.length === 1 && !left);
     s.push({ t: 'line', x1: px, y1: 17 + (i % 2) * 13, x2: px, y2: base, stroke: INK, w: 1.2, dash: '4 3' });
-    s.push({ t: 'text', x: px + (right ? -4 : 4), y: 25 + (i % 2) * 13, s: label, size: 10.5, fill: INK, anchor: right ? 'end' : 'start' });
+    lines.forEach((l, j) => s.push({ t: 'text', x: px + (left ? -4 : 4), y: 25 + (i % 2) * 13 + j * 12, s: l, size: 10.5, fill: INK, anchor: left ? 'end' : 'start' }));
   });
   c.sessions.forEach((on, k) => { if (on) s.push({ t: 'poly', points: `${x(k)},${base + 5} ${x(k) + 5},${base + 13} ${x(k) - 5},${base + 13}`, fill: INK }); });
   s.push({ t: 'line', x1: PAD_L, y1: base, x2: right0, y2: base, stroke: NEUTRAL, w: 1 });

@@ -82,7 +82,7 @@ export function stripValue(s: BehaviorStrip): string {
   return String(s.last ?? 0);
 }
 export function stripUnit(s: BehaviorStrip): string {
-  return s.kind === 'dk' ? 'ort. / olay' : `olay · ${s.span} gün`;
+  return `${s.kind === 'dk' ? 'ort.' : 'olay'} · ${s.span} gün`;   // iki türde de dönem yazar: rapordaki haftalık ortancayla karışmasın
 }
 // Süre türünde olay sayısı; süresi yazılmamış olay varsa söylenir (ortalama yalnız süreli olaylardan)
 export const stripEvents = (s: BehaviorStrip) => (s.lastTimed < s.lastEvents ? `${s.lastEvents} olay, ${s.lastTimed} tanesinde süre` : `${s.lastEvents} olay`);

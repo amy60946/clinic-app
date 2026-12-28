@@ -5,7 +5,8 @@ import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, glass } from '../../../theme';
 import { familyShort, stepWhole } from '../../../lib/trendCore';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
-import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyRoutineChart } from '../../../lib/trendCharts';
+import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyRoutineChart, legendSym, type LegendKey } from '../../../lib/trendCharts';
+import { useLayout } from '../../../lib/layout';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import { actionPlan, numberTables } from '../../../lib/reportPlan';
 import { longDate } from '../../../lib/trendText';
@@ -328,19 +329,31 @@ export function ScaleNote({ daily, t, days }: { daily: boolean; t: TrendReport; 
   return <Text style={st.key}>{daily ? `Son ${days ?? doneDays(t.dailyDays, t.today)} gün · günlük` : `Son ${t.n} hafta · haftalık`}</Text>;
 }
 
+// Açıklama satırları: her birinin başında grafikteki işaretin kendisi durur (tek paragrafta işaretin adı aranıyordu)
 function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
-  const items = [
-    c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'gri çizgi: her dönemde tipik bir haftanın değeri')
-      : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'gri çizgi: ilk ve son yarıda tipik bir haftanın değeri') : null,
-    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
-    c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
-    c.hollow.some((h, k) => h && c.values[k] !== null && c.values[k] !== 0) ? (u ? 'taralı: eksik kayıt haftası' : 'taralı: o hafta az kayıt girildi') : null,
-    c.values.some((v, k) => v === 0 && !c.hollow[k]) ? '●: 0 olay' : null,
-    c.values.some((v, k) => v === 0 && c.hollow[k]) ? `○: 0 olay, ${u ? 'eksik kayıt haftası' : 'o hafta az kayıt girildi'}` : null,
-    c.values.some((v) => v === null) ? `kısa çizgi: ${c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok'}` : null,
-    u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
-  ].filter(Boolean);
-  return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;
+  const { width } = useLayout();
+  const items: [LegendKey, string][] = [];
+  const med = u ? 'median' as const : 'medianFamily' as const;
+  if (c.periods.length) items.push([med, u ? 'müdahale işaretleri arasındaki dönemlerin ortancası' : 'her dönemde tipik bir haftanın değeri']);
+  else if (c.medians) items.push([med, u ? 'ilk ve son yarının ortancası' : 'ilk ve son yarıda tipik bir haftanın değeri']);
+  if (c.phases.length) items.push(['phase', `müdahale başlangıcı, üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad`]);
+  if (c.sessions.some(Boolean)) items.push(['session', 'yapılan seans']);
+  if (c.hollow.some((h, k) => h && c.values[k] !== null && c.values[k] !== 0)) items.push(['hollow', u ? 'eksik kayıt haftası' : 'o hafta az kayıt girildi']);
+  if (c.values.some((v, k) => v === 0 && !c.hollow[k])) items.push(['zero', '0 olay']);
+  if (c.values.some((v, k) => v === 0 && c.hollow[k])) items.push(['zeroHollow', `0 olay, ${u ? 'eksik kayıt haftası' : 'o hafta az kayıt girildi'}`]);
+  if (c.values.some((v) => v === null)) items.push(['none', c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok']);
+  if (u && c.band) items.push(['band', `ilk 4 ${c.bandRec ? 'kayıtlı ' : ''}haftanın aralığı`]);
+  if (!items.length) return null;
+  return (
+    <View style={st.keys}>
+      {items.map(([k, text]) => (
+        <View key={k} style={st.keyItem}>
+          <MiniChart chart={legendSym(k)} />
+          <Text style={[st.key, { flexShrink: 1, fontSize: width >= 700 ? 13 : 12 }]}>{text}</Text>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 // Birden çok cümle varsa küçük yuvarlak madde imiyle; tek cümle düz yazı. Baskıda da aynı (trendHtml block).
@@ -912,7 +925,9 @@ const st = StyleSheet.create({
   kind: { fontSize: 12.5, fontWeight: '700' },
   tag: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   tagText: { fontSize: 12, fontWeight: '700' },
-  key: { fontSize: 11.5, color: colors.muted, lineHeight: 16 },
+  key: { fontSize: 12, color: colors.muted, lineHeight: 17 },
+  keys: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 },
+  keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   kicker: { fontSize: 12, fontWeight: '700', color: colors.text, letterSpacing: 0.3 },
   evalBox: { borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 3 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },

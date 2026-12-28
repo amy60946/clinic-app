@@ -223,8 +223,9 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
 }
 
 function Block({ tone, title, line, status, compact, label, onPress, style, strike }: {
-  tone: Tone; title: string; line: string; status?: Tone; compact?: boolean; label: string; onPress: () => void; style: object; strike?: boolean;
+  tone: Tone; title: string; line: string; status?: Tone; compact?: boolean; label: string; onPress: () => void; style: { top: number; height: number; left: number | `${number}%`; right?: number; width?: `${number}%` }; strike?: boolean;
 }) {
+  const tall = style.height >= 60;   // iki satır ad + saat sığıyor: uzun ad kesilmez
   return (
     <View style={[{ position: 'absolute', padding: 2, paddingLeft: 4, paddingRight: 4 }, style]}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
@@ -232,7 +233,7 @@ function Block({ tone, title, line, status, compact, label, onPress, style, stri
         <ToneBar tone={tone} />
         <View style={{ flex: 1, minWidth: 0, paddingHorizontal: compact ? 6 : 8, paddingVertical: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={{ flex: 1, fontSize: compact ? 13 : 15, lineHeight: 18, fontWeight: '600', color: colors.text, textDecorationLine: strike ? 'line-through' : 'none' }} numberOfLines={1}>{title}</Text>
+            <Text style={{ flex: 1, fontSize: compact ? 13 : 15, lineHeight: 18, fontWeight: '600', color: colors.text, textDecorationLine: strike ? 'line-through' : 'none' }} numberOfLines={tall ? 2 : 1}>{title}</Text>
             {!!status && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1 }}>
                 {status.ask && <Ionicons name="time-outline" size={12} color={status.fg} />}

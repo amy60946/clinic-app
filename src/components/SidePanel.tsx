@@ -103,7 +103,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
               <Pressable key={n.key} onPress={() => m.go(n.key)} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
                 {...currentProps(on)} testID={`panel-${n.key}`} style={st(styles.row, on)}>
                 <Ionicons name={n.icon} size={18} color={colors.ink} />
-                <Text style={[styles.label, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
+                <Text style={[styles.label, { flexGrow: 1, flexShrink: 0, flexBasis: 'auto' }, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
                 {!!n.note && <Text style={styles.note} numberOfLines={1}>{n.note}</Text>}
               </Pressable>
             );

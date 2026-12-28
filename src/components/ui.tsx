@@ -189,7 +189,7 @@ export function InfoText({ text, detail, small }: { text: string; detail: string
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <Text style={[styles.infoText, small && styles.infoSmall]}>{text}</Text>
-        <Pressable onPress={() => setOpen((v) => !v)} hitSlop={10} accessibilityRole="button"
+        <Pressable onPress={() => setOpen((v) => !v)} hitSlop={13} accessibilityRole="button"
           accessibilityLabel={open ? 'Açıklamayı kapat' : 'Nasıl çalışır?'} aria-expanded={open}>
           <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={small ? 18 : 22} color={colors.navy} />
         </Pressable>

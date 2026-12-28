@@ -111,7 +111,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
                 </View>
               ))}
               {r.fresh && (
-                <Pressable onPress={() => { markSeen(c); track('board.seen'); }} hitSlop={8} accessibilityRole="button"
+                <Pressable onPress={() => { markSeen(c); track('board.seen'); }} hitSlop={{ top: 14, bottom: 14, left: 10, right: 10 }} accessibilityRole="button"
                   accessibilityLabel={`${c.child_name}: gördüm`}>
                   <Text style={styles.seen}>Gördüm</Text>
                 </Pressable>

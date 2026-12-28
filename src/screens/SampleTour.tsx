@@ -82,7 +82,7 @@ export function StartCard({ progress: p, userId, onSample, onInvite, onReport, o
           <View style={{ flex: 1 }} />
           <View style={styles.fold}><Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.ink} /></View>
         </Pressable>
-        <Pressable onPress={onHide} hitSlop={8} accessibilityRole="button" accessibilityLabel="Başlarken kartını kaldır">
+        <Pressable onPress={onHide} hitSlop={13} accessibilityRole="button" accessibilityLabel="Başlarken kartını kaldır">
           <Ionicons name="close" size={18} color={colors.muted} />
         </Pressable>
       </View>
@@ -121,7 +121,7 @@ export function SampleRow({ onOpen, onHide }: { onOpen: () => void; onHide?: () 
         <Text style={styles.small}>Gerçek değil; ekranların nasıl görüneceğini gösterir</Text>
       </View>
       {onHide ? (
-        <Pressable accessibilityRole="button" onPress={onHide} hitSlop={10} accessibilityLabel="Örnek aileyi listeden kaldır">
+        <Pressable accessibilityRole="button" onPress={onHide} hitSlop={13} accessibilityLabel="Örnek aileyi listeden kaldır">
           <Ionicons name="close" size={18} color={colors.sampleFg} />
         </Pressable>
       ) : <Ionicons name="chevron-forward" size={18} color={colors.sampleFg} />}

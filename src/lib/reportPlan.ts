@@ -81,7 +81,7 @@ function planRows(t: TrendReport): PlanRow[] {
       const since = r4?.since ?? null;
       const from = since ? t.weeks[since - 1]?.start : null;
       bad.push({ kind: 'bad', topic: c.title, ref: c.id, section: 1,
-        basis: r4 && c.band ? `Haftalık değer ilk 4 haftada ${rng([...c.band])}, son 4 ${rec4}haftada ${rng(last4)} ${u}.`
+        basis: r4 && c.band ? `Haftalık değer ilk 4 ${c.bandRec ? 'kayıtlı ' : ''}haftada ${rng([...c.band])}, son 4 ${rec4}haftada ${rng(last4)} ${u}.`
           : `${ortanca(c)}.`,
         action: `${from ? `${cap(change)} ${longDate(from)} haftasında başladı: o` : 'O'} dönemde evde neyin değiştiğini aileyle çıkarın.${
           !c.logging ? ' Ebeveyn kaydını açın.' : !c.kinds.includes('abc') ? ' Olayın öncesini ve sonrasını görmek için ABC kaydını açın.' : ' ABC kayıtlarında olayın hemen öncesine birlikte bakın.'}`,

@@ -136,6 +136,7 @@ export type BehaviorCard = {
   counts: (number | null)[] | null;    // süre davranışında haftalık olay sayısı
   hollow: boolean[]; sessions: boolean[];
   band: [number, number] | null;       // R4 başlangıç aralığı (yalnız uzman)
+  bandRec: boolean;                    // aralık takvimin ilk 4 haftası değil, ilk 4 kayıtlı hafta
   medians: [number, number] | null;    // R2a ilk yarı / son yarı ortancası
   split: number | null;                // ilk yarının son haftasının indeksi (grafikte ortanca çizgileri)
   tag: Tag; result: 'good' | 'bad' | 'same' | 'few';
@@ -583,7 +584,8 @@ export function buildTrend(r: TrendInput): TrendReport {
     } else {
       h = Math.floor(n / 2);
       before = vv.slice(0, h); after = vv.slice(n - h); ka = valid.slice(0, h); kz = valid.slice(n - h);
-      recA = ka[h - 1] !== first + h - 1 ? 'kayıtlı ' : ''; recB = kz[0] !== N - h ? 'kayıtlı ' : '';
+      recA = ka[h - 1] !== h - 1 ? 'kayıtlı ' : '';   // grafiğin ilk haftaları boşsa (geç başlayan izleme) da yazılır
+      recB = kz[0] !== N - h ? 'kayıtlı ' : '';
       const m0 = median(before), m1 = median(after);
       medians = [m0, m1]; split = valid[h - 1];
       dir = countDir(m0, m1);
@@ -594,11 +596,11 @@ export function buildTrend(r: TrendInput): TrendReport {
     }
     const compared = !!r2 || n >= 6;
     // R4 başlangıç aralığı (≥ 8 hafta): son 4 haftanın en az 3'ü ilk 4 haftanın aralığı dışında
-    let band: [number, number] | null = null;
+    let band: [number, number] | null = null, bandRec = false;
     let r4: BehaviorCard['r4'] = null;
     if (n >= 8) {
       const base = vv.slice(0, 4); const lo = Math.min(...base), hi = Math.max(...base);
-      band = [lo, hi];
+      band = [lo, hi]; bandRec = valid[3] !== 3;
       const last = vv.slice(n - 4);
       const above = last.filter((x) => x > hi).length, below = last.filter((x) => x < lo).length;
       if (above >= 3 || below >= 3) {
@@ -823,7 +825,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     return {
       target: (r.targets ?? []).find((x) => x.behavior_id === b.id && x.measure === main && x.bound === (downGood ? 'max' : 'min')) ?? null,
       id: b.id, title: b.title, kinds, main, unit: isDur ? 'dk' : 'olay', values, counts, hollow, sessions: sessionWeeks,
-      band, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
+      band, bandRec, medians, split, tag, result, evidence, evaluation, advice, details, family, r4, incidents: inc.length,
       downGood, phases: merged, periods, r2, daily: isShort(N, first) || vv.length < 2 ? dailyOf(b, main) : null,
       strip: behaviorStrip(main, r.incidents.filter((i) => i.behavior_id === b.id).map((i) => ({ day: trDay(i.occurred_at), count: i.count, duration_min: i.duration_min })), action, trDay(b.started_at), r.today, downGood),   // haftalık grafik 2 değer ister; yoksa günlük
       fresh: fresh(trDay(b.started_at)),
