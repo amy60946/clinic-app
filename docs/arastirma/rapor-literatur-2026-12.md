@@ -79,3 +79,21 @@ Oguz'un sorusu: raporun özetindeki "(40 yüzde puan arttı)" ne demek; literat�
 **Doğrulanamayanlar:** SCRIBE 2016 metni ve Dergipark'taki iki makale bu taramada açılamadı; Türkçe tek denekli çalışmalarda "ortanca" mı "medyan" mı yaygın, doğrulanmadı. "Ortanca" (TDK) kaldı ve yöntem notunda tanımlandı.
 
 **Moyo ile fark:** Moyo kendi ekranlarında yüzde yazmaz ("40 adımın 32'si"). Uzman raporunda yüzde kalır, çünkü dönemlerin plan sayısı farklıdır ve sınıf eşikleri (%60, %80, %90) orandır; adım sayısı eylem planında yanında yazar ("12 / 28 gün"). Aileye giden metinde Moyo'nun terimleri kullanılır.
+
+## 7. İfade seçimi: "Erken sinyal" ve öneriler (28 Aralık 2026)
+
+Oguz'un kararı: iki sürümden kıyaslama, literatür ve raporlama dili açısından uygun olanı kullan. Bugünkü ifade ile yasal raporun önerisi karşılaştırıldı; ikisi de yanlışsa üçüncüsü yazıldı. İlke: **rapor ölçüleni ve sorulacak soruyu yazar, müdahale kararını uzman verir.** Yeni kaynak taraması bu iki soruya doğrudan yanıt vermedi (kısa verinin raporda nasıl adlandırılacağını anlatan bir standart bulunamadı); dayanak §1'deki okunmuş kaynaklar ve terimlerin yerleşik anlamıdır.
+
+| Önceki | Yasal raporun önerisi | Seçilen | Neden |
+|---|---|---|---|
+| "Erken sinyal · 3 hafta", "Erken sinyal (ön bulgu): …" | "İlk kayıtların özeti" | **"İlk kayıtlar · 3 hafta"**, "İlk kayıtlar: …" | "Sinyal" bir şeyin saptandığını ima eder; WWC'ye göre bir evrede 3'ten az ölçümle yargıya varılmaz, 3–4 ölçüm çekincelidir. Etikette hafta sayısı yanında yazdığı için "özeti" gereksiz. |
+| "İlk izlenim · 1 hafta" | (değinilmemiş) | **"İlk kayıtlar · 1 hafta"** | "Klinik izlenim" değerlendirme raporunda uzmanın kanaatidir; sayım için kullanılmamalı. İki kısa aşama tek ad: farkı hafta sayısı söyler. |
+| "Ön bulgu · son 14 gün" | | **"İlk kayıtlar · son 14 gün"** | Aynı kavram, tek ad. |
+| "Eğilim · 6 hafta" | | değişmedi | Tek denekli desenlerin yerleşik terimi (trend); yalnız yeterli haftada yazılır. |
+| "Kanıt düzeyi" | "Kayıt sayısı ve kapsanan günler" | ekranda zaten yok; **"Değişim ölçütü (çift ölçüt, CDC)"** kaldı | "Kanıt düzeyi" araştırma deseninin gücünü anlatır, burada yanlış olurdu. Önerilen karşılık da yanlış: satır kayıt sayısını değil, haftaların önceki düzey ve eğilimin ötesine geçip geçmediğini söyler. |
+| "Müdahaleyi sürdürün." / "Bugünkü yaklaşımı sürdürün." | cümle kalksın | **"Kayıt aynı biçimde sürsün; düzeyin korunup korunmadığına sonraki raporda bakın."** | AB deseni nedensellik göstermez (rapor kendi notunda da yazar); o sayıdan "müdahaleyi sürdür" çıkmaz. Ölçmeyi sürdürmek ise doğrudan yönteme dayanır. |
+| "müdahaleyi belirleyin ya da değiştirin" | cümle kalksın | **"planı seansta gözden geçirin"** | Karar eşiği aşılınca yapılacak iş gözden geçirmedir; ne yapılacağını uzman seçer. |
+| "bir strateji belirleyin ve listeye ekleyin", "Sıradaki odak … olsun" | cümle kalksın | **"Bu durumda evde ne yapıldığını aileyle konuşun; kararlaştırdığınız stratejiyi … ekleyin"**, "Olumlu tepki payı en düşük durum …" | Olgu + soru; karar uzmanın. |
+| "Adımı küçültün ya da saatini değiştirin" | | **"küçültmeyi ya da saatini değiştirmeyi aileyle konuşun"** | Aynı ilke; özetin "Seansta" satırı zaten böyleydi. |
+
+Aile sürümü değişmedi: zaten olgu ve "uzmanınız bunu seansta sizinle konuşacak" diyor. "Müdahale" sözcüğü uzmanın kendi koyduğu işaretin adı olarak kalır. "Eylem planı" başlığı kalır (22 Aralık kararı); satırları artık yukarıdaki ilkeye uyar.

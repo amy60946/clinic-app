@@ -9,7 +9,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet, TextInput } from 'react-
 import ParentPhone, { MOYO } from '../../components/ParentPhone';
 import { Ionicons } from '@expo/vector-icons';
 import { radius } from '../../theme';
-import { LogType, RESPONSES, missingFields, OTHER_CHOICE } from '../../lib/behaviors';
+import { LogType, RESPONSES, missingFields, formOrder, minutesLabel, OTHER_CHOICE } from '../../lib/behaviors';
 import { normLogTypes } from '../../lib/behaviorRows';
 
 export type PreviewBehavior = {
@@ -94,7 +94,7 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
         ? <><Chips label="Bu olaydan önce ne oldu?" options={aOpts} value={aCh} onChange={setACh} />{aCh === OTHER_CHOICE && beforeText}</> : beforeText;
       const after = !other && cOpts.length
         ? <><Chips label="Bu olaydan sonra ne oldu?" options={cOpts} value={cCh} onChange={setCCh} />{cCh === OTHER_CHOICE && afterText}</> : afterText;
-      const minutes = <Field label="Ne kadar sürdü? (dakika)" value={f.minutes} onChange={(v) => set('minutes')(num(v))} placeholder="0" numeric />;
+      const minutes = <Field label={minutesLabel(f.count, other || types.includes('frequency'))} value={f.minutes} onChange={(v) => set('minutes')(num(v))} placeholder="0" numeric />;
       const count = <Field label="Kaç kez oldu?" value={f.count} onChange={(v) => set('count')(num(v))} placeholder="0" numeric />;
       content = (
         <>
@@ -102,12 +102,12 @@ export default function IncidentPreview({ behaviors, childName, onClose }: { beh
           {other ? (
             <>
               <Field label="Ne oldu?" value={f.name} onChange={(v) => set('name')(v.slice(0, 120))} placeholder="Davranışın adı" />
-              {date}{before}{after}{minutes}{count}
+              {date}{before}{after}{count}{minutes}
             </>
           ) : (
             <>
               {date}
-              {types.map((t) => <React.Fragment key={t}>{t === 'frequency' ? count : t === 'abc' ? <>{before}{after}</> : minutes}</React.Fragment>)}
+              {formOrder(types).map((t) => <React.Fragment key={t}>{t === 'frequency' ? count : t === 'abc' ? <>{before}{after}</> : minutes}</React.Fragment>)}
             </>
           )}
         </>

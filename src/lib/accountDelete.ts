@@ -37,18 +37,26 @@ export function isRecentLoginRequired(e: unknown): boolean {
   return (e as { hint?: unknown } | null | undefined)?.hint === RECENT_LOGIN_HINT;
 }
 
+// Silme geri alınamaz: ikinci doğrulaması olan uzman kodu silmeden ÖNCE girer (ortak sozlesme/uzman-guvenligi.md §1.6)
+export const MFA_HINT = 'mfa_required';
+export const DELETE_CODE = 'Doğrulama uygulamandaki 6 haneli kodu da yaz.';
+export const isCodeRequired = (e: unknown): boolean => (e as { hint?: unknown } | null | undefined)?.hint === MFA_HINT;
+
 export type DeleteOutcome =
   | { kind: 'deleted' }
   | { kind: 'empty' }                           // şifre yazılmadı: hiçbir şey çağrılmaz
   | { kind: 'wrong_password' }                  // silme çağrılmadı
   | { kind: 'reauth' }                          // sunucu yeni giriş istedi: şifre yeniden sorulur
   | { kind: 'signin_error'; error: unknown }    // ağ, deneme sınırı…: silme çağrılmadı
+  | { kind: 'need_code' }                       // ikinci doğrulaması olan hesap: kod girilmeden silme çağrılmaz
+  | { kind: 'code_error'; error: unknown }      // kod yanlış ya da denetlenemedi: silme çağrılmadı
   | { kind: 'delete_error'; error: unknown };
 
 // signIn: şifre doğruysa null, değilse Auth hatası döner (ya da atar). remove: `delete_account()` (hata atar).
 // wrong: hatanın "şifre yanlış" olup olmadığı (lib/authErrors.ts isWrongPassword).
 export async function deleteWithPassword(password: string, deps: {
   signIn: (password: string) => Promise<unknown>;
+  second?: () => Promise<void>;   // ikinci adım (lib/mfa.ts deleteCode): gerekmiyorsa sessiz, kod yoksa mfa_required, yanlışsa hata atar
   remove: () => Promise<void>;
   wrong: (e: unknown) => boolean;
 }): Promise<DeleteOutcome> {
@@ -56,9 +64,11 @@ export async function deleteWithPassword(password: string, deps: {
   let error: unknown;
   try { error = await deps.signIn(password); } catch (e) { error = e; }
   if (error) return deps.wrong(error) ? { kind: 'wrong_password' } : { kind: 'signin_error', error };
+  try { await deps.second?.(); } catch (e) { return isCodeRequired(e) ? { kind: 'need_code' } : { kind: 'code_error', error: e }; }
   try {
     await deps.remove();
   } catch (e) {
+    if (isCodeRequired(e)) return { kind: 'need_code' };
     return isRecentLoginRequired(e) ? { kind: 'reauth' } : { kind: 'delete_error', error: e };
   }
   return { kind: 'deleted' };

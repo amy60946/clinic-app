@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
+import { holdLock } from '../lib/lock';
 import { colors, radius, glass } from '../theme';
 import { abcAudioUrl } from '../lib/clinic';
 import { track } from '../lib/track';
@@ -37,6 +38,7 @@ export default function AbcVoice({ path, durationMs, compact }: { path: string; 
     return <Text style={styles.err}>{compact ? 'Ses kaydı açılamadı.' : 'Ses kaydı açılamadı (paylaşım bitmiş ya da kayıt silinmiş olabilir).'}</Text>;
   }
 
+  useEffect(() => (status.playing ? holdLock() : undefined), [status.playing]);   // dinlerken otomatik kilit çalışmaz
   const total = status.duration > 0 ? status.duration * 1000 : durationMs ?? 0;
   const pos = status.currentTime * 1000;
   const progress = total > 0 ? Math.min(1, pos / total) : 0;

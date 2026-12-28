@@ -5,7 +5,9 @@ import { colors, radius } from '../theme';
 import { supabase } from '../lib/supabase';
 import { authErrorText, isWrongPassword } from '../lib/authErrors';
 import { errorText } from '../lib/errors';
-import { deleteWithPassword, DELETE_PASSWORD_TITLE, WRONG_PASSWORD, REENTER_PASSWORD } from '../lib/accountDelete';
+import { deleteCode, hasTotp, holdMfa, mfaErrorText } from '../lib/mfa';
+import { CodeInput } from './MfaScreens';
+import { deleteWithPassword, DELETE_CODE, DELETE_PASSWORD_TITLE, WRONG_PASSWORD, REENTER_PASSWORD } from '../lib/accountDelete';
 import { useLive } from '../lib/useLive';
 import { Modal } from '../components/KeyboardSpace';
 
@@ -22,17 +24,23 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
   const [round, setRound] = useState(0);   // şifre alanı baştan kurulur (boş, gizli, odakta)
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
+  useEffect(() => (visible ? holdMfa() : undefined), [visible]);   // yeniden giriş oturumu birinci adıma düşürür; kapı pencere kapanınca bakar
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode, codeNow] = useLive('');
+  useEffect(() => { if (visible) { setCode(''); hasTotp().then(setNeedCode, () => {}); } }, [visible]);   // okunamazsa silmeden önce yeniden bakılır
   useEffect(() => { if (visible) { setPassword(''); setNote(null); setBusy(false); } }, [visible]);
 
   const again = (text: string, error = true) => { setPassword(''); setHidden(true); setNote({ text, error }); setRound((r) => r + 1); };
   const submit = async () => {
     const pass = passwordNow();
     if (busyNow() || !pass) return;
+    if (needCode && codeNow().length < 6) return setNote({ text: DELETE_CODE, error: true });
     if (!email) return setNote({ text: 'Hesabının e-postası okunamadı. Çıkış yap, yeniden giriş yap ve tekrar dene.', error: true });
     setBusy(true);
     setNote(null);
     const r = await deleteWithPassword(pass, {
       signIn: async (pw) => (await supabase.auth.signInWithPassword({ email, password: pw })).error,
+      second: () => deleteCode(codeNow()),
       remove: onDelete,
       wrong: isWrongPassword,
     });
@@ -40,6 +48,8 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
     setBusy(false);
     if (r.kind === 'wrong_password') again(WRONG_PASSWORD);
     else if (r.kind === 'reauth') again(REENTER_PASSWORD, false);
+    else if (r.kind === 'need_code') { setNeedCode(true); setCode(''); setNote({ text: DELETE_CODE, error: false }); }
+    else if (r.kind === 'code_error') { setCode(''); setNote({ text: mfaErrorText(r.error), error: true }); }
     else if (r.kind === 'signin_error') setNote({ text: authErrorText(r.error), error: true });
     else if (r.kind === 'delete_error') setNote({ text: `Hesap silinemedi. ${errorText(r.error)}`, error: true });
   };
@@ -62,6 +72,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
               <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.muted} />
             </Pressable>
           </View>
+          {needCode && <CodeInput inset value={code} onChange={(t) => { setCode(t); if (note?.error) setNote(null); }} onDone={submit} />}
           {!!note && <Text style={[styles.note, note.error && { color: colors.danger }]} accessibilityLiveRegion="polite">{note.text}</Text>}
           <View style={styles.row}>
             <Pressable onPress={close} disabled={busy} accessibilityRole="button"

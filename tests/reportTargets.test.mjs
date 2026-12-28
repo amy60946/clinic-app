@@ -107,9 +107,10 @@ test('form değeri', () => {
   for (const x of ['', '-1', '1,25', 'üç', '1000']) assert.equal(parseTarget(x, 'frequency'), null);
 });
 
-test('ana ölçüm: ABC tek başına olay sayısı, süre ve sıklık öne geçer', () => {
+test('ana ölçüm: sıklık > ABC > süre; süre yalnız tek başınayken', () => {
   assert.equal(mainKind(['abc']), 'abc');
-  assert.equal(mainKind(['abc', 'duration']), 'duration');
+  assert.equal(mainKind(['abc', 'duration']), 'abc');
+  assert.equal(mainKind(['duration']), 'duration');
   assert.equal(mainKind(['duration', 'abc', 'frequency']), 'frequency');
 });
 

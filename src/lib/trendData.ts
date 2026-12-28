@@ -1,6 +1,7 @@
 // Davranış trendi (R1) ve seans öncesi hazırlık (R2) için veri (ortak sozlesme/rapor.md §2.2). Aşama 1'de yeni sunucu işlevi
 // yok: bugünkü tablolar, okuma yalnız RLS'in izin verdiği kadar (uzman: etkin paylaşım). Tablo sunucuda yoksa o kısım boş gelir.
 import { supabase } from './supabase';
+import { openFile } from './access';
 import { addDays } from './metrics';
 import type { Completion } from './metrics';
 import { BehaviorsNotInstalled, loadBehaviors, loadIncidents, loadPhases, loadNoneDays, phase2Supported } from './behaviors';
@@ -29,6 +30,7 @@ const notInstalled = <T,>(empty: T) => (e: unknown): T => {
 
 // 26 haftalık veri bir kez okunur; pencere değişince yeniden okunmaz
 export async function loadTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc']): Promise<TrendSource> {
+  await openFile(linkId);   // erişim kaydı: ayrıntı okunmadan önce
   const from = addDays(trendWindow(today, 26).start, -28);   // R2'nin önceki dönemi için biraz daha geri
   const tasksQ = (cols: string) => fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('task_assignments').select(`tasks(${cols})`)
     .eq('child_id', childId).order('task_id').range(a, b));

@@ -32,14 +32,14 @@ function strategyAdvice(resp: PillIncident[], pos: number, n: number, tone: Beha
   if (ok.length >= 2 && ok[0][1].p / ok[0][1].r > ok[ok.length - 1][1].p / ok[ok.length - 1][1].r) {
     const [s, v] = ok[0];
     evaluation.push(`Olumlu tepki en sık ${q(s)} uygulandığında görüldü (${v.r} olayın ${possLoc(v.p)}).`);
-    advice.push(`${q(s)} stratejisini sürdürmeyi aileyle konuşun.`);
+    advice.push(`${q(s)} stratejisini aileyle gözden geçirin.`);
   }
   if (n >= MIN && resp.length < Math.ceil(n / 2)) advice.push('Ebeveynden olaylarda çocuğun tepkisini de işaretlemesini isteyin; stratejinin etkisi buradan görünür.');
   else if (resp.length >= 5 && pos / resp.length < 0.5) advice.push('Olumlu tepki payı yarının altında; seansta stratejileri aileyle gözden geçirin.');
-  if (tone === 'bad' && advice.length < 2) advice.push('Olaylardaki tetikleyicilere bakıp seansta aileyle bir sonraki adımı belirleyin.');
+  if (tone === 'bad' && advice.length < 2) advice.push('Olaylardaki tetikleyicilere bakıp seansta aileyle birlikte gözden geçirin.');
   if (tier !== 'Erken sinyal' && !advice.length) {
     // izleme zaten 4 haftadan uzunsa eksik olan hafta değil, son haftaların olayı ("Eğilim · 11 hafta" yanında çelişiyordu)
-    advice.push(long ? 'Son 4 haftada karşılaştırmaya yetecek kadar olay yok; uzun dönem için rapora bakın.' : 'Eğilim için birkaç hafta daha kayıt gerekiyor; şimdilik sayılar ön bilgi.');
+    advice.push(long ? 'Son 4 haftada karşılaştırmaya yetecek kadar olay yok; uzun dönem için rapora bakın.' : 'Eğilim için birkaç hafta daha kayıt gerekiyor; sayılar şimdilik ilk kayıtların özeti.');
   }
 }
 

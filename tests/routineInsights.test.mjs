@@ -207,8 +207,8 @@ test('onaylanmayanlar: sayım, en çok üç adım, notlar yeniden eskiye', () =>
 
 test('veri süresi etiketi: kart başına hafta ve kademe', async () => {
   const { dataStage, spanWeeks } = await import('../src/lib/dataStage.ts');
-  assert.deepEqual(dataStage(1, 5), { label: 'İlk izlenim', weeks: 1, text: 'İlk izlenim · 1 hafta', early: true });
-  assert.equal(dataStage(3, 5).text, 'Erken sinyal · 3 hafta');
+  assert.deepEqual(dataStage(1, 5), { label: 'İlk izlenim', weeks: 1, text: 'İlk kayıtlar · 1 hafta', early: true });
+  assert.equal(dataStage(3, 5).text, 'İlk kayıtlar · 3 hafta');
   assert.equal(dataStage(8, 5).text, 'Eğilim · 8 hafta');
   assert.equal(dataStage(5, 6).label, 'Erken sinyal');
   assert.equal(spanWeeks('2026-12-01', '2026-12-06', 12), 1);

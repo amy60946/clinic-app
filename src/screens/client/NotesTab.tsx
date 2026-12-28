@@ -3,9 +3,15 @@ import { View, Text, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors } from '../../theme';
 import { Card, Label, Input, Cta, Empty, SmallButton } from '../../components/ui';
 import { Note, listNotes, addNote, deleteNote, listGoals } from '../../lib/clinic';
+import { isAbsent } from '../../lib/probe';
 import type { ClientCtx } from './ClientScreen';
 import { InheritedNotes } from './History';
 import { errorText } from '../../lib/errors';
+import { loadLinkSessions, loadRecords } from '../../lib/sessions';
+import { buildNotesDocument } from '../../lib/notesHtml';
+import { printReport } from '../../lib/printHtml';
+import { reportExport } from '../../lib/access';
+import { track } from '../../lib/track';
 
 // Uzman notları: yalnız klinik ekibi görür; aile görmez. Paylaşım biterse de klinikte kalır.
 export default function NotesTab({ client, me, data }: ClientCtx) {
@@ -60,6 +66,21 @@ function LiveNotes({ client, me }: Pick<ClientCtx, 'client' | 'me'>) {
     { text: 'Sil', style: 'destructive', onPress: () => deleteNote(n.id).then(load).catch((e) => Alert.alert('Silinemedi', errorText(e))) },
   ]);
 
+  // Notların dökümü: notlar + seans notları + davranış hedefleri; aileye giden not ve aile verisi girmez
+  const [printing, setPrinting] = useState(false);
+  const print = async () => {
+    setPrinting(true);
+    try {
+      const [ns, goals, all] = await Promise.all([listNotes(client.link_id), listGoals(client.link_id), loadLinkSessions(client.link_id).catch((e) => { if (isAbsent(e)) return []; throw e; })]);
+      const recs = await loadRecords(all.map((s) => s.id));
+      await reportExport(client.link_id, 'print');
+      track('report.print', { report: 'notes', view: 'u' });
+      await printReport(buildNotesDocument({
+        child: client.child_name, notes: ns, goals, sessions: all.flatMap((s) => (recs[s.id] ? [{ ...recs[s.id], starts_at: s.starts_at }] : [])),
+      }, { clinician: [me.name, me.title].filter(Boolean).join(', '), prepared: new Date().toISOString() }));
+    } catch (e) { Alert.alert('Yazdırılamadı', errorText(e)); } finally { setPrinting(false); }
+  };
+
   return (
     <View>
       <Label>Yeni not</Label>
@@ -67,7 +88,10 @@ function LiveNotes({ client, me }: Pick<ClientCtx, 'client' | 'me'>) {
         <Input value={body} onChangeText={setBody} placeholder="Seans notu, gözlem, müdahale değişikliği (ör. ödül değişti)…" multiline maxLength={4000} />
         <Cta label="Notu kaydet" onPress={save} busy={busy} disabled={!body.trim()} />
       </Card>
-      <Label>{`Notlar (${notes?.length ?? 0})`}</Label>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+        <Label>{`Notlar (${notes?.length ?? 0})`}</Label>
+        <View style={{ marginBottom: 8 }}><SmallButton label="Yazdır / PDF" onPress={print} busy={printing} /></View>
+      </View>
       {!notes ? <ActivityIndicator color={colors.ink} /> : notes.length === 0 ? <Empty text="Henüz not yok." /> : (
         <View style={{ gap: 8 }}>
           {notes.map((n) => (
