@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { ADRES } from '../lib/adresler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass, pageBg } from '../theme';
@@ -43,7 +44,7 @@ function Layout({ title, subtitle, onBack, children }: {
                 </Pressable>
               )}
             </View>
-            <Text style={styles.brand}>Moyo Mercek</Text>
+            <Text style={styles.brand}>Leikki Mercek</Text>
             <Text style={styles.title}>{title}</Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
             <View style={{ gap: 12, marginTop: 24 }}>{children}</View>
@@ -108,8 +109,8 @@ function GoogleMark() {
 const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }) => {
   const who = !email || isHiddenEmail(email) ? 'Seçtiğin hesap' : email;
   return kind === 'parent'
-    ? `${who} Moyo'da ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Moyo Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
-    : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@moyoapp.com.tr adresine yaz.`;
+    ? `${who} Leikki'de ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Leikki Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
+    : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@${ADRES.eposta} adresine yaz.`;
 };
 
 export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {

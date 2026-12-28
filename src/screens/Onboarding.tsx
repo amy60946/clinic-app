@@ -39,7 +39,7 @@ const STEPS: Step[] = [
   { id: 'invite', title: 'Aileyi davet et', line: 'Danışanlar\'da sağ üstteki yuvarlak düğmeye dokun, ebeveynin adını ve e-postasını yaz.', need: 200 },
   { id: 'board', title: 'Kimde ne var?', line: 'Yeni kayıt giren aileler üstte, 7 gündür sessiz kalanlar altta durur.', need: 480 },
   { id: 'routine', title: 'Rutin öner', line: 'Ev Rutinleri\'nde "Aileye öner"e dokun, hazır bir rutin seç.', need: 230 },
-  { id: 'behavior', title: 'Hedef davranış ekle', line: 'Davranışı ve stratejileri yaz, ebeveyn olayları Moyo\'dan bildirsin.', need: 330 },
+  { id: 'behavior', title: 'Hedef davranış ekle', line: 'Davranışı ve stratejileri yaz, ebeveyn olayları Leikki\'den bildirsin.', need: 330 },
   { id: 'session', title: 'Seans planla', line: 'Takvim\'de "+ Seans"a dokun, saati ve istersen ücreti yaz.', need: 300 },
   { id: 'report', title: 'Raporu aileye gönder', line: 'Önce raporu aç ve gözden geçir, sonra "Aileye gönder"e dokun.', need: 520 },
   { id: 'done', title: 'Hazırsın', line: 'Örnek aile Deniz\'le hepsini kendin dene.', need: 310 },
@@ -336,7 +336,7 @@ function AppPanel({ active }: { active: string }) {
   return (
     <Box bg={null} style={styles.appPanel}>
       <View style={[styles.inline, { paddingHorizontal: 8, marginBottom: 10 }]}>
-        <T s={18} w="800" style={{ letterSpacing: -0.3 }}>moyo</T>
+        <T s={18} w="800" style={{ letterSpacing: -0.3 }}>leikki</T>
         <T s={18} w="400">Mercek</T>
       </View>
       {APP_NAV.map(([label, icon, note]) => {
@@ -727,7 +727,7 @@ function SessionScene({ sidebar }: { sidebar: boolean }) {
         <Input value="15:00" />
         <Field>Ücret (TL)</Field>
         <Input value="450" />
-        <T s={12} c={colors.muted}>Aile de Moyo'da görür.</T>
+        <T s={12} c={colors.muted}>Aile de Leikki'de görür.</T>
       </Box>
     </View>
   );
@@ -766,7 +766,7 @@ function ReportScene({ narrow }: { narrow: boolean }) {
       </Box>
       <Label>Raporu aileye gönder</Label>
       <Box style={styles.cardBox}>
-        <T s={13} n={2}>Ailenin Moyo uygulamasına raporun aile sürümü gider.</T>
+        <T s={13} n={2}>Ailenin Leikki uygulamasına raporun aile sürümü gider.</T>
         <View style={{ marginTop: 6 }}><Spot r={14}><Cta label="Aileye gönder" /></Spot></View>
       </Box>
     </>

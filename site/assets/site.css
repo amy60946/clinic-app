@@ -811,7 +811,7 @@ body:has(.mc-bant) .dock { display: none !important; }   /* çerez bandı açık
    yazıyı büyüt"; örnek Atlassian'ın telefondaki ürün videosu) ----------
    ≤ 700 px'te data-clip-m taşıyan kayıt kendi telefon sürümünü ve afişini (.clip-poster-m) kullanır: aynı sahne, aynı ekran düzeni
    (sol menü, başlık, içerik), 900 × 1000 dikey masaüstü çerçevesinde (assets/motion/<ad>-d; yazı 1440 genişliğe göre ~1,6 kat büyük);
-   3. sekmede gerçek Moyo Ebeveyn telefon kaydı (aile-m, telefon oranında). "Örnek veri" rozeti ve duraklat düğmesi görüntünün altındaki
+   3. sekmede gerçek Leikki Ebeveyn telefon kaydı (aile-m, telefon oranında). "Örnek veri" rozeti ve duraklat düğmesi görüntünün altındaki
    34 px şeritte, ekranın yazısına binmez. Masaüstü değişmez. */
 .clip-poster-m { display: none; }
 @media (max-width: 700px) {
@@ -831,7 +831,7 @@ body:has(.mc-bant) .dock { display: none !important; }   /* çerez bandı açık
 }
 
 /* ---------- Moyo ekosistemi geçişleri (23 Kasım 2026, kullanıcı isteği: çatı sayfadaki "Ebeveynler için / Uzmanlar için" gibi
-   Mercek'ten Moyo Ekosistemi'ne ve Moyo Ebeveyn'e) ----------
+   Mercek'ten Leikki Ekosistemi'ne ve Leikki Ebeveyn'e) ----------
    Menünün sonunda ince çizgiyle ayrılmış iki bağlantı; dar ekranın açılır menüsünde ayrı bir grup. */
 .menu nav li.eko-ilk { padding-left: 28px; border-left: 1px solid var(--c-line); }
 .menu nav a.eko-git { color: var(--c-text-2); }

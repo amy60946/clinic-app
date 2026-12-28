@@ -1,13 +1,13 @@
 /* Moyo Ebeveyn tanıtım sayfası: sayfaya özel davranış (m/site.js'in üstüne; site.js Mercek sitesinin kopyasıdır, dokunulmaz).
    Dışarıya hiçbir istek göndermez. 18 Kasım 2026 turu:
-   1. Açılış görseli (tur 3'te tek sürüm): Moyo Ebeveyn ile Moyo Oyun arasındaki ilişkiyi dört vuruşta anlatır (rutini planlarsınız →
+   1. Açılış görseli (tur 3'te tek sürüm): Leikki Ebeveyn ile Leikki Oyun arasındaki ilişkiyi dört vuruşta anlatır (rutini planlarsınız →
       oyunda macera olur → çocuğunuz yapar, oyunda "Yaptım"a dokunur → siz onaylarsınız). Fare üstündeyken ve klavye odağı anlatımdayken durur; duraklat düğmesi
       var; görünmezken çalışmaz. Hareket azaltmada (ya da betik yoksa) "duruk" hâl: dört numara, iki ok, dört satırlık liste.
    2. "Nasıl çalışır": telefonda ve tablette parmakla sağa sola kaydırılır (dikey kaydırma etkilenmez), masaüstünde yatay
       dokunmatik yüzey ve ok tuşları; altta ‹ 2 / 6 › ve dokunmatik cihazda ilk kaydırmaya kadar kısa ipucu.
       19 Kasım QA: sekme çubuğu hiçbir genişlikte taşmaz. Beş sekme adıyla sığıyorsa tam düzen (.tam), sığmıyorsa kısa düzen
       (.kisa: altı eşit numara, etkin adımın adı çubuğun altında); genişlik değişince ve yazı tipi yüklenince yeniden ölçülür.
-   3. "Neden Moyo" (tur 5): ekranın büyütülen şeridi (vurgu kartı) ekrana girince bir kez, ekrandaki yerinden kalkarak büyür.
+   3. "Neden Leikki" (tur 5): ekranın büyütülen şeridi (vurgu kartı) ekrana girince bir kez, ekrandaki yerinden kalkarak büyür.
       Betik yoksa, IntersectionObserver yoksa ya da hareket azaltmada kart baştan yerindedir. */
 (function () {
   'use strict';

@@ -58,7 +58,7 @@ def bas(sinif, title, aciklama, kanonik, og_baslik, og_aciklama, og_tur='website
 <title>{e(title)}</title>
 <meta name="description" content="{e(aciklama)}">
 <link rel="canonical" href="{kanonik}">
-<meta property="og:type" content="{og_tur}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Moyo"><meta property="og:url" content="{kanonik}">
+<meta property="og:type" content="{og_tur}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Leikki"><meta property="og:url" content="{kanonik}">
 <meta property="og:title" content="{e(og_baslik)}"><meta property="og:description" content="{e(og_aciklama)}">
 {SIMGE}{css}
 {ek}</head><body class="sayfa-c beyaz sayfa-k sayfa-b {sinif}">
@@ -193,11 +193,11 @@ def ld_yaz(x):
 
 def kirinti(adimlar):   # arama sonucunda gezinti yolu; sayfadaki b-iz ile aynı sıra
     return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-        {'@type': 'ListItem', 'position': i, 'name': ad, 'item': adres} for i, (ad, adres) in enumerate([('Moyo', f'{KOK}/')] + adimlar, 1)]}
+        {'@type': 'ListItem', 'position': i, 'name': ad, 'item': adres} for i, (ad, adres) in enumerate([('Leikki', f'{KOK}/')] + adimlar, 1)]}
 
 
 SABLON_BOYUT = json.load(open('og/sablon-boyut.json'))
-RSS = '<link rel="alternate" type="application/rss+xml" title="Moyo Blog" href="/blog/feed.xml">\n'
+RSS = '<link rel="alternate" type="application/rss+xml" title="Leikki Blog" href="/blog/feed.xml">\n'
 
 
 def meta(y):
@@ -224,8 +224,8 @@ for y in YAZILAR:
     kanonik = f'{KOK}/blog/{y["slug"]}/'
     ld = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': y['baslik'], 'description': y['ozet'],
           'inLanguage': 'tr-TR', 'datePublished': y.get('tarih', TARIH) + GUN_BASI, 'mainEntityOfPage': kanonik,
-          'author': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/hakkimizda/'},
-          'publisher': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Moyo', 'url': f'{KOK}/'}}
+          'author': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Leikki', 'url': f'{KOK}/hakkimizda/'},
+          'publisher': {'@type': 'Organization', '@id': f'{KOK}/#kurum', 'name': 'Leikki', 'url': f'{KOK}/'}}
     ld['dateModified'] = (y.get('guncelleme') or y.get('tarih', TARIH)) + GUN_BASI
     ld['image'] = [f'{KOK}/c/og/blog-{y["slug"]}.jpg'] + [f'{KOK}/c/img/s-{b["indir"]["dosya"][:-4]}.webp' for b in y['govde'] if 'indir' in b]
     if sira:
@@ -242,9 +242,9 @@ for y in YAZILAR:
     ayni, baska = [x for x in ayni if x not in ilgili], [x for x in baska if x not in ilgili]
     diger = (ilgili + ayni + baska[YAZILAR.index(y) % len(baska):] + baska)[:3]
     kaynak = f'\n    <div class="b-kaynak">{kaynak_blogu(sira)}</div>' if sira else ''
-    moyo = (f'<aside class="b-moyo" aria-label="Moyo\'da"><p class="b-moyo-bas">Moyo\'da</p><p>{e(y["moyo"])}</p></aside>'
+    moyo = (f'<aside class="b-moyo" aria-label="Leikki\'de"><p class="b-moyo-bas">Leikki\'de</p><p>{e(y["moyo"])}</p></aside>'
             if y.get('moyo') else '')   # Aile hayatı yazıları ürünle bağlanmaz (kullanıcı 11 Aralık 2026)
-    sayfa = bas('b-yazi', f'{y["arama"]} | Moyo' if y.get('arama') else f'{y["baslik"]} | Moyo Blog', y['ozet'], kanonik, y['baslik'], y['ozet'], 'article', ek) + f'''<main id="icerik">
+    sayfa = bas('b-yazi', f'{y["arama"]} | Leikki' if y.get('arama') else f'{y["baslik"]} | Leikki Blog', y['ozet'], kanonik, y['baslik'], y['ozet'], 'article', ek) + f'''<main id="icerik">
   <article>
   <header class="k-acilis k-sol b-yazi-bas"><div class="ic b-olcu">
     <nav class="b-iz" aria-label="Konum"><a href="blog.html">Blog</a><span aria-hidden="true">›</span><a href="blog.html#{y["kategori"]}">{e(KAT[y["kategori"]])}</a></nav>
@@ -293,7 +293,7 @@ SUZGEC_JS = '''<script>/* kategori süzgeci: #ebeveyn, #uzman, #oyun; betik yoks
 })();</script>
 '''
 ld = {'@context': 'https://schema.org', '@type': 'Blog', 'name': S['og_baslik'], 'description': S['aciklama'], 'url': S['kanonik'],
-      'inLanguage': 'tr-TR', 'publisher': {'@type': 'Organization', 'name': 'Moyo', 'url': KOK},
+      'inLanguage': 'tr-TR', 'publisher': {'@type': 'Organization', 'name': 'Leikki', 'url': KOK},
       'blogPost': [{'@type': 'BlogPosting', 'headline': y['baslik'], 'url': f'{KOK}/blog/{y["slug"]}/'} for y in YAZILAR]}
 ek = ld_yaz(ld) + ld_yaz(kirinti([('Blog', S['kanonik'])])) + RSS
 liste = bas('b-liste-sayfa', S['title'], S['aciklama'], S['kanonik'], S['og_baslik'], S['og_aciklama'], ek=ek) + f'''<main id="icerik">

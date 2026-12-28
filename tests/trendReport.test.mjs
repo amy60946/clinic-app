@@ -185,7 +185,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   assert.equal(t.strategy.family, '"Önceden 5 dakika uyarısı" uyguladığınız ve tepki işaretlediğiniz 18 olayın 14\'ünde Deniz\'in tepkisi "iyi" ya da "çok iyi" oldu.');
   // alt bilgi (§3.8)
   assert.ok(t.footer.u.startsWith('Ailenin uygulamada bıraktığı kayıtların özetidir; tanı ya da değerlendirme değildir.'));
-  assert.equal(t.footer.a, "Sizin Moyo'da bıraktığınız kayıtların özetidir; tanı ya da değerlendirme değildir.");
+  assert.equal(t.footer.a, "Sizin Leikki'de bıraktığınız kayıtların özetidir; tanı ya da değerlendirme değildir.");
 });
 
 test('§8.1 tam örnek: "Kısaca"da {N} hafta dışında sayı yok, öneri yok', () => {

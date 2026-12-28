@@ -7,7 +7,7 @@
 :root {
   /* --- Renk (8 Aralık 2026, kullanıcı kararı: uygulamanın iOS'taki yeni görünümüyle aynı dil; tek kaynak clinic-app
      docs/tasarim/tanitim-sayfalari-dil.md, Mercek sitesinin site/assets/site.css'iyle aynı değerler). Lacivert ve yeşil çağrı rengi yok;
-     arayüz siyah (#171717) + beyaz + açık gri, renk yalnız veride. Moyo Ebeveyn sayfaları açık açılışlı: üst menü, açılış (.hero, .ph) ve
+     arayüz siyah (#171717) + beyaz + açık gri, renk yalnız veride. Leikki Ebeveyn sayfaları açık açılışlı: üst menü, açılış (.hero, .ph) ve
      açılır menü açık zeminde (aşağıda "açık yüzeyler"); --c-on-dark* değerleri yalnız koyu bantta (.sec-dark) ve alt bilgide beyazdır. --- */
   --c-ink: #171717;
   --c-hero: #F7F7F8;              /* açılış zemini = uygulamanın bg'si */

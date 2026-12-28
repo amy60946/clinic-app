@@ -6,7 +6,7 @@
   var SAYFA = 'cati', DEPO = 'moyo.duzen.v1.' + SAYFA, ADIM = 4;
   var OGELER = [
     ['acilis_baslik', '#acilis h1', 'Ana başlık'],
-    ['acilis_etiket', '#acilis .alt-etiket', '"Moyo Ekosistemi" etiketi'],
+    ['acilis_etiket', '#acilis .alt-etiket', '"Leikki Ekosistemi" etiketi'],
     ['acilis_cumle', '#acilis .alt', 'Başlık altı cümle'],
     ['acilis_dugmeler', '#acilis .dugmeler', 'Açılış düğmeleri'],
     ['acilis_ince', '#acilis .ince', '"14 gün ücretsiz" satırı'],
@@ -41,7 +41,7 @@
     ['alt_satir', '.altb-alt', 'Alt bilgi: telif satırı']
   ];
   var BOLUMLER = [
-    ['bolum_ekosistem', '#hepsi', 'Moyo Ekosistemi'], ['bolum_giris', '#giris', 'Giriş bandı'], ['bolum_nasil', '#nasil', 'Nasıl çalışır'], ['bolum_nasil_dar', '#nasil-k', 'Nasıl çalışır'],
+    ['bolum_ekosistem', '#hepsi', 'Leikki Ekosistemi'], ['bolum_giris', '#giris', 'Giriş bandı'], ['bolum_nasil', '#nasil', 'Nasıl çalışır'], ['bolum_nasil_dar', '#nasil-k', 'Nasıl çalışır'],
     ['bolum_urunler', '#sonraki', 'Ürünler'], ['bolum_guven', '#guven', 'Güven'], ['bolum_sss', '#sss', 'Sorular'], ['bolum_alt', 'footer.altb', 'Alt bilgi']
   ];
   var AD = {}, SEC = {}, els = {}, temel = new WeakMap();

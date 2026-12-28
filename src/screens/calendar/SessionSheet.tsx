@@ -208,7 +208,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
             <View style={[s.card, s.row, { marginTop: 14 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={s.label}>Aile uygulamasında göster</Text>
-                <Text style={s.small}>Tarih, saat, yer ve tür Moyo › Uzmanım'da görünür; ebeveyn hatırlatma alır. Not ve gündem görünmez.</Text>
+                <Text style={s.small}>Tarih, saat, yer ve tür Leikki › Uzmanım'da görünür; ebeveyn hatırlatma alır. Not ve gündem görünmez.</Text>
               </View>
               <Toggle label="Aile uygulamasında göster" value={visible} onChange={setVisible} />
             </View>
@@ -221,7 +221,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
                 maxLength={12} style={s.input} accessibilityLabel="Seans ücreti (TL)" />
               {feeVal === undefined
                 ? <Text style={[s.small, { color: colors.danger, marginTop: 6 }]}>Yalnız rakam yaz (ör. 450 ya da 450,50); en çok 1.000.000 TL.</Text>
-                : <Text style={[s.small, { marginTop: 6 }]}>{visible ? 'Aile de Moyo\'da görür.' : 'Aile bu seansı görmediği için ücreti de görmez.'}{editing?.series_id && fee.trim() !== fee0 ? ' Kaydederken hangi seanslara uygulanacağını seçersin.' : ''}</Text>}
+                : <Text style={[s.small, { marginTop: 6 }]}>{visible ? 'Aile de Leikki\'de görür.' : 'Aile bu seansı görmediği için ücreti de görmez.'}{editing?.series_id && fee.trim() !== fee0 ? ' Kaydederken hangi seanslara uygulanacağını seçersin.' : ''}</Text>}
             </>
           )}
 

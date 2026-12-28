@@ -147,7 +147,7 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
         </View>
       ) : !board ? <ActivityIndicator color={colors.ink} style={{ marginTop: 28 }} /> : !cards.length ? (
         <>
-          <Empty text="Son 4 haftada planlı adım yok. Adımlar, ebeveynin Moyo'da eklediği ya da önerini onayladığı rutinlerden gelir." />
+          <Empty text="Son 4 haftada planlı adım yok. Adımlar, ebeveynin Leikki'de eklediği ya da önerini onayladığı rutinlerden gelir." />
           {!!sampleBtn && <View style={{ alignItems: 'flex-start', marginTop: 10 }}>{sampleBtn}</View>}
         </>
       ) : (

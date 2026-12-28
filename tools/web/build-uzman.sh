@@ -22,12 +22,13 @@ export EXPO_PUBLIC_BUILD_DAY="$(TZ=Europe/Istanbul date +%Y%m%d)"   # hata kayd�
 # Arama motoru için: dil, açıklama ve tek adres (/?kayit, /?kod ve öteki adresler aynı sayfadır)
 node - "$OUT/index.html" <<'SAYFA'
 const fs = require('fs'), f = process.argv[2], s = fs.readFileSync(f, 'utf8');
-const ek = '<meta name="description" content="Moyo Mercek uzman paneline giriş. Ev programını, ailenin davranış kayıtlarını ve seansları tek yerden takip edin." />'
+const ek = '<meta name="description" content="Leikki Mercek uzman paneline giriş. Ev programını, ailenin davranış kayıtlarını ve seansları tek yerden takip edin." />'
   + '<link rel="canonical" href="https://uzman.moyoapp.com.tr/" />';
 const y = s.replace('<html lang="en">', '<html lang="tr">').replace('</head>', ek + '</head>');
 if (!y.includes('<html lang="tr">') || !y.includes(ek)) { console.error('index.html beklenen biçimde değil: dil ya da açıklama eklenemedi'); process.exit(1); }
 fs.writeFileSync(f, y);
 SAYFA
+node "$(dirname "$0")/adres.mjs" "$OUT/index.html"   # src/lib/adresler.ts
 SB="${EXPO_PUBLIC_SUPABASE_URL%/}"; SBW="wss://${SB#https://}"
 cat > "$OUT/_headers" <<BASLIK
 /*

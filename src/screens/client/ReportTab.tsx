@@ -281,8 +281,8 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
               <Card style={{ gap: 12 }}>
                 <Text style={styles.body}>
                   {v2
-                    ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
-                    : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
+                    ? 'Ailenin Leikki uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
+                    : 'Ailenin Leikki uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
                 <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !t || halted} />
                 <Text style={styles.small}>{data.sample ? 'Örnek ailede rapor gönderilmez.' : 'Önce ailenin göreceği rapor açılır, oradan gönderirsin.'}</Text>

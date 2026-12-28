@@ -10,14 +10,14 @@
 |---|---|
 | Üst etiket | DEHB · Otizm · Davranışsal zorluklar |
 | H1 | **Düzenli alışkanlıklar ve sakin günler için ebeveyn, çocuk ve uzman platformu** |
-| Alt başlık | **Çocuk büyütmek imece işidir. Moyo; evde sizi, oyunda çocuğunuzu, seansta uzmanınızı aynı rutinde buluşturur.** |
+| Alt başlık | **Çocuk büyütmek imece işidir. Leikki; evde sizi, oyunda çocuğunuzu, seansta uzmanınızı aynı rutinde buluşturur.** |
 | Giriş satırı başlığı | **Bugün evde başlayın, istediğinizde uzmanınızı katın** |
 | 1 | **Evde başlayın:** Rutini siz kurarsınız, çocuğunuz oyunda adım adım yapar. |
 | 2 | **Bilgiyle destekleyin:** Uzmanınızın gönderdiği kısa eğitimlerle davranışları anlamayı ve evde neler yapabileceğinizi öğrenirsiniz. |
 | 3 | **Uzmanınızı dahil edin:** İzninizle, zaten çalıştığınız uzman seanslar arasındaki günleri de görür. |
-| Moyo Ebeveyn | Etiket: Moyo Ebeveyn · telefonunuzda. Başlık: **Her gün aynı saatte, aynı sırayla.** Metin: Sabah, akşam ve okul hazırlığı rutinini yaşa uygun hazır listelerden bir kez kurarsınız; her gün çocuğunuzun oyununa gelir. Gün içinde ona destek olur, zorlandığı anları kısa bir davranış kaydıyla not eder, günü, haftayı ve ayı tek yerden görürsünüz. |
-| Moyo Oyun | Etiket: Moyo Oyun · çocuğunuzun tabletinde. Başlık: **Hatırlatma oyundan gelir, onay sizden.** Metin: Çocuğunuz bugünkü rutinini oyunda adım adım görür; dostu Okti ona eşlik eder. Reklam, satın alma ve çocuk hesabı yok. Liste: (1) Çocuğunuz işi bitirince oyunda "Yaptım"a dokunur. (2) Telefonunuza bildirim gelir: "Nazlı, 'Diş fırçalama'yı bitirdi." Tek dokunuşla onaylarsınız. (3) Onayınızla çocuğunuz İnci toplar, Okti büyür; İncileri sizin belirlediğiniz ödüllerle değiştirebilir. |
-| Moyo Mercek | Etiket: Moyo Mercek · uzmanınızın panelinde. Başlık: **Zaten çalıştığınız uzman, seanslar arasını da görsün.** Metin: Uzmanınız davet gönderir, siz onaylarsınız; o andan sonra evdeki rutinleri, davranış kayıtlarını ve eğitimdeki ilerlemeyi görür, bir sonraki seansa bu kayıtlarla hazırlanır. Paylaşımı istediğiniz an durdurursunuz; Moyo size uzman önermez. |
+| Leikki Ebeveyn | Etiket: Leikki Ebeveyn · telefonunuzda. Başlık: **Her gün aynı saatte, aynı sırayla.** Metin: Sabah, akşam ve okul hazırlığı rutinini yaşa uygun hazır listelerden bir kez kurarsınız; her gün çocuğunuzun oyununa gelir. Gün içinde ona destek olur, zorlandığı anları kısa bir davranış kaydıyla not eder, günü, haftayı ve ayı tek yerden görürsünüz. |
+| Leikki Oyun | Etiket: Leikki Oyun · çocuğunuzun tabletinde. Başlık: **Hatırlatma oyundan gelir, onay sizden.** Metin: Çocuğunuz bugünkü rutinini oyunda adım adım görür; dostu Okti ona eşlik eder. Reklam, satın alma ve çocuk hesabı yok. Liste: (1) Çocuğunuz işi bitirince oyunda "Yaptım"a dokunur. (2) Telefonunuza bildirim gelir: "Nazlı, 'Diş fırçalama'yı bitirdi." Tek dokunuşla onaylarsınız. (3) Onayınızla çocuğunuz İnci toplar, Okti büyür; İncileri sizin belirlediğiniz ödüllerle değiştirebilir. |
+| Leikki Mercek | Etiket: Leikki Mercek · uzmanınızın panelinde. Başlık: **Zaten çalıştığınız uzman, seanslar arasını da görsün.** Metin: Uzmanınız davet gönderir, siz onaylarsınız; o andan sonra evdeki rutinleri, davranış kayıtlarını ve eğitimdeki ilerlemeyi görür, bir sonraki seansa bu kayıtlarla hazırlanır. Paylaşımı istediğiniz an durdurursunuz; Leikki size uzman önermez. |
 | Hepsi birlikte | Başlık: **Uzmanın önerisi, yarının rutini.** Adımlar: Uzmanınız eğitim gönderir, rutin önerir. → Siz eğitimi okur, rutini eklersiniz. → Çocuğunuz oyunda yapar, "Yaptım"a dokunur. → Siz onaylar, zorlanılan anı kaydedersiniz. → Uzmanınız evdeki haftayı görür, seansa hazırlanır. → Eklediğiniz yeni öneri ertesi gün oyunda. Kapanış: **Böylece seansta konuşulan seansta kalmaz; eklediğiniz her öneri ertesi gün evde, oyunda devam eder.** |
 
 İlk beş ilke (ayrıntı §4): (1) okuma kolaylığı (kısa, tanıdık Türkçe; "ekosistem" yok), (2) somut sahne ve görsel (sonucu değil süreci gösterir), (3) ikinci kişi, şimdiki zaman, süreç canlandırma ("siz kurarsınız, çocuğunuz yapar"), (4) korku ve kayıp yerine güvence ve yapabilirlik, (5) kontrol sizde ve tek cümlelik "neden".
@@ -79,7 +79,7 @@
 | "tamamlanınca telefonunuza bildirim gelir, bir dokunuşla onaylarsınız" (Ebeveyn adımında) | Nasıl yapılır dili; kimin neyi nerede tamamladığı belirsiz | Oyun adımındaki 3 maddelik döngü listesi |
 | "Hatırlatmayı biz yapalım, siz çocuğunuzla ilişkinize odaklanın!" | Joon çevirisi; ilişki sonucu ima ediyor | "Hatırlatma oyundan gelir, onay sizden." |
 | "Sizi anlayan uzmanınızla çalışın" | Joon'un "coach that gets you" çevirisi; uzman verdiğimizi düşündürüyor (§6.1) | "Zaten çalıştığınız uzman, seanslar arasını da görsün." |
-| "Moyo ekosistemi" (sekme adı) | "ekosistem" | "Moyo nasıl çalışır" ya da "Hepsi birlikte" |
+| "Leikki ekosistemi" (sekme adı) | "ekosistem" | "Leikki nasıl çalışır" ya da "Hepsi birlikte" |
 | "Sürekli değişen ebeveynlik zorlukları için esnek bir destek sistemi" | Joon'dan çeviri, soyut | §5b giriş satırı |
 
 ---
@@ -116,7 +116,7 @@
 
 **Alt başlık (Türk kültürüne uygun üç seçenek)**
 
-1. ★ **İmece:** "Çocuk büyütmek imece işidir. Moyo; evde sizi, oyunda çocuğunuzu, seansta uzmanınızı aynı rutinde buluşturur."
+1. ★ **İmece:** "Çocuk büyütmek imece işidir. Leikki; evde sizi, oyunda çocuğunuzu, seansta uzmanınızı aynı rutinde buluşturur."
    Gerekçe: "köy" fikrinin yerli karşılığı (imece köyün ortak işidir); ilk cümle kısa ve tanıdık, ikincisi hemen somut. Bayağılık riski düşük çünkü duygusal sıfat yok.
 2. **El birliği:** "Evde, oyunda ve seansta el birliği. Siz rutini kurarsınız, çocuğunuz oyunda yapar, uzmanınız izninizle seanslar arasını görür."
    Gerekçe: en somut ve en "kim ne yapar" seçeneği; atasözü taşımadığı için hiç bayağı durmaz. H1 B ile kullanılırsa tekrar olur, H1 A ile iyi gider.
@@ -138,7 +138,7 @@
 
 ### (c) Moyo Ebeveyn adımı
 
-- ★ **A** · Etiket: **Moyo Ebeveyn · telefonunuzda** · Başlık: **"Her gün aynı saatte, aynı sırayla."**
+- ★ **A** · Etiket: **Leikki Ebeveyn · telefonunuzda** · Başlık: **"Her gün aynı saatte, aynı sırayla."**
   Metin: "Sabah, akşam ve okul hazırlığı rutinini yaşa uygun hazır listelerden bir kez kurarsınız; her gün çocuğunuzun oyununa gelir. Gün içinde ona destek olur, zorlandığı anları kısa bir davranış kaydıyla not eder, günü, haftayı ve ayı tek yerden görürsünüz."
   Gerekçe: alışkanlık faydası ürünün yaptığı şey olarak (izinli kalıp); ebeveynin rolü onaydan geniş (kurar, destekler, not eder, izler).
 - **B** · Etiket aynı · Başlık: **"Hatırlatmayı rutine bırakın."**
@@ -147,7 +147,7 @@
 
 ### (d) Moyo Oyun adımı
 
-- ★ **A** · Etiket: **Moyo Oyun · çocuğunuzun tabletinde** · Başlık: **"Hatırlatma oyundan gelir, onay sizden."**
+- ★ **A** · Etiket: **Leikki Oyun · çocuğunuzun tabletinde** · Başlık: **"Hatırlatma oyundan gelir, onay sizden."**
   Metin: "Çocuğunuz bugünkü rutinini oyunda adım adım görür; dostu Okti ona eşlik eder. Reklam, satın alma ve çocuk hesabı yok."
   Liste:
   1. Çocuğunuz işi bitirince oyunda **"Yaptım"**a dokunur.
@@ -161,8 +161,8 @@
 
 ### (e) Moyo Mercek adımı
 
-- ★ **A** · Etiket: **Moyo Mercek · uzmanınızın panelinde** · Başlık: **"Zaten çalıştığınız uzman, seanslar arasını da görsün."**
-  Metin: "Uzmanınız davet gönderir, siz onaylarsınız; o andan sonra evdeki rutinleri, davranış kayıtlarını ve eğitimdeki ilerlemeyi görür, bir sonraki seansa bu kayıtlarla hazırlanır. Paylaşımı istediğiniz an durdurursunuz; Moyo size uzman önermez."
+- ★ **A** · Etiket: **Leikki Mercek · uzmanınızın panelinde** · Başlık: **"Zaten çalıştığınız uzman, seanslar arasını da görsün."**
+  Metin: "Uzmanınız davet gönderir, siz onaylarsınız; o andan sonra evdeki rutinleri, davranış kayıtlarını ve eğitimdeki ilerlemeyi görür, bir sonraki seansa bu kayıtlarla hazırlanır. Paylaşımı istediğiniz an durdurursunuz; Leikki size uzman önermez."
   Gerekçe: "zaten çalıştığınız" eşleştirme beklentisini baştan keser (§6.1); rıza ve geri alma aynı yerde; akış gerçek (`akislar.md` 10–13: davet uzmandan, onay aileden).
 - **B** · Etiket aynı · Başlık: **"Seans biter, hafta devam eder. Uzmanınız ikisini de görsün."**
   Metin: "İzninizle, birlikte çalıştığınız uzman evde olanları seanstan önce görür; size ebeveyn eğitimi gönderir, rutin önerir. Öneriyi eklemek de paylaşımı durdurmak da sizin kararınız."

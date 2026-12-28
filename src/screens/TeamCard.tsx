@@ -26,7 +26,7 @@ export function PersonalCodeCard({ compact }: { compact?: boolean }) {
   const share = async () => {
     if (!code) return;
     track('team.code_copy', { share: true });
-    const message = `Moyo Mercek kişisel uzman kodum: ${code}\nKlinik sahibi Hesap › Klinik ve ekip › "Uzman ekle"ye yazınca ben onaylarım.`;
+    const message = `Leikki Mercek kişisel uzman kodum: ${code}\nKlinik sahibi Hesap › Klinik ve ekip › "Uzman ekle"ye yazınca ben onaylarım.`;
     if (Platform.OS === 'web') await navigator.share({ text: message }).catch(() => {});
     else await Share.share({ message }).catch(() => {});
   };

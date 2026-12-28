@@ -253,7 +253,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
   const weekly = hasComparison(t);
   const undefinedN = t.behaviors.filter((c) => !c.definition).length;
   const measure: string[] = [
-    'Kayıtları ebeveyn evde, Moyo uygulamasında tutar. Hedef davranışı, kayıt türünü ve strateji listesini uzman tanımlar.',
+    'Kayıtları ebeveyn evde, Leikki uygulamasında tutar. Hedef davranışı, kayıt türünü ve strateji listesini uzman tanımlar.',
     'Tek gözlemci vardır: ikinci bir gözlemcinin kaydı olmadığı için gözlemciler arası uyum hesaplanamaz [1].',
     'Uygulanan strateji ve çocuğun tepkisi ebeveynin beyanıdır; stratejinin plana uygun uygulandığı gözlenmedi.',
     'Ebeveynin uygulamada hiç işlem yapmadığı gün ya da hafta kayıtsızdır, hedef davranış hesabına girmez. İşlem yapıp olay yazmadığı gün 0 olay sayılır; aile yazmayı unutmuş olabilir. "Bugün olmadı" işareti bu belirsizliği giderir.',
@@ -261,7 +261,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Davranışın şiddeti ve zarar verip vermediği kaydedilmez; seansta ayrıca sorulmalıdır.',
     ...(undefinedN ? [`${cap(cnt(undefinedN))} hedef davranışın gözlenebilir tanımı yazılmamış; o davranışlarda neyin olay sayıldığı aileye göre değişebilir.`] : []),
   ];
-  const change = 'Değişim yazılması ("düştü", "çıktı", "kısaldı", "uzadı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 yüzde puan. Yüzde puan iki oranın farkıdır: %30\'dan %40\'a çıkış 10 yüzde puandır. Bu eşikler Moyo\'nun okuma kuralıdır, norm değildir.';
+  const change = 'Değişim yazılması ("düştü", "çıktı", "kısaldı", "uzadı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 yüzde puan. Yüzde puan iki oranın farkıdır: %30\'dan %40\'a çıkış 10 yüzde puandır. Bu eşikler Leikki\'nin okuma kuralıdır, norm değildir.';
   const read: string[] = weekly ? [
     'Haftalık değer: sıklık türünde sayıların toplamı, ABC türünde olay sayısı, süre türünde olay başına sürenin ortancası. Hafta pazartesi başlar. Ortanca, değerler sıralandığında ortada kalan değerdir.',
     change,
@@ -270,7 +270,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Değişim ölçütü (CDC, muhafazakâr çift ölçüt): sonraki dönemin haftaları, önceki dönemin ortalama ve eğilim çizgilerinin 0,25 standart sapma ötesiyle karşılaştırılır; gereken hafta sayısı binom testinden gelir [5].',
   ] : [
     ...(routineComparison(t) ? [change] : []),
-    'Hedef davranışlarda kayıt kısaysa ölçümler tek tek gösterilir, önce ile sonra karşılaştırılmaz. Bir evrede en az 3, tercihen 5 ve üstü ölçüm gerekir [1]; Moyo haftalık karşılaştırmayı 6 haftalık kayıtla açar.',
+    'Hedef davranışlarda kayıt kısaysa ölçümler tek tek gösterilir, önce ile sonra karşılaştırılmaz. Bir evrede en az 3, tercihen 5 ve üstü ölçüm gerekir [1]; Leikki haftalık karşılaştırmayı 6 haftalık kayıtla açar.',
     'Ortanca ve aralık yalnız kayıtlı gün ya da haftalardan hesaplanır; bugün sayılmaz.',
   ];
   const limits: string[] = [

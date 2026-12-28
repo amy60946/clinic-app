@@ -10,10 +10,10 @@ export function deleteAccountText(kind: DeleteCase, familyKeeps: boolean): strin
   if (kind === 'owner') return 'Klinik kalır; sahiplik ekibin en eski üyesine geçer. Kliniğe ait kayıtlar klinikte kalır. Yalnız senin hesabın silinir. Bu işlem geri alınamaz.';
   if (kind === 'member') return 'Yalnız senin hesabın silinir. Kliniğe ait kayıtlar klinikte kalır. Bu işlem geri alınamaz.';
   if (!familyKeeps) {
-    return 'Kliniğin ve içindeki her şey silinir: danışan paylaşımları, notlar, davranış hedefleri, haftalık değerlendirmeler, rutin ve adım önerileri, davetler ve üyelik kaydı. Ailelerin Moyo\'daki kendi verileri silinmez; yalnız seninle paylaşımları biter. Saklaman gereken kayıtları önce yazdır.' + END;
+    return 'Kliniğin ve içindeki her şey silinir: danışan paylaşımları, notlar, davranış hedefleri, haftalık değerlendirmeler, rutin ve adım önerileri, davetler ve üyelik kaydı. Ailelerin Leikki\'deki kendi verileri silinmez; yalnız seninle paylaşımları biter. Saklaman gereken kayıtları önce yazdır.' + END;
   }
   return 'Kliniğin ve içindeki her şey silinir: danışan paylaşımları, notlar, davranış hedefleri, değerlendirmeler, rutin ve adım önerileri, hedef davranışlar, davetler ve üyelik kaydı.'
-    + ' Ailelerin Moyo\'daki kendi verileri silinmez; yalnız seninle paylaşımları biter.'
+    + ' Ailelerin Leikki\'deki kendi verileri silinmez; yalnız seninle paylaşımları biter.'
     + ' Ailenin hedef davranışlara bildirdiği olaylar (davranışın adıyla) ailede kalır; sen ve kliniğin bunlara artık erişemezsiniz.'
     + ' Kayıtların, ailenin izniyle sonraki uzmana aktarımı da sona erer.'
     + ' Mevzuatın sana yüklediği kayıt saklama yükümlülüğü sende; saklaman gereken kayıtları silmeden önce rapordan PDF olarak kaydet ya da yazdır.' + END;

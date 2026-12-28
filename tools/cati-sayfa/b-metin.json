@@ -1,17 +1,17 @@
 {
-  "_not": "Blog (10 Aralık 2026, kullanıcı isteği: üç ürünün kitlesine günlük dille, kaynaklı bilgilendirici yazılar). Derleme: python3 yap_b.py. Kaynaklar k-metin.json 'kaynaklar'dan okunur; [[Anahtar]] numaralı atıf olur. Kurallar ortak hukuk/45: sağlık iddiası, tanı adı, uydurma sayı, çocuğa doğrudan çağrı yok; araştırma genel bilgi olarak, Moyo'nun etkisi olarak değil.",
+  "_not": "Blog (10 Aralık 2026, kullanıcı isteği: üç ürünün kitlesine günlük dille, kaynaklı bilgilendirici yazılar). Derleme: python3 yap_b.py. Kaynaklar k-metin.json 'kaynaklar'dan okunur; [[Anahtar]] numaralı atıf olur. Kurallar ortak hukuk/45: sağlık iddiası, tanı adı, uydurma sayı, çocuğa doğrudan çağrı yok; araştırma genel bilgi olarak, Leikki'nin etkisi olarak değil.",
   "sayfa": {
-    "title": "Blog | Moyo",
+    "title": "Blog | Leikki",
     "aciklama": "Rutinler, uyku, ekran, sofra ve evdeki takip üzerine kısa, kaynaklı yazılar: ebeveynler, uzmanlar ve oyunla ilgilenen aileler için.",
-    "og_baslik": "Moyo Blog",
+    "og_baslik": "Leikki Blog",
     "og_aciklama": "Rutinler, uyku, ekran, sofra ve evdeki takip üzerine kısa, kaynaklı yazılar.",
     "kanonik": "https://moyoapp.com.tr/blog/",
-    "etiket": "Moyo Blog",
+    "etiket": "Leikki Blog",
     "h1": "Evde küçük adımlar, kaynaklı bilgiler",
     "giris": "Rutinler, sorumluluklar, uyku, ekran ve aile hayatı üzerine kısa yazılar. Araştırmalara dayandığımız yerde kaynağı yazıyoruz.",
     "hepsi": "Hepsi",
     "bilgi": "Yazılar genel bilgilendirmedir; mesleki değerlendirmenin yerini tutmaz.",
-    "kapanis": "Moyo bir takip aracıdır; sağlık hizmeti sunmaz, tanı koymaz.",
+    "kapanis": "Leikki bir takip aracıdır; sağlık hizmeti sunmaz, tanı koymaz.",
     "geri": "Bütün yazılar",
     "diger": "Diğer yazılar",
     "dk": "dk okuma",
@@ -27,23 +27,23 @@
   },
   "yazilar": [
     {
-      "slug": "moyo-nedir",
+      "slug": "leikki-nedir",
       "kategori": "ebeveyn",
       "tarih": "2026-12-22",
-      "baslik": "Moyo nedir? Kimler için, nasıl çalışır, ücreti var mı?",
-      "ozet": "Moyo, çocuğun günlük rutinini oyuna bağlayan üç uygulamadır. Ne yaptığı, ne yapmadığı, ücreti ve gizliliği tek sayfada.",
+      "baslik": "Leikki nedir? Kimler için, nasıl çalışır, ücreti var mı?",
+      "ozet": "Leikki, çocuğun günlük rutinini oyuna bağlayan üç uygulamadır. Ne yaptığı, ne yapmadığı, ücreti ve gizliliği tek sayfada.",
       "govde": [
         {
-          "p": "Moyo, çocuğun günlük rutinini planlamak ve zorlandığı anları kaydetmek için hazırlanmış, birbirine bağlı üç Türkçe uygulamadır. Ebeveyn rutini Moyo Ebeveyn'de planlar. Çocuk adımı gerçek hayatta yapar, Moyo Oyun'da işaretler. Aile isterse kayıtlarını kendi uzmanıyla paylaşır. Moyo Oyun 6–12 yaş için tasarlandı; Moyo Ebeveyn'i yetişkinler kullanır."
+          "p": "Leikki, çocuğun günlük rutinini planlamak ve zorlandığı anları kaydetmek için hazırlanmış, birbirine bağlı üç Türkçe uygulamadır. Ebeveyn rutini Leikki Ebeveyn'de planlar. Çocuk adımı gerçek hayatta yapar, Leikki Oyun'da işaretler. Aile isterse kayıtlarını kendi uzmanıyla paylaşır. Leikki Oyun 6–12 yaş için tasarlandı; Leikki Ebeveyn'i yetişkinler kullanır."
         },
         {
           "h2": "Üç uygulama ne iş yapar?"
         },
         {
           "liste": [
-            "Moyo Ebeveyn: ebeveyn rutini ve saatlerini planlar, yapılan adımı onaylar, zor anı kısaca kaydeder, haftalık ilerlemeyi görür.",
-            "Moyo Oyun: rutinin her adımını çocuğa küçük bir macera olarak hatırlatır. Tek oyunculudur.",
-            "Moyo Uzman: ailenin çalıştığı uzman içindir ve isteğe bağlıdır. Uzman yalnız ebeveynin paylaştığı kayıtları okur, rutin önerir, rapor gönderir."
+            "Leikki Ebeveyn: ebeveyn rutini ve saatlerini planlar, yapılan adımı onaylar, zor anı kısaca kaydeder, haftalık ilerlemeyi görür.",
+            "Leikki Oyun: rutinin her adımını çocuğa küçük bir macera olarak hatırlatır. Tek oyunculudur.",
+            "Leikki Uzman: ailenin çalıştığı uzman içindir ve isteğe bağlıdır. Uzman yalnız ebeveynin paylaştığı kayıtları okur, rutin önerir, rapor gönderir."
           ]
         },
         {
@@ -56,7 +56,7 @@
           "h2": "Ücreti var mı?"
         },
         {
-          "p": "Moyo Ebeveyn ve Moyo Oyun ücretsizdir. Abonelik, uygulama içi satın alma ve reklam yoktur. Uzman uygulaması 3 aileye kadar ücretsizdir, daha fazla aile için uzmanın aldığı ücretli paketler vardır."
+          "p": "Leikki Ebeveyn ve Leikki Oyun ücretsizdir. Abonelik, uygulama içi satın alma ve reklam yoktur. Uzman uygulaması 3 aileye kadar ücretsizdir, daha fazla aile için uzmanın aldığı ücretli paketler vardır."
         },
         {
           "h2": "Uzman olmadan kullanılır mı?"
@@ -76,19 +76,19 @@
           ]
         },
         {
-          "h2": "Moyo ne değildir?"
+          "h2": "Leikki ne değildir?"
         },
         {
-          "p": "Moyo bir takip aracıdır. Sağlık hizmeti sunmaz, tanı koymaz. Moyo'nun kendisi üzerine yapılmış bir araştırma henüz yoktur. Hakkımızda sayfasında anılan çalışmalar aile rutinleri ve kayıt tutma gibi genel yöntemler hakkındadır."
+          "p": "Leikki bir takip aracıdır. Sağlık hizmeti sunmaz, tanı koymaz. Leikki'nin kendisi üzerine yapılmış bir araştırma henüz yoktur. Hakkımızda sayfasında anılan çalışmalar aile rutinleri ve kayıt tutma gibi genel yöntemler hakkındadır."
         },
         {
-          "h2": "Hangi Moyo?"
+          "h2": "Hangi Leikki?"
         },
         {
-          "p": "Moyo adını kullanan başka şirketler ve uygulamalar da var. Bu sayfadaki Moyo, moyoapp.com.tr adresindeki çocuk rutini ve davranış takibi uygulamalarıdır; ötekilerle ilgisi yoktur."
+          "p": "Leikki adını kullanan başka şirketler ve uygulamalar da var. Bu sayfadaki Leikki, moyoapp.com.tr adresindeki çocuk rutini ve davranış takibi uygulamalarıdır; ötekilerle ilgisi yoktur."
         }
       ],
-      "moyo": "Moyo Ebeveyn tarayıcıdan ebeveyn.moyoapp.com.tr adresinde açılır. Moyo Oyun'un güncel indirme bilgisi moyoapp.com.tr/oyun/indir sayfasındadır. Sorularınızı moyoapp.com.tr/destek üzerinden yazabilirsiniz."
+      "moyo": "Leikki Ebeveyn tarayıcıdan ebeveyn.moyoapp.com.tr adresinde açılır. Leikki Oyun'un güncel indirme bilgisi moyoapp.com.tr/oyun/indir sayfasındadır. Sorularınızı moyoapp.com.tr/destek üzerinden yazabilirsiniz."
     },
     {
       "slug": "cocuk-rutin-uygulamasi-secmek",
@@ -98,7 +98,7 @@
       "ozet": "Görev ve ödül uygulamaları birbirine benzer görünür. İndirmeden önce sekiz soruyla hangisinin evinize uyduğunu görebilirsiniz.",
       "govde": [
         {
-          "p": "Çocuk için rutin uygulaması seçerken önce üç şeye bakın: adımı kim onaylıyor, uygulamada reklam ya da satın alma var mı ve çocuğun hangi bilgisi isteniyor. Bu üçü içinize sinmiyorsa öteki özelliklerin önemi azalır. Aşağıdaki liste hangi uygulamaya bakarsanız bakın işe yarar. Bu yazıyı bir rutin uygulaması olan Moyo'nun ekibi hazırladı, okurken bunu aklınızda tutun."
+          "p": "Çocuk için rutin uygulaması seçerken önce üç şeye bakın: adımı kim onaylıyor, uygulamada reklam ya da satın alma var mı ve çocuğun hangi bilgisi isteniyor. Bu üçü içinize sinmiyorsa öteki özelliklerin önemi azalır. Aşağıdaki liste hangi uygulamaya bakarsanız bakın işe yarar. Bu yazıyı bir rutin uygulaması olan Leikki'nin ekibi hazırladı, okurken bunu aklınızda tutun."
         },
         {
           "h2": "1. İş gerçek hayatta mı bitiyor?"
@@ -159,10 +159,10 @@
           "p": "Tek bir rutin ve üç adımla başlayın. Hafta sonunda kendinize iki soru sorun: Daha az mı hatırlattım? Çocuğum adımları biliyor mu? Yanıt hayırsa önce adımları küçültün, uygulamayı sonra değiştirin."
         },
         {
-          "p": "Bizim uygulamalarımızı merak ediyorsanız: {{moyo-nedir|Moyo nedir?}}"
+          "p": "Bizim uygulamalarımızı merak ediyorsanız: {{leikki-nedir|Leikki nedir?}}"
         }
       ],
-      "moyo": "Moyo'da adımı ebeveyn onaylar, ödülü ebeveyn belirler. Reklam ve uygulama içi satın alma yoktur, çocuğa ayrı hesap açılmaz. Zor anlar için kısa kayıt tutulur."
+      "moyo": "Leikki'de adımı ebeveyn onaylar, ödülü ebeveyn belirler. Reklam ve uygulama içi satın alma yoktur, çocuğa ayrı hesap açılmaz. Zor anlar için kısa kayıt tutulur."
     },
     {
       "slug": "rutin-cizelgesi-mi-uygulama-mi",
@@ -226,7 +226,7 @@
           "p": "Düzenli aile rutinleri çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]. Araştırmalarda öne çıkan rutinin düzenli tekrarıdır; bu çalışmalar kâğıt ile uygulamayı karşılaştırmaz. Sürdürebileceğiniz yolu seçin. Kâğıtla başlayıp ihtiyaç doğunca uygulamaya geçmek de olur."
         }
       ],
-      "moyo": "Uygulamayı seçerseniz Moyo Ebeveyn'de aynı adımları gün ve saatiyle planlarsınız, hatırlatmayı Moyo Oyun yapar. Eşiniz de aynı aileden yönetebilir.",
+      "moyo": "Uygulamayı seçerseniz Leikki Ebeveyn'de aynı adımları gün ve saatiyle planlarsınız, hatırlatmayı Leikki Oyun yapar. Eşiniz de aynı aileden yönetebilir.",
       "ilgili": [
         "cocuk-rutin-tablosu",
         "cocuk-rutin-uygulamasi-secmek",
@@ -241,7 +241,7 @@
       "ozet": "Mesajlaşma, form ya da özel platform: aileyle çalışan uzmanın seanslar arası takip aracını seçerken bakabileceği yedi nokta.",
       "govde": [
         {
-          "p": "Ev programını takip edecek araçta üç şey belirleyicidir: ailenin gün içinde birkaç dokunuşla kayıt tutabilmesi, kaydın yalnız ebeveynin izniyle size açılması ve seans öncesinde özetin hazır olması. Bu yazıyı bu alanda bir araç geliştiren Moyo ekibi hazırladı. Sorular mesajlaşma, paylaşılan tablo ya da özel platform için aynıdır."
+          "p": "Ev programını takip edecek araçta üç şey belirleyicidir: ailenin gün içinde birkaç dokunuşla kayıt tutabilmesi, kaydın yalnız ebeveynin izniyle size açılması ve seans öncesinde özetin hazır olması. Bu yazıyı bu alanda bir araç geliştiren Leikki ekibi hazırladı. Sorular mesajlaşma, paylaşılan tablo ya da özel platform için aynıdır."
         },
         {
           "h2": "Neden ayrı bir araç?"
@@ -276,7 +276,7 @@
           "p": "Bir aileyle, tek rutin ve tek hedef davranışla iki hafta deneyin. Aile kaç gün kayıt tuttu, siz seansa hazırlanırken ne kadar zaman ayırdınız? Kararı bu iki sayıya bakarak verin."
         }
       ],
-      "moyo": "Moyo Mercek'te ev rutinleri, ebeveynin davranış kayıtları, seanslar ve raporlar tek paneldedir. Aile kayıtları yalnız ebeveynin izniyle görünür. Moyo Mercek 3 aileye kadar ücretsizdir; güncel paketler mercek.moyoapp.com.tr/fiyat sayfasındadır.",
+      "moyo": "Leikki Mercek'te ev rutinleri, ebeveynin davranış kayıtları, seanslar ve raporlar tek paneldedir. Aile kayıtları yalnız ebeveynin izniyle görünür. Leikki Mercek 3 aileye kadar ücretsizdir; güncel paketler mercek.moyoapp.com.tr/fiyat sayfasındadır.",
       "ilgili": [
         "davranis-kayit-formu",
         "seanslar-arasindaki-hafta",
@@ -335,7 +335,7 @@
           "p": "Yeni bir rutinin oturması zaman alır; ilk hafta karışık geçebilir. Her gün kusursuz bir sabah değil, çoğu gün biraz daha akıcı bir sabah hedeflemek daha gerçekçidir."
         }
       ],
-      "moyo": "Moyo Ebeveyn'de rutini adım adım planlarsınız: her adımın saati ve günleri olur. Çocuğunuz adımı gerçek hayatta yapar, Moyo Oyun'da işaretler; siz onaylarsınız. Hangi adımın kolay, hangisinin zor geçtiği haftalık olarak görünür.",
+      "moyo": "Leikki Ebeveyn'de rutini adım adım planlarsınız: her adımın saati ve günleri olur. Çocuğunuz adımı gerçek hayatta yapar, Leikki Oyun'da işaretler; siz onaylarsınız. Hangi adımın kolay, hangisinin zor geçtiği haftalık olarak görünür.",
       "arama": "Çocuk sabah rutini: küçük adımlarla nasıl kurulur?",
       "ilgili": [
         "cocuk-rutin-tablosu",
@@ -388,7 +388,7 @@
           "p": "Unutulan şey eşyaysa: {{unutkan-cocuk|Çocuk hep bir şey unutuyor}}."
         }
       ],
-      "moyo": "Moyo Ebeveyn'de onayladığınız her adım kaydedilir; çocuğunuzun bir adıma hatırlatmadan önce başladığı günler de görünür. Böylece hangi alışkanlığın yerleştiğini tahminle değil, kayıtla görürsünüz.",
+      "moyo": "Leikki Ebeveyn'de onayladığınız her adım kaydedilir; çocuğunuzun bir adıma hatırlatmadan önce başladığı günler de görünür. Böylece hangi alışkanlığın yerleştiğini tahminle değil, kayıtla görürsünüz.",
       "arama": "Çocuğu övmek ve tutarlılık: hatırlatmadan yapmak",
       "ilgili": [
         "aliskanlik-kac-gunde",
@@ -440,7 +440,7 @@
           "p": "Notlarınızı bir uzmanla paylaşıyorsanız, gördüğünüzü olduğu gibi anlatmanız yeterli. Değerlendirmeyi uzman yapar; sizin kaydınız ona görüşmeler arasındaki haftayı gösterir."
         }
       ],
-      "moyo": "Moyo Ebeveyn'de zorlanılan anı birkaç dokunuşla kaydedersiniz: önce, sırasında, sonra ve saat. \"Bugün olmadı\" düğmesi sakin günleri de sayar. Bir uzmanla çalışıyorsanız, kayıtlar yalnız sizin verdiğiniz izinle paylaşılır ve izni istediğiniz an geri alabilirsiniz.",
+      "moyo": "Leikki Ebeveyn'de zorlanılan anı birkaç dokunuşla kaydedersiniz: önce, sırasında, sonra ve saat. \"Bugün olmadı\" düğmesi sakin günleri de sayar. Bir uzmanla çalışıyorsanız, kayıtlar yalnız sizin verdiğiniz izinle paylaşılır ve izni istediğiniz an geri alabilirsiniz.",
       "arama": "Çocuğun davranışını not almak: önce, sırasında, sonra",
       "ilgili": [
         "okul-caginda-ofke-nobeti",
@@ -486,7 +486,7 @@
           "p": "Görüşmeden önce haftaya kısa bir bakış, gündemi belirler: hangi adım iyi gitti, hangisi geride kaldı, ebeveynin not ettiği zor anlar hangi saatlerde toplandı? Bu bakış bir değerlendirme değil, görüşmede ne konuşulacağına dair bir başlangıç noktasıdır."
         }
       ],
-      "moyo": "Moyo Mercek'te aileye önerdiğiniz rutin adımlarının gün gün nasıl gittiğini ve ebeveynin davranış kayıtlarını görürsünüz. Seans öncesi hazırlık, son görüşmeden bu yana öne çıkanları tek ekranda toplar. Veriler yalnız ebeveynin açık izniyle görünür.",
+      "moyo": "Leikki Mercek'te aileye önerdiğiniz rutin adımlarının gün gün nasıl gittiğini ve ebeveynin davranış kayıtlarını görürsünüz. Seans öncesi hazırlık, son görüşmeden bu yana öne çıkanları tek ekranda toplar. Veriler yalnız ebeveynin açık izniyle görünür.",
       "arama": "Seanslar arasında ev çalışmasını takip etmek",
       "ilgili": [
         "ev-programi-takip-araci-secmek",
@@ -535,7 +535,7 @@
           "p": "Ebeveyne kaydın neden tutulduğunu, kimin göreceğini ve istediği an paylaşımı durdurabileceğini anlatmak, güveni kurar. Kayıt aracı bir izleme aracı değil, iki tarafın aynı haftaya bakmasını sağlayan bir ortak alan olmalıdır."
         }
       ],
-      "moyo": "Moyo Mercek'te hedef davranış tanımlar, ebeveynin hangi türde kayıt tutacağını seçersiniz. Ebeveyn Moyo Ebeveyn'de birkaç dokunuşla kaydeder; kayıtlar haftalık grafik ve tablo olarak size gelir. Hiçbir gösterge tanı ya da puan değildir.",
+      "moyo": "Leikki Mercek'te hedef davranış tanımlar, ebeveynin hangi türde kayıt tutacağını seçersiniz. Ebeveyn Leikki Ebeveyn'de birkaç dokunuşla kaydeder; kayıtlar haftalık grafik ve tablo olarak size gelir. Hiçbir gösterge tanı ya da puan değildir.",
       "arama": "Ebeveyn gözlemi: hafıza yerine anlık davranış kaydı",
       "ilgili": [
         "abc-kaydi-nedir",
@@ -582,7 +582,7 @@
           "p": "Bir adım iki hafta boyunca neredeyse hiç yapılmıyorsa, bu bir uyum sorunu değil, bir tasarım bilgisidir. Adımı küçültmek, saatini değiştirmek ya da bir süre çıkarmak, programın tamamını korumaktan daha değerlidir."
         }
       ],
-      "moyo": "Moyo Mercek'te aileye rutin ve adım önerirsiniz; eklemeye ebeveyn karar verir. Hazır rutinler yaşa göre gelir, kendi rutinlerinizi de kaydedebilirsiniz. Aile ekledikten sonra her adımın gün gün nasıl gittiğini görürsünüz.",
+      "moyo": "Leikki Mercek'te aileye rutin ve adım önerirsiniz; eklemeye ebeveyn karar verir. Hazır rutinler yaşa göre gelir, kendi rutinlerinizi de kaydedebilirsiniz. Aile ekledikten sonra her adımın gün gün nasıl gittiğini görürsünüz.",
       "arama": "Aileyle ev programı hazırlamak: sade tutmanın yolları",
       "ilgili": [
         "sembol-pekistirme-nedir",
@@ -594,20 +594,20 @@
       "slug": "oyun-gercek-hayata-nasil-baglanir",
       "kategori": "oyun",
       "baslik": "Oyun gerçek hayata nasıl bağlanır?",
-      "ozet": "Moyo Oyun'da çocuğunuz adımı oyunda değil, gerçek hayatta yapar. Oyun, yapılanı işaretlemenin ve sizin onayınızı görmenin yeridir.",
+      "ozet": "Leikki Oyun'da çocuğunuz adımı oyunda değil, gerçek hayatta yapar. Oyun, yapılanı işaretlemenin ve sizin onayınızı görmenin yeridir.",
       "govde": [
         {
-          "p": "Çocuk oyunları genellikle ekranın içinde başlar ve biter. Moyo Oyun'un kurgusu farklı: oyundaki maceraların kaynağı, sizin evde planladığınız rutin adımlarıdır. Diş fırçalamak, çantayı hazırlamak, oyuncakları toplamak gerçek hayatta yapılır."
+          "p": "Çocuk oyunları genellikle ekranın içinde başlar ve biter. Leikki Oyun'un kurgusu farklı: oyundaki maceraların kaynağı, sizin evde planladığınız rutin adımlarıdır. Diş fırçalamak, çantayı hazırlamak, oyuncakları toplamak gerçek hayatta yapılır."
         },
         {
           "h2": "Döngü nasıl işler?"
         },
         {
           "liste": [
-            "Siz Moyo Ebeveyn'de rutini ve adımları planlarsınız.",
+            "Siz Leikki Ebeveyn'de rutini ve adımları planlarsınız.",
             "Çocuğunuz adımı gerçek hayatta yapar.",
-            "Moyo Oyun'da adımın yanına \"Yaptım\" der.",
-            "Siz Moyo Ebeveyn'de onaylarsınız.",
+            "Leikki Oyun'da adımın yanına \"Yaptım\" der.",
+            "Siz Leikki Ebeveyn'de onaylarsınız.",
             "Onayınızla oyunda inci gelir; çocuğunuz adasını bu incilerle geliştirir."
           ]
         },
@@ -625,17 +625,17 @@
         },
         {
           "liste": [
-            "Moyo Oyun'da uygulama içi satın alma ve reklam yok.",
+            "Leikki Oyun'da uygulama içi satın alma ve reklam yok.",
             "Üçüncü taraf analiz ya da izleme aracı kullanılmaz.",
             "Çocuğun e-postası ya da şifresi olmaz; oyunu sizin gösterdiğiniz tek kullanımlık kod ya da QR ile bağlarsınız.",
             "Çocuk yalnız kendi ailesiyle mesajlaşabilir."
           ]
         },
         {
-          "p": "Moyo Oyun 6–12 yaş için tasarlandı. Kurulumu siz yaparsınız; hangi adımların oyunda macera olarak görüneceğine de siz karar verirsiniz."
+          "p": "Leikki Oyun 6–12 yaş için tasarlandı. Kurulumu siz yaparsınız; hangi adımların oyunda macera olarak görüneceğine de siz karar verirsiniz."
         }
       ],
-      "moyo": "Moyo Ebeveyn ve Moyo Oyun ücretsizdir. Rutini Moyo Ebeveyn'de kurduğunuzda, adımlar çocuğunuzun oyununda macera olarak görünür; onayladığınız her adım ikisinde de kaydedilir."
+      "moyo": "Leikki Ebeveyn ve Leikki Oyun ücretsizdir. Rutini Leikki Ebeveyn'de kurduğunuzda, adımlar çocuğunuzun oyununda macera olarak görünür; onayladığınız her adım ikisinde de kaydedilir."
     },
     {
       "slug": "oyun-zamanini-rutine-yerlestirmek",
@@ -679,7 +679,7 @@
           "p": "Oyun zamanının bir kısmını, gün içinde yapılan gerçek adımlara bağlamak da bir seçenektir. Böylece oyun, günün geri kalanından kopuk bir ödül değil, yapılan işin görünür olduğu bir yer olur."
         }
       ],
-      "moyo": "Moyo Oyun'da çocuğunuzun oyundaki ilerlemesi, sizin onayladığınız gerçek adımlara bağlıdır. Oyun zamanını kendi aile kuralınıza göre siz belirlersiniz; uygulama içi satın alma ve reklam yoktur.",
+      "moyo": "Leikki Oyun'da çocuğunuzun oyundaki ilerlemesi, sizin onayladığınız gerçek adımlara bağlıdır. Oyun zamanını kendi aile kuralınıza göre siz belirlersiniz; uygulama içi satın alma ve reklam yoktur.",
       "arama": "Çocuğun oyun ve ekran zamanını rutine yerleştirmek",
       "ilgili": [
         "ekran-suresi-kac-saat",
@@ -694,7 +694,7 @@
       "ozet": "Oyundaki ödül sizin fark etmenizin yerini tutmaz. İkisini birlikte kullanmak, ödülü yapılan işe ve aradaki ilişkiye bağlar.",
       "govde": [
         {
-          "p": "Ödül, çocuklarla çalışırken sık kullanılan bir araç. Sticker tablosu, yıldız, küçük bir ayrıcalık… Moyo Oyun'da bu rolü inci üstlenir: onayladığınız her adım çocuğunuzun oyununa inci olarak yansır. Peki ödülün yanında sizin sözünüzün yeri nedir?"
+          "p": "Ödül, çocuklarla çalışırken sık kullanılan bir araç. Sticker tablosu, yıldız, küçük bir ayrıcalık… Leikki Oyun'da bu rolü inci üstlenir: onayladığınız her adım çocuğunuzun oyununa inci olarak yansır. Peki ödülün yanında sizin sözünüzün yeri nedir?"
         },
         {
           "h2": "Olumlu pekiştirme ne demek?"
@@ -726,7 +726,7 @@
           "p": "Ödül bir başlangıç desteğidir; amaç, adımın zamanla kendiliğinden yapılmasıdır. Çocuğunuz bir adımı artık hatırlatmadan yapıyorsa, onu rutinden çıkarıp yeni bir adım eklemeyi düşünebilirsiniz. Böylece oyun, hep yeni bir şey öğrenilen bir yer olarak kalır."
         }
       ],
-      "moyo": "Moyo'da inci yalnız sizin onayladığınız gerçek adımlardan gelir; oyunda satın alınmaz, toplanmaz. Her adımın inci karşılığını Moyo Ebeveyn'de siz belirlersiniz.",
+      "moyo": "Leikki'de inci yalnız sizin onayladığınız gerçek adımlardan gelir; oyunda satın alınmaz, toplanmaz. Her adımın inci karşılığını Leikki Ebeveyn'de siz belirlersiniz.",
       "arama": "Çocuğa övgü ve ödül birlikte nasıl kullanılır?",
       "ilgili": [
         "odul-tablosu-hazirlamak",
@@ -1099,7 +1099,7 @@
           "p": "Tablo ne kadar asılı kalmalı? Çocuk adımları bakmadan yapana kadar. Sonra yeni bir bölüme geçebilirsiniz."
         }
       ],
-      "moyo": "Aynı tabloyu Moyo Ebeveyn'de gün ve saatiyle kurabilirsiniz. Çocuğunuz adımı gerçek hayatta yapar, Moyo Oyun'da işaretler, siz onaylarsınız. İkisi de ücretsizdir."
+      "moyo": "Aynı tabloyu Leikki Ebeveyn'de gün ve saatiyle kurabilirsiniz. Çocuğunuz adımı gerçek hayatta yapar, Leikki Oyun'da işaretler, siz onaylarsınız. İkisi de ücretsizdir."
     },
     {
       "slug": "odul-tablosu-hazirlamak",
@@ -1172,7 +1172,7 @@
           "p": "Çocuk davranışı çoğu gün işarete bakmadan yapıyorsa tablo görevini tamamlamıştır. \"Artık buna ihtiyacın yok\" demek de bir takdirdir. Övgüyü sürdürün. Nasıl söyleyeceğinizi {{hatirlatmadan-yapmak|övgü ve tutarlılık yazısında}} anlattık."
         }
       ],
-      "moyo": "Moyo'da her adımın karşılığını ve hangi ödüle dönüşeceğini siz belirlersiniz. Karşılık yalnız sizin onayladığınız gerçek adımlardan gelir; oyunda satın alma yoktur."
+      "moyo": "Leikki'de her adımın karşılığını ve hangi ödüle dönüşeceğini siz belirlersiniz. Karşılık yalnız sizin onayladığınız gerçek adımlardan gelir; oyunda satın alma yoktur."
     },
     {
       "slug": "cocuga-sorumluluk-kazandirmak",
@@ -1239,7 +1239,7 @@
           ]
         }
       ],
-      "moyo": "Moyo Ebeveyn'de devrettiğiniz işi adım olarak ekler, gününü ve saatini seçersiniz. Çocuğunuzun hatırlatmadan önce başladığı günler de görünür."
+      "moyo": "Leikki Ebeveyn'de devrettiğiniz işi adım olarak ekler, gününü ve saatini seçersiniz. Çocuğunuzun hatırlatmadan önce başladığı günler de görünür."
     },
     {
       "slug": "yasa-gore-ev-isleri",
@@ -1320,7 +1320,7 @@
           "p": "Küçük yaşta ev işi yapma sıklığı, ilerleyen yıllarda çocukların kendi yeterliklerini daha olumlu değerlendirmesiyle ilişkili bulunmuş [[White2019]]. Çalışma ABD'de yapılmış ve bir ilişkiyi gösteriyor, neden-sonuç kanıtı sunmuyor."
         }
       ],
-      "moyo": "Moyo Ebeveyn'deki hazır rutinler arasında haftalık ev işleri de var. İçinden size uyan adımları seçer, gününü ve saatini belirlersiniz."
+      "moyo": "Leikki Ebeveyn'deki hazır rutinler arasında haftalık ev işleri de var. İçinden size uyan adımları seçer, gününü ve saatini belirlersiniz."
     },
     {
       "slug": "cocuk-soz-dinlemiyor",
@@ -1385,7 +1385,7 @@
           "p": "Kuralı baştan koymak için: {{cocuga-sinir-koymak|Çocuğa sınır koymak}}."
         }
       ],
-      "moyo": "Moyo Ebeveyn'de günün isteklerini adım olarak planlarsınız, hatırlatma oyundan gelir. Zorlanılan anı da kısaca kaydedebilirsiniz."
+      "moyo": "Leikki Ebeveyn'de günün isteklerini adım olarak planlarsınız, hatırlatma oyundan gelir. Zorlanılan anı da kısaca kaydedebilirsiniz."
     },
     {
       "slug": "dis-fircalama-aliskanligi",
@@ -1449,7 +1449,7 @@
           "p": "Bu yazı genel bilgi verir, diş hekimi kontrolünün yerini tutmaz."
         }
       ],
-      "moyo": "Moyo'da \"Dişlerini fırçala\" adımı seçtiğiniz saatte çocuğunuzun oyununda görünür. Dişini fırçalar, \"Yaptım\"a dokunur, siz onaylarsınız.",
+      "moyo": "Leikki'de \"Dişlerini fırçala\" adımı seçtiğiniz saatte çocuğunuzun oyununda görünür. Dişini fırçalar, \"Yaptım\"a dokunur, siz onaylarsınız.",
       "guncelleme": "2026-12-24"
     },
     {
@@ -1540,7 +1540,7 @@
           "p": "Oyun, hareket ve uyku programın artanı değil, parçasıdır. Haftada en az bir öğleden sonrayı boş bırakın. Ödevin ilkokuldaki yerini ve sizin rolünüzü {{odev-saati|ödev saati yazısında}} anlattık."
         }
       ],
-      "moyo": "Moyo Ebeveyn'de ödev, tekrar ve çanta adımlarını hafta içi günlerine ayrı ayrı yerleştirirsiniz. Hangi günün zor geçtiği haftalık olarak görünür."
+      "moyo": "Leikki Ebeveyn'de ödev, tekrar ve çanta adımlarını hafta içi günlerine ayrı ayrı yerleştirirsiniz. Hangi günün zor geçtiği haftalık olarak görünür."
     },
     {
       "slug": "aliskanlik-kac-gunde",
@@ -1595,7 +1595,7 @@
           "p": "Kullanılır, yeter ki sonuna \"bitti\" yazmayın. Yirmi birinci günü bir değerlendirme günü yapın: Adım kolaylaştı mı, küçültmek gerekiyor mu? {{cocuk-rutin-tablosu|Boş rutin tablosunu}} üç hafta üst üste yazdırabilirsiniz."
         }
       ],
-      "moyo": "Moyo Ebeveyn'de çocuğunuzun bir adıma hatırlatmadan önce başladığı günler görünür. Alışkanlığı gün sayarak değil, bu günlere bakarak izlersiniz."
+      "moyo": "Leikki Ebeveyn'de çocuğunuzun bir adıma hatırlatmadan önce başladığı günler görünür. Alışkanlığı gün sayarak değil, bu günlere bakarak izlersiniz."
     },
     {
       "slug": "ceza-yerine-ne-yapmali",
@@ -2468,7 +2468,7 @@
           "p": "Bu yazı mesleki eğitimin ve süpervizyonun yerini tutmaz."
         }
       ],
-      "moyo": "Moyo Mercek'te hedef davranışı siz tanımlarsınız, ebeveyn Moyo Ebeveyn'de birkaç dokunuşla kaydeder. Kayıtlar yalnız ebeveynin izniyle size açılır. Moyo Mercek 3 aileye kadar ücretsizdir."
+      "moyo": "Leikki Mercek'te hedef davranışı siz tanımlarsınız, ebeveyn Leikki Ebeveyn'de birkaç dokunuşla kaydeder. Kayıtlar yalnız ebeveynin izniyle size açılır. Leikki Mercek 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "davranis-kayit-formu",
@@ -2565,7 +2565,7 @@
           "p": "Hiçbir kayıt formu tek başına değerlendirme yerine geçmez."
         }
       ],
-      "moyo": "Moyo Mercek'te hedef davranış için ebeveynin hangi türde kayıt tutacağını siz seçersiniz. \"Bugün olmadı\" da kaydedilir. Veriler haftalık grafik ve tablo olarak görünür."
+      "moyo": "Leikki Mercek'te hedef davranış için ebeveynin hangi türde kayıt tutacağını siz seçersiniz. \"Bugün olmadı\" da kaydedilir. Veriler haftalık grafik ve tablo olarak görünür."
     },
     {
       "slug": "sembol-pekistirme-nedir",
@@ -2666,7 +2666,7 @@
           "p": "Bu yazı genel bilgidir. Uygulama kararı çocuğu tanıyan uzmanındır."
         }
       ],
-      "moyo": "Moyo Mercek'te aileye rutin ve adım önerirsiniz, eklemeye ebeveyn karar verir. Adımın karşılığını ebeveyn belirler ve onaylar; siz izin verilen ailede gün gün nasıl gittiğini görürsünüz."
+      "moyo": "Leikki Mercek'te aileye rutin ve adım önerirsiniz, eklemeye ebeveyn karar verir. Adımın karşılığını ebeveyn belirler ve onaylar; siz izin verilen ailede gün gün nasıl gittiğini görürsünüz."
     },
     {
       "slug": "okul-sonrasi-rutini",
@@ -2766,7 +2766,7 @@
           "p": "Çocuğunuz haftalardır okuldan çok gergin ya da üzgün dönüyorsa öğretmeniyle ve okulun rehberlik servisiyle konuşun."
         }
       ],
-      "moyo": "Moyo Ebeveyn'deki hazır rutinler arasında okul dönüşü de var. Adımları evinize göre değiştirir, gününü ve saatini seçersiniz."
+      "moyo": "Leikki Ebeveyn'deki hazır rutinler arasında okul dönüşü de var. Adımları evinize göre değiştirir, gününü ve saatini seçersiniz."
     },
     {
       "slug": "once-sonra-yontemi",
@@ -2870,7 +2870,7 @@
           "p": "Yemek, uyku, sarılmak ve güvende hissetmek koşula bağlanmaz. Kitabı da hep \"önce\" kısmına koymayın, ceza gibi görünebilir."
         }
       ],
-      "moyo": "Moyo'da çocuk önce adımı gerçek hayatta yapar, sonra oyunda işaretler. Oyun zamanını kendi aile kuralınıza göre siz belirlersiniz."
+      "moyo": "Leikki'de çocuk önce adımı gerçek hayatta yapar, sonra oyunda işaretler. Oyun zamanını kendi aile kuralınıza göre siz belirlersiniz."
     },
     {
       "slug": "gorsel-cizelge-hazirlamak",
@@ -2977,7 +2977,7 @@
           "p": "Resimli adımları {{/rutin-kartlari/|rutin kartları sayfasında}} kendi rutininize göre düzenleyip yazdırabilirsiniz."
         }
       ],
-      "moyo": "Moyo Ebeveyn'de kurduğunuz rutinin adımları Moyo Oyun'da sırayla görünür. Duvardaki çizelgeyi sürdürmek isterseniz ikisini birlikte de kullanabilirsiniz."
+      "moyo": "Leikki Ebeveyn'de kurduğunuz rutinin adımları Leikki Oyun'da sırayla görünür. Duvardaki çizelgeyi sürdürmek isterseniz ikisini birlikte de kullanabilirsiniz."
     },
     {
       "slug": "duygu-duzenleme-sakinlesme-kosesi",
@@ -3177,7 +3177,7 @@
           "p": "Ödev her akşam uzayıp uykudan ya da oyundan yiyorsa, çocuk aynı derste hep takılıyorsa ya da okula gitmek de istemiyorsa öğretmeniyle konuşun. Yanınızda iki haftalık kısa bir not olsun: hangi gün, hangi ders, ne kadar sürdü, nerede durdu."
         }
       ],
-      "moyo": "Ödev saatini Moyo Ebeveyn'de kısa adımlı bir rutin olarak kurabilirsiniz: çantayı aç, listeye bak, ilk işi bitir. Çocuğunuz adımı yapınca siz onaylarsınız.",
+      "moyo": "Ödev saatini Leikki Ebeveyn'de kısa adımlı bir rutin olarak kurabilirsiniz: çantayı aç, listeye bak, ilk işi bitir. Çocuğunuz adımı yapınca siz onaylarsınız.",
       "guncelleme": "2026-12-24"
     },
     {
@@ -3272,7 +3272,7 @@
           "p": "Yine de çocuğun kendi eliyle yazmasında yarar var: telefon sizin elinizde, çizelge onun masasındadır. Uygulamadaki listeye bakıp kendi çizelgesine geçirmesi iki dakika sürer."
         }
       ],
-      "moyo": "Her gün tekrarlanan bölümü, \"çantayı aç, çizelgeyi doldur, ödevi çantaya koy\", Moyo Ebeveyn'de bir okul sonrası rutini olarak kurabilirsiniz."
+      "moyo": "Her gün tekrarlanan bölümü, \"çantayı aç, çizelgeyi doldur, ödevi çantaya koy\", Leikki Ebeveyn'de bir okul sonrası rutini olarak kurabilirsiniz."
     },
     {
       "slug": "unutkan-cocuk",
@@ -3329,7 +3329,7 @@
           "p": "Yorgunluk, geç yatmak, yeni okul ya da yoğun bir hafta unutkanlığı artırabilir. Uzun süren, okulda da görülen ve çocuğu üzen bir zorluk varsa öğretmeniyle, gerekirse çocuk doktorunuzla konuşun."
         }
       ],
-      "moyo": "Akşam çantası Moyo Ebeveyn'de tek başına bir rutin olabilir. Saatini siz seçersiniz, hatırlatmayı uygulama yapar."
+      "moyo": "Akşam çantası Leikki Ebeveyn'de tek başına bir rutin olabilir. Saatini siz seçersiniz, hatırlatmayı uygulama yapar."
     },
     {
       "slug": "cocuga-sinir-koymak",
@@ -3490,7 +3490,7 @@
           "p": "Önce sorun, sonra ayarı düzeltin. Teknik ayar, evdeki anlaşmanın yerini tutmaz. Kuralları yazılı hâle getirmek için aile teknoloji sözleşmesi kullanabilirsiniz."
         },
         {
-          "p": "Apple, iPhone ve iPad Apple Inc.'in; Google ve Android Google LLC'nin markalarıdır. Moyo bu şirketlerle bağlantılı değildir."
+          "p": "Apple, iPhone ve iPad Apple Inc.'in; Google ve Android Google LLC'nin markalarıdır. Leikki bu şirketlerle bağlantılı değildir."
         }
       ]
     },
@@ -3720,7 +3720,7 @@
           "p": "Gerekmiyorsa koymayın; işaretin kendisi çoğu çocuğa yeter. Başlamak zor geliyorsa küçük bir ödül ve yakın bir hedef seçin, sonra ödülü yavaşça kaldırın. Bunun için ödül tablosu yazısına bakabilirsiniz."
         }
       ],
-      "moyo": "Aynı çizelgeyi Moyo Ebeveyn'de rutin olarak kurabilirsiniz. Çocuğunuz adımı yapar, siz onaylarsınız; hangi günlerde takıldığı görünür."
+      "moyo": "Aynı çizelgeyi Leikki Ebeveyn'de rutin olarak kurabilirsiniz. Çocuğunuz adımı yapar, siz onaylarsınız; hangi günlerde takıldığı görünür."
     },
     {
       "slug": "kitap-okuma-cizelgesi",
@@ -3812,7 +3812,7 @@
           "p": "Bir sayı vermiyoruz. Biten kitapları saymak yerine haftada kaç akşam okuduğunuza bakabilirsiniz. Geçen haftadan bir akşam fazlaysa bunu ona söyleyin."
         }
       ],
-      "moyo": "Yatmadan önce on dakika okumayı Moyo Ebeveyn'de akşam rutininin bir adımı yapabilirsiniz.",
+      "moyo": "Yatmadan önce on dakika okumayı Leikki Ebeveyn'de akşam rutininin bir adımı yapabilirsiniz.",
       "guncelleme": "2026-12-24"
     },
     {
@@ -3910,7 +3910,7 @@
           "p": "Ailelere göre değişir. Pek çok aile günlük ortak işleri harçlıktan ayrı tutar, büyük ve ek bir iş için ödeme yapar. Hangisini seçerseniz seçin, kuralı tabloya yazın."
         }
       ],
-      "moyo": "Çocuğunuzun düzenli işini Moyo Ebeveyn'de bir rutin adımı yapabilirsiniz. Yaptığında işaretler, siz onaylarsınız."
+      "moyo": "Çocuğunuzun düzenli işini Leikki Ebeveyn'de bir rutin adımı yapabilirsiniz. Yaptığında işaretler, siz onaylarsınız."
     },
     {
       "slug": "sosyal-oyku-nasil-yazilir",
@@ -3996,7 +3996,7 @@
           "p": "Sonuçlar karışık. Tek denekli çalışmaları inceleyen bir derlemede genel etki düşük ile tartışmalı arasında bulundu; zorlayıcı davranışı azaltmada, sosyal beceri öğretmeye göre daha iyi sonuç verdi [[Kokina2010]]. Öyküyü tek başına değil, prova ve yerinde destekle birlikte planlamak daha gerçekçidir."
         }
       ],
-      "moyo": "Öykünün hedefini Moyo Mercek'te bir hedef davranış olarak açabilirsiniz; ebeveyn paylaşımı onayladıysa ailenin evde tuttuğu kayıtlar o hedefin altında toplanır. Moyo Mercek 3 aileye kadar ücretsizdir."
+      "moyo": "Öykünün hedefini Leikki Mercek'te bir hedef davranış olarak açabilirsiniz; ebeveyn paylaşımı onayladıysa ailenin evde tuttuğu kayıtlar o hedefin altında toplanır. Leikki Mercek 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "pekistirec-belirleme-formu",
@@ -4089,7 +4089,7 @@
           "p": "Hayır. Pekiştireç önceden konuşulur ve davranıştan sonra gelir. Rüşvet çoğu zaman olay sırasında, davranışı durdurmak için teklif edilir ve istenmeyen davranışı güçlendirebilir."
         }
       ],
-      "moyo": "Aileyle kararlaştırdığınız ödülü ebeveyn Moyo Ebeveyn'de kendisi ekler; ödül kararı ailede kalır."
+      "moyo": "Aileyle kararlaştırdığınız ödülü ebeveyn Leikki Ebeveyn'de kendisi ekler; ödül kararı ailede kalır."
     },
     {
       "slug": "beceri-analizi-ornekleri",
@@ -4198,7 +4198,7 @@
           "p": "Formu yedi basamakla değil, çocuğun o an çalıştığı bir iki basamakla verin. Kayıt için üç işaret yeter: kendisi yaptı (K), yardımla yaptı, yapmadı (–). Yardımın türünü de görmek isterseniz formdaki S, İ, M ve F harflerini kullanın."
         }
       ],
-      "moyo": "Basamakları Moyo Mercek'te bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. Moyo Mercek 3 aileye kadar ücretsizdir."
+      "moyo": "Basamakları Leikki Mercek'te bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. Leikki Mercek 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "ipucu-turleri",
@@ -4284,7 +4284,7 @@
           "p": "Bir haftalık harfler, \"daha çok hatırlatıyorum galiba\" cümlesinden çok şey anlatır: yardım azalıyor mu, hangi basamakta takılıyor?"
         }
       ],
-      "moyo": "Moyo Ebeveyn'in hatırlatması ve Moyo Oyun'daki resimli adım, evde sözel ipucunun yerini alabilecek iki seçenektir."
+      "moyo": "Leikki Ebeveyn'in hatırlatması ve Leikki Oyun'daki resimli adım, evde sözel ipucunun yerini alabilecek iki seçenektir."
     }
   ],
   "kaynaklar": {
@@ -4513,7 +4513,7 @@
     }
   },
   "sablonlar": {
-    "title": "Ücretsiz çizelge ve tablo şablonları (PDF): rutin, ödev, ödül | Moyo",
+    "title": "Ücretsiz çizelge ve tablo şablonları (PDF): rutin, ödev, ödül | Leikki",
     "aciklama": "Yazdırılabilir 13 şablon: rutin, ödül, ödev, kitap okuma, alışkanlık, diş fırçalama ve sorumluluk çizelgeleri; uzmanlar için formlar.",
     "og_baslik": "Yazdırılabilir çizelgeler ve formlar",
     "og_aciklama": "Aileler ve uzmanlar için 13 ücretsiz PDF. Kayıt ve e-posta istemez.",
@@ -4644,7 +4644,7 @@
     "kart": "Sabah, okul sonrası ve akşam adımlarını resimlerle seçin, sıralayın ve yazdırın."
   },
   "sozluk": {
-    "title": "Davranış, rutin ve alışkanlık terimleri sözlüğü | Moyo",
+    "title": "Davranış, rutin ve alışkanlık terimleri sözlüğü | Leikki",
     "aciklama": "Pekiştireç, sembol pekiştirme, ABC kaydı, ipucu, beceri analizi ve daha fazlası: 26 terim, kısa tanım ve evden örnek.",
     "og_baslik": "Davranış ve rutin terimleri sözlüğü",
     "og_aciklama": "26 terim, sade tanım ve evden bir örnek.",

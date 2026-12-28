@@ -598,7 +598,7 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
   const who = `<b>${esc(o.child)}</b>${o.age ? ` · ${esc(o.age)}` : ''}`;
   const head = `<header class="bas">${view === 'u' ? '<div class="kicker">Rapor 1 · uzman görünümü</div>' : ''}<h1>${esc(t.title)}</h1>`
     + `<p class="meta">${who} · ${esc(t.period)}</p>`
-    + `<p class="meta">Hazırlandı: ${esc(longDate(o.prepared))}${o.clinician ? ` · ${esc(o.clinician)}` : ''}</p>${view === 'u' ? `<table class="kim"><tr><th>Veri kaynağı</th><td>Ebeveynin evde, Moyo uygulamasında tuttuğu kayıtlar; klinik gözlem ve ölçek içermez.</td></tr><tr><th>Karşılaştırma</th><td>${
+    + `<p class="meta">Hazırlandı: ${esc(longDate(o.prepared))}${o.clinician ? ` · ${esc(o.clinician)}` : ''}</p>${view === 'u' ? `<table class="kim"><tr><th>Veri kaynağı</th><td>Ebeveynin evde, Leikki uygulamasında tuttuğu kayıtlar; klinik gözlem ve ölçek içermez.</td></tr><tr><th>Karşılaştırma</th><td>${
       !hasComparison(t) && !routineComparison(t) ? 'Yok: kayıt kısa, ilk sayımlar verilir.' : 'Çocuğun kendi önceki haftalarıyla; norm ya da yaş grubu karşılaştırması yok.'}</td></tr></table>` : ''}</header>`;
 
   // Eylem planı (rapor.md §14): ilk sayfa tek başına yeter; özetin "Seansta" satırının yerine geçer

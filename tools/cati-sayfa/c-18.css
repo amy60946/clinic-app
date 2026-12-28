@@ -118,7 +118,7 @@
 
 /* ---------- 4b) Her kartın altında bir gerçek ürün ekranı (kullanıcı kararı tur 3, 19 Kasım 2026: ayrı ürün anlatımı yok) ----------
    Ekran kartın alt kenarından taşar gibi durur (kart köşesinde kırpılır; oranı korunur, büyütülmez): telefonlar ortada ve üst kısmı
-   görünür. Moyo Uzman ekranı (3. kart) 19 Kasım QA'dan beri taşmaz: img/c-davranis.webp panelden temiz bir sınırda kırpıldı (ilk cümlenin
+   görünür. Leikki Uzman ekranı (3. kart) 19 Kasım QA'dan beri taşmaz: img/c-davranis.webp panelden temiz bir sınırda kırpıldı (ilk cümlenin
    sonu, "Öncül" sütunu ile "Sonuç" sütunu arası, 2. satırın çizgisi) ve kartta bütünüyle görünür; önceden kartın sağ kenarı tablodaki
    sözcükleri ortasından kesiyordu ("Söyl", telefonda ~%20'si kesik). Masaüstünde üç sütun; tablette (720–999 px) kartlar alt alta, ekran
    sağda; telefonda alt alta, ekran yazının altında. */
@@ -171,7 +171,7 @@
 .sayfa-c .d-gorsel { height: var(--dg); }
 /* 19 Kasım QA: tablette ve geniş ekrandaki kartlarda görsel ekranın yüksekliğiyle büyür (1024 × 768'de ~470, 820 × 1180'de 580 px;
    önceden 384 / 400 px'te kalıyor, telefonlar 1-2-3 kartlarındakinden küçük görünüyordu). Kart yazısı ve sayaç için ~300 px bırakılır.
-   ≥ 1025 px (hareket azaltma ya da dokunmatik büyük ekran): kart sahnedeki ortadaki ekran kadar geniş (912 px, görsel 880 px), Moyo Uzman'ın
+   ≥ 1025 px (hareket azaltma ya da dokunmatik büyük ekran): kart sahnedeki ortadaki ekran kadar geniş (912 px, görsel 880 px), Leikki Uzman'ın
    masaüstü ekranı ve 6. adımın geniş çizimi (.d-gen). Görseller doğal boyutunu geçmez (yalnız max-width / max-height). */
 @media (min-width: 700px) { .sayfa-c .d-mobil { --kw: min(calc(100vw - 140px), 600px); --dg: clamp(380px, calc(100svh - 300px), 580px); } }
 @media (min-width: 1025px) { .sayfa-c .d-mobil { --kw: min(calc(100vw - 220px), 912px); --dg: clamp(400px, calc(100svh - 290px), 610px); } }

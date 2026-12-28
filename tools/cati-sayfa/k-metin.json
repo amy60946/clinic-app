@@ -1,37 +1,37 @@
 {
   "_not": "Kurumsal sayfaların metinleri (18-19 Kasım 2026; Hakkımızda 19 Kasım tur 2'de gerçek bir Hakkımızda sayfasına dönüştü; tur 4'te dürüstlük notları, ilkeler ve beş adımlı akış kalktı, araştırma satırları açılıştaki döngüye taşındı; tur 5'te kullanıcının gönderdiği örnek 'Company' sayfasının yapısıyla beş bölüme indi: açılış, döngü, neden varız, ekip (yalnız önizleme), iletişim). yap_k.py okur: hakkimizda.html, guven.html. Kaynak işaretleri [[Anahtar]] ya da [[A, B]]; numaralar sayfadaki ilk geçişe göre verilir, kaynak listesi yalnız anılanlardan kurulur. Kaynaklar literatür özetindeki 'Doğrulandı' kayıtlarından (tur18/literatur.md). Satır içi HTML serbest; uzun çizgi kullanılmaz.",
   "hakkimizda": {
-    "title": "Moyo · Hakkımızda",
-    "aciklama": "Moyo, çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulama. Neden varız, kim ne yapar, yaklaşımımız hangi araştırmalara dayanır?",
-    "og_baslik": "Moyo · Hakkımızda",
-    "og_aciklama": "Evde olan o gün kayda geçsin, dilerseniz uzmanınızla paylaşılsın diye birbirine bağlı üç uygulama. Moyo'yu tanıyın.",
+    "title": "Leikki · Hakkımızda",
+    "aciklama": "Leikki, çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulama. Neden varız, kim ne yapar, yaklaşımımız hangi araştırmalara dayanır?",
+    "og_baslik": "Leikki · Hakkımızda",
+    "og_aciklama": "Evde olan o gün kayda geçsin, dilerseniz uzmanınızla paylaşılsın diye birbirine bağlı üç uygulama. Leikki'yi tanıyın.",
     "kanonik": "https://moyoapp.com.tr/hakkimizda/",
     "etiket": "Hakkımızda",
     "h1": "Rutin güne düzen versin, kayıt neyin işe yaradığını göstersin",
-    "alt": "Moyo, çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulamadan oluşan bir yazılım aracıdır.",
+    "alt": "Leikki, çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulamadan oluşan bir yazılım aracıdır.",
     "ince": "Bir sağlık hizmeti değildir: tanı koymaz, tedavi yerine geçmez.",
-    "kolaj_etiket": "Moyo'nun üç uygulamasından örnek ekranlar",
+    "kolaj_etiket": "Leikki'nin üç uygulamasından örnek ekranlar",
     "acilis_ekranlar": [
       {
         "k": "uzman",
         "img": "img/k-h-uzman.webp",
         "en": 880,
         "boy": 561,
-        "alt": "Moyo Uzman: iki rutinin son yedi gündeki onay oranı ve adımlarının haftalık, günlük durumu"
+        "alt": "Leikki Uzman: iki rutinin son yedi gündeki onay oranı ve adımlarının haftalık, günlük durumu"
       },
       {
         "k": "oyun",
         "img": "img/k-h-oyun.webp",
         "en": 756,
         "boy": 323,
-        "alt": "Moyo Oyun: çocuk Dişlerini fırçala adımına Yaptım dedi, adımın yanında Ailen bakıyor yazıyor"
+        "alt": "Leikki Oyun: çocuk Dişlerini fırçala adımına Yaptım dedi, adımın yanında Ailen bakıyor yazıyor"
       },
       {
         "k": "ebeveyn",
         "img": "img/k-h-ebeveyn.webp",
         "en": 480,
         "boy": 688,
-        "alt": "Moyo Ebeveyn: bugün ekranında 1 adım onayını bekliyor kartı, uzmana davranış olayı bildirme satırı ve hedef davranışların son günleri"
+        "alt": "Leikki Ebeveyn: bugün ekranında 1 adım onayını bekliyor kartı, uzmana davranış olayı bildirme satırı ve hedef davranışların son günleri"
       }
     ],
     "dongu": {
@@ -45,37 +45,37 @@
         {
           "k": "cocuk",
           "kim": "Çocuk",
-          "uygulama": "Moyo Oyun",
+          "uygulama": "Leikki Oyun",
           "ikon": "img/ikon-oyun.png",
           "ne": "Rutinin adımını gerçek hayatta yapar, oyunda işaretler.",
           "ekran": {
             "img": "img/k-oyun.webp",
-            "alt": "Moyo Oyun: ailenin planladığı adımlar maceralar olarak sıralı, her birinin yanında Yaptım düğmesi"
+            "alt": "Leikki Oyun: ailenin planladığı adımlar maceralar olarak sıralı, her birinin yanında Yaptım düğmesi"
           },
           "ars": "Düzenli aile rutinleri çocukların uyumu ve öz düzenlemesiyle ilişkili bulunmuş [[Fiese2002, Selman2024]]. Ebeveyn programlarında övgü gibi olumlu pekiştirme, daha güçlü etkiyle ilişkilendirilen ögeler arasında [[Leijten2019]]."
         },
         {
           "k": "ebeveyn",
           "kim": "Ebeveyn",
-          "uygulama": "Moyo Ebeveyn",
+          "uygulama": "Leikki Ebeveyn",
           "ikon": "img/ikon-moyo.svg",
           "ne": "Rutini planlar, adımı onaylar, zor anı kaydeder.",
           "ekran": {
             "img": "img/k-ebeveyn.webp",
-            "alt": "Moyo Ebeveyn: çocuğun zorlandığı anı kaydetme ekranı"
+            "alt": "Leikki Ebeveyn: çocuğun zorlandığı anı kaydetme ekranı"
           },
           "ars": "Olanı o anda kaydetmek, sonradan hatırlamanın yanılgılarını azaltmak için geliştirilmiş bir yöntem [[Shiffman2008]]."
         },
         {
           "k": "uzman",
           "kim": "Uzman",
-          "uygulama": "Moyo Uzman",
+          "uygulama": "Leikki Uzman",
           "ikon": "img/ikon-mercek.svg",
           "istege": true,
           "ne": "Paylaşılan kayıtları okur, rutin önerir, rapor gönderir.",
           "ekran": {
             "img": "img/k-uzman.webp",
-            "alt": "Moyo Uzman: ebeveynin bildirdiği olaylar, her olayın öncesi ve sonrası",
+            "alt": "Leikki Uzman: ebeveynin bildirdiği olaylar, her olayın öncesi ve sonrası",
             "dar": "img/k-uzman-dar.webp"
           },
           "ars": "Terapi araştırmalarında görüşme dışındaki uygulamaya uyum daha iyi sonuçlarla ilişkili bulunmuş [[Mausbach2010]]."
@@ -86,7 +86,7 @@
         "Ebeveyn onaylarsa paylaşılır",
         "Öneriyi ebeveyn ekler"
       ],
-      "not": "Bu çalışmalar yöntemler hakkındadır. Moyo'nun kendisi araştırılmadı."
+      "not": "Bu çalışmalar yöntemler hakkındadır. Leikki'nin kendisi araştırılmadı."
     },
     "neden": {
       "etiket": "Neden varız",
@@ -95,7 +95,7 @@
         "Bir uzmanla çalışılıyorsa görüşme haftada bir saat kadardır. Günlerin geri kalanı evde geçer.",
         "Zor bir anda ne olduğu ve neyin denendiği, birkaç gün sonra hatırlandığı kadarıyla anlatılır."
       ],
-      "vurgu": "Moyo'yu bunun için yaptık: evde olan o gün kayda geçsin, dilerseniz uzmanınızla paylaşılsın.",
+      "vurgu": "Leikki'yi bunun için yaptık: evde olan o gün kayda geçsin, dilerseniz uzmanınızla paylaşılsın.",
       "hafta": {
         "_not": "Şema, ürün ekranı değil. gunler: iki uçta görüşme günü, arada altı ev günü. hafiza_gun: hafıza satırında soluk işaret olan sütunlar (1-6 ev günleri).",
         "etiket": "Şema: bir çarşamba görüşmesinden sonraki çarşambaya bir hafta. Kayıt satırında altı ev gününün her biri işaretli, hafıza satırında yalnızca son iki gün, soluk.",
@@ -137,7 +137,7 @@
       "maddeler": [
         "Şirketin unvanı ve bulunduğu şehir",
         "Kurucular ya da ekip: ad ve rol (kişinin izniyle, fotoğraf isteğe bağlı)",
-        "Moyo'nun nasıl başladığı: iki ya da üç cümle",
+        "Leikki'nin nasıl başladığı: iki ya da üç cümle",
         "Kuruluş yılı (isteğe bağlı) ve iletişim e-postası"
       ]
     },
@@ -170,10 +170,10 @@
     }
   },
   "guven": {
-    "title": "Moyo · Güvenlik ve gizlilik",
-    "aciklama": "Moyo'da neyin toplandığı, kimin gördüğü ve paylaşımın nasıl sonlandırıldığı: çocuk, aile ve uzman için güvenlik ve gizlilik ilkeleri.",
-    "og_baslik": "Moyo · Güvenlik ve gizlilik",
-    "og_aciklama": "Moyo'da neyin toplandığı, kimin gördüğü ve paylaşımın nasıl sonlandırıldığı: çocuk, aile ve uzman için güvenlik ve gizlilik ilkeleri.",
+    "title": "Leikki · Güvenlik ve gizlilik",
+    "aciklama": "Leikki'de neyin toplandığı, kimin gördüğü ve paylaşımın nasıl sonlandırıldığı: çocuk, aile ve uzman için güvenlik ve gizlilik ilkeleri.",
+    "og_baslik": "Leikki · Güvenlik ve gizlilik",
+    "og_aciklama": "Leikki'de neyin toplandığı, kimin gördüğü ve paylaşımın nasıl sonlandırıldığı: çocuk, aile ve uzman için güvenlik ve gizlilik ilkeleri.",
     "kanonik": "https://moyoapp.com.tr/guven/",
     "etiket": "Kurumsal",
     "h1": "Güvenlik ve gizlilik",
@@ -182,27 +182,27 @@
     "cocuk": {
       "id": "cocuk",
       "baslik": "Çocuğunuz için",
-      "uygulama": "Moyo Oyun",
+      "uygulama": "Leikki Oyun",
       "ikon": "img/ikon-oyun.png",
       "maddeler": [
         [
           "Reklam ve satın alma yok.",
-          "Moyo Oyun'da reklam ve uygulama içi satın alma yoktur."
+          "Leikki Oyun'da reklam ve uygulama içi satın alma yoktur."
         ],
         [
           "Tek oyunculu, yabancı yok.",
-          "Moyo Oyun tek oyunculu bir oyundur, yabancılarla iletişim yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir."
+          "Leikki Oyun tek oyunculu bir oyundur, yabancılarla iletişim yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir."
         ],
         [
           "Ayrı çocuk hesabı gerekmez.",
-          "Çocuğunuzun e-postası ve şifresi olmaz. Oyun, Moyo Ebeveyn'de oluşturduğunuz tek kullanımlık bir kodla bağlanır."
+          "Çocuğunuzun e-postası ve şifresi olmaz. Oyun, Leikki Ebeveyn'de oluşturduğunuz tek kullanımlık bir kodla bağlanır."
         ]
       ]
     },
     "aile": {
       "id": "aile",
       "baslik": "Aileniz için",
-      "uygulama": "Moyo Ebeveyn",
+      "uygulama": "Leikki Ebeveyn",
       "ikon": "img/ikon-moyo.svg",
       "maddeler": [
         [
@@ -222,7 +222,7 @@
     "uzman": {
       "id": "uzman",
       "baslik": "Uzmanınız neyi görür, neyi görmez",
-      "uygulama": "Moyo Uzman",
+      "uygulama": "Leikki Uzman",
       "ikon": "img/ikon-mercek.svg",
       "gorur_baslik": "Görür",
       "gorur_ek": "yalnızca paylaştığınız çocuk için",
@@ -252,8 +252,8 @@
     },
     "degil": {
       "id": "degil",
-      "baslik": "Moyo ne değildir",
-      "metin": "Moyo bir yazılım aracıdır: rutinleri ve kayıtları bir arada tutar. Tanı koymaz, tedavi yerine geçmez."
+      "baslik": "Leikki ne değildir",
+      "metin": "Leikki bir yazılım aracıdır: rutinleri ve kayıtları bir arada tutar. Tanı koymaz, tedavi yerine geçmez."
     },
     "yasal": {
       "id": "yasal",
@@ -286,7 +286,7 @@
         ]
       ]
     },
-    "son": "Uzmanlar için gizlilik ve güvenlik bilgisi <a href=\"{MERCEK_GUVEN}\" target=\"_blank\" rel=\"noopener\">Moyo Uzman sitesindedir</a>."
+    "son": "Uzmanlar için gizlilik ve güvenlik bilgisi <a href=\"{MERCEK_GUVEN}\" target=\"_blank\" rel=\"noopener\">Leikki Uzman sitesindedir</a>."
   },
   "kaynaklar": {
     "Fiese2002": {

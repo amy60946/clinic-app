@@ -1647,7 +1647,7 @@ export function buildTrend(r0: TrendInput): TrendReport {
     mode: daysMode ? 'days' : 'weeks', requested: daysMode ? 2 : r.weeks,
     footer: {
       u: 'Ailenin uygulamada bıraktığı kayıtların özetidir; tanı ya da değerlendirme değildir. Karşılaştırma yalnız çocuğun kendi önceki haftalarıyladır.',
-      a: 'Sizin Moyo\'da bıraktığınız kayıtların özetidir; tanı ya da değerlendirme değildir.',
+      a: 'Sizin Leikki\'de bıraktığınız kayıtların özetidir; tanı ya da değerlendirme değildir.',
     },
     numbers: [],
   };

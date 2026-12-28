@@ -84,7 +84,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
     <SafeAreaView style={styles.safe}>
       <View style={styles.column}>
         <View style={styles.top}>
-          <Text style={styles.brand}>Moyo Mercek</Text>
+          <Text style={styles.brand}>Leikki Mercek</Text>
           <Pressable onPress={skip} disabled={busy} accessibilityRole="button" accessibilityLabel="Bu soruyu geç"
             style={({ pressed }) => [styles.skip, pressed && { opacity: 0.6 }]}>
             <Text style={styles.skipText}>Geç</Text>
@@ -95,7 +95,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
           {i === 0 && (
             <View style={{ marginBottom: 18 }}>
               <Text style={styles.hello}>{name ? `Hoş geldin, ${name}` : 'Hoş geldin'}</Text>
-              <Text style={styles.lead}>{steps.length} kısa soru soracağız. Moyo Mercek'i yanıtlarına göre hazırlarız. Aileler yanıtlarını görmez.</Text>
+              <Text style={styles.lead}>{steps.length} kısa soru soracağız. Leikki Mercek'i yanıtlarına göre hazırlarız. Aileler yanıtlarını görmez.</Text>
             </View>
           )}
           <View style={styles.progressRow} accessibilityLabel={`Soru ${i + 1} / ${steps.length}`}>

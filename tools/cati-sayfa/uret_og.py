@@ -9,9 +9,10 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 B = json.load(open('b-metin.json', encoding='utf-8'))
 LOGO = re.search(r'<svg class="logo-svg".*?</svg>', open('c.html', encoding='utf-8').read(), re.S).group(0)
 e = html.escape
+ALAN = re.search(r"site: '([^']+)'", open('../../src/lib/adresler.ts', encoding='utf-8').read()).group(1)
 KART = [('c', '', 'Çocuğunuzun davranış, beceri ve alışkanlık gelişimine destek'),
-        ('ebeveyn', 'Moyo Ebeveyn', 'Rutini kurun, zor anları kaydedin, ilerlemeyi görün'),
-        ('hakkimizda', 'Hakkımızda', 'Moyo nasıl çalışır, neye dayanır?'),
+        ('ebeveyn', 'Leikki Ebeveyn', 'Rutini kurun, zor anları kaydedin, ilerlemeyi görün'),
+        ('hakkimizda', 'Hakkımızda', 'Leikki nasıl çalışır, neye dayanır?'),
         ('guven', 'Güvenlik ve gizlilik', 'Çocuğunuzun verisi nasıl korunur?'),
         ('cerez', 'Yasal', 'Çerez Politikası'),
         ('blog', B['sayfa']['etiket'], B['sayfa']['h1']),
@@ -33,7 +34,7 @@ CSS = CSS.replace('#6D4AFF', MOR.group(1)) if MOR else CSS
 
 
 def ekran(kartlar):
-    govde = ''.join(f'<div class="o">{LOGO}<b>{e(k)}</b><h1 style="font-size:{74 if len(h) < 46 else 64 if len(h) < 70 else 56}px">{e(h)}</h1><p>moyoapp.com.tr</p></div>' for _, k, h in kartlar)
+    govde = ''.join(f'<div class="o">{LOGO}<b>{e(k)}</b><h1 style="font-size:{74 if len(h) < 46 else 64 if len(h) < 70 else 56}px">{e(h)}</h1><p>{ALAN}</p></div>' for _, k, h in kartlar)
     with tempfile.TemporaryDirectory() as t:
         open(f'{t}/x.html', 'w', encoding='utf-8').write(f'<!doctype html><html lang="tr"><meta charset="utf-8"><style>{CSS}</style><body>{govde}')
         subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', f'--user-data-dir={t}/p', '--virtual-time-budget=2000',

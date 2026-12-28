@@ -21,7 +21,7 @@ const FRAME = { scrim: 'rgba(10,14,28,0.94)', bezel: '#2A2F3B', edge: '#4B5263' 
 // değil, ailenin Moyo'daki ekranı olduğunu ilk bakışta anlar. Önce telefonda tam ekran açılıyordu (yalnız ≥ 700 px çerçeveli).
 const HEAD = 64;
 
-export default function ParentPhone({ onClose, children, title = 'Ailenin ekranı · Moyo', sub = 'Önizleme: yaptıkların kaydedilmez.' }: {
+export default function ParentPhone({ onClose, children, title = 'Ailenin ekranı · Leikki', sub = 'Önizleme: yaptıkların kaydedilmez.' }: {
   onClose: () => void; children: React.ReactNode; title?: string; sub?: string;
 }) {
   const { width, height } = useWindowDimensions();

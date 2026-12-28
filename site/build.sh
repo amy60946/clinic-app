@@ -9,7 +9,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 for f in index.html fiyat.html guvenlik.html ev-programi.html ozel-egitim.html sitemap.xml robots.txt; do cp "$ROOT/site/$f" "$OUT/$f"; done
 cp "$ROOT/site/c467b6a82ca4867214e53398dc39bd31.txt" "$OUT/"   # IndexNow anahtarı (herkese açık); bildirim: tools/web/indexnow.mjs
 cp -r "$ROOT/site/assets" "$OUT/assets"
-cp "$ROOT/assets/icon.png" "$OUT/assets/icon.png"   # Moyo Mercek simgesi: koyu zemin, gümüş işaret (kullanıcı seçimi 1 Aralık 2026, "10.1")
+cp "$ROOT/assets/icon.png" "$OUT/assets/icon.png"   # Leikki Mercek simgesi: koyu zemin, gümüş işaret (kullanıcı seçimi 1 Aralık 2026, "10.1")
 
 # Önizlemeye özel parçalar canlıya gitmez: "ONIZ:BAS" … "ONIZ:SON" satır aralıkları (alternatif seçici, önerilmeyen
 # alternatifler ve stilleri) silinir, seçici betiği (assets/oniz.js) kopyalanmaz. İşaretler kendi satırlarında durur.
@@ -50,3 +50,5 @@ cat > "$OUT/_headers" <<BASLIK
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 BASLIK
 echo "Hazır: $OUT"
+# Adresler: kaynak sayfalarda eski hâliyle durur, src/lib/adresler.ts neyse o yazılır (ad geçişi, 28 Aralık 2026)
+node "$ROOT/tools/web/adres.mjs" "$OUT"

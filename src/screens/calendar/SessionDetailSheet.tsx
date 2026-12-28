@@ -132,7 +132,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
       track('session.family_note', { notified: r.notified });
       savedAny.current = true; setSaved(true);
       setFamilyNoteSent(r.saved ? { text: familyNote.trim(), at: new Date().toISOString() } : null);
-      Alert.alert(r.saved ? 'Aileye gönderildi' : 'Not kaldırıldı', r.saved ? (r.notified ? 'Ebeveyn Moyo\'da bildirim alır.' : 'Not güncellendi. Yeni bildirim gitmedi (aynı seans için 10 dakikada bir bildirim gider).') : 'Aile artık bu notu görmez.');
+      Alert.alert(r.saved ? 'Aileye gönderildi' : 'Not kaldırıldı', r.saved ? (r.notified ? 'Ebeveyn Leikki\'de bildirim alır.' : 'Not güncellendi. Yeni bildirim gitmedi (aynı seans için 10 dakikada bir bildirim gider).') : 'Aile artık bu notu görmez.');
     } catch (e) {
       Alert.alert('Gönderilemedi', errorText(e));
     } finally {
@@ -359,7 +359,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
                       </View>
                       {session.visible_to_family ? (
                         <>
-                          <Text style={s.small}>Seanstan sonra aileye kısa bir not bırak; ebeveyn Moyo › Uzmanım › Randevular'da okur.</Text>
+                          <Text style={s.small}>Seanstan sonra aileye kısa bir not bırak; ebeveyn Leikki › Uzmanım › Randevular'da okur.</Text>
                           <TextInput value={familyNote} onChangeText={setFamilyNote} multiline maxLength={1000} placeholder="Ör. Bu hafta akşam rutininde zamanlayıcıyı deneyelim."
                             placeholderTextColor={colors.muted} accessibilityLabel="Aileye not"
                             style={[s.input, { minHeight: 84, textAlignVertical: 'top' }]} />

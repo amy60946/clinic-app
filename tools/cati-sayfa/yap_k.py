@@ -38,7 +38,7 @@ ALT = capa(sadelestir(bul(r'<footer class="altb">.*?</footer>').group(0)))
 SIMGE = bul(r'<link rel="icon"[^>]*>').group(0)
 STILLER = re.findall(r'<link rel="stylesheet" href="([^"]+)">', C)
 SITE = bul(r'href="([^"]*)yasal/gizlilik"').group(1)                    # yasal ve destek bağlantılarının kökü
-MERCEK = bul(r'<a href="([^"]+)"[^>]*>Moyo Uzman</a>', ALT).group(1)    # alt bilgideki Moyo Uzman bağlantısı
+MERCEK = bul(r'<a href="([^"]+)"[^>]*>Leikki Uzman</a>', ALT).group(1)    # alt bilgideki Leikki Uzman bağlantısı
 assert 'menu.js' in C, 'c.html menu.js kullanmıyor'
 
 
@@ -65,7 +65,7 @@ def bas(sayfa, s, gruplar=None, html_ek=''):
 <title>{e(s["title"])}</title>
 <meta name="description" content="{e(s["aciklama"])}">
 <link rel="canonical" href="{s["kanonik"]}">
-<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Moyo"><meta property="og:url" content="{s["kanonik"]}">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Leikki"><meta property="og:url" content="{s["kanonik"]}">
 <meta property="og:title" content="{e(s["og_baslik"])}"><meta property="og:description" content="{e(s["og_aciklama"])}">
 {SIMGE}{css}
 {oniz}</head><body class="sayfa-c beyaz sayfa-k k-{sayfa}">
@@ -413,8 +413,8 @@ def md_html(md):
     return '\n'.join(out)
 
 
-CZ = {'title': 'Çerez Politikası · Moyo', 'aciklama': 'Moyo tanıtım sitelerinde hangi çerezlerin kullanıldığı, onayın nasıl verilip geri alındığı.',
-      'kanonik': 'https://moyoapp.com.tr/cerez-politikasi/', 'og_baslik': 'Çerez Politikası · Moyo',
+CZ = {'title': 'Çerez Politikası · Leikki', 'aciklama': 'Leikki tanıtım sitelerinde hangi çerezlerin kullanıldığı, onayın nasıl verilip geri alındığı.',
+      'kanonik': 'https://moyoapp.com.tr/cerez-politikasi/', 'og_baslik': 'Çerez Politikası · Leikki',
       'og_aciklama': 'Zorunlu çerez, çerezsiz sayım ve yalnız onayla çalışan Google Analytics ve Meta pikseli.'}
 govde_cz = f'''<main id="icerik">
 <section class="k-acilis k-sol" aria-labelledby="h1">

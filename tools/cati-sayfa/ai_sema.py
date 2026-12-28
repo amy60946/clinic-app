@@ -8,13 +8,13 @@ KOK = 'https://moyoapp.com.tr'
 KURUM = f'{KOK}/#kurum'
 HESAPLAR = []                                 # ör. 'https://www.instagram.com/<hesap>'; boşken yazılmaz
 MAGAZA = {'ebeveyn': [], 'oyun': []}          # App Store / Google Play adresleri; boşken yazılmaz
-TANIM = ('Moyo, çocuğun günlük rutinini oyuna bağlayan üç uygulamadır: Moyo Ebeveyn, Moyo Oyun ve uzmanlar için Moyo Uzman. '
+TANIM = ('Leikki, çocuğun günlük rutinini oyuna bağlayan üç uygulamadır: Leikki Ebeveyn, Leikki Oyun ve uzmanlar için Leikki Uzman. '
          'Bir yazılım aracıdır; tanı koymaz, tedavi yerine geçmez.')
 AYIRT = 'moyoapp.com.tr adresindeki çocuk rutini ve davranış takibi uygulamaları; aynı adı taşıyan başka şirket ve uygulamalarla ilgisi yoktur.'
 
 
 def _kurum():
-    k = {'@type': 'Organization', '@id': KURUM, 'name': 'Moyo', 'url': f'{KOK}/', 'logo': f'{KOK}/img/apple-touch-icon.png',
+    k = {'@type': 'Organization', '@id': KURUM, 'name': 'Leikki', 'url': f'{KOK}/', 'logo': f'{KOK}/img/apple-touch-icon.png',
          'description': TANIM, 'disambiguatingDescription': AYIRT,
          'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer support', 'url': f'{KOK}/destek', 'availableLanguage': 'tr'}}
     if HESAPLAR:
@@ -33,16 +33,16 @@ def _uygulama(kod, ad, url, sistem, kategori, aciklama):
     return u
 
 
-EBEVEYN = _uygulama('ebeveyn', 'Moyo Ebeveyn', f'{KOK}/ebeveyn/', 'Web', 'LifestyleApplication',
+EBEVEYN = _uygulama('ebeveyn', 'Leikki Ebeveyn', f'{KOK}/ebeveyn/', 'Web', 'LifestyleApplication',
                     'Ebeveynin çocuğunun günlük rutinini planladığı, yapılan adımları onayladığı, zorlandığı anları kaydettiği ve ilerlemeyi gördüğü ücretsiz uygulama.')
-OYUN = _uygulama('oyun', 'Moyo Oyun', f'{KOK}/oyun/', None, 'GameApplication',
+OYUN = _uygulama('oyun', 'Leikki Oyun', f'{KOK}/oyun/', None, 'GameApplication',
                  'Rutinin her adımını küçük bir macera olarak hatırlatan, tek oyunculu, reklamsız ve satın almasız çocuk oyunu.')
 OYUN['audience'] = {'@type': 'PeopleAudience', 'suggestedMinAge': 6, 'suggestedMaxAge': 12}   # ortak hukuk/00-olgular.md: hedef yaş 6–12
-SITE = {'@type': 'WebSite', '@id': f'{KOK}/#site', 'url': f'{KOK}/', 'name': 'Moyo', 'inLanguage': 'tr', 'publisher': {'@id': KURUM}}
+SITE = {'@type': 'WebSite', '@id': f'{KOK}/#site', 'url': f'{KOK}/', 'name': 'Leikki', 'inLanguage': 'tr', 'publisher': {'@id': KURUM}}
 
 GRAF = {'c.html': [_kurum(), SITE, EBEVEYN, OYUN],
         'ebeveyn.html': [_kurum(), EBEVEYN],
-        'hakkimizda.html': [_kurum(), {'@type': 'AboutPage', 'url': f'{KOK}/hakkimizda/', 'name': 'Moyo · Hakkımızda', 'inLanguage': 'tr',
+        'hakkimizda.html': [_kurum(), {'@type': 'AboutPage', 'url': f'{KOK}/hakkimizda/', 'name': 'Leikki · Hakkımızda', 'inLanguage': 'tr',
                                        'about': {'@id': KURUM}, 'isPartOf': {'@id': f'{KOK}/#site'}}]}
 
 

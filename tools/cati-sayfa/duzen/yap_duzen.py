@@ -7,7 +7,7 @@ s = open('../c.html').read()
 govde = s[s.index('<body'):s.index('</body>')]
 govde = govde[govde.index('>') + 1:]
 govde = re.sub(r'<script[^>]*></script>', '', govde)
-html = ('<title>Moyo düzen ayarı</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
+html = ('<title>Leikki düzen ayarı</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
         + ''.join('<link rel="stylesheet" href="%s">' % c for c in ('ortak.css', 'c.css', 'beyaz.css', 'v4.css', 'duzen.css'))
         + '\n<script>document.body.classList.add("sayfa-c", "beyaz");</script>\n' + govde
         + ''.join('<script src="%s"></script>' % j for j in ('hikaye.js', 'eko.js', 'kompakt.js', 'menu.js', 'duzen.js')) + '\n')

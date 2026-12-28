@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Moyo Mercek",
+    "name": "Leikki Mercek",
     "slug": "clinicapp",
     "owner": "amy60946",
     "scheme": "clinicapp",
@@ -18,7 +18,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "tr",
-        "CFBundleName": "Moyo Mercek"
+        "CFBundleName": "Leikki Mercek"
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,

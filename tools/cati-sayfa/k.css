@@ -68,7 +68,7 @@
 }
 
 /* ======================================================================
-   2. Döngü: üç durak (Çocuk · Moyo Oyun, Ebeveyn · Moyo Ebeveyn, Uzman · Moyo Uzman), her birinde gerçek ekran, "burada ne olur"
+   2. Döngü: üç durak (Çocuk · Leikki Oyun, Ebeveyn · Leikki Ebeveyn, Uzman · Leikki Uzman), her birinde gerçek ekran, "burada ne olur"
    satırı ve dayandığı araştırma (yap_k.py dongu_bolumu). Düzen (tur 6'da kullanıcı seçimiyle kalıcı, eski önizleme grubu kdon a):
    koyu tam genişlik bant (#171717; 8 Aralık 2026'ya dek lacivert), ortada başlık; yan yana üç beyaz kart (satırları subgrid ile hizalı). Geçiş yazıları
      kartların üstünde ve altında köşeli ince açık çizgilerin üstünde (8 Aralık 2026'ya dek yeşil): Çocuk → Ebeveyn, Ebeveyn → Uzman üstte, Uzman → Çocuk altta.

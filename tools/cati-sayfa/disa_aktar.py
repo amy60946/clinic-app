@@ -169,14 +169,14 @@ for ad in SAYFA:
     if ad == 'c.html':
         s = cut(s, '<div class="alt-secici"', '</div>')          # eski önizleme seçicileri (artık üretilmiyorsa etkisiz)
         s = cut(s, '<div class="nk-secici"', '</div>')
-        s = s.replace('<title>Moyo · Çatı sayfa</title>', '<title>Moyo · Çocuk, ebeveyn ve uzman için rutin ve davranış takibi</title>')
+        s = s.replace('<title>Leikki · Çatı sayfa</title>', '<title>Leikki · Çocuk, ebeveyn ve uzman için rutin ve davranış takibi</title>')
         if 'rel="canonical"' not in s:
             s = s.replace('</title>', '</title><link rel="canonical" href="https://moyoapp.com.tr/">', 1)
         if 'property="og:url"' not in s:                     # ana sayfada og:url yoktu (Codex incelemesi, parent-app PR 88)
-            s = s.replace('<meta property="og:site_name" content="Moyo">', '<meta property="og:site_name" content="Moyo"><meta property="og:url" content="https://moyoapp.com.tr/">', 1)
+            s = s.replace('<meta property="og:site_name" content="Leikki">', '<meta property="og:site_name" content="Leikki"><meta property="og:url" content="https://moyoapp.com.tr/">', 1)
             assert 'property="og:url"' in s, 'c.html: og:url eklenemedi'
         if 'name="description"' not in s:
-            s = s.replace('</title>', '</title><meta name="description" content="Rutini kurun, davranışları kaydedin, ilerlemeyi görün; dilerseniz uzmanınızla paylaşın. Moyo Ebeveyn, Moyo Oyun ve Moyo Uzman.">', 1)
+            s = s.replace('</title>', '</title><meta name="description" content="Rutini kurun, davranışları kaydedin, ilerlemeyi görün; dilerseniz uzmanınızla paylaşın. Leikki Ebeveyn, Leikki Oyun ve Leikki Uzman.">', 1)
     s = re.sub(r'<!-- ONIZ:BAS -->.*?<!-- ONIZ:SON -->\s*', '', s, flags=re.S)   # yalnız önizleme (ör. ekip yer tutucusu)
     s = paylasim(ad, ai_sema.ekle(ad, baglantilar(canli(ad, s))))
     assert re.search(r'<link rel="canonical" href="https://moyoapp\.com\.tr/', s), f'{ad}: canonical tam adres değil'
@@ -219,4 +219,7 @@ css = ''.join(open(a, encoding='utf-8').read() for a in VARLIK if os.path.exists
 used = set(re.findall(r'/c/img/([\w.-]+)', ''.join(cikti.values()))) | set(re.findall(r'url\(["\']?(?:\.\./)?img/([\w.-]+)', css))
 for f in sorted(used):
     shutil.copy(os.path.join('img', f), os.path.join(OUT, 'c', 'img', f))
+# Adresler: src/lib/adresler.ts neyse o (ad geçişi, 28 Aralık 2026); yalnız bu betiğin yazdığı klasör ve dosyalar
+URETILEN = [os.path.join(OUT, d) for d in ('c', 'ebeveyn', 'hakkimizda', 'guven', 'blog', 'cerez-politikasi', 'sablonlar', 'sozluk')]
+subprocess.run(['node', '../web/adres.mjs', *URETILEN, *[os.path.join(OUT, f) for f in ('index.html', 'sitemap.xml', 'robots.txt')]], check=True)
 print('ok', OUT, '·', len(cikti), 'sayfa ·', len(used), 'görsel')

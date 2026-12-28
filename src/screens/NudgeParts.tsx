@@ -8,7 +8,7 @@ import type { PushResult } from '../lib/notificationState';
 
 // Hesap › Bildirimler (hatırlatmalar açıkken; lib/nudgeCore.ts): tercih sunucudan, cihazın bildirim izni yerinde.
 export const QUIET_TEXT = 'Hafta içi 08:30–19:00 dışında hatırlatma göndermeyiz.';
-const DENIED = () => Alert.alert('İzin gerekli', 'Cihazın Ayarlar › Moyo Mercek › Bildirimler bölümünden izin ver, sonra tekrar dene.');
+const DENIED = () => Alert.alert('İzin gerekli', 'Cihazın Ayarlar › Leikki Mercek › Bildirimler bölümünden izin ver, sonra tekrar dene.');
 
 export function NudgeSettings() {
   const [on, setOn] = useState<boolean | null>(null);
