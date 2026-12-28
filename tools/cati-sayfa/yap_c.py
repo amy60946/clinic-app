@@ -15,7 +15,7 @@ import os, re, html as H, json, sys, runpy
 def _svg(dosya):
     s = open(dosya).read().strip()
     return re.sub(r' role="img" aria-label="[^"]*"', ' aria-hidden="true" focusable="false"', s).replace(' xmlns="http://www.w3.org/2000/svg"', '')
-LOGO = _svg('inline-moyo.svg')
+LOGO = _svg('inline-leikki.svg')
 MERCEK = 'https://claude.ai/artifact/H2hwv9mqx9CDtjjEsYP6UE#mercek'
 SITE = 'https://moyoapp.com.tr/'               # yasal ve destek bağlantıları (disa_aktar.py kök yola çevirir)
 K = json.load(open('c-metin.json'))            # metinler ayrı dosyada

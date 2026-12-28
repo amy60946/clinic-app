@@ -55,7 +55,7 @@
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --logo-size: 25px;
   --logo-h: 27px;                 /* çizgi logonun yüksekliği (x yüksekliği ~13,5 px) */
-  --logo-shift: 21%;
+  --logo-shift: 0%;
   --logo-bold: 800;
   --logo-light: 300;
 

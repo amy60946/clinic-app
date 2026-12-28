@@ -1,5 +1,5 @@
 import re, html as H
-LOGO = open('inline-moyo.svg').read().strip()
+LOGO = open('inline-leikki.svg').read().strip()
 LOGO = re.sub(r' role="img" aria-label="[^"]*"', ' aria-hidden="true" focusable="false"', LOGO).replace(' xmlns="http://www.w3.org/2000/svg"', '')
 MERCEK = 'https://claude.ai/artifact/H2hwv9mqx9CDtjjEsYP6UE#mercek'
 IMG = {'oyun': ('img/oyun-tablet.webp', 'Çocuğun tabletinde Leikki Oyun: bugünün macerası "Dişlerini fırçala" ve "Yaptım" düğmesi', 'Çocuğun tableti · Leikki Oyun · örnek gösterim', ''),
