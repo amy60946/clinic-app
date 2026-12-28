@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, glass, pageBg } from '../theme';
 import { isHiddenEmail } from '../lib/platformRules';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
+import { contractHasKept, KEPT_SIGNUP } from '../lib/keptCore';
 import * as Linking from 'expo-linking';
 import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
 import { APP_AUTH_URL, appLinkFor, linkCopy } from '../lib/authLink';
@@ -281,7 +282,8 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
       )}
       {/* Tek kısa satır (kullanıcı kararı 28 Ekim 2026): kutu yalnız sözleşmeler için; aydınlatma ve gizlilik bilgilendirmedir */}
       {!!legal && (
-        <View style={{ marginTop: 2 }}>
+        <View style={{ marginTop: 2, gap: 10 }}>
+          {contractHasKept(legal['sozlesme-uzman']) && <Text style={[styles.small, { fontSize: 13, lineHeight: 19 }]} testID="kept-signup">{KEPT_SIGNUP}</Text>}
           <CheckRow small label="Hizmet Sözleşmesi ve Veri İşleme Eki'ni kabul ediyorum" checked={agree} onToggle={() => setAgree((a) => !a)}>
             <InlineLink onPress={() => openLegal('sozlesme-uzman', legal['sozlesme-uzman'])}>Hizmet Sözleşmesi</InlineLink>
             {' ve '}

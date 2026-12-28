@@ -1674,7 +1674,9 @@ const functions = {
     await new Promise((r) => setTimeout(r, 300));
     // Yasal metin listesi (Edge Function legal, oturumsuz)
     if (name === 'legal?format=json') {
-      return { data: legalDocs().map(({ key, version, title, status, apps }) => ({ key, version, title, status, apps })), error: null };
+      let yeni = false; // tarayıcı deposunda '1' → kayıtta 30 gün kuralını taşıyan sözleşme sürümü (Aile bağı satırı)
+      try { yeni = localStorage.getItem('demo.sozlesme_v6') === '1'; } catch { /* yok say */ }
+      return { data: legalDocs().map(({ key, version, title, status, apps }) => ({ key, version: yeni && key === 'sozlesme-uzman' ? 'v6' : version, title, status, apps })), error: null };
     }
     // Davet e-postası (ortak invite-email): önizlemede e-posta gitmez, gönderilmiş sayılır
     if (name === 'invite-email') {

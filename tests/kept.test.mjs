@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countText, daysLeft, leftLabel, liveRows } from '../src/lib/keptCore.ts';
+import { contractHasKept, countText, daysLeft, leftLabel, liveRows } from '../src/lib/keptCore.ts';
 import { buildNotesDocument } from '../src/lib/notesHtml.ts';
 
 test('kalan gün Türkiye gününe göre sayılır', () => {
@@ -12,6 +12,9 @@ test('kalan gün Türkiye gününe göre sayılır', () => {
 test('süresi dolan satır gizlenir, en az günü kalan üstte', () => {
   const r = (id, keep_until) => ({ id, keep_until, child: '', deleted_at: '', notes: 0, goals: 0, sessions: 0 });
   assert.deepEqual(liveRows([r('b', '2027-01-20T00:00:00Z'), r('x', '2026-12-01T00:00:00Z'), r('a', '2027-01-02T00:00:00Z')], new Date('2026-12-28T00:00:00Z')).map((x) => x.id), ['a', 'b']);
+});
+test('kayıt ekranı satırı 30 gün kuralını taşıyan sözleşmeyle görünür', () => {
+  assert.deepEqual(['v5', 'v6', 'v10', '', null, undefined].map(contractHasKept), [false, true, true, false, false, false]);
 });
 test('sayılar', () => {
   assert.equal(countText({ notes: 2, goals: 0, sessions: 1 }), '2 not · 1 seans notu');

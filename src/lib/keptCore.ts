@@ -9,6 +9,11 @@ export type KeptRecord = {
   goals: { title: string; description?: string | null; ratings: { week: string; rating: number; note?: string | null }[] }[];
   sessions: { starts_at: string; observation?: string | null; worked?: string | null; next_step?: string | null }[];
 };
+// Kayıt ekranındaki "Aile bağı" satırı yalnız 30 gün kuralını taşıyan Uzman Hizmet Sözleşmesi yayımlanınca görünür (ortak hukuk/50 §1.2).
+// Madde sonraki sürüme kalırsa eşik değişir.
+const KEPT_CONTRACT = 6;
+export const contractHasKept = (version?: string | null): boolean => Number(/\d+/.exec(version ?? '')?.[0] ?? 0) >= KEPT_CONTRACT;
+export const KEPT_SIGNUP = 'Aile paylaşımı bitirirse yeni kayıt göremezsin; aile hesabını ya da çocuğu silerse o aileye ait notların ve kayıtların 30 gün salt okunur kalır, sonra silinir. Saklaman gereken kayıtları raporla, ilerleme notuyla ya da notlarının dökümüyle kendin al.';
 const TR = { timeZone: 'Europe/Istanbul' } as const;
 const at = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00+03:00` : d);
 export const longDate = (d: string): string => at(d).toLocaleDateString('tr-TR', { ...TR, day: 'numeric', month: 'long', year: 'numeric' });
