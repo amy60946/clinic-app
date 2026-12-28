@@ -20,8 +20,11 @@
   var path = loc.pathname.toLowerCase();
   if (/^\/(davet|d)(\/|$)/.test(path)) return;
   var canli = SITE.test(loc.hostname);
-  // Meta pikseli yalnız bu sayfalarda: iki ana sayfa, Moyo Ebeveyn, Mercek fiyat
-  var META_SAYFA = /^mercek\./.test(loc.hostname) ? /^\/(fiyat(\.html)?)?$/ : /^\/(ebeveyn\/)?(index\.html)?$/;
+  // Uzman sitesi ana sitenin altında (/uzman/…); önceki adresinde (mercek.) aynı sayfalar öneksiz de açılır
+  var UZMANDA = /^mercek\./.test(loc.hostname) || /^\/uzman(\/|$)/.test(path);
+  if (UZMANDA) path = path.replace(/^\/uzman(?=\/|$)/, '') || '/';
+  // Meta pikseli yalnız bu sayfalarda: iki ana sayfa, Leikki Ebeveyn, uzman fiyat
+  var META_SAYFA = UZMANDA ? /^\/(fiyat(\.html)?)?$/ : /^\/(ebeveyn\/)?(index\.html)?$/;
   var metaBurada = META && META_SAYFA.test(path);
 
   // ---------- tercih ----------

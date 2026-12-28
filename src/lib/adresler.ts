@@ -5,7 +5,7 @@
 // `ESKI` hiç değişmez: gönderilmiş e-postalardaki bağlantılar uygulamayı açmaya devam eder.
 export const ADRES = {
   site: 'leikki.com.tr',
-  mercek: 'mercek.leikki.com.tr',
+  mercek: 'leikki.com.tr/uzman', // Leikki Uzman tanıtımı ana sitenin altında (alan adı + yol)
   uzman: 'uzman.leikki.com.tr',
   ebeveyn: 'ebeveyn.leikki.com.tr',
   eposta: 'leikki.com.tr',

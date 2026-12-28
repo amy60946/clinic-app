@@ -12,9 +12,6 @@ export function cevir(metin, { ADRES, ESKI } = oku()) {
   const alt = ['mercek', 'uzman', 'ebeveyn', 'site'];
   s = s.replace(new RegExp(alt.map((k) => `(?<![\\w-])${kacis(ESKI[k])}(?![\\w-])`).join('|'), 'g'),
     (m) => ADRES[alt.find((k) => ESKI[k] === m)]);
-  // Uzman sitesinin alt alanı değişirse site betiklerindeki alan adı denetimi yeni adı da tanır (eskisi de kalır)
-  const alt2 = ADRES.mercek.split('.')[0];
-  if (alt2 !== 'mercek') s = s.replace(/mercek\\\./g, `(?:mercek|${kacis(alt2)})\\.`);
   return s.replace(/\u0000/g, `@${ADRES.eposta}`);
 }
 // Büyük harfle basılan etiketlerde ad "LEİKKİ" değil "LEIKKI" yazılsın: tarayıcı Türkçe sayfada i'yi İ yapar, adın kendi dili farklı

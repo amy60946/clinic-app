@@ -1,6 +1,8 @@
-// mercek.moyoapp.com.tr kayıtları (assets/motion/*) için kısmi istek (HTTP Range) desteği. Cloudflare sabit dosyalarda Range'e
+// Leikki Uzman tanıtım sitesi (leikki.com.tr/uzman). İki iş: (1) önceki adres mercek.moyoapp.com.tr yönlendirmeden aynı dosyaları
+// sunar: /x → /uzman/x (gönderilmiş e-postalardaki simge /assets/icon.png dahil). (2) kayıtlar (uzman/assets/motion/*) için kısmi
+// istek (HTTP Range) desteği. Cloudflare sabit dosyalarda Range'e
 // 200 ve dosyanın tamamıyla yanıt verir; Chrome böyle bir videoda ileri atlayamaz ve tur düğmeleri başa sarar (24 Aralık 2026).
-// Yalnız wrangler.mercek.jsonc `run_worker_first` yolları buraya gelir; öteki her istek sabit dosya yanıtını olduğu gibi alır.
+// Buraya yalnız wrangler.mercek.jsonc `run_worker_first` yolları ve dosyası olmayan yollar gelir; ötekiler sabit dosyadan yanıtlanır.
 // Testi tests/mercekWorker.test.mjs
 function parcaAyir(range, boy) {   // "bytes=a-b" | "bytes=a-" | "bytes=-n" → [a, b]; tek aralık değilse null, dışındaysa false
   const m = /^bytes=(\d*)-(\d*)$/.exec((range || '').trim());
@@ -13,8 +15,10 @@ function parcaAyir(range, boy) {   // "bytes=a-b" | "bytes=a-" | "bytes=-n" → 
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (/^mercek\./.test(url.hostname) && !/^\/uzman(\/|$)/.test(url.pathname)) { url.pathname = `/uzman${url.pathname}`; request = new Request(url, request); }
     const range = request.headers.get('range');
-    const video = /^\/assets\/motion\/[^/]+\.(mp4|webm)$/.test(new URL(request.url).pathname);
+    const video = /^\/uzman\/assets\/motion\/[^/]+\.(mp4|webm)$/.test(url.pathname);
     if (!video || (request.method !== 'GET' && request.method !== 'HEAD')) return env.ASSETS.fetch(request);
     const h = new Headers(request.headers); h.delete('range'); h.delete('if-range');
     const res = await env.ASSETS.fetch(new Request(request, { headers: h }));
