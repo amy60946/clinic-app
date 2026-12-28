@@ -46,3 +46,12 @@ test('gizlilik bildirimi App Store etiketiyle aynı (ortak magaza/app-privacy.md
     assert.equal(x.NSPrivacyCollectedDataTypePurposes.length, ad(x.NSPrivacyCollectedDataType) === 'ProductInteraction' ? 2 : 1);
   }
 });
+
+test('Android: kullanılmayan izinler (kamera, ses kaydı, dosyalar, üstte çizme) istenmez', async () => {
+  const { android } = JSON.parse((await import('node:fs')).readFileSync('app.json', 'utf8')).expo;
+  assert.deepEqual(android.permissions, ['android.permission.POST_NOTIFICATIONS']);
+  for (const p of ['CAMERA', 'RECORD_AUDIO', 'SYSTEM_ALERT_WINDOW', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']) {
+    assert.ok(android.blockedPermissions.includes(`android.permission.${p}`), p);
+  }
+  assert.equal(android.allowBackup, false);
+});
