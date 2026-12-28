@@ -221,5 +221,5 @@ export async function loadNoneDays(linkId: string): Promise<NoneDay[] | null> {
 
 // Tarih biçimleri, kayıt türleri (tablo sütunları, çoklu seçim) ve "Diğer bildirilen olaylar"ın birleşik listesi saf dosyada
 // (testi tests/behaviors.test.mjs)
-export { dayLabel, timeLabel, typesShown, behaviorTypes, incidentTypes, detailCols, toggleLogType, missingFields } from './behaviorRows';
+export { dayLabel, timeLabel, typesShown, behaviorTypes, incidentTypes, detailCols, toggleLogType, missingFields, formOrder, minutesLabel } from './behaviorRows';
 export { MAX_OPTIONS, OPTION_MAX, OTHER_CHOICE, cleanOptions, strategiesChanged } from './behaviorRows';
