@@ -57,6 +57,14 @@ export async function useRecoveryCode(code: string) {
 export const mfaErrorText = (e: unknown) => (isWrongCode(e) ? WRONG_CODE
   : (e as { name?: string } | null)?.name?.startsWith('Auth') ? authErrorText(e) : errorText(e));
 
+// Hesap silmeden önce: doğrulaması varsa kod şart. Kayıt okunamazsa hata atar, silme başlamaz.
+export const hasTotp = async () => verifiedTotp(await listTotp()).length > 0;
+export async function deleteCode(code: string) {
+  if (!(await hasTotp())) return;
+  if (code.length < 6) throw Object.assign(new Error('Doğrulama kodu gerekli'), { hint: 'mfa_required' });
+  await verifyCode(code);
+}
+
 // Hesap silme penceresi açıkken oturum bilerek yenilenir; kapı o sırada araya girmez, pencere kapanınca yeniden bakar
 let holds = 0;
 const waiting = new Set<() => void>();

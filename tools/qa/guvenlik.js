@@ -47,6 +47,15 @@ const S = {
     await h.p.locator('input').filter({ visible: true }).first().fill('12345678'); await h.bas('Kilidi aç'); await h.bekle(400);
     h.esit(await h.p.locator('input').filter({ visible: true }).first().inputValue(), 'Deneme Ebeveyn', 'penceredeki yazı duruyor');
   },
+  async sil(h) {   // geri alınamaz: kod silmeden ÖNCE istenir
+    const silme = () => h.p.evaluate(() => (window.__silme || []).join());
+    await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.hesap(); await h.bas('Hesabı sil'); await h.bas('Devam et');
+    const sifre = h.p.getByLabel('Şifre', { exact: true }).filter({ visible: true }).last(); await sifre.fill('12345678'); await h.foto('sil');
+    await h.bas('Hesabı sil'); await h.var(/6 haneli kodu da yaz/); h.esit(await silme(), '', 'kodsuz silme çağrılmaz');
+    await h.kod('000000', 'Hesabı sil'); await h.var(/Kod doğru değil/); h.esit(await silme(), '', 'yanlış kodla silme çağrılmaz'); await h.foto('sil-yanlis');
+    await h.bas('Vazgeç'); await h.var('Doğrulama kodu'); await h.kod('123456', 'Devam et'); await h.hesap(); await h.bas('Hesabı sil'); await h.bas('Devam et');
+    await sifre.fill('12345678'); await h.kod('123456', 'Hesabı sil'); await h.bekle(1500); h.esit(await silme(), 'aal2', 'silme ikinci adımdan sonra');
+  },
   async ayar(h) {
     await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('Girişte doğrulama kodu'); await h.foto('ayar');
     await h.yok('Kaldır'); await h.bas('Doğrulama uygulaması ekle'); await h.kod('123456', 'Doğrula'); await h.var(/Doğrulama uygulaması 2/); await h.var('Kaldır');
@@ -54,7 +63,7 @@ const S = {
     await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);
   },
 };
-const MODE = { eski: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', sifre: 'lock', pencere: 'lock' };
+const MODE = { eski: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
 (async () => {
   const b = await chromium.launch({ channel: process.env.PW_CHANNEL }), W = +process.env.W || 1440, istek = process.argv.slice(2);
   const calis = async (ad) => {

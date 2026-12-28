@@ -1172,6 +1172,8 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: inv.family_id, error: null };
   }
   if (name === 'delete_account') {
+    ((window as any).__silme ??= []).push(sess()?.access_token === demoToken('aal2') ? 'aal2' : 'aal1');
+    if (localStorage.getItem('demo.guvenlik') && (mfaUser()?.factors ?? []).some((f: Row) => f.status === 'verified') && sess()?.access_token !== demoToken('aal2')) return { data: null, error: { message: 'Doğrulama kodu gerekli', code: '42501', hint: 'mfa_required' } as Err };
     // sunucunun "son 10 dakikada şifreyle giriş" şartı (bayrak delete_recent_login) taklidi: bir kez reddeder
     if (demoFlag('demo.delete_recent_login')) {
       try { localStorage.removeItem('demo.delete_recent_login'); } catch { /* yok say */ }

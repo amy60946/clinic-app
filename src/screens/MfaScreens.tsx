@@ -14,9 +14,9 @@ import { colors, glass } from '../theme';
 import { Cta, Input, LinkText, Notice, Second } from '../components/ui';
 import { Layout } from './AuthScreens';
 
-export function CodeInput({ value, onChange, onDone }: { value: string; onChange: (t: string) => void; onDone: () => void }) {
+export function CodeInput({ value, onChange, onDone, inset }: { value: string; onChange: (t: string) => void; onDone: () => void; inset?: boolean }) {
   return (
-    <Input value={value} onChangeText={(t) => onChange(cleanCode(t))} placeholder="6 haneli kod" accessibilityLabel="6 haneli doğrulama kodu" keyboardType="number-pad" inputMode="numeric"
+    <Input inset={inset} value={value} onChangeText={(t) => onChange(cleanCode(t))} placeholder="6 haneli kod" accessibilityLabel="6 haneli doğrulama kodu" keyboardType="number-pad" inputMode="numeric"
       autoComplete="one-time-code" textContentType="oneTimeCode" autoCorrect={false} onSubmitEditing={onDone} returnKeyType="done" testID="mfa-code" />
   );
 }
