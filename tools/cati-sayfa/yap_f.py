@@ -2,7 +2,7 @@
 # Yapı Mercek sitesinin fiyat sayfasıyla aynı sırada (site/fiyat.html): açılış → plan kartları → karşılaştırma → kısa SSS →
 # deneme kapanışı. Üst menü, alt bilgi ve <head> yap_m.py'den (aynı tasarım: m/site.css + m/moyo.css + m/moyo.js).
 # Metin f-metin.json; yalnız doğrulanmış olgular (kaynaklar dosyanın "_kaynak" alanında).
-# Fiyat (kullanıcı kararı 20 Kasım 2026; ortak ekonomi.md 9): Premium 349,99 TL / ay; altında "ya da 3.499,99 TL / yıl · 2 ay ücretsiz"
+# Fiyat (kullanıcı kararı 20 Kasım 2026; ortak ekonomi.md 9): Premium 349,99 TL / ay; altında "ya da 3.499,99 TL / yıl · 12 ay, 10 ay fiyatına"
 # (fy-kosul'un ilk satırı: iki kartın 8 satırlık ortak ızgarası bozulmasın), dönem, KDV, kendiliğinden yenileme ve App Store'dan iptal.
 # 19 Kasım'daki yer tutucu (349 TL) ve önizlemedeki "Taslak fiyat" etiketi kalktı. "Ücretsiz" ve "14 gün" yeşil: koyu açılışta
 # marka yeşili yazı (8,3:1), beyaz kartta --c-ok yazı (5,3:1) ve yeşil zeminli koyu yazılı rozet. Açılış kısaldı, deneme bandı ve

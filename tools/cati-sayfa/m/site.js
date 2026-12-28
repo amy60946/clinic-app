@@ -52,7 +52,7 @@ window.MERCEK_PRICES = { draft: true, solo: { m: 1199.99, y: 11999.99 }, clinic:
     var low = Math.min(P.solo.m, P.clinic.m);
     each('[data-from]', function (el) { el.textContent = tl(low) + fromSuffix(low); });
     var g = Math.min(gift(P.solo), gift(P.clinic));
-    each('[data-gift]', function (el) { el.textContent = g + ' ay ücretsiz'; el.hidden = !g; });
+    each('[data-gift]', function (el) { el.textContent = '12 ay, ' + (12 - g) + ' ay fiyatına'; el.hidden = !g; });
     each('[data-draft]', function (el) { el.hidden = !P.draft; });
   };
   each('[data-period]', function (b) {
