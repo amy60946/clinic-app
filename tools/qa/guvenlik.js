@@ -7,20 +7,28 @@ let n = 0; const sorun = [];
 const S = {
   // sunucu güncellemesi yok: doğrudan panel, Güvenlik satırı yok, kilit yok
   async eski(h) { await h.gir(); await h.var('Danışanlar'); h.esit(await h.p.evaluate(() => (window.__erisim || []).length), 0, 'erişim çağrısı yok'); await h.hesap(); h.esit(await h.p.getByTestId('account-row-security').count(), 0, 'Güvenlik satırı yok'); await h.ileri(30); await h.yok('Leikki Mercek kilitli'); },
+  // isteğe bağlı: açmayan bugünkü gibi girer; Hesap › Güvenlik'ten açılır, sonraki girişte kod sorulur, kapatılır
   async kurulum(h) {
-    await h.gir(); await h.var('Çocuk kayıtlarını koruyalım'); await h.foto('kurulum');
-    const once = await h.p.evaluate(() => window.__apiLog.map((x) => x.rpc || x.table).filter((x) => x && !/^(clinician_mfa_|clinician_me$|client_config|track_)/.test(x)));
-    h.esit(JSON.stringify(once), '[]', 'kapı açılmadan klinik çağrısı yok');
+    await h.p.evaluate((K) => { for (const u of JSON.parse(localStorage.getItem(K)).users) localStorage.setItem(`clinic.lock.last.v1.${u.id}`, String(Date.now() - 20 * 3600e3)); }, KEY);   // uzun aradan sonra giriş: kilit hemen kapanmaz
+    await h.gir(); await h.var('Danışanlar'); await h.yok('Leikki Mercek kilitli');
+    await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('İki adımlı doğrulama'); await h.var('Kapalı'); await h.foto('kapali');
+    await h.bas('Aç'); await h.bekle(500); await h.foto('kurulum');
     await h.kod('111111', 'Doğrula'); await h.var(/Kod doğru değil/); await h.foto('yanlis');
-    await h.kod('123456', 'Doğrula'); await h.var('Kurtarma kodların'); await h.foto('kodlar'); await h.yok('Danışanlar');
-    await h.bas('Kaydettim'); await h.var('Danışanlar');
-    await h.p.reload(); await h.bekle(2500); await h.var('Danışanlar');   // açık kalan oturumda yeniden sorulmaz
+    await h.kod('123456', 'Doğrula'); await h.var('Kaydettim'); await h.foto('kodlar'); await h.bas('Kaydettim'); await h.var('Açık'); await h.foto('ayar');
+    await h.p.reload(); await h.bekle(2500); await h.var('Danışanlar'); await h.yok('Doğrulama kodu');   // açık kalan oturumda yeniden sorulmaz
+    await h.hesap(); await h.bas('Çıkış yap'); const son = h.p.getByText('Çıkış yap', { exact: true }).filter({ visible: true }).last(); if (await son.count()) await son.click(); await h.bekle(600);
+    await h.p.evaluate(() => { window.__apiLog = []; });
+    await h.gir(); await h.var('Doğrulama kodu');
+    const once = await h.p.evaluate(() => window.__apiLog.map((x) => x.rpc || x.table).filter((x) => x && !/^(clinician_mfa_|clinician_me$|client_config|track_)/.test(x)));
+    h.esit(JSON.stringify(once), '[]', 'kod girilmeden klinik çağrısı yok');
+    await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click();
+    await h.bas('İki adımlı doğrulamayı kapat'); await h.var('İki adımlı doğrulama kapatılsın mı?'); await h.bas('Kapat'); await h.var('Kapalı');
   },
   async kurtarma(h) {
     await h.ikinci(); await h.gir(); await h.var('Doğrulama kodu'); await h.foto('kod'); await h.bas('Doğrulama uygulamama erişemiyorum'); await h.foto('kurtarma');
     await h.p.getByTestId('mfa-recovery').fill('yanlis-kod1'); await h.bas('Kodu kullan'); await h.var('Kurtarma kodu geçersiz');
     await h.p.getByTestId('mfa-recovery').fill('dene2-kodum'); await h.bas('Kodu kullan'); await h.var('Eski doğrulaman kaldırıldı'); await h.bas('Tamam'); await h.var('Uzman girişi');
-    await h.gir(); await h.var('Çocuk kayıtlarını koruyalım');
+    await h.gir(); await h.var('Danışanlar'); await h.yok('Doğrulama kodu');
   },
   async kilit(h) {
     await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.var('Danışanlar');
@@ -57,7 +65,7 @@ const S = {
     await sifre.fill('12345678'); await h.kod('123456', 'Hesabı sil'); await h.bekle(1500); h.esit(await silme(), 'aal2', 'silme ikinci adımdan sonra');
   },
   async ayar(h) {
-    await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('Girişte doğrulama kodu'); await h.foto('ayar');
+    await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('İki adımlı doğrulama');
     await h.yok('Kaldır'); await h.bas('Doğrulama uygulaması ekle'); await h.kod('123456', 'Doğrula'); await h.var(/Doğrulama uygulaması 2/); await h.var('Kaldır');
     await h.p.getByRole('switch').click(); await h.var(/2 dakika/); await h.ileri(3); await h.var('Leikki Mercek kilitli'); await h.kod('123456', 'Kilidi aç'); await h.var(/2 dakika/);
     await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);

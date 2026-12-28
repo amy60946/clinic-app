@@ -67,13 +67,13 @@ function RecoverScreen({ onBack, reset }: { onBack: () => void; reset?: boolean 
       track('mfa.recover');
       Alert.alert('Eski doğrulaman kaldırıldı', reset
         ? 'Şifreni yenilemek için yeni bir bağlantı iste. Girişte yeni doğrulamanı kurarsın.'
-        : 'Yeniden giriş yap ve yeni doğrulamanı kur.');
+        : "Şifrenle yeniden gir. İstersen Hesap › Güvenlik'ten yeniden aç.");
       await supabase.auth.signOut({ scope: 'local' });
     } catch (e) { setNote(mfaErrorText(e)); } finally { setBusy(false); }
   };
   return (
     <Layout title="Kurtarma kodu" onBack={onBack}
-      subtitle="Kurtarma kodlarından birini yaz. Eski doğrulaman kaldırılır, bütün cihazlardan çıkış yapılır ve yeniden kurarsın.">
+      subtitle="Kurtarma kodlarından birini yaz. İki adımlı doğrulama kapanır ve bütün cihazlardan çıkış yapılır; şifrenle yeniden girersin.">
       <Input value={code} onChangeText={(t) => { setCode(t); setNote(''); }} placeholder="Kurtarma kodu" autoCapitalize="characters" autoCorrect={false}
         autoComplete="off" onSubmitEditing={submit} returnKeyType="done" testID="mfa-recovery" />
       {!!note && <Notice icon="alert-circle-outline" text={note} />}
@@ -115,22 +115,6 @@ export function TotpSetup({ onDone }: { onDone: () => Promise<void> | void }) {
   );
 }
 
-export function MfaSetupScreen({ onDone }: { onDone: () => void }) {
-  const { signOut } = useAuth();
-  const [codes, setCodes] = useState(false);
-  if (codes) return (
-    <Layout title="Kurtarma kodların" subtitle="Telefonunu kaybedersen bu kodlardan biriyle girersin. Her kod bir kez kullanılır.">
-      <RecoveryCodes onDone={onDone} />
-    </Layout>
-  );
-  return (
-    <Layout title="Çocuk kayıtlarını koruyalım" onBack={signOut}
-      subtitle="Girişte şifrenden sonra telefonundaki doğrulama uygulamasından 6 haneli bir kod isteyeceğiz. Şifren başkasının eline geçse bile danışanlarının kayıtları kapalı kalır.">
-      <TotpSetup onDone={() => { track('mfa.setup'); setCodes(true); }} />
-    </Layout>
-  );
-}
-
 // Kodlar yalnız bir kez görünür: "Kaydettim" denmeden kapanmaz
 export function RecoveryCodes({ onDone }: { onDone: () => void }) {
   const [codes, setCodes] = useState<string[] | null>(null);
@@ -145,7 +129,7 @@ export function RecoveryCodes({ onDone }: { onDone: () => void }) {
       <>
         <Notice icon="alert-circle-outline" text={note} />
         <Cta label="Tekrar dene" onPress={load} />
-        <LinkText onPress={onDone}>Şimdilik geç, sonra Hesap › Güvenlik'ten al</LinkText>
+        <LinkText onPress={onDone}>Şimdilik geç, sonra al</LinkText>
       </>
     ) : <Cta label="Hazırlanıyor" onPress={() => {}} busy />;
   return (

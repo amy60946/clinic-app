@@ -811,7 +811,7 @@ const auth = {
     sync();
     const u = db.users.find((x) => x.email.toLowerCase() === email.toLowerCase() && x.password === password);
     if (!u) return fail('Invalid login credentials', 'invalid_credentials');
-    setSess({ user: { id: u.id, email: u.email, user_metadata: u.meta ?? {} }, access_token: 'demo' });
+    setSess({ user: { id: u.id, email: u.email, last_sign_in_at: now(), user_metadata: u.meta ?? {} }, access_token: 'demo' });
     save(); emit('SIGNED_IN');
     const weak = demoFlag('demo.password_rules') ? weakReasons(password) : [];
     return { data: { session: sess(), ...(weak.length ? { weakPassword: { reasons: weak, message: 'Password is weak' } } : {}) }, error: null };
@@ -1083,12 +1083,12 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   sync();
   const me = myProfile();
   const uid = sess()?.user.id;
-  // Uzman güvenliği: 'demo.guvenlik' = '1' ise sunucu güncellemesi varmış gibi (ikinci adım zorunlu); 'lock' = var ama ikinci adım kapalı
+  // Uzman güvenliği: 'demo.guvenlik' = '1' ise sunucu güncellemesi varmış gibi (ikinci adım isteğe bağlı)
   if (name.startsWith('clinician_mfa_') || name === 'clinic_child_open' || name === 'clinic_access_export') {
     const mode = localStorage.getItem('demo.guvenlik');
     if (!mode) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
     const uzman = db.clinicians.some((c: Row) => c.id === uid), u = mfaUser() as Row | undefined, aal2 = sess()?.access_token === demoToken('aal2');
-    if (name === 'clinician_mfa_state') return { data: { required: mode === '1' && uzman, ok: aal2 || mode !== '1' || !uzman, aal2, recovery_left: (u?.recovery ?? []).length }, error: null };
+    if (name === 'clinician_mfa_state') return { data: { ok: aal2 || !uzman || !(u?.factors ?? []).some((f: Row) => f.status === 'verified'), aal2, recovery_left: (u?.recovery ?? []).length }, error: null };
     if (name === 'clinician_mfa_recovery_create') { u!.recovery = Array.from({ length: 8 }, (_, i) => `DENE${i + 2}-KODUM`); save(); return { data: u!.recovery, error: null }; }
     if (name === 'clinician_mfa_recover') {
       const c = String(args.p_code).replace(/[^A-Z0-9]/g, '');

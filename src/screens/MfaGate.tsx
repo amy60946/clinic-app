@@ -6,12 +6,13 @@ import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { listTotp, mfaHeld, mfaState, onMfaRelease } from '../lib/mfa';
 import { tokenAal, verifiedTotp } from '../lib/mfaCore';
+import { saveLast } from '../lib/lock';
 import { colors, pageBg } from '../theme';
 import { Cta, LinkText } from '../components/ui';
 import { Layout } from './AuthScreens';
-import { MfaCodeScreen, MfaSetupScreen } from './MfaScreens';
+import { MfaCodeScreen } from './MfaScreens';
 
-type Gate = 'wait' | 'error' | 'code' | 'setup' | 'open';
+type Gate = 'wait' | 'error' | 'code' | 'open';
 
 // password: yeni şifre ekranının önü. Doğrulaması olan hesapta Supabase şifreyi ikinci adımsız değiştirmez, önce kod istenir.
 export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' | 'password'; children: (o: { lock: boolean }) => React.ReactNode }) {
@@ -21,13 +22,18 @@ export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' |
   const [gate, setGate] = useState<Gate>('wait');
   const [opened, setOpened] = useState(false);   // bir kez açıldıysa altındaki ekran sökülmez, yalnız örtülür
   const lock = useRef(false);
-  const setup = useRef(false);                   // kurulum ekranı açık: kurtarma kodları "Kaydettim" denmeden kapı kendiliğinden açılmaz
   const turn = useRef(0);
+  const asked = useRef(false);                   // kod ekranı gösterildi
 
   const look = useCallback(async () => {
-    if (setup.current || mfaHeld()) return;
+    if (mfaHeld()) return;
     const n = ++turn.current;
-    const put = (g: Gate) => { if (n !== turn.current || setup.current) return; setup.current = g === 'setup'; setGate(g); if (g === 'open') setOpened(true); };
+    const put = async (g: Gate) => {
+      // Kod girmek de harekettir: uzun aradan sonra otomatik kilit hemen ardından kapanmasın
+      if (g === 'open' && asked.current && uid) await saveLast(uid, Date.now());
+      if (n !== turn.current) return;
+      asked.current = g === 'code'; setGate(g); if (g === 'open') setOpened(true);
+    };
     // Anahtar o an okunur: doğrulama az önce geçildiyse bu işlevin kurulduğu andaki değer eskidir
     const { data } = await supabase.auth.getSession();
     if (tokenAal(data.session?.access_token) === 'aal2') { lock.current = true; return put('open'); }
@@ -38,9 +44,9 @@ export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' |
     if (r.kind === 'absent') return put('open');   // sunucu güncellemesi yok: bugünkü akış
     if (r.kind === 'error') return put('error');
     lock.current = true;
-    if (r.state.ok) return put('open');
-    try { put(verifiedTotp(await listTotp()).length ? 'code' : 'setup'); } catch { put('error'); }
-  }, [mode]);
+    // İki adımlı doğrulama isteğe bağlı (Oguz, 28 Aralık 2026): Hesap › Güvenlik'ten açan uzmandan kod istenir, açmayan bugünkü gibi girer
+    try { put(verifiedTotp(await listTotp()).length ? 'code' : 'open'); } catch { put('error'); }
+  }, [mode, uid]);
   useEffect(() => { look(); }, [look, uid, aal]);
   useEffect(() => onMfaRelease(look), [look]);
 
@@ -54,7 +60,6 @@ export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' |
       {covered && !(opened && gate === 'wait') && (
         gate === 'wait' ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', ...pageBg }}><ActivityIndicator color={colors.ink} /></View>
           : gate === 'code' ? <MfaCodeScreen reset={mode === 'password'} onDone={look} />
-            : gate === 'setup' ? <MfaSetupScreen onDone={() => { setup.current = false; retry(); }} />
               : (
                 <Layout title="Bağlantı kurulamadı" subtitle="Hesabının güvenlik durumu okunamadı. İnternet bağlantını kontrol edip yeniden dene.">
                   <Cta label="Tekrar dene" onPress={retry} />
