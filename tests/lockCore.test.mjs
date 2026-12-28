@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lockState, unlockWays, LOCK_MS, SHARED_LOCK_MS, LOCK_EXPIRE_MS } from '../src/lib/lockCore.ts';
+import { lockState, startAt, unlockWays, LOCK_MS, SHARED_LOCK_MS, LOCK_EXPIRE_MS } from '../src/lib/lockCore.ts';
 
 test('kilit süresi saatten hesaplanır', () => {
   const t = 1e12;
@@ -22,4 +22,14 @@ test('paylaşılan cihazda cihaz kilidi önerilmez', () => {
   assert.deepEqual(unlockWays({ ...b, web: true }), { device: false, code: true, password: false });
   assert.deepEqual(unlockWays({ ...b, web: true, factor: false }), { device: false, code: false, password: true });
   assert.deepEqual(unlockWays({ ...b, web: true, factor: false, password: false }), { device: false, code: false, password: false });
+});
+
+test('açılışta son hareket: kayıt, yeni giriş, geri kalmış saat', () => {
+  const H = 3600e3, now = 100 * H;
+  assert.equal(startAt(null, NaN, now), now, 'ilk açılış');
+  assert.equal(startAt(now - 20 * H, now - 30 * H, now), now - 20 * H, 'eski oturum: kayıt geçer, kilitli kalır');
+  assert.equal(startAt(now - 20 * H, now - 1000, now), now - 1000, 'yeniden girildi');
+  assert.equal(startAt(now - 20 * H, now + 5 * 60e3, now), now, 'cihaz saati geride: çıkış döngüsü olmaz');
+  assert.equal(startAt(now + 2 * H, now - H, now), now + 2 * H, 'saat geri alındı: kayıt ileride, kilit kalkmaz');
+  assert.equal(startAt(now - H, NaN, now), now - H);
 });

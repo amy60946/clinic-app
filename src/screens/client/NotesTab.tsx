@@ -8,6 +8,7 @@ import type { ClientCtx } from './ClientScreen';
 import { InheritedNotes } from './History';
 import { errorText } from '../../lib/errors';
 import { loadLinkSessions, loadRecords } from '../../lib/sessions';
+import { byText } from '../../lib/trCase';
 import { buildNotesDocument } from '../../lib/notesHtml';
 import { printReport } from '../../lib/printHtml';
 import { reportExport } from '../../lib/access';
@@ -76,7 +77,8 @@ function LiveNotes({ client, me }: Pick<ClientCtx, 'client' | 'me'>) {
       await reportExport(client.link_id, 'print');
       track('report.print', { report: 'notes', view: 'u' });
       await printReport(buildNotesDocument({
-        child: client.child_name, notes: ns, goals, sessions: all.flatMap((s) => (recs[s.id] ? [{ ...recs[s.id], starts_at: s.starts_at }] : [])),
+        child: client.child_name, notes: ns, goals, sessions: all.filter((s) => recs[s.id] || Date.parse(s.starts_at) <= Date.now())
+          .sort((a, b) => byText(a.starts_at, b.starts_at)).map((s) => ({ ...recs[s.id], starts_at: s.starts_at, status: s.status })),
       }, { clinician: [me.name, me.title].filter(Boolean).join(', '), prepared: new Date().toISOString() }));
     } catch (e) { Alert.alert('Yazdırılamadı', errorText(e)); } finally { setPrinting(false); }
   };

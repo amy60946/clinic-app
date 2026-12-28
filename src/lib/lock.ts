@@ -8,7 +8,6 @@ const SHARED = 'clinic.lock.shared.v1';
 
 export const readLast = async (uid: string) => { const v = Number(await AsyncStorage.getItem(lastKey(uid)).catch(() => null)); return v > 0 ? v : null; };
 export const saveLast = (uid: string, at: number) => AsyncStorage.setItem(lastKey(uid), String(at)).catch(() => {});
-export const forgetLast = (uid: string) => AsyncStorage.removeItem(lastKey(uid)).catch(() => {});
 
 const watchers = new Set<(on: boolean) => void>();
 export const readShared = async () => (await AsyncStorage.getItem(SHARED).catch(() => null)) === '1';

@@ -14,6 +14,13 @@ export function lockState(now: number, last: number | null, shared: boolean): Lo
   return idle < limit ? 'open' : idle >= limit + LOCK_EXPIRE_MS ? 'expired' : 'locked';
 }
 
+// Açılışta sayılacak son hareket: saklanan kayıt, ondan sonra yeniden girildiyse giriş anı. Kayıt çıkışta silinmez: çıkış ağ
+// yüzünden yarım kalırsa açık kalan oturum kilitsiz açılmasın. Cihazın saati geriyse giriş anı şimdiye çekilir.
+export function startAt(stored: number | null, signedIn: number, now: number): number {
+  if (stored === null) return now;
+  return signedIn > stored ? Math.min(signedIn, now) : stored;
+}
+
 // Kilidin nasıl açılacağı. Paylaşılan cihazda cihaz kilidi önerilmez: başkasının yüzü ya da parmak izi kayıtlı olabilir.
 export type UnlockWays = { device: boolean; code: boolean; password: boolean };
 export function unlockWays(p: { web: boolean; shared: boolean; deviceLock: boolean; factor: boolean; password: boolean }): UnlockWays {

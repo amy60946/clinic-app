@@ -5,12 +5,13 @@ import { useAuth, authErrorText } from '../lib/auth';
 import { isWrongPassword } from '../lib/authErrors';
 import { hasPassword } from '../lib/accountKind';
 import { checkPassword } from '../lib/supabase';
-import { lockState, unlockWays, type UnlockWays } from '../lib/lockCore';
-import { deviceUnlock, forgetLast, hasDeviceLock, mediaOn, onShared, readLast, readShared, saveLast, setTouch } from '../lib/lock';
+import { lockState, startAt, unlockWays, type UnlockWays } from '../lib/lockCore';
+import { deviceUnlock, hasDeviceLock, mediaOn, onShared, readLast, readShared, saveLast, setTouch } from '../lib/lock';
 import { listTotp, mfaErrorText, verifyCode } from '../lib/mfa';
 import { cleanCode, verifiedTotp } from '../lib/mfaCore';
 import { noResponse } from '../lib/oneTimeFetch';
 import { track } from '../lib/track';
+import { within } from '../lib/serial';
 import { useLive } from '../lib/useLive';
 import { Cta, Input, LinkText, Notice, Second } from '../components/ui';
 import TopLayer from '../components/TopLayer';
@@ -19,9 +20,10 @@ import { Layout } from './AuthScreens';
 
 const TICK = 5_000;
 const SAVE = 15_000;
+const WAIT = 8_000;   // yanıt vermeyen ağ kilit ekranını boş bırakmasın
 
 export default function LockGate({ children }: { children: React.ReactNode }) {
-  const { session, signOut } = useAuth();
+  const { session, signOut, signOutHere } = useAuth();
   const uid = session!.user.id;
   const [ready, setReady] = useState(false);
   const [locked, setLockedState] = useState(false);
@@ -30,6 +32,7 @@ export default function LockGate({ children }: { children: React.ReactNode }) {
   const saved = useRef(0);
   const shared = useRef(false);
   const out = useRef(false);
+  const again = useRef(0);
 
   const setLocked = useCallback((v: boolean) => {
     if (lockedNow.current === v) return;
@@ -48,9 +51,12 @@ export default function LockGate({ children }: { children: React.ReactNode }) {
     const stored = await readLast(uid);
     if (stored && stored > last.current) last.current = stored;
     const s = lockState(Date.now(), last.current, shared.current);
-    if (s === 'expired' && !out.current) { out.current = true; await forgetLast(uid); await signOut(); return; }
-    setLocked(s !== 'open');
-  }, [uid, touch, signOut, setLocked]);
+    setLocked(s !== 'open');   // önce kilit: çıkış ağı beklerken ya da başarısız olunca içerik açık kalmasın
+    if (s !== 'expired' || out.current || Date.now() < again.current) return;
+    out.current = true; again.current = Date.now() + 60_000;   // ağ yoksa oturum silinemeyebilir: dakikada bir yeniden denenir
+    try { await signOutHere(); } catch { /* kilitli kalır, sonraki bakışta yeniden denenir */ }
+    out.current = false;
+  }, [uid, touch, signOutHere, setLocked]);
 
   useEffect(() => {
     let live = true;
@@ -60,11 +66,11 @@ export default function LockGate({ children }: { children: React.ReactNode }) {
       shared.current = sh;
       // Yeni girişte (ikinci adım az önce geçildiyse de) süre şimdiden başlar; yoksa saklanan son hareketten
       const signedIn = Date.parse(session!.user.last_sign_in_at ?? '');
-      last.current = Math.max(at ?? Date.now(), Number.isFinite(signedIn) && signedIn <= Date.now() ? signedIn : 0);
-      if (at === null) saveLast(uid, last.current);
+      last.current = startAt(at, signedIn, Date.now());
+      if (last.current !== at) saveLast(uid, last.current);
       await check();
       if (live) setReady(true);
-    })();
+    })().catch(() => { if (live) { setLocked(true); setReady(true); } });   // süre okunamadı: boş ekran değil, kilit
     const off = onShared((v) => { shared.current = v; });
     setTouch(touch);
     const t = setInterval(() => { if (AppState.currentState !== 'background') check(); }, TICK);
@@ -95,7 +101,7 @@ export default function LockGate({ children }: { children: React.ReactNode }) {
       <View style={{ flex: 1 }} accessibilityElementsHidden={locked} importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}>
         {children}
       </View>
-      {locked && <TopLayer><LockScreen onOpen={unlock} onSignOut={async () => { await forgetLast(uid); await signOut(); }} /></TopLayer>}
+      {locked && <TopLayer><LockScreen onOpen={unlock} onSignOut={signOut} /></TopLayer>}
     </View>
   );
 }
@@ -120,14 +126,19 @@ function LockScreen({ onOpen, onSignOut }: { onOpen: () => void; onSignOut: () =
   const load = useCallback(async () => {
     Keyboard.dismiss();   // alttaki alan odakta kalırsa kilitliyken yazılan oraya gider ve klavye önerisi yazıyı gösterir
     setOffline(false);
-    const [deviceLock, shared] = await Promise.all([hasDeviceLock(), readShared()]);
+    const [deviceLock, shared] = await Promise.all([within(hasDeviceLock(), WAIT, false), readShared()]);
     const web = Platform.OS === 'web';
     const password = hasPassword(session?.user);
     let factor = verifiedTotp(session?.user.factors).length > 0;
-    try { factor = verifiedTotp(await listTotp()).length > 0; } catch { setOffline(true); }
-    const w = unlockWays({ web, shared, deviceLock, factor, password });
-    setWays(w);
-    if (w.device && !asked.current && AppState.currentState === 'active') { asked.current = true; device(); }
+    // Cihaz kilidi ağ istemez: sunucunun yanıtı beklenmeden önerilir
+    const first = unlockWays({ web, shared, deviceLock, factor, password });
+    if (first.device) {
+      setWays((w) => w ?? { ...first, password: false });
+      if (!asked.current && AppState.currentState === 'active') { asked.current = true; device(); }
+    }
+    const all = await within(listTotp().catch(() => null), WAIT, null);
+    if (all) factor = verifiedTotp(all).length > 0; else setOffline(true);
+    setWays(unlockWays({ web, shared, deviceLock, factor, password }));
   }, [session, device]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, []);
@@ -152,6 +163,7 @@ function LockScreen({ onOpen, onSignOut }: { onOpen: () => void; onSignOut: () =
   return (
     <Layout title="Leikki Uzman kilitli" subtitle={!ways ? undefined
       : ways.device && ways.code ? 'Cihazının kilidiyle ya da doğrulama uygulamandaki kodla aç.'
+      : ways.device && ways.password ? 'Cihazının kilidiyle ya da şifrenle aç.'
       : ways.code ? 'Doğrulama uygulamandaki 6 haneli kodu yaz.' : ways.password ? 'Devam etmek için şifreni yaz.'
         : ways.device ? 'Devam etmek için cihazının kilidini kullan.' : 'Devam etmek için çıkış yapıp yeniden gir.'}>
       {!!ways?.device && <Cta label="Cihaz kilidiyle aç" onPress={device} busy={busy && !value} />}
@@ -159,7 +171,7 @@ function LockScreen({ onOpen, onSignOut }: { onOpen: () => void; onSignOut: () =
       {!!ways?.password && <Input value={value} onChangeText={(t) => { setValue(t); setNote(''); }} placeholder="Şifre" secure
         autoComplete="current-password" textContentType="password" onSubmitEditing={submit} returnKeyType="done" />}
       {!!note && <Notice icon="alert-circle-outline" text={note} />}
-      {typed && (ways.device ? <Second label="Kodla aç" onPress={submit} busy={busy && !!value} /> : <Cta label="Kilidi aç" onPress={submit} busy={busy} />)}
+      {typed && (ways.device ? <Second label={ways.code ? 'Kodla aç' : 'Şifreyle aç'} onPress={submit} busy={busy && !!value} /> : <Cta label="Kilidi aç" onPress={submit} busy={busy} />)}
       {offline && !note && <Notice icon="cloud-offline-outline" text="İnternet bağlantısı gerekli." />}
       {offline && <LinkText onPress={load}>Tekrar dene</LinkText>}
       {leaving ? (

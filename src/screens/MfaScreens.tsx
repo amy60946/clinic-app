@@ -11,6 +11,7 @@ import { cleanCode, cleanRecovery } from '../lib/mfaCore';
 import { useLive } from '../lib/useLive';
 import { track } from '../lib/track';
 import { colors, glass } from '../theme';
+import BottomSheet from '../components/BottomSheet';
 import { Cta, Input, LinkText, Notice, Second } from '../components/ui';
 import { Layout } from './AuthScreens';
 
@@ -115,32 +116,42 @@ export function TotpSetup({ onDone }: { onDone: () => Promise<void> | void }) {
   );
 }
 
-// Kodlar yalnız bir kez görünür: "Kaydettim" denmeden kapanmaz
+// Kodlar yalnız bir kez görünür: kendi penceresinde durur, "Kaydettim" denmeden hiçbir yoldan kapanmaz
 export function RecoveryCodes({ onDone }: { onDone: () => void }) {
   const [codes, setCodes] = useState<string[] | null>(null);
   const [note, setNote] = useState('');
+  const [none, setNone] = useState(false);   // bu hesapta kurtarma kodu yok (sunucu ipucu admin_account): yeniden denemek işe yaramaz
   const load = useCallback(async () => {
     setNote('');
-    try { setCodes(await newRecoveryCodes()); } catch (e) { setNote(mfaErrorText(e)); }
+    try { setCodes(await newRecoveryCodes()); } catch (e) { setNone((e as { hint?: string } | null)?.hint === 'admin_account'); setNote(mfaErrorText(e)); }
   }, []);
   useEffect(() => { load(); }, [load]);
-  if (!codes) return note
-    ? (
-      <>
-        <Notice icon="alert-circle-outline" text={note} />
-        <Cta label="Tekrar dene" onPress={load} />
-        <LinkText onPress={onDone}>Şimdilik geç, sonra al</LinkText>
-      </>
-    ) : <Cta label="Hazırlanıyor" onPress={() => {}} busy />;
+  const hold = () => {
+    if (note) return false;
+    if (codes) Alert.alert('Kodlarını kaydettin mi?', 'Bu pencere kapanınca kodlar bir daha gösterilmez.', [
+      { text: 'Kodlara dön', style: 'cancel' }, { text: 'Kaydettim', onPress: onDone },
+    ]);
+    return true;
+  };
   return (
-    <>
-      <View style={styles.codes}>
-        {codes.map((c) => <Text key={c} style={styles.code} selectable>{c}</Text>)}
-      </View>
-      <Text style={styles.small}>Telefonundan ayrı, güvenli bir yerde sakla. Bu ekran kapanınca bir daha gösterilmez.</Text>
-      <Second label="Kopyala" onPress={() => { Clipboard.setStringAsync(codes.join('\n')).then(() => Alert.alert('Kopyalandı')); }} />
-      <Cta label="Kaydettim" onPress={onDone} />
-    </>
+    <BottomSheet title="Kurtarma kodları" onClose={onDone} holdClose={hold} testID="mfa-codes">
+      <Text style={styles.small}>Telefonunu kaybedersen bu kodlardan biriyle girersin. Her kod bir kez kullanılır.</Text>
+      {codes ? (
+        <>
+          <View style={styles.codes}>
+            {codes.map((c) => <Text key={c} style={styles.code} selectable>{c}</Text>)}
+          </View>
+          <Text style={styles.small}>Telefonundan ayrı, güvenli bir yerde sakla. Bu pencere kapanınca bir daha gösterilmez.</Text>
+          <Second label="Kopyala" onPress={() => { Clipboard.setStringAsync(codes.join('\n')).then(() => Alert.alert('Kopyalandı')); }} />
+          <Cta label="Kaydettim" onPress={onDone} />
+        </>
+      ) : note ? (
+        <>
+          <Notice icon="alert-circle-outline" text={note} />
+          {none ? <Cta label="Tamam" onPress={onDone} /> : <><Cta label="Tekrar dene" onPress={load} /><LinkText onPress={onDone}>Şimdilik geç, sonra al</LinkText></>}
+        </>
+      ) : <Cta label="Hazırlanıyor" onPress={() => {}} busy />}
+    </BottomSheet>
   );
 }
 
@@ -149,6 +160,6 @@ const styles = StyleSheet.create({
   step: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 8 },
   // Kare kod koyu görünümde de beyaz zeminde: okuyucular ters renkte okuyamayabilir
   qr: { alignSelf: 'center', backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12 },
-  codes: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.card, borderRadius: 16, padding: 12, ...glass.card },
+  codes: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.inset, borderRadius: 16, padding: 12 },
   code: { width: '50%', textAlign: 'center', paddingVertical: 8, fontSize: 16, color: colors.text, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }) },
 });
