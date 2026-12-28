@@ -106,7 +106,7 @@ export function SummaryTab({ period, ...ctx }: ClientCtx & { period?: React.Reac
       <View>
         <Watchlist {...ctx} />
         {period}
-        <Empty text="Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo'da rutin ekledikçe göstergeler burada oluşur." />
+        <Empty text={data.tasks.some((t) => t.quiet?.size) ? 'Bu dönemde ebeveyn kaydı yok. Ebeveyn Moyo\'da işlem yaptıkça göstergeler burada oluşur.' : 'Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo\'da rutin ekledikçe göstergeler burada oluşur.'} />
       </View>
     );
   }

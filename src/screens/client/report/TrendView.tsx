@@ -500,7 +500,7 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
         const { line: l, steps, color, ab } = g, on = isOpen(g, i);
         // karışık dönemde (yeni rutin) sayımın dönemi satırda yazar: başlıktaki "ilk 4 → son 4 hafta" ona ait değil
         const sub = `${steps.length} adım${l.dayAP && weekly ? ' · son 14 gün' : ''}`;
-        const say = l.dayAP ? (l.count ? `${l.count.p} planlı adımın ${l.count.a} tanesi onaylandı` : 'planlı gün yok')
+        const say = l.dayAP ? (l.count?.p ? `${l.count.p} planlı adımın ${l.count.a} tanesi onaylandı` : l.count ? 'kayıt yok' : 'planlı gün yok')
           : ab ? `ilk 4 hafta ${ab[0].replace('%', 'yüzde ')}, son 4 hafta ${ab[1].replace('%', 'yüzde ')}` : 'karşılaştırma için az veri';
         return (
           <View key={l.id}>
@@ -546,14 +546,15 @@ function RoutineStrip({ l, t }: { l: RoutineGroup['line']; t: TrendReport }) {
           <G1Strip cells={cells} numbers testID="report-routine-strip" />
         </View>
       ))}
-      {l.count && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}`} />}
+      {l.count && !l.count.p && <Text style={st.small}>Kayıt yok</Text>}
+      {!!l.count?.p && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}`} />}
     </View>
   );
 }
 function G1Legend({ long, today }: { long: boolean; today?: boolean }) {
   const items: [React.ReactNode, string][] = long
-    ? [[<G1Mark v={1} />, 'Hepsi'], [<G1Mark v={0.5} />, 'Yarısı'], [<G1Mark v={0} />, 'Onay yok'], [<G1Mark v={null} />, 'Planlı gün yok']]
-    : [[<G1Mark v={1} />, 'Onaylandı'], [<G1Mark v={0} />, 'Planlı, onay yok'], [<G1Mark v={null} />, 'Planlı değil'], ...(today ? [[<G1Mark v={null} today />, 'Bugün (sayılmaz)'] as [React.ReactNode, string]] : [])];
+    ? [[<G1Mark v={1} />, 'Hepsi'], [<G1Mark v={0.5} />, 'Yarısı'], [<G1Mark v={0} />, 'Onay yok'], [<G1Mark v={null} />, 'Planlı gün ya da kayıt yok']]
+    : [[<G1Mark v={1} />, 'Onaylandı'], [<G1Mark v={0} />, 'Planlı, onay yok'], [<G1Mark v={null} />, 'Planlı değil ya da kayıt yok'], ...(today ? [[<G1Mark v={null} today />, 'Bugün (sayılmaz)'] as [React.ReactNode, string]] : [])];
   return (
     <View style={st.stepLegend} accessible accessibilityLabel={`İşaretler: her sütun bir ${long ? 'hafta' : 'gün'}; gri zemin planlı, yeşil dolgu onaylanan pay, boş zemin onay yok, tabanda kısa çizgi planlı değil`}>
       {items.map(([el, text]) => <View key={text} style={st.legendItem}><View style={st.g1Mark}>{el}</View><Text style={st.key}>{text}</Text></View>)}

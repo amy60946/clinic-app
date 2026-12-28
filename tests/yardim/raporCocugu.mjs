@@ -56,7 +56,12 @@ export function child(seed, o = {}) {
       if (r() < 0.05) events.push({ task_id: task.id, day: d, event: 'undo', actor: 'child', old_status: 'pending', at: at(d, 510) });
     }
   }
-  return { today, weeks, child: 'Deniz', behaviors, incidents, abc: [], tasks, completions, events, sessions: [], phases: [], noneDays };
+  // Her üçüncü çocukta iki hafta ebeveyn hiç işlem yapmaz (hafta tümden silinir; önceki haftanın geç onayı da olmasın diye onaylar gün içinde)
+  const out = { today, weeks, child: 'Deniz', behaviors, incidents, abc: [], tasks, completions, events, sessions: [], phases: [], noneDays };
+  if (seed % 3) return out;
+  const gone = new Set([2, 3 + (seed % 5)].map((k) => add(monday(today), -7 * k))), keep = (d) => !gone.has(monday(d));
+  return { ...out, incidents: incidents.filter((i) => keep(trDate(i.created_at)) && keep(trDate(i.occurred_at))), completions: completions.filter((c) => keep(c.date)),
+    events: events.filter((e) => keep(trDate(e.at))), noneDays: noneDays.filter((n) => keep(n.day)) };
 }
 
 /* ---------- Beklenen değerler ---------- */
@@ -66,7 +71,10 @@ export function expected(x) {
   const acts = new Set([...x.incidents.map((i) => trDate(i.created_at)), ...x.completions.filter((c) => c.reviewed_at).map((c) => trDate(c.reviewed_at)),
     ...x.events.filter((e) => e.actor === 'parent').map((e) => trDate(e.at)), ...x.noneDays.map((n) => n.day)]);
   const actN = W.map(([a, b]) => [...acts].filter((d) => d >= a && d <= b).length);
-  const ap = (ts, a, b) => { let A = 0, P = 0; for (let d = a; d <= b; d = add(d, 1)) for (const t of ts) if (planned(t, d)) { P++; if (x.completions.some((c) => c.task_id === t.id && c.date === d && c.status === 'approved')) A++; } return { a: A, p: P }; };
+  // Kayıtsız hafta (rapor.md §18): bitmiş hafta, o hafta ne ebeveyn işlemi ne de o haftanın adımlarına ebeveyn kararı var
+  const live = new Set([...acts, ...x.completions.filter((c) => ['approved', 'rejected', 'retry'].includes(c.status)).map((c) => c.date)].map(monday));
+  const silent = (d) => add(monday(d), 6) < x.today && !live.has(monday(d));
+  const ap = (ts, a, b) => { let A = 0, P = 0; for (let d = a; d <= b; d = add(d, 1)) for (const t of ts) if (planned(t, d) && !silent(d)) { P++; if (x.completions.some((c) => c.task_id === t.id && c.date === d && c.status === 'approved')) A++; } return { a: A, p: P }; };
   const beh = Object.fromEntries(x.behaviors.map((b) => {
     const first = monday(trDate(b.started_at)), mine = x.incidents.filter((i) => i.behavior_id === b.id);
     const main = b.log_types.includes('frequency') ? 'frequency' : b.log_types.includes('duration') ? 'duration' : 'abc';
@@ -79,5 +87,5 @@ export function expected(x) {
     });
     return [b.id, { main, vals }];
   }));
-  return { start, end, W, actN, ap, beh };
+  return { start, end, W, actN, ap, beh, silent };
 }

@@ -2,11 +2,11 @@
 // üç sabit blok (kullanıcı seçimi 2 Aralık 2026 "H1"): Bak (look: konu, son dönemin değeri, yön), Sor (ask: en çok 3 soru),
 // Hatırla (reminders). Tam durum tablosu (rows, others) ve "seanstan sonra" satırları Ayrıntı'da.
 // 12 haftalık kurallar (R4, R8, R11) Rapor 1'in modelinden gelir. Saf hesap; testleri tests/trendReport.test.mjs.
-import { occursOn, addDays } from './metrics.ts';
+import { occursOn, rated, addDays } from './metrics.ts';
 import { trDay } from './sessionCore.ts';
 import { NO_CLEAR_CHANGE } from './behaviorStrip.ts';
 import { comparePeriods } from './periodCompare.ts';
-import { atLeast, buildTrend, mainKind as kindOf, countDir, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
+import { atLeast, buildTrend, markQuiet, mainKind as kindOf, countDir, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
 import { andList, cnt, Cnt, poss, possLoc, half, roundHalfUp, q, routineNom, longDate, dayMonth, numCase } from './trendText.ts';
 import { byText } from './trCase.ts';
 
@@ -35,7 +35,8 @@ export type PrepReport = {
 
 const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : null);
 
-export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): PrepReport {
+export function buildPrep(r0: TrendInput, x: PrepExtra, trend?: TrendReport): PrepReport {
+  const r = { ...r0, tasks: markQuiet(r0) };
   const t = trend ?? buildTrend({ ...r, weeks: 12 });
   const today = r.today;
   const yesterday = addDays(today, -1);
@@ -99,7 +100,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     let p = 0, a = 0, dec = 0;
     const task = r.tasks.find((tt) => tt.id === id)!;
     for (let d = from; d <= to; d = addDays(d, 1)) {
-      if (!occursOn(task, d)) continue;
+      if (!rated(task, d)) continue;
       p++;
       const c = comp.get(`${id}|${d}`);
       if (c?.status === 'approved') a++;
@@ -238,7 +239,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   }
 
   // Ayrıntı (§4.6)
-  const details: string[] = [`Ebeveyn ${N} günün ${possLoc(actP)} işlem yaptı; dönemde ${incP.length} olay.`];
+  const details: string[] = [`Ebeveyn ${N} günün ${possLoc(actP)} işlem ${actP ? 'yaptı' : 'yapmadı'}; dönemde ${incP.length} olay.`];
   for (const c of cards.filter((c) => c.kind === 'step')) {
     if (c.taskId) { const A = stepCounts(c.taskId, start, end); details.push(`${q(c.title)}: ${A.p} planlı günün ${poss(A.a)} onaylı.`); }
   }

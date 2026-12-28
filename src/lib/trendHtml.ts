@@ -222,7 +222,7 @@ function dayCard(l: RoutineLine, R: RoutineSection, t: TrendReport, view: 'u' | 
     rows.map(({ label, cells }) => `${label ? `<div class="alt">${label}</div>` : ''}${
       g1Svg(cells, numbers, `${title}: ${cells.map((c) => c.label).join('; ')}`)}`).join('');
   const strip = renderRows(l.title, routineRows(l, days, t.today), true);
-  const count = l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}</p>` : '';
+  const count = l.count && !l.count.p ? '<p class="sayim">Kayıt yok</p>' : l.count ? `<p class="sayim"><b>${l.count.a} / ${l.count.p}</b> adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}</p>` : '';
   // aile baskısı adla eşleşir (içeriği değişmesin, §16); uzmanda aynı adlı iki rutin karışmaz
   const steps = R.steps.filter((s) => s.marks && (view === 'u' ? s.routineId === l.id
     : s.routine === l.title || (s.routine === 'Rutin dışı' && l.title === 'Rutin dışı adımlar')));
@@ -251,7 +251,7 @@ function weekCard(g: RoutineGroup, back: RoutineLine[], t: TrendReport): string 
 function routineGroupsSection(R: RoutineSection, t: TrendReport, ekRef: (title: string, details: Detail[]) => string): string {
   const groups = routineGroups(R), back = backLines(groups), weekly = groups.some((g) => !g.line.dayAP);
   const legend = `<div class="lejant">${weekly ? `<span>renkli kalın çizgi: o rutin</span><span>ince gri: öteki rutinler</span>${groups.some((g) => g.line.adds.length) ? `<span>${SYM.added} adım eklendi</span>` : ''}` : ''}${
-    g1Key({ v: 1 }, 'planlı günlerin hepsi onaylandı')}${g1Key({ v: 0.5 }, 'yarısı')}${g1Key({ v: 0 }, 'onay yok')}${g1Key({ v: null }, 'planlı gün yok')}</div>`;
+    g1Key({ v: 1 }, 'planlı günlerin hepsi onaylandı')}${g1Key({ v: 0.5 }, 'yarısı')}${g1Key({ v: 0 }, 'onay yok')}${g1Key({ v: null }, 'planlı gün ya da kayıt yok')}</div>`;
   const cards = groups.map((g) => (g.line.dayAP ? dayCard(g.line, R, t, 'u') : weekCard(g, back, t)));
   const foot = weekly ? '<p class="dip"><b>İlk 4 hafta:</b> dönemdeki (dönemde eklendiyse eklendiği) ilk 4 haftada onaylanan günlerin planlı günlere oranı. <b>Son 4 hafta:</b> son 4 haftada aynı oran. <b>Sınıf:</b> yerleşen (son 4 hafta ≥ %80), gelişen (onay oranı en az 10 yüzde puan yükseldi), desteğe ihtiyaç duyan (son 4 hafta &lt; %60 ve en az 10 yüzde puan yükselmedi), gerileyen (son 4 hafta %60–79 ve en az 10 yüzde puan düştü), değişmedi (ötekiler). <b>az veri:</b> adım dönemde 8 haftadan az izlendi ya da uçlardan birinde 10\'dan az planlı gün var; oran ve sınıf yazılmaz. <b>a / b:</b> son 4 haftada onaylanan / planlı gün.</p>' : '';
   const text = `${block(R.evaluation.length > 1 ? 'Bulgular' : 'Bulgu', R.evaluation)}${block(R.advice.length > 1 ? 'Öneriler' : 'Öneri', R.advice)}${

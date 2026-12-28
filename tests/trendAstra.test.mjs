@@ -44,11 +44,12 @@ test('strateji yazılmamış ya da listede olmayan olaylar "sürdürülecek stra
 });
 
 test('eşikte duran yüzde farkı kaçmaz: 11/20 → 13/20', () => {
-  // hafta içi 5 gün planlı: ilk 4 hafta 11/20, son 4 hafta 13/20
+  // hafta içi 5 gün planlı: ilk 4 hafta 11/20, son 4 hafta 13/20 (ebeveyn her hafta işlem yapmış: bütün günler paydada)
+  const parentWeekly = range('2026-10-05', '2026-12-27').filter((d) => isoDow(d) === 7).map((d) => ({ task_id: null, day: d, event: 'review', actor: 'parent', old_status: null, at: `${d}T10:00:00Z` }));
   const days = range('2026-10-05', '2026-12-27').filter((d) => isoDow(d) <= 5);
   const task = T('Diş', '2026-10-05', { repeat_kind: 'weekly', repeat_days: [1, 2, 3, 4, 5] });
   const pick = (from, to, n) => days.filter((d) => d >= from && d <= to).slice(0, n).map((d) => ok('Diş', d));
-  const run = (a, b) => buildTrend(input({ tasks: [task], completions: [...pick('2026-10-05', '2026-11-01', a), ...pick('2026-11-02', '2026-11-29', 12), ...pick('2026-11-30', '2026-12-27', b)] })).routines.steps[0];
+  const run = (a, b) => buildTrend(input({ tasks: [task], events: parentWeekly, completions: [...pick('2026-10-05', '2026-11-01', a), ...pick('2026-11-02', '2026-11-29', 12), ...pick('2026-11-30', '2026-12-27', b)] })).routines.steps[0];
   assert.deepEqual([run(11, 13).planned, run(11, 13).cls], [20, 'Gelişen']);
   assert.equal(run(11, 12).cls, 'Değişmedi');
   assert.equal(run(15, 13).cls, 'Gerileyen');

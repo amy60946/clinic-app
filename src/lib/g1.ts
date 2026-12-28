@@ -31,7 +31,7 @@ export function approvedText(a: number, p: number, unit: 'adım' | 'gün' = 'ad�
 const base = (d: string, i: number) => ({ key: d, gap: i > 0 && isoDow(d) === 1, weekend: isoDow(d) >= 6, num: String(Number(d.slice(8, 10))) });
 
 // Gün gün, havuzlu (rutinin bütünü): gün başına onaylanan / planlı adım
-export function dayCells(days: ({ date: string } & AP)[], today: string): G1Cell[] {
+export function dayCells(days: ({ date: string; quiet?: boolean } & AP)[], today: string): G1Cell[] {
   return days.map((x, i) => {
     const b = base(x.date, i);
     if (x.date === today) {
@@ -39,25 +39,25 @@ export function dayCells(days: ({ date: string } & AP)[], today: string): G1Cell
         tip: `${dayTip(x.date)} · bugün, sayılmaz${x.p > 0 ? ` · ${x.a} / ${x.p} adım` : ' · planlı değil'}`,
         label: `${dayFull(x.date)}, bugün, sayılmaz${x.p > 0 ? `, şimdiye kadar ${approvedText(x.a, x.p)}` : ', planlı değil'}` };
     }
-    if (x.p <= 0) return { ...b, v: null, tip: `${dayTip(x.date)} · planlı değil`, label: `${dayFull(x.date)}, planlı değil` };
+    if (x.p <= 0) return { ...b, v: null, tip: `${dayTip(x.date)} · ${x.quiet ? 'kayıt yok' : 'planlı değil'}`, label: `${dayFull(x.date)}, ${x.quiet ? 'kayıt yok' : 'planlı değil'}` };
     return { ...b, v: x.a / x.p, tip: `${dayTip(x.date)} · ${x.a} / ${x.p} adım`, label: `${dayFull(x.date)}, ${approvedText(x.a, x.p)}` };
   });
 }
 
 // Tek adım, gün gün (ikili): tam yeşil ya da boş zemin
-export function markCells(marks: ('ok' | 'miss' | 'off')[], dates: string[], today: string): G1Cell[] {
+export function markCells(marks: ('ok' | 'miss' | 'off' | 'quiet')[], dates: string[], today: string): G1Cell[] {
   return marks.map((m, i) => {
     const d = dates[i], b = base(d, i);
-    const word = m === 'off' ? 'planlı değil' : m === 'ok' ? 'onaylandı' : 'onay yok';
+    const word = m === 'quiet' ? 'kayıt yok' : m === 'off' ? 'planlı değil' : m === 'ok' ? 'onaylandı' : 'onay yok';
     if (d === today) return { ...b, v: null, today: true, tip: `${dayTip(d)} · bugün, sayılmaz${m === 'off' ? ' · planlı değil' : m === 'ok' ? ' · onaylandı' : ''}`, label: `${dayFull(d)}, bugün, sayılmaz${m === 'off' ? ', planlı değil' : m === 'ok' ? ', onaylandı' : ''}` };
-    return { ...b, v: m === 'off' ? null : m === 'ok' ? 1 : 0, tip: `${dayTip(d)} · ${word}`, label: `${dayFull(d)}, ${word}` };
+    return { ...b, v: m === 'off' || m === 'quiet' ? null : m === 'ok' ? 1 : 0, tip: `${dayTip(d)} · ${word}`, label: `${dayFull(d)}, ${word}` };
   });
 }
 
 // Hafta hafta: rutinde birim "adım" (havuzlu), tek adımda "gün". Sonda isteğe bağlı "bu hafta".
-export function weekCells(weeks: (AP & { start: string })[], thisWeek?: (AP & { days: number }) | null, unit: 'adım' | 'gün' = 'adım'): G1Cell[] {
+export function weekCells(weeks: (AP & { start: string; quiet?: boolean })[], thisWeek?: (AP & { days: number }) | null, unit: 'adım' | 'gün' = 'adım'): G1Cell[] {
   const cells: G1Cell[] = weeks.map((w) => (w.p <= 0
-    ? { key: w.start, v: null, tip: `Hafta ${shortDate(w.start)} · planlı gün yok`, label: `${dayMonth(w.start)} haftası, planlı gün yok` }
+    ? { key: w.start, v: null, tip: `Hafta ${shortDate(w.start)} · ${w.quiet ? 'kayıt yok' : 'planlı gün yok'}`, label: `${dayMonth(w.start)} haftası, ${w.quiet ? 'kayıt yok' : 'planlı gün yok'}` }
     : { key: w.start, v: w.a / w.p, tip: `Hafta ${shortDate(w.start)} · ${w.a} / ${w.p} ${unit}`, label: `${dayMonth(w.start)} haftası, ${approvedText(w.a, w.p, unit)}` }));
   if (thisWeek) {
     const t = thisWeek;
@@ -76,11 +76,12 @@ export const countLabel = (a: number | null, p: number | null, unit: 'adım' | '
   (a === null || p === null || p <= 0 ? 'planlı gün yok' : approvedText(a, p, unit));
 
 // Kapalı rutin kartının büyük sayısı (V1): son 7 tam gün. Planlı adım 5'ten azsa yüzde yerine kesir; planlı gün yoksa sayı yok.
-export type RoutineHead = { big: string | null; note: string; next: string | null; rate: number | null; label: string };
-export function routineHead(c: { week: number | null; weekApproved: number; weekPlanned: number; nextPlanned: string | null }, today: string): RoutineHead {
+export type RoutineHead = {  none?: string;big: string | null; note: string; next: string | null; rate: number | null; label: string };
+export function routineHead(c: { week: number | null; weekApproved: number; weekPlanned: number; nextPlanned: string | null; quiet?: boolean }, today: string): RoutineHead {
   if (c.week === null || c.weekPlanned <= 0) {
     const next = c.nextPlanned ? `İlk planlı gün: ${c.nextPlanned === today ? 'bugün' : `${DAY_SHORT[isoDow(c.nextPlanned) - 1]} ${shortDate(c.nextPlanned)}`}` : null;
-    return { big: null, note: 'son 7 gün', next, rate: null, label: `son 7 günde planlı gün yok${next ? `, ${next.replace(':', '')}` : ''}` };
+    const none = c.quiet ? 'Kayıt yok' : 'Planlı gün yok';   // ebeveynin hiç işlem yapmadığı hafta
+    return { big: null, none, note: 'son 7 gün', next, rate: null, label: `son 7 günde ${c.quiet ? 'kayıt yok' : 'planlı gün yok'}${next ? `, ${next.replace(':', '')}` : ''}` };
   }
   const frac = `${c.weekApproved} / ${c.weekPlanned}`;
   const rate = c.weekApproved / c.weekPlanned;

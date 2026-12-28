@@ -294,7 +294,7 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
       <Ionicons name="pin" size={13} color={colors.ink} />
       <Text style={st.pillTitle} numberOfLines={1}>{topic.title}</Text>
       {/* rutinde kapalı kartın sayısı (yüzde ya da kesir), çizgi yok */}
-      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? 'planlı gün yok') : pillValue(topic)}</Text>
+      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? (topic.routine.quiet ? 'kayıt yok' : 'planlı gün yok')) : pillValue(topic)}</Text>
       {!!a && <Text style={[st.pillVal, { color: toneOf(topic.good) }]}>{a}</Text>}
       {!topic.routine && !topic.strip && hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
       <Ionicons name="chevron-up" size={15} color={colors.muted} />

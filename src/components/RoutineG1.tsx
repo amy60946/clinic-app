@@ -24,7 +24,7 @@ export function RoutineValue({ card, align = 'right' }: { card: RoutineCard; ali
   const h = routineHead(card, todayOf(card));
   return (
     <View style={{ alignItems: align === 'right' ? 'flex-end' : 'flex-start', flexShrink: 0 }}>
-      {h.big ? <Text style={st.big}>{h.big}</Text> : <Text style={st.none}>Planlı gün yok</Text>}
+      {h.big ? <Text style={st.big}>{h.big}</Text> : <Text style={st.none}>{h.none ?? 'Planlı gün yok'}</Text>}
       <Text style={st.small}>{h.note}</Text>
     </View>
   );
@@ -129,7 +129,7 @@ export function RoutineBody({ card, middle, onStep, wrapRow, inset, testID }: {
 function Legend({ long, thisWeek }: { long: boolean; thisWeek: boolean }) {
   const items: { el: React.ReactNode; text: string }[] = long ? [
     { el: <G1Mark v={1} />, text: 'Hepsi' }, { el: <G1Mark v={0.5} />, text: 'Yarısı' }, { el: <G1Mark v={0} />, text: 'Onay yok' },
-    { el: <G1Mark v={null} />, text: 'Planlı gün yok' }, ...(thisWeek ? [{ el: <G1Mark v={0.5} thisWeek />, text: 'Bu hafta (sürüyor)' }] : []),
+    { el: <G1Mark v={null} />, text: 'Planlı gün ya da kayıt yok' }, ...(thisWeek ? [{ el: <G1Mark v={0.5} thisWeek />, text: 'Bu hafta (sürüyor)' }] : []),
   ] : [
     { el: <G1Mark v={1} />, text: 'Hepsi onaylandı' }, { el: <G1Mark v={0.5} />, text: 'Bir kısmı' }, { el: <G1Mark v={0} />, text: 'Planlı, onay yok' },
     { el: <G1Mark v={null} />, text: 'Planlı değil' }, { el: <G1Mark v={null} today />, text: 'Bugün (sayılmaz)' },

@@ -3,7 +3,7 @@
 // yerine dört kısa bölüm: her birinde bir başlık sayısı, etiket, Bulgu ve Öneri cümleleri, birkaç satır. Pencere raporla aynı
 // (trendWindow(today, 12): son 12 tam hafta, geçen pazara kadar). Saf hesap, kural tabanlı metin; çocuğun adı geçmez.
 // Testleri tests/routineInsights.test.mjs.
-import { addDays, isoDow, occursOn, timeOfDay, DECLINE_LABELS, type Completion, type DeclineReason } from './metrics.ts';
+import { addDays, isoDow, rated, timeOfDay, DECLINE_LABELS, type Completion, type DeclineReason } from './metrics.ts';
 import { dataStage, spanWeeks, type Stage } from './dataStage.ts';
 import { trendWindow, rateDir, countDir, tagOf, type Dir, type Tag, type TTask } from './trendCore.ts';
 import { roundHalfUp, q, numCase } from './trendText.ts';
@@ -84,7 +84,7 @@ function skillSection(tasks: TTask[], comp: Map<string, Completion>, W: ReturnTy
     const s = acc.get(name)!;
     for (const [[from, to], last] of [[W.first4, false], [W.last4, true]] as const) {
       for (let d = from; d <= to; d = addDays(d, 1)) {
-        if (!occursOn(t, d)) continue;
+        if (!rated(t, d)) continue;
         const ok = comp.get(`${t.id}|${d}`)?.status === 'approved';
         if (last) { s.p2++; if (ok) s.a2++; else s.missed.push({ routine: t.routine_id ? (t.routine_title || null) : null, part: partOf(t) }); }
         else { s.p1++; if (ok) s.a1++; }

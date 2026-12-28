@@ -45,7 +45,7 @@ export function progressNote(r: NoteInput): string {
   // Ev rutini
   lines.push('', 'Ev rutini');
   const o = observations(r.tasks, r.completions, from, to);
-  if (!o.planned) lines.push('• Bu dönemde planlı sorumluluk yok.');
+  if (!o.planned) lines.push(r.tasks.some((t) => t.quiet?.size) ? '• Bu dönemde ebeveyn kaydı yok; oran hesaplanmadı.' : '• Bu dönemde planlı sorumluluk yok.');
   else {
     const prev = observations(r.tasks, r.completions, prevFrom, prevTo);
     lines.push(`• Ebeveyn onaylı tamamlama: ${o.approved}/${o.planned} planlı sorumluluk (${pc(o.rate)})`

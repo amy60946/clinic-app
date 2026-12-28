@@ -257,7 +257,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Tek gözlemci vardır: ikinci bir gözlemcinin kaydı olmadığı için gözlemciler arası uyum hesaplanamaz [1].',
     'Uygulanan strateji ve çocuğun tepkisi ebeveynin beyanıdır; stratejinin plana uygun uygulandığı gözlenmedi.',
     'Ebeveynin uygulamada hiç işlem yapmadığı gün ya da hafta kayıtsızdır, hedef davranış hesabına girmez. İşlem yapıp olay yazmadığı gün 0 olay sayılır; aile yazmayı unutmuş olabilir. "Bugün olmadı" işareti bu belirsizliği giderir.',
-    'Rutin onay oranında planlı her gün paydadadır. Onaylanmayan gün adımın yapılmadığını göstermez; ebeveyn işaretlememiş de olabilir. Hiç işlem yapılmayan haftalar oranı düşürür.',
+    'Rutin onay oranında planlı her gün paydadadır. Onaylanmayan gün adımın yapılmadığını göstermez; ebeveyn işaretlememiş de olabilir. Ebeveynin hiç işlem yapmadığı hafta kayıtsızdır, orana girmez.',
     'Davranışın şiddeti ve zarar verip vermediği kaydedilmez; seansta ayrıca sorulmalıdır.',
     ...(undefinedN ? [`${cap(cnt(undefinedN))} hedef davranışın gözlenebilir tanımı yazılmamış; o davranışlarda neyin olay sayıldığı aileye göre değişebilir.`] : []),
   ];

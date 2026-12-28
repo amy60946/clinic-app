@@ -15,6 +15,7 @@ export type Task = {
   repeat_days: number[];
   reminder: string | null; // "HH:MM"
   requires_review: boolean;
+  quiet?: ReadonlySet<string>; // ebeveynin hiç işlem yapmadığı haftaların pazartesileri (quietWeeks); onay oranına girmez
 };
 
 export type Completion = {
@@ -96,6 +97,11 @@ export function occursOn(t: Task, d: string): boolean {
   return day === lastDayOfMonth(d) && t.repeat_days.some((x) => x > day);
 }
 
+// Kayıtsız hafta (Oguz, 28 Aralık 2026; rapor.md §18): ebeveynin hiç işlem yapmadığı bitmiş hafta rutinde de "kayıt yok"tur,
+// onay oranının ne payına ne paydasına girer. Oran hesaplayan her yer `rated` kullanır, planın kendisini soran yer `occursOn`.
+export const isQuiet = (t: Task, d: string): boolean => !!t.quiet?.size && t.quiet.has(mondayOf(d));
+export const rated = (t: Task, d: string): boolean => occursOn(t, d) && !isQuiet(t, d);
+
 /* ---------- Planlanan görev örnekleri ---------- */
 
 export type Instance = { task: Task; date: string; c: Completion | undefined };
@@ -107,7 +113,7 @@ export function instances(tasks: Task[], comps: Completion[], from: string, to: 
   const out: Instance[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
     for (const t of tasks) {
-      if (occursOn(t, d)) out.push({ task: t, date: d, c: byKey.get(key(t.id, d)) });
+      if (rated(t, d)) out.push({ task: t, date: d, c: byKey.get(key(t.id, d)) });
     }
   }
   return out;
@@ -244,7 +250,7 @@ export function weekGrid(tasks: Task[], comps: Completion[], today: string, days
     return {
       task,
       cells,
-      planned: dates.filter((d) => occursOn(task, d)).length,
+      planned: dates.filter((d) => rated(task, d)).length,
       done: cells.filter((c) => c.state === 'approved').length,
     };
   }).filter((r) => r.planned > 0 || r.cells.some((c) => c.state !== 'off'));

@@ -270,7 +270,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
   const { data, today, weeks } = ctx;
   const from = addDays(today, -weeks * 7);
   const history = useMemo(() => {
-    const planned = instances([task], data.completions, from, today);
+    const planned = instances([{ ...task, quiet: undefined }], data.completions, from, today);
     const seen = new Set(planned.map((i) => i.date));
     // planlı olmayan günde de kayıt olabilir (ör. tek seferlik görev başka gün yapıldı)
     const extra = data.completions.filter((c) => c.task_id === task.id && c.date >= from && c.date <= today && !seen.has(c.date))

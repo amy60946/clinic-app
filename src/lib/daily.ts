@@ -3,7 +3,7 @@
 // raporda "son 2 hafta" seçimi). Aralık 14 günü geçince grafik haftalıktır; bir grafik iki ölçeği karışık göstermez.
 // Günlük noktalardan cümle, eğilim ya da yön rengi üretilmez: yalnız görsel. Baskı (PDF) ve aile sürümü haftalık kalır.
 // Saf işlevler (node testleri: tests/daily.test.mjs).
-import { addDays, isoDow, occursOn, type Task } from './metrics.ts';
+import { addDays, isoDow, isQuiet, occursOn, rated, type Task } from './metrics.ts';
 import { roundHalfUp } from './trendText.ts';
 
 export const DAILY_DAYS = 14;     // günlük görünümün en uzun aralığı
@@ -59,14 +59,14 @@ export function behaviorDayCount(main: DailyKind, incidents: Inc[], action: Set<
 }
 
 // Adımın gün gün işareti (R2): onaylandı · planlı ama onay yok · planlı değil. Bugün de işaretlenir; sayıma girmez.
-export type StepMark = 'ok' | 'miss' | 'off';
+export type StepMark = 'ok' | 'miss' | 'off' | 'quiet';   // quiet: ebeveynin hiç işlem yapmadığı hafta (kayıt yok)
 export function stepMarks(t: Task, approved: (taskId: string, day: string) => boolean, days: string[]): StepMark[] {
-  return days.map((d) => (!occursOn(t, d) ? 'off' : approved(t.id, d) ? 'ok' : 'miss'));
+  return days.map((d) => (!occursOn(t, d) ? 'off' : isQuiet(t, d) ? 'quiet' : approved(t.id, d) ? 'ok' : 'miss'));
 }
 // "7 / 9": bugün hariç onaylanan / planlı gün
 export function markCount(marks: StepMark[], days: string[], today: string) {
   let a = 0, p = 0;
-  marks.forEach((m, k) => { if (days[k] === today || m === 'off') return; p++; if (m === 'ok') a++; });
+  marks.forEach((m, k) => { if (days[k] === today || m === 'off' || m === 'quiet') return; p++; if (m === 'ok') a++; });
   return { a, p };
 }
 
@@ -74,7 +74,7 @@ export function markCount(marks: StepMark[], days: string[], today: string) {
 export function routineDaily(steps: Task[], approved: (taskId: string, day: string) => boolean, days: string[]): (number | null)[] {
   return days.map((d) => {
     let a = 0, p = 0;
-    for (const t of steps) if (occursOn(t, d)) { p++; if (approved(t.id, d)) a++; }
+    for (const t of steps) if (rated(t, d)) { p++; if (approved(t.id, d)) a++; }
     return p > 0 ? roundHalfUp((a / p) * 100) : null;
   });
 }

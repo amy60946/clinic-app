@@ -59,7 +59,7 @@ test('rutin: haftalık onay oranı, ilk ve son 4 hafta ham kayıtla aynı', () =
       assert.deepEqual([s.approved, s.planned], [z.a, z.p], `${who} ${s.title} dönem sayımı`);
       if (s.last !== null) assert.ok(Math.abs(s.last - (100 * z.a) / z.p) < 1e-9, `${who} ${s.title} oran`);
       const st = { declined: 0, rejected: 0, pending: 0 }; let none = 0;
-      for (let d = from; d <= to; d = add(d, 1)) if (planned(task, d)) { const c = x.completions.find((q) => q.task_id === task.id && q.date === d); if (!c) none++; else if (c.status !== 'approved') st[c.status === 'retry' ? 'rejected' : c.status]++; }
+      for (let d = from; d <= to; d = add(d, 1)) if (planned(task, d) && !e.silent(d)) { const c = x.completions.find((q) => q.task_id === task.id && q.date === d); if (!c) none++; else if (c.status !== 'approved') st[c.status === 'retry' ? 'rejected' : c.status]++; }
       assert.deepEqual([s.declined, s.rejected, s.pending, s.unmarked], [st.declined, st.rejected, st.pending, none], `${who} ${s.title} sayım`);
       assert.equal(s.approved + s.declined + s.rejected + s.pending + s.unmarked, s.planned, `${who} ${s.title} toplam`);
     }

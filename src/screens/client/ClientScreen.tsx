@@ -206,7 +206,20 @@ export default function ClientScreen({
   // aynı anda istenir.
   const cached = useCached<ClientData>(sample ? null : clientKey(client.link_id, today), () => loadClientFor(client.child_id, today));
   useEffect(() => { if (!sample) prefetchTrendSource(client.link_id, client.child_id, today); }, [client.link_id, client.child_id, today, sample]);
-  const data: ClientData | null = sample ?? cached.data ?? null;
+  // Kayıtsız haftalar rapor kaynağından gelir (olaylar ve durum izi yalnız orada): ilerleme notu, seans hazırlığı ve öneriler de
+  // raporla aynı paydayı kullanır. Kaynak okunamazsa oranlar bütün planlı günlerle kalır.
+  const [quiet, setQuiet] = useState<{ link: string; weeks: ReadonlySet<string> } | null>(null);
+  const abc = cached.data?.abc;
+  useEffect(() => {
+    if (sample || !abc) return;
+    let live = true;
+    getTrendSource(client.link_id, client.child_id, today, abc).then((s) => { const weeks = s.tasks[0]?.quiet; if (live) setQuiet(weeks?.size ? { link: client.link_id, weeks } : null); }, () => { /* ekranın kendi okuması söyler */ });
+    return () => { live = false; };
+  }, [client.link_id, client.child_id, today, sample, abc]);
+  const data: ClientData | null = useMemo(() => {
+    const d = sample ?? cached.data ?? null;
+    return d && !sample && quiet?.link === client.link_id ? { ...d, tasks: d.tasks.map((t) => ({ ...t, quiet: quiet.weeks })) } : d;
+  }, [sample, cached.data, quiet, client.link_id]);
   const error = !sample && cached.error ? errorText(cached.error) : null;
   const [refreshing, setRefreshing] = useState(false);
   const load = cached.reload;

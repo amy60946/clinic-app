@@ -257,7 +257,8 @@ test('Yazdır: HD1 ve G1 bütün 20 günü gösterir, son 14 günü sayar', asyn
   const task = { ...sample.tasks[0], start_date: start, repeat_kind: 'daily', recurring: true, end_date: null };
   const incidents = [start, '2026-12-10', today].map((date) => ({ ...sample.incidents[0], behavior_id: b.id,
     occurred_at: date + 'T12:00:00Z', created_at: date + 'T12:00:00Z', count: 6, duration_min: 45 }));
-  const input = { ...sample, today, behaviors: [b], tasks: [task], incidents, completions: [], events: [], noneDays: [], abc: [] };
+  const input = { ...sample, today, behaviors: [b], tasks: [task], incidents, // 30 Kasım haftası da kayıtlı: 2 Aralık'ın kararı var
+    completions: [{ id: 'x', task_id: task.id, date: '2026-12-02', status: 'rejected', reviewed_at: null }], events: [], noneDays: [], abc: [] };
   const print = (t) => buildTrendHtml(t, { view: 'u', child: 'Ada', age: '', clinician: '', prepared: today });
   const { trend } = buildDayView(input);
   assert.equal(trend.behaviors[0].daily.count.events, 6);

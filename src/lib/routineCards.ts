@@ -2,7 +2,8 @@
 // Her rutin bir kart: son 7 günün onay oranı, rapor penceresinin haftalık çizgisi (ilk 4 hafta → son 4 hafta) ve adım
 // satırları (adım sınıfı, son 7 gün kutuları, son 4 haftanın oranı). Sayılar raporla aynı kaynaktan: sınıf, haftalık oran ve
 // 4 haftalık oran buildTrend'den gelir; burada yalnız son 7 günün kutuları ve oranı hesaplanır. Bugün sayılmaz (gün bitmedi).
-import { addDays, dayCell, occursOn, type CellState, type Completion } from './metrics.ts';
+import type { StepMark } from './daily.ts';
+import { addDays, dayCell, isQuiet, occursOn, rated, type CellState, type Completion } from './metrics.ts';
 import { roundHalfUp } from './trendText.ts';
 import type { StepClass, TrendReport, TTask } from './trendCore.ts';
 import { byText } from './trCase.ts';
@@ -16,7 +17,7 @@ export type StepLine = {
   once: { date: string; state: CellState } | null;
   // G1 (kullanıcı kararı 15 Aralık 2026): kısa dönemde gün gün ikili işaret (kartın strip günleri, bugün dahil) ve sayımı (bugünsüz);
   // uzun dönemde izlenen haftalar ve son 4 hafta (raporla aynı)
-  marks: ('ok' | 'miss' | 'off')[]; count14: { a: number; p: number };
+  marks: StepMark[]; count14: { a: number; p: number };
   weeks: { a: number; p: number }[]; a4: number | null; p4: number | null;
 };
 export type RoutineCard = {
@@ -32,8 +33,9 @@ export type RoutineCard = {
   short: boolean;
   strip: { date: string; a: number; p: number }[];        // tamamlanmış son 14 gün + bugün (rutin yeniyse başladığı günden), gün başına onaylanan / planlı
   prevAP: { a: number; p: number }; lastAP: { a: number; p: number };   // önceki 7 gün → son 7 gün (bugünsüz)
-  weekAP: { start: string; a: number; p: number }[];      // izlenen haftalar (rapor penceresi, rutinin başladığı haftadan)
+  weekAP: { start: string; a: number; p: number; quiet?: boolean }[];      // izlenen haftalar (rapor penceresi, rutinin başladığı haftadan)
   thisWeek: { a: number; p: number; days: number } | null;   // rapor penceresinden sonra düne kadar ("bu hafta"; karşılaştırmaya girmez)
+  quiet?: boolean;                // son 7 günün planlı günleri kayıtsız haftada: "Kayıt yok"
   nextPlanned: string | null;                              // son 7 günde planlı gün yoksa ilk planlı gün (bugün dahil, 60 gün içinde)
 };
 export type RoutineBoard = {
@@ -100,7 +102,7 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
     const steps: StepLine[] = sorted.map((task) => {
       const cells = dates.map((date) => {
         const c = comp.get(`${task.id}|${date}`);
-        if (occursOn(task, date)) { wp++; if (c?.status === 'approved') wa++; }
+        if (rated(task, date)) { wp++; if (c?.status === 'approved') wa++; }
         return { date, state: dayCell(task, c, date, today) };
       });
       const row = rowOf.get(task.id);
@@ -109,9 +111,9 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
         const own = completions.filter((c) => c.task_id === task.id && c.date <= today).sort((a, b) => byText(b.date, a.date))[0];
         once = own ? { date: own.date, state: dayCell(task, own, own.date, today) } : { date: task.start_date, state: dayCell(task, undefined, task.start_date, today) };
       }
-      const marks = stripDays.map((d) => (!occursOn(task, d) ? 'off' as const : ok(task.id, d) ? 'ok' as const : 'miss' as const));
+      const marks = stripDays.map((d) => (!occursOn(task, d) ? 'off' as const : isQuiet(task, d) ? 'quiet' as const : ok(task.id, d) ? 'ok' as const : 'miss' as const));
       const count14 = { a: 0, p: 0 };
-      stripDays.forEach((d, k) => { if (d === today || marks[k] === 'off') return; count14.p++; if (marks[k] === 'ok') count14.a++; });
+      stripDays.forEach((d, k) => { if (d === today || marks[k] === 'off' || marks[k] === 'quiet') return; count14.p++; if (marks[k] === 'ok') count14.a++; });
       return { task, routine: g.title, cls: row?.cls ?? null, cells, rate4: row ? pct(row.approved, row.planned) : null, once,
         marks, count14, weeks: row ? row.weekAP.slice(k0) : [], a4: row ? row.approved : null, p4: row ? row.planned : null };
     });
@@ -120,7 +122,7 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
     for (let i = 14; i >= 1; i--) {
       const d = addDays(today, -i);
       let a = 0, p = 0;
-      for (const task of sorted) if (occursOn(task, d)) { p++; if (comp.get(`${task.id}|${d}`)?.status === 'approved') a++; }
+      for (const task of sorted) if (rated(task, d)) { p++; if (comp.get(`${task.id}|${d}`)?.status === 'approved') a++; }
       days.push(pct(a, p));
       if (i > 7) { pa += a; pp += p; } else { la += a; lp += p; }
     }
@@ -128,17 +130,18 @@ export function routineBoard(tasks: TTask[], completions: Completion[], trend: T
     for (const task of sorted) if (occursOn(task, today)) { tp++; if (comp.get(`${task.id}|${today}`)?.status === 'approved') ta++; }
     const li = lines.findIndex((l) => l.id === id);
     const cmp = li >= 0 ? R!.compare[li] : undefined;
-    const apOn = (d: string) => { let a = 0, p = 0; for (const task of sorted) if (occursOn(task, d)) { p++; if (ok(task.id, d)) a++; } return { a, p }; };
-    const strip = stripDays.map((d) => ({ date: d, ...apOn(d) }));
+    const apOn = (d: string) => { let a = 0, p = 0; for (const task of sorted) if (rated(task, d)) { p++; if (ok(task.id, d)) a++; } return { a, p }; };
+    const strip = stripDays.map((d) => ({ date: d, ...apOn(d), quiet: sorted.some((t) => occursOn(t, d) && isQuiet(t, d)) }));
     let thisWeek: RoutineCard['thisWeek'] = null;
     if (trend && addDays(trend.end, 1) <= addDays(today, -1)) {
       thisWeek = { a: 0, p: 0, days: 0 };
       for (let d = addDays(trend.end, 1); d < today; d = addDays(d, 1)) { const x = apOn(d); thisWeek.a += x.a; thisWeek.p += x.p; thisWeek.days++; }
     }
     let nextPlanned: string | null = null;
-    if (wp === 0) for (let i = 0; i <= 60 && !nextPlanned; i++) { const d = addDays(today, i); if (sorted.some((t) => occursOn(t, d))) nextPlanned = d; }
+    const quiet = wp === 0 && dates.some((d) => d < today && sorted.some((t) => occursOn(t, d) && isQuiet(t, d)));
+    if (wp === 0 && !quiet) for (let i = 0; i <= 60 && !nextPlanned; i++) { const d = addDays(today, i); if (sorted.some((t) => occursOn(t, d))) nextPlanned = d; }
     return {
-      id, title: g.title, sub: id === NONE ? `${sorted.length} adım` : routineSub(sorted), steps,
+      quiet, id, title: g.title, sub: id === NONE ? `${sorted.length} adım` : routineSub(sorted), steps,
       week: pct(wa, wp), weekApproved: wa, weekPlanned: wp,
       rates: li >= 0 ? lines[li].rates.map((x) => (x === null ? null : roundHalfUp(x))) : [],
       first: cmp && cmp.a !== null && cmp.a !== undefined ? roundHalfUp(cmp.a) : null,

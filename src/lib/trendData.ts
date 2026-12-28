@@ -8,7 +8,7 @@ import { loadTargets, targetsSupported } from './targetStore';
 import { SessionsNotInstalled, loadLinkSessions, loadRecords, loadOpenRequests, sessionChangesSupported } from './sessions';
 import { listSuggestions } from './clinic';
 import { loadSentReports } from './reportShare';
-import { trendWindow, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
+import { trendWindow, markQuiet, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
 import type { PrepExtra } from './prepCore';
 import { sampleTrendInput, sampleTargets } from './trendSample';
 import { fetchCached, peekCached, reloadCached, staleCached } from './cacheCore';
@@ -76,16 +76,18 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
 // Rapor, Gelişim, Ev Rutinleri ve Hazırlık aynı veriyi okur: bağlantı + gün başına bir kez (2 dakika), "Yeniden dene" taze okur.
 // Bellek lib/cacheCore.ts'te (hesap değişince boşalır; cihaza yazılmaz). Davranış kayıtları (`abc`) burada okunmaz, danışan
 // verisinden gelir ve her çağrıda üstüne yazılır: böylece okuma danışan verisini beklemeden başlayabilir ("Moyo Mercek: G2").
+// Ebeveynin hiç işlem yapmadığı haftalar adımlara burada yazılır: rapor, rutin kartı, analiz ve hazırlık aynı paydayı kullanır
+const withQuiet = (s: TrendSource, today: string): TrendSource => ({ ...s, tasks: markQuiet({ ...s, today, child: '' }) });
 const trendKey = (linkId: string, today: string) => `trend:${linkId}|${today}`;
 export function getTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc'], fresh = false): Promise<TrendSource> {
   const key = trendKey(linkId, today);
   const load = () => loadTrendSource(linkId, childId, today, []);
-  return (fresh ? reloadCached(key, load) : fetchCached(key, load, 120_000)).then((s) => ({ ...s, abc }));
+  return (fresh ? reloadCached(key, load) : fetchCached(key, load, 120_000)).then((s) => withQuiet({ ...s, abc }, today));
 }
 // Eldeki kaynak (okunmuşsa), ekranın ilk çiziminde beklemeden göstermek için; yenisi yine getTrendSource ile okunur
 export function peekTrendSource(linkId: string, today: string, abc: TrendInput['abc']): TrendSource | undefined {
   const s = peekCached<TrendSource>(trendKey(linkId, today));
-  return s ? { ...s, abc } : undefined;
+  return s ? withQuiet({ ...s, abc }, today) : undefined;
 }
 // Elle yenilemede ya da aile karar verince: iki dakikalık bellek beklenmez, eldeki veri yenisi gelene dek ekranda kalır
 export const staleTrendSource = (linkId: string) => staleCached(`trend:${linkId}|`);
@@ -123,7 +125,7 @@ export async function loadPrepExtra(linkId: string, sessions: TSession[], sessio
 // müdahale işareti, "bugün olmadı") yalnız sunucu da destekliyorsa (gerçek danışanla aynı ekran; loadSampleSource yoklar)
 export function sampleSource(today: string, phase2 = false, targets = false): TrendSource {
   const { today: _t, weeks: _w, child: _c, ...rest } = sampleTrendInput(today, 'Deniz', { phase2, latest: true });
-  return targets ? { ...rest, targets: sampleTargets(today) } : rest;
+  return withQuiet(targets ? { ...rest, targets: sampleTargets(today) } : rest, today);
 }
 export const loadSampleSource = (today: string): Promise<TrendSource> =>
   Promise.all([phase2Supported().then((p) => p.behavior && p.phases, () => false), targetsSupported().catch(() => false)])
