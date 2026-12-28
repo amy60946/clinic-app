@@ -1087,21 +1087,21 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   if (name === 'clinic_kept_list' || name === 'clinic_kept_record') {
     if (!localStorage.getItem('demo.silinen')) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
     const g = (n: number) => new Date(Date.now() + n * 86400e3).toISOString();
-    const rec = { id: 'demo-kept-1', child: 'Mert', deleted_at: g(-18), keep_until: g(12),
+    const rec = { id: 'demo-kept-1', child: 'Mert', label: 'M-07', reason: 'family_deleted', deleted_at: g(-18), keep_until: g(12),
       notes: [{ body: 'Görsel çizelgeyle geçişler belirgin biçimde kolaylaştı. Bir sonraki seansta çizelge dört adıma çıkarılacak.', created_at: g(-24), author: 'Dr. Elif Kaya' }, { body: 'İlk görüşme: evde akşam rutini ve kardeşle sıra bekleme üzerinde durulacak.', created_at: g(-70), author: 'Dr. Elif Kaya' }],
       goals: [{ title: 'Oyunda sırasını bekler', description: 'Kardeşiyle kutu oyununda.', ratings: [{ week: g(-52).slice(0, 10), rating: -1, note: '' }, { week: g(-24).slice(0, 10), rating: 1, note: 'İki turu hatırlatmasız bekledi.' }] }],
       sessions: [{ starts_at: g(-24), observation: 'Geçişlerde çizelgeye kendisi baktı.', worked: 'Sıra bekleme oyunu', next_step: 'Süreyi uzat' }] };
     if (name === 'clinic_kept_record') return { data: args.p_id === rec.id ? rec : null, error: null };
-    return { data: [{ id: rec.id, child: rec.child, reason: 'family_deleted', deleted_at: rec.deleted_at, keep_until: rec.keep_until, notes: 2, goals: 1, sessions: 1 }], error: null };
+    return { data: [{ id: rec.id, child: rec.child, label: rec.label, reason: 'family_deleted', deleted_at: rec.deleted_at, keep_until: rec.keep_until, notes: 2, goals: 1, sessions: 1 }], error: null };
   }
   // Uzman güvenliği: 'demo.guvenlik' = '1' ise sunucu güncellemesi varmış gibi (ikinci adım isteğe bağlı)
-  if (name.startsWith('clinician_mfa_') || name === 'clinic_child_open' || name === 'clinic_access_export') {
+  if (name.startsWith('account_mfa_') || name === 'clinic_child_open' || name === 'clinic_access_export') {
     const mode = localStorage.getItem('demo.guvenlik');
     if (!mode) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
     const uzman = db.clinicians.some((c: Row) => c.id === uid), u = mfaUser() as Row | undefined, aal2 = sess()?.access_token === demoToken('aal2');
-    if (name === 'clinician_mfa_state') return { data: { ok: aal2 || !uzman || !(u?.factors ?? []).some((f: Row) => f.status === 'verified'), aal2, recovery_left: (u?.recovery ?? []).length }, error: null };
-    if (name === 'clinician_mfa_recovery_create') { u!.recovery = Array.from({ length: 8 }, (_, i) => `DENE${i + 2}-KODUM`); save(); return { data: u!.recovery, error: null }; }
-    if (name === 'clinician_mfa_recover') {
+    if (name === 'account_mfa_state') return { data: { available: localStorage.getItem('demo.guvenlik_kapali') !== '1', enabled: (u?.factors ?? []).some((f: Row) => f.status === 'verified'), ok: aal2 || !uzman || !(u?.factors ?? []).some((f: Row) => f.status === 'verified'), aal2, recovery_left: (u?.recovery ?? []).length }, error: null };
+    if (name === 'account_mfa_recovery_create') { u!.recovery = Array.from({ length: 8 }, (_, i) => `DENE${i + 2}-KODUM`); save(); return { data: u!.recovery, error: null }; }
+    if (name === 'account_mfa_recover') {
       const c = String(args.p_code).replace(/[^A-Z0-9]/g, '');
       if (!(u?.recovery ?? []).some((x: string) => x.replace('-', '') === c)) return { data: null, error: { message: 'Kurtarma kodu geçersiz' } };
       u!.factors = []; u!.recovery = []; save(); return { data: { ok: true }, error: null };

@@ -160,7 +160,7 @@ export function buildPrep(r0: TrendInput, x: PrepExtra, trend?: TrendReport): Pr
     ]);
     cards.push({ kind: 'step', taskId: s.id, title: s.title, sub: s.routine_title ? routineNom(s.routine_title) : 'Rutin dışı adım', tag: drop ? rate.tag : { dir: 'same', good: null, text: 'Desteğe ihtiyaç duyan adım' },
       rows: rowNs, link: '12 haftalık seyir: Rapor 1, bölüm 2',
-      question: `${q(s.title)} adımına başlarken mi, bitirirken mi zorlanıyor?`, after: 'adımı küçültün ya da saatini değiştirin.' });
+      question: `${q(s.title)} adımına başlarken mi, bitirirken mi zorlanıyor?`, after: 'adımı küçültmeyi ya da saatini değiştirmeyi konuşun.' });
     look.push({ name: rate.name, value: rate.value, good: drop ? false : null, open: true, topic: true, change: drop ? changeOf(rate) : 'desteğe ihtiyaç duyan adım' });
   }
   // Aşama 2: veri kiti varsa 3. kart durumdur (olumlu tepki payı en düşük durum, hiçbir strateji 5 olaya ulaşmadı)

@@ -102,6 +102,7 @@
     <button type="button" id="ios" aria-pressed="false" title="Üyelik ekranı iPhone'daki gibi: fiyatlar ve Pro'ya geç düğmesi (önizlemede satın alma yok)">iPhone'daki üyelik ekranı</button>
     <button type="button" id="sinir" aria-pressed="false" title="Ücretsiz plan sınırı 1 aile olur: davet Pro ister, panoda örnek bir kilitli aile görünür">Aile sınırını dene</button>
     <button type="button" id="sunucu" aria-pressed="false" title="Hatırlatmalar açılır, zil listesine bir hatırlatma düşer">Hatırlatmaları dene</button>
+    <button type="button" id="guven" aria-pressed="false" title="Hesap › Güvenlik açılır (deneme kodu 123456), Danışanlar sayfasının altında silinen bir aileden kalan notlar görünür">Güvenlik ve silinen aile notlarını dene</button>
   </div>
 </div>
 
@@ -155,6 +156,16 @@
   });
   sinirMark();
 
+  // Hesap güvenliği ve silinen aileden kalan notlar (preview/demo-supabase.ts demo.guvenlik, demo.silinen)
+  const guven = document.getElementById('guven');
+  const guvenMark = () => { let on = false; try { on = localStorage.getItem('demo.silinen') === '1'; } catch (e) { /* yok */ } guven.setAttribute('aria-pressed', String(on)); };
+  guven.addEventListener('click', () => {
+    try { const on = localStorage.getItem('demo.silinen') === '1'; ['demo.guvenlik', 'demo.silinen'].forEach((k) => (on ? localStorage.removeItem(k) : localStorage.setItem(k, '1'))); } catch (e) { /* depolama kapalı */ }
+    guvenMark();
+    document.getElementById('clinic').src = 'clinic.html?' + Date.now();
+  });
+  guvenMark();
+
   const btn = document.getElementById('reset');
   let armed = false, timer;
   btn.addEventListener('click', () => {
@@ -169,9 +180,9 @@
     // Deneme verisinin tarayıcı deposu anahtarı (iki önizlemede aynı)
     try {
       localStorage.removeItem('pofi-onizleme-v4');
-      ['demo.store_ios', 'demo.nudges_server', 'demo.family_limit'].forEach((k) => localStorage.removeItem(k));
+      ['demo.store_ios', 'demo.nudges_server', 'demo.family_limit', 'demo.guvenlik', 'demo.silinen'].forEach((k) => localStorage.removeItem(k));
     } catch (e) { /* depolama kapalı */ }
-    sunucuMark(); sinirMark();
+    sunucuMark(); sinirMark(); guvenMark();
     document.getElementById('clinic').src = 'clinic.html?' + Date.now();
     if (parent.src) parent.src = 'app.html?' + Date.now();
     armed = false; btn.textContent = 'Baştan başlat'; btn.classList.remove('confirm');

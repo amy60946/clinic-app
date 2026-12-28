@@ -1,8 +1,10 @@
 // Silinen ailelerden kalan kendi kayıtların (yasal karar 5): 30 gün yalnız okunur, sonra sunucu siler. Saf; testi tests/kept.test.mjs
 import { byText } from './trCase.ts';
-export type KeptRow = { id: string; child: string; deleted_at: string; keep_until: string; notes: number; goals: number; sessions: number };
+// label: uzmanın kendi etiketi (yoksa boş); arşiviyle eşleştirsin diye adla birlikte yazılır
+export const keptName = (r: { child?: string | null; label?: string | null }): string => [r.child?.trim() || 'Adsız', r.label?.trim()].filter(Boolean).join(' · ');
+export type KeptRow = { id: string; child: string; label?: string | null; deleted_at: string; keep_until: string; notes: number; goals: number; sessions: number };
 export type KeptRecord = {
-  id: string; child: string; deleted_at: string; keep_until: string;
+  id: string; child: string; label?: string | null; deleted_at: string; keep_until: string; reason?: 'family_deleted' | 'child_deleted';
   notes: { body: string; created_at: string; author?: string | null }[];
   goals: { title: string; description?: string | null; ratings: { week: string; rating: number; note?: string | null }[] }[];
   sessions: { starts_at: string; observation?: string | null; worked?: string | null; next_step?: string | null }[];

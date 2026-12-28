@@ -19,10 +19,10 @@ const S = {
     await h.hesap(); await h.bas('Çıkış yap'); const son = h.p.getByText('Çıkış yap', { exact: true }).filter({ visible: true }).last(); if (await son.count()) await son.click(); await h.bekle(600);
     await h.p.evaluate(() => { window.__apiLog = []; });
     await h.gir(); await h.var('Doğrulama kodu');
-    const once = await h.p.evaluate(() => window.__apiLog.map((x) => x.rpc || x.table).filter((x) => x && !/^(clinician_mfa_|clinician_me$|client_config|track_)/.test(x)));
+    const once = await h.p.evaluate(() => window.__apiLog.map((x) => x.rpc || x.table).filter((x) => x && !/^(account_mfa_|clinician_me$|client_config|track_)/.test(x)));
     h.esit(JSON.stringify(once), '[]', 'kod girilmeden klinik çağrısı yok');
     await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click();
-    await h.bas('İki adımlı doğrulamayı kapat'); await h.var('İki adımlı doğrulama kapatılsın mı?'); await h.bas('Kapat'); await h.var('Kapalı');
+    await h.bas('İki adımlı doğrulamayı kapat'); await h.var('İki adımlı doğrulama kapansın mı?'); await h.bas('Kapat'); await h.var('Kapalı');
   },
   async kurtarma(h) {
     await h.ikinci(); await h.gir(); await h.var('Doğrulama kodu'); await h.foto('kod'); await h.bas('Doğrulama uygulamama erişemiyorum'); await h.foto('kurtarma');
@@ -53,6 +53,9 @@ const S = {
     await h.p.reload(); await h.bekle(2500); await h.danisan(); await h.bas('Notlar'); await h.var('Yazdır / PDF'); await h.foto('notlar');
     await h.bas('Yazdır / PDF'); await h.bekle(900); h.esit(/Notların dökümü/.test(await metin()), true, 'Notlar dökümü açıldı');
   },
+  async kapali(h) {   // genel bayrak kapalı: satır yok, kilit ayarı durur
+    await h.p.evaluate(() => localStorage.setItem('demo.guvenlik_kapali', '1')); await h.gir(); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('Bu cihazı başkaları da kullanıyor'); await h.yok('İki adımlı doğrulama');
+  },
   async sifre(h) {   // doğrulaması olmayan uzman: kilit şifreyle açılır
     await h.gir(); await h.var('Danışanlar'); await h.ileri(6); await h.var('Devam etmek için şifreni yaz.'); await h.foto('sifre');
     const i = h.p.locator('input').filter({ visible: true }).first(); await i.fill('yanlis12'); await h.bas('Kilidi aç'); await h.var('Şifre yanlış.');
@@ -82,7 +85,7 @@ const S = {
     await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);
   },
 };
-const MODE = { eski: null, silinen: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
+const MODE = { eski: null, silinen: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', kapali: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
 (async () => {
   const b = await chromium.launch({ channel: process.env.PW_CHANNEL }), W = +process.env.W || 1440, istek = process.argv.slice(2);
   const calis = async (ad) => {

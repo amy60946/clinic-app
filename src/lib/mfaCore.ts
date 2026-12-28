@@ -1,13 +1,14 @@
 // Girişte ikinci adımın kuralları (saf; ortak sozlesme/uzman-guvenligi.md §1; testi tests/mfaCore.test.mjs)
-export type MfaState = { ok: boolean; recoveryLeft: number };
+// offer: genel bayrak açık ya da bu hesapta zaten kurulu; değilse Hesap › Güvenlik'te satır görünmez. ok: doğrulaması olmayanda hep true
+export type MfaState = { ok: boolean; offer: boolean; recoveryLeft: number };
 export type MfaAnswer = { kind: 'state'; state: MfaState } | { kind: 'absent' } | { kind: 'error' };
 
 // İşlev sunucuda yoksa bugünkü akış sürer; başka her hatada ve tanınmayan yanıtta panel açılmaz
 export function readMfaState(r: { data: unknown; error: { code?: string } | null }): MfaAnswer {
   if (r.error) return r.error.code === 'PGRST202' || r.error.code === '42883' ? { kind: 'absent' } : { kind: 'error' };
-  const d = r.data as { required?: unknown; ok?: unknown; recovery_left?: unknown } | null;
+  const d = r.data as { available?: unknown; enabled?: unknown; ok?: unknown; recovery_left?: unknown } | null;
   if (!d || typeof d.ok !== 'boolean') return { kind: 'error' };
-  return { kind: 'state', state: { ok: d.ok, recoveryLeft: Number(d.recovery_left) || 0 } };
+  return { kind: 'state', state: { ok: d.ok, offer: d.available === true || d.enabled === true, recoveryLeft: Number(d.recovery_left) || 0 } };
 }
 
 // Oturum anahtarındaki güven düzeyi; okunamazsa ikinci adım geçilmemiş sayılır

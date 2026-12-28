@@ -5,7 +5,7 @@ import { errorText } from './errors';
 import { halfTotp, isWrongCode, readMfaState, verifiedTotp, WRONG_CODE, type MfaAnswer } from './mfaCore';
 
 export const mfaState = async (): Promise<MfaAnswer> => {
-  try { return readMfaState(await supabase.rpc('clinician_mfa_state')); } catch { return { kind: 'error' }; }
+  try { return readMfaState(await supabase.rpc('account_mfa_state')); } catch { return { kind: 'error' }; }
 };
 
 export async function listTotp() {
@@ -44,13 +44,13 @@ export async function removeTotp(id: string) {
 }
 
 export async function newRecoveryCodes(): Promise<string[]> {
-  const { data, error } = await supabase.rpc('clinician_mfa_recovery_create');
+  const { data, error } = await supabase.rpc('account_mfa_recovery_create');
   if (error) throw error;
   if (!Array.isArray(data) || !data.length) throw new Error('Kurtarma kodları alınamadı.');
   return data as string[];
 }
 export async function useRecoveryCode(code: string) {
-  const { error } = await supabase.rpc('clinician_mfa_recover', { p_code: code });
+  const { error } = await supabase.rpc('account_mfa_recover', { p_code: code });
   if (error) throw error;
 }
 

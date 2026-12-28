@@ -144,7 +144,7 @@ test('rapor veriye göre: 2 hafta seçenekte yok; kısa görünümde R2, uzunda 
     assert.ok(st.markCount.p <= s.dailyDays.length - 1);
   }
   assert.equal(s.time.enough, false);
-  assert.match(s.time.early.evaluation[0], /^İlk izlenim: /);
+  assert.match(s.time.early.evaluation[0], /^İlk kayıtlar: /);
   assert.match(s.strategy.line, /kayıt az/);   // baskı aynı
   assert.ok(s.strategy.early.rows.every((r) => r.pct === null && r.tag === null));
   assert.equal(s.strategy.kitNote, KIT_NOTE);
@@ -153,7 +153,7 @@ test('rapor veriye göre: 2 hafta seçenekte yok; kısa görünümde R2, uzunda 
   for (const st of l.routines.steps) { assert.equal(st.marks, null); assert.equal(st.weekRates.length, 12); }
   assert.equal(l.time.early, null);
   const f = buildTrend({ ...sampleTrendInput(today), weeks: 4 });
-  assert.match(f.time.early.evaluation[0], /^Bu dönemde /);   // uzun izlenen danışanda "İlk izlenim" yazılmaz
+  assert.match(f.time.early.evaluation[0], /^Bu dönemde /);   // uzun izlenen danışanda "İlk kayıtlar" yazılmaz
 });
 
 test('kısa görünümde dönem, rozetler ve özet izlemenin başladığı günden düne kadar', async () => {

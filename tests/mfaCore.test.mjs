@@ -7,8 +7,9 @@ test('sunucuda işlev yoksa bugünkü akış; başka hatada panel açılmaz', ()
   assert.equal(readMfaState({ data: null, error: { code: '42501' } }).kind, 'error');
   assert.equal(readMfaState({ data: null, error: {} }).kind, 'error');
   assert.equal(readMfaState({ data: null, error: null }).kind, 'error', 'boş yanıt "geçti" sayılmaz');
-  assert.deepEqual(readMfaState({ data: { required: true, ok: false, aal2: false, recovery_left: 3 }, error: null }),
-    { kind: 'state', state: { ok: false, recoveryLeft: 3 } });
+  assert.deepEqual(readMfaState({ data: { available: false, enabled: true, ok: false, aal2: false, recovery_left: 3 }, error: null }),
+    { kind: 'state', state: { ok: false, offer: true, recoveryLeft: 3 } });
+  assert.equal(readMfaState({ data: { available: false, enabled: false, ok: true }, error: null }).state.offer, false, 'bayrak kapalı, kurulu değil: satır yok');
 });
 
 test('oturum düzeyi anahtardan okunur, okunamazsa birinci adım', () => {

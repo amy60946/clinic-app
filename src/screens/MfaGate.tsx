@@ -45,7 +45,7 @@ export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' |
     if (r.kind === 'error') return put('error');
     lock.current = true;
     // İki adımlı doğrulama isteğe bağlı (Oguz, 28 Aralık 2026): Hesap › Güvenlik'ten açan uzmandan kod istenir, açmayan bugünkü gibi girer
-    try { put(verifiedTotp(await listTotp()).length ? 'code' : 'open'); } catch { put('error'); }
+    put(r.state.ok ? 'open' : 'code');
   }, [mode, uid]);
   useEffect(() => { look(); }, [look, uid, aal]);
   useEffect(() => onMfaRelease(look), [look]);

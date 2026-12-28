@@ -23,7 +23,7 @@ test('bu hafta başlayan davranış ve rutin: rozet kadar kayıt bölümlerde de
     assert.equal(t.period.replace(/\s/g, ' '), '21 Aralık – 26 Aralık 2026, 6 gün');
     assert.deepEqual(t.emptyBehaviors, []);
     assert.equal(t.behaviors[0].daily.count.events, 5);
-    assert.match(t.behaviors[0].evaluation[0], /^İlk izlenim: altı günde beş olay\./);
+    assert.match(t.behaviors[0].evaluation[0], /^İlk kayıtlar: altı günde beş olay\./);
     assert.match(t.routines.evaluation[0], /planlanan altı adımın altısı onaylandı \(%100\)/);
     assert.deepEqual(t.routines.lines[0].count, { a: 6, p: 6, days: 6 });
   }

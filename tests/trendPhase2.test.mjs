@@ -108,7 +108,7 @@ test('örnek aile Aşama 2: müdahale, veri kiti (tetikleyici · sonuç · durum
   assert.ok(k.consequence.na >= 10 && k.consequence.nb >= 10);
   assert.ok(k.consequence.evaluation.some((s) => /payı değişti: "[^"]+" %\d+'\S+ %\d+'\S+ düştü/.test(s)));
   assert.deepEqual(k.focus, { state: 'Oyunun ortasında kesildi', none: true });
-  assert.ok(screen.advice[0].includes('Sıradaki odak "Oyunun ortasında kesildi" durumu olsun'));
+  assert.ok(screen.advice[0].includes('Olumlu tepki payı en düşük durum "Oyunun ortasında kesildi"'));
 });
 
 /* ---------- Birden çok adımlı dönem (task_ids; ortak proposed/20261207100000_phase_task_ids) ---------- */

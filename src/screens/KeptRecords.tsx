@@ -6,7 +6,7 @@ import { colors, glass } from '../theme';
 import BottomSheet from '../components/BottomSheet';
 import { Cta, Label, Notice, Second } from '../components/ui';
 import { loadKeptRecord } from '../lib/kept';
-import { countText, leftLabel, longDate, type KeptRecord, type KeptRow } from '../lib/keptCore';
+import { countText, keptName, leftLabel, longDate, type KeptRecord, type KeptRow } from '../lib/keptCore';
 import { buildNotesDocument } from '../lib/notesHtml';
 import { printReport } from '../lib/printHtml';
 import { errorText } from '../lib/errors';
@@ -23,7 +23,7 @@ export function KeptSection({ rows, onOpen }: { rows: KeptRow[]; onOpen: (id: st
           <Pressable key={r.id} onPress={() => onOpen(r.id)} accessibilityRole="button" testID="kept-row"
             style={({ pressed }) => [styles.row, i > 0 && styles.line, pressed && { backgroundColor: colors.inset }]}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.name} numberOfLines={1}>{r.child || 'Adsız'}</Text>
+              <Text style={styles.name} numberOfLines={1}>{keptName(r)}</Text>
               <Text style={styles.small}>{countText(r)}</Text>
             </View>
             <Text style={styles.left}>{leftLabel(r.keep_until, now)}</Text>
@@ -53,14 +53,14 @@ export function KeptSheet({ id, clinician, onClose }: { id: string; clinician: s
   const sessions = (rec?.sessions ?? []).filter((s) => s.observation?.trim() || s.worked?.trim() || s.next_step?.trim());
   const full = rec && (rec.notes.length || rec.goals.length || sessions.length);
   return (
-    <BottomSheet title={rec?.child || 'Notların'} sub={rec ? leftLabel(rec.keep_until, new Date()) : undefined} onClose={onClose} testID="kept-sheet"
+    <BottomSheet title={rec ? keptName(rec) : 'Notların'} sub={rec ? leftLabel(rec.keep_until, new Date()) : undefined} onClose={onClose} testID="kept-sheet"
       footer={full ? <View style={styles.foot}><Cta label="Yazdır / PDF kaydet" onPress={print} busy={busy} /></View> : undefined}>
       {!!note && <Notice icon="alert-circle-outline" text={note} />}
       {rec === undefined && (note ? <Second label="Tekrar dene" onPress={load} /> : <ActivityIndicator color={colors.ink} style={{ marginVertical: 24 }} />)}
       {rec === null && <Text style={styles.body}>Bu kayıtlar silindi.</Text>}
       {!!rec && (
         <>
-          <Text style={styles.body}>{`Aile kaydını ${longDate(rec.deleted_at)} günü sildi. Kendi notların ${longDate(rec.keep_until)} gününe kadar yalnız okunur, sonra silinir. Saklaman gerekenleri yazdır ya da PDF olarak kaydet.`}</Text>
+          <Text style={styles.body}>{`Aile ${rec.reason === 'child_deleted' ? 'çocuğun profilini' : 'hesabını'} ${longDate(rec.deleted_at)} günü sildi. Kendi notların ${longDate(rec.keep_until)} gününe kadar yalnız okunur, sonra silinir. Saklaman gerekenleri yazdır ya da PDF olarak kaydet.`}</Text>
           {!full && <Text style={styles.small}>Bu danışan için notun yok.</Text>}
           {rec.notes.length > 0 && <Label>{`Notlar (${rec.notes.length})`}</Label>}
           {rec.notes.map((n, i) => <Item key={i} head={[longDate(n.created_at), n.author].filter(Boolean).join(' · ')} lines={[n.body]} />)}

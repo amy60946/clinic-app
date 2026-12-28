@@ -32,7 +32,7 @@ test('azalan davranış: iki dönem, tepki ve strateji', () => {
   assert.equal(p.line, "Son 14 gün: 8 olay (önceki 14 gün 13) · olumlu tepki 8 olayın üçünde");
   assert.ok(p.evaluation[0].endsWith('Fark rastlantıyla açıklanabilecek kadar küçük.'));
   assert.match(p.evaluation.join(' '), /"Zamanlayıcı" uygulandığında/);
-  assert.match(p.advice[0], /"Zamanlayıcı" stratejisini sürdürmeyi/);
+  assert.match(p.advice[0], /"Zamanlayıcı" stratejisini aileyle gözden geçirin/);
 });
 
 test('artırılacak davranışta azalma kırmızı; kısa veride renk yok', () => {

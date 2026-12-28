@@ -35,8 +35,8 @@ export default function SecuritySection() {
   if (!state) return null;
 
   const remove = (f: Totp) => Alert.alert(
-    apps.length > 1 ? 'Doğrulama uygulaması kaldırılsın mı?' : 'İki adımlı doğrulama kapatılsın mı?',
-    apps.length > 1 ? 'Bu uygulamanın kodları artık geçmez.' : 'Girişte yalnız şifren sorulur.', [
+    apps.length > 1 ? 'Doğrulama uygulaması kaldırılsın mı?' : 'İki adımlı doğrulama kapansın mı?',
+    apps.length > 1 ? 'Bu uygulamanın kodları artık geçmez.' : 'Yeni girişlerde yalnız şifren sorulur.', [
     { text: 'Vazgeç', style: 'cancel' },
     { text: apps.length > 1 ? 'Kaldır' : 'Kapat', style: 'destructive', onPress: async () => { try { await removeTotp(f.id); track('mfa.remove'); await load(); } catch (e) { Alert.alert('Kaldırılamadı', mfaErrorText(e)); } } },
   ]);
@@ -46,6 +46,7 @@ export default function SecuritySection() {
   const share = async (on: boolean) => { setShared(on); await saveShared(on).catch(() => setShared(!on)); track('lock.shared', { on }); };
   return (
     <View style={styles.gap}>
+      {(state.offer || apps.length > 0) && (
       <View style={styles.card}>
         <View style={styles.row}>
           <Text style={[styles.title, { flex: 1 }]}>İki adımlı doğrulama</Text>
@@ -72,6 +73,7 @@ export default function SecuritySection() {
           </>
         )}
       </View>
+      )}
       <View style={styles.card}>
         <View style={styles.row}>
           <Text style={[styles.title, { flex: 1 }]}>Bu cihazı başkaları da kullanıyor</Text>

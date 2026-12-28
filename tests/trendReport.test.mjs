@@ -224,7 +224,7 @@ test('§8.2 üç haftalık veri: erken sinyal ve öneri yok', () => {
   // 15 Aralık 2026: pencere verinin süresine göre kısalır (yalnız izlenen haftalar, en az 4); önceki hafta 0 değil, kayıt yok
   assert.equal(t.n, 4); assert.equal(t.requested, 12);
   assert.deepEqual(c.values, [null, 3, 4, 5]);
-  assert.deepEqual(c.evaluation, ['Erken sinyal (ön bulgu): son üç haftada haftalık olay sayısı 3 → 4 → 5. Eğilim için üç hafta daha kayıt gerekir.']);   // 12 Aralık 2026: kısa veride kademeli ön bilgi
+  assert.deepEqual(c.evaluation, ['İlk kayıtlar: son üç haftada haftalık olay sayısı 3 → 4 → 5. Eğilim için üç hafta daha kayıt gerekir.']);   // 12 Aralık 2026: kısa veride kademeli ön bilgi
   assert.deepEqual(c.advice, []);
   assert.equal(c.result, 'few');
   assert.equal(c.tag.text, 'az veri');
@@ -387,7 +387,7 @@ test('§8.8 artış ve ABC yok (R13): ABC kaydını açma önerisi', () => {
   assert.deepEqual(c.advice, [
     'Artış 7. haftada başladı; o dönemde evde neyin değiştiğini sorun.',
     'Tetikleyiciyi görmek için bu hedef davranışa ABC kaydını açın.',
-    'Artış sürerse seansta bir müdahale belirleyin.',
+    'Artış sürerse planı seansta gözden geçirin.',
   ]);
   assert.equal(c.tag.text, '↑ Arttı · olumsuz');
   assert.equal(dg(noAbc).Olumsuz, 'Vurma (7. haftadan beri başlangıç aralığının üstünde)');
@@ -439,7 +439,7 @@ test('§8.10 tek sayıda hafta: R2a h = 3, ortadaki hafta iki yarıya da girmez'
   assert.equal(c.family, 'İlk 3 haftada her hafta 10–14 kez, son 3 haftada 4–8 kez kaydettiniz; azaldı.');
   // dikkat gereken konu yok → "Seansta" olumlu davranışın "sürdürün" önerisi; "Olumsuz" satırı yok
   assert.ok(!('Olumsuz' in dg(t)));
-  assert.equal(dg(t).Seansta, '"x" için bugünkü yaklaşımı sürdürmeyi konuşun.');
+  assert.equal(dg(t).Seansta, '"x" için evde neyin işe yaradığını sorun.');
 });
 
 test('Özet: olumlu, olumsuz ve değişmeyen ayrı satırlarda; "Kısaca" sırası', () => {
@@ -638,7 +638,7 @@ test('R2: adım kartı (onay ≥ 5 puan düştü) üç satır; yüksek ve deği�
   assert.equal(p.rows[step.rows[0] - 1].prev, '%100');
   assert.equal(p.rows[step.rows[0] - 1].tag.text, '↓ Azaldı · olumsuz');
   assert.equal(step.question, '"Diş" adımına başlarken mi, bitirirken mi zorlanıyor?');
-  assert.equal(step.after, 'adımı küçültün ya da saatini değiştirin.');
+  assert.equal(step.after, 'adımı küçültmeyi ya da saatini değiştirmeyi konuşun.');
   assert.deepEqual([p.look[0].name, p.look[0].value, p.look[0].good, p.look[0].topic], ['Diş', p.rows[step.rows[0] - 1].now, false, true]);
   assert.ok(/^↓ %100'den, olumsuz$/.test(p.look[0].change), p.look[0].change);
   const evening = p.others.find((r) => r.label === 'Akşam rutini\u00a0· onay oranı');
