@@ -6,6 +6,7 @@ import {
   observations, perTask, motivationStats, motivationText, windowStarts, weekStarts, lastFullDay, addDays, isoDate, dayPart, parseDate,
   DECLINE_LABELS, MASTERY_WEEKS, MASTERY_RATE, dec, EXPORT_FOOTER,
 } from './metrics.ts';
+import { byText } from './trCase.ts';
 
 export type NoteGoal = { title: string; archived: boolean; ratings: { week: string; rating: number }[] };
 
@@ -44,7 +45,7 @@ export function progressNote(r: NoteInput): string {
   // Ev rutini
   lines.push('', 'Ev rutini');
   const o = observations(r.tasks, r.completions, from, to);
-  if (!o.planned) lines.push('• Bu dönemde planlı sorumluluk yok.');
+  if (!o.planned) lines.push(r.tasks.some((t) => t.quiet?.size) ? '• Bu dönemde ebeveyn kaydı yok; oran hesaplanmadı.' : '• Bu dönemde planlı sorumluluk yok.');
   else {
     const prev = observations(r.tasks, r.completions, prevFrom, prevTo);
     lines.push(`• Ebeveyn onaylı tamamlama: ${o.approved}/${o.planned} planlı sorumluluk (${pc(o.rate)})`
@@ -93,7 +94,7 @@ export function progressNote(r: NoteInput): string {
   if (goals.length) {
     lines.push('', 'Davranış hedefleri (GAS, −2 … +2)');
     goals.forEach((g) => {
-      const rs = g.ratings.filter((x) => x.week >= from && x.week <= r.today).sort((a, b) => a.week.localeCompare(b.week));
+      const rs = g.ratings.filter((x) => x.week >= from && x.week <= r.today).sort((a, b) => byText(a.week, b.week));
       if (!rs.length) lines.push(`• ${g.title}: bu dönemde değerlendirme yok.`);
       else if (rs.length === 1) lines.push(`• ${g.title}: ${gas(rs[0].rating)} (${day(rs[0].week)} haftası).`);
       else lines.push(`• ${g.title}: ${gas(rs[0].rating)} (${day(rs[0].week)} haftası) → ${gas(rs[rs.length - 1].rating)} (${day(rs[rs.length - 1].week)} haftası).`);

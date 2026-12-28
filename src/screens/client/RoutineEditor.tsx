@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { inColumn } from '../../lib/pageEdges';
 import { colors, radius, Difficulty, glass, pageBg, shadow } from '../../theme';
 import { Input, IconButton, DifficultyBadge, Segmented, Toggle } from '../../components/ui';
 import { ClinicianMe, saveOwnRoutine, deleteOwnRoutine } from '../../lib/clinic';
@@ -9,10 +10,16 @@ import { OwnRoutine, OwnItem, RoutineRepeat, AGE_LABEL, normalizeTime, shiftTime
 import { templates, AgeGroup } from '../../templates';
 import { track } from '../../lib/track';
 import { errorText } from '../../lib/errors';
+import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
+import { lowerTr } from '../../lib/trCase';
 
 const ICONS = ['sunny-outline', 'moon-outline', 'school-outline', 'home-outline', 'people-outline', 'bicycle-outline', 'book-outline',
   'leaf-outline', 'heart-outline', 'repeat-outline'] as const;
+const ICON_NAMES: Record<(typeof ICONS)[number], string> = {
+  'sunny-outline': 'Güneş', 'moon-outline': 'Ay', 'school-outline': 'Okul', 'home-outline': 'Ev', 'people-outline': 'İnsanlar', 'bicycle-outline': 'Bisiklet',
+  'book-outline': 'Kitap', 'leaf-outline': 'Yaprak', 'heart-outline': 'Kalp', 'repeat-outline': 'Tekrar',
+};
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const AGES: AgeGroup[] = ['K', 'A', 'B', 'C'];
 const MAX = 12;
@@ -41,7 +48,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
   const [adding, setAdding] = useState<'none' | 'catalog' | 'own'>(editing ? 'none' : 'catalog');
   const [q, setQ] = useState('');
   const [own, setOwn] = useState<{ title: string; emoji: string; difficulty: Difficulty }>({ title: '', emoji: '⭐', difficulty: 'easy' });
-  const [timeEdit, setTimeEdit] = useState<{ i: number; text: string } | null>(null);
+  const [timeEdit, setTimeEdit, timeNow] = useLive<{ i: number; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const mine = !editing || editing.created_by === me.id || me.role === 'owner';
 
@@ -54,10 +61,10 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
     setItems((l) => [...l, { ...x, time: x.time ?? nextTime(), ...(repeat === 'weekly' ? { days: x.days ?? [1] } : {}) }]);
   };
   const results = useMemo(() => {
-    const query = q.trim().toLocaleLowerCase('tr-TR');
+    const query = lowerTr(q.trim());
     return templates
       .filter((t) => !ages.length || ages.every((a) => t.ages.includes(a)))
-      .filter((t) => !query || t.title.toLocaleLowerCase('tr-TR').includes(query))
+      .filter((t) => !query || lowerTr(t.title).includes(query))
       .slice(0, 30);
   }, [q, ages]);
   const move = (i: number, d: -1 | 1) => setItems((l) => {
@@ -69,10 +76,11 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
   });
   // Güncel adımlar döner (alandan çıkmadan kaydedilince yazılan saat de gitsin); saat geçersizse null
   const saveTime = () => {
-    if (!timeEdit) return items;
-    const v = timeEdit.text.trim() ? normalizeTime(timeEdit.text) : '';
+    const e = timeNow();
+    if (!e) return items;
+    const v = e.text.trim() ? normalizeTime(e.text) : '';
     if (v === null) { Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.'); return null; }
-    const next = items.map((x, k) => (k === timeEdit.i ? { ...x, time: v || undefined } : x));
+    const next = items.map((x, k) => (k === e.i ? { ...x, time: v || undefined } : x));
     setItems(next);
     setTimeEdit(null);
     return next;
@@ -115,15 +123,16 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>{editing ? 'Rutini düzenle' : 'Yeni rutin'}</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled"
+        <ScrollView keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 40, gap: 16 }}>
           {!mine && <Text style={[styles.small, { color: colors.medium.fg }]}>Bu rutini ekibinden biri kurdu; yalnız o ya da klinik sahibi değiştirebilir.</Text>}
           <Text style={styles.label}>Rutinin adı</Text>
-          <Input value={title} onChangeText={setTitle} placeholder="Ör. Uyku öncesi sakinleşme" maxLength={60} editable={mine} />
+          <Input accessibilityLabel="Rutinin adı" value={title} onChangeText={setTitle} placeholder="Ör. Uyku öncesi sakinleşme" maxLength={60} editable={mine} />
           <Text style={styles.label}>Simge</Text>
           <View style={styles.icons}>
             {ICONS.map((n) => (
-              <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" accessibilityState={{ selected: icon === n }}
+              <Pressable key={n} disabled={!mine} onPress={() => setIcon(n)} accessibilityRole="radio" aria-checked={icon === n} accessibilityLabel={ICON_NAMES[n]}
                 style={[styles.icon, icon === n && styles.iconOn]}>
                 <Ionicons name={n} size={20} color={icon === n ? colors.onInk : colors.text} />
               </Pressable>
@@ -138,7 +147,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               const on = ages.includes(a);
               return (
                 <Pressable key={a} disabled={!mine} onPress={() => setAges((l) => (on ? l.filter((x) => x !== a) : [...l, a]))}
-                  accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.age, on && styles.iconOn]}>
+                  accessibilityRole="checkbox" aria-checked={on} style={[styles.age, on && styles.iconOn]}>
                   <Text style={[styles.ageText, on && { color: colors.onInk }]}>{AGE_LABEL[a]}</Text>
                 </Pressable>
               );
@@ -152,10 +161,10 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               {items.map((x, i) => (
                 <View key={`${x.title}-${i}`} style={[styles.row, i > 0 && styles.rowLine]}>
                   {timeEdit?.i === i ? (
-                    <TextInput value={timeEdit.text} onChangeText={(t) => setTimeEdit({ i, text: t })} onBlur={saveTime} onSubmitEditing={saveTime}
+                    <TextInput accessibilityLabel="Adımın saati" value={timeEdit.text} onChangeText={(t) => setTimeEdit({ i, text: t })} onBlur={saveTime} onSubmitEditing={saveTime}
                       autoFocus maxLength={5} keyboardType="numbers-and-punctuation" placeholder="07:30" style={styles.timeInput} />
                   ) : (
-                    <Pressable disabled={!mine} onPress={() => setTimeEdit({ i, text: x.time ?? '' })} style={styles.timeBtn} accessibilityLabel={`${x.title} saati`}>
+                    <Pressable accessibilityRole="button" disabled={!mine} onPress={() => setTimeEdit({ i, text: x.time ?? '' })} style={styles.timeBtn} accessibilityLabel={`${x.title} saati`}>
                       <Text style={styles.time}>{x.time || '––:––'}</Text>
                     </Pressable>
                   )}
@@ -167,7 +176,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                         {DAY_SHORT.map((d, k) => {
                           const on = (x.days ?? []).includes(k + 1);
                           return (
-                            <Pressable key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
+                            <Pressable accessibilityRole="checkbox" aria-checked={on} key={d} disabled={!mine} onPress={() => toggleDay(i, k + 1)} style={[styles.dayMini, on && styles.iconOn]}>
                               <Text style={[styles.dayMiniText, on && { color: colors.onInk }]}>{d}</Text>
                             </Pressable>
                           );
@@ -211,7 +220,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               {adding === 'own' && (
                 <View style={{ gap: 8 }}>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <View style={{ width: 64 }}><Input value={own.emoji} onChangeText={(e) => setOwn({ ...own, emoji: e })} maxLength={4} /></View>
+                    <View style={{ width: 64 }}><Input accessibilityLabel="Adımın simgesi" value={own.emoji} onChangeText={(e) => setOwn({ ...own, emoji: e })} maxLength={4} /></View>
                     <View style={{ flex: 1 }}><Input value={own.title} onChangeText={(t) => setOwn({ ...own, title: t })} placeholder="Adımın adı" maxLength={120} /></View>
                   </View>
                   <Segmented options={[{ id: 'easy' as const, label: 'Kolay' }, { id: 'medium' as const, label: 'Orta' }, { id: 'hard' as const, label: 'Zor' }]}
@@ -232,7 +241,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
                 <Text style={styles.task}>Ekibe açık</Text>
                 <Text style={styles.small}>Kliniğindeki diğer uzmanlar bu rutini görür ve önerebilir; değiştiremez.</Text>
               </View>
-              <Toggle value={shared} onChange={(v) => mine && setShared(v)} />
+              <Toggle label="Ekibe açık" value={shared} disabled={!mine} onChange={setShared} />
             </View>
           )}
 
@@ -246,6 +255,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               <Text style={[styles.addText, { color: colors.danger }]}>Rutini sil</Text>
             </Pressable>
           )}
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -254,8 +264,8 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },

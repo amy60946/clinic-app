@@ -17,7 +17,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../../theme';
-import { Cta, Input, Notice, IconButton, Toggle } from '../../components/ui';
+import { Cta, Input, Notice, IconButton, Toggle, ReadError } from '../../components/ui';
 import { useActionMenu, confirmSpec } from '../../components/ActionMenu';
 import AbcVoice from '../../components/AbcVoice';
 import PillTabs from '../../components/PillTabs';
@@ -56,14 +56,18 @@ import { LIBRARY } from '../../lib/behaviorLibrary';
 import { behaviorRecs, type BehaviorRec } from '../../lib/recEngine';
 import { useRecHidden } from '../../lib/recHidden';
 import { behaviorPill, type BehaviorPill } from '../../lib/behaviorPill';
+import { behaviorStrip } from '../../lib/behaviorStrip';
+import { trDay } from '../../lib/sessionCore';
 import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
 import IncidentCard, { ChoiceChip } from './IncidentCard';
-import { errorText } from '../../lib/errors';
+import { errorText, NOT_READY } from '../../lib/errors';
 import { useSubmit } from '../../lib/once';
 import { useClientConfig, BEHAVIOR_LOG_TYPES_FLAG } from '../../lib/clientConfig';
 import { Modal } from '../../components/KeyboardSpace';
+import { byText } from '../../lib/trCase';
+import { currentProps } from '../../lib/a11y';
 
 export type { BehaviorFocus } from '../../lib/behaviorRows';
 
@@ -77,13 +81,14 @@ type Props = ClientCtx & {
   focus?: BehaviorFocus | null;
   // Satırı kaydırma alanında görünür yapar (iOS'ta danışan ekranının ScrollView'u ile). Verilmezse web'de scrollIntoView, iOS'ta kaydırma yok.
   onScrollTo?: (node: View) => void;
+  onTop?: () => void;                 // parmakla sekme değişince liste baştan görünür
 };
 
 const NO_P2: Phase2 = { behavior: false, phases: false };
 // Bölümün okuduğu her şey tek kayıtta (bellekte 'behaviors:<bağ>'); boş değerler sabit (her çizimde yeni dizi olmasın)
 type Loaded = {
   list: TargetBehavior[]; incidents: Incident[]; abc: AbcEvent[]; goals: Record<string, string>; parents: Record<string, string>;
-  p2: Phase2; phases: BehaviorPhase[] | null;
+  p2: Phase2; phases: BehaviorPhase[] | null; phasesLost?: boolean;
 };
 const NONE: never[] = [];
 const NO_NAMES: Record<string, string> = {};
@@ -92,7 +97,7 @@ const PERIOD_LABEL = 'Strateji listesi değişti';
 type TabId = 'targets' | 'other' | 'archive';
 const TABS: readonly TabId[] = ['targets', 'other', 'archive'];
 
-export default function BehaviorsTab({ client, me, data, today, sample,focus, onScrollTo, setFab, hint, topics, refreshTopics }: Props) {
+export default function BehaviorsTab({ client, me, data, today, sample, focus, onScrollTo, onTop, setFab, hint, topics, refreshTopics }: Props) {
   const { desktop, width } = useLayout();
   const stack = width < 900;   // dar web penceresi: liste ile ayrıntı yan yana sığmaz, alt alta
   const [tab, setTab] = useState<TabId>('targets');
@@ -123,15 +128,15 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
         .then((p) => Object.fromEntries(p.filter((x) => x.id).map((x) => [x.id as string, x.name]))).catch(() => ({} as Record<string, string>)),
       // Rapor Aşama 2: yoklama ya da okuma olmazsa alanlar gizli kalır (ekranı durdurmaz)
       phase2Supported().catch(() => NO_P2),
-      loadPhases(client.link_id).catch(() => null),
+      loadPhases(client.link_id).catch(() => 'okunamadı' as const),
     ]);
-    return { list: bs, incidents: is, abc: ab, goals: gs, parents: ps, p2: sup, phases: sup.phases ? ph : null };
+    return { list: bs, incidents: is, abc: ab, goals: gs, parents: ps, p2: sup, phases: sup.phases && ph !== 'okunamadı' ? ph : null, phasesLost: ph === 'okunamadı' };
   }, [client.link_id, client.child_id, client.parents]);
   const loaded = useCached<Loaded>(sample ? null : `client:${client.link_id}|behaviors`, loadAll);
   const got = loaded.data;
   const missing = !got && loaded.error instanceof BehaviorsNotInstalled;
   const error = loaded.error && !(loaded.error instanceof BehaviorsNotInstalled) ? errorText(loaded.error) : null;
-  const list: TargetBehavior[] | null = got ? got.list : loaded.error ? NONE : null;
+  const list: TargetBehavior[] | null = got ? got.list : null;
   const incidents: Incident[] = got?.incidents ?? NONE;
   const abc: AbcEvent[] = got?.abc ?? NONE;
   const goals = got?.goals ?? NO_NAMES;
@@ -211,7 +216,9 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const rowRef = useCallback((key: string) => (node: View | null) => { if (node) rows.current.set(key, node); else rows.current.delete(key); }, []);
 
   if (sample) return <Notice icon="locate-outline" text="Davranışlar ve olaylar gerçek danışanlarda: aileyi davet et, sonra buradan hedef davranış tanımla; ebeveyn olayları aile uygulamasından bildirir." />;
-  if (missing) return <Notice icon="cloud-offline-outline" text="Davranışlar ve olaylar için veritabanı güncellemesi bekleniyor." />;
+  if (missing) return <Notice icon="alert-circle-outline" text={NOT_READY} />;
+  // hiç okunamadı: "henüz yok" ve "0" yazan sekmeler çizilmez
+  if (error && !got) return <ReadError text={`Davranışlar okunamadı: ${error}`} onRetry={() => { reload(); }} />;
   if (!list) return <ActivityIndicator color={colors.ink} style={{ marginTop: 30 }} />;
 
   // false: kaydedilemedi; form açık kalır, yazılanlar silinmez (useSubmit)
@@ -265,12 +272,14 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     parent_logging: b.parent_logging, antecedent_options: b.antecedent_options, consequence_options: b.consequence_options }));
   const incidentsOf = (id: string) => incidents.filter((i) => i.behavior_id === id);
   // kartın hap özeti (12 Aralık 2026): son 14 gün ve önceki 14 gün, olumlu tepki payı, Bulgu / Öneri
-  // HD1 (15 Aralık 2026): rapor verisi geldiyse sayılar kartın şeridinden (tek kaynak); yoksa eski hesap
-  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, b.direction !== 'increase', b.parent_logging,
-    b.archived ? undefined : topics?.behaviors.find((t) => t.ref === b.id)?.strip);
+  // Sayılar kartın şeridinden (tek kaynak); rapor verisi henüz gelmediyse ya da davranış arşivdeyse şerit aynı kuralla burada kurulur
+  const stripFor = (b: TargetBehavior) => (b.archived ? undefined : topics?.behaviors.find((t) => t.ref === b.id)?.strip)
+    ?? behaviorStrip(mainKind(b.log_types), incidentsOf(b.id).map((i) => ({ day: trDay(i.occurred_at), count: i.count, duration_min: i.duration_min })),
+      new Set(), trDay(b.started_at), today, b.direction !== 'increase');
+  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, stripFor(b), b.parent_logging);
   const abcCount = others.filter((r) => r.kind === 'abc').length;
 
-  const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
+  const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (via === 'swipe') onTop?.(); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
   const open = (b: TargetBehavior) => { setPicked(b.id); track('behavior.open', { archived: b.archived }); };
   const tabList = tab === 'archive' ? archived : shown;
   // Telefonda: penceresi açık davranış. Geniş ekranda: seçilen, yoksa sekmenin ilk davranışı.
@@ -370,7 +379,8 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   );
   const notices = (
     <>
-      {error && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${error}`} />}
+      {error && <ReadError text={`Yüklenemedi: ${error}`} onRetry={() => { reload(); }} />}
+      {!error && !!got?.phasesLost && <ReadError text="Dönemler okunamadı." onRetry={() => { reload(); }} />}
       {lost && <Notice icon="information-circle-outline" text="Bildirimdeki kayıt artık görünmüyor (silinmiş ya da paylaşım dışında kalmış olabilir)." />}
     </>
   );
@@ -455,7 +465,7 @@ function BehaviorRow({ behavior: b, sub, onPress, selected, chevron, right, hint
 }) {
   return (
     <View style={[styles.row, b.archived || selected ? glass.cardEdge : glass.card, b.archived && styles.cardArchived, selected && styles.rowOn]}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={b.title} accessibilityState={{ selected }}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={b.title} {...currentProps(selected)}
         style={({ pressed }) => [styles.rowMain, pressed && { opacity: 0.7 }]}>
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
           <Text style={styles.cardTitle}>{b.title}</Text>
@@ -480,7 +490,7 @@ function PillLine({ p, onPress, strip }: { p: BehaviorPill; onPress: () => void;
   const text = strip ? p.resp : p.line;
   if (!text) return null;
   return (
-    <Pressable onPress={onPress} accessibilityLabel={text} style={styles.pillLine}>
+    <Pressable accessibilityRole="button" onPress={onPress} accessibilityLabel={text} style={styles.pillLine}>
       <Text style={styles.pillText} numberOfLines={2}>{text}</Text>
     </Pressable>
   );
@@ -513,7 +523,7 @@ function BehaviorDetail({ behavior: b, incidents, pill, phases, phaseList, hl, r
   const cols = useMemo(() => colsFor(typesShown(b, incidents)), [b, incidents]);
   const [open, setOpen] = useState<Record<FoldId, boolean>>({ strategies: allOpen, phases: allOpen, incidents: true });
   const flip = (id: FoldId) => setOpen((o) => { track('behavior.fold', { part: id, open: !o[id] }); return { ...o, [id]: !o[id] }; });
-  const lastPhase = phases?.length ? [...phases].sort((x, y) => y.starts_on.localeCompare(x.starts_on))[0] : null;
+  const lastPhase = phases?.length ? [...phases].sort((x, y) => byText(y.starts_on, x.starts_on))[0] : null;
   const lastIncident = incidents.length ? incidents.reduce((m, i) => (i.occurred_at > m.occurred_at ? i : m)) : null;
   const recent = useMemo(() => (cards ? [...incidents].sort((x, y) => Date.parse(y.occurred_at) - Date.parse(x.occurred_at)) : incidents), [incidents, cards]);
   // arşivde işareti olmayan davranışta işaret satırı yok (eklenemez)
@@ -554,7 +564,7 @@ function Fold({ title, count, preview, open, onToggle, children }: {
 }) {
   return (
     <View style={styles.fold}>
-      <Pressable onPress={onToggle} style={styles.foldHead} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}, ${count}`}>
+      <Pressable onPress={onToggle} style={styles.foldHead} accessibilityRole="button" aria-expanded={open} accessibilityLabel={`${title}, ${count}`}>
         <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={18} color={colors.ink} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -654,7 +664,7 @@ function Table<R>({ cols, rows, rowKey, hl, rowRef, empty }: {
     <View style={{ gap: 4 }}>
     {scrolls && <Text style={[styles.small, { textAlign: 'right' }]}>{`Öteki sütunlar için sağa kaydır ›`}</Text>}
     <View style={styles.table} onLayout={(e) => setAvail(Math.floor(e.nativeEvent.layout.width) - 2)}>
-      <ScrollView horizontal showsHorizontalScrollIndicator testID="table-scroll" {...hScrollGuard}>
+      <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator testID="table-scroll" {...hScrollGuard}>
         <View style={{ width }}>
           <View style={[styles.trow, styles.thead]}>
             {cols.map((c) => <View key={c.key} style={[cell(c), { justifyContent: 'center' }]}><Text style={styles.th}>{c.label}</Text></View>)}
@@ -792,7 +802,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
           {DIRECTIONS.map((d) => {
             const on = direction === d.key;
             return (
-              <Pressable key={d.key} onPress={() => setDirection(d.key)} style={[styles.opt, on && styles.optOn]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+              <Pressable key={d.key} onPress={() => setDirection(d.key)} style={[styles.opt, on && styles.optOn]} accessibilityRole="radio" aria-checked={on}>
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <Text style={[styles.optTitle, { flexShrink: 1 }]}>{d.label}</Text>
@@ -838,7 +848,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
             <Text style={styles.small}>Strateji listesi değişti. Açık kalırsa bugün yeni dönem başlar; rapor bu günün öncesini ve sonrasını karşılaştırır.</Text>
             {period && <Input value={periodLabel} onChangeText={setPeriodLabel} maxLength={60} placeholder={PERIOD_LABEL} accessibilityLabel="Dönemin adı" />}
           </View>
-          <Toggle value={period} onChange={setPeriod} />
+          <Toggle label="Yeni bir dönem mi başlıyor?" value={period} onChange={setPeriod} />
         </View>
       )}
 
@@ -847,7 +857,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
           <Text style={styles.optTitle}>Ebeveyn davranış kaydı</Text>
           <Text style={styles.small}>Ebeveyn bu davranışın olaylarını aile uygulamasından bildirir.</Text>
         </View>
-        <Toggle value={logging} onChange={setLogging} />
+        <Toggle label="Ebeveyn davranış kaydı" value={logging} onChange={setLogging} />
       </View>
 
       {logging && (
@@ -859,7 +869,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
             const icon = multi ? (on ? 'checkbox' : 'square-outline') : on ? 'radio-button-on' : 'radio-button-off';
             return (
               <Pressable key={t.key} onPress={() => setTypes((x) => (multi ? toggleLogType(x, t.key) : [t.key]))} style={[styles.opt, on && styles.optOn]}
-                accessibilityRole={multi ? 'checkbox' : 'radio'} accessibilityState={multi ? { checked: on } : { selected: on }}
+                accessibilityRole={multi ? 'checkbox' : 'radio'}
                 aria-checked={on}>
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -894,7 +904,7 @@ function BehaviorSheet({ behavior, others, childName, multi: multiFlag, p2, peri
       {!!targetToday && (logging || goalOn) && (
         <>
           <Pressable onPress={() => { if (goalOpen) setGoal(NO_TARGET); setGoalOpen(!goalOpen); }} style={[styles.toggleRow, { marginTop: 8 }]} accessibilityRole="button"
-            accessibilityState={{ expanded: goalOpen }} testID="behavior-target-toggle">
+            aria-expanded={goalOpen} testID="behavior-target-toggle">
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={styles.optTitle}>Sayısal hedef (isteğe bağlı)</Text>
               <Text style={styles.small}>Başlangıcı biliyorsan şimdi yaz. Bilmiyorsan boş bırak; üç haftalık kayıt birikince kartında hatırlatılır.</Text>

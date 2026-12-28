@@ -5,6 +5,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass } from '../theme';
 import { Wordmark, type NavKey, type NavModel } from './AppDrawer';
+import { currentProps } from '../lib/a11y';
 
 /* Web ve iPad "Web görünümü" sol paneli (yeni görünüm, 7 Aralık 2026; çizim brifi yeni-gorunum-3-tur.md "Web side panel spec").
  * Açık 240 px, düğmeyle 64 px simge şeridine daralır (seçim cihazda, HomeScreen tutar). Zemin sayfa zemini; seçili satır beyaz kart.
@@ -51,21 +52,21 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
   if (!open) {
     return (
       <View style={[styles.rail, pad]} accessibilityRole="none" {...(Platform.OS === 'web' ? { role: 'navigation', 'aria-label': 'Ana menü' } : {})}>
-        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli genişlet" accessibilityState={{ expanded: false }}
+        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli genişlet" aria-expanded={false}
           testID="panel-toggle" {...title('Paneli genişlet')} style={st(styles.railBtn, false)}>
           <PanelIcon />
         </Pressable>
-        <ScrollView style={{ flex: 1, alignSelf: 'stretch' }} contentContainerStyle={{ alignItems: 'center', gap: 12 }} showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, alignSelf: 'stretch' }} contentContainerStyle={{ alignItems: 'center', gap: 12 }} showsVerticalScrollIndicator={false}>
           {nav.map((n) => (
             <Pressable key={n.key} onPress={() => m.go(n.key)} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
-              accessibilityState={{ selected: m.current === n.key }} {...title(n.label)} style={st(styles.railBtn, m.current === n.key)}>
+              {...currentProps(m.current === n.key)} {...title(n.label)} style={st(styles.railBtn, m.current === n.key)}>
               <Ionicons name={n.icon} size={20} color={colors.ink} />
             </Pressable>
           ))}
           <View style={styles.hair} />
           {m.quick.map((q) => (
             <Pressable key={q.id} onPress={q.onPress} accessibilityRole="button" accessibilityLabel={q.dot ? `${q.name}, yeni kayıt var` : q.name}
-              accessibilityState={{ selected: q.current }} {...title(q.name)} style={st(styles.railAvatar, q.current)}>
+              {...currentProps(q.current)} {...title(q.name)} style={st(styles.railAvatar, q.current)}>
               <Text style={styles.railInitials}>{q.initials}</Text>
               {q.dot && !q.current && <View style={styles.railDot} />}
             </Pressable>
@@ -89,34 +90,34 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
     <View style={[styles.panel, pad]} {...(Platform.OS === 'web' ? { role: 'navigation', 'aria-label': 'Ana menü' } : {})}>
       <View style={styles.head}>
         <View style={{ paddingLeft: 8, flexShrink: 1 }}><Wordmark size={20} /></View>
-        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli daralt" accessibilityState={{ expanded: true }}
+        <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="Paneli daralt" aria-expanded={true}
           testID="panel-toggle" {...title('Paneli daralt')} style={st(styles.toggle, false)}>
           <PanelIcon />
         </Pressable>
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 12 }} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={{ gap: 12 }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 2 }}>
           {nav.map((n) => {
             const on = m.current === n.key;
             return (
               <Pressable key={n.key} onPress={() => m.go(n.key)} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
-                accessibilityState={{ selected: on }} testID={`panel-${n.key}`} style={st(styles.row, on)}>
+                {...currentProps(on)} testID={`panel-${n.key}`} style={st(styles.row, on)}>
                 <Ionicons name={n.icon} size={18} color={colors.ink} />
-                <Text style={[styles.label, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
+                <Text style={[styles.label, { flex: undefined, flexGrow: 1, flexShrink: 0, flexBasis: 'auto' }, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
                 {!!n.note && <Text style={styles.note} numberOfLines={1}>{n.note}</Text>}
               </Pressable>
             );
           })}
         </View>
         <View>
-          <Pressable onPress={m.toggleQuick} accessibilityRole="button" accessibilityLabel="Hızlı erişim" accessibilityState={{ expanded: m.quickOpen }}
+          <Pressable onPress={m.toggleQuick} accessibilityRole="button" accessibilityLabel="Hızlı erişim" aria-expanded={m.quickOpen}
             style={st(styles.groupHead, false)}>
             <Text style={styles.groupText}>Hızlı erişim</Text>
             <Ionicons name={m.quickOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
           </Pressable>
           {m.quickOpen && m.quick.map((q) => (
             <Pressable key={q.id} onPress={q.onPress} accessibilityRole="button" accessibilityLabel={q.dot ? `${q.name}, yeni kayıt var` : q.name}
-              accessibilityState={{ selected: q.current }} style={st(styles.quickRow, q.current)}>
+              {...currentProps(q.current)} style={st(styles.quickRow, q.current)}>
               <View style={styles.avatar}><Text style={styles.avatarText}>{q.initials}</Text></View>
               <Text style={[styles.label, q.current && styles.bold]} numberOfLines={1}>{q.name}</Text>
               {q.dot && !q.current && <View style={styles.dot} />}
@@ -136,7 +137,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
         <View style={styles.profileAvatar}><Text style={styles.profileInitials}>{m.initials}</Text></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.profileName} numberOfLines={1}>{m.name}</Text>
-          <Text style={styles.note} numberOfLines={1}>{m.accountLine}</Text>
+          <Text style={styles.accountLine} numberOfLines={2}>{m.accountLine}</Text>
         </View>
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </Pressable>
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
   row: { height: 36, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { flex: 1, fontSize: 14, color: colors.text },
   bold: { fontWeight: '600' },
-  note: { fontSize: 13, color: colors.muted, flexShrink: 1 },
+  note: { fontSize: 13, color: colors.muted, flexShrink: 1, marginLeft: -4 }, // koyu yazılan ad 4 pt daha geniş; not kesilmesin
   groupHead: { height: 24, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   groupText: { fontSize: 13, fontWeight: '600', color: colors.muted },
   quickRow: { height: 34, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -163,10 +164,11 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 10, fontWeight: '600', color: colors.muted },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.ink },
   sampleTag: { fontSize: 12, fontWeight: '600', color: colors.sampleFg, backgroundColor: colors.sampleBg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, overflow: 'hidden' },
-  profile: { height: 52, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  profile: { minHeight: 52, paddingVertical: 6, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   profileAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   profileInitials: { fontSize: 12, fontWeight: '600', color: colors.text },
   profileName: { fontSize: 14, fontWeight: '600', color: colors.text },
+  accountLine: { fontSize: 12, lineHeight: 16, color: colors.muted },
   railBtn: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   hair: { width: 24, height: 1, backgroundColor: colors.line },
   railAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },

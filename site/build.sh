@@ -15,11 +15,11 @@ cp "$ROOT/assets/icon.png" "$OUT/assets/icon.png"   # Moyo Mercek simgesi: koyu 
 # alternatifler ve stilleri) silinir, seçici betiği (assets/oniz.js) kopyalanmaz. İşaretler kendi satırlarında durur.
 rm -f "$OUT/assets/oniz.js"
 for f in "$OUT"/index.html "$OUT"/fiyat.html "$OUT"/guvenlik.html "$OUT"/assets/site.css "$OUT"/assets/site.js; do
-  sed -i '/ONIZ:BAS/,/ONIZ:SON/d' "$f"
+  sed -i.eski '/ONIZ:BAS/,/ONIZ:SON/d' "$f"
 done
-sed -i 's/ data-var="[^"]*"//g' "$OUT"/*.html   # önerilen (varsayılan) alternatiflerin işareti; canlıda gereksiz
+sed -i.eski 's/ data-var="[^"]*"//g' "$OUT"/*.html   # önerilen (varsayılan) alternatiflerin işareti; canlıda gereksiz
 # Kaynakta bağlantılar dosya adıyla (önizleme de açabilsin); canlıda uzantılı adres 307 ile uzantısıza gider, bağlantı doğrudan oraya
-sed -i -E 's#href="index\.html(\#[^"]*)?"#href="/\1"#g; s#href="([a-z-]+)\.html(\#[^"]*)?"#href="/\1\2"#g' "$OUT"/*.html
+sed -E -i.eski 's#href="index\.html(\#[^"]*)?"#href="/\1"#g; s#href="([a-z-]+)\.html(\#[^"]*)?"#href="/\1\2"#g' "$OUT"/*.html
 if grep -nE '(href|content)="[^"]*\.html[#"]' "$OUT"/*.html; then echo "Uzantılı bağlantı kaldı (yukarıda)." >&2; exit 1; fi
 if grep -nE 'ONIZ:|oniz\.js|oniz-gruplar|data-var=' "$OUT"/*.html "$OUT"/assets/site.css; then
   echo "Önizleme parçası kaldı (yukarıda)." >&2; exit 1
@@ -33,8 +33,9 @@ GA_ID="${MOYO_GA_ID:-}"; META_ID="${MOYO_META_PIXEL_ID:-}"
 [[ -z "$GA_ID" || "$GA_ID" =~ ^G-[A-Z0-9]{4,}$ ]] || { echo "MOYO_GA_ID biçimi hatalı (G-XXXXXXX)" >&2; exit 1; }
 [[ -z "$META_ID" || "$META_ID" =~ ^[0-9]{6,20}$ ]] || { echo "MOYO_META_PIXEL_ID biçimi hatalı (yalnız rakam)" >&2; exit 1; }
 sed "s/__GA_ID__/$GA_ID/; s/__META_ID__/$META_ID/" "$ROOT/site/assets/cerez.js" > "$OUT/assets/cerez.js"
-sed -i 's#</body>#<script src="assets/olcum.js" defer></script><script src="assets/cerez.js" defer></script></body>#' "$OUT"/*.html
+sed -i.eski 's#</body>#<script src="assets/olcum.js" defer></script><script src="assets/cerez.js" defer></script></body>#' "$OUT"/*.html
 for f in "$OUT"/*.html; do grep -q 'assets/olcum.js' "$f" || { echo "Sayım betiği eklenemedi: $f" >&2; exit 1; }; done
+rm -f "$OUT"/*.eski "$OUT"/assets/*.eski   # sed yedekleri: `-i.eski` Mac'te de Linux'ta da aynı çalışır
 # Güvenlik başlıkları (güvenlik denetimi 22 Kasım 2026, koordinatör): Cloudflare Workers statik dosyalarda _headers okur.
 # Site başka sayfaya gömülemez (frame-ancestors), betik yalnız kendi dosyalarından; satır içi stil (style="--x:…") için 'unsafe-inline'.
 # Sayfaların başındaki satır içi betik (<html class="js">) özetiyle izinli; betik değişirse özet kendiliğinden yenilenir.

@@ -8,25 +8,29 @@ import { useAuth, authErrorText } from '../lib/auth';
 import { PASSWORD_CHANGED, WEAK_PASSWORD_RULE } from '../lib/authErrors';
 import { tap } from '../lib/haptics';
 import { track } from '../lib/track';
+import { useLive } from '../lib/useLive';
+import { useFieldChain } from '../lib/fieldChain';
 
 const MIN_PASSWORD = 8;
 
 export default function PasswordChange({ email }: { email: string }) {
+  const field = useFieldChain();
   const { changePassword, sendPasswordReset } = useAuth();
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [again, setAgain] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [current, setCurrent, currentNow] = useLive('');
+  const [next, setNext, nextNow] = useLive('');
+  const [again, setAgain, againNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
 
   const save = async () => {
-    if (busy) return;
-    if (!current) return Alert.alert('Mevcut şifreni yaz.');
-    if (next.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
-    if (next !== again) return Alert.alert('Şifreler aynı değil.');
+    if (busyNow()) return;
+    const [old, fresh] = [currentNow(), nextNow()];
+    if (!old) return Alert.alert('Mevcut şifreni yaz.');
+    if (fresh.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
+    if (fresh !== againNow()) return Alert.alert('Şifreler aynı değil.');
     tap();
     setBusy(true);
     try {
-      await changePassword(current, next);
+      await changePassword(old, fresh);
       setCurrent(''); setNext(''); setAgain('');
       track('settings.password');
       Alert.alert(PASSWORD_CHANGED);
@@ -57,14 +61,14 @@ export default function PasswordChange({ email }: { email: string }) {
   return (
     <>
       <Label>Mevcut şifre</Label>
-      <Input value={current} onChangeText={setCurrent} placeholder="Mevcut şifren" secure
+      <Input {...field(0)} value={current} onChangeText={setCurrent} placeholder="Mevcut şifren" secure
         autoComplete="current-password" textContentType="password" testID="password-current" />
       <Label>Yeni şifre</Label>
-      <Input value={next} onChangeText={setNext} placeholder={`En az ${MIN_PASSWORD} karakter, harf ve rakam`} secure
+      <Input {...field(1)} value={next} onChangeText={setNext} placeholder={`En az ${MIN_PASSWORD} karakter, harf ve rakam`} secure
         autoComplete="new-password" textContentType="newPassword" testID="password-new" />
       <Label>Yeni şifre (tekrar)</Label>
       <Input value={again} onChangeText={setAgain} placeholder="Yeni şifre (tekrar)" secure
-        autoComplete="new-password" textContentType="newPassword" onSubmitEditing={save} testID="password-again" />
+        autoComplete="new-password" textContentType="newPassword" {...field(2, save)} testID="password-again" />
       <Text style={[styles.small, { marginTop: 8 }]}>Şifren değişince öteki cihazlardaki oturumların kapanır, bu cihazda devam edersin.</Text>
       <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
         <SmallButton label="Kaydet" onPress={save} busy={busy} />

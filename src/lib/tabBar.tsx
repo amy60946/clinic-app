@@ -107,7 +107,7 @@ export const TabBarScrollView = React.forwardRef<ScrollView, ScrollViewProps>(fu
   { children, onScroll, onScrollEndDrag, onMomentumScrollEnd, ...rest }, ref) {
   const { scrollProps, bottomPad } = useTabBarScroll({ onScroll, onScrollEndDrag, onMomentumScrollEnd });
   return (
-    <ScrollView ref={ref} {...rest} {...scrollProps}>
+    <ScrollView keyboardShouldPersistTaps="handled" ref={ref} {...rest} {...scrollProps}>
       {children}
       {bottomPad > 0 && <View style={{ height: bottomPad }} />}
     </ScrollView>

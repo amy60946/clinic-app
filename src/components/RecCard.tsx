@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../theme';
 import { track } from '../lib/track';
 import { tap } from '../lib/haptics';
+import { useLayout } from '../lib/layout';
 
 export type RecRow = {
   key: string; title: string; reasons: string[]; source: string;
@@ -26,6 +27,7 @@ export default function RecCard({ surface, rows, onHide, info, testID }: {
     fresh.forEach((r) => shown.current.add(r.key));
     track('rec.show', { surface, keys: fresh.map((r) => r.key).join(','), sources: fresh.map((r) => r.source).join(','), n: rows.length });
   }, [rows, surface]);
+  const narrow = useLayout().width < 600;
   if (!rows.length) return null;
   return (
     <View style={styles.card} testID={testID}>
@@ -34,18 +36,21 @@ export default function RecCard({ surface, rows, onHide, info, testID }: {
         <Text style={styles.kicker} accessibilityRole="header">Önerilen</Text>
       </View>
       {rows.map((r, i) => (
-        <View key={r.key} style={[styles.row, i > 0 && styles.sep]} testID="rec-row">
-          <View style={styles.icon}>
-            {r.emoji ? <Text style={{ fontSize: 18 }}>{r.emoji}</Text> : <Ionicons name={r.icon ?? 'bulb-outline'} size={18} color={colors.ink} />}
-          </View>
+        <View key={r.key} style={[styles.row, narrow && { alignItems: 'flex-start', flexWrap: 'wrap', rowGap: 4 }, i > 0 && styles.sep]} testID="rec-row">
+          {/* telefonda simge yok: metin dar sütuna sıkışıyordu; nedenler satırın altında tam genişlikte */}
+          {!narrow && (
+            <View style={styles.icon}>
+              {r.emoji ? <Text style={{ fontSize: 18 }}>{r.emoji}</Text> : <Ionicons name={r.icon ?? 'bulb-outline'} size={18} color={colors.ink} />}
+            </View>
+          )}
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             {!!r.kind && <Text style={styles.kind}>{r.kind}</Text>}
             <Text style={styles.title}>{r.title}</Text>
-            {r.reasons.map((x) => <Text key={x} style={styles.reason}>{x}</Text>)}
+            {!narrow && r.reasons.map((x) => <Text key={x} style={styles.reason}>{x}</Text>)}
           </View>
           <View style={styles.actions}>
             <Pressable onPress={() => { tap(); track('rec.open', { surface, key: r.key, source: r.source, rank: i + 1 }); r.action.onPress(); }}
-              accessibilityRole={r.action.on === undefined ? 'button' : 'checkbox'} accessibilityState={r.action.on === undefined ? undefined : { checked: r.action.on }}
+              accessibilityRole={r.action.on === undefined ? 'button' : 'checkbox'} aria-checked={r.action.on}
               accessibilityLabel={r.action.a11y ?? `${r.action.label}: ${r.title}`} hitSlop={4} testID="rec-action"
               style={({ pressed }) => [styles.btn, r.action.on && styles.btnOn, pressed && { opacity: 0.8 }]}>
               {r.action.on && <Ionicons name="checkmark" size={14} color={colors.onInk} />}
@@ -56,6 +61,7 @@ export default function RecCard({ surface, rows, onHide, info, testID }: {
               <Ionicons name="close" size={18} color={colors.muted} />
             </Pressable>
           </View>
+          {narrow && r.reasons.length > 0 && <View style={{ width: '100%', gap: 2 }}>{r.reasons.map((x) => <Text key={x} style={styles.reason}>{x}</Text>)}</View>}
         </View>
       ))}
       <Text style={styles.info}>{info}</Text>

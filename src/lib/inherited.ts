@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { isAbsent } from './probe';
 
 // Önceki uzmandan devralınan kayıtlar (ebeveyn rızasıyla, salt okunur, önceki uzman adsız; ortak akislar.md 11): sunucu adı,
 // unvanı, kliniği ve kimlikleri döndürmez; metinde geçen adlar "[önceki uzman]". Sunucu hedef ve programları da döndürür; Takip Planı
@@ -15,6 +16,7 @@ type RawRecord = { n: number; label: string; from: string; to: string | null; no
 
 export async function loadInherited(linkId: string): Promise<InheritedRecord[]> {
   const { data, error } = await supabase.rpc('clinic_inherited_records', { p_link_id: linkId });
+  if (error && !isAbsent(error)) throw new Error(error.message);
   if (error || !Array.isArray(data)) return [];
   return (data as RawRecord[]).map((r) => ({ key: `h${r.n}`, label: r.label, from: r.from, to: r.to, notes: r.notes ?? [], suggestions: r.suggestions ?? [] }));
 }

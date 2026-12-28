@@ -107,7 +107,7 @@ export default function LiquidTabBar<T extends string>({ active, onSelect, items
         {tabs.map((t) => {
           const on = t.id === active;
           return (
-            <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={t.dot ? `${t.label}, yeni` : t.label}
+            <Pressable key={t.id} accessibilityRole="tab" aria-selected={on} accessibilityLabel={t.dot ? `${t.label}, yeni` : t.label}
               onPressIn={() => { expand(); pressTo(PRESSED); }} onPressOut={() => pressTo(1)} onPress={() => { tick(); onSelect(t.id); }}
               style={[styles.slot, { width: slotW }]}>
               <View>

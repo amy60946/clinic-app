@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  cacheOwner, cachedAge, dropCached, fetchCached, hasCached, mutateCached, peekCached, prefetch, refreshCached, setCached, snapshot,
+  MAX_ENTRIES, cacheOwner, cachedAge, dropCached, fetchCached, hasCached, mutateCached, peekCached, prefetch, refreshCached, reloadCached, setCached, snapshot,
   staleCached, subscribe,
 } from '../src/lib/cacheCore.ts';
 
@@ -109,5 +109,72 @@ test('prefetch hata fırlatmaz; dropCached veriyi siler ve haber verir', async (
   assert.equal(peekCached('aile:2'), undefined);
   assert.equal(peekCached('baska'), 3);
   assert.equal(told, 1);
+  off();
+});
+
+// Kayıttan önce başlayan okuma sürerken kayıt biter ve ekran yenilenirse, eski okumaya katılınca kayıt ekrana gelmiyordu
+test('kayıttan sonra yenileme süren eski okumaya katılmaz, eskinin geç gelen yanıtı yok sayılır', async () => {
+  fresh('yaris');
+  let server = 'eski';
+  const read = (ms) => () => { const v = server; return new Promise((r) => setTimeout(() => r(v), ms)); };
+  const first = refreshCached('y', read(30));
+  await later(null, 2);
+  server = 'yeni';
+  await reloadCached('y', read(5));
+  assert.equal(peekCached('y'), 'yeni');
+  await first;
+  assert.equal(peekCached('y'), 'yeni');
+});
+test('okuma sürerken "eski" sayılan veri taze sayılmaz: sonraki okuma sunucuya gider', async () => {
+  fresh('yaris2');
+  let server = 1, n = 0;
+  const read = (ms) => () => { n++; const v = server; return new Promise((r) => setTimeout(() => r(v), ms)); };
+  const first = fetchCached('trend:a|1', read(20), 60_000);
+  await later(null, 2);
+  server = 2; staleCached('trend:a|');
+  assert.equal(await fetchCached('trend:a|1', read(2), 60_000), 2);
+  await first;
+  assert.equal(peekCached('trend:a|1'), 2);
+  const again = refreshCached('trend:a|1', read(10));
+  await later(null, 2);
+  staleCached('trend:a|');
+  await again;
+  await fetchCached('trend:a|1', read(1), 60_000);
+  assert.equal(n, 4);
+});
+
+// 28 Aralık 2026: geride kalan okumanın eski yanıtı, onu bekleyen ekrana da dönmez
+test('geride kalan okumayı bekleyen, yeni veriyi alır; elle yazılan veri de eski yanıtla dönmez', async () => {
+  fresh('yaris3');
+  let server = 'eski';
+  const read = (ms) => () => { const v = server; return new Promise((r) => setTimeout(() => r(v), ms)); };
+  const slow = refreshCached('z', read(30));
+  await later(null, 2);
+  server = 'yeni';
+  await reloadCached('z', read(5));
+  assert.equal(await slow, 'yeni');
+  const slow2 = refreshCached('w', read(20));
+  await later(null, 2);
+  setCached('w', 'elle');
+  assert.equal(await slow2, 'elle');
+});
+test('hesap değişince eski yanıt yeni hesabın verisini almaz ve ona yazmaz', async () => {
+  fresh('a');
+  const old = refreshCached('k', () => later('A', 20));
+  await later(null, 2);
+  cacheOwner('b');
+  setCached('k', 'B');
+  assert.equal(await old, 'A');
+  assert.equal(peekCached('k'), 'B');
+});
+test('bellek sınırı: kullanılmayan en eski veriler silinir, açık ekranınki durur', async () => {
+  fresh('sinir');
+  const off = subscribe('acik', () => {});
+  setCached('acik', 1);
+  for (let i = 0; i < MAX_ENTRIES + 40; i++) setCached(`x${i}`, i);
+  assert.equal(peekCached('acik'), 1);
+  assert.equal(peekCached(`x${MAX_ENTRIES + 39}`), MAX_ENTRIES + 39);
+  let n = 0; for (let i = 0; i < MAX_ENTRIES + 40; i++) if (hasCached(`x${i}`)) n++;
+  assert.ok(n < MAX_ENTRIES, String(n));
   off();
 });

@@ -12,7 +12,10 @@ import {
 import type { AgeGroup } from '../../templates';
 import { repeatSummary } from './SuggestionEditor';
 import { errorText } from '../../lib/errors';
+import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
+import { lowerTr } from '../../lib/trCase';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -35,7 +38,7 @@ export default function RoutineSheet({ routine, ...p }: SheetProps & { routine: 
 function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps & { routine: Routine }) {
   const [draft, setDraft] = useState<RoutineDraft>(() => draftOf(routine, taken));
   const [note, setNote] = useState('');
-  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const [editing, setEditing, editNow] = useLive<{ id: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const picked = draft.tasks.filter((t) => t.on).length;
   const set = (patch: Partial<RoutineDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -44,10 +47,11 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
   const toggleDay = (d: number) => set({ days: draft.days.includes(d) ? draft.days.filter((x) => x !== d) : [...draft.days, d] });
   // Güncel adımlar döner (telefonda alandan çıkmadan "Rutini öner"e basılınca yazılan saat de gitsin); saat geçersizse null
   const saveTime = () => {
-    if (!editing) return draft.tasks;
-    const v = editing.text.trim() ? normalizeTime(editing.text) : '';
+    const e = editNow();
+    if (!e) return draft.tasks;
+    const v = e.text.trim() ? normalizeTime(e.text) : '';
     if (v === null) { Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.'); return null; }
-    const tasks = draft.tasks.map((t) => (t.id === editing.id ? { ...t, time: v } : t));
+    const tasks = draft.tasks.map((t) => (t.id === e.id ? { ...t, time: v } : t));
     set({ tasks });
     setEditing(null);
     return tasks;
@@ -74,14 +78,15 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.header}>
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Günlük rutin önerisi</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled"
+        <ScrollView keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 40, gap: 16 }}>
           <View style={styles.hero}>
             <View style={styles.heroIcon}><Ionicons name={routine.icon as keyof typeof Ionicons.glyphMap} size={26} color={colors.ink} /></View>
             <View style={{ flex: 1 }}>
@@ -101,7 +106,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
               {DAY_SHORT.map((d, i) => {
                 const on = draft.days.includes(i + 1);
                 return (
-                  <Pressable key={d} onPress={() => toggleDay(i + 1)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+                  <Pressable key={d} onPress={() => toggleDay(i + 1)} accessibilityRole="checkbox" aria-checked={on}
                     style={[styles.day, on && styles.dayOn]}>
                     <Text style={[styles.dayText, on && { color: colors.onInk }]}>{d}</Text>
                   </Pressable>
@@ -125,12 +130,12 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
           <View style={styles.list}>
             {draft.tasks.map((t, i) => (
               <View key={t.id} style={[styles.row, i > 0 && styles.rowLine]}>
-                <Pressable onPress={() => toggle(t.id)} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: t.on }}
+                <Pressable onPress={() => toggle(t.id)} hitSlop={6} accessibilityRole="checkbox" aria-checked={t.on}
                   accessibilityLabel={t.title}>
                   <Ionicons name={t.on ? 'checkbox' : 'square-outline'} size={22} color={t.on ? colors.ink : colors.faint} />
                 </Pressable>
                 {editing?.id === t.id ? (
-                  <TextInput value={editing.text} onChangeText={(x) => setEditing({ id: t.id, text: x })} onBlur={saveTime} onSubmitEditing={saveTime}
+                  <TextInput accessibilityLabel="Adımın saati" value={editing.text} onChangeText={(x) => setEditing({ id: t.id, text: x })} onBlur={saveTime} onSubmitEditing={saveTime}
                     autoFocus maxLength={5} keyboardType="numbers-and-punctuation" placeholder="07:30" style={styles.timeInput} />
                 ) : (
                   <Pressable onPress={() => setEditing({ id: t.id, text: t.time })} accessibilityRole="button" accessibilityLabel={`${t.title} saati`}
@@ -139,12 +144,12 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
                   </Pressable>
                 )}
                 <Text style={{ fontSize: 20 }}>{t.emoji}</Text>
-                <Pressable onPress={() => toggle(t.id)} style={{ flex: 1, gap: 3 }}>
+                <Pressable accessibilityRole="button" onPress={() => toggle(t.id)} style={{ flex: 1, gap: 3 }}>
                   <Text style={[styles.task, !t.on && { color: colors.muted }]}>{t.title}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <DifficultyBadge d={t.difficulty} coins={t.coins} />
                     {draft.repeat === 'own' && !!t.days?.length && <Text style={styles.small}>{repeatSummary('weekly', t.days)}</Text>}
-                    {!t.on && taken.some((x) => x.trim().toLocaleLowerCase('tr-TR') === t.title.trim().toLocaleLowerCase('tr-TR')) && (
+                    {!t.on && taken.some((x) => lowerTr(x.trim()) === lowerTr(t.title.trim())) && (
                       <Text style={[styles.small, { color: colors.medium.fg }]}>Çocukta zaten var ya da önerildi</Text>
                     )}
                   </View>
@@ -154,10 +159,12 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
           </View>
 
           <Text style={styles.label}>Aileye notun (isteğe bağlı)</Text>
-          <Input value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
+          <Input accessibilityLabel="Aileye notun (isteğe bağlı)" value={note} onChangeText={setNote} placeholder="Ör. İlk hafta yalnız sabah sorumluluklarına odaklanın" maxLength={140} />
           <View style={{ marginTop: 8 }}><Pressable onPress={send} disabled={busy || !picked} style={[styles.cta, { marginTop: 0 }, (busy || !picked) && { opacity: 0.5 }]} accessibilityRole="button">
             {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Rutini öner ({picked} adım)</Text>}
           </Pressable></View>
+          <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -166,8 +173,8 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
   // rutinin kataloğdaki renk tonu (tint) kullanılmaz: yeni görünümde renk yalnız veride; açık / koyu görünümde aynı beyaz kart
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 16, backgroundColor: colors.card, ...glass.card },

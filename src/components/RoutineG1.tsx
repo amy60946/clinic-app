@@ -8,6 +8,7 @@ import { shortDate } from '../lib/trendText';
 import type { CellState } from '../lib/metrics';
 import type { RoutineCard, StepLine } from '../lib/routineCards';
 import type { StepClass } from '../lib/trendCore';
+import { lowerTr } from '../lib/trCase';
 
 // Rutin gösterimi (kullanıcı kararları 15 Aralık 2026; tools/tasarim-alternatif/rutin-gosterim.html B, C, D): tek bileşen takımı,
 // Gelişim › Özet kartı, açılan pencere ve Rutin menüsü aynı parçaları kullanır; rapor bölüm 2 de bunlarla kurulur.
@@ -23,7 +24,7 @@ export function RoutineValue({ card, align = 'right' }: { card: RoutineCard; ali
   const h = routineHead(card, todayOf(card));
   return (
     <View style={{ alignItems: align === 'right' ? 'flex-end' : 'flex-start', flexShrink: 0 }}>
-      {h.big ? <Text style={st.big}>{h.big}</Text> : <Text style={st.none}>Planlı gün yok</Text>}
+      {h.big ? <Text style={st.big}>{h.big}</Text> : <Text style={st.none}>{h.none ?? 'Planlı gün yok'}</Text>}
       <Text style={st.small}>{h.note}</Text>
     </View>
   );
@@ -87,7 +88,7 @@ export function RoutineBody({ card, middle, onStep, wrapRow, inset, testID }: {
       {!!middle && <View style={{ marginTop: 12 }}>{middle}</View>}
       <View style={st.rule} />
       <View style={st.head}>
-        <Text style={[st.sub, { flex: 1 }]} numberOfLines={1}>{`Adımlar · ${long ? span : span.toLocaleLowerCase('tr')}`}</Text>
+        <Text style={[st.sub, { flex: 1 }]} numberOfLines={1}>{`Adımlar · ${long ? span : lowerTr(span)}`}</Text>
         {repeating && long && <Text style={st.headNote}>son 4 hafta</Text>}
         {repeating && <CountToggle />}
       </View>
@@ -97,7 +98,7 @@ export function RoutineBody({ card, middle, onStep, wrapRow, inset, testID }: {
         const a = long ? s.a4 : s.count14.a, p = long ? s.p4 : s.count14.p;
         const name = `${s.task.emoji ? `${s.task.emoji} ` : ''}${s.task.title}`;
         const label = s.once ? `${s.task.title}, ${onceText(s.once, today)}`
-          : `${s.task.title}${s.cls && cls ? `, ${s.cls}` : ''}, ${long ? 'son 4 hafta' : span.toLocaleLowerCase('tr')} ${countLabel(a, p)}${onStep ? '. Ayrıntıyı aç' : ''}`;
+          : `${s.task.title}${s.cls && cls ? `, ${s.cls}` : ''}, ${long ? 'son 4 hafta' : lowerTr(span)} ${countLabel(a, p)}${onStep ? '. Ayrıntıyı aç' : ''}`;
         const row = (
           <View style={[st.row, i % 2 === 0 && st.rowAlt]}>
             <Pressable onPress={onStep && (() => onStep(s))} disabled={!onStep} accessibilityRole={onStep ? 'button' : undefined} accessibilityLabel={label}
@@ -128,7 +129,7 @@ export function RoutineBody({ card, middle, onStep, wrapRow, inset, testID }: {
 function Legend({ long, thisWeek }: { long: boolean; thisWeek: boolean }) {
   const items: { el: React.ReactNode; text: string }[] = long ? [
     { el: <G1Mark v={1} />, text: 'Hepsi' }, { el: <G1Mark v={0.5} />, text: 'Yarısı' }, { el: <G1Mark v={0} />, text: 'Onay yok' },
-    { el: <G1Mark v={null} />, text: 'Planlı gün yok' }, ...(thisWeek ? [{ el: <G1Mark v={0.5} thisWeek />, text: 'Bu hafta (sürüyor)' }] : []),
+    { el: <G1Mark v={null} />, text: 'Planlı gün ya da kayıt yok' }, ...(thisWeek ? [{ el: <G1Mark v={0.5} thisWeek />, text: 'Bu hafta (sürüyor)' }] : []),
   ] : [
     { el: <G1Mark v={1} />, text: 'Hepsi onaylandı' }, { el: <G1Mark v={0.5} />, text: 'Bir kısmı' }, { el: <G1Mark v={0} />, text: 'Planlı, onay yok' },
     { el: <G1Mark v={null} />, text: 'Planlı değil' }, { el: <G1Mark v={null} today />, text: 'Bugün (sayılmaz)' },

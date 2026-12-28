@@ -24,7 +24,7 @@ export default function DateField({ mode, value, onChange, clearable, maximumDat
   const min = minimumDate ? ymd(minimumDate) : undefined;
   return (
     <View style={{
-      backgroundColor: colors.inset, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
+      backgroundColor: colors.card, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, minHeight: 48,
       flexDirection: 'row', alignItems: 'center', gap: 8,
     }}>
       {React.createElement('input', {
@@ -41,7 +41,7 @@ export default function DateField({ mode, value, onChange, clearable, maximumDat
         },
       })}
       {clearable && !!value && (
-        <Pressable onPress={() => onChange(undefined)} hitSlop={10} accessibilityLabel="Temizle">
+        <Pressable accessibilityRole="button" onPress={() => onChange(undefined)} hitSlop={10} accessibilityLabel="Temizle">
           <Ionicons name="close-circle" size={20} color={colors.faint} />
         </Pressable>
       )}

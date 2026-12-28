@@ -64,13 +64,13 @@ function Box({ kicker, items, tone }: { kicker: string; items: string[]; tone: T
   );
 }
 
-function InsightCard({ s, open, onToggle }: { s: Section & { stage: Stage }; open: boolean; onToggle: () => void }) {
+function InsightCard({ s, open, onToggle, common }: { s: Section & { stage: Stage }; open: boolean; onToggle: () => void; common: boolean }) {
   const tone = toneOfSection(s);
   // kapalı karttaki bulgu, büyük sayının anlattığı şeyle aynı olsun (ör. en düşük beceri alanı)
   const lead = s.enough ? (s.evaluation.find((e) => !!s.headlineNote && e.includes(s.headlineNote)) ?? s.evaluation[0] ?? '') : s.need || 'Kayıt az.';
   return (
     <View style={st.card}>
-      <Pressable testID="insight-row" onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}
+      <Pressable testID="insight-row" onPress={onToggle} accessibilityRole="button" aria-expanded={open}
         accessibilityLabel={`${s.title}, ${s.stage.text}${s.enough ? `, ${s.headline} ${s.headlineNote}` : ', kayıt az'}${s.tag && s.enough ? `, ${s.tag.text}` : ''}. ${lead}`}
         style={({ pressed }) => [st.head, pressed && { backgroundColor: colors.inset }]}>
         <View style={st.headRow}>
@@ -80,7 +80,7 @@ function InsightCard({ s, open, onToggle }: { s: Section & { stage: Stage }; ope
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={st.title} numberOfLines={2}>{s.title}</Text>
             <View style={st.pills}>
-              <StagePill stage={s.stage} />
+              {!common && <StagePill stage={s.stage} />}
               {s.enough && s.tag && s.tag.dir !== 'few' && <Text style={[st.pill, { backgroundColor: BG[tone], color: tone === 'neutral' ? colors.muted : FG[tone] }]} numberOfLines={1}>{s.tag.text}</Text>}
             </View>
           </View>
@@ -129,11 +129,16 @@ export default function RoutineInsights({ ctx, wide }: { ctx: ClientCtx; wide?: 
     track('routine.insight', { key: k, open: v });
     setOpen(v ? k : null);
   };
-  const cards = res.sections.map((s) => <InsightCard key={s.key} s={s} open={open === s.key} onToggle={() => toggle(s.key)} />);
+  // Dört kartın veri süresi aynıysa etiket yalnız başlıkta durur, kartlarda yinelenmez
+  const common = res.sections.every((s) => s.stage.text === res.sections[0].stage.text);
+  const cards = res.sections.map((s) => <InsightCard key={s.key} s={s} common={common} open={open === s.key} onToggle={() => toggle(s.key)} />);
   return (
     <View style={st.wrap}>
       {/* başlık gerçek veri süresini yazar (en çok 12 hafta); kart başına süre kartın etiketinde (13 Aralık 2026) */}
-      <Text style={st.heading}>{res.weeks ? `Rutin analizi · eldeki veri ${res.weeks} hafta` : 'Rutin analizi'}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <Text style={st.heading}>{common || !res.weeks ? 'Rutin analizi' : `Rutin analizi · eldeki veri ${res.weeks} hafta`}</Text>
+        {common && <StagePill stage={res.sections[0].stage} />}
+      </View>
       {wide ? (
         // satır satır (okuma sırası korunur): açılan kart kendi satırını uzatır, öteki kart yerinde kalır
         <View style={{ gap: 14 }}>
@@ -143,16 +148,16 @@ export default function RoutineInsights({ ctx, wide }: { ctx: ClientCtx; wide?: 
             </View>
           ))}
         </View>
-      ) : <View style={{ gap: 12 }}>{cards}</View>}
+      ) : <View style={{ gap: 8 }}>{cards}</View>}
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  wrap: { marginTop: 14, gap: 10 },
+  wrap: { marginTop: 14, gap: 8 },
   heading: { fontSize: 13, fontWeight: '600', color: colors.muted },
   card: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', ...glass.card },
-  head: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12, gap: 8 },
+  head: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 11, gap: 6 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '600', color: colors.text },

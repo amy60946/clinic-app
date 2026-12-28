@@ -23,9 +23,11 @@ import PasswordChange from './PasswordChange';
 import { useAuth } from '../lib/auth';
 import { hasPassword } from '../lib/accountKind';
 import { errorText } from '../lib/errors';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
+import { upperTr } from '../lib/trCase';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr-TR') || '?';
+const initials = (name: string) => upperTr(name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')) || '?';
 
 // Üyelik özeti (7 Aralık 2026'ya kadar Danışanlar ekranındaki satırdaydı; artık yalnız Hesap › Üyelik'te)
 export function planText(me: ClinicianMe) {
@@ -81,6 +83,7 @@ export default function SettingsScreen({
     track('settings.appearance', { mode: m });
   };
   const { scrollProps, bottomPad } = useTabBarScroll();     // alt ana menü
+  const pageBottom = usePageBottom(48 + bottomPad);
   const scrollRef = useRef<ScrollView>(null);
   const go = (p: AccountPage | null) => { setPage(p); onPage?.(p); scrollRef.current?.scrollTo({ y: 0, animated: false }); if (p) track('settings.page', { page: p }); };
   // Kendi kliniğini kur (kullanıcı kararı 5 Kasım 2026): hesap seçicide değil, burada; kliniğin adını yalnız sahibi yazar.
@@ -160,7 +163,7 @@ export default function SettingsScreen({
       // Yalnız Google ile açılmış hesapta şifre yoktur, satır görünmez
       ...(hasPassword(session?.user) ? [{ key: 'password', icon: 'key-outline' as const, title: 'Şifre değiştir', on: () => go('password'), testID: 'account-row-password' }] : []),
       ...(hasClinic ? [{ key: 'clinic', icon: 'business-outline' as const, title: 'Klinik ve ekip',
-        value: !solo ? `${me.clinic} · ${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
+        value: !solo ? `${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
       { key: 'plan', icon: 'ribbon-outline', title: 'Üyelik', value: planText(me), on: onPlans },
     ],
     [
@@ -242,9 +245,9 @@ export default function SettingsScreen({
         return (
           <>
             <Label>Adın soyadın</Label>
-            <Input value={name} onChangeText={setName} placeholder="Adın soyadın" maxLength={80} autoComplete="name" />
+            <Input value={name} onChangeText={setName} placeholder="Adın soyadın" maxLength={80} autoComplete="name" autoCapitalize="words" autoCorrect={false} />
             <Label>Unvanın</Label>
-            <Input value={title} onChangeText={setTitle} placeholder="Ör. Klinik Psikolog" maxLength={80} />
+            <Input accessibilityLabel="Unvanın" value={title} onChangeText={setTitle} placeholder="Ör. Klinik Psikolog" maxLength={80} />
             <Text style={[styles.small, { marginTop: 8 }]}>Aileler bu ad ve unvanı davet e-postasında ve Moyo › Uzmanım'da görür.</Text>
             <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
               <SmallButton label="Kaydet" onPress={saveProfile} busy={busy === 'profile'} />
@@ -262,7 +265,7 @@ export default function SettingsScreen({
                 {owner ? (
                   <>
                     <Label>Kliniğin adı</Label>
-                    <Input value={clinic} onChangeText={setClinic} placeholder="Kliniğin adı" maxLength={120} />
+                    <Input value={clinic} onChangeText={setClinic} placeholder="Kliniğin adı" maxLength={120} autoCapitalize="words" autoCorrect={false} />
                     <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
                       <SmallButton label="Klinik adını kaydet" onPress={saveClinic} busy={busy === 'clinic'} />
                     </View>
@@ -288,7 +291,7 @@ export default function SettingsScreen({
                 ) : (
                   <Card style={{ gap: 8, marginTop: 12 }}>
                     <Text style={styles.rowTitle}>Kendi kliniğini kur</Text>
-                    <Input value={newClinic} onChangeText={setNewClinic} placeholder="Kliniğin adı" maxLength={120} />
+                    <Input value={newClinic} onChangeText={setNewClinic} placeholder="Kliniğin adı" maxLength={120} autoCapitalize="words" autoCorrect={false} />
                     <Text style={styles.small}>Sahibi sen olursun; uzmanları kişisel kodlarıyla ekibine eklersin. Klinik ayrı bir ekip hesabı olur, bireysel hesabın ayrı kalır.</Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       <SmallButton label="Kur" onPress={foundClinic} busy={busy === 'found'} />
@@ -344,7 +347,7 @@ export default function SettingsScreen({
               {APPEARANCE_OPTIONS.map((o, i) => {
                 const on = appearance === o.id;
                 return (
-                  <Pressable key={o.id} onPress={() => chooseAppearance(o.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                  <Pressable key={o.id} onPress={() => chooseAppearance(o.id)} accessibilityRole="radio" aria-checked={on}
                     accessibilityLabel={o.label} testID={`appearance-${o.id}`}
                     style={({ pressed }) => [styles.tr, pressed && { backgroundColor: colors.inset }]}>
                     <View style={[styles.trBody, i > 0 && styles.line, { paddingLeft: 0 }]}>
@@ -376,8 +379,8 @@ export default function SettingsScreen({
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, bottomPad > 0 && { paddingBottom: 48 + bottomPad }]} keyboardShouldPersistTaps="handled"
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, pageBottom]} keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets {...scrollProps}>
         <View style={[styles.column, desktop && { alignSelf: 'flex-start' }]}>
           {page === null ? root : (

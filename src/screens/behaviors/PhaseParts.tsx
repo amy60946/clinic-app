@@ -16,6 +16,7 @@ import { getTrendSource } from '../../lib/trendData';
 import { BehaviorPhase, PhaseKind, MAX_OPTIONS, OPTION_MAX, OTHER_CHOICE, PHASE_TASK_MAX, phaseMultiSupported } from '../../lib/behaviors';
 import { NO_ROUTINE } from '../../lib/routineCards';
 import { errorText } from '../../lib/errors';
+import { byText, lowerTr } from '../../lib/trCase';
 
 const FOOT = { height: 48, marginTop: 0, paddingHorizontal: 18 };
 const LABEL_MAX = 60;
@@ -83,7 +84,7 @@ function groupSteps(steps: Task[], info: Map<string, TTask>): StepGroup[] {
     groups.get(id)!.steps.push(t);
   }
   const list = [...groups.values()].sort((a, b) => Number(a.id === NO_ROUTINE) - Number(b.id === NO_ROUTINE) || a.title.localeCompare(b.title, 'tr'));
-  for (const g of list) g.steps.sort((a, b) => (a.reminder ?? '99').localeCompare(b.reminder ?? '99') || a.title.localeCompare(b.title, 'tr'));
+  for (const g of list) g.steps.sort((a, b) => byText(a.reminder ?? '99', b.reminder ?? '99') || a.title.localeCompare(b.title, 'tr'));
   return list;
 }
 
@@ -166,7 +167,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
           <Cta label={picking.length ? `Bağla (${picking.length})` : ids.length ? 'Bağı kaldır' : 'Bağla'} disabled={!picking.length && !ids.length}
             onPress={() => { if (!picking.length && !ids.length) return; setIds(picking); setPicking(null); setError(null); }} style={FOOT} testID="phase-steps-done" /></>}>
         <Text style={st.small}>{behaviorTitle}</Text>
-        {multi === false && <Text style={st.small}>Birden çok adım için veritabanı güncellemesi bekleniyor; şimdilik tek adım.</Text>}
+        {multi === false && <Text style={st.small}>Şu an yalnız bir adım bağlanabiliyor.</Text>}
         {full && <Text style={st.small}>En çok {PHASE_TASK_MAX} adım bağlanabilir.</Text>}
         {!info ? <ActivityIndicator color={colors.ink} style={{ marginTop: 20 }} /> : !groups.length ? (
           <Text style={st.body}>Ailede henüz adım yok. Ev Rutinleri › Aileye öner ile rutin önerebilirsin; aile ekleyince buradan bağlarsın.</Text>
@@ -175,7 +176,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
           return (
             <View key={g.id} style={st.group}>
               {many ? (
-                <Pressable onPress={() => toggleAll(g)} style={st.groupHead} accessibilityRole="checkbox" accessibilityState={{ checked: all }}
+                <Pressable onPress={() => toggleAll(g)} style={st.groupHead} accessibilityRole="checkbox"
                   aria-checked={all} accessibilityLabel={`${g.title}: bütün adımlar`} testID="phase-step-all">
                   <Ionicons name={all ? 'checkbox' : 'square-outline'} size={22} color={all ? colors.ink : colors.muted} />
                   <View style={{ flex: 1, minWidth: 0 }}>
@@ -196,7 +197,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
                 const off = full && !on;
                 return (
                   <Pressable key={t.id} onPress={() => toggle(t.id)} disabled={off} style={[st.stepRow, off && { opacity: 0.45 }]}
-                    accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={many ? { checked: on, disabled: off } : { selected: on }}
+                    accessibilityRole={many ? 'checkbox' : 'radio'} aria-disabled={many && off}
                     aria-checked={on} accessibilityLabel={t.title} testID="phase-step">
                     <Ionicons name={many ? (on ? 'checkbox' : 'square-outline') : (on ? 'radio-button-on' : 'radio-button-off')} size={22}
                       color={on ? colors.ink : colors.muted} />
@@ -225,7 +226,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
             const on = pick === d.k;
             return (
               <Pressable key={d.k} onPress={() => choose(d.k)} style={[st.dayChip, on && st.dayChipOn]} accessibilityRole="radio"
-                accessibilityState={{ selected: on }} accessibilityLabel={d.label}>
+                aria-checked={on} accessibilityLabel={d.label}>
                 <Text style={[st.dayText, on && st.dayTextOn]}>{d.label}</Text>
               </Pressable>
             );
@@ -276,7 +277,7 @@ export function PhaseSheet({ behaviorTitle, edit, kind, defaultLabel, tasks, tod
 export function OptionList({ label, hint, add, item, values, onChange }: {
   label: string; hint: string; add: string; item: string; values: string[]; onChange: (v: string[]) => void;
 }) {
-  const other = values.some((v) => v.trim().toLocaleLowerCase('tr') === OTHER_CHOICE.toLocaleLowerCase('tr'));
+  const other = values.some((v) => lowerTr(v.trim()) === lowerTr(OTHER_CHOICE));
   return (
     <>
       <Text style={st.formLabel}>{label}</Text>

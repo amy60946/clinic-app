@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { iconLabel } from '../../lib/iconA11y';
 import { colors, radius, glass } from '../../theme';
 import { hScrollGuard } from '../../lib/tabSwipe';
 import {
@@ -10,13 +11,15 @@ import {
   type Session, type OtherBlock, type MonthCell,
 } from '../../lib/sessionCore';
 import { sessionTone, BLOCK_TONE, ToneBar, ToneChip, type Tone } from './parts';
+import { byText } from '../../lib/trCase';
+import { currentProps } from '../../lib/a11y';
 
 export type ViewCommon = {
   today: string; sessions: Session[]; external: OtherBlock[]; nameOf: (x: Session) => string; asks: Set<string>;
   onOpen: (x: Session) => void; onExt: (e: OtherBlock) => void;
 };
 const extMinutes = (e: OtherBlock) => Math.max(15, (Date.parse(e.ends_at) - Date.parse(e.starts_at)) / 60e3);
-const ofDay = <T extends { starts_at: string }>(list: T[], d: string) => list.filter((x) => trDay(x.starts_at) === d).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+const ofDay = <T extends { starts_at: string }>(list: T[], d: string) => list.filter((x) => trDay(x.starts_at) === d).sort((a, b) => byText(a.starts_at, b.starts_at));
 const nowParts = () => { const iso = new Date().toISOString(); return { day: trDay(iso), min: trMinutes(iso), text: trTime(iso) }; };
 
 /* ---------- Hafta şeridi (Liste, Gün, Çoklu gün) ---------- */
@@ -38,7 +41,7 @@ export function WeekStrip({ week, today, selected, sessions, onPick }: {
           const n = sessions.filter((x) => trDay(x.starts_at) === d && x.status !== 'postponed').length;
           const isToday = d === today, sel = selected.includes(d);
           return (
-            <Pressable key={d} onPress={() => onPick(d)} accessibilityRole="button" accessibilityState={{ selected: sel }}
+            <Pressable key={d} onPress={() => onPick(d)} accessibilityRole="button" {...currentProps(sel)}
               accessibilityLabel={`${dayTitle(d)}${isToday ? ', bugün' : ''}${n ? `, ${n} seans` : ''}`}
               style={({ pressed }) => [{ flex: 1, alignItems: 'center', gap: 4, minHeight: 44 }, pressed && { opacity: 0.7 }]}>
               <Text style={{ fontSize: 13, lineHeight: 16, color: isToday ? colors.ink : colors.muted, fontWeight: isToday ? '600' : '400' }}>{WEEKDAY_SHORT[i]}</Text>
@@ -190,7 +193,7 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
           return (
             <View key={d} style={[{ flex: 1, height }, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line }]}>
               {hours.map((h) => (
-                <Pressable key={h} onPress={() => onNew(d, minToHhmm(h * 60))} accessibilityLabel={`${dayTitle(d)} ${String(h).padStart(2, '0')}:00, yeni seans`}
+                <Pressable accessibilityRole="button" key={h} onPress={() => onNew(d, minToHhmm(h * 60))} accessibilityLabel={`${dayTitle(d)} ${String(h).padStart(2, '0')}:00, yeni seans`}
                   style={{ position: 'absolute', top: (h - h0) * hourH, left: 0, right: 0, height: hourH, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }} />
               ))}
               {ext.map((e) => {
@@ -216,12 +219,13 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
     </View>
   );
   if (!minWidth) return grid;
-  return <ScrollView horizontal {...hScrollGuard} contentContainerStyle={{ minWidth: '100%', paddingBottom: 4 }} showsHorizontalScrollIndicator={false}>{grid}</ScrollView>;
+  return <ScrollView keyboardShouldPersistTaps="handled" horizontal {...hScrollGuard} contentContainerStyle={{ minWidth: '100%', paddingBottom: 4 }} showsHorizontalScrollIndicator={false}>{grid}</ScrollView>;
 }
 
 function Block({ tone, title, line, status, compact, label, onPress, style, strike }: {
-  tone: Tone; title: string; line: string; status?: Tone; compact?: boolean; label: string; onPress: () => void; style: object; strike?: boolean;
+  tone: Tone; title: string; line: string; status?: Tone; compact?: boolean; label: string; onPress: () => void; style: { top: number; height: number; left: number | `${number}%`; right?: number; width?: `${number}%` }; strike?: boolean;
 }) {
+  const tall = style.height >= 60;   // iki satır ad + saat sığıyor: uzun ad kesilmez
   return (
     <View style={[{ position: 'absolute', padding: 2, paddingLeft: 4, paddingRight: 4 }, style]}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
@@ -229,14 +233,14 @@ function Block({ tone, title, line, status, compact, label, onPress, style, stri
         <ToneBar tone={tone} />
         <View style={{ flex: 1, minWidth: 0, paddingHorizontal: compact ? 6 : 8, paddingVertical: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={{ flex: 1, fontSize: compact ? 13 : 15, lineHeight: 18, fontWeight: '600', color: colors.text, textDecorationLine: strike ? 'line-through' : 'none' }} numberOfLines={1}>{title}</Text>
+            <Text style={{ flex: 1, fontSize: compact ? 13 : 15, lineHeight: 18, fontWeight: '600', color: colors.text, textDecorationLine: strike ? 'line-through' : 'none' }} numberOfLines={tall ? 2 : 1}>{title}</Text>
             {!!status && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1 }}>
                 {status.ask && <Ionicons name="time-outline" size={12} color={status.fg} />}
                 <Text style={{ fontSize: 12, fontWeight: '600', color: status.fg }} numberOfLines={1}>{status.label}</Text>
               </View>
             )}
-            {compact && tone.ask && <Ionicons name="time-outline" size={12} color={tone.fg} accessibilityLabel="Aile yeni saat öneriyor" />}
+            {compact && tone.ask && <Ionicons name="time-outline" size={12} color={tone.fg} {...iconLabel('Aile yeni saat öneriyor')} />}
           </View>
           <Text style={{ fontSize: compact ? 12 : 13, lineHeight: 16, color: colors.text }} numberOfLines={1}>{line}</Text>
         </View>
@@ -263,7 +267,7 @@ export function MonthGrid({ grid, today, selected, sessions, nameOf, asks, onPic
             const isToday = c.day === today, sel = c.day === selected;
             const n = list.filter(countable).length;
             return (
-              <Pressable key={c.day} onPress={() => onPick(c.day)} accessibilityRole="button" accessibilityState={{ selected: sel }}
+              <Pressable key={c.day} onPress={() => onPick(c.day)} accessibilityRole="button" {...currentProps(sel)}
                 accessibilityLabel={`${dayTitle(c.day)}${isToday ? ', bugün' : ''}, ${n ? `${n} seans` : 'seans yok'}`}
                 style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [{ flex: 1, minWidth: 0, paddingHorizontal: wide ? 6 : 2, paddingTop: 4, paddingBottom: 6, gap: 3,
                   alignItems: wide ? 'stretch' : 'center' },

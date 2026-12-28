@@ -9,6 +9,6 @@ import { colors } from '../theme';
 const THUMB: object = Platform.OS === 'android' ? { thumbColor: colors.white }
   : Platform.OS === 'web' ? { activeThumbColor: colors.onInk } : {};
 
-export function Toggle(props: SwitchProps) {
+export function Toggle(props: SwitchProps & { accessibilityLabel: string }) {
   return <Switch {...THUMB} {...props} />;
 }

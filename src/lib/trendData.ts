@@ -8,11 +8,12 @@ import { loadTargets, targetsSupported } from './targetStore';
 import { SessionsNotInstalled, loadLinkSessions, loadRecords, loadOpenRequests, sessionChangesSupported } from './sessions';
 import { listSuggestions } from './clinic';
 import { loadSentReports } from './reportShare';
-import { trendWindow, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
+import { trendWindow, markQuiet, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
 import type { PrepExtra } from './prepCore';
 import { sampleTrendInput, sampleTargets } from './trendSample';
-import { fetchCached, peekCached, refreshCached, staleCached } from './cacheCore';
+import { fetchCached, peekCached, reloadCached, staleCached } from './cacheCore';
 import { fetchAll } from './fetchAll';
+import { byText } from './trCase';
 
 const TASK_COLS = 'id, title, emoji, skill, start_date, end_date, recurring, repeat_kind, repeat_days, reminder, requires_review';
 const missing = (e: { code?: string } | null) => !!e && ['42703', 'PGRST204', 'PGRST200', '42P01', 'PGRST205'].includes(e.code ?? '');
@@ -29,7 +30,8 @@ const notInstalled = <T,>(empty: T) => (e: unknown): T => {
 // 26 haftalık veri bir kez okunur; pencere değişince yeniden okunmaz
 export async function loadTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc']): Promise<TrendSource> {
   const from = addDays(trendWindow(today, 26).start, -28);   // R2'nin önceki dönemi için biraz daha geri
-  const tasksQ = (cols: string) => supabase.from('task_assignments').select(`tasks(${cols})`).eq('child_id', childId);
+  const tasksQ = (cols: string) => fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('task_assignments').select(`tasks(${cols})`)
+    .eq('child_id', childId).order('task_id').range(a, b));
   // Sayfa sayfa (fetchAll): 30 haftada 1000 satırı aşan çocukta tek istek raporu sessizce eksik bırakıyordu
   const compRows = (cols: string) => fetchAll((a, b) => supabase.from('completions').select(cols)
     .eq('child_id', childId).gte('date', from).order('date').order('task_id').range(a, b));
@@ -74,16 +76,18 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
 // Rapor, Gelişim, Ev Rutinleri ve Hazırlık aynı veriyi okur: bağlantı + gün başına bir kez (2 dakika), "Yeniden dene" taze okur.
 // Bellek lib/cacheCore.ts'te (hesap değişince boşalır; cihaza yazılmaz). Davranış kayıtları (`abc`) burada okunmaz, danışan
 // verisinden gelir ve her çağrıda üstüne yazılır: böylece okuma danışan verisini beklemeden başlayabilir ("Moyo Mercek: G2").
+// Ebeveynin hiç işlem yapmadığı haftalar adımlara burada yazılır: rapor, rutin kartı, analiz ve hazırlık aynı paydayı kullanır
+const withQuiet = (s: TrendSource, today: string): TrendSource => ({ ...s, tasks: markQuiet({ ...s, today, child: '' }) });
 const trendKey = (linkId: string, today: string) => `trend:${linkId}|${today}`;
 export function getTrendSource(linkId: string, childId: string, today: string, abc: TrendInput['abc'], fresh = false): Promise<TrendSource> {
   const key = trendKey(linkId, today);
   const load = () => loadTrendSource(linkId, childId, today, []);
-  return (fresh ? refreshCached(key, load) : fetchCached(key, load, 120_000)).then((s) => ({ ...s, abc }));
+  return (fresh ? reloadCached(key, load) : fetchCached(key, load, 120_000)).then((s) => withQuiet({ ...s, abc }, today));
 }
 // Eldeki kaynak (okunmuşsa), ekranın ilk çiziminde beklemeden göstermek için; yenisi yine getTrendSource ile okunur
 export function peekTrendSource(linkId: string, today: string, abc: TrendInput['abc']): TrendSource | undefined {
   const s = peekCached<TrendSource>(trendKey(linkId, today));
-  return s ? { ...s, abc } : undefined;
+  return s ? withQuiet({ ...s, abc }, today) : undefined;
 }
 // Elle yenilemede ya da aile karar verince: iki dakikalık bellek beklenmez, eldeki veri yenisi gelene dek ekranda kalır
 export const staleTrendSource = (linkId: string) => staleCached(`trend:${linkId}|`);
@@ -95,13 +99,15 @@ export function prefetchTrendSource(linkId: string, childId: string, today: stri
 // R2'nin hatırlatıcıları: bekleyen öneri, son seans notu, ailenin seans değişikliği isteği, son gönderilen rapor
 export async function loadPrepExtra(linkId: string, sessions: TSession[], session: { id?: string; starts_at: string } | null): Promise<PrepExtra> {
   const now = new Date().toISOString();
-  const lastDone = sessions.filter((s) => s.status === 'done' && s.starts_at < now).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
+  const lastDone = sessions.filter((s) => s.status === 'done' && s.starts_at < now).sort((a, b) => byText(b.starts_at, a.starts_at))[0];
   const upcoming = sessions.filter((s) => s.starts_at >= now && s.status === 'planned').map((s) => s.id);
+  let lost = false;
+  const or = <T,>(v: T) => () => { lost = true; return v; };
   const [sugg, recs, reqs, reports] = await Promise.all([
-    listSuggestions(linkId).catch(() => []),
-    lastDone ? loadRecords([lastDone.id]).catch(() => ({} as Record<string, never>)) : Promise.resolve({} as Record<string, never>),
-    upcoming.length ? sessionChangesSupported().then((ok) => (ok ? loadOpenRequests(upcoming) : [])).catch(() => []) : Promise.resolve([]),
-    loadSentReports(linkId).catch(() => null),
+    listSuggestions(linkId).catch(or([])),
+    lastDone ? loadRecords([lastDone.id]).catch(or({} as Record<string, never>)) : Promise.resolve({} as Record<string, never>),
+    upcoming.length ? sessionChangesSupported().then((ok) => (ok ? loadOpenRequests(upcoming) : [])).catch(or([])) : Promise.resolve([]),
+    loadSentReports(linkId).catch(or(null)),
   ]);
   const rec = lastDone ? (recs as Record<string, { next_step?: string | null; observation?: string | null }>)[lastDone.id] : undefined;
   const last = reports?.[0];
@@ -111,7 +117,7 @@ export async function loadPrepExtra(linkId: string, sessions: TSession[], sessio
     lastNote: rec ? { next_step: rec.next_step ?? null, observation: rec.observation ?? null } : null,
     pendingSuggestions: sugg.filter((s) => s.status === 'pending').map((s) => ({ created_at: s.created_at, title: s.routine?.title || s.task_title || s.title })),
     pendingRequest: reqs.length > 0,
-    lastReport: last ? { created_at: last.created_at, seen_at: last.seen_at } : null,
+    lastReport: last ? { created_at: last.created_at, seen_at: last.seen_at } : null, lost,
   };
 }
 
@@ -119,7 +125,7 @@ export async function loadPrepExtra(linkId: string, sessions: TSession[], sessio
 // müdahale işareti, "bugün olmadı") yalnız sunucu da destekliyorsa (gerçek danışanla aynı ekran; loadSampleSource yoklar)
 export function sampleSource(today: string, phase2 = false, targets = false): TrendSource {
   const { today: _t, weeks: _w, child: _c, ...rest } = sampleTrendInput(today, 'Deniz', { phase2, latest: true });
-  return targets ? { ...rest, targets: sampleTargets(today) } : rest;
+  return withQuiet(targets ? { ...rest, targets: sampleTargets(today) } : rest, today);
 }
 export const loadSampleSource = (today: string): Promise<TrendSource> =>
   Promise.all([phase2Supported().then((p) => p.behavior && p.phases, () => false), targetsSupported().catch(() => false)])

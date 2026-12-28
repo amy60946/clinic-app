@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { inColumn } from '../../lib/pageEdges';
 import { colors, radius, pageBg } from '../../theme';
 import { IconButton, SmallButton } from '../../components/ui';
 import TrendView from './report/TrendView';
@@ -40,12 +41,14 @@ export default function SampleDataWindow({ visible, onClose, what, children }: {
             <IconButton name="close" label="Kapat" onPress={onClose} />
             <Text style={st.title} numberOfLines={1}>{`Örnek veri · ${SAMPLE_CHILD.name}`}</Text>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 48 }}>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            <View style={{ ...inColumn(960), padding: 20, paddingTop: 4, paddingBottom: 48 }}>
             <View style={st.banner}>
               <Ionicons name="eye-outline" size={16} color={colors.sampleFg} style={{ marginTop: 2 }} />
               <Text style={st.bannerText}>{`Örnek danışan ${SAMPLE_CHILD.name}'in verisi; sayılar örnektir. Yeterli kayıt toplanınca ${what} böyle görünür.`}</Text>
             </View>
             {visible && children}
+            </View>
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -91,8 +94,8 @@ const st = StyleSheet.create({
   btn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.sampleEdge, backgroundColor: colors.sampleBg },
   btnText: { fontSize: 12.5, fontWeight: '600', color: colors.sampleFg },
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 960, alignSelf: 'center' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  head: { ...inColumn(960), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.sampleFg },
   banner: { flexDirection: 'row', gap: 8, backgroundColor: colors.sampleBg, borderWidth: 1, borderColor: colors.sampleEdge, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 16 },
   bannerText: { flex: 1, minWidth: 0, fontSize: 13, color: colors.sampleFg, lineHeight: 18 },

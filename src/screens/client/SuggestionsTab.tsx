@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform } from 'react-native';
+import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform, Keyboard } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { iconLabel } from '../../lib/iconA11y';
 import { colors, radius, glass } from '../../theme';
 import { useLayout } from '../../lib/layout';
-import { Label, Empty, Notice, DifficultyBadge } from '../../components/ui';
+import { Label, Empty, Notice, DifficultyBadge, ReadError } from '../../components/ui';
 import {
   Suggestion, SuggestionInput, SuggestionSchemaMissing, listSuggestions, addSuggestions, updateSuggestion, withdrawSuggestion,
   listOwnRoutines, listTeam,
@@ -18,7 +19,7 @@ import RoutineSheet from './RoutineSheet';
 import RoutineEditor from './RoutineEditor';
 import { Routine, OwnRoutine, routinesFor, childBand, ownToRoutine, agesText, fitsAge, AGE_LABEL, ROUTINES } from '../../lib/routines';
 import { Segmented } from '../../components/ui';
-import { errorText } from '../../lib/errors';
+import { errorText, NOT_READY } from '../../lib/errors';
 import StepPicker, { PickBar, PickBarState, titleKey } from './StepPicker';
 import { templates, Template } from '../../templates';
 import { hScrollGuard } from '../../lib/tabSwipe';
@@ -28,6 +29,8 @@ import { useRecHidden } from '../../lib/recHidden';
 import { loadBehaviors, type TargetBehavior } from '../../lib/behaviors';
 import { taskSetRate, isoDate } from '../../lib/metrics';
 import { LIBRARY } from '../../lib/behaviorLibrary';
+import { lowerTr } from '../../lib/trCase';
+import RowTarget, { rowProps } from '../../components/RowTarget';
 
 // Öneri motoru şablonu bekler (anahtar = katalog kimliği)
 const catalogTemplates = templates.map((t) => ({ ...t, key: t.id }));
@@ -87,7 +90,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     return m;
   }, [items, data.tasks]);
   const q = titleKey(query);
-  const routineList = (routineTab === 'own' && own !== null ? ownRoutines : catalog).filter((r) => !q || r.title.toLocaleLowerCase('tr').includes(q));
+  const routineList = (routineTab === 'own' && own !== null ? ownRoutines : catalog).filter((r) => !q || lowerTr(r.title).includes(q));
   const showRoutines = !q || routineList.length > 0;
 
   // Öneri motoru (13 Aralık 2026; src/lib/recEngine.ts): hedef davranışlar, ailedeki adımların son 14 günü ve önceki öneriler.
@@ -129,7 +132,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     }),
   ];
 
-  const loadOwn = useCallback(() => { listOwnRoutines().then(setOwn).catch(() => setOwn(null)); }, []);
+  const [ownLost, setOwnLost] = useState(false);
+  const loadOwn = useCallback(() => { listOwnRoutines().then((l) => { setOwn(l); setOwnLost(false); }).catch(() => setOwnLost(true)); }, []);
   useEffect(() => {
     loadOwn();
     listTeam().then((t) => setTeamSize(t.length)).catch(() => {});
@@ -151,13 +155,13 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     load();
     Alert.alert('Rutin önerildi', grouped
       ? `${list.length} adım tek rutin olarak ebeveynin onayına gönderildi.`
-      : `${list.length} adım ebeveynin onayına gönderildi. (Rutin bağı için veritabanı güncellemesi bekleniyor; adımlar ayrı öneri olarak gitti.)`);
+      : `${list.length} adım ebeveynin onayına gönderildi. Adımlar ayrı ayrı öneri olarak gitti.`);
     onSent?.(list.length);
   };
 
   const [loaded, setLoaded] = useState(false);
   const load = useCallback(() => {
-    listSuggestions(client.link_id).then((x) => { setItems(x); onCount?.(x.length); }).catch((e) => Alert.alert('Öneriler yüklenemedi', errorText(e)))
+    listSuggestions(client.link_id).then((x) => { setItems(x); onCount?.(sentCount(x)); }).catch((e) => Alert.alert('Öneriler yüklenemedi', errorText(e)))
       .finally(() => setLoaded(true));
   }, [client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load]);
@@ -170,7 +174,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   }, [preset, loaded]);
 
   const close = () => setEditor({ open: false, editing: null });
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  // Seçimle açılan "Devam" çubuğu iPhone'da klavyenin arkasında kalıyordu: adım seçilince klavye kapanır
+  const toggle = (id: string) => { if (Platform.OS !== 'web') Keyboard.dismiss(); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
   const openPicked = () => {
     track('suggestion.pick', { n: picked.length });
     setEditor({ open: true, editing: null, start: { picked: templates.filter((t) => picked.includes(t.id)), custom: false } });
@@ -235,7 +240,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       </View>
       <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; eklerse çocuğun listesine düşer.</Text>
       {!q && recRows.length > 0 && (
-        <View style={{ marginBottom: 6 }}>
+        <View style={{ marginTop: 10, marginBottom: 6 }}>
           <RecCard surface="plan" rows={recRows} onHide={hideRec} testID="plan-recs"
             info="Hedef davranışlardan, ailedeki adımların son 14 gününden ve önceki önerilerden bu cihazda hesaplanır." />
         </View>
@@ -243,6 +248,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
 
       {showRoutines && (<>
       <Label>Rutinler</Label>
+      {ownLost && own === null && <View style={{ marginBottom: 10 }}><ReadError text="Kendi rutinlerin okunamadı." onRetry={loadOwn} /></View>}
       {own !== null && (
         <View style={{ marginBottom: 10 }}>
           <Segmented options={[{ id: 'catalog' as const, label: 'Hazır rutinler' }, { id: 'own' as const, label: `Rutinlerim (${ownRoutines.length})` }]}
@@ -253,8 +259,9 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         const wide = width >= 720;
         const cardW = wide ? '32%' : 150;
         const cards = routineList.map((r) => (
-          <Pressable key={r.id} onPress={() => setRoutine(r)} accessibilityRole="button" accessibilityLabel={`Rutin: ${r.title}, ${r.tasks.length} adım`}
+          <Pressable key={r.id} {...rowProps} onPress={() => setRoutine(r)}
             style={({ pressed }) => [styles.routine, styles.routineFill, { width: cardW }, pressed && { opacity: 0.85 }]}>
+            <RowTarget onPress={() => setRoutine(r)} label={`Rutin: ${r.title}, ${r.tasks.length} adım`} />
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.ink} /></View>
               {r.source === 'own' && (
@@ -297,17 +304,17 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
         takenLabel={(t) => takenMap.get(titleKey(t.title)) ?? null} />
       {!onPick && picked.length > 0 && (
         <View style={{ marginTop: 14, marginHorizontal: -20 }}>
-          <PickBar n={picked.length} onContinue={openPicked} onClear={() => setPicked([])} />
+          <PickBar n={picked.length} onContinue={openPicked} onClear={() => setPicked([])} inline />
         </View>
       )}
       </>)}
       {schemaMissing && (
-        <Notice icon="construct-outline" text="Öneri ayrıntıları (tekrar günleri, hatırlatma, ödül…) için veritabanı güncellemesi bekleniyor. Güncelleme uygulanınca bu özellik açılır." />
+        <Notice icon="alert-circle-outline" text={NOT_READY} />
       )}
 
       {showSent && (<>
       {/* pencerede sekme adı zaten "Önerdiklerin (n)": başlık yalnız iki bölüm alt alta gösterilirken */}
-      {section !== 'sent' && <Label>{`Önerdiklerin (${items?.length ?? 0})`}</Label>}
+      {section !== 'sent' && <Label>{`Önerdiklerin (${sentCount(items ?? [])})`}</Label>}
       {!items ? <ActivityIndicator color={colors.ink} /> : items.length === 0 ? <Empty text="Henüz öneri gönderilmedi." /> : (
         <View style={{ gap: 10 }}>
           {groupSent(items).map((entry) => entry.kind === 'routine' ? (
@@ -351,7 +358,7 @@ function SuggestionCard({ s, onEdit }: { s: Suggestion; onEdit: () => void }) {
             const st = STATUS[s.status] ?? STATUS.pending;
             const pending = s.status === 'pending' || s.status === 'draft';
             return (
-              <Pressable key={s.id} disabled={!pending} onPress={onEdit}
+              <Pressable accessibilityRole="button" key={s.id} disabled={!pending} onPress={onEdit}
                 accessibilityHint={pending ? 'Öneriyi düzenle' : undefined} style={styles.card}>
                 <Text style={{ fontSize: 22 }}>{s.emoji}</Text>
                 <View style={{ flex: 1, gap: 5 }}>
@@ -387,6 +394,8 @@ function SuggestionCard({ s, onEdit }: { s: Suggestion; onEdit: () => void }) {
 
 // Önerdiklerin: aynı paketteki öneriler tek kartta (en yeni üstte); paketsiz öneriler tek tek
 type SentEntry = { kind: 'routine'; group: string; items: Suggestion[] } | { kind: 'single'; item: Suggestion };
+// Sekmedeki sayı = listedeki kart sayısı (5 adımlı rutin 5 değil 1 sayılır)
+export const sentCount = (items: Suggestion[]) => groupSent(items).length;
 function groupSent(items: Suggestion[]): SentEntry[] {
   const out: SentEntry[] = [];
   const seen = new Map<string, Suggestion[]>();
@@ -410,7 +419,7 @@ function RoutinePackage({ items, onEdit }: { items: Suggestion[]; onEdit: (s: Su
   const drafts = items.filter((s) => s.status === 'draft').length;
   return (
     <View style={styles.pkg}>
-      <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.pkgHead}>
+      <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" aria-expanded={open} style={styles.pkgHead}>
         <View style={styles.routineIcon}><Ionicons name={r.icon as keyof typeof Ionicons.glyphMap} size={20} color={colors.ink} /></View>
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={styles.cardTitle}>{r.title} · {items.length} adım</Text>
@@ -424,12 +433,12 @@ function RoutinePackage({ items, onEdit }: { items: Suggestion[]; onEdit: (s: Su
       {open && items.map((s) => {
         const st = STATUS[s.status] ?? STATUS.pending;
         return (
-          <Pressable key={s.id} disabled={s.status !== 'pending' && s.status !== 'draft'} onPress={() => onEdit(s)} style={styles.pkgRow}
+          <Pressable accessibilityRole="button" key={s.id} disabled={s.status !== 'pending' && s.status !== 'draft'} onPress={() => onEdit(s)} style={styles.pkgRow}
             accessibilityHint={s.status === 'pending' || s.status === 'draft' ? 'Öneriyi düzenle' : undefined}>
             <Text style={styles.pkgTime}>{s.reminder ?? ''}</Text>
             <Text style={{ fontSize: 18 }}>{s.emoji}</Text>
             <Text style={[styles.meta, { flex: 1, color: colors.text, fontSize: 13 }]}>{s.title}</Text>
-            <Ionicons name={st.icon} size={16} color={st.fg} accessibilityLabel={st.label} />
+            <Ionicons name={st.icon} size={16} color={st.fg} {...iconLabel(st.label)} />
           </Pressable>
         );
       })}
@@ -448,7 +457,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   meta: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, marginTop: 2 },
-  date: { fontSize: 11, color: colors.faint },
+  date: { fontSize: 12, color: colors.muted },
   routines: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   // hazır rutin kartı: kataloğun renk tonu (tint) kullanılmaz, beyaz kart (yeni görünüm: renk yalnız veride)
   routine: { borderRadius: radius.md, padding: 14, gap: 4, minHeight: 112 },

@@ -128,7 +128,7 @@ test('grafik: dar genişlikte evre adları çakışmaz', () => {
   for (const W of [300, 320, 640]) for (const index of [2, 5, 9, 11]) {
     const s = behaviorChart({ ...c, phases: [{ ...c.phases[0], index }] }, t.weeks, 'u', W).shapes.filter((x) => x.t === 'text' && x.y === 25);
     if (s.length < 2) continue;
-    const box = (x) => { const w = x.s.length * 5.9; return x.anchor === 'end' ? [x.x - w, x.x] : [x.x, x.x + w]; };
+    const box = (x) => { const w = x.s.length * 5.9; return x.anchor === 'end' ? [x.x - w, x.x] : x.anchor === 'middle' ? [x.x - w / 2, x.x + w / 2] : [x.x, x.x + w]; };
     const [a, b] = s.map(box).sort((p, q) => p[0] - q[0]); assert.ok(a[1] <= b[0] + 1, `${W} ${index}`);
   }
 });
@@ -150,4 +150,15 @@ test('haftalık süre grafiği: süresi yazılmamış olay "kayıt yok" sayılma
   assert.equal(k.values[6], null);
   assert.ok(behaviorChart(k, one.weeks, 'u').alt.includes('7. hafta kayıt yok ya da süre yazılmamış'));
   assert.ok(buildTrendHtml(one, { ...opts, view: 'u' }).includes('kayıt yok (süre grafiğinde: ya da süre yazılmamış)'));
+});
+
+// iPhone ve iPad baskısı `break-after: avoid`i uygulamaz: başlık, ilk içeriğiyle aynı bölünmez kutuda olmazsa sayfa dibinde yalnız kalır (27 Aralık 2026)
+test('baskı: her bölüm başlığı ilk içeriğiyle aynı bölünmez kutuda', () => {
+  for (const view of ['u', 'a']) {
+    const h = buildTrendHtml(long(), { ...opts, view });
+    assert.match(h, /\n\.keep,[^{]*\{break-inside:avoid/);
+    const lone = [...h.matchAll(/(.{0,60})<h2>([^<]*)/gs)].filter((m) => !/(<div class="keep">|<section class="bol yorum">|<section class="ekler yeni">)$/.test(m[1])).map((m) => m[2]);
+    assert.deepEqual(lone, []);
+    assert.equal((h.match(/<div\b/g) ?? []).length, (h.match(/<\/div>/g) ?? []).length);
+  }
 });

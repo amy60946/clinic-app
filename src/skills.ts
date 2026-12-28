@@ -1,3 +1,5 @@
+import { lowerTr } from './lib/trCase.ts';
+
 // Kategori = beceri (ortak/sozlesme/ekonomi.md 5B, 23 Ekim 2026): her görev kategorisi oyundaki tek bir beceriye bağlıdır.
 // tasks.skill ve öneri skill alanına beceri anahtarı yazılır; eski serbest etiketler okunurken anahtara eşlenir
 // (sunucudaki public.skill_key ile aynı liste — biri değişirse öteki de).
@@ -46,7 +48,7 @@ const LOOKUP = new Map<string, SkillKey>(
 
 // Ham beceri metni → anahtar; eşleşmeyen (ör. "Özel", boş) null
 export function skillKey(raw: string | null | undefined): SkillKey | null {
-  const t = (raw ?? '').trim().toLocaleLowerCase('tr-TR');
+  const t = lowerTr((raw ?? '').trim());
   if (!t) return null;
   return LOOKUP.get(t) ?? LOOKUP.get((raw ?? '').trim().toLowerCase()) ?? null;
 }

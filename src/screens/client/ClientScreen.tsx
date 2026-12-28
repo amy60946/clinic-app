@@ -7,7 +7,7 @@ import { colors, radius, shadow, glass, pageBg } from '../../theme';
 import { MenuButton, useShell } from '../../lib/shell';
 import { Notice, Segmented, IconButton } from '../../components/ui';
 import PillTabs from '../../components/PillTabs';
-import { SwipeTabs } from '../../lib/tabSwipe';
+import { SwipeTabs, useTopOnChange } from '../../lib/tabSwipe';
 import Bell from '../../components/Bell';
 import NotificationsSheet, { notificationTab } from '../NotificationsSheet';
 import { useNotifications } from '../../lib/notificationsContext';
@@ -34,8 +34,9 @@ import BehaviorsTab from '../behaviors/BehaviorsTab';
 import { focusFromNotification, type BehaviorFocus } from '../../lib/behaviorRows';
 import { fromISO } from '../../dates';
 import { SectionHint } from '../SampleTour';
-import { useLayout, LayoutToggle } from '../../lib/layout';
+import { isPad, useLayout, LayoutToggle } from '../../lib/layout';
 import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
+import { inColumn, PAGE_EDGES, PageEnd, usePageBottom } from '../../lib/pageEdges';
 import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE, TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
 import { useTopics, TopicSheet, TopicPill, type TopicData } from './Topics';
@@ -122,8 +123,10 @@ export default function ClientScreen({
   const [tab, setTab] = useState<Section>(initialTab === 'suggestions' ? 'routine' : initialTab);
   const [behFocus, setBehFocus] = useState<BehaviorFocus | null>(initialFocus);
   const scrollRef = useRef<ScrollView>(null);
+  useTopOnChange(scrollRef, tab);
   const contentRef = useRef<View>(null);
   // iOS'ta odaklanan kayda kaydır (web'de BehaviorsTab kendisi kaydırır)
+  const toTop = useCallback(() => scrollRef.current?.scrollTo({ y: 0, animated: false }), []);
   const scrollToNode = useCallback((node: View) => {
     const host = contentRef.current;
     if (!host) return;
@@ -140,7 +143,8 @@ export default function ClientScreen({
   const [stripKey, setStripKey] = useState(0);
   const [fab, setFab] = useState<FabSpec | null>(null);
   const insets = useSafeAreaInsets();
-  const { desktop } = useLayout();
+  const pageBottom = usePageBottom(40);
+  const { desktop, width } = useLayout();
   const shell = useShell();
   const hasMenu = !!shell?.phone;   // kabuk çekmecesi varsa sol üstte menü düğmesi; yoksa (sağlayıcı yok) geri oku kalır
   // Bölüm menüsü hep açık gelir; hamburger düğmesiyle kapatılıp açılır (kullanıcı kararı 11 Kasım 2026)
@@ -202,7 +206,20 @@ export default function ClientScreen({
   // aynı anda istenir.
   const cached = useCached<ClientData>(sample ? null : clientKey(client.link_id, today), () => loadClientFor(client.child_id, today));
   useEffect(() => { if (!sample) prefetchTrendSource(client.link_id, client.child_id, today); }, [client.link_id, client.child_id, today, sample]);
-  const data: ClientData | null = sample ?? cached.data ?? null;
+  // Kayıtsız haftalar rapor kaynağından gelir (olaylar ve durum izi yalnız orada): ilerleme notu, seans hazırlığı ve öneriler de
+  // raporla aynı paydayı kullanır. Kaynak okunamazsa oranlar bütün planlı günlerle kalır.
+  const [quiet, setQuiet] = useState<{ link: string; weeks: ReadonlySet<string> } | null>(null);
+  const abc = cached.data?.abc;
+  useEffect(() => {
+    if (sample || !abc) return;
+    let live = true;
+    getTrendSource(client.link_id, client.child_id, today, abc).then((s) => { const weeks = s.tasks[0]?.quiet; if (live) setQuiet(weeks?.size ? { link: client.link_id, weeks } : null); }, () => { /* ekranın kendi okuması söyler */ });
+    return () => { live = false; };
+  }, [client.link_id, client.child_id, today, sample, abc]);
+  const data: ClientData | null = useMemo(() => {
+    const d = sample ?? cached.data ?? null;
+    return d && !sample && quiet?.link === client.link_id ? { ...d, tasks: d.tasks.map((t) => ({ ...t, quiet: quiet.weeks })) } : d;
+  }, [sample, cached.data, quiet, client.link_id]);
   const error = !sample && cached.error ? errorText(cached.error) : null;
   const [refreshing, setRefreshing] = useState(false);
   const load = cached.reload;
@@ -290,20 +307,23 @@ export default function ClientScreen({
   );
   // Geniş düzen: ad ve bilgiler soldaki bölüm kartında; menü kapalıyken başlıkta
   const stripOn = !!ctx && !sample && (bar || tab !== 'sessions');
+  // Şerit başlık satırına ancak yazısı sığınca girer; dar pencerede (iPad dikey "Web görünümü") altında tam genişlikte durur.
+  // Satırdaki öteki düğmeler: yenile ve zil, iPad'de ayrıca düzen seçici.
+  const stripInline = sidebar && width >= (isPad ? 980 : 820);
   const strip = (inline: boolean) => (
-    <SessionStrip linkId={client.link_id} reloadKey={stripKey} style={inline ? { marginBottom: 0, flex: 1, minHeight: 56 } : undefined}
+    <SessionStrip linkId={client.link_id} reloadKey={stripKey} style={inline ? { marginBottom: 0, flex: 1, minHeight: 56 } : bar && tab !== 'summary' && tab !== 'report' ? { marginBottom: 0 } : undefined}
       onOpen={() => { if (bar) setSessionsOpen(true); else go('sessions'); track('client.sessions_strip', { wide: !bar }); }} />
   );
   const header = bar ? null : (
     <View style={styles.header}>
       {!sidebar && (
         <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü aç"
-          accessibilityState={{ expanded: false }} hitSlop={6} style={styles.squareBtn}>
+          aria-expanded={false} hitSlop={6} style={styles.squareBtn}>
           <Ionicons name="menu" size={20} color={colors.ink} />
         </Pressable>
       )}
       {sidebar ? (
-        <View style={{ flex: 1, minWidth: 0 }}>{stripOn && strip(true)}</View>
+        <View style={{ flex: 1, minWidth: 0 }}>{stripOn && stripInline && strip(true)}</View>
       ) : (
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -361,7 +381,7 @@ export default function ClientScreen({
       )}
       {/* "Sıradaki seans" şeridi: telefonda seans penceresini, geniş ekranda (web) Seanslar bölümünü açar (geri bildirim 9: uygulamadaki
           şerit web'de yoktu). Seanslar bölümünün kendisinde gösterilmez. */}
-      {stripOn && !sidebar && strip(false)}
+      {stripOn && !stripInline && strip(false)}
 
       {ctx && (
         <>
@@ -395,7 +415,7 @@ export default function ClientScreen({
             )}
             {tab === 'routine' && <HomeRoutines {...ctx} view={routineView} onView={setRoutineView} />}
             {tab === 'behaviors' && (
-              <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode}
+              <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode} onTop={toTop}
                 hint={bar && !sample ? <SectionHint userId={me.id} section="behaviors" /> : null} />
             )}
             {tab === 'sessions' && (sample
@@ -418,7 +438,7 @@ export default function ClientScreen({
 
   return (
     <TabBarProvider visible={bar && !!ctx}>
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={bar ? undefined : PAGE_EDGES}>
       {bar && topBar}
       <View style={{ flex: 1, flexDirection: 'row' }}>
         {sidebar && (
@@ -430,7 +450,7 @@ export default function ClientScreen({
                   <Ionicons name="chevron-back" size={16} color={colors.muted} />
                   <Text style={styles.backText}>Tüm danışanlar</Text>
                 </Pressable>
-                <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü kapat" accessibilityState={{ expanded: true }}
+                <Pressable onPress={toggleMenu} accessibilityRole="button" accessibilityLabel="Menüyü kapat" aria-expanded={true}
                   hitSlop={6} style={styles.menuClose}>
                   <Ionicons name="menu" size={18} color={colors.muted} />
                 </Pressable>
@@ -451,7 +471,7 @@ export default function ClientScreen({
                   {SECTIONS.filter((x) => x.group === g.id).map((x) => {
                     const on = x.id === tab;
                     return (
-                      <Pressable key={x.id} onPress={() => go(x.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+                      <Pressable key={x.id} onPress={() => go(x.id)} accessibilityRole="tab" aria-selected={on}
                         style={({ pressed }) => [styles.nav, on && styles.navOn, pressed && !on && { backgroundColor: colors.inset }]}>
                         <Ionicons name={x.icon} size={18} color={on ? colors.ink : colors.muted} />
                         <Text style={[styles.navText, on && { fontWeight: '600' }]} numberOfLines={1}>{x.label}</Text>
@@ -467,7 +487,7 @@ export default function ClientScreen({
         <TabBarScrollView
           ref={scrollRef}
           style={{ flex: 1 }}
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, !bar && pageBottom]}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
           refreshControl={sample ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.muted} />}
@@ -509,24 +529,30 @@ export default function ClientScreen({
       {bar && ctx && !sample && (
         <Modal visible={sessionsOpen} animationType="slide" presentationStyle="pageSheet"
           onRequestClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }}>
-          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={['top', 'bottom']}>
+          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Seanslar" sub={client.child_name || undefined} onClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }} />
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={{ ...inColumn(640), padding: 20, paddingBottom: 48 }}>
               <SessionsTab {...ctx} team={team} clients={clients}
                 onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
+              <PageEnd />
+              </View>
             </ScrollView>
           </SafeAreaView>
         </Modal>
       )}
       {bar && ctx && (
         <Modal visible={infoOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInfoOpen(false)}>
-          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={['top', 'bottom']}>
+          <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Danışan Bilgileri" sub={client.child_name || undefined} onClose={() => setInfoOpen(false)} />
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={{ ...inColumn(640), padding: 20, paddingBottom: 48 }}>
               {/* iOS'ta bir pencere açıkken ikincisi açılmaz: önce bu kapanır, sonra ekip erişimi açılır */}
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => { setInfoOpen(false); setTimeout(() => setAccess(true), 350); } : undefined}
                 onRevoke={sample ? undefined : () => { setInfoOpen(false); setTimeout(revoke, 350); }} />
+              <PageEnd />
+              </View>
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -568,15 +594,15 @@ function Switcher({ visible, clients, current, onClose, onPick }: {
 }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
+      <Pressable accessible={false} style={styles.backdrop} onPress={onClose}>
         <View style={styles.pop}>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10 }}>
             <Text style={[styles.small, { flex: 1, fontWeight: '600' }]}>Danışan değiştir</Text>
             <IconButton name="close" onPress={onClose} label="Kapat" size={18} />
           </View>
-          <ScrollView style={{ maxHeight: 420 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 420 }}>
             {clients.map((c) => (
-              <Pressable key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, (pressed || c.link_id === current) && { backgroundColor: colors.inset }]}>
+              <Pressable accessibilityRole="button" key={c.link_id} onPress={() => onPick(c)} style={({ pressed }) => [styles.popRow, (pressed || c.link_id === current) && { backgroundColor: colors.inset }]}>
                 <Text style={[styles.navText, c.link_id === current && { fontWeight: '600' }]} numberOfLines={1}>
                   {c.child_name || 'Adsız'}
                 </Text>

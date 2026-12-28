@@ -4,6 +4,7 @@ import type { SuggestionInput, RepeatKind, RoutineRef } from './clinic.ts';
 import type { Category } from '../skills.ts';
 import type { Difficulty } from '../theme.ts';
 import type { AgeGroup } from '../templates.ts';
+import { lowerTr } from './trCase.ts';
 
 export type RoutineRepeat = 'weekdays' | 'daily' | 'weekly';
 export type RoutineTask = {
@@ -89,7 +90,7 @@ function schedule(d: RoutineDraft, t: RoutineTask): { recurring: boolean; repeat
 // Not alanındaki rutin adı: "Okul dönüşü rutini". Ad zaten "rutini" ile bitiyorsa (24 Kasım 2026: "Sabah rutini") yinelenmez.
 export const routineNoteName = (title: string) => {
   const t = title.trim();
-  return t.toLocaleLowerCase('tr-TR').endsWith('rutini') ? t : `${t} rutini`;
+  return lowerTr(t).endsWith('rutini') ? t : `${t} rutini`;
 };
 
 // Seçili görevlerden öneri satırları: aynı paket kimliği, sıra, rutin adı; isteğe bağlı hedef. Not alanında rutin adı
@@ -108,7 +109,7 @@ export function routineSuggestions(r: Routine, d: RoutineDraft, startDate: strin
   });
 }
 
-const norm = (s: string) => s.trim().toLocaleLowerCase('tr-TR');
+const norm = (s: string) => lowerTr(s.trim());
 // Çocukta aynı adlı görev ya da bekleyen öneri varsa baştan seçili gelmez
 export const isTaken = (title: string, taken: string[]) => taken.some((x) => norm(x) === norm(title));
 

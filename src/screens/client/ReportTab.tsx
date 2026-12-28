@@ -26,6 +26,7 @@ import { track } from '../../lib/track';
 import { useClientConfig, REPORT_V2_FLAG } from '../../lib/clientConfig';
 import { errorText } from '../../lib/errors';
 import { printReport } from '../../lib/printHtml';
+import { PRINT_LABEL } from '../../lib/printLabel';
 
 // Danışan › Rapor: Rapor 1 · Davranış trendi (ortak sozlesme/rapor.md §3, Aşama 1). Bugünkü "Ev rutini gözlem raporu"nun
 // yerine geçer (rapor.md §10.1 önerisi); ilerleme notu altta "Not oluştur" olarak kalır. Hesap cihazda (trendCore.ts),
@@ -200,7 +201,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
           {t && <Text style={styles.sub}>{`${childLabel}${data.child?.birthday ? ` · ${ageText(data.child.birthday)}` : ''} · ${t.period}`}</Text>}
         </View>
         <View style={styles.headButtons}>
-          <CoachTarget id="report.open">{!stale && src.state !== 'error' && <SmallButton label={Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'} onPress={print} busy={busy || reading || (src.state === 'ok' && !t)} />}</CoachTarget>
+          <CoachTarget id="report.open">{!stale && src.state !== 'error' && <SmallButton label={PRINT_LABEL} onPress={print} busy={busy || reading || (src.state === 'ok' && !t)} />}</CoachTarget>
           {!data.sample && <SampleDataButton where="report" onPress={() => setExample(true)} testID="sample-data-report" />}
         </View>
       </View>
@@ -211,13 +212,13 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
       <View style={styles.controls}>
         <View style={styles.weekRow} accessibilityRole="radiogroup" accessibilityLabel="Dönem">
           <Pressable onPress={() => { setSel('days'); setLocked(false); track('report.trend_weeks', { weeks: 0 }); }} accessibilityRole="radio" accessibilityLabel={`Son ${dayLabel}, gün gün`}
-            accessibilityState={{ selected: mode === 'days' }} style={[styles.week, mode === 'days' && styles.weekOn]} testID="report-days">
+            aria-checked={mode === 'days'} style={[styles.week, mode === 'days' && styles.weekOn]} testID="report-days">
             <Text style={[styles.weekText, mode === 'days' && { color: colors.onInk }]}>{dayLabel}</Text>
           </Pressable>
           <View style={styles.divider} />
           {WEEK_OPTIONS.map((w) => (
             <Pressable key={w} onPress={() => { if (!weeklyOk) { setLocked(true); return; } setSel(w); track('report.trend_weeks', { weeks: w }); }}
-              accessibilityRole="radio" accessibilityLabel={`${w} hafta`} accessibilityState={{ selected: w === mode }}
+              accessibilityRole="radio" accessibilityLabel={`${w} hafta`} aria-checked={w === mode}
               accessibilityHint={weeklyOk ? undefined : `Haftalık görünüm 4 haftalık veriyle açılır, ${age?.left ?? 0} gün kaldı`}
               style={[styles.week, w === mode && styles.weekOn, !weeklyOk && styles.weekDim]} testID={`report-week-${w}`}>
               <Text style={[styles.weekText, w === mode && { color: colors.onInk }]}>{w}</Text>
@@ -326,7 +327,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.sentTitle}>{r.title}</Text>
                     <Text style={styles.small}>
-                      {[r.period_start && r.period_end ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
+                      {[r.period_start && r.period_end && !r.title.includes(periodText(r.period_start, r.period_end)) ? periodText(r.period_start, r.period_end) : null, `gönderildi ${sentAt(r.created_at)}`,
                         r.mine ? null : r.clinician_name || null].filter(Boolean).join(' · ')}
                     </Text>
                   </View>
@@ -366,9 +367,9 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
               <Cta label="Gönder" onPress={send} disabled={!t || halted} />
             </View>
           )}>
+          {!v2 && <Text style={[styles.small, { marginBottom: 12 }]}>Ailede grafiklerin yerinde haftalık tablolar görünür.</Text>}
           {t && <TrendView t={t} view="a" />}
           {!!familyNote.trim() && <><Label>Uzmanınızın notu</Label><Card><Text style={styles.body}>{familyNote.trim()}</Text></Card></>}
-          {!v2 && <Text style={styles.small}>Ailede grafiklerin yerinde haftalık tablolar görünür.</Text>}
         </BottomSheet>
       )}
     </View>

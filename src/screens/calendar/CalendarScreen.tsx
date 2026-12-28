@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDay } from '../../lib/useDay';
 import { View, Text, Pressable, ScrollView, Alert, ActivityIndicator, RefreshControl, Animated, PanResponder, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +13,7 @@ import { track } from '../../lib/track';
 import { tick } from '../../lib/haptics';
 import { MOTION, NATIVE, useReduceMotionState } from '../../lib/motion';
 import { useLayout } from '../../lib/layout';
+import { PAGE_EDGES, usePageBottom } from '../../lib/pageEdges';
 import { MenuButton, useShell } from '../../lib/shell';
 import {
   DEFAULT_SETTINGS, noteDue, trDay, trToIso, mondayOfDay, shortDay, timeRange, isMissed, isOfferLeftover, countable,
@@ -29,9 +31,10 @@ import CalendarSettingsSheet from './CalendarSettingsSheet';
 import { StatusChip, s } from './parts';
 import { ViewSwitcher, type PhoneView } from './ViewMenu';
 import { WeekStrip, DayCard, TimeGrid, MonthGrid, Legend, type ViewCommon } from './views';
-import { errorText } from '../../lib/errors';
+import { errorText, NOT_READY } from '../../lib/errors';
 import { useCached } from '../../lib/cached';
 import { SESSION_STATIC_KEY, loadSessionStatic, type SessionStatic } from '../../lib/clientCache';
+import { byText } from '../../lib/trCase';
 
 // Takvim (ortak akislar.md 20). Yeni görünüm (kullanıcı kararları 7 Aralık 2026; çizimler R3-Takvim*, R3-WebTakvim*):
 // telefon / iPad görünümünde tek görünüm menüsü Liste · Gün · Çoklu gün (2 gün) · Ay, Liste ile açılır; geniş düzende üstte beşli seçici
@@ -39,7 +42,6 @@ import { SESSION_STATIC_KEY, loadSessionStatic, type SessionStatic } from '../..
 // 30 Kasım 2026 kuralları sürer: her görünüm parmakla kendi birimi kadar kayar (gün / 2 gün / hafta / ay), geçmiş güne seans açılmaz.
 type Kind = PhoneView | 'week';
 const NO_EXTERNAL: OtherBlock[] = [];
-const NO_RECORDS: Record<string, SessionRecord> = {};
 const PHONE_KEY = 'clinic.calendar.view.v1';
 const WEB_KEY = 'clinic.calendar.view.web.v1';
 const WEB_VIEWS: { id: Kind; label: string }[] = [{ id: 'day', label: 'Gün' }, { id: 'multi', label: 'Çoklu gün' }, { id: 'week', label: 'Hafta' }, { id: 'month', label: 'Ay' }, { id: 'list', label: 'Liste' }];
@@ -48,6 +50,7 @@ const STEP_LABEL: Record<Kind, [string, string]> = {
   multi: ['Önceki günler', 'Sonraki günler'], month: ['Önceki ay', 'Sonraki ay'],
 };
 
+const currentTrDay = () => trDay(new Date().toISOString());
 export default function CalendarScreen({ me, team, clients, initialSessionId, openKey, onBack, onOpenClient }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; initialSessionId?: string | null; openKey?: number;
   onBack: () => void; onOpenClient: (c: Client, tab: Tab) => void;
@@ -55,11 +58,15 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const { desktop: wide, width } = useLayout();
   const shell = useShell();
   const insets = useSafeAreaInsets();
-  const today = trDay(new Date().toISOString());
+  const pageBottom = usePageBottom(40);
+  const today = useDay(currentTrDay);   // ekran gece boyu açık kalırsa gün yenilenir
   const [phoneView, setPhoneView] = useState<PhoneView>('list');
   const [webView, setWebView] = useState<Kind>('week');
   const kind: Kind = wide ? webView : phoneView;
   const [anchor, setAnchor] = useState(today);
+  // Bugüne bakılıyorsa gün değişince de bugünde kalınır; başka bir güne bakılıyorsa yeri değişmez
+  const shownDay = useRef(today);
+  useEffect(() => { const was = shownDay.current; shownDay.current = today; if (was !== today) setAnchor((a) => (a === was ? today : a)); }, [today]);
   const [who, setWho] = useState<string>('all');
   // takvim ayarı: danışan › Seanslar ile ortak bellek ("Moyo Mercek: G2")
   const fixed = useCached<SessionStatic>(SESSION_STATIC_KEY, loadSessionStatic);
@@ -99,7 +106,10 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
     return week;
   }, [kind, anchor, week]);
   const firstDay = visible[0], lastDay = visible[visible.length - 1];
-  const rangeFrom = trToIso(firstDay, '00:00'), rangeTo = trToIso(addDays(lastDay, 1), '00:00');
+  // Gün ve Çoklu gün'de üstteki hafta şeridi bütün haftanın seanslarını noktayla gösterir: okunan aralık haftayı da kapsar
+  // (önce yalnız bakılan gün okunuyordu, öteki günler boş görünüyordu)
+  const strip = kind === 'day' || kind === 'multi';
+  const rangeFrom = trToIso(strip ? week[0] : firstDay, '00:00'), rangeTo = trToIso(addDays(strip && week[6] > lastDay ? week[6] : lastDay, 1), '00:00');
 
   const reloadStatic = fixed.reload;
   const loadStatic = useCallback(async () => { await reloadStatic(); }, [reloadStatic]);
@@ -121,18 +131,19 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   // yeni aralık ilk kez okunurken bir önceki görünüm durur (eskiden de seanslar boşalmıyordu)
   const shownMain = main.data ?? (main.error ? undefined : lastMain);
   const sessions: Session[] | null = shownMain?.sessions ?? null;
-  const external: OtherBlock[] = shownMain?.external ?? NO_EXTERNAL;
+  const allExternal: OtherBlock[] = shownMain?.external ?? NO_EXTERNAL;
+  const external = useMemo(() => allExternal.filter((x) => trDay(x.starts_at) <= lastDay && trDay(x.ends_at) >= firstDay), [allExternal, firstDay, lastDay]);
   const missing = staticMissing || (!main.data && main.error instanceof SessionsNotInstalled);
   const error = main.error && !(main.error instanceof SessionsNotInstalled) ? errorText(main.error) : '';
   // yapılan seansların kayıtları (notu bekleyen işareti): seanslar gelince, aynı küme için bellekte
   const doneIds = useMemo(() => (main.data?.sessions ?? []).filter((x) => x.status === 'done').map((x) => x.id), [main.data]);
   const rec = useCached<Record<string, SessionRecord>>(main.data ? `calrec:${doneIds.join(',')}` : null,
-    () => loadRecords(doneIds).catch(() => ({} as Record<string, SessionRecord>)));
-  const records = rec.data ?? NO_RECORDS;
+    () => loadRecords(doneIds));
+  const records = rec.data ?? null;   // null: okunuyor ya da okunamadı; o sırada "notu bekliyor" denmez
   // ailenin yanıt bekleyen saat önerileri (Moyo Mercek 2.a): seansta işaret, yanda liste; seanslar her okununca
   useEffect(() => {
     if (!main.data) return;
-    loadOpenRequests().then((l) => setAsks(new Set(l.map((r) => r.session_id)))).catch(() => setAsks(new Set()));
+    loadOpenRequests().then((l) => setAsks(new Set(l.map((r) => r.session_id)))).catch(() => { /* okunamadı: eldeki işaretler durur */ });
   }, [main.data]);
   const reloadMain = main.reload, reloadRec = rec.reload;
   const load = useCallback(async () => { await Promise.all([reloadMain(), reloadRec()]); }, [reloadMain, reloadRec]);
@@ -148,7 +159,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const shown = useMemo(() => (sessions ?? []).filter((x) => who === 'all' || (who === 'mine' ? x.clinician_id === me.id : x.clinician_id === who)), [sessions, who, me.id]);
   const inRange = useMemo(() => shown.filter((x) => { const d = trDay(x.starts_at); return d >= firstDay && d <= lastDay; }), [shown, firstDay, lastDay]);
   const due = useMemo(() => noteDue(shown, records, new Date()), [shown, records]);
-  const todayList = shown.filter((x) => trDay(x.starts_at) === today).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const todayList = shown.filter((x) => trDay(x.starts_at) === today).sort((a, b) => byText(a.starts_at, b.starts_at));
   const weekStats = useMemo(() => {
     const wk = shown.filter((x) => !!x.link_id && trDay(x.starts_at) >= mondayOfDay(today) && trDay(x.starts_at) < addDays(mondayOfDay(today), 7));
     return { total: wk.filter((x) => x.status !== 'postponed').length, done: wk.filter((x) => x.status === 'done').length,
@@ -227,7 +238,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const count = (from: string, to: string) => inRange.filter((x) => { const d = trDay(x.starts_at); return d >= from && d <= to && countable(x); }).length;
   const yearOf = (d: string) => d.slice(0, 4) !== today.slice(0, 4);
   const title = kind === 'day' ? (wide ? longDay(anchor) : dayTitle(anchor)) : kind === 'month' ? monthTitle(anchor)
-    : kind === 'multi' ? rangeTitle(visible[0], visible[1], yearOf(visible[1])) : rangeTitle(week[0], week[6], wide || yearOf(week[6]));
+    : kind === 'multi' ? rangeTitle(visible[0], visible[1], yearOf(visible[1]), !wide) : rangeTitle(week[0], week[6], wide || yearOf(week[6]), !wide);
   const sub = (() => {
     if (kind === 'day') { const n = count(anchor, anchor); return anchor === today ? `Bugün · ${n} seans` : n ? `${n} seans` : 'Seans yok'; }
     if (kind === 'multi') return `2 gün · ${count(visible[0], visible[1])} seans`;
@@ -268,7 +279,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
       <SafeAreaView style={s.safe}>
         <View style={L.topBar}>{!wide && leftButton}<Text style={[L.title, { fontSize: 24 }]}>Takvim</Text></View>
         <View style={{ padding: 16, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
-          <Notice icon="construct-outline" text="Seans planlama için veritabanı güncellemesi bekleniyor (ortak 20261105100000_sessions.sql). Kurulunca takvim burada açılır." />
+          <Notice icon="alert-circle-outline" text={NOT_READY} />
         </View>
       </SafeAreaView>
     );
@@ -305,7 +316,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
         ? <View style={{ gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' }}>{week.map((d) => <DayCard key={d} {...common} day={d} onNew={(x) => newAt(x, '10:00')} />)}</View>
         : <TimeGrid {...common} days={visible} onNew={newAt} hourH={64} compact={kind !== 'day'} header={kind === 'multi' ? 'multi' : 'week'} minWidth={kind === 'week' ? 720 : undefined} />;
     return (
-      <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
+      <SafeAreaView style={s.safe} edges={PAGE_EDGES}>
         <View style={{ flex: 1, width: '100%', maxWidth: 1400, alignSelf: 'center' }}>
           <View style={L.webHead}>
             <View style={[L.webDate, width < 1100 && { width: '100%' }]}>
@@ -326,7 +337,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
               {WEB_VIEWS.map((o) => {
                 const on = webView === o.id;
                 return (
-                  <Pressable key={o.id} onPress={() => chooseWeb(o.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} testID={`cal-web-${o.id}`}
+                  <Pressable key={o.id} onPress={() => chooseWeb(o.id)} accessibilityRole="tab" aria-selected={on} testID={`cal-web-${o.id}`}
                     style={[L.segItem, on && L.segOn]}>
                     <Text style={{ fontSize: 14, fontWeight: on ? '600' : '500', color: on ? colors.ink : colors.muted }}>{o.label}</Text>
                   </Pressable>
@@ -343,7 +354,7 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
             </Pressable>
           </View>
           {!!error && <Text style={[s.small, { color: colors.danger, paddingHorizontal: 24 }]}>{error}</Text>}
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40, paddingTop: 4 }}
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 24, ...pageBottom, paddingTop: 4 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}>
             {loading ?? (
               <View style={{ flexDirection: sideRight ? 'row' : 'column', gap: 16, alignItems: 'flex-start' }}>
@@ -381,11 +392,11 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
           <View style={{ flex: 1 }} />
           <ViewSwitcher view={phoneView} onPick={choosePhone} onSettings={() => setSettingsOpen(true)} />
         </View>
-        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottomGap + 52 + 32 }}
+        <ScrollView keyboardShouldPersistTaps="handled" ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottomGap + 52 + 32 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}>
           <View style={L.titleRow}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={L.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
+              <Text style={L.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} accessibilityRole="header">{title}</Text>
               <Text style={L.sub} numberOfLines={1}>{sub}</Text>
             </View>
             {prevNext(40)}

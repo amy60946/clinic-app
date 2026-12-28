@@ -738,9 +738,9 @@ class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
         else rows.push(r);
       }
     }
-    if (this.op === 'update') rows.filter(hit).forEach((r) => Object.assign(r, this.payload));
+    if (this.op === 'update') { inserted = rows.filter(hit); inserted.forEach((r) => Object.assign(r, this.payload)); }   // .select() istenirse düzelen satırlar döner
     if (this.op === 'delete') {
-      const removed = rows.filter(hit);
+      const removed = rows.filter(hit); inserted = removed;   // .select() istenirse silinen satırlar döner
       db[this.table] = rows.filter((r) => !hit(r));
       cascade(this.table, removed);
     }
@@ -1139,17 +1139,25 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     }
     const cm = myClinician();
     if (cm) {
-      const others = db.clinicians.filter((x: Row) => x.clinic_id === cm.clinic_id && x.id !== uid)
-        .sort((a: Row, b: Row) => String(a.created_at).localeCompare(String(b.created_at)));
-      if (!others.length) {
-        const k = cm.clinic_id;
-        db.clinics = db.clinics.filter((x: Row) => x.id !== k);
-        CLINIC_OWN.filter((t) => t !== 'clinics').forEach((t) => { db[t] = db[t].filter((r: Row) => r.clinic_id !== k); });
-      } else {
-        if (cm.role === 'owner') others[0].role = 'owner';
-        db.clinic_links.forEach((l: Row) => { if (l.clinician_id === uid) l.clinician_id = cm.role === 'owner' ? others[0].id : null; });
-        db.clinicians = db.clinicians.filter((x: Row) => x.id !== uid);
-      }
+      // Üyelik tablosuna göre (sunucudaki account_delete_of): başka üyesi olmayan alan silinir, sahibi olduğu klinik en eski üyeye geçer
+      const mine = db.clinic_members.filter((y: Row) => y.clinician_id === uid && y.status === 'active');
+      mine.forEach(({ clinic_id: k, role }: Row) => {
+        const next = db.clinic_members.filter((y: Row) => y.clinic_id === k && y.status === 'active' && y.clinician_id !== uid)
+          .sort((a: Row, b: Row) => String(a.joined_at ?? a.created_at).localeCompare(String(b.joined_at ?? b.created_at)))[0];
+        if (!next) {
+          db.clinics = db.clinics.filter((x: Row) => x.id !== k);
+          CLINIC_OWN.filter((t) => t !== 'clinics' && t !== 'clinicians').forEach((t) => { db[t] = db[t].filter((r: Row) => r.clinic_id !== k); });
+          return;
+        }
+        if (role === 'owner') {
+          next.role = 'owner';
+          const person = db.clinicians.find((x: Row) => x.id === next.clinician_id);
+          if (person?.clinic_id === k) person.role = 'owner';
+        }
+        db.clinic_links.forEach((l: Row) => { if (l.clinic_id === k && l.clinician_id === uid) l.clinician_id = role === 'owner' ? next.clinician_id : null; });
+      });
+      db.clinic_members = db.clinic_members.filter((y: Row) => y.clinician_id !== uid);
+      db.clinicians = db.clinicians.filter((x: Row) => x.id !== uid);
     }
     const fid = me?.family_id;
     db.profiles = db.profiles.filter((p: Row) => p.id !== uid);
@@ -1536,7 +1544,7 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     const ps = args.p_period_start ?? null, pe = args.p_period_end ?? null;
     if ((ps === null) !== (pe === null) || (ps && ps > pe)) return fail('Rapor dönemi geçersiz', 'period_invalid');
     const c = args.p_content;
-    if (!c || c.v !== 1 || !Array.isArray(c.sections) || c.sections.length < 1 || c.sections.length > 40) return fail('Rapor içeriği geçersiz', 'content_invalid');
+    if (!c || ![1, 2].includes(c.v) || !Array.isArray(c.sections) || c.sections.length < 1 || c.sections.length > 40) return fail('Rapor içeriği geçersiz', 'content_invalid');
     if (new TextEncoder().encode(JSON.stringify(c)).length > 262144) return fail('Rapor çok büyük (en çok 256 KB)', 'content_too_large');
     const since = Date.now() - 864e5;
     if (db.clinic_shared_reports.filter((r: Row) => r.link_id === l.id && Date.parse(r.created_at) > since).length >= 20) {

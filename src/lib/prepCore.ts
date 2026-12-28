@@ -2,11 +2,13 @@
 // üç sabit blok (kullanıcı seçimi 2 Aralık 2026 "H1"): Bak (look: konu, son dönemin değeri, yön), Sor (ask: en çok 3 soru),
 // Hatırla (reminders). Tam durum tablosu (rows, others) ve "seanstan sonra" satırları Ayrıntı'da.
 // 12 haftalık kurallar (R4, R8, R11) Rapor 1'in modelinden gelir. Saf hesap; testleri tests/trendReport.test.mjs.
-import { occursOn, addDays } from './metrics.ts';
+import { occursOn, rated, addDays } from './metrics.ts';
 import { trDay } from './sessionCore.ts';
 import { NO_CLEAR_CHANGE } from './behaviorStrip.ts';
-import { buildTrend, median, countDir, countShift, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
+import { comparePeriods } from './periodCompare.ts';
+import { atLeast, buildTrend, markQuiet, mainKind as kindOf, countDir, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
 import { andList, cnt, Cnt, poss, possLoc, half, roundHalfUp, q, routineNom, longDate, dayMonth, numCase } from './trendText.ts';
+import { byText } from './trCase.ts';
 
 export type PrepExtra = {
   now: string;                                         // ISO: şimdi
@@ -15,9 +17,10 @@ export type PrepExtra = {
   pendingSuggestions: { created_at: string; title: string }[];
   pendingRequest: boolean;
   lastReport: { created_at: string; seen_at: string | null } | null;
+  lost?: boolean;                                      // hatırlatıcıların bir kısmı okunamadı: "Hatırlatıcı yok" denmez
 };
 export type PrepRow = { n: number | null; label: string; now: string; prev: string; tag: Tag };
-export type PrepCard = { kind: 'behavior' | 'step' | 'strategy' | 'state' | 'silence'; title: string; sub: string; tag: Tag; rows: number[]; link: string | null; question: string; after: string };
+export type PrepCard = { kind: 'behavior' | 'step' | 'strategy' | 'state' | 'silence'; title: string; sub: string; tag: Tag; rows: number[]; link: string | null; question: string; after: string; taskId?: string };
 // Bak satırı: ad · son dönemin değeri ("8 olay", "%86", "11 dk") · yön ("↓ %93'ten, olumsuz"). open = açık görünür
 // (bakılacak konular ve yönü değişen öteki ölçüler, en çok 5); kalanı "+ n konu" altında.
 // ref: satır bir hedef davranışın ya da rutinin bütünüyse konu kimliği ('b:<id>' | 'r:<id>', lib/topics.ts): ortak konu kartı
@@ -32,14 +35,16 @@ export type PrepReport = {
 
 const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : null);
 
-export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): PrepReport {
+export function buildPrep(r0: TrendInput, x: PrepExtra, trend?: TrendReport): PrepReport {
+  const r = { ...r0, tasks: markQuiet(r0) };
   const t = trend ?? buildTrend({ ...r, weeks: 12 });
   const today = r.today;
   const yesterday = addDays(today, -1);
   // Dönem (§2.1): son yapılan seansın günü → dün; seans yoksa son 14 gün; 7'den kısa → 7, 28'den uzun → 28
-  const done = r.sessions.filter((s) => s.status === 'done' && s.starts_at < x.now).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
+  const done = r.sessions.filter((s) => s.status === 'done' && s.starts_at < x.now).sort((a, b) => byText(b.starts_at, a.starts_at))[0];
   let start = done ? trDay(done.starts_at) : addDays(yesterday, -13);
   let N = Math.round((Date.parse(yesterday) - Date.parse(start)) / 864e5) + 1;
+  const clamped = N < 7 || N > 28;   // dönem son seanstan başlamıyor: başlık gerçek tarihleri yazar
   if (N < 7) { N = 7; start = addDays(yesterday, -6); }
   if (N > 28) { N = 28; start = addDays(yesterday, -27); }
   const end = yesterday;
@@ -47,9 +52,14 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const inP = (d: string) => d >= start && d <= end;
   const inQ = (d: string) => d >= prevStart && d <= prevEnd;
 
+  // Arşivdeki davranışın olayları hazırlığa girmez; ebeveynin işlem günü (action) sayılırken yine kullanılır.
+  // Dönemden sonra (bugün) başlayan davranışın bu dönemde ölçüsü yoktur, "0 olay" yazılmaz.
   const active = r.behaviors.filter((b) => !b.archived);
-  const incP = r.incidents.filter((i) => inP(trDay(i.occurred_at)));
-  const incQ = r.incidents.filter((i) => inQ(trDay(i.occurred_at)));
+  const archived = new Set(r.behaviors.filter((b) => b.archived).map((b) => b.id));
+  const mine = (id: string | null | undefined) => !id || !archived.has(id);
+  const measured = active.filter((b) => trDay(b.started_at) <= end);
+  const incP = r.incidents.filter((i) => mine(i.behavior_id) && inP(trDay(i.occurred_at)));
+  const incQ = r.incidents.filter((i) => mine(i.behavior_id) && inQ(trDay(i.occurred_at)));
   const action = new Set<string>();
   for (const i of r.incidents) action.add(trDay(i.created_at));
   for (const a of r.abc) if (a.created_at) action.add(trDay(a.created_at));
@@ -64,37 +74,33 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   // Bak satırının yön metni: "↓ %93'ten, olumsuz" · "= değişmedi" · "az veri"
   const changeOf = (m: M) => (m.dir === 'few' ? 'az veri' : m.dir === 'same' ? (m.tag.text.includes('yüksek') ? '= değişmedi, yüksek' : m.tag.text.includes(NO_CLEAR_CHANGE) ? '= belirgin değişim yok' : '= değişmedi')
     : `${m.dir === 'up' ? '↑' : '↓'}${m.from ? ` ${m.from}` : ''}${m.tag.good === null ? '' : m.tag.good ? ', olumlu' : ', olumsuz'}`);
-  const mainKind = (b: TBehavior) => (b.log_types.includes('frequency') ? 'frequency' : b.log_types.includes('duration') ? 'duration' : 'abc');
+  const mainKind = (b: TBehavior) => kindOf(b.log_types);
   // Yön (rapor.md §2.4, Aşama 2): artırılacak davranışta artış olumlu; alan yoksa azaltılacak
   const downGood = (b: TBehavior) => b.direction !== 'increase';
   const behaviorM = (b: TBehavior): M => {
     // İzleme önceki dönemin tamamını kapsamıyorsa karşılaştırma yok (HD1 şeridiyle aynı kural, behaviorStrip.ts): izlenmeyen gün 0 olay değildir
     const hasPrev = trDay(b.started_at) <= prevStart;
-    const a = incP.filter((i) => i.behavior_id === b.id), z = incQ.filter((i) => i.behavior_id === b.id);
-    if (mainKind(b) === 'duration') {
-      const da = a.map((i) => i.duration_min).filter((v): v is number => v !== null), dz = z.map((i) => i.duration_min).filter((v): v is number => v !== null);
-      const ok = hasPrev && da.length >= 3 && dz.length >= 3;
-      const ma = da.length ? median(da) : null, mz = hasPrev && dz.length ? median(dz) : null;
-      const dir: Dir = ok && ma !== null && mz !== null ? (Math.abs(ma - mz) < 1 || Math.abs(ma - mz) / mz < 0.2 ? 'same' : ma < mz ? 'down' : 'up') : 'few';
-      return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· süre ortancası`, now: ma === null ? '—' : `${half(ma)} dk`, prev: mz === null ? '—' : `${half(mz)} dk`, dir, tag: tagOf(dir, downGood(b)),
-        name: b.title, value: ma === null ? '—' : `${half(ma)} dk`, from: mz === null ? null : `${half(mz)} dakikadan` };
-    }
+    const a = incP.filter((i) => i.behavior_id === b.id), z = hasPrev ? incQ.filter((i) => i.behavior_id === b.id) : [];
+    // Yön kararı kartın şeridiyle aynı kural (periodCompare.ts): en az %30 fark, sayımda rastlantı sınaması; en az veri sürede
+    // dönem başına 3 olay, sayımda toplam 10 olay. Böylece Bak kartı "Değişmedi" derken Sor bölümüne aynı davranıştan soru düşmez (rapor.md §13.5).
+    const dk = mainKind(b) === 'duration';
+    const durs = (xs: typeof a) => xs.map((i) => i.duration_min).filter((v): v is number => v !== null && v !== undefined);
+    const mean = (xs: number[]) => (xs.length ? xs.reduce((t0, v) => t0 + v, 0) / xs.length : null);
     const sum = (xs: typeof a) => (mainKind(b) === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length);
-    const na = sum(a), nz = sum(z);
-    let dir: Dir = !hasPrev || na + nz < 10 ? 'few' : countDir(nz, na);
-    if (dir !== 'few' && nz > 0 && Math.abs(na - nz) / nz < 0.2) dir = 'same';
-    // iki eşit dönemin sayı farkı rastlantıyla açıklanabiliyorsa yön yazılmaz (koşullu binom testi, p ≥ ,05): Sor bölümüne
-    // gürültüden soru düşmesin (uyarı yorgunluğu; öneri motoru 13 Aralık 2026)
-    if ((dir === 'up' || dir === 'down') && countShift(na, nz) >= 0.05) dir = 'same';
+    const na = dk ? mean(durs(a)) : sum(a), nz = !hasPrev ? null : dk ? mean(durs(z)) : sum(z);
+    const { dir } = comparePeriods(dk ? 'dk' : 'n', na, nz, dk ? durs(a).length : sum(a), dk ? durs(z).length : sum(z), downGood(b),
+      dk ? undefined : sum(a) + sum(z) >= 10);
+    const show = (v: number | null) => (v === null ? '—' : `${String(Math.round(v * 10) / 10).replace('.', ',')}${dk ? ' dk' : ''}`);
     // iki sayı eşit değilse "Değişmedi" yanındaki sayılarla çelişir; HD1 kartıyla aynı söz
-    const unclear = dir === 'same' && na !== nz;
-    return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· olay`, now: String(na), prev: hasPrev ? String(nz) : '—', dir, tag: unclear ? { ...tagOf(dir, downGood(b)), text: `= ${NO_CLEAR_CHANGE}` } : tagOf(dir, downGood(b)), name: b.title, value: `${na} olay`, from: hasPrev ? numCase(String(nz), 'abl') : null };
+    const tag = dir === 'same' && show(na) !== show(nz) ? { ...tagOf(dir, downGood(b)), text: `= ${NO_CLEAR_CHANGE}` } : tagOf(dir, downGood(b));
+    return { key: b.id, ref: `b:${b.id}`, label: `${b.title}\u00a0· ${dk ? 'olay başına süre' : 'olay'}`, now: show(na), prev: show(nz), dir, tag, name: b.title,
+      value: na === null ? '—' : dk ? show(na) : `${na} olay`, from: nz === null ? null : dk ? `${show(nz).replace(' dk', '')} dakikadan` : numCase(String(nz), 'abl') };
   };
   const stepCounts = (id: string, from: string, to: string) => {
     let p = 0, a = 0, dec = 0;
     const task = r.tasks.find((tt) => tt.id === id)!;
     for (let d = from; d <= to; d = addDays(d, 1)) {
-      if (!occursOn(task, d)) continue;
+      if (!rated(task, d)) continue;
       p++;
       const c = comp.get(`${id}|${d}`);
       if (c?.status === 'approved') a++;
@@ -121,7 +127,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   const addRows = (xs: { label: string; now: string; prev: string; tag: Tag }[]) => xs.map((m) => { rows.push({ n: rows.length + 1, label: m.label, now: m.now, prev: m.prev, tag: m.tag }); return rows.length; });
   const look: PrepLook[] = [];
   const used = new Set<string>();
-  for (const b of active) {
+  for (const b of measured) {
     if (cards.length >= 3) break;
     const m = behaviorM(b);
     const card = t.behaviors.find((c) => c.id === b.id);
@@ -142,7 +148,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     if (cards.length >= 3) break;
     const A = stepCounts(s.id, start, end), Z = stepCounts(s.id, prevStart, prevEnd);
     if (!A.p) continue;
-    const drop = A.rate !== null && Z.rate !== null && A.p >= 5 && Z.p >= 5 && Z.rate - A.rate >= 5;
+    const drop = A.rate !== null && Z.rate !== null && A.p >= 5 && Z.p >= 5 && atLeast(Z.rate - A.rate, 5);
     const support = t.routines?.steps.find((x) => x.id === s.id)?.cls === 'Desteğe ihtiyaç duyan' && (A.dec > 0 || (A.undo ?? 0) > 0);
     if (!drop && !support) continue;
     used.add(s.id);
@@ -152,7 +158,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
       { label: `${s.title}\u00a0· "Yaptım" geri alındı`, now: A.undo === null ? '—' : String(A.undo), prev: Z.undo === null ? '—' : String(Z.undo), tag: tagOf('few', true) },
       { label: `${s.title}\u00a0· "Yapamam"`, now: String(A.dec), prev: String(Z.dec), tag: tagOf(A.dec + Z.dec < 10 ? 'few' : countDir(Z.dec, A.dec), true) },
     ]);
-    cards.push({ kind: 'step', title: s.title, sub: s.routine_title ? routineNom(s.routine_title) : 'Rutin dışı adım', tag: drop ? rate.tag : { dir: 'same', good: null, text: 'Desteğe ihtiyaç duyan adım' },
+    cards.push({ kind: 'step', taskId: s.id, title: s.title, sub: s.routine_title ? routineNom(s.routine_title) : 'Rutin dışı adım', tag: drop ? rate.tag : { dir: 'same', good: null, text: 'Desteğe ihtiyaç duyan adım' },
       rows: rowNs, link: '12 haftalık seyir: Rapor 1, bölüm 2',
       question: `${q(s.title)} adımına başlarken mi, bitirirken mi zorlanıyor?`, after: 'adımı küçültün ya da saatini değiştirin.' });
     look.push({ name: rate.name, value: rate.value, good: drop ? false : null, open: true, topic: true, change: drop ? changeOf(rate) : 'desteğe ihtiyaç duyan adım' });
@@ -192,20 +198,24 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   // Öteki hedef davranışlar ve rutinler
   const others: PrepRow[] = [];
   const otherMs: M[] = [];
-  for (const b of active) if (!used.has(b.id)) otherMs.push(behaviorM(b));
+  for (const b of measured) if (!used.has(b.id)) otherMs.push(behaviorM(b));
   const groups = new Map<string, { title: string; ids: string[] }>();
-  // Dönemde en az bir gün planlı olan her adım (hafta sonu adımı dönemin ilk ve son gününe denk gelmeyebilir; hiç yapılmadıysa da sayılır)
-  const plannedInP = (s: TrendInput['tasks'][number]) => { for (let d = start; d <= end; d = addDays(d, 1)) if (occursOn(s, d)) return true; return false; };
+  // Bu dönemde ya da önceki dönemde planlı olan her adım; her dönemin paydası kendi takviminden. Yalnız bugün süren adımlar
+  // alınırsa, arada biten zayıf bir adım önceki oranı olduğundan yüksek gösterir. Hafta sonu adımı ve hiç yapılmayan adım da sayılır.
+  const plannedIn = (s: TrendInput['tasks'][number], from: string, to: string) => { for (let d = from; d <= to; d = addDays(d, 1)) if (occursOn(s, d)) return true; return false; };
+  const live = new Set<string>();   // bu dönemde planı olan rutinler: tamamı bitmiş rutin yazılmaz
   for (const s of r.tasks) {
-    if (!plannedInP(s) && !r.completions.some((c) => c.task_id === s.id && inP(c.date))) continue;
+    const now = plannedIn(s, start, end) || r.completions.some((c) => c.task_id === s.id && inP(c.date));
+    if (!now && !plannedIn(s, prevStart, prevEnd)) continue;
     const id = s.routine_id ?? '__none';
+    if (now) live.add(id);
     if (!groups.has(id)) groups.set(id, { title: s.routine_id ? routineNom(s.routine_title || 'Rutin') : 'Rutin dışı adımlar', ids: [] });
     groups.get(id)!.ids.push(s.id);
   }
-  for (const [id, g] of groups) otherMs.push({ ...rateM(id, `${g.title}\u00a0· onay oranı`, g.ids, g.title), ref: `r:${id}` });
+  for (const [id, g] of groups) if (live.has(id)) otherMs.push({ ...rateM(id, `${g.title}\u00a0· onay oranı`, g.ids, g.title), ref: `r:${id}` });
   for (const m of otherMs) others.push({ n: null, label: m.label, now: m.now, prev: m.prev, tag: m.tag });
 
-  const empty = !incP.length && !(r.noneDays ?? []).some((d) => inP(d.day)) && !r.completions.some((c) => inP(c.date) && c.status !== 'pending');
+  const empty = !incP.length && !(r.noneDays ?? []).some((d) => mine(d.behavior_id) && inP(d.day)) && !r.completions.some((c) => inP(c.date) && c.status !== 'pending');
   // Bak: bakılacak konulardan sonra öteki ölçüler; yönü değişenler açık (olumsuz önce), toplam en çok 5 açık satır
   const moved = (m: M) => m.dir === 'up' || m.dir === 'down';
   for (const m of [...otherMs].sort((x, y) => Number(moved(y)) - Number(moved(x)) || Number(x.tag.good === true) - Number(y.tag.good === true))) {
@@ -216,7 +226,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   // Hatırlatıcılar (§4.5)
   const reminders: PrepReport['reminders'] = [];
   if (x.pendingSuggestions.length) {
-    const oldest = [...x.pendingSuggestions].sort((a, b) => a.created_at.localeCompare(b.created_at))[0];
+    const oldest = [...x.pendingSuggestions].sort((a, b) => byText(a.created_at, b.created_at))[0];
     const g = Math.max(1, Math.round((Date.parse(trDay(x.now)) - Date.parse(trDay(oldest.created_at))) / 864e5));
     reminders.push({ text: `${Cnt(x.pendingSuggestions.length)} rutin önerisi ${cnt(g)} gündür ailenin kararını bekliyor (${andList(x.pendingSuggestions.slice(0, 3).map((s) => q(s.title)))}).` });
   }
@@ -225,14 +235,13 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   if (x.pendingRequest) reminders.push({ text: 'Ailenin seans değişikliği isteği var.' });
   if (x.lastReport && !x.lastReport.seen_at) reminders.push({ text: `${dayMonth(trDay(x.lastReport.created_at))} tarihinde gönderilen rapor henüz açılmadı.` });
   for (const b of active) {
-    if (trDay(b.created_at) >= start && !r.incidents.some((i) => i.behavior_id === b.id)) reminders.push({ text: `${q(b.title)} dönemde eklendi; henüz kayıt yok.` });
+    if (trDay(b.created_at) >= start && !r.incidents.some((i) => i.behavior_id === b.id) && !(r.noneDays ?? []).some((d) => d.behavior_id === b.id)) reminders.push({ text: `${q(b.title)} ${trDay(b.created_at) > end ? 'bugün' : 'dönemde'} eklendi; henüz kayıt yok.` });
   }
 
   // Ayrıntı (§4.6)
-  const details: string[] = [`Ebeveyn ${N} günün ${possLoc(actP)} işlem yaptı; dönemde ${incP.length} olay.`];
+  const details: string[] = [`Ebeveyn ${N} günün ${possLoc(actP)} işlem ${actP ? 'yaptı' : 'yapmadı'}; dönemde ${incP.length} olay.`];
   for (const c of cards.filter((c) => c.kind === 'step')) {
-    const s = r.tasks.find((tt) => tt.title === c.title);
-    if (s) { const A = stepCounts(s.id, start, end); details.push(`${q(c.title)}: ${A.p} planlı günün ${poss(A.a)} onaylı.`); }
+    if (c.taskId) { const A = stepCounts(c.taskId, start, end); details.push(`${q(c.title)}: ${A.p} planlı günün ${poss(A.a)} onaylı.`); }
   }
   const strat = new Map<string, { n: number; pos: number }>();
   for (const i of incP) { const s = (i.strategy ?? '').trim(); if (!s) continue; const v = strat.get(s) ?? { n: 0, pos: 0 }; v.n++; if ((i.response ?? 0) >= 4) v.pos++; strat.set(s, v); }
@@ -241,12 +250,13 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
   if (x.lastReport) details.push(x.lastReport.seen_at ? 'Son gönderilen rapor açıldı.' : 'Son gönderilen rapor açılmadı.');
 
   const when = x.session ? `${longDate(trDay(x.session.starts_at))}, ${new Date(Date.parse(x.session.starts_at) + 3 * 3600e3).toISOString().slice(11, 16)}` : null;
-  const per = done ? `son seanstan (${dayMonth(trDay(done.starts_at))}) bu yana ${N} gün, önceki ${N} günle` : `son ${N} gün, önceki ${N} günle`;
+  const per = done && clamped ? `son ${N} gün (${dayMonth(start)} – ${dayMonth(end)}), önceki ${N} günle`
+    : done ? `son seanstan (${dayMonth(trDay(done.starts_at))}) bu yana ${N} gün, önceki ${N} günle` : `son ${N} gün, önceki ${N} günle`;
   return {
     title: `Hazırlık${when ? ` · ${when}` : ''}`, start, end, days: N, prevStart, prevEnd,
     look: empty ? [] : look, ask: empty ? [] : cards.map((c) => ({ text: c.question, after: c.after, title: c.title })),
     cards: empty ? [] : cards, rows: empty ? [] : rows, others,
-    note: `Dönem: ${per}. Yön: oranda en az 5 yüzde puan, sayıda ve sürede en az %20 fark. Az veri: oranda ${numCase('5', 'abl')} az planlı gün, sayıda iki dönemin toplamı ${numCase('10', 'abl')} az, sürede dönem başına ${numCase('3', 'abl')} az olay.`,
+    note: `Dönem: ${per}. Yön: oranda en az 5 yüzde puan, hedef davranışta en az %30 fark (sayıda ayrıca rastlantı sınaması). Az veri: oranda ${numCase('5', 'abl')} az planlı gün, sayıda iki dönemin toplamı ${numCase('10', 'abl')} az, sürede dönem başına ${numCase('3', 'abl')} az olay.`,
     reminders, details, footer: 'Aileye gitmez. Grafikler ve 12 haftalık seyir: danışan › Rapor › Davranış trendi.', empty,
   };
 }

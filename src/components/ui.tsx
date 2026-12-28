@@ -19,22 +19,25 @@ export const Label = ({ children }: { children: string }) => (
 const WEB_NO_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 // `inset`: beyaz kartın içindeki alan (gri dolgu); verilmezse gri sayfanın üstündeki beyaz alan.
-export function Input({ secure, inset, ...props }: TextInputProps & { secure?: boolean; inset?: boolean }) {
+export function Input({ secure, inset, inputRef, ...props }: TextInputProps & { secure?: boolean; inset?: boolean; inputRef?: React.Ref<TextInput> }) {
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
   return (
     // Odak: tarayıcının köşeli çerçevesi yerine alanın kendi çerçevesi koyulaşır (yuvarlak köşeyle uyumlu)
     <View style={[styles.inputWrap, inset && { backgroundColor: colors.inset }, focused && { borderColor: colors.ink }]}>
       <TextInput
+        ref={inputRef}
         {...props}
+        accessibilityLabel={props.accessibilityLabel ?? props.placeholder}
         onFocus={(e) => { setFocused(true); props.onFocus?.(e); }}
         onBlur={(e) => { setFocused(false); props.onBlur?.(e); }}
         secureTextEntry={secure && hidden}
         placeholderTextColor={colors.muted}
-        style={[styles.input, WEB_NO_OUTLINE]}
+        // çok satırlı alan boşken yer tutucunun iki satırı kadar, ilk harfte tek satıra inip sayfayı zıplatmasın
+        style={[styles.input, props.multiline && { minHeight: 76, textAlignVertical: 'top' }, WEB_NO_OUTLINE]}
       />
       {secure && (
-        <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
+        <Pressable accessibilityRole="button" onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>
           <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.muted} />
         </Pressable>
       )}
@@ -47,7 +50,7 @@ export function Cta({ label, onPress, busy, disabled, style, testID }: {
 }) {
   return (
     <Pressable style={[styles.cta, busy && { opacity: 0.7 }, disabled && { opacity: 0.4 }, style]} onPress={() => { tap(); onPress(); }}
-      disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }} testID={testID}>
+      disabled={busy || disabled} accessibilityRole="button" aria-disabled={!!(busy || disabled)} testID={testID}>
       {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>{label}</Text>}
     </Pressable>
   );
@@ -56,7 +59,7 @@ export function Cta({ label, onPress, busy, disabled, style, testID }: {
 // İkincil düğme: ana düğmeyle aynı yükseklik, beyaz zemin, lacivert çerçeve (yan yana iki düğme eşit genişlikte)
 export function Second({ label, onPress, busy, disabled }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean }) {
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} disabled={busy || disabled} accessibilityRole="button" accessibilityState={{ disabled: !!(busy || disabled) }}
+    <Pressable onPress={() => { tap(); onPress(); }} disabled={busy || disabled} accessibilityRole="button" aria-disabled={!!(busy || disabled)}
       style={({ pressed }) => [styles.second, (disabled && !busy) && { opacity: 0.45 }, pressed && { opacity: 0.8 }]}>
       {busy ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.secondText} numberOfLines={1}>{label}</Text>}
     </Pressable>
@@ -65,7 +68,7 @@ export function Second({ label, onPress, busy, disabled }: { label: string; onPr
 
 export function LinkText({ children, onPress }: { children: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 6 }}>
+    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 6 }}>
       <Text style={styles.link}>{children}</Text>
     </Pressable>
   );
@@ -80,13 +83,24 @@ export function Notice({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; t
   );
 }
 
+// Okunamayan veri "yok" gibi görünmesin: boş durum yerine bu satır çizilir
+export function ReadError({ text, onRetry }: { text: string; onRetry: () => void }) {
+  return (
+    <View style={[styles.notice, { flexWrap: 'wrap' }]} accessibilityLiveRegion="polite">
+      <Ionicons name="alert-circle-outline" size={22} color={colors.navy} />
+      <Text style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160, fontSize: 13, color: colors.navy, lineHeight: 19 }}>{text}</Text>
+      <SmallButton label="Yeniden dene" onPress={onRetry} />
+    </View>
+  );
+}
+
 export function Segmented<T extends string>({
   options, value, onChange,
 }: { options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
     <View style={styles.seg}>
       {options.map((o) => (
-        <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} style={[styles.segItem, value === o.id && styles.segActive]}>
+        <Pressable accessibilityRole="radio" aria-checked={value === o.id} key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} style={[styles.segItem, value === o.id && styles.segActive]}>
           <Text style={{ fontSize: 13, fontWeight: value === o.id ? '700' : '500', color: value === o.id ? colors.navy : colors.muted }}>
             {o.label}
           </Text>
@@ -96,12 +110,13 @@ export function Segmented<T extends string>({
   );
 }
 
-// ParentApp ile aynı açma/kapama düğmesi
+// ParentApp ile aynı açma/kapama düğmesi. `label` zorunlu: yanındaki yazı ayrı durur, adsız anahtar ekran okuyucuda yalnız "açık / kapalı" okunur.
 export function Toggle({ value, onChange, disabled, label, testID }: {
-  value: boolean; onChange: (v: boolean) => void; disabled?: boolean; label?: string; testID?: string;
+  value: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string; testID?: string;
 }) {
   return (
     <Pressable
+      hitSlop={8}
       onPress={() => { tick(); onChange(!value); }}
       disabled={disabled}
       accessibilityRole="switch"
@@ -130,7 +145,7 @@ export function IconButton({ name, onPress, label, size = 20 }: {
   name: keyof typeof Ionicons.glyphMap; onPress?: (e: GestureResponderEvent) => void; label: string; size?: number;
 }) {
   return (
-    <Pressable onPress={onPress && ((e) => { tap(); onPress(e); })} accessibilityLabel={label} hitSlop={8} style={styles.iconBtn}>
+    <Pressable accessibilityRole="button" onPress={onPress && ((e) => { tap(); onPress(e); })} accessibilityLabel={label} hitSlop={8} style={styles.iconBtn}>
       <Ionicons name={name} size={size} color={colors.navy} />
     </Pressable>
   );
@@ -147,7 +162,7 @@ export function ChipBar<T extends string>({ options, value, onChange, inset = 0 
       {options.map((o) => {
         const on = o.id === value;
         return (
-          <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
+          <Pressable key={o.id} onPress={() => { if (o.id !== value) tick(); onChange(o.id); }} accessibilityRole="tab" aria-selected={on}
             style={[styles.chip, on && { ...glass.ink, backgroundColor: colors.navy, borderColor: colors.navy }]}>
             {o.icon && <Ionicons name={o.icon} size={16} color={on ? colors.onInk : colors.navy} />}
             <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', color: on ? colors.onInk : colors.navy }}>{o.label}</Text>
@@ -175,8 +190,8 @@ export function InfoText({ text, detail, small }: { text: string; detail: string
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <Text style={[styles.infoText, small && styles.infoSmall]}>{text}</Text>
-        <Pressable onPress={() => setOpen((v) => !v)} hitSlop={10} accessibilityRole="button"
-          accessibilityLabel={open ? 'Açıklamayı kapat' : 'Nasıl çalışır?'} accessibilityState={{ expanded: open }}>
+        <Pressable onPress={() => setOpen((v) => !v)} hitSlop={13} accessibilityRole="button"
+          accessibilityLabel={open ? 'Açıklamayı kapat' : 'Nasıl çalışır?'} aria-expanded={open}>
           <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={small ? 18 : 22} color={colors.navy} />
         </Pressable>
       </View>
@@ -195,10 +210,11 @@ export function InfoText({ text, detail, small }: { text: string; detail: string
 }
 
 // Onay kutusu satırı: önceden işaretli gelmez; metindeki bağlantılar (InlineLink) kutuyu değiştirmez
-export function CheckRow({ checked, onToggle, children, small }: { checked: boolean; onToggle: () => void; children: React.ReactNode; small?: boolean }) {
+// `label`: kutunun ekran okuyucudaki adı (kutu yazıdan ayrı bir düğmedir; adsız kalırsa yalnız "onay kutusu" okunur)
+export function CheckRow({ checked, onToggle, children, small, label }: { checked: boolean; onToggle: () => void; children: React.ReactNode; small?: boolean; label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: small ? 8 : 10 }}>
-      <Pressable onPress={onToggle} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+      <Pressable onPress={onToggle} hitSlop={12} accessibilityRole="checkbox" aria-checked={checked} accessibilityLabel={label}>
         <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={small ? 18 : 22} color={checked ? colors.navy : colors.muted} />
       </Pressable>
       <Text style={[styles.checkText, small && styles.checkSmall]} onPress={onToggle}>{children}</Text>

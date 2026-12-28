@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, KeyboardAvoidingV
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass, pageBg } from '../theme';
+import { isHiddenEmail } from '../lib/platformRules';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
 import * as Linking from 'expo-linking';
 import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
@@ -12,6 +13,9 @@ import { signupVersions, openLegal } from '../lib/legal';
 import { useSocialOn } from '../lib/googleAuth';
 import AppleButton from '../components/AppleButton';
 import { googleName } from '../lib/accountKind';
+import { useLive } from '../lib/useLive';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
+import { useFieldChain } from '../lib/fieldChain';
 import Svg, { Path } from 'react-native-svg';
 
 const MIN_PASSWORD = 8;
@@ -26,14 +30,15 @@ type Go = (r: AuthRoute, email?: string) => void;
 function Layout({ title, subtitle, onBack, children }: {
   title: string; subtitle?: string; onBack?: () => void; children: React.ReactNode;
 }) {
+  const pageBottom = usePageBottom(24);
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scroll, pageBottom]} keyboardShouldPersistTaps="handled">
           <View style={styles.column}>
             <View style={{ height: 44, justifyContent: 'center' }}>
               {onBack && (
-                <Pressable onPress={onBack} accessibilityLabel="Geri" hitSlop={8} style={styles.back}>
+                <Pressable accessibilityRole="button" onPress={onBack} accessibilityLabel="Geri" hitSlop={8} style={styles.back}>
                   <Ionicons name="chevron-back" size={20} color={colors.ink} />
                 </Pressable>
               )}
@@ -101,25 +106,27 @@ function GoogleMark() {
 
 // Boş ya da Apple'ın gizlediği adres kişiye bir şey anlatmaz
 const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }) => {
-  const who = !email || /@privaterelay\.appleid\.com$/i.test(email) ? 'Seçtiğin hesap' : email;
+  const who = !email || isHiddenEmail(email) ? 'Seçtiğin hesap' : email;
   return kind === 'parent'
     ? `${who} Moyo'da ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Moyo Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
     : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@moyoapp.com.tr adresine yaz.`;
 };
 
 export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
+  const field = useFieldChain();
   const { signIn, resendConfirmation, socialNote } = useAuth();
-  const [email, setEmail] = useState(initialEmail);
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [email, setEmail, emailNow] = useLive(initialEmail);
+  const [password, setPassword, passwordNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
 
   const submit = async () => {
-    if (busy) return;   // Enter'a art arda basış ikinci istek göndermesin
-    if (!isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
-    if (!password) return Alert.alert('Şifreni yaz.');
+    if (busyNow()) return;   // Enter'a art arda basış ikinci istek göndermesin
+    const [mail, pass] = [emailNow(), passwordNow()];
+    if (!isEmail(mail)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
+    if (!pass) return Alert.alert('Şifreni yaz.');
     setBusy(true);
     try {
-      await signIn(email, password);
+      await signIn(mail, pass);
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === 'no_clinician_account') {
@@ -129,7 +136,7 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
           { text: 'Vazgeç', style: 'cancel' },
           {
             text: 'Tekrar gönder',
-            onPress: () => resendConfirmation(email)
+            onPress: () => resendConfirmation(mail)
               .then(() => Alert.alert('Gönderildi', 'Doğrulama bağlantısını tekrar gönderdik.'))
               .catch((err) => Alert.alert('Gönderilemedi', authErrorText(err))),
           },
@@ -145,11 +152,11 @@ export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: 
   return (
     <Layout title="Uzman girişi" subtitle="Danışanlarının paylaşılan gözlemlerine kaldığın yerden devam et.">
       {!!socialNote && socialNote.kind !== 'open' && <Notice icon="information-circle-outline" text={accountNote(socialNote)} />}
-      <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
+      <Input {...field(0)} value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
         autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Input value={password} onChangeText={setPassword} placeholder="Şifre" secure
-        autoComplete="current-password" textContentType="password" onSubmitEditing={submit} />
-      <Pressable onPress={() => go('forgot', email)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+        autoComplete="current-password" textContentType="password" {...field(1, submit)} />
+      <Pressable accessibilityRole="button" onPress={() => go('forgot', email)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
         <Text style={styles.small}>Şifremi unuttum</Text>
       </Pressable>
       <Cta label="Giriş yap" onPress={submit} busy={busy} />
@@ -175,17 +182,18 @@ type Practice = 'solo' | 'clinic';
 export function SignUpScreen({ go, initialJoin = false, noAccount = false, google = false }: {
   go: Go; initialJoin?: boolean; noAccount?: boolean; google?: boolean;   // google: oturum Google'dan geldi, e-posta ve şifre sorulmaz
 }) {
+  const field = useFieldChain();
   const { signUp, resendConfirmation, completeGoogle, session } = useAuth();
   // Ekip koduyla kayıt kalktı (ortak akislar.md 21): uzman kendi hesabını açar, kliniğe kişisel kodunu verir
   const join = false;
-  const [name, setName] = useState(() => (google ? googleName(session?.user.user_metadata) : ''));
-  const [title, setTitle] = useState('');
-  const [clinicName, setClinicName] = useState('');
+  const [name, setName, nameNow] = useLive(() => (google ? googleName(session?.user.user_metadata) : ''));
+  const [title, setTitle, titleNow] = useLive('');
+  const [clinicName, setClinicName, clinicNameNow] = useLive('');
   const [practice, setPractice] = useState<Practice>('solo');
-  const [teamCode, setTeamCode] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [teamCode, setTeamCode, teamCodeNow] = useLive('');
+  const [email, setEmail, emailNow] = useLive('');
+  const [password, setPassword, passwordNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
   const [sentTo, setSentTo] = useState<string | undefined>();
   // Yasal metinler yayındaysa sözleşme kutusu (hukuk/50 bölüm 1.2); değilse eski kayıt (kutusuz)
   const [legal, setLegal] = useState<Record<string, string> | null | undefined>(undefined);
@@ -196,7 +204,8 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
   useEffect(() => { if (given) setName((n) => n || given); }, [given]);
 
   const submit = async () => {
-    if (busy) return;
+    if (busyNow()) return;
+    const v = { name: nameNow(), title: titleNow(), clinicName: clinicNameNow(), teamCode: teamCodeNow(), email: emailNow(), password: passwordNow() };
     // İlk okuma bağlantı yüzünden boş döndüyse burada yeniden okunur; yoksa "yeniden dene" hiçbir zaman işe yaramaz
     let versions = legal;
     if (!versions) {
@@ -209,20 +218,20 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
     }
     // Google / Apple ile kayıtta sözleşme okunamadıysa hesap onaysız açılmaz
     if (google && !versions) return Alert.alert('Sözleşme yüklenemedi', 'Bağlantını kontrol edip yeniden dene.');
-    if (!name.trim()) return Alert.alert('Adını yaz.');
-    if (join && ![6, 8].includes(teamCode.trim().length)) return Alert.alert('Ekip kodu 8 karakterdir.');
-    if (!join && practice === 'clinic' && !clinicName.trim()) return Alert.alert('Kliniğinin adını yaz.');
-    if (!google && !isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
-    if (!google && password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
+    if (!v.name.trim()) return Alert.alert('Adını yaz.');
+    if (join && ![6, 8].includes(v.teamCode.trim().length)) return Alert.alert('Ekip kodu 8 karakterdir.');
+    if (!join && practice === 'clinic' && !v.clinicName.trim()) return Alert.alert('Kliniğinin adını yaz.');
+    if (!google && !isEmail(v.email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
+    if (!google && v.password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
     setBusy(true);
     try {
-      if (google) return await completeGoogle({ name, title, practice, clinicName, legal: versions ?? undefined });
+      if (google) return await completeGoogle({ name: v.name, title: v.title, practice, clinicName: v.clinicName, legal: versions ?? undefined });
       const { needsConfirmation } = await signUp({
-        email, password, name, title, teamCode: join ? teamCode : '', practice, legal: versions ?? undefined,
+        email: v.email, password: v.password, name: v.name, title: v.title, teamCode: join ? v.teamCode : '', practice, legal: versions ?? undefined,
         // Bireysel uzmanın çalışma alanı kendi adıyla açılır; ailelere ve raporda uzmanın adı görünür
-        clinicName: join ? '' : practice === 'solo' ? name.trim() : clinicName.trim(),
+        clinicName: join ? '' : practice === 'solo' ? v.name.trim() : v.clinicName.trim(),
       });
-      if (needsConfirmation) setSentTo(email.trim());
+      if (needsConfirmation) setSentTo(v.email.trim());
     } catch (e) {
       Alert.alert('Kayıt olunamadı', authErrorText(e));
     } finally {
@@ -255,24 +264,24 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
       {noAccount && <Notice icon="person-add-outline" text="Bu e-postayla bir uzman hesabı bulunamadı. Aşağıdan yeni hesabını aç." />}
       {initialJoin && <Notice icon="people-outline" text="Kliniğin ekibine katılmak için önce kendi hesabını aç. Sonra Hesap › Kişisel kodun'u klinik sahibine ver; seni eklediğinde onay sana gelir." />}
       {join && (
-        <Input value={teamCode} onChangeText={(t) => setTeamCode(t.toUpperCase())} placeholder="Kod (klinik sahibinden, 8 karakter)"
+        <Input {...field(0)} value={teamCode} onChangeText={(t) => setTeamCode(t.toUpperCase())} placeholder="Kod (klinik sahibinden, 8 karakter)"
           autoCapitalize="characters" autoCorrect={false} maxLength={8} />
       )}
-      <Input value={name} onChangeText={setName} placeholder="Adın soyadın" autoComplete="name" textContentType="name" />
-      <Input value={title} onChangeText={setTitle} placeholder="Unvanın (ör. Klinik Psikolog)" />
-      {clinic && <Input value={clinicName} onChangeText={setClinicName} placeholder="Kliniğinin adı" />}
+      <Input {...field(1)} value={name} onChangeText={setName} placeholder="Adın soyadın" autoComplete="name" textContentType="name" autoCapitalize="words" autoCorrect={false} />
+      <Input {...(google && !clinic ? field(2, null) : field(2))} value={title} onChangeText={setTitle} placeholder="Unvanın (ör. Klinik Psikolog)" />
+      {clinic && <Input {...(google ? field(3, null) : field(3))} value={clinicName} onChangeText={setClinicName} placeholder="Kliniğinin adı" autoCapitalize="words" autoCorrect={false} />}
       {!google && (
         <>
-          <Input value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
+          <Input {...field(4)} value={email} onChangeText={setEmail} placeholder="E-posta" keyboardType="email-address"
             autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
           <Input value={password} onChangeText={setPassword} placeholder={`Şifre (en az ${MIN_PASSWORD} karakter)`} secure
-            autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
+            autoComplete="new-password" textContentType="newPassword" {...field(5, submit)} />
         </>
       )}
       {/* Tek kısa satır (kullanıcı kararı 28 Ekim 2026): kutu yalnız sözleşmeler için; aydınlatma ve gizlilik bilgilendirmedir */}
       {!!legal && (
         <View style={{ marginTop: 2 }}>
-          <CheckRow small checked={agree} onToggle={() => setAgree((a) => !a)}>
+          <CheckRow small label="Hizmet Sözleşmesi ve Veri İşleme Eki'ni kabul ediyorum" checked={agree} onToggle={() => setAgree((a) => !a)}>
             <InlineLink onPress={() => openLegal('sozlesme-uzman', legal['sozlesme-uzman'])}>Hizmet Sözleşmesi</InlineLink>
             {' ve '}
             <InlineLink onPress={() => openLegal('veri-isleme-eki', legal['veri-isleme-eki'])}>Veri İşleme Eki</InlineLink>
@@ -301,16 +310,17 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
 
 export function ForgotPasswordScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
   const { sendPasswordReset } = useAuth();
-  const [email, setEmail] = useState(initialEmail);
-  const [busy, setBusy] = useState(false);
+  const [email, setEmail, emailNow] = useLive(initialEmail);
+  const [busy, setBusy, busyNow] = useLive(false);
   const [sent, setSent] = useState(false);
 
   const submit = async () => {
-    if (busy) return;
-    if (!isEmail(email)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
+    if (busyNow()) return;
+    const mail = emailNow();
+    if (!isEmail(mail)) return Alert.alert('Geçerli bir e-posta adresi yaz.');
     setBusy(true);
     try {
-      await sendPasswordReset(email);
+      await sendPasswordReset(mail);
       setSent(true);
     } catch (e) {
       Alert.alert('Gönderilemedi', authErrorText(e));
@@ -337,20 +347,22 @@ export function ForgotPasswordScreen({ go, initialEmail = '' }: { go: Go; initia
 /* ---------- Yeni şifre (e-postadaki bağlantıdan gelinir) ---------- */
 
 export function NewPasswordScreen() {
+  const field = useFieldChain();
   const { updatePassword, signOut, session, recovery, cancelPasswordChange } = useAuth();
   // Girişteki "şifren güvenli değil" önerisinden gelindi: geri düğmesi vazgeçer, oturum açık kalır (bağlantıdan gelişte çıkış yapar)
   const voluntary = !recovery;
-  const [password, setPassword] = useState('');
-  const [again, setAgain] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [password, setPassword, passwordNow] = useLive('');
+  const [again, setAgain, againNow] = useLive('');
+  const [busy, setBusy, busyNow] = useLive(false);
 
   const submit = async () => {
-    if (busy) return;
-    if (password.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
-    if (password !== again) return Alert.alert('Şifreler aynı değil.');
+    if (busyNow()) return;
+    const pass = passwordNow();
+    if (pass.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
+    if (pass !== againNow()) return Alert.alert('Şifreler aynı değil.');
     setBusy(true);
     try {
-      await updatePassword(password);
+      await updatePassword(pass);
       Alert.alert('Şifren güncellendi');
     } catch (e) {
       Alert.alert('Şifre güncellenemedi', authErrorText(e));
@@ -363,10 +375,10 @@ export function NewPasswordScreen() {
     <Layout title="Yeni şifre belirle"
       subtitle={`${session?.user.email ?? 'Hesabın'} için yeni bir şifre seç.${voluntary ? '' : ' Bu e-posta senin değilse geri dön.'}`}
       onBack={voluntary ? cancelPasswordChange : signOut}>
-      <Input value={password} onChangeText={setPassword} placeholder={`Yeni şifre (en az ${MIN_PASSWORD} karakter)`} secure
+      <Input {...field(0)} value={password} onChangeText={setPassword} placeholder={`Yeni şifre (en az ${MIN_PASSWORD} karakter)`} secure
         autoComplete="new-password" textContentType="newPassword" />
       <Input value={again} onChangeText={setAgain} placeholder="Yeni şifre (tekrar)" secure
-        autoComplete="new-password" textContentType="newPassword" onSubmitEditing={submit} />
+        autoComplete="new-password" textContentType="newPassword" {...field(1, submit)} />
       <Cta label="Şifreyi kaydet" onPress={submit} busy={busy} />
     </Layout>
   );

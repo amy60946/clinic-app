@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { inColumn } from '../../lib/pageEdges';
 import { colors, radius, shadow, Difficulty, difficultyMeta, MAX_TASK_COINS, glass, pageBg } from '../../theme';
 import { IconButton, Segmented, Toggle, Label } from '../../components/ui';
 import DateField from '../../components/DateField';
@@ -12,6 +13,8 @@ import { DAY_SHORT, fromISO, todayISO } from '../../dates';
 import type { Suggestion, SuggestionInput, RepeatKind } from '../../lib/clinic';
 import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
+import { upperTr } from '../../lib/trCase';
+import { currentProps } from '../../lib/a11y';
 
 // Uzmanın görev önerisi: ParentApp "Görev Oluştur" (şablon seçimi) + "Görev ayrıntıları" ekranlarının birebir aynısı.
 // Ebeveyn kabul edince ParentApp görevi bu alanlarla açar (ortak/sozlesme/akislar.md 5.4).
@@ -44,6 +47,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
   childName: string; editing?: Suggestion; picked: Template[]; custom: boolean;
   onBack: () => void; onClose: () => void; onSubmit: (list: SuggestionInput[]) => Promise<void>; onWithdraw?: () => void;
 }) {
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const initialDifficulty: Difficulty = editing?.difficulty ?? picked[0]?.difficulty ?? 'easy';
   const [title, setTitle] = useState(editing?.title ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
@@ -120,25 +124,28 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
       </View>
 
       {isPast && (
+        <View style={inColumn(720)}>
         <View style={styles.banner}>
           <Ionicons name="information-circle" size={18} color={colors.medium.fg} />
           <Text style={{ flex: 1, fontSize: 13, color: colors.medium.fg }}>Geçmiş bir gün seçtiniz; ebeveyn kabul ederse adım o gün başlar.</Text>
         </View>
+        </View>
       )}
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140 }} keyboardShouldPersistTaps="handled"
+      <ScrollView keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+        <View style={{ ...inColumn(720), padding: 20, paddingBottom: 140 }}>
         {canTitle ? (
           <>
             <Label>Adımın adı</Label>
-            <TextInput value={title} onChangeText={setTitle} placeholder="Örn. Çantanı hazırla" placeholderTextColor={colors.muted}
+            <TextInput accessibilityLabel="Adımın adı" value={title} onChangeText={setTitle} placeholder="Örn. Çantanı hazırla" placeholderTextColor={colors.muted}
               style={styles.input} maxLength={120} />
             <Label>Kategori</Label>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {categories.map((c) => {
                 const on = category === c.id;
                 return (
-                  <Pressable key={c.id} onPress={() => setCategory(c.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                  <Pressable key={c.id} onPress={() => setCategory(c.id)} accessibilityRole="radio" aria-checked={on}
                     style={[styles.catChip, on && { ...glass.ink, backgroundColor: colors.ink }]}>
                     <Text style={{ fontSize: 13, color: on ? colors.onInk : colors.text, fontWeight: on ? '700' : '500' }}>{c.emoji}  {c.label}</Text>
                   </Pressable>
@@ -159,15 +166,15 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
         )}
 
         <Label>Açıklama (isteğe bağlı)</Label>
-        <TextInput value={description} onChangeText={setDescription} multiline maxLength={1000}
-          placeholder="Çocuğa kısa bir ipucu yazın" placeholderTextColor={colors.muted}
+        <TextInput accessibilityLabel="Açıklama (isteğe bağlı)" value={description} onChangeText={setDescription} multiline maxLength={1000}
+          placeholder="Çocuğa kısa bir ipucu yaz" placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 76, textAlignVertical: 'top' }]} />
 
         <Label>Çocuk ve ödül</Label>
         <View style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 10, ...glass.card }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={styles.initial}>
-              <Text style={{ fontWeight: '700', color: colors.text }}>{(childName || '?').slice(0, 1).toLocaleUpperCase('tr-TR')}</Text>
+              <Text style={{ fontWeight: '700', color: colors.text }}>{upperTr((childName || '?').slice(0, 1))}</Text>
             </View>
             <Text style={{ flex: 1, fontSize: 15, fontWeight: '600', color: colors.text }}>{childName}</Text>
           </View>
@@ -246,29 +253,30 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
             <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>İnceleme gerekli</Text>
             <Text style={styles.sub}>Kapalıysa tamamlanınca otomatik onaylanır</Text>
           </View>
-          <Toggle value={requiresReview} onChange={setRequiresReview} />
+          <Toggle label="İnceleme gerekli" value={requiresReview} onChange={setRequiresReview} />
         </View>
 
         <Label>Ebeveyne not (isteğe bağlı)</Label>
-        <TextInput value={note} onChangeText={setNote} multiline maxLength={300}
+        <TextInput accessibilityLabel="Ebeveyne not (isteğe bağlı)" value={note} onChangeText={setNote} multiline maxLength={300}
           placeholder="Neden bu sorumluluk, ebeveyn nasıl desteklesin?" placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 64, textAlignVertical: 'top' }]} />
         <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; ekleyip eklememek ve ayarları değiştirmek ebeveynin kararıdır.</Text>
 
         {editing && onWithdraw && (
-          <Pressable onPress={onWithdraw} style={{ marginTop: 32, alignItems: 'center', padding: 12 }}>
+          <Pressable accessibilityRole="button" onPress={onWithdraw} style={{ marginTop: 32, alignItems: 'center', padding: 12 }}>
             <Text style={{ color: colors.danger, fontWeight: '600' }}>Öneriyi geri çek</Text>
           </Pressable>
         )}
+        </View>
       </ScrollView>
 
-      <View style={styles.bottom}>
+      </View>
+      <View style={[styles.bottom, { paddingBottom: 12 + Math.max(bottomInset, 12) }]}>
         <Pressable style={[styles.cta, busy && { opacity: 0.7 }]} onPress={() => { tap(); submit(); }} disabled={busy} accessibilityRole="button">
           {busy ? <ActivityIndicator color={colors.onInk} /> : (
             <Text style={styles.ctaText}>{editing ? 'Kaydet' : picked.length > 1 ? `Önerileri gönder · ${picked.length}` : 'Öneriyi gönder'}</Text>
           )}
         </Pressable>
-      </View>
       </View>
     </SafeAreaView>
   );
@@ -276,7 +284,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
 
 function DayDot({ label, on, onPress, size }: { label: string; on: boolean; onPress: () => void; size: number }) {
   return (
-    <Pressable onPress={onPress} accessibilityLabel={label} accessibilityState={{ selected: on }}
+    <Pressable accessibilityRole="button" onPress={onPress} accessibilityLabel={label} {...currentProps(on)}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', ...(on ? glass.ink : glass.control), backgroundColor: on ? colors.ink : colors.inset }}>
       <Text style={{ fontSize: label.length > 2 ? 11 : 13, fontWeight: '700', color: on ? colors.onInk : colors.text }}>{label}</Text>
     </Pressable>
@@ -296,13 +304,12 @@ export function repeatSummary(kind: RepeatKind, days: number[]) {
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
   // geniş ekranda (web, iPad "Web görünümü") alanlar bütün pencereye yayılmasın: Öner sayfasıyla aynı sütun
-  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
+  column: { flex: 1 },
+  top: { ...inColumn(720), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   topTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46, ...glass.card },
   catChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.card, ...shadow.card },
   skillHint: { fontSize: 12, color: colors.muted, marginTop: 8 },
-  bottomPick: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, ...shadow.sheet, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.medium.bg, marginHorizontal: 20, marginTop: 12, padding: 12, borderRadius: radius.sm },
   input: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, fontSize: 15, color: colors.text, ...glass.card },
   initial: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
@@ -312,7 +319,7 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
   sub: { fontSize: 12, color: colors.muted, marginTop: 6, marginBottom: 6 },
   switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...glass.card },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28 },
-  cta: { height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.fadeBg, paddingHorizontal: 20, paddingTop: 10 },
+  cta: { width: '100%', maxWidth: 680, alignSelf: 'center', height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

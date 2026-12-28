@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name           = 'AcikKoyuKatman'
   s.version        = '1.0.0'
-  s.summary        = 'Degrade ve gölge renkleri uygulamanın seçtiği görünümle çözülür'
+  s.summary        = 'React Native yamaları: degrade ve gölge renkleri, yazarken harf kaybı'
   s.author         = 'Moyo'
   s.homepage       = 'https://moyoapp.com.tr'
   s.license        = 'MIT'

@@ -7,6 +7,7 @@ import { IconButton, Notice } from '../../components/ui';
 import { LegalDoc, legalDocuments, openLegal, isNotice } from '../../lib/legal';
 import { KvkkBody } from './KvkkSheet';
 import { Modal } from '../../components/KeyboardSpace';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -31,13 +32,14 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
   if (view === 'kvkk') return <KvkkBody email={email} onBack={() => setView('docs')} />;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.header}>
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Yasal ve gizlilik</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 40, gap: 16 }}>
           {failed ? <Notice icon="alert-circle-outline" text="Yasal metinler yüklenemedi. İnternet bağlantını kontrol et." />
             : docs === undefined ? <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />
             : docs === null || docs.length === 0 ? <Notice icon="time-outline" text="Yasal metinler henüz yayında değil." />
@@ -70,6 +72,8 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
               <Ionicons name="chevron-forward" size={18} color={colors.faint} />
             </Pressable>
           </View>
+          <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -78,8 +82,8 @@ function Body({ onClose, email, initial }: { onClose: () => void; email: string;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   list: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },

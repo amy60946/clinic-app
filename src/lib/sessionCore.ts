@@ -1,6 +1,7 @@
 // Seans planlama: saf yardımcılar (sunucusuz; testleri tests/sessions.test.mjs). Sözleşme: ortak sozlesme/veritabani.md 29,
 // durumlar.md P18, akislar.md 20. Saatler Türkiye saatiyle gösterilir (Europe/Istanbul, UTC+3, yaz saati yok).
 import { observations, instances, addDays as addDay, type Task, type Completion, type AbcEvent } from './metrics.ts';
+import { byText } from './trCase.ts';
 
 export type SessionStatus = 'planned' | 'done' | 'no_show' | 'late_cancel' | 'cancelled' | 'postponed' | 'offered';
 export type SessionKind = 'individual' | 'family' | 'parent' | 'group' | 'intake' | 'other';
@@ -101,7 +102,7 @@ export const minToHhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2
 /* ---------- Gün düzeni: çakışan seanslar yan yana sütunlara ---------- */
 export type Placed<T> = { item: T; top: number; height: number; col: number; cols: number };
 export function layoutDay<T extends { starts_at: string; duration_min: number }>(items: T[], fromMin: number, pxPerMin: number, minHeight = 26): Placed<T>[] {
-  const sorted = [...items].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || b.duration_min - a.duration_min);
+  const sorted = [...items].sort((a, b) => byText(a.starts_at, b.starts_at) || b.duration_min - a.duration_min);
   const out: Placed<T>[] = [];
   let group: Placed<T>[] = [], groupEnd = -1, colsEnd: number[] = [];
   const flush = () => { const n = colsEnd.length || 1; group.forEach((p) => { p.cols = n; }); group = []; colsEnd = []; };
@@ -123,10 +124,12 @@ export function layoutDay<T extends { starts_at: string; duration_min: number }>
 export const canMarkDone = (startsAt: string, now: Date) => Date.parse(startsAt) <= now.getTime() + 30 * 60e3;
 
 // Notu bekleyen: son 14 günde yapılmış, kaydı olmayan ya da üç alanı da boş seans (danışanlı)
-export function noteDue(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date, days = 14): Session[] {
+// `records` null: kayıtlar okunamadı; "notu bekliyor" denmez (okunamayan not "yazılmamış" sayılmaz)
+export function noteDue(sessions: Session[], records: Record<string, SessionRecord | undefined> | null, now: Date, days = 14): Session[] {
+  if (!records) return [];
   const from = now.getTime() - days * 864e5;
   return sessions.filter((s) => s.status === 'done' && s.link_id && Date.parse(s.starts_at) >= from && Date.parse(s.starts_at) <= now.getTime()
-    && !hasNote(records[s.id])).sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+    && !hasNote(records[s.id])).sort((a, b) => byText(b.starts_at, a.starts_at));
 }
 export const hasNote = (r: SessionRecord | undefined) => !!r && !!(r.observation || r.worked || r.next_step);
 
@@ -134,17 +137,19 @@ export const hasNote = (r: SessionRecord | undefined) => !!r && !!(r.observation
 export function attendance(sessions: Session[], now: Date) {
   const shown = sessions.filter((s) => !isOfferLeftover(s));
   const past = shown.filter((s) => Date.parse(s.starts_at) <= now.getTime());
-  const next = shown.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) > now.getTime()).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] ?? null;
+  const next = shown.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) > now.getTime()).sort((a, b) => byText(a.starts_at, b.starts_at))[0] ?? null;
   return { done: past.filter((s) => s.status === 'done').length, missed: past.filter((s) => isMissed(s.status)).length, next };
 }
 
 // Danışan › Seanslar › Yaklaşan seanslar (kullanıcı geri bildirimi 7 Aralık 2026): önce yalnız bu ayın (Türkiye saati) seansları,
 // kalanı "Dahasını göster" ile. Bu ay seans yoksa en yakın tek seans görünür. Liste başlangıç saatine göre artan sıralı verilir.
-export function splitThisMonth<T>(upcoming: T[], startOf: (x: T) => string, now: Date): { shown: T[]; more: T[] } {
+// must: yanıt bekleyen seans (aile yeni saat öneriyor) "Dahasını göster"in altında kalmaz; ona kadar olanlar görünür.
+export function splitThisMonth<T>(upcoming: T[], startOf: (x: T) => string, now: Date, must?: (x: T) => boolean): { shown: T[]; more: T[] } {
   const month = trDay(now.toISOString()).slice(0, 7);
   let n = upcoming.findIndex((x) => trDay(startOf(x)).slice(0, 7) > month);
   if (n === -1) n = upcoming.length;
   if (n === 0 && upcoming.length) n = 1;
+  if (must) upcoming.forEach((x, i) => { if (must(x)) n = Math.max(n, i + 1); });
   return { shown: upcoming.slice(0, n), more: upcoming.slice(n) };
 }
 
@@ -179,7 +184,7 @@ export function prepSummary(target: Pick<Session, 'starts_at' | 'link_id' | 'id'
                             extra: { pending: { title: string }[]; declineTop?: string | null }, now: Date): Prep {
   const day = trDay(target.starts_at);
   const prev = linkSessions.filter((s) => s.id !== target.id && s.status === 'done' && s.starts_at < target.starts_at)
-    .sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
+    .sort((a, b) => byText(b.starts_at, a.starts_at))[0];
   const since = prev ? trDay(prev.starts_at) : addDay(day, -14);
   const lastDay = addDay(trDay(new Date(Math.min(now.getTime(), Date.parse(target.starts_at))).toISOString()), -1);
   const days = Math.max(1, Math.round((Date.parse(`${lastDay}T12:00:00Z`) - Date.parse(`${since}T12:00:00Z`)) / 864e5) + 1);
@@ -187,7 +192,7 @@ export function prepSummary(target: Pick<Session, 'starts_at' | 'link_id' | 'id'
   const prevFrom = addDay(since, -days), prevTo = addDay(since, -1);
   const before = observations(data.tasks, data.completions, prevFrom, prevTo);
   const abc = data.abc.filter((e) => { const d = trDay(e.occurred_at); return d >= since && d <= lastDay; })
-    .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+    .sort((a, b) => byText(b.occurred_at, a.occurred_at));
   const agenda: AgendaItem[] = [];
   if (cur.declined > 0) agenda.push({ text: `"Yapamam" ${cur.declined} kez${extra.declineTop ? ` · en sık: ${extra.declineTop}` : ''}`, done: false, source: 'Ev rutinleri' });
   if (cur.rate !== null && before.rate !== null && cur.rate < before.rate - 10) agenda.push({ text: `Rutin oranı düştü: %${before.rate} → %${cur.rate}`, done: false, source: 'Ev rutinleri' });
@@ -216,10 +221,10 @@ export function prepTasks(data: { tasks: Task[]; completions: Completion[] }, fr
 // Danışan sayfasındaki "Sıradaki seans" şeridi (30112026, Moyo Mercek: 5.b A): planlı sıradaki seans, yapılmış seans sayısı,
 // son 14 günde notu bekleyen yapılmış seans. Ertelenen ve teklif kalıntısı sayılmaz.
 export type StripSummary = { next: Session | null; past: number; due: number };
-export function stripSummary(sessions: Session[], records: Record<string, SessionRecord | undefined>, now: Date): StripSummary {
+export function stripSummary(sessions: Session[], records: Record<string, SessionRecord | undefined> | null, now: Date): StripSummary {
   const t = now.getTime();
   const next = sessions.filter((s) => s.status === 'planned' && Date.parse(s.starts_at) + s.duration_min * 60000 > t)
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0] ?? null;
+    .sort((a, b) => byText(a.starts_at, b.starts_at))[0] ?? null;
   const past = sessions.filter((s) => s.status === 'done').length;
   return { next, past, due: noteDue(sessions, records, now).length };
 }
@@ -300,9 +305,11 @@ export const weekDaysOf = (day: string) => multiDays(mondayOfDay(day), 7);
 const dmy = (day: string) => day.split('-').map(Number);
 export const dayTitle = (day: string) => { const [, m, d] = dmy(day); return `${d} ${MONTH_LONG[m - 1]} ${WEEKDAY_LONG[weekdayOf(day) - 1]}`; };
 export const monthTitle = (day: string) => { const [y, m] = dmy(day); return `${MONTH_LONG[m - 1]} ${y}`; };
-export function rangeTitle(from: string, to: string, withYear = false): string {
+// short: telefonda yıl da yazılınca başlık sığmaz ("28 Aralık 2026 – 3 Oca…"); aylar kısalır, yıl bir kez yazılır
+export function rangeTitle(from: string, to: string, withYear = false, short = false): string {
   const [y1, m1, d1] = dmy(from), [y2, m2, d2] = dmy(to);
   if (from === to) return `${d1} ${MONTH_LONG[m1 - 1]}${withYear ? ` ${y1}` : ''}`;
+  if (short && withYear && m1 !== m2) return `${d1} ${MON[m1 - 1]} – ${d2} ${MON[m2 - 1]} ${y2}`;
   if (y1 !== y2) return `${d1} ${MONTH_LONG[m1 - 1]} ${y1} – ${d2} ${MONTH_LONG[m2 - 1]} ${y2}`;
   if (m1 !== m2) return `${d1} ${MONTH_LONG[m1 - 1]} – ${d2} ${MONTH_LONG[m2 - 1]}${withYear ? ` ${y2}` : ''}`;
   return `${d1}–${d2} ${MONTH_LONG[m2 - 1]}${withYear ? ` ${y2}` : ''}`;

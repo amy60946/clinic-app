@@ -19,9 +19,10 @@ type Props = {
 };
 
 // Alan çoğunlukla beyaz pencere / kartın içinde: gri dolgu, çerçeve dolguyla aynı renk (açılınca siyah çerçeve, ölçü değişmesin)
+// Ortak yazı alanıyla (ui.tsx Input) aynı görünüm: gri dolgu sayfanın zemininde kayboluyordu
 const box = {
-  backgroundColor: colors.inset, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 48,
-  borderWidth: 1.5, borderColor: colors.inset,
+  backgroundColor: colors.card, borderRadius: radius.sm, paddingHorizontal: 14, minHeight: 48,
+  borderWidth: 1, borderColor: colors.line,
   flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const,
 };
 
@@ -66,12 +67,12 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
 
   return (
     <View>
-      <View style={[box, open && { borderWidth: 1.5, borderColor: colors.ink }]}>
-        <Pressable style={{ flex: 1, paddingVertical: 14 }} onPress={open ? () => setOpen(false) : show}>
+      <View style={[box, open && { borderColor: colors.ink }]}>
+        <Pressable accessibilityRole="button" style={{ flex: 1, paddingVertical: 14 }} onPress={open ? () => setOpen(false) : show}>
           <Text style={{ fontSize: 15, color: value ? colors.text : colors.muted }}>{label}</Text>
         </Pressable>
         {clearable && !!value && !open && (
-          <Pressable onPress={() => onChange(undefined)} hitSlop={10} accessibilityLabel="Temizle">
+          <Pressable accessibilityRole="button" onPress={() => onChange(undefined)} hitSlop={10} accessibilityLabel="Temizle">
             <Ionicons name="close-circle" size={20} color={colors.faint} />
           </Pressable>
         )}
@@ -94,7 +95,7 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
       )}
 
       {open && Platform.OS !== 'android' && (
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.line, marginTop: 8, paddingTop: 4, overflow: 'hidden' }}>
+        <View style={{ backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, marginTop: 8, paddingTop: 4, overflow: 'hidden' }}>
           <DateTimePicker
             value={draft}
             mode={mode}
@@ -106,26 +107,27 @@ export default function DateField({ mode, value, onChange, placeholder, clearabl
             minimumDate={minimumDate}
             minuteInterval={minuteInterval}
             onChange={(_, d) => { if (!d) return; setDraft(d); if (live) onChange(fromDate(mode, d)); }}
-            style={{ height: 200, alignSelf: 'stretch' }}
+            // geniş ekranda çark kutunun soluna yapışıyordu; telefonda kutunun tamamı (dar kalınca yıl sütunu kesilir)
+            style={{ height: 200, width: '100%', maxWidth: 360, alignSelf: 'center' }}
           />
           {live ? (
             <View style={{ padding: 12 }}>
               <Pressable onPress={() => setOpen(false)} accessibilityRole="button"
-                style={{ height: 44, borderRadius: radius.sm, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ height: 44, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Tamam</Text>
               </Pressable>
             </View>
           ) : (
           <View style={{ flexDirection: 'row', gap: 10, padding: 12 }}>
-            <Pressable
+            <Pressable accessibilityRole="button"
               onPress={() => setOpen(false)}
-              style={{ flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 44, borderRadius: radius.pill, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>Vazgeç</Text>
             </Pressable>
-            <Pressable
+            <Pressable accessibilityRole="button"
               onPress={() => { onChange(fromDate(mode, draft)); setOpen(false); }}
-              style={{ flex: 1, height: 44, borderRadius: radius.sm, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 44, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text style={{ fontSize: 15, fontWeight: '700', color: colors.onInk }}>Kaydet</Text>
             </Pressable>

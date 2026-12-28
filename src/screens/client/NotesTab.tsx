@@ -65,7 +65,7 @@ function LiveNotes({ client, me }: Pick<ClientCtx, 'client' | 'me'>) {
       <Label>Yeni not</Label>
       <Card style={{ gap: 10 }}>
         <Input value={body} onChangeText={setBody} placeholder="Seans notu, gözlem, müdahale değişikliği (ör. ödül değişti)…" multiline maxLength={4000} />
-        <Cta label="Notu kaydet" onPress={save} busy={busy} />
+        <Cta label="Notu kaydet" onPress={save} busy={busy} disabled={!body.trim()} />
       </Card>
       <Label>{`Notlar (${notes?.length ?? 0})`}</Label>
       {!notes ? <ActivityIndicator color={colors.ink} /> : notes.length === 0 ? <Empty text="Henüz not yok." /> : (

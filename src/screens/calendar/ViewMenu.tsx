@@ -8,6 +8,7 @@ import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import { colors, radius, shadow, glass } from '../../theme';
 import { tick } from '../../lib/haptics';
 import { Modal } from '../../components/KeyboardSpace';
+import { currentProps } from '../../lib/a11y';
 
 export type PhoneView = 'list' | 'day' | 'multi' | 'month';
 export const PHONE_VIEWS: PhoneView[] = ['list', 'day', 'multi', 'month'];
@@ -61,14 +62,14 @@ export function ViewSwitcher({ view, onPick, onSettings }: { view: PhoneView; on
         </Svg>
       </Pressable>
       <Modal visible={!!at} transparent animationType="fade" onRequestClose={close} onDismiss={run} statusBarTranslucent>
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Menüyü kapat" />
+        <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Menüyü kapat" />
         {!!at && (
           <View style={[st.pop, { width: Math.min(W, width - 16), right, top: at.y + at.h + 8 }]} accessibilityRole="menu">
             {PHONE_VIEWS.map((v) => {
               const on = v === view;
               return (
                 <Pressable key={v} testID={`cal-view-${v}`} onPress={() => (on ? close() : pick(() => onPick(v)))} accessibilityRole="menuitem"
-                  accessibilityState={{ selected: on }} accessibilityLabel={VIEW_NAME[v]}
+                  {...currentProps(on)} accessibilityLabel={VIEW_NAME[v]}
                   style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.row, (on || pressed || hovered) && { backgroundColor: colors.inset }]}>
                   <ViewIcon view={v} />
                   <Text style={st.rowText}>{VIEW_NAME[v]}</Text>

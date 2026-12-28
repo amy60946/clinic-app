@@ -11,6 +11,8 @@ import { track } from '../lib/track';
 import { useLayout } from '../lib/layout';
 import { FamilySeesPage } from './HelpSheet';
 import { Modal } from '../components/KeyboardSpace';
+import { PRINT_LABEL } from '../lib/printLabel';
+import { currentProps } from '../lib/a11y';
 
 // "Nasıl kullanılır?" turu (kullanıcı isteği 24 Kasım 2026: soru-yanıt sayfası yerine, Moyo'nun (ParentApp) tanıtımı biçiminde
 // kullanarak gösteren görsel tur: adım adım, az ve net yazı, "n / N"). Her adım uygulamanın bugünkü ekranının sade kopyasıdır;
@@ -139,7 +141,7 @@ export default function HelpTour({ visible, onClose, onSample }: {
           <View style={styles.dots}>
             {STEPS.map((s, i) => (
               <Pressable key={s.id} onPress={() => go(i)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${i + 1}. adım: ${s.title}`}
-                accessibilityState={{ selected: i === index }}>
+                {...currentProps(i === index)}>
                 <View style={[styles.dot, i === index && styles.dotOn]} />
               </Pressable>
             ))}
@@ -175,7 +177,7 @@ export default function HelpTour({ visible, onClose, onSample }: {
   const pager = (
     <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setBox({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })}
       aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} onScrollBeginDrag={() => { moving.current.until = 0; }} scrollEventThrottle={32} style={{ flex: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} onScrollBeginDrag={() => { moving.current.until = 0; }} scrollEventThrottle={32} style={{ flex: 1 }}>
         {STEPS.map((s) => (
           <View key={s.id} style={{ width: pw, overflow: 'hidden' }}>
             <View style={[styles.page, { marginTop: -Math.max(0, s.need + 28 - (box.h || height)) }, home(s.id) && (wideScene ? styles.pageHomeWide : styles.pageHome), twoPane && styles.pageWide]}>
@@ -748,7 +750,7 @@ function ReportScene({ narrow }: { narrow: boolean }) {
           <T s={12} c={colors.muted}>Nazlı · 8 yaş · 12 hafta</T>
         </View>
         <Box style={[styles.add, { paddingHorizontal: 16 }]}>
-          <T s={13} w="700" n={1}>{Platform.OS === 'web' ? 'Yazdır / PDF' : 'Yazdır / paylaş'}</T>
+          <T s={13} w="700" n={1}>{PRINT_LABEL}</T>
         </Box>
       </View>
       <Box style={styles.cardBox}>
@@ -765,7 +767,7 @@ function ReportScene({ narrow }: { narrow: boolean }) {
       <Label>Raporu aileye gönder</Label>
       <Box style={styles.cardBox}>
         <T s={13} n={2}>Ailenin Moyo uygulamasına raporun aile sürümü gider.</T>
-        <Spot r={14}><Cta label="Aileye gönder" /></Spot>
+        <View style={{ marginTop: 6 }}><Spot r={14}><Cta label="Aileye gönder" /></Spot></View>
       </Box>
     </>
   );

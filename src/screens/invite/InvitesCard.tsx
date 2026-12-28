@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
-import { Card, Label, Cta, SmallButton, InfoText } from '../../components/ui';
+import { Card, Label, Cta, SmallButton, InfoText, ReadError } from '../../components/ui';
 import { ClinicianMe, Member } from '../../lib/clinic';
 import { FamilyInvite, InviteStats, STATUS_TEXT, INVITE_HELP, loadInviteList, inviteStats, revokeInvite, leftText, ageGroupLabel } from '../../lib/invites';
 import { useCached } from '../../lib/cached';
@@ -87,7 +87,7 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
     setSheet({ open: true, existing: i ? sheetOf(i) : null });
   }, [wantCode, items]);
 
-  const revoke = (i: FamilyInvite) => Alert.alert('Davet iptal edilsin mi?', 'Bağlantı ve kod çalışmaz; davete eklediğin taslak plan silinir.', [
+  const revoke = (i: FamilyInvite) => Alert.alert('Davet iptal edilsin mi?', 'E-postadaki bağlantı ve kod artık çalışmaz.', [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'İptal et', style: 'destructive', onPress: () => revokeInvite(i.code).then(load).catch((e) => Alert.alert('İptal edilemedi', errorText(e))) },
   ]);
@@ -128,6 +128,7 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
       {part === 'list' && (
         <Text style={styles.section}>{items && items.length > 0 ? `Davetlerim (${items.length})` : 'Davetlerim'}</Text>
       )}
+      {part === 'list' && !items && !!inv.error && <ReadError text="Davetlerin okunamadı. Bağlantını kontrol edip yeniden dene." onRetry={() => { load(); }} />}
       {part === 'list' && !!items && items.length === 0 && (
         <Card><Text style={styles.small}>Henüz davet göndermedin. Yeni davet: Danışanlar › Aileyi davet et.</Text></Card>
       )}
@@ -159,7 +160,7 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
                   {open && (
                     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                       {i.status !== 'claimed' && (
-                        <SmallButton label="Yeniden gönder" onPress={() => setSheet({ open: true, existing: sheet })} />
+                        <SmallButton label="Yeniden gönder" onPress={() => setSheet({ open: true, existing: { ...sheet, resend: true } })} />
                       )}
                       <SmallButton label="İptal" danger onPress={() => revoke(i)} />
                     </View>
@@ -170,13 +171,14 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
             })}
           </View>
           {items.length > 4 && (
-            <Pressable onPress={() => setAll((v) => !v)} hitSlop={8} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
+            <Pressable accessibilityRole="button" onPress={() => setAll((v) => !v)} hitSlop={8} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
               <Text style={styles.link}>{all ? 'Daha az göster' : `Tümünü göster (${items.length})`}</Text>
             </Pressable>
           )}
         </>
       )}
 
+      {part === 'list' && owner && team.length > 1 && !!items && !st.data && !!st.error && <ReadError text="Ekip özeti okunamadı." onRetry={() => { st.reload(); }} />}
       {part === 'list' && owner && team.length > 1 && stats.length > 0 && (
         <>
           <Label>Ekibin davetleri (son 30 gün)</Label>

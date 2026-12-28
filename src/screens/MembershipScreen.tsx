@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, Linking, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { iconLabel } from '../lib/iconA11y';
 import { colors, radius, glass, pageBg } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
@@ -14,6 +15,7 @@ import { track, trackScreen } from '../lib/track';
 import { useLegalOn, openLegal } from '../lib/legal';
 import { openAppleSubscriptions } from '../lib/storeState';
 import { errorText } from '../lib/errors';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
 import { useOnce } from '../lib/once';
 
 const APPLE_EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -44,6 +46,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
   onChanged: () => void;
   footer?: React.ReactNode;
 }) {
+  const pageBottom = usePageBottom(24);
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [prices, setPrices] = useState<StorePrices | null | undefined>(undefined);   // undefined = yükleniyor
   const [reload, setReload] = useState(0);
@@ -187,8 +190,8 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
   );
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
+      <ScrollView keyboardShouldPersistTaps="handled" ref={scrollRef} contentContainerStyle={[styles.scroll, pageBottom]}>
         <View style={styles.column}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
@@ -196,7 +199,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
               <Text style={styles.title}>Üyelik</Text>
             </View>
             {!blocking && onClose && (
-              <Pressable onPress={onClose} accessibilityLabel="Kapat" hitSlop={8} style={styles.iconBtn}>
+              <Pressable accessibilityRole="button" onPress={onClose} accessibilityLabel="Kapat" hitSlop={8} style={styles.iconBtn}>
                 <Ionicons name="close" size={20} color={colors.ink} />
               </Pressable>
             )}
@@ -232,14 +235,14 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
                     <Text style={styles.buyNoteText}>{WEB_BUY_NOTE}</Text>
                   </View>
                 )}
-                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · ${gift} ay ücretsiz` : 'Yıllık' }]}
+                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · ${12 - gift} ay fiyatına` : 'Yıllık' }]}
                   value={period} onChange={setPeriod} />
               </View>
 
               {shop && prices === null && (
                 <View style={styles.notice}>
                   <Text style={[styles.body, { flex: 1 }]}>Paketler App Store'dan yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.</Text>
-                  <Pressable onPress={() => setReload((n) => n + 1)} hitSlop={8}><Text style={styles.link}>Yeniden dene</Text></Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => setReload((n) => n + 1)} hitSlop={8}><Text style={styles.link}>Yeniden dene</Text></Pressable>
                 </View>
               )}
               {ios && !store.storeEnabled && (
@@ -272,7 +275,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
               {shop && (
                 <View style={styles.links}>
                   {shop && (
-                    <Pressable onPress={restore} disabled={!!busy} hitSlop={8}>
+                    <Pressable accessibilityRole="button" onPress={restore} disabled={!!busy} hitSlop={8}>
                       <Text style={styles.link}>{syncing ? 'Üyelik açılıyor…' : busy === 'restore' ? 'Geri yükleniyor…' : 'Satın alımları geri yükle'}</Text>
                     </Pressable>
                   )}
@@ -294,10 +297,10 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
             </>
           )}
           <View style={styles.links}>
-            {ios && owner && <Pressable onPress={() => Linking.openURL(APPLE_EULA)} hitSlop={8}><Text style={styles.smallLink}>Kullanım Koşulları (EULA)</Text></Pressable>}
-            {(legalOn || ios) && <Pressable onPress={() => openLegal('sozlesme-uzman')} hitSlop={8}><Text style={styles.smallLink}>Uzman Hizmet Sözleşmesi</Text></Pressable>}
-            {(legalOn || ios) ? <Pressable onPress={() => openLegal('gizlilik')} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>
-              : !!PRIVACY_URL && <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>}
+            {ios && owner && <Pressable accessibilityRole="button" onPress={() => Linking.openURL(APPLE_EULA)} hitSlop={8}><Text style={styles.smallLink}>Kullanım Koşulları (EULA)</Text></Pressable>}
+            {(legalOn || ios) && <Pressable accessibilityRole="button" onPress={() => openLegal('sozlesme-uzman')} hitSlop={8}><Text style={styles.smallLink}>Uzman Hizmet Sözleşmesi</Text></Pressable>}
+            {(legalOn || ios) ? <Pressable accessibilityRole="button" onPress={() => openLegal('gizlilik')} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>
+              : !!PRIVACY_URL && <Pressable accessibilityRole="button" onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}><Text style={styles.smallLink}>Gizlilik Politikası</Text></Pressable>}
           </View>
           {footer}
         </View>
@@ -354,7 +357,7 @@ function StatusCard({ me, status, owner }: { me: ClinicianMe; status: 'free' | '
 function CompareTable({ rows }: { rows: { label: string; free?: string; pro?: string }[] }) {
   const cell = (v: string | undefined, pro: boolean) => (v
     ? <Text style={[styles.cellText, pro && styles.cellPro]}>{v}</Text>
-    : <Ionicons name="checkmark" size={18} color={colors.ok} accessibilityLabel="Var" />);
+    : <Ionicons name="checkmark" size={18} color={colors.ok} {...iconLabel('Var')} />);
   return (
     <View style={styles.table} accessibilityRole="summary" accessibilityLabel="Ücretsiz ve Pro planların karşılaştırması">
       <View style={[styles.tr, styles.trHead]}>

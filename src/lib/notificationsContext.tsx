@@ -4,21 +4,26 @@ import { supabase } from './supabase';
 import { AppNotification, notificationChildren, registerForPush, setBadge, toNotification } from './notifications';
 import { mergeReload } from './mergeReload';
 import { inWorkspace } from './notificationTap';
+import { byText } from './trCase';
 
 // Uygulama içi bildirim kutusu: sunucunun yazdığı satırlar (notifications, app='clinic') + Realtime ile anında yenileri
 type Ctx = {
   items: AppNotification[];
+  failed: boolean;          // hiç okunamadı: "bildirim yok" denmez
   unread: number;
   unreadByChild: (clinicId: string | null | undefined) => Record<string, number>;   // seçili hesabın bildirimleri (çocuk başına)
   markRead: (ids?: number[]) => void;
   remove: (id: number) => void;
   reload: () => Promise<void>;
+  enablePush: () => void;   // uzman hesabı doğrulanınca: cihaz bildirimi izni ve kaydı (oturum başına bir kez)
 };
 
 const NotifCtx = createContext<Ctx | null>(null);
 
 export function NotificationsProvider({ userId, children }: { userId: string; children: React.ReactNode }) {
   const [items, setItems] = useState<AppNotification[]>([]);
+  const [failed, setFailed] = useState(false);
+  const known = useRef(false);
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
@@ -26,17 +31,24 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     const initial = itemsRef.current;
     const { data, error } = await supabase.from('notifications').select('*')
       .eq('user_id', userId).eq('app', 'clinic').order('created_at', { ascending: false }).limit(100);
-    if (error || !data) return;
+    if (error || !data) { if (!known.current) setFailed(true); return; }
+    known.current = true; setFailed(false);
     const rows = data.map(toNotification);
     // Okuma sürerken canlı gelen ya da okunan bildirim eski yanıtla ezilmez
-    setItems((cur) => (cur === initial ? rows : mergeReload(rows, initial, cur).sort((a, b) => b.createdAt.localeCompare(a.createdAt))));
+    setItems((cur) => (cur === initial ? rows : mergeReload(rows, initial, cur).sort((a, b) => byText(b.createdAt, a.createdAt))));
   }, [userId]);
 
-  // Cihaz bildirimi kaydı: izin girişte istenir
-  useEffect(() => { registerForPush(); }, [userId]);
+  // Cihaz bildirimi izni girişte, hesabın uzman hesabı olduğu anlaşılınca istenir (HomeScreen çağırır). Oturum açılır açılmaz
+  // istenince uzman hesabı olmayan kişiye kayıt ekranının üstünde izin soruluyordu; iOS bu izni yalnız bir kez sorar.
+  const asked = useRef<string | null>(null);
+  const enablePush = useCallback(() => {
+    if (asked.current === userId) return;
+    asked.current = userId;
+    registerForPush();
+  }, [userId]);
 
   useEffect(() => {
-    setItems([]);
+    setItems([]); known.current = false; setFailed(false);
     reload();
     const channel = supabase
       .channel(`notif:${userId}`)
@@ -72,7 +84,7 @@ export function NotificationsProvider({ userId, children }: { userId: string; ch
     supabase.from('notifications').delete().eq('id', id).then(({ error }) => { if (error) reload(); });
   }, [reload]);
 
-  const value = useMemo(() => ({ items, unread, unreadByChild, markRead, remove, reload }), [items, unread, unreadByChild, markRead, remove, reload]);
+  const value = useMemo(() => ({ items, failed, unread, unreadByChild, markRead, remove, reload, enablePush }), [items, failed, unread, unreadByChild, markRead, remove, reload, enablePush]);
   return <NotifCtx.Provider value={value}>{children}</NotifCtx.Provider>;
 }
 

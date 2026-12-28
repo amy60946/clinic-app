@@ -10,6 +10,7 @@ const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';   // THEME=dark: 
 const OUT = process.env.OUT || path.join(require('os').tmpdir(), 'clinicapp-qa', `out-${W}-${THEME}`);
 fs.mkdirSync(OUT, { recursive: true });
 const report = []; const api = [];
+const cov = require('./coverage').recorder(OUT);   // COV=1: çalışan işlevlerin kaydı (coverage.js)
 // A11Y=1: her adımda axe-core ile WCAG 2.1 A/AA erişilebilirlik denetimi (kurulum: npm i -g axe-core). Bulgular rapora ve sona özet olarak.
 const AXE = process.env.A11Y ? require('axe-core').source : null;
 const axeRun = () => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] })
@@ -40,6 +41,7 @@ async function snap(p, name) {
   if (AXE) { if (!(await p.evaluate(() => !!window.axe))) await p.evaluate(AXE); a11y = await p.evaluate(axeRun).catch((e) => [{ id: 'axe-hata', impact: '-', n: 0, ex: String(e).slice(0, 80) }]); }
   const file = `${OUT}/${String(report.length).padStart(2, '0')}-${name}.png`;
   await p.screenshot({ path: file });
+  await cov.take(p);
   const calls = await p.evaluate(() => { const l = window.__apiLog || []; window.__apiLog = []; return l; });
   api.push(...calls.map((c) => ({ ...c, at: name })));
   const text = await p.evaluate(() => document.body.innerText.replace(/\n+/g, ' | ').slice(0, 260));
@@ -133,6 +135,7 @@ async function login(b, who) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, colorScheme: THEME, deviceScaleFactor: +process.env.DSF || 1, isMobile: W < 700, hasTouch: true, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
   await ctx.addInitScript(() => { window.__apiLog = []; });
   const p = await ctx.newPage(); p.errs = [];
+  await cov.start(p);
   p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 160)));
   p.on('dialog', (d) => { p.errs.push(`uyarı: ${d.message().slice(0, 160)}`); d.dismiss().catch(() => {}); });
   await p.goto(URL); await p.waitForTimeout(2500);
@@ -151,7 +154,7 @@ async function login(b, who) {
   return { ctx, p };
 }
 (async () => {
-  const b = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});   // PW_CHANNEL=chrome: kurulu Google Chrome (Playwright tarayıcısı yoksa)
+  const b = await chromium.launch({ ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}), args: cov.args });   // PW_CHANNEL=chrome: kurulu Google Chrome (Playwright tarayıcısı yoksa)
   // 1) klinik sahibi, dolu hesap
   let { ctx, p } = await login(b, 'uzman');
   const subTab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true });
@@ -206,7 +209,7 @@ async function login(b, who) {
   await step(p, 'help-report', () => next(1), 'Raporu aileye gönder');
   await step(p, 'help-7', () => next(1), 'Hazırsın');
   await closeTop(p);
-  if (process.env.ONLY === 'help') { await ctx.close(); await finish(b); return; }   // ONLY=help: yalnız yardım turu
+  if (process.env.ONLY === 'help') { await cov.stop(p); await ctx.close(); await finish(b); return; }   // ONLY=help: yalnız yardım turu
   // Örnek klinik 1 Aralık 2026'dan beri ücretsiz planda (Moyo Mercek 17): üyelik satırı "Premium · sınırsız aile"
   await step(p, 'home-no-plan-row', async () => { if (await p.getByText(/· sınırsız aile|^Ücretsiz plan ·/).filter({ visible: true }).count()) throw new Error('üyelik satırı ana ekranda duruyor'); });
   await step(p, 'membership', async () => { await account(p); await accountRow(p, 'Üyelik'); }, 'Neler var');
@@ -417,7 +420,7 @@ async function login(b, who) {
     await p.evaluate(() => localStorage.removeItem('demo.family_limit'));
   }
   fs.writeFileSync(`${OUT}/api.json`, JSON.stringify(api)); 
-  await ctx.close();
+  await cov.stop(p); await ctx.close();
   // 2) ekip üyesi, 3) bireysel boş hesap, 4) süresi biten
   for (const who of ONLY ? [] : ['ekip', 'ada', 'bitti']) {
     ({ ctx, p } = await login(b, who));
@@ -434,7 +437,7 @@ async function login(b, who) {
       await closeTop(p);
     }
     fs.writeFileSync(`${OUT}/api-${who}.json`, JSON.stringify(api));
-    await ctx.close();
+    await cov.stop(p); await ctx.close();
   }
   await finish(b);
 })();

@@ -9,12 +9,14 @@ import { ChipBar, DifficultyBadge } from '../../components/ui';
 import { categories, templates, Template, ageGroups, AgeGroup, Category } from '../../templates';
 import { SKILL_LABEL } from '../../skills';
 import { tap, tick } from '../../lib/haptics';
+import { lowerTr } from '../../lib/trCase';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Filter = 'all' | Category;
 const PAGE = 30;
 
 // Ad karşılaştırması (ailede olan / bekleyen adımı işaretlemek için)
-export const titleKey = (s: string) => s.trim().toLocaleLowerCase('tr');
+export const titleKey = (s: string) => lowerTr(s.trim());
 
 export default function StepPicker({ query, picked, onToggle, onCustom, takenLabel, defaultAge = null, bleed = 0 }: {
   query: string;
@@ -33,7 +35,7 @@ export default function StepPicker({ query, picked, onToggle, onCustom, takenLab
     const q = titleKey(query);
     return templates.filter((t) => (filter === 'all' || t.categories.includes(filter))
       && (age === 'all' || t.ages.includes(age))
-      && (!q || t.title.toLocaleLowerCase('tr').includes(q)))
+      && (!q || lowerTr(t.title).includes(q)))
       // seçili kategori ana kategorisi olan şablonlar önce (öbürleri yalnız süzgeç etiketiyle gelir)
       .sort((a, b) => (filter === 'all' ? 0 : Number(b.category === filter) - Number(a.category === filter)));
   }, [filter, age, query]);
@@ -66,7 +68,7 @@ export default function StepPicker({ query, picked, onToggle, onCustom, takenLab
           const tag = takenLabel?.(t) ?? null;
           return (
             <Pressable key={t.id} testID="suggest-step" onPress={() => { tick(); onToggle(t.id); }}
-              accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+              accessibilityRole="checkbox" aria-checked={on}
               accessibilityLabel={`${t.title}${tag ? `, ${tag}` : ''}`}
               style={({ pressed }) => [styles.row, i > 0 && styles.sep, on && { backgroundColor: colors.inset }, pressed && { opacity: 0.85 }]}>
               <Text style={{ fontSize: 22 }}>{t.emoji}</Text>
@@ -109,9 +111,12 @@ export default function StepPicker({ query, picked, onToggle, onCustom, takenLab
 
 // Seçim yapılınca pencerenin altında yapışık çubuk (çağıranın kabuğu ScrollView'un dışında çizer)
 export type PickBarState = { n: number; onContinue: () => void; onClear: () => void };
-export function PickBar({ n, onContinue, onClear }: PickBarState) {
+// `inline`: pencerenin altında değil, sayfanın içinde çizilir; altta ekran çizgisi payı bırakmaz.
+export function PickBar({ n, onContinue, onClear, inline }: PickBarState & { inline?: boolean }) {
+  const { bottom } = useSafeAreaInsets();
   return (
-    <View style={styles.bar}>
+    <View style={[styles.bar, !inline && { paddingBottom: 12 + bottom }]}>
+      <View style={styles.barRow}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.barCount}>{n} adım seçildi</Text>
         <Pressable onPress={onClear} hitSlop={10} accessibilityRole="button" accessibilityLabel="Seçimi temizle">
@@ -122,6 +127,7 @@ export function PickBar({ n, onContinue, onClear }: PickBarState) {
         accessibilityLabel={`Devam, ${n} adım`} style={({ pressed }) => [styles.barBtn, pressed && { opacity: 0.85 }]}>
         <Text style={styles.barBtnText}>Devam</Text>
       </Pressable>
+      </View>
     </View>
   );
 }
@@ -142,7 +148,9 @@ const styles = StyleSheet.create({
   moreText: { fontSize: 14, fontWeight: '600', color: colors.ink },
   custom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 56, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.card, borderRadius: radius.md, ...glass.card },
   customIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, ...shadow.sheet },
+  // geniş ekranda çubuk pencere boyunca uzanır, içeriği sayfanın sütununda (720) kalır
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  bar: { backgroundColor: colors.card, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, ...shadow.sheet },
   barCount: { fontSize: 15, fontWeight: '700', color: colors.text },
   barClear: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 2 },
   barBtn: { height: 50, paddingHorizontal: 28, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },

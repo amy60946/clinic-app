@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, shadow } from '../theme';
-import { Label, Notice } from '../components/ui';
+import { Label, Notice, ReadError } from '../components/ui';
 import Bell from '../components/Bell';
 import { Client, ClinicianMe, Member, loadAttention } from '../lib/clinic';
 import { PRO, type PlanStatus, FAMILY_LOCKED_INFO } from '../lib/billing';
@@ -13,6 +13,8 @@ import { notificationChildren } from '../lib/notifications';
 import { inWorkspace } from '../lib/notificationTap';
 import { track } from '../lib/track';
 import { useCached } from '../lib/cached';
+import { lowerTr, upperTr } from '../lib/trCase';
+import RowTarget, { rowProps } from '../components/RowTarget';
 
 // Tüm danışanlar (kullanıcı kararı 2 Kasım 2026: dikkat panosu "liste + neden"; ortak clinic_attention_summary, veritabani.md 23).
 // Danışan başına tek satır; bölümler Ebeveynden yeni · Sessiz kalanlar · Diğer danışanlar. Neden çipleri yalnız olgu
@@ -23,7 +25,7 @@ import { useCached } from '../lib/cached';
 // ama Ebeveynden yeni'de); öteki satırlarda soluk çizgi zil. Renk tek başına değil: sayı ve erişilebilirlik etiketi var.
 // Sahip için uzman süzgeci (uzmanlar karşılaştırılmaz, sayı gösterilmez). Sunucuda işlev yoksa düz liste (eski davranış).
 // Avatar: ad ve soyadın baş harfleri (tek ad varsa bir harf)
-const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w.slice(0, 1).toLocaleUpperCase('tr-TR')).join('') || '?';
+const initials = (name: string) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => upperTr(w.slice(0, 1))).join('') || '?';
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const SECTIONS: { id: Section; title: string; info: string }[] = [
@@ -70,8 +72,8 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
   const ownerFilter = me.role === 'owner' && team.length > 1;
   const mineOf = (c: Client, id: string) => c.clinician_id === id || (c.assigned ?? []).includes(id);
   const scoped = ownerFilter && who !== 'all' ? clients.filter((c) => mineOf(c, who)) : clients;
-  const query = q.trim().toLocaleLowerCase('tr');
-  const searched = query ? scoped.filter((c) => `${c.child_name} ${c.parents}`.toLocaleLowerCase('tr').includes(query)) : scoped;
+  const query = lowerTr(q.trim());
+  const searched = query ? scoped.filter((c) => lowerTr(`${c.child_name} ${c.parents}`).includes(query)) : scoped;
   const built = useMemo(() => (att ? buildBoard(searched, att, seen, new Date()) : null), [att, searched, seen]);
   const board = query ? null : built;
   // arama listesinde de (bölümsüz düz liste) ebeveynden yenisi olan satırın zili işaretli
@@ -81,9 +83,17 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
 
   const row = (r: BoardRow<Client> | { client: Client; reasons: []; fresh: boolean }, i: number) => {
     const c = r.client;
+    const foot = [
+      !r.reasons.length || !att ? `Ebeveyn onayı: ${dateText(c.consent_at)}` : '',
+      me.role === 'owner' && team.length > 1 && c.clinician_id && c.clinician_id !== me.id ? `Uzman: ${c.clinician_name || 'ekip üyesi'}` : '',
+      me.role === 'member' && c.clinician_id !== me.id && (c.assigned ?? []).includes(me.id) ? 'Sana atandı' : '',
+    ].filter(Boolean).join(' · ');
+    const news = unread[c.child_id] ?? 0;
+    const said = [c.child_name || 'Adsız', c.parents && `Ebeveyn: ${c.parents}`, ...r.reasons.map((x) => x.text), foot, news > 0 && `${news} okunmamış bildirim`].filter(Boolean).join(', ');
     return (
-      <Pressable key={c.link_id} onPress={() => onOpen(c)} accessibilityRole="button"
+      <Pressable key={c.link_id} {...rowProps} onPress={() => onOpen(c)}
         style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && { backgroundColor: colors.inset }]}>
+        <RowTarget onPress={() => onOpen(c)} label={said} />
         <View style={styles.initial}>
           <Text style={styles.initialText}>{initials(c.child_name)}</Text>
         </View>
@@ -101,20 +111,16 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
                 </View>
               ))}
               {r.fresh && (
-                <Pressable onPress={() => { markSeen(c); track('board.seen'); }} hitSlop={8} accessibilityRole="button"
+                <Pressable onPress={() => { markSeen(c); track('board.seen'); }} hitSlop={{ top: 14, bottom: 14, left: 10, right: 10 }} accessibilityRole="button"
                   accessibilityLabel={`${c.child_name}: gördüm`}>
                   <Text style={styles.seen}>Gördüm</Text>
                 </Pressable>
               )}
             </View>
           )}
-          <Text style={styles.small}>
-            {!r.reasons.length || !att ? `Ebeveyn onayı: ${dateText(c.consent_at)}` : ''}
-            {me.role === 'owner' && team.length > 1 && c.clinician_id && c.clinician_id !== me.id ? `${!r.reasons.length || !att ? ' · ' : ''}Uzman: ${c.clinician_name || 'ekip üyesi'}` : ''}
-            {me.role === 'member' && c.clinician_id !== me.id && (c.assigned ?? []).includes(me.id) ? ' · Sana atandı' : ''}
-          </Text>
+          {!!foot && <Text style={styles.small}>{foot}</Text>}
         </View>
-        <Bell count={unread[c.child_id] ?? 0} small dot={r.fresh} />
+        <Bell count={news} small dot={r.fresh} />
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </Pressable>
     );
@@ -136,10 +142,11 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
           : 'Henüz danışanın yok. Aileyi davet et; ebeveyn onaylayınca çocuk burada görünür.'} />
       ) : (
         <>
+          {!att && !!attC.error && <View style={{ marginBottom: 12 }}><ReadError text="Danışanlardaki yeni kayıtlar okunamadı; liste sırasız." onRetry={() => { attC.reload(); }} /></View>}
           {clients.length > 3 && (
             <View style={styles.search}>
               <Ionicons name="search" size={18} color={colors.muted} />
-              <TextInput value={q} onChangeText={setQ} placeholder="Çocuk ya da ebeveyn adı ara" placeholderTextColor={colors.muted}
+              <TextInput accessibilityLabel="Çocuk ya da ebeveyn adı ara" value={q} onChangeText={setQ} placeholder="Çocuk ya da ebeveyn adı ara" placeholderTextColor={colors.muted}
                 style={{ flex: 1, fontSize: 15, color: colors.text }} autoCorrect={false} />
             </View>
           )}
@@ -147,7 +154,7 @@ export default function ClientBoard({ clients, unread, me, team, onOpen, onAtten
             <View style={styles.filter} accessibilityRole="radiogroup" accessibilityLabel="Uzmana göre süz">
               {[{ id: 'all', name: 'Hepsi' }, { id: me.id, name: 'Benim' }, ...team.filter((m) => m.id !== me.id)].map((m) => (
                 <Pressable key={m.id} onPress={() => { setWho(m.id); track('board.filter', { all: m.id === 'all' }); }} accessibilityRole="radio"
-                  accessibilityState={{ selected: who === m.id }} style={[styles.fchip, who === m.id && styles.fchipOn]}>
+                  aria-checked={who === m.id} style={[styles.fchip, who === m.id && styles.fchipOn]}>
                   <Text style={[styles.fchipText, who === m.id && { color: colors.onInk }]} numberOfLines={1}>{m.name || 'Uzman'}</Text>
                 </Pressable>
               ))}
@@ -199,7 +206,7 @@ function SectionHead({ title, count, info }: { title: string; count: number; inf
   return (
     <View style={{ gap: 4 }}>
       <Pressable onPress={() => setOpen((v) => !v)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`${title}: açıklama`}
-        accessibilityState={{ expanded: open }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+        aria-expanded={open} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
         <Text style={styles.secTitle}>{title} · {count}</Text>
         <Ionicons name={open ? 'information-circle' : 'information-circle-outline'} size={16} color={colors.muted} />
       </Pressable>

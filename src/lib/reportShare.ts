@@ -2,7 +2,7 @@
 // uygulandı 23 Kasım 2026). İçerik trendShare.ts'ten (biçim report.ts); gönderilen rapor düzeltilemez ve geri çekilemez.
 // Sunucuda işlevler yoksa (eski sunucu) loadSentReports null döner: ekran "Aileye gönder"i ve listeyi göstermez.
 import { supabase } from './supabase';
-import { errorText } from './errors';
+import { errorText, NOT_READY } from './errors';
 import type { ReportContent } from './report';
 
 export type SentReport = {
@@ -45,7 +45,7 @@ export async function shareReport(linkId: string, title: string, period: { start
   const { data, error } = await supabase.rpc('clinic_report_share', {
     p_link: linkId, p_title: title, p_period_start: period.start, p_period_end: period.end, p_content: content,
   });
-  if (missing(error)) throw new Error('Bu özellik için veritabanı güncellemesi bekleniyor.');
+  if (missing(error)) throw new Error(NOT_READY);
   if (error) throw new Error(shareErrorText(error));
   return data as string;
 }

@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, TextInput, Alert, Platform } from 'react-native';
+import { View, Text, Pressable, TextInput, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../../theme';
+import { colors } from '../../theme';
 import { Cta, Second } from '../../components/ui';
 import DateField from '../../components/DateField';
 import { track } from '../../lib/track';
 import {
   optionText, optionStart, leftText, sessionWhen, trDay, trTime, trToIso, longDay,
   type Session, type SessionRequest,
+  shortDay,
 } from '../../lib/sessionCore';
 import { answerRequest, type RequestAction, type Conflict } from '../../lib/sessions';
 import { fromISO } from '../../dates';
@@ -67,7 +68,7 @@ export default function RequestCard({ session, request, onDone }: {
           {request.options.map((o, i) => {
             const on = pick === i;
             return (
-              <Pressable key={`${o.date}-${i}`} onPress={() => { setPick(i); setTime(optionStart(o)); }} accessibilityRole="radio" accessibilityState={{ selected: on }}
+              <Pressable key={`${o.date}-${i}`} onPress={() => { setPick(i); setTime(optionStart(o)); }} accessibilityRole="radio" aria-checked={on}
                 style={({ pressed }) => [s.row, { paddingVertical: 10, borderTopWidth: i > 0 ? 1 : 0, borderTopColor: colors.line }, pressed && { opacity: 0.7 }]}>
                 <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.ink} />
                 <Text style={[s.body, { flex: 1, fontWeight: on ? '700' : '500' }]}>{optionText(o)}</Text>
@@ -77,7 +78,7 @@ export default function RequestCard({ session, request, onDone }: {
           {!!chosen && !chosen.time && (
             <View style={{ gap: 4 }}>
               <Text style={s.small}>{`${longDay(chosen.date)} için saat`}</Text>
-              <View style={webField}><DateField mode="time" live minuteInterval={5} value={time} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" /></View>
+              <View><DateField mode="time" live minuteInterval={5} value={time} onChange={(v) => v && setTime(v.slice(0, 5))} placeholder="Saat" /></View>
             </View>
           )}
           {past(acceptAt) && <Text style={[s.small, { color: colors.danger }]}>Geçmiş bir saat seçilemez.</Text>}
@@ -87,8 +88,8 @@ export default function RequestCard({ session, request, onDone }: {
       {other && (
         <View style={{ gap: 6 }}>
           <Text style={s.label}>Başka gün ve saat</Text>
-          <View style={webField}><DateField mode="date" live value={day} minimumDate={fromISO(today)} format={longDay} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" /></View>
-          <View style={webField}><DateField mode="time" live minuteInterval={5} value={otherTime} onChange={(v) => v && setOtherTime(v.slice(0, 5))} placeholder="Saat" /></View>
+          <View><DateField mode="date" live value={day} minimumDate={fromISO(today)} format={longDay} onChange={(v) => v && setDay(v.slice(0, 10))} placeholder="Tarih" /></View>
+          <View><DateField mode="time" live minuteInterval={5} value={otherTime} onChange={(v) => v && setOtherTime(v.slice(0, 5))} placeholder="Saat" /></View>
           {past(otherAt) && <Text style={[s.small, { color: colors.danger }]}>Geçmiş bir tarih ya da saat seçilemez.</Text>}
         </View>
       )}
@@ -104,7 +105,8 @@ export default function RequestCard({ session, request, onDone }: {
 
       {!other ? (
         <>
-          <Cta label="Kabul et" onPress={() => run('accept', acceptAt)} busy={busy === 'accept'} disabled={!chosen || past(acceptAt) || !!busy} />
+          {/* Aile yalnız gün bölümü seçtiyse kesinleşecek saat düğmede yazar */}
+          <Cta label={chosen ? `Kabul et · ${shortDay(chosen.date)} ${time}` : 'Kabul et'} onPress={() => run('accept', acceptAt)} busy={busy === 'accept'} disabled={!chosen || past(acceptAt) || !!busy} />
           {/* ikincil iki düğme eşit genişlikte; iptal yalnız yazı (kutu içinde kutu yok) */}
           <View style={[s.row, { gap: 10 }]}>
             <View style={{ flex: 1 }}><Second label="Başka saat" onPress={() => setOther(true)} /></View>
@@ -127,5 +129,3 @@ export default function RequestCard({ session, request, onDone }: {
   );
 }
 
-// web'de tarih / saat alanı çerçevesiz geldiği için çerçeveyi sarmalayan verir; telefonda alanın kendi çerçevesi var
-const webField = Platform.OS === 'web' ? { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, overflow: 'hidden' as const, backgroundColor: colors.card } : null;

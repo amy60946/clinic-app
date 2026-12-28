@@ -3,11 +3,12 @@
 // yerine dört kısa bölüm: her birinde bir başlık sayısı, etiket, Bulgu ve Öneri cümleleri, birkaç satır. Pencere raporla aynı
 // (trendWindow(today, 12): son 12 tam hafta, geçen pazara kadar). Saf hesap, kural tabanlı metin; çocuğun adı geçmez.
 // Testleri tests/routineInsights.test.mjs.
-import { addDays, isoDow, occursOn, timeOfDay, DECLINE_LABELS, type Completion, type DeclineReason } from './metrics.ts';
+import { addDays, isoDow, rated, timeOfDay, DECLINE_LABELS, type Completion, type DeclineReason } from './metrics.ts';
 import { dataStage, spanWeeks, type Stage } from './dataStage.ts';
 import { trendWindow, rateDir, countDir, tagOf, type Dir, type Tag, type TTask } from './trendCore.ts';
 import { roundHalfUp, q, numCase } from './trendText.ts';
 import { skillName } from '../skills.ts';
+import { lowerTr } from './trCase.ts';
 
 /* ---------- Eşikler (rapor.md §3.3b) ---------- */
 export const INSIGHT_WEEKS = 12;
@@ -48,7 +49,7 @@ type Part = 'sabah' | 'öğle' | 'akşam' | 'gece';
 const PART_OF: Record<string, Part | null> = { morning: 'sabah', noon: 'öğle', evening: 'akşam', night: 'gece', any: null };
 const partOf = (t: TTask): Part | null => PART_OF[timeOfDay(t)];
 const pct = (a: number, p: number) => (p > 0 ? roundHalfUp((a / p) * 100) : null);
-const lower = (s: string) => (s ? s.charAt(0).toLocaleLowerCase('tr') + s.slice(1) : s);
+const lower = (s: string) => (s ? lowerTr(s.charAt(0)) + s.slice(1) : s);
 const between = (d: string, a: string, b: string) => d >= a && d <= b;
 
 // En çok kayıt taşıyan anahtar; eşitlikte ilk görülen
@@ -83,7 +84,7 @@ function skillSection(tasks: TTask[], comp: Map<string, Completion>, W: ReturnTy
     const s = acc.get(name)!;
     for (const [[from, to], last] of [[W.first4, false], [W.last4, true]] as const) {
       for (let d = from; d <= to; d = addDays(d, 1)) {
-        if (!occursOn(t, d)) continue;
+        if (!rated(t, d)) continue;
         const ok = comp.get(`${t.id}|${d}`)?.status === 'approved';
         if (last) { s.p2++; if (ok) s.a2++; else s.missed.push({ routine: t.routine_id ? (t.routine_title || null) : null, part: partOf(t) }); }
         else { s.p1++; if (ok) s.a1++; }
@@ -137,6 +138,9 @@ function skillSection(tasks: TTask[], comp: Map<string, Completion>, W: ReturnTy
       ? 'Beceri alanlarında belirgin değişim yok.'
       : 'İlk 4 haftayla karşılaştırmak için yeterli planlı gün yok; son 4 haftanın oranları aşağıda.');
   }
+
+  // Kartın büyük sayısı en düşük alanınki: bulgularda o alan hiç geçmiyorsa sayının neyi söylediği yazılır (kapalı kartta da bu okunur)
+  if (ok.length > 1 && !evaluation.some((e) => e.includes(low.s.name))) evaluation.push(`En düşük onay oranı ${low.s.name} alanında (%${low.b}).`);
 
   const advice: string[] = [];
   if (low.b! < SKILL_LOW || low.dir === 'down') advice.push(`${low.s.name} adımlarını küçültmeyi ya da saatini değiştirmeyi aileyle konuşun.`);
@@ -201,17 +205,19 @@ function motivationSection(byTask: Map<string, TTask>, comps: Completion[], W: R
 function clusters(list: Completion[], byTask: Map<string, TTask>) {
   const n = list.length;
   const st = top(list.map((c) => (byTask.has(c.task_id) ? c.task_id : null)));
-  const step = st && isCluster({ k: st.k, n }) ? { title: byTask.get(st.key)!.title, k: st.k } : null;
+  const step = st && isCluster({ k: st.k, n }) ? { id: st.key, title: byTask.get(st.key)!.title, k: st.k } : null;
   const pt = top(list.map((c) => (byTask.has(c.task_id) ? partOf(byTask.get(c.task_id)!) : null)));
-  const part = pt && isCluster({ k: pt.k, n }) ? pt.key : null;
+  const part = pt && isCluster({ k: pt.k, n }) ? pt : null;
   const weekend = list.filter((c) => isoDow(c.date) >= 6).length;
   const week = weekend >= CLUSTER_MIN && weekend / n >= CLUSTER_SHARE ? 'end'
     : n - weekend >= CLUSTER_MIN && (n - weekend) / n >= WEEKDAY_SHARE ? 'days' : null;
   const lines: string[] = [];
   if (step) lines.push(`${step.k} tanesi ${q(step.title)} adımında.`);
-  if (part) lines.push(`Çoğu ${part} saatlerinde.`);
-  if (week === 'end') lines.push('Çoğu hafta sonunda.');
-  if (week === 'days') lines.push('Çoğu hafta içinde.');
+  // "Çoğu" yalnız yarıdan fazlaysa; küme eşiği (%40) tek başına çoğunluk değildir, o zaman sayı yazılır
+  const say = (k: number, where: string) => (k * 2 > n ? `Çoğu ${where}.` : `${k} tanesi ${where}.`);
+  if (part) lines.push(say(part.k, `${part.key} saatlerinde`));
+  if (week === 'end') lines.push(say(weekend, 'hafta sonunda'));
+  if (week === 'days') lines.push(say(n - weekend, 'hafta içinde'));
   return { step, lines };
 }
 const countTag = (list: Completion[], W: ReturnType<typeof windows>): Tag => {
@@ -248,7 +254,12 @@ function declineSection(byTask: Map<string, TTask>, comps: Completion[], W: Retu
     : `Çocuk ${n} kez "Yapamam" dedi; nedenler dağınık.`];
   const cl = clusters(list, byTask);
   evaluation.push(...cl.lines);
-  const text = DECLINE_ADVICE[dominant && dominant !== 'unknown' ? dominant : 'none'];
+  // Öneri tek bir adıma yazılıyorsa neden de o adımın kayıtlarından: genel baskın neden başka adımlardan gelebilir
+  const own = new Map<DeclineReason | 'unknown', number>();
+  if (cl.step) for (const c of list) if (c.task_id === cl.step.id) own.set(c.decline_reason ?? 'unknown', (own.get(c.decline_reason ?? 'unknown') ?? 0) + 1);
+  const lead = [...own.entries()].sort((a, b) => b[1] - a[1])[0];
+  const reason = cl.step ? (lead && lead[1] * 2 > cl.step.k ? lead[0] : null) : dominant;
+  const text = DECLINE_ADVICE[reason && reason !== 'unknown' ? reason : 'none'];
   const advice = [cl.step ? `${q(cl.step.title)}: ${lower(text)}` : text];
   return { ...base, tag: countTag(list, W), evaluation, advice, enough: true };
 }

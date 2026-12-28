@@ -18,6 +18,7 @@ import TopicCard from '../../components/TopicCard';
 import { TopicBody } from './Topics';
 import { useLayout } from '../../lib/layout';
 import { track } from '../../lib/track';
+import { byText } from '../../lib/trCase';
 
 const p = (v: number | null) => (v === null ? '–' : `%${v}`);
 
@@ -64,13 +65,13 @@ function Watchlist({ topics, topicsError, reload, openTopic, openReport, data }:
   return (
     <View style={{ gap: 16 }}>
       {plan.length > 0 ? (
-        <View style={[styles.session, { gap: 8 }]} testID="summary-plan">
+        <View style={[styles.session, { gap: 14 }]} testID="summary-plan">
           <Text style={styles.sessionLabel}>{`Seansta · ${topics.trend.mode === 'days' ? 'son günlere' : `son ${topics.trend.weeks.length} haftaya`} göre`}</Text>
           {plan.map((x) => (
-            <View key={x.kind + x.topic} style={{ gap: 1 }} accessible>
+            <View key={x.kind + x.topic} style={{ gap: 3 }} accessible>
               <Text style={[styles.sessionText, { fontWeight: '700' }]}>{x.topic}</Text>
               <Text style={styles.sessionText}>{x.action}</Text>
-              <Text style={styles.small}>{`${x.basis} Yeniden bak: ${dayMonth(x.on)}.`}</Text>
+              <Text style={styles.small}>{`${x.basis} Yeniden bak:\u00a0${dayMonth(x.on).replace(' ', '\u00a0')}.`}</Text>
             </View>
           ))}
         </View>
@@ -105,7 +106,7 @@ export function SummaryTab({ period, ...ctx }: ClientCtx & { period?: React.Reac
       <View>
         <Watchlist {...ctx} />
         {period}
-        <Empty text="Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo'da rutin ekledikçe göstergeler burada oluşur." />
+        <Empty text={data.tasks.some((t) => t.quiet?.size) ? 'Bu dönemde ebeveyn kaydı yok. Ebeveyn Moyo\'da işlem yaptıkça göstergeler burada oluşur.' : 'Bu dönemde çocuğa atanmış adım yok. Ebeveyn Moyo\'da rutin ekledikçe göstergeler burada oluşur.'} />
       </View>
     );
   }
@@ -151,7 +152,7 @@ export function RoutineTab({ data, today, weeks, noSteps }: ClientCtx & { noStep
   const o = useMemo(() => observations(data.tasks, data.completions, from, lastFullDay(today)), [data, from, today]);
   const notes = data.completions
     .filter((c) => c.status === 'rejected' && c.parent_note && c.date >= from)
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => byText(b.date, a.date))
     .slice(0, 10);
   const titles = new Map(data.tasks.map((t) => [t.id, t.title]));
   const motivation = useMemo(() => motivationStats(data.completions, from, lastFullDay(today)), [data, from, today]);
@@ -183,7 +184,7 @@ export function RoutineTab({ data, today, weeks, noSteps }: ClientCtx & { noStep
         ))}
       </Card>
       <Text style={styles.note}>
-        Ustalık: tamamlanmış son {MASTERY_WEEKS} haftanın her birinde ≥ %{MASTERY_RATE}. Ödülü azaltmak ya da yeni davranış hedefi koymak için bir işaret; kalıcı değişimi garanti etmez.
+        Ustalık: tamamlanmış son {MASTERY_WEEKS} haftanın her birinde ≥ %{MASTERY_RATE}. Ödülü azaltmak ya da yeni bir hedef davranış koymak için bir işaret; kalıcı değişimi garanti etmez.
       </Text>
       </>)}
 

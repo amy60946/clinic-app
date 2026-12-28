@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, TextInput, ActivityIndicator, Keyboard } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme';
-import { SmallButton, IconButton } from '../../components/ui';
+import { SmallButton, IconButton, ReadError } from '../../components/ui';
 import PillTabs from '../../components/PillTabs';
 import { PopIn } from '../../components/Motion';
 import { SwipeTabs } from '../../lib/tabSwipe';
@@ -28,7 +28,9 @@ import { pinnedTopic } from '../../lib/topics';
 import type { Tab } from '../client/ClientScreen';
 import { SheetHeader, StatusChip, Chips, FieldLabel, Private, s } from './parts';
 import { errorText } from '../../lib/errors';
+import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 // Seans ayrıntısı (ortak akislar.md 20, 2–4): Hazırlık = son yapılan seanstan bu yana evde olanlar + kendiliğinden gündem (C);
 // Kayıt = durum (yalnız Yapıldı / Yapılmadı, kullanıcı kararı 23 Kasım 2026), katılanlar, gözlem / çalışılan / sonraki adım (yalnız klinik).
@@ -93,12 +95,14 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const topics = useTopics(client && data?.child ? { linkId: client.link_id, childId: client.child_id, child: data.child.name ?? client.child_name, today, abc: data.abc } : null, data);
   const [pin, setPin] = usePin(client?.link_id);
   const [topicOpen, setTopicOpen] = useState<string | null>(null);
+  const { bottom } = useSafeAreaInsets();
   const pinned = pinnedTopic(topics?.all ?? [], pin);
   const who = team.find((m) => m.id === session.clinician_id);
   const clientName = client?.child_name ?? session.title ?? 'Danışansız blok';
 
   // Ailenin bekleyen saat önerisi (2.a) ve aileye not (11): sunucu önerisi uygulanmadıysa ikisi de görünmez
   const [request, setRequest] = useState<SessionRequest | null>(null);
+  const [requestLost, setRequestLost] = useState(false);
   const [changesOn, setChangesOn] = useState(false);
   const [familyNote, setFamilyNote] = useState('');
   const [familyNoteSent, setFamilyNoteSent] = useState<{ text: string; at: string | null } | null>(null);
@@ -106,7 +110,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const loadRequest = useCallback(() => {
     sessionChangesSupported().then(setChangesOn).catch(() => {});
     if (session.status !== 'planned') return;
-    loadOpenRequests([session.id]).then((l) => setRequest(l[0] ?? null)).catch(() => setRequest(null));
+    loadOpenRequests([session.id]).then((l) => { setRequest(l[0] ?? null); setRequestLost(false); }).catch(() => setRequestLost(true));
   }, [session.id, session.status]);
   useEffect(() => { loadRequest(); }, [loadRequest]);
   const afterAnswer = (action: RequestAction, conflicts: Conflict[]) => {
@@ -263,7 +267,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
   const soloNote = team.length > 1 ? 'Yalnız sen ve yetkili ekibin görür; aile görmez.' : 'Yalnız sen görürsün; aile görmez.';
 
   return (
-    <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={s.safe} edges={topicOpen ? ['top', 'bottom'] : PAGE_EDGES}>
       <View style={s.column}>
         <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
           onClose={close}
@@ -276,7 +280,8 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
               ] }, e)} />
             )}
           </View>} />
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: pinned ? 84 : 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(640), padding: 20, paddingBottom: pinned ? 84 : 48, gap: 16 }}>
           <View style={[s.row, { flexWrap: 'wrap' }]}>
             {/* durum çipi başlıktan buraya (denetim 30112026: başlıkta alt satırı sıkıştırıyordu) */}
             <StatusChip status={status} by={session.cancelled_by} />
@@ -289,6 +294,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
           </View>
           {!!session.family_note && <View style={[s.card, { backgroundColor: colors.amberBg }]}><Text style={s.small}>Ailenin notu</Text><Text style={s.body}>{session.family_note}</Text></View>}
           {!!session.cancel_reason && isClosed(status) && <Text style={s.small}>{session.cancelled_by === 'family' ? 'Ailenin notu' : 'Neden'}: {session.cancel_reason}</Text>}
+          {!request && requestLost && status === 'planned' && <ReadError text="Ailenin saat önerisi olup olmadığı okunamadı." onRetry={loadRequest} />}
           {!!request && status === 'planned' && <RequestCard session={session} request={request} onDone={afterAnswer} />}
 
           {client && <PillTabs scroll bleed={0} options={[{ id: 'prep', label: 'Hazırlık' }, { id: 'record', label: 'Seans notları' }]} value={view} onChange={setView} label="Seans" />}
@@ -373,9 +379,11 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
           )}
           </SwipeTabs>
 
+          <PageEnd />
+          </View>
         </ScrollView>
         {!!pinned && !topicOpen && (
-          <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 12, alignItems: 'center' }}>
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 12 + bottom, alignItems: 'center' }}>
             <TopicPill topic={pinned} onPress={() => { Keyboard.dismiss(); setTopicOpen(pinned.id); }} />
           </View>
         )}
@@ -400,7 +408,7 @@ function Tag({ icon, text, warn }: { icon: keyof typeof Ionicons.glyphMap; text:
 function Fold({ open, onToggle, title, value, sub, children }: { open: boolean; onToggle: () => void; title: string; value: string; sub?: string; children: React.ReactNode }) {
   return (
     <View style={[s.card, { padding: 0, overflow: 'hidden' }]}>
-      <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}: ${value}${sub ? `, ${sub}` : ''}`}
+      <Pressable onPress={onToggle} accessibilityRole="button" aria-expanded={open} accessibilityLabel={`${title}: ${value}${sub ? `, ${sub}` : ''}`}
         style={({ pressed }) => [s.row, { paddingHorizontal: 16, paddingVertical: 14, gap: 10 }, pressed && { opacity: 0.8 }]}>
         <Text style={[s.label, { flex: 1 }]}>{title}</Text>
         <View style={{ alignItems: 'flex-end' }}>
@@ -421,7 +429,7 @@ function Note({ label, value, onChange, placeholder }: { label: string; value: s
   return (
     <View style={{ marginTop: 6 }}>
       <Text style={[s.small, { fontWeight: '700', marginBottom: 4 }]}>{label}</Text>
-      <TextInput value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
+      <TextInput accessibilityLabel={label} value={value} onChangeText={onChange} multiline maxLength={4000} placeholder={placeholder} placeholderTextColor={colors.muted}
         style={[s.input, { minHeight: 84, textAlignVertical: 'top', backgroundColor: colors.card, borderColor: colors.privateEdge }]} />
     </View>
   );
@@ -444,16 +452,17 @@ function SaveLine({ state, onRetry, compact }: { state: SaveState; onRetry: () =
 // Seans gündemi: kutuya dokun = yapıldı; kalem = yazıyı düzelt (boş bırakılırsa madde silinir); çöp = sil. "Ekle"den sonra klavye kapanır.
 // bare: "Seans notları"ndaki tek bej alanın içinde (kendi kartı ve "yalnız sen" etiketi yok).
 function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaItem[]; setAgenda: (a: AgendaItem[]) => void; own: string; setOwn: (v: string) => void; bare?: boolean }) {
-  const [edit, setEdit] = useState<{ i: number; text: string } | null>(null);
-  const add = () => {
-    if (own.trim()) { setAgenda([...agenda, { text: own.trim(), done: false }]); setOwn(''); }
+  const [edit, setEdit, editNow] = useLive<{ i: number; text: string } | null>(null);
+  const add = (text = own) => {
+    if (text.trim()) { setAgenda([...agenda, { text: text.trim(), done: false }]); setOwn(''); }
     Keyboard.dismiss();
   };
   const commit = () => {
-    if (!edit) return;
-    const t = edit.text.trim();
-    if (!t) setAgenda(agenda.filter((_, j) => j !== edit.i));
-    else if (t !== agenda[edit.i]?.text) setAgenda(agenda.map((x, j) => (j === edit.i ? { ...x, text: t } : x)));
+    const e = editNow();
+    if (!e) return;
+    const t = e.text.trim();
+    if (!t) setAgenda(agenda.filter((_, j) => j !== e.i));
+    else if (t !== agenda[e.i]?.text) setAgenda(agenda.map((x, j) => (j === e.i ? { ...x, text: t } : x)));
     setEdit(null);
   };
   return (
@@ -468,8 +477,8 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
         </View>
       ) : (
         <View key={i} style={[s.row, { alignItems: 'flex-start' }]}>
-          <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start' }]}
-            accessibilityRole="checkbox" accessibilityState={{ checked: a.done }}>
+          <Pressable onPress={() => setAgenda(agenda.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} style={[s.row, { flex: 1, alignItems: 'flex-start', paddingVertical: 6 }]}
+            accessibilityRole="checkbox" aria-checked={a.done}>
             <Ionicons name={a.done ? 'checkbox' : 'square-outline'} size={20} color={colors.ink} />
             <View style={{ flex: 1 }}>
               <Text style={[s.body, a.done && { color: colors.muted, textDecorationLine: 'line-through' }]}>{a.text}</Text>
@@ -485,9 +494,9 @@ function AgendaBox({ agenda, setAgenda, own, setOwn, bare }: { agenda: AgendaIte
         </View>
       )))}
       <View style={s.row}>
-        <TextInput value={own} onChangeText={setOwn} placeholder="Madde ekle…" placeholderTextColor={colors.muted} style={[s.input, { flex: 1 }]} maxLength={160}
-          onSubmitEditing={add} returnKeyType="done" />
-        <SmallButton label="Ekle" onPress={add} />
+        <TextInput accessibilityLabel="Gündem maddesi ekle" value={own} onChangeText={setOwn} placeholder="Madde ekle…" placeholderTextColor={colors.muted} style={[s.input, { flex: 1 }]} maxLength={160}
+          onSubmitEditing={(e) => add(e.nativeEvent.text)} returnKeyType="done" />
+        <SmallButton label="Ekle" onPress={() => add()} />
       </View>
     </View>
   );

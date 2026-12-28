@@ -62,7 +62,7 @@ export function LayoutToggle() {
         {opts.map((o) => {
           const on = mode === o.id;
           return (
-            <Pressable key={o.id} onPress={() => !on && setMode(o.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+            <Pressable key={o.id} onPress={() => !on && setMode(o.id)} accessibilityRole="radio" aria-checked={on}
               accessibilityLabel={`${o.label} görünümü`} hitSlop={4} style={[styles.opt, on && styles.optOn]}>
               <Ionicons name={o.icon} size={14} color={on ? colors.ink : colors.muted} />
               <Text style={[styles.text, !on && { color: colors.muted, fontWeight: '500' }]}>{o.label}</Text>

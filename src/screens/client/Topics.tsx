@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,7 +6,7 @@ import { colors, radius, glass, pageBg } from '../../theme';
 import BottomSheet from '../../components/BottomSheet';
 import { Spark } from '../../components/TopicCard';
 import { Sized } from '../../components/charts';
-import { SwipeTabs } from '../../lib/tabSwipe';
+import { SwipeTabs, useTopOnChange } from '../../lib/tabSwipe';
 import { tick } from '../../lib/haptics';
 import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
@@ -20,6 +20,7 @@ import { track } from '../../lib/track';
 import StagePill from '../../components/StagePill';
 import { behaviorPill } from '../../lib/behaviorPill';
 import { routineHead } from '../../lib/g1';
+import { currentProps } from '../../lib/a11y';
 
 // Konular (kullanıcı kararı 7 Aralık 2026; 6. tur "T1 → C, T2 → Evet"): hedef davranışlar ve rutinler tek listede (Gelişim › Özet),
 // satıra dokununca o konunun rapordaki bölümü alttan pencerede açılır (yana kaydırınca sıradaki konu), "İğnele" denirse konu
@@ -86,11 +87,11 @@ function Strip({ topic }: { topic: Topic }) {
 }
 
 // Az veride ön bulgu (kullanıcı isteği 13 Aralık 2026: "2 haftada 4 olayla ön öneri yapılamaz mı; uzman ilk haftada anlamlı
-// içerik görsün"). Son 14 gün ile önceki 14 gün, olumlu tepki payı ve strateji; içinde bulunulan hafta da sayılır. Yön rengi
+// içerik görsün"). Son 14 gün ile önceki 14 gün, olumlu tepki payı ve strateji; bugün sayılmaz. Yön rengi
 // yalnız iki dönemde de en az 3 olay ve %30 farkla. Haftalık rapor kartı altında aynen durur.
 function EarlyBehavior({ c, d }: { c: TrendReport['behaviors'][number]; d: TopicData }) {
   const p = behaviorPill((d.incidents ?? []).filter((i) => i.behavior_id === c.id).map((i) => ({ occurred_at: i.occurred_at, response: i.response, strategy: i.strategy ?? '' })),
-    d.today!, c.downGood, true, c.strip);
+    d.today!, c.strip);
   return (
     <View style={st.card}>
       <Text style={st.earlyHead}>{`Ön bulgu · son ${c.strip?.span ?? 14} gün`}</Text>
@@ -215,7 +216,7 @@ function Pager({ d, id, onChange }: { d: TopicData; id: string; onChange: (id: s
 
 function PinButton({ on, onPress }: { on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" {...currentProps(on)}
       accessibilityLabel={on ? 'İğneyi kaldır' : 'İğnele: bu konu her bölümde altta durur'} hitSlop={6} style={[st.pinBtn, on && st.pinOn]} testID="topic-pin">
       <Ionicons name={on ? 'pin' : 'pin-outline'} size={15} color={on ? colors.onInk : colors.ink} />
       <Text style={[st.pinText, on && { color: colors.onInk }]}>{on ? 'İğneli' : 'İğnele'}</Text>
@@ -230,11 +231,13 @@ export function TopicSheet({ d, id, onChange, onClose, pin, onPin, onReport }: {
   pin?: string | null; onPin?: (id: string | null) => void; onReport?: () => void;
 }) {
   const topic = d.all.find((x) => x.id === id);
+  const scroll = useRef<ScrollView>(null);
+  useTopOnChange(scroll, id);
   useEffect(() => { if (topic) track('topic.open', { kind: topic.kind }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!topic) return null;
   const pinned = pin === id;
   return (
-    <BottomSheet title={topic.title} sub={topic.sub} onClose={onClose} testID="topic-sheet"
+    <BottomSheet title={topic.title} sub={topic.sub} onClose={onClose} scrollRef={scroll} testID="topic-sheet"
       right={onPin ? <PinButton on={pinned} onPress={() => { onPin(pinned ? null : id); track('topic.pin', { on: !pinned, kind: topic.kind }); }} /> : undefined}>
       <SwipeTabs ids={d.all.map((x) => x.id)} value={id} onChange={onChange} name="topic" style={{ gap: 12, minHeight: 220 }}>
         <TopicBody topic={topic} d={d} onReport={onReport} />
@@ -252,6 +255,8 @@ export function TopicInline({ d, id, onChange, onClose, pin, onPin, back = 'Sean
 }) {
   const insets = useSafeAreaInsets();
   const topic = d.all.find((x) => x.id === id);
+  const scroll = useRef<ScrollView>(null);
+  useTopOnChange(scroll, id);
   useEffect(() => { if (topic) track('topic.open', { kind: topic.kind, session: true }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!topic) return null;
   const pinned = pin === id;
@@ -265,7 +270,7 @@ export function TopicInline({ d, id, onChange, onClose, pin, onPin, back = 'Sean
         <View style={{ flex: 1 }} />
         {onPin && <PinButton on={pinned} onPress={() => { onPin(pinned ? null : id); track('topic.pin', { on: !pinned, kind: topic.kind, session: true }); }} />}
       </View>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 28 + insets.bottom, gap: 12 }}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 28 + insets.bottom, gap: 12 }}>
         <View style={{ gap: 2 }}>
           <Text style={st.inlineTitle} accessibilityRole="header">{topic.title}</Text>
           <Text style={st.small}>{topic.sub}</Text>
@@ -289,7 +294,7 @@ export function TopicPill({ topic, onPress }: { topic: Topic; onPress: () => voi
       <Ionicons name="pin" size={13} color={colors.ink} />
       <Text style={st.pillTitle} numberOfLines={1}>{topic.title}</Text>
       {/* rutinde kapalı kartın sayısı (yüzde ya da kesir), çizgi yok */}
-      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? 'planlı gün yok') : pillValue(topic)}</Text>
+      <Text style={st.pillVal}>{topic.routine ? (routineHead(topic.routine, d0(topic.routine)).big ?? (topic.routine.quiet ? 'kayıt yok' : 'planlı gün yok')) : pillValue(topic)}</Text>
       {!!a && <Text style={[st.pillVal, { color: toneOf(topic.good) }]}>{a}</Text>}
       {!topic.routine && !topic.strip && hasLine(topic) && <Spark topic={topic} width={44} height={20} />}
       <Ionicons name="chevron-up" size={15} color={colors.muted} />

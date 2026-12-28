@@ -196,7 +196,7 @@ test('onaylanmayanlar: sayım, en çok üç adım, notlar yeniden eskiye', () =>
   assert.deepEqual(s.notes.map((n) => `${n.date} ${n.step}: ${n.text}`), [
     '2026-11-05 Adım b: Unuttu', '2026-11-04 Adım a: Acele etti', '2026-11-02 Adım a: Yarım kaldı', '2026-10-01 Adım d: Eski not',
   ]);
-  assert.deepEqual(s.evaluation, ['Ebeveyn 6 kez onaylamadı; 4 tanesinde not yazdı.', '3 tanesi "Adım a" adımında.', 'Çoğu akşam saatlerinde.', 'Çoğu hafta içinde.']);
+  assert.deepEqual(s.evaluation, ['Ebeveyn 6 kez onaylamadı; 4 tanesinde not yazdı.', '3 tanesi "Adım a" adımında.', '3 tanesi akşam saatlerinde.', 'Çoğu hafta içinde.']);
   assert.deepEqual(s.advice, ['"Adım a" adımında neyin "yapıldı" sayılacağını aileyle netleştirin.']);
 
   const plain = sec(routineInsights(tasks, [C('b', '2026-11-02', 'rejected'), C('c', '2026-11-03', 'rejected'), C('d', '2026-11-07', 'retry')], TODAY), 'reject');
@@ -214,4 +214,17 @@ test('veri süresi etiketi: kart başına hafta ve kademe', async () => {
   assert.equal(spanWeeks('2026-12-01', '2026-12-06', 12), 1);
   assert.equal(spanWeeks('2026-11-23', '2026-12-06', 12), 2);
   assert.equal(spanWeeks('2025-01-01', '2026-12-06', 12), 12);
+});
+
+test('"Yapamam" önerisi: neden adımın kendi kayıtlarından; "çoğu" yalnız yarıdan fazlaysa', () => {
+  // A: 4 kez zaman yok; B ve C: 3'er kez zor. Genel baskın neden "zor", A'nın nedeni zaman
+  const tasks = [T('A', { reminder: '08:00' }), T('B', { reminder: '13:00' }), T('C', { reminder: '19:00' })];
+  const d = days('2026-11-02', 28);
+  const no = (id, day, r) => C(id, day, 'declined', { decline_reason: r });
+  const list = [...[0, 1, 2, 3].map((k) => no('A', d[k], 'no_time')), ...[7, 8, 9].map((k) => no('B', d[k], 'hard')), ...[14, 15, 16].map((k) => no('C', d[k], 'hard'))];
+  const s = sec(routineInsights(tasks, list, TODAY), 'decline');
+  assert.match(s.evaluation[0], /en sık neden: .*\(6\)/);
+  assert.match(s.advice[0], /^"A": adımın saatini ya da gününü değiştirmeyi/);
+  assert.ok(s.evaluation.includes('4 tanesi sabah saatlerinde.'), s.evaluation.join(' | '));
+  assert.ok(!s.evaluation.some((x) => /Çoğu sabah/.test(x)));
 });

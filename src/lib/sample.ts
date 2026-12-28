@@ -4,6 +4,7 @@
 import type { Task, Completion, AbcEvent, DeclineReason } from './metrics.ts';
 import { addDays, occursOn } from './metrics.ts';
 import type { Client, ClientData } from './clinic.ts';
+import { byText } from './trCase.ts';
 
 export const SAMPLE_LINK = 'sample';
 
@@ -117,7 +118,7 @@ export function sampleBundle(today: string): SampleBundle {
         intensity: Math.max(1, Math.min(5, Math.round(4 - w * 0.3 + (r() - 0.5) * 2))), day_part: e.part, group_id: null, audio_path: null, duration_ms: null, goal_id: null });
     }
   }
-  abc.sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+  abc.sort((a, b) => byText(b.occurred_at, a.occurred_at));
 
   return { tasks: ts, completions, abc, fromClinic: FROM_CLINIC, notes: sampleNotes(today), consentAt: at(start, '10:00') };
 }

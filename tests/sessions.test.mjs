@@ -164,6 +164,9 @@ test('stripSummary: sıradaki planlı seans, yapılan sayısı, notu bekleyen', 
   assert.equal(r.past, 2);
   assert.equal(r.due, 1);
   assert.equal(stripSummary([], {}, now).next, null);
+  // seans kayıtları okunamadıysa "notu bekliyor" denmez
+  assert.equal(stripSummary(ss, null, now).due, 0);
+  assert.equal(stripSummary(ss, null, now).past, r.past);
 });
 
 test('Yaklaşan seanslar: bu ay görünür, kalanı "Dahasını göster"de', () => {
@@ -181,6 +184,9 @@ test('Yaklaşan seanslar: bu ay görünür, kalanı "Dahasını göster"de', () 
   // hepsi bu ay
   assert.equal(splitThisMonth(up.slice(0, 2), (x) => x.starts_at, now).more.length, 0);
   assert.deepEqual(splitThisMonth([], (x) => x.starts_at, now), { shown: [], more: [] });
+  // yanıt bekleyen saat önerisi sonraki aydaysa da görünür
+  const r4 = splitThisMonth(up.concat(at('2027-02-01T12:00:00Z')), (x) => x.starts_at, now, (x) => x.id === '2027-01-07T12:00:00Z');
+  assert.equal(r4.shown.length, 4); assert.equal(r4.more.length, 1);
   // ay sonu gecesi: Türkiye'de artık Ocak
   const r3 = splitThisMonth(up.slice(2), (x) => x.starts_at, new Date('2026-12-31T21:10:00Z'));
   assert.equal(r3.shown.length, 2);
@@ -244,4 +250,13 @@ test('takvim aralıkları: örtüşen tek istek, uzak ay ayrı istek', async () 
   assert.deepEqual(sessionWindows(far, side), [side, far]);
   const past = ['2026-08-31T21:00:00.000Z', '2026-09-30T21:00:00.000Z'];
   assert.deepEqual(sessionWindows(past, side), [side, past]);
+});
+
+test('Takvim başlığı: telefonda yıl değişen hafta kesilmeden sığar', async () => {
+  const { rangeTitle } = await import('../src/lib/sessionCore.ts');
+  assert.equal(rangeTitle('2026-12-28', '2027-01-03', true, true), '28 Ara – 3 Oca 2027');
+  assert.equal(rangeTitle('2026-12-28', '2027-01-03', true), '28 Aralık 2026 – 3 Ocak 2027');
+  assert.equal(rangeTitle('2027-08-30', '2027-09-05', true, true), '30 Ağu – 5 Eyl 2027');
+  assert.equal(rangeTitle('2026-08-31', '2026-09-06', false, true), '31 Ağustos – 6 Eylül');
+  assert.equal(rangeTitle('2027-01-04', '2027-01-10', true, true), '4–10 Ocak 2027');
 });

@@ -18,3 +18,12 @@ export const subscriptionUrls = {
   app_store: 'https://apps.apple.com/account/subscriptions',
   play_store: 'https://play.google.com/store/account/subscriptions',
 };
+
+// "Güncelleme gerekli" ekranı: hangi mağazadan. iOS adresi uzaktan ayardan (`app.clinic` → ios_store_url) ya da derlemeden gelir; yoksa yalnız yazı
+export function updateStore(os: string, iosUrl?: string | null) {
+  return os === 'android'
+    ? { text: "Google Play'den güncelle.", button: "Google Play'de aç", url: 'https://play.google.com/store/apps/details?id=com.clinicapp.uzman' as string | null }
+    : { text: "App Store'dan güncelle.", button: "App Store'da aç", url: iosUrl && /^https:\/\/apps\.apple\.com\/[\w/.-]+$/.test(iosUrl) ? iosUrl : null };
+}
+// Apple'ın gizlediği adres (2026'da açılanlar private.icloud.com, eskiler privaterelay.appleid.com)
+export const isHiddenEmail = (email: string) => /@(privaterelay\.appleid|private\.icloud)\.com$/i.test(email.trim());

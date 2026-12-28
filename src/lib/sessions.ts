@@ -3,9 +3,11 @@
 import { supabase } from './supabase';
 import type { Session, SessionRecord, SessionRequest, SessionSettings, SessionKind, SessionMode, SessionStatus } from './sessionCore';
 import { DEFAULT_SETTINGS } from './sessionCore';
-import { probeOnce } from './probe';
+import { isAbsent, probeOnce } from './probe';
 import { WS_PIN } from './workspaceState';
 import { isBlankRecord, mergeRecord, type RecordPatch } from './sessionRecord';
+import { NOT_READY } from './errors';
+import { fetchAll } from './fetchAll';
 
 export class SessionsNotInstalled extends Error {}
 
@@ -13,7 +15,7 @@ type Err = { code?: string; message: string } | null;
 const MISSING = ['PGRST202', 'PGRST205', '42883', '42P01'];
 function check<T>(data: T, error: Err): T {
   if (error) {
-    if (error.code && MISSING.includes(error.code)) throw new SessionsNotInstalled('Seans veritabanı henüz kurulmadı');
+    if (error.code && MISSING.includes(error.code)) throw new SessionsNotInstalled(NOT_READY);
     throw new Error(errorText(error.message));
   }
   return data;
@@ -61,13 +63,15 @@ async function sel<T>(run: (c: string) => PromiseLike<{ data: unknown; error: { 
 
 /* ---------- Seanslar ---------- */
 export async function loadSessions(fromIso: string, toIso: string): Promise<Session[]> {
-  return (await sel<Session[] | null>((c) => supabase.from('clinic_sessions').select(c).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at').limit(1500))) ?? [];
+  return (await sel<Session[] | null>((c) => fetchAll((a, b) => supabase.from('clinic_sessions').select(c).gte('starts_at', fromIso).lt('starts_at', toIso)
+    .order('starts_at').order('id').range(a, b)))) ?? [];   // sayfa sayfa: sunucu tek istekte 1000 satır verir
 }
 export async function loadSession(id: string): Promise<Session | null> {
   return (await sel<Session | null>((c) => supabase.from('clinic_sessions').select(c).eq('id', id).maybeSingle())) ?? null;
 }
 export async function loadLinkSessions(linkId: string): Promise<Session[]> {
-  return (await sel<Session[] | null>((c) => supabase.from('clinic_sessions').select(c).eq('link_id', linkId).order('starts_at', { ascending: false }).limit(400))) ?? [];
+  return (await sel<Session[] | null>((c) => fetchAll((a, b) => supabase.from('clinic_sessions').select(c).eq('link_id', linkId)
+    .order('starts_at', { ascending: false }).order('id').range(a, b)))) ?? [];
 }
 export const feeSupported = () => OPTIONAL.fee;
 
@@ -78,14 +82,20 @@ const changesProbe = probeOnce(() => supabase.from('clinic_session_requests').se
 export const sessionChangesSupported = (): Promise<boolean> => changesProbe();
 // Bekleyen öneriler (yanıt bekleyen + süresi dolmamış); sessionIds verilmezse görünen bütün seanslar
 export async function loadOpenRequests(sessionIds?: string[]): Promise<SessionRequest[]> {
-  if (!(await sessionChangesSupported())) return [];
   if (sessionIds && !sessionIds.length) return [];
-  let q = supabase.from('clinic_session_requests').select('id, session_id, options, note, status, expires_at, created_at')
-    .eq('status', 'pending').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(200);
-  if (sessionIds) q = q.in('session_id', sessionIds.slice(0, 200));
-  const { data, error } = await q;
-  if (error) return [];
-  return (data ?? []) as SessionRequest[];
+  // Tablo yoksa özellik yoktur (boş). Ağ hatası "istek yok" sayılmaz, çağırana hata gider (yoklamanın "hayır"ı ikisini ayırmıyordu)
+  const now = new Date().toISOString();
+  const read = async (ids?: string[]): Promise<SessionRequest[]> => {
+    const { data, error } = await fetchAll((a, b) => {
+      const q = supabase.from('clinic_session_requests').select('id, session_id, options, note, status, expires_at, created_at').eq('status', 'pending').gt('expires_at', now);
+      return (ids ? q.in('session_id', ids) : q).order('created_at', { ascending: false }).order('id').range(a, b);
+    });
+    return isAbsent(error) ? [] : check((data ?? []) as SessionRequest[], error);
+  };
+  if (!sessionIds) return read();
+  // Çok seansı olan danışanda kimlikler parça parça sorulur: hiçbiri dışarıda kalmaz, adres de uzamaz
+  const parts = Array.from({ length: Math.ceil(sessionIds.length / 100) }, (_, k) => sessionIds.slice(k * 100, k * 100 + 100));
+  return (await Promise.all(parts.map(read))).flat();
 }
 export type RequestAction = 'accept' | 'reschedule' | 'keep' | 'cancel';
 export async function answerRequest(id: string, action: RequestAction, startsAt: string | null, note: string): Promise<{ status: string; conflicts: Conflict[] }> {
@@ -157,8 +167,8 @@ export type BusyElsewhere = { clinician_id: string; starts_at: string; ends_at: 
 // Sunucuda çalışma alanları yoksa boş
 export async function loadBusyElsewhere(fromIso: string, toIso: string): Promise<BusyElsewhere[]> {
   const { data, error } = await supabase.rpc('clinic_busy_elsewhere', { p_from: fromIso, p_to: toIso });
-  if (error) return [];
-  return (data ?? []) as BusyElsewhere[];
+  if (isAbsent(error)) return [];
+  return check((data ?? []) as BusyElsewhere[], error);
 }
 
 /* ---------- Ayar ---------- */

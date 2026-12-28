@@ -5,7 +5,8 @@ import { hScrollGuard } from '../../../lib/tabSwipe';
 import { colors, radius, glass } from '../../../theme';
 import { familyShort, stepWhole } from '../../../lib/trendCore';
 import type { TrendReport, BehaviorCard, Tag, Detail, StrategyRow, StepRow, KitSection, KitState, KitTriggers, DigestRow } from '../../../lib/trendCore';
-import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyRoutineChart } from '../../../lib/trendCharts';
+import { behaviorChart, routineChart, routineDash, routineSpark, KIND, dailyRoutineChart, legendSym, type LegendKey } from '../../../lib/trendCharts';
+import { useLayout } from '../../../lib/layout';
 import { PARTS, DAY_SHORT } from '../../../lib/trendText';
 import { actionPlan, numberTables } from '../../../lib/reportPlan';
 import { longDate } from '../../../lib/trendText';
@@ -17,6 +18,7 @@ import { HDStrip, HDLegend } from '../../../components/HDStrip';
 import { G1Strip, G1Mark, CountToggle } from '../../../components/G1';
 import { useCountMode } from '../../../lib/countMode';
 import { countLabel, countText, weekCells } from '../../../lib/g1';
+import { currentProps } from '../../../lib/a11y';
 
 // Rapor 1 · Davranış trendi, ekran (ortak sozlesme/rapor.md §3). Uzman (u) ve aile (a) görünümü aynı modelden;
 // aile görünümünde sayı yorumu, öneri, Ayrıntı, ısı haritası ve "genelin üzerinde/altında" etiketleri yok (§6.1).
@@ -146,7 +148,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
             {u && t.strategy.choices.length > 1 && strategyPick && (
               <View style={st.chips}>
                 {t.strategy.choices.map((c) => (
-                  <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" accessibilityState={{ selected: c.id === t.strategy!.behaviorId }}
+                  <Pressable key={c.id} onPress={() => strategyPick(c.id)} accessibilityRole="button" {...currentProps(c.id === t.strategy!.behaviorId)}
                     style={[st.chip, c.id === t.strategy!.behaviorId && st.chipOn]}>
                     <Text style={[st.chipText, c.id === t.strategy!.behaviorId && { color: colors.onInk }]}>{c.title}</Text>
                   </Pressable>
@@ -241,7 +243,7 @@ function NumbersCard({ t }: { t: TrendReport }) {
   if (!tables.length) return null;
   return (
     <View style={[st.summary, { gap: 10 }]} testID="report-numbers">
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={st.foldHead}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" aria-expanded={open} style={st.foldHead}>
         <Text style={st.summaryTitle}>Sayısal özet</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
       </Pressable>
@@ -327,19 +329,31 @@ export function ScaleNote({ daily, t, days }: { daily: boolean; t: TrendReport; 
   return <Text style={st.key}>{daily ? `Son ${days ?? doneDays(t.dailyDays, t.today)} gün · günlük` : `Son ${t.n} hafta · haftalık`}</Text>;
 }
 
+// Açıklama satırları: her birinin başında grafikteki işaretin kendisi durur (tek paragrafta işaretin adı aranıyordu)
 function ChartKey({ c, u }: { c: BehaviorCard; u: boolean }) {
-  const items = [
-    c.periods.length ? (u ? 'kesikli yatay: müdahale işaretleri arasındaki dönemlerin ortancası' : 'gri çizgi: her dönemde tipik bir haftanın değeri')
-      : c.medians ? (u ? 'kesikli yatay: ilk ve son yarının ortancası' : 'gri çizgi: ilk ve son yarıda tipik bir haftanın değeri') : null,
-    c.phases.length ? `kesikli dikey: müdahale başlangıcı (üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad)` : null,
-    c.sessions.some(Boolean) ? '▲ yapılan seans' : null,
-    c.hollow.some((h, k) => h && c.values[k] !== null && c.values[k] !== 0) ? (u ? 'taralı: eksik kayıt haftası' : 'taralı: o hafta az kayıt girildi') : null,
-    c.values.some((v, k) => v === 0 && !c.hollow[k]) ? '●: 0 olay' : null,
-    c.values.some((v, k) => v === 0 && c.hollow[k]) ? `○: 0 olay, ${u ? 'eksik kayıt haftası' : 'o hafta az kayıt girildi'}` : null,
-    c.values.some((v) => v === null) ? `kısa çizgi: ${c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok'}` : null,
-    u && c.band ? 'gri bant: ilk 4 haftanın aralığı' : null,
-  ].filter(Boolean);
-  return items.length ? <Text style={st.key}>{items.join(' · ')}</Text> : null;
+  const { width } = useLayout();
+  const items: [LegendKey, string][] = [];
+  const med = u ? 'median' as const : 'medianFamily' as const;
+  if (c.periods.length) items.push([med, u ? 'müdahale işaretleri arasındaki dönemlerin ortancası' : 'her dönemde tipik bir haftanın değeri']);
+  else if (c.medians) items.push([med, u ? 'ilk ve son yarının ortancası' : 'ilk ve son yarıda tipik bir haftanın değeri']);
+  if (c.phases.length) items.push(['phase', `müdahale başlangıcı, üstünde ${u ? 'verdiğin' : 'uzmanınızın verdiği'} ad`]);
+  if (c.sessions.some(Boolean)) items.push(['session', 'yapılan seans']);
+  if (c.hollow.some((h, k) => h && c.values[k] !== null && c.values[k] !== 0)) items.push(['hollow', u ? 'eksik kayıt haftası' : 'o hafta az kayıt girildi']);
+  if (c.values.some((v, k) => v === 0 && !c.hollow[k])) items.push(['zero', '0 olay']);
+  if (c.values.some((v, k) => v === 0 && c.hollow[k])) items.push(['zeroHollow', `0 olay, ${u ? 'eksik kayıt haftası' : 'o hafta az kayıt girildi'}`]);
+  if (c.values.some((v) => v === null)) items.push(['none', c.main === 'duration' ? NO_VALUE_DK : 'kayıt yok']);
+  if (u && c.band) items.push(['band', `ilk 4 ${c.bandRec ? 'kayıtlı ' : ''}haftanın aralığı`]);
+  if (!items.length) return null;
+  return (
+    <View style={st.keys}>
+      {items.map(([k, text]) => (
+        <View key={k} style={st.keyItem}>
+          <MiniChart chart={legendSym(k)} />
+          <Text style={[st.key, { flexShrink: 1, fontSize: width >= 700 ? 13 : 12 }]}>{text}</Text>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 // Birden çok cümle varsa küçük yuvarlak madde imiyle; tek cümle düz yazı. Baskıda da aynı (trendHtml block).
@@ -394,7 +408,7 @@ export function Details({ details, label = 'Ayrıntı' }: { details: Detail[]; l
   if (!details.length) return null;
   return (
     <View style={st.fold}>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={st.foldHead}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" aria-expanded={open} style={st.foldHead}>
         <Text style={st.foldTitle}>{label}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
       </Pressable>
@@ -424,7 +438,7 @@ export function Table({ columns, rows }: { columns: string[]; rows: string[][] }
   const [box, setBox] = useState(0);
   return (
     <View onLayout={(e) => setBox(e.nativeEvent.layout.width)}>
-    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }} {...hScrollGuard}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }} {...hScrollGuard}>
       <View style={{ flexGrow: 1 }}>
         <View style={[st.tr, st.trHead]}>
           {columns.map((c, i) => <Text key={i} style={[st.th, i === 0 ? { width: first, textAlign: 'left' } : [st.num, { width: widths[i] }]]}>{c}</Text>)}
@@ -486,12 +500,12 @@ function RoutineGroups({ R, t }: { R: NonNullable<TrendReport['routines']>; t: T
         const { line: l, steps, color, ab } = g, on = isOpen(g, i);
         // karışık dönemde (yeni rutin) sayımın dönemi satırda yazar: başlıktaki "ilk 4 → son 4 hafta" ona ait değil
         const sub = `${steps.length} adım${l.dayAP && weekly ? ' · son 14 gün' : ''}`;
-        const say = l.dayAP ? (l.count ? `${l.count.p} planlı adımın ${l.count.a} tanesi onaylandı` : 'planlı gün yok')
+        const say = l.dayAP ? (l.count?.p ? `${l.count.p} planlı adımın ${l.count.a} tanesi onaylandı` : l.count ? 'kayıt yok' : 'planlı gün yok')
           : ab ? `ilk 4 hafta ${ab[0].replace('%', 'yüzde ')}, son 4 hafta ${ab[1].replace('%', 'yüzde ')}` : 'karşılaştırma için az veri';
         return (
           <View key={l.id}>
             <Pressable onPress={() => setOpen({ ...open, [l.id]: !on })} style={st.rgRow} testID="report-routine"
-              accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={`${l.title}, ${sub}, ${say}`}>
+              accessibilityRole="button" aria-expanded={on} accessibilityLabel={`${l.title}, ${sub}, ${say}`}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={st.rgName}>{l.title}</Text>
                 <Text style={st.key}>{sub}</Text>
@@ -532,14 +546,15 @@ function RoutineStrip({ l, t }: { l: RoutineGroup['line']; t: TrendReport }) {
           <G1Strip cells={cells} numbers testID="report-routine-strip" />
         </View>
       ))}
-      {l.count && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}`} />}
+      {l.count && !l.count.p && <Text style={st.small}>Kayıt yok</Text>}
+      {!!l.count?.p && <CountLine strong={`${l.count.a} / ${l.count.p}`} rest={` adım onaylandı · ${l.count.days} planlı gün${l.previous.length ? ' · son 14 gün' : ''}`} />}
     </View>
   );
 }
 function G1Legend({ long, today }: { long: boolean; today?: boolean }) {
   const items: [React.ReactNode, string][] = long
-    ? [[<G1Mark v={1} />, 'Hepsi'], [<G1Mark v={0.5} />, 'Yarısı'], [<G1Mark v={0} />, 'Onay yok'], [<G1Mark v={null} />, 'Planlı gün yok']]
-    : [[<G1Mark v={1} />, 'Onaylandı'], [<G1Mark v={0} />, 'Planlı, onay yok'], [<G1Mark v={null} />, 'Planlı değil'], ...(today ? [[<G1Mark v={null} today />, 'Bugün (sayılmaz)'] as [React.ReactNode, string]] : [])];
+    ? [[<G1Mark v={1} />, 'Hepsi'], [<G1Mark v={0.5} />, 'Yarısı'], [<G1Mark v={0} />, 'Onay yok'], [<G1Mark v={null} />, 'Planlı gün ya da kayıt yok']]
+    : [[<G1Mark v={1} />, 'Onaylandı'], [<G1Mark v={0} />, 'Planlı, onay yok'], [<G1Mark v={null} />, 'Planlı değil ya da kayıt yok'], ...(today ? [[<G1Mark v={null} today />, 'Bugün (sayılmaz)'] as [React.ReactNode, string]] : [])];
   return (
     <View style={st.stepLegend} accessible accessibilityLabel={`İşaretler: her sütun bir ${long ? 'hafta' : 'gün'}; gri zemin planlı, yeşil dolgu onaylanan pay, boş zemin onay yok, tabanda kısa çizgi planlı değil`}>
       {items.map(([el, text]) => <View key={text} style={st.legendItem}><View style={st.g1Mark}>{el}</View><Text style={st.key}>{text}</Text></View>)}
@@ -854,7 +869,7 @@ function StateFolds({ groups, general, focus }: { groups: KitState[]; general: n
         const sum = `${g.events} olay${best ? ` · en iyi: ${best.label} ${pctS(best.pct)}` : ''}`;
         return (
           <View key={g.label} style={st.stateRow}>
-            <Pressable onPress={() => setOpen(on ? null : g.label)} accessibilityRole="button" accessibilityState={{ expanded: on }}
+            <Pressable onPress={() => setOpen(on ? null : g.label)} accessibilityRole="button" aria-expanded={on}
               accessibilityLabel={`${g.label}, ${sum}`} style={st.stateHead}>
               <View style={{ flexShrink: 1, minWidth: 0, gap: 2 }}>
                 <Text style={st.stateName}>{g.label}</Text>
@@ -911,7 +926,9 @@ const st = StyleSheet.create({
   kind: { fontSize: 12.5, fontWeight: '700' },
   tag: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   tagText: { fontSize: 12, fontWeight: '700' },
-  key: { fontSize: 11.5, color: colors.muted, lineHeight: 16 },
+  key: { fontSize: 12, color: colors.muted, lineHeight: 17 },
+  keys: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4 },
+  keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   kicker: { fontSize: 12, fontWeight: '700', color: colors.text, letterSpacing: 0.3 },
   evalBox: { borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 3 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },

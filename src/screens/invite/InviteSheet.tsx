@@ -15,6 +15,8 @@ import { errorText } from '../../lib/errors';
 import { useOnce } from '../../lib/once';
 import { FAMILY_LIMIT_TEXT, PRO, FAMILY_LIMIT_TITLE } from '../../lib/billing';
 import { Modal } from '../../components/KeyboardSpace';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { useFieldChain } from '../../lib/fieldChain';
 
 // Aileyi davet et (ortak akislar.md 10): 1) ebeveynin adı soyadı + e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu
 // (30 Kasım 2026, Moyo Mercek: 3 ve 8: ad Davetlerim'de e-postanın yerine görünür, aileye gitmez; "kendi notun" / etiket kalktı)
@@ -24,9 +26,10 @@ import { Modal } from '../../components/KeyboardSpace';
 export type SheetInvite = NewInvite & {
   parent_name?: string; parent_email?: string | null; label?: string; child_name?: string | null; child_age_group?: string | null;
   email_status?: EmailStatus | null;
+  resend?: boolean;   // listedeki "Yeniden gönder": pencere açılınca e-posta hemen gider
 };
-// sent: bu davete en az bir e-posta gitti · text: son denemenin uyarısı (ör. 60 sn dolmadı)
-type Mail = { sent: boolean; text: string };
+// sent: bu davete en az bir e-posta gitti · text: son denemenin uyarısı (ör. 60 sn dolmadı) · again: bu pencerede yeniden gönderildi
+type Mail = { sent: boolean; text: string; again?: boolean };
 
 export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onPremium }: {
   visible: boolean; onClose: () => void; clinicId: string; clinicianName: string; existing?: SheetInvite | null;
@@ -49,6 +52,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
 }) {
   const [inv, setInv] = useState<SheetInvite | null>(existing);
   const [parent, setParent] = useState('');
+  const field = useFieldChain();
   const [email, setEmail] = useState('');
   const [childName, setChildName] = useState('');
   const [childAge, setChildAge] = useState<ChildAgeGroup | 'none'>('none');
@@ -62,7 +66,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
 
   const send = async (code: string) => {
     const r = await sendInviteEmail(code).catch(() => ({ sent: false, reason: 'error' }));
-    setMail((prev) => ({ sent: r.sent || !!prev?.sent, text: r.sent ? '' : emailReasonText(r) }));
+    setMail((prev) => ({ sent: r.sent || !!prev?.sent, text: r.sent ? '' : emailReasonText(r), again: r.sent && !!prev }));
     track('invite.email', { sent: r.sent, reason: r.reason ?? '' });
   };
 
@@ -105,6 +109,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
     await send(inv.code);
     setBusy(false);
   });
+  useEffect(() => { if (existing?.resend && existing.parent_email) resend(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Yedek (yalnız e-posta gönderilemediyse): uzman kodu kendisi iletir
   const copyCode = async () => {
@@ -116,27 +121,28 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.header}>
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Aileyi davet et</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 60, gap: 4 }}>
           {!inv ? (
             <>
               {blocked && <Notice icon="lock-closed-outline" text="Bu klinikte aile davetini klinik sahibi gönderir. Bireysel hesabından davet edebilirsin." />}
               {!!workspaceName && !blocked && <Text style={styles.scope}><Ionicons name="business-outline" size={13} color={colors.ink} />{`  Bu davet ${workspaceName} adına gider.`}</Text>}
               <InfoText text="Ebeveynin e-postasını yaz; davet senin adınla e-postayla gider. Davet 3 gün geçerli." detail={INVITE_HELP} />
               <Label>Ebeveynin adı soyadı</Label>
-              <Input value={parent} onChangeText={setParent} placeholder="Ör. Ayşe Yılmaz" maxLength={60} autoCapitalize="words" autoCorrect={false} />
+              <Input {...field(0)} accessibilityLabel="Ebeveynin adı soyadı" value={parent} onChangeText={setParent} placeholder="Ör. Ayşe Yılmaz" maxLength={60} autoCapitalize="words" autoCorrect={false} />
               <Text style={styles.small}>Davetlerim listesinde bu adla görünür; aileye gitmez.</Text>
               <Label>Ebeveynin e-postası</Label>
-              <Input value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" keyboardType="email-address" autoCapitalize="none"
+              <Input {...field(1)} accessibilityLabel="Ebeveynin e-postası" value={email} onChangeText={setEmail} placeholder="ornek@eposta.com" keyboardType="email-address" autoCapitalize="none"
                 autoCorrect={false} maxLength={160} />
               <Text style={styles.small}>Bu adrese senin adına davet e-postası gider; çocuğun adı e-postada yer almaz. Aile yanıtlarsa yanıt senin e-posta adresine gelir. Daveti yalnız tanıdığın ve hizmet verdiğin aileye gönder.</Text>
               <Label>Çocuğun adı (isteğe bağlı)</Label>
-              <Input value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} />
+              <Input {...field(2, null)} accessibilityLabel="Çocuğun adı (isteğe bağlı)" value={childName} onChangeText={setChildName} placeholder="Ör. Efe" maxLength={40} autoCapitalize="words" autoCorrect={false} />
               <Label>Yaş grubu (isteğe bağlı)</Label>
               <Segmented options={[{ id: 'none' as const, label: 'Belirtme' }, ...CHILD_AGE_GROUPS]} value={childAge} onChange={setChildAge} />
               <InfoText small text="Yalnız daveti kabul eden ebeveyn görür. Sağlık bilgisi yazma."
@@ -145,11 +151,11 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
             </>
           ) : (
             <>
-              {mail?.sent && (
-                <View style={[styles.status, { backgroundColor: colors.okBg }]}>
-                  <Ionicons name="checkmark-circle" size={22} color={colors.ok} />
+              {mail?.sent && !mail.text && (
+                <View style={[styles.status, { backgroundColor: busy ? colors.inset : colors.okBg }]} accessibilityLiveRegion="polite">
+                  <Ionicons name={busy ? 'time-outline' : 'checkmark-circle'} size={22} color={busy ? colors.muted : colors.ok} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.statusTitle}>Davet e-postası gönderildi</Text>
+                    <Text style={styles.statusTitle}>{busy ? 'Davet e-postası gönderiliyor…' : mail.again ? 'Davet e-postası yeniden gönderildi' : 'Davet e-postası gönderildi'}</Text>
                     <Text style={styles.statusText}>{inv.parent_email} · Gelmezse ebeveyn gereksiz (spam) klasörüne baksın.</Text>
                   </View>
                 </View>
@@ -167,11 +173,11 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                 {(!!inv.child_name || !!inv.child_age_group) && (
                   <Text style={styles.small}>Çocuk: {[inv.child_name, ageGroupLabel(inv.child_age_group) && `${ageGroupLabel(inv.child_age_group)} yaş`].filter(Boolean).join(' · ')} (yalnız daveti kabul eden ebeveyn görür)</Text>
                 )}
-                {!mail?.sent && (
+                {(!mail?.sent || /kod/i.test(mail.text)) && (
                   <View style={styles.codeRow}>
                     <Text style={styles.small}>Yedek davet kodu</Text>
                     <Text style={styles.code}>{inv.code}</Text>
-                    <Pressable onPress={copyCode} hitSlop={8} accessibilityLabel="Kodu kopyala" style={styles.round}>
+                    <Pressable accessibilityRole="button" onPress={copyCode} hitSlop={8} accessibilityLabel="Kodu kopyala" style={styles.round}>
                       <Ionicons name="copy-outline" size={16} color={colors.ink} />
                     </Pressable>
                   </View>
@@ -188,6 +194,8 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
               <View style={{ marginTop: 20 }}><Cta label="Bitti" onPress={onClose} /></View>
             </>
           )}
+          <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -196,8 +204,8 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   link: { fontSize: 13, fontWeight: '600', color: colors.ink },

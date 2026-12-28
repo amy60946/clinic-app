@@ -47,7 +47,7 @@ test('gece yarısından sonraki olay Türkiye gününe yazılır', () => {
   // Şerit bugünü saymaz: Türkiye'de 27 Aralık 01.30'daki olay "olumlu tepki" payına da girmez, 25.'sindeki girer
   const strip = { days: [], main: 'freq', lastEvents: 1, prevEvents: 0, last: 1, prev: null, compare: false, weekly: false, tag: null };
   const inc = [{ occurred_at: '2026-12-26T22:30:00Z', response: 5, strategy: '' }, { occurred_at: '2026-12-25T15:00:00Z', response: 2, strategy: '' }];
-  const p = behaviorPill(inc, today, true, true, strip);
+  const p = behaviorPill(inc, today, strip);
   assert.match(p.resp ?? p.line, /1 olayın (hiçbirinde|0'ında|0)/);
 });
 
@@ -82,4 +82,13 @@ test('liste okunurken canlı gelen, okunan ve silinen bildirim eski yanıtla ezi
   assert.equal(isoStamp('2026-12-27 10:05:00.12+00'), '2026-12-27T10:05:00.12+00:00');
   assert.equal(isoStamp('2026-12-27T10:05:00+00:00'), '2026-12-27T10:05:00+00:00');
   assert.equal(isoStamp('2026-12-27'), '2026-12-27');
+});
+
+test('bildirim izni oturum açılır açılmaz değil, uzman hesabı doğrulanınca istenir', async () => {
+  const { readFileSync } = await import('node:fs');
+  const oku = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+  // sağlayıcı izni kendiliğinden istemez: izinli çağrı yalnız enablePush içinde
+  assert.equal(oku('lib/notificationsContext.tsx').match(/registerForPush\(\)/g).length, 1);
+  assert.match(oku('lib/notificationsContext.tsx'), /const enablePush = useCallback\([^]*?registerForPush\(\);\n {2}\}, \[userId\]\);/);
+  assert.match(oku('screens/HomeScreen.tsx'), /if \(state\.kind === 'ready'\) enablePush\(\)/);
 });

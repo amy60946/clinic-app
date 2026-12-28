@@ -3,6 +3,8 @@ import type { Attention } from './attention';
 import type { Task, Completion, AbcEvent } from './metrics';
 import type { SampleNote } from './sample';
 import { fetchAll } from './fetchAll';
+import { NOT_READY, ROW_GONE } from './errors';
+import { isAbsent } from './probe';
 
 // Sunucu sözleşmesi: ortak/sozlesme/veritabani.md bölüm 4 (klinik önerisi).
 // Uzman yalnız ebeveynin rıza verdiği (clinic_links.status = 'active') çocuğu görür ve yalnız okur.
@@ -68,7 +70,7 @@ export class ClinicNotInstalled extends Error {}
 function check<T>(data: T, error: { code?: string; message: string } | null): T {
   if (error) {
     if (error.code === 'PGRST202' || error.code === 'PGRST205' || error.code === '42883' || error.code === '42P01') {
-      throw new ClinicNotInstalled('Klinik veritabanı henüz kurulmadı');
+      throw new ClinicNotInstalled(NOT_READY);
     }
     throw new Error(error.message);
   }
@@ -82,10 +84,11 @@ export async function clinicianMe(): Promise<ClinicianMe | null> {
 }
 
 // Tüm danışanlar dikkat panosu (ortak clinic_attention_summary, veritabani.md 23): bağlantı kimliğine göre sayılar.
-// İşlev sunucuda yoksa null (pano görünmez, düz liste kalır).
+// İşlev sunucuda yoksa null (pano görünmez, düz liste kalır); okunamadıysa istisna.
 export async function loadAttention(): Promise<Record<string, Attention> | null> {
   const { data, error } = await supabase.rpc('clinic_attention_summary');
-  if (error) return null;
+  if (isAbsent(error)) return null;
+  check(null, error);
   const out: Record<string, Attention> = {};
   ((data ?? []) as any[]).forEach((r) => {
     const n = (v: unknown) => Number(v) || 0;
@@ -106,7 +109,8 @@ export async function listClients(): Promise<Client[]> {
       clinician_id: r.clinician_id ?? null, clinician_name: r.clinician_name ?? '', assigned: r.assigned ?? [],
     }));
   }
-  // clinic_clients henüz uygulanmadıysa (ortak 20261019140000) ebeveyn adı olmadan
+  // clinic_clients henüz uygulanmadıysa (ortak 20261019140000) ebeveyn adı olmadan; başka hatada eksik liste gösterilmez
+  if (!isAbsent(rpc.error)) check(null, rpc.error);
   const { data, error } = await supabase
     .from('clinic_links')
     .select('id, clinic_id, family_id, child_id, label, consent_at, children(name)')
@@ -136,18 +140,13 @@ export async function revokeLink(linkId: string): Promise<void> {
   check(null, error);
 }
 
-export async function updateLinkLabel(linkId: string, label: string): Promise<void> {
-  const { error } = await supabase.from('clinic_links').update({ label: label.trim().slice(0, 60) }).eq('id', linkId);
-  check(null, error);
-}
-
 /* ---------- Danışan verisi (yalnız okuma; RLS etkin rıza ister) ---------- */
 
 export type Child = { id: string; name: string; gender: string | null; birthday: string | null; age_band: string | null };
 
 // fromClinic: uzman önerisinden eklenmiş görevler (kabul edilen önerinin task_id'si; "Ekleyen" süzgeci). sample: örnek aile (salt okunur)
 export type ClientData = {
-  child: Child | null; tasks: Task[]; completions: Completion[]; abc: AbcEvent[]; fromClinic: string[];
+  child: Child | null; tasks: Task[]; completions: Completion[]; abc: AbcEvent[]; fromClinic: string[] | null;
   sample?: boolean; sampleNotes?: SampleNote[];
 };
 
@@ -179,10 +178,11 @@ export async function loadAbcEvents(childId: string): Promise<AbcEvent[]> {
 export async function loadClientData(childId: string, from: string): Promise<ClientData> {
   const [child, assigned, comps, abc, sugg] = await Promise.all([
     supabase.from('children').select('id, name, gender, birthday, age_band').eq('id', childId).maybeSingle(),
-    supabase.from('task_assignments').select(`tasks(${TASK_COLS})`).eq('child_id', childId),
+    fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('task_assignments').select(`tasks(${TASK_COLS})`).eq('child_id', childId)
+      .order('task_id').range(a, b)),
     loadCompletions(childId, from),
     abcQuery(childId),
-    supabase.from('clinic_task_suggestions').select('task_id').eq('child_id', childId).not('task_id', 'is', null),
+    fetchAll((a, b) => supabase.from('clinic_task_suggestions').select('task_id').eq('child_id', childId).not('task_id', 'is', null).order('id').range(a, b)),
   ]);
   const rows = check(assigned.data ?? [], assigned.error) as unknown as { tasks: Task | null }[];
   return {
@@ -191,7 +191,7 @@ export async function loadClientData(childId: string, from: string): Promise<Cli
     completions: check((comps.data ?? []) as unknown as Completion[], comps.error),
     abc: check((abc.data ?? []) as AbcEvent[], abc.error),
     // öneri tablosu okunamazsa süzgeç yalnız "Ebeveyn" der; ekranı durdurmaz
-    fromClinic: sugg.error ? [] : ((sugg.data ?? []) as { task_id: string }[]).map((r) => r.task_id),
+    fromClinic: sugg.error ? null : ((sugg.data ?? []) as { task_id: string }[]).map((r) => r.task_id),
   };
 }
 
@@ -209,7 +209,8 @@ export type Note = { id: string; body: string; created_at: string; author_id: st
 const missingColumn = (e: { code?: string } | null) => !!e && (e.code === '42703' || e.code === 'PGRST204');
 
 export async function listNotes(linkId: string): Promise<Note[]> {
-  const q = (cols: string) => supabase.from('clinic_notes').select(cols).eq('link_id', linkId).order('created_at', { ascending: false });
+  const q = (cols: string) => fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('clinic_notes').select(cols).eq('link_id', linkId)
+    .order('created_at', { ascending: false }).order('id').range(a, b));
   let res = await q('id, body, created_at, author_id, goal_id, clinicians(name)');
   if (missingColumn(res.error)) res = await q('id, body, created_at, author_id, clinicians(name)');
   const rows = check(res.data ?? [], res.error) as unknown as (Omit<Note, 'author'> & { clinicians: { name: string } | null })[];
@@ -270,7 +271,7 @@ export type Suggestion = SuggestionInput & {
 
 // Yeni sütunlar Supabase'e uygulanmadıysa (PGRST204 / 42703) açık bir mesaj
 export class SuggestionSchemaMissing extends Error {}
-const SCHEMA_MSG = 'Öneri ayrıntıları için veritabanı güncellemesi bekleniyor (ortak: 20261019140000_clinic_suggestion_details.sql).';
+const SCHEMA_MSG = 'Öneri ayrıntıları şu an kaydedilemiyor. Biraz sonra yeniden dene.';
 function checkSuggestion<T>(data: T, error: { code?: string; message: string } | null): T {
   if (error && (error.code === 'PGRST204' || error.code === '42703' || error.code === 'PGRST202')) throw new SuggestionSchemaMissing(SCHEMA_MSG);
   return check(data, error);
@@ -343,15 +344,13 @@ export async function addSuggestions(c: Client, by: string, list: SuggestionInpu
   })));
   let items = list;
   let { error } = await insert(items);
-  const grouped = list.some((s) => s.routine);
-  if (grouped && missingCol(error)) {
+  if (list.some((s) => s.routine) && missingCol(error)) {
     items = list.map((s) => ({ ...s, routine: null }));
     ({ error } = await insert(items));
-    if (!error) return { grouped: false };
   }
   if (isCategoryCheck(error)) ({ error } = await insert(items.map(legacy)));
   checkSuggestion(null, error);
-  return { grouped };
+  return { grouped: items.some((s) => s.routine) };   // giden satırlara göre: paketsiz yeniden denendiyse paket değildir
 }
 
 // Uzman bekleyen öneriyi günceller (karar verilmişse sunucu reddeder)
@@ -363,8 +362,10 @@ export async function updateSuggestion(id: string, s: SuggestionInput): Promise<
 
 // Taslak ya da bekleyen öneri geri çekilebilir (RLS)
 export async function withdrawSuggestion(id: string): Promise<void> {
-  const { error } = await supabase.from('clinic_task_suggestions').delete().eq('id', id);
+  const { data, error } = await supabase.from('clinic_task_suggestions').delete().eq('id', id).select('id');
   check(null, error);
+  // Aile bu arada karar verdiyse sunucu silmez ve hata da vermez
+  if (!data?.length) throw new Error('Aile bu öneriye bu arada karar vermiş. Sayfayı yenileyip bak.');
 }
 
 /* ---------- Uzmanın kendi rutinleri (clinic_routines; ortak migrations/20261028200000_routines_v2.sql) ---------- */
@@ -383,9 +384,10 @@ export async function saveOwnRoutine(me: ClinicianMe, r: OwnRoutineInput, id?: s
   const row = { title: r.title.trim().slice(0, 60), icon: r.icon, repeat: r.repeat, ages: r.ages, shared: r.shared, items: r.items,
     archived: false, updated_at: new Date().toISOString() };
   // klinik ve oluşturan sunucuda tetikleyiciyle yazılır; önizleme için yine gönderilir
-  const { error } = id ? await supabase.from('clinic_routines').update(row).eq('id', id)
-    : await supabase.from('clinic_routines').insert({ ...row, clinic_id: me.clinic_id, created_by: me.id });
+  const { data, error } = id ? await supabase.from('clinic_routines').update(row).eq('id', id).select('id')
+    : await supabase.from('clinic_routines').insert({ ...row, clinic_id: me.clinic_id, created_by: me.id }).select('id');
   check(null, error);
+  if (id && !data?.length) throw new Error(ROW_GONE);
 }
 export async function deleteOwnRoutine(id: string): Promise<void> {
   const { error } = await supabase.from('clinic_routines').delete().eq('id', id);
@@ -447,7 +449,7 @@ export const REQUEST_ERROR: Record<string, string> = {
 };
 export async function requestMember(code: string): Promise<RequestResult> {
   const { data, error } = await supabase.rpc('clinic_member_request', { p_code: code.replace(/[^A-Za-z0-9]/g, '').toUpperCase() });
-  if (missingFn(error)) throw new WorkspacesNotInstalled('Bu özellik için veritabanı güncellemesi bekleniyor.');
+  if (missingFn(error)) throw new WorkspacesNotInstalled(NOT_READY);
   if (error?.message?.includes('only_owner')) throw new Error('Uzmanı yalnız klinik sahibi ekler.');
   return check(data as RequestResult, error);
 }
@@ -511,12 +513,12 @@ export async function familyKeepsRecords(): Promise<boolean> {
 // Klinik sahibi: danışanı bir ekip üyesine açar / kapatır; sorumlu uzmanı değiştirir (ortak 20261022100000)
 export async function assignClient(linkId: string, clinicianId: string, assigned: boolean): Promise<void> {
   const { error } = await supabase.rpc('clinic_assign', { p_link_id: linkId, p_clinician_id: clinicianId, p_assigned: assigned });
-  if (error?.code === 'PGRST202') throw new Error('Bu özellik için veritabanı güncellemesi bekleniyor.');
+  if (error?.code === 'PGRST202') throw new Error(NOT_READY);
   check(null, error);
 }
 
 export async function setResponsible(linkId: string, clinicianId: string): Promise<void> {
   const { error } = await supabase.rpc('clinic_set_responsible', { p_link_id: linkId, p_clinician_id: clinicianId });
-  if (error?.code === 'PGRST202') throw new Error('Bu özellik için veritabanı güncellemesi bekleniyor.');
+  if (error?.code === 'PGRST202') throw new Error(NOT_READY);
   check(null, error);
 }

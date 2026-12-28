@@ -137,7 +137,7 @@ test('§8.1 tam örnek (Deniz): pencere, özet, aile özeti, kartlar', () => {
   // Aşama 1: R2 yok → tek anahtar sayı en büyük rutin puan farkı
   // CDC (13 Aralık 2026): örnekte iki davranış ilk yarıda da azalıyordu → olumlu ama "henüz kesin değil"
   assert.equal(dg(t).Olumlu, 'Ekranı kapatırken ağlama (henüz kesin değil), Yatma saati direnci (henüz kesin değil), Sabah rutini (onay oranı %56\'dan %75\'e çıktı), Akşam rutini');
-  assert.equal(dg(t).Olumsuz, 'Kardeşine vurma (8. haftadan beri artıyor)');
+  assert.equal(dg(t).Olumsuz, 'Kardeşine vurma (8. haftadan beri başlangıç aralığının üstünde)');
   assert.equal(dg(t).Değişmedi, 'Çanta hazırlama adımı');
   assert.equal(dg(t).Örüntü, 'Olaylar en çok hafta içi akşamları. "Önceden 5 dakika uyarısı" olumlu tepkiyle genelden daha sık birlikte görüldü.');
   assert.equal(dg(t).Seansta, '"Kardeşine vurma" için artışın başladığı dönemde evde neyin değiştiğini sorun. "Çanta hazırlama" adımını küçültmeyi ya da saatini değiştirmeyi konuşun.');
@@ -390,7 +390,7 @@ test('§8.8 artış ve ABC yok (R13): ABC kaydını açma önerisi', () => {
     'Artış sürerse seansta bir müdahale belirleyin.',
   ]);
   assert.equal(c.tag.text, '↑ Arttı · olumsuz');
-  assert.equal(dg(noAbc).Olumsuz, 'Vurma (7. haftadan beri artıyor)');
+  assert.equal(dg(noAbc).Olumsuz, 'Vurma (7. haftadan beri başlangıç aralığının üstünde)');
   assert.equal(dg(noAbc).Seansta, '"Vurma" için artışın başladığı dönemde evde neyin değiştiğini sorun.');
   assert.deepEqual(noAbc.family, ['Vurma son haftalarda daha sık kaydedildi; uzmanınız bunu seansta sizinle konuşacak.']);
   // kayıt türünde ABC varsa bu öneri yok
@@ -453,7 +453,7 @@ test('Özet: olumlu, olumsuz ve değişmeyen ayrı satırlarda; "Kısaca" sıras
   }));
   assert.deepEqual(t.behaviors.map((c) => c.result), ['good', 'bad', 'same']);
   assert.equal(dg(t).Olumlu, 'a');
-  assert.equal(dg(t).Olumsuz, 'b (7. haftadan beri artıyor)');
+  assert.equal(dg(t).Olumsuz, 'b (7. haftadan beri başlangıç aralığının üstünde)');
   assert.equal(dg(t).Değişmedi, 'c');
   // sıra: olumlu · (rutin yok) · olumsuz · zaman (bütün olaylar salı akşamı)
   assert.deepEqual(t.family, ['a azaldı.', 'b son haftalarda daha sık kaydedildi; uzmanınız bunu seansta sizinle konuşacak.', 'Zorlanmalar en çok hafta içi akşamları kaydedildi.']);

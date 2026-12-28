@@ -3,20 +3,21 @@ import { View, Text, Pressable, StyleSheet, type StyleProp, type ViewStyle } fro
 import { colors } from '../theme';
 import { tick } from '../lib/haptics';
 import { NO_VALUE_DK, stripDayText, stripValue, stripUnit, stripCaption, type BehaviorStrip } from '../lib/behaviorStrip';
+import { currentProps } from '../lib/a11y';
 
 // HD1 hedef davranış gösterimi (kullanıcı kararı 15 Aralık 2026; çizim tools/tasarim-alternatif/hd/gen.py): büyük sayı + gün şeridi.
 // Her gün bir sütun: sayımda her olay bir kutu (alttan üste, en çok 4; fazlası "+"), süre türünde sütun boyu dakika (0–30 dk sabit
 // ölçek; uzunu tavanda + "+"); 0 → tabanda nokta ("Bugün olmadı"), kayıt yok → kısa açık gri çizgi, bugün → kesikli çerçeve
 // (sayılmaz). Sütunlar nötr gri, kartlar arası aynı ölçek; renk yalnız etiket hapında. Dokununca şeridin altında günün değeri
 // (G1 şeridiyle aynı davranış). Sayılar lib/behaviorStrip.ts'ten; burada hesap yok.
-const SLOT = 17, BAR = 11, UNIT = 6, UGAP = 2, MAXU = 4, DUR_H = 32, DUR_MAX = 30, TODAY_H = 30, H = 42;
+const SLOT = 17, BAR = 11, UNIT = 6, UGAP = 2, MAXU = 4, DUR_H = 32, DUR_MAX = 30, TODAY_H = 11, H = 42;   // bugün alçak: boyu en yüksek değer sanılıyordu
 
 type Day = BehaviorStrip['days'][number];
 const isWeekend = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); return w === 0 || w === 6; };
 
 // Tek sütunun işareti (açıklama satırında da kullanılır: `mini`)
 export function HDMark({ kind, v, today, bar = BAR, mini }: { kind: BehaviorStrip['kind']; v: number | null; today?: boolean; bar?: number; mini?: boolean }) {
-  if (today) return <View style={[st.today, { width: bar, height: mini ? 11 : TODAY_H }]} />;
+  if (today) return <View style={[st.today, { width: bar, height: TODAY_H }]} />;
   if (v === null) return <View style={[st.none, { width: Math.max(5, bar - 4) }]} />;
   if (v <= 0) return <View style={st.zero} />;
   if (kind === 'dk') {
@@ -53,7 +54,7 @@ export function HDStrip({ strip: s, interactive = true, style, testID }: { strip
     const on = sel === d.date;
     return (
       <Pressable key={d.date} onPress={() => { tick(); setSel(on ? null : d.date); }} accessibilityRole="button" accessibilityLabel={stripDayText(s, d)}
-        accessibilityState={{ selected: on }} hitSlop={{ top: 6, bottom: 14 }} style={[st.slot, { width: slot }]} testID="hd-cell">
+        {...currentProps(on)} hitSlop={{ top: 6, bottom: 14 }} style={[st.slot, { width: slot }]} testID="hd-cell">
         {mark}
         {on && <View style={[st.pick, { width: bar + 4 }]} />}
       </Pressable>
@@ -72,7 +73,7 @@ export function HDStrip({ strip: s, interactive = true, style, testID }: { strip
   );
 }
 
-// Sağdaki büyük sayı + birim ("5" / "olay · 14 gün"; süre türünde "7,3 dk" / "ort. / olay")
+// Sağdaki büyük sayı + birim ("5" / "olay · 14 gün"; süre türünde "7,3 dk" / "ort. · 14 gün")
 export function HDValue({ strip: s, align = 'right', big }: { strip: BehaviorStrip; align?: 'left' | 'right'; big?: boolean }) {
   return (
     <View style={{ alignItems: align === 'right' ? 'flex-end' : 'flex-start' }}>

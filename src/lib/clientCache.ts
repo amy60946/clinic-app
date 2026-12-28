@@ -28,11 +28,12 @@ export function dropClient(linkId: string) {
 }
 
 // Danışanın seansları ve yapılanların kayıtları: "Sıradaki seans" şeridi ve Seanslar aynı okumayı kullanır (tek istek)
-export type LinkSessions = { sessions: Session[]; records: Record<string, SessionRecord> };
+// records null: seans kayıtları okunamadı ("not yok" / "notu bekliyor" denmez)
+export type LinkSessions = { sessions: Session[]; records: Record<string, SessionRecord> | null };
 export const linkSessionsKey = (linkId: string) => `client:${linkId}|sessions`;
 export async function loadLinkSessionsFull(linkId: string): Promise<LinkSessions> {
   const sessions = (await loadLinkSessions(linkId)).filter((x) => !isOfferLeftover(x));
-  const records = await loadRecords(sessions.filter((x) => x.status === 'done').map((x) => x.id)).catch(() => ({} as Record<string, SessionRecord>));
+  const records = await loadRecords(sessions.filter((x) => x.status === 'done').map((x) => x.id)).catch(() => null);
   return { sessions, records };
 }
 

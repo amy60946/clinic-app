@@ -15,7 +15,7 @@ import { loadInviteList } from '../lib/invites';
 import { claimCache, fetchCached } from '../lib/cached';
 import { prefetchClient, dropClient } from '../lib/clientCache';
 import { colors, radius, glass, pageBg } from '../theme';
-import { Notice } from '../components/ui';
+import { Notice, SmallButton } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import {
   clinicianMe, listClients, listTeam, deleteAccount, familyKeepsRecords, loadAttention, ClinicNotInstalled, ClinicianMe, Client, Member,
@@ -65,7 +65,8 @@ import { markScreen } from '../lib/errorLog';
 import { supabase } from '../lib/supabase';
 import { remindersOn, nudgeTarget } from '../lib/nudgeCore';
 import type { FamilyInvite } from '../lib/invites';
-import { errorText } from '../lib/errors';
+import { errorText, NOT_READY } from '../lib/errors';
+import { PAGE_EDGES, usePageBottom } from '../lib/pageEdges';
 
 type State =
   | { kind: 'loading' }
@@ -147,6 +148,7 @@ export default function HomeScreen() {
   const [start, setStart] = useState<StartFlags | null>(null);
   const [inviteCount, setInviteCount] = useState(0);
   const { desktop, windowWidth } = useLayout();
+  const pageBottom = usePageBottom(32);
   // Kabuk (yeni görünüm, 7 Aralık 2026): dar düzende soldan çekmece, geniş düzende sol panel; alt ana menü kalktı
   const [drawer, setDrawer] = useState(false);
   useEffect(() => { if (desktop) setDrawer(false); }, [desktop]);
@@ -169,7 +171,7 @@ export default function HomeScreen() {
   // Yasal ve gizlilik (tek sayfa; KVKK başvurusu içinde): false ya da açılacak görünüm
   const [legalOpen, setLegalOpen] = useState<false | 'docs' | 'kvkk'>(false);
   const legalAt = useRef(0);
-  const { unread, unreadByChild: unreadFor } = useNotifications();
+  const { unread, unreadByChild: unreadFor, enablePush } = useNotifications();
   const pending = useRef<Pick<AppNotification, 'kind' | 'data' | 'childId'> | null>(null);
   const userId = session?.user.id ?? null;
   claimCache(userId);   // bellek (lib/cacheCore.ts) bu uzmanın ve seçili hesabın; aşağıdaki ön okumalar kanca dışında
@@ -224,7 +226,7 @@ export default function HomeScreen() {
         if (!teamR.ok) throw teamR.e;
         const clients = clientsR.v, team = teamR.v;
         next = { kind: 'ready', me, clients, team };
-        loadPlanStatus().then(setPlanStatus).catch(() => setPlanStatus(null));
+        loadPlanStatus().then(setPlanStatus).catch(() => { /* okunamadı: eldeki plan bilgisi durur */ });
       }
     } catch (e) {
       next = e instanceof ClinicNotInstalled ? { kind: 'not_installed' } : { kind: 'error', message: errorText(e) };
@@ -240,6 +242,7 @@ export default function HomeScreen() {
   const refreshedAt = useRef(Date.now());
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (st) => {
+      if (st === 'active' && stateRef.current.kind === 'error' && !loading.current) { setState({ kind: 'loading' }); load(); return; }   // açılışta okunamadıysa öne gelince yeniden denenir
       if (st !== 'active' || Date.now() - refreshedAt.current < 60e3) return;
       refreshedAt.current = Date.now();
       refreshToday();
@@ -434,6 +437,7 @@ export default function HomeScreen() {
   };
   // Açık kalmış uzman olmayan oturum (ör. ParentApp hesabı): kapatılır, kayıt ekranı açılır
   useEffect(() => { if (state.kind === 'not_clinician') rejectAccount(); }, [state.kind, rejectAccount]);
+  useEffect(() => { if (state.kind === 'ready') enablePush(); }, [state.kind, enablePush]);
 
   // Bildirime dokununca ilgili danışan ve sekme. Danışan listede yoksa (yeni paylaşım) liste yenilenip tekrar aranır.
   const openTarget = useCallback(async (n: Pick<AppNotification, 'kind' | 'data' | 'childId'>) => {
@@ -554,12 +558,12 @@ export default function HomeScreen() {
   const legalOn = Array.isArray(legal);
   const accountLinks = (
     <View style={styles.accountLinks}>
-      {legalOn && <Pressable onPress={() => setLegalOpen('docs')} hitSlop={8}><Text style={styles.link}>Yasal ve gizlilik</Text></Pressable>}
+      {legalOn && <Pressable accessibilityRole="button" onPress={() => setLegalOpen('docs')} hitSlop={8}><Text style={styles.link}>Yasal ve gizlilik</Text></Pressable>}
       {state.kind === 'ready' && (state.me.workspaces ?? 1) > 1 && (
-        <Pressable onPress={() => setWsOpen(true)} hitSlop={8}><Text style={styles.link}>Hesap değiştir</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setWsOpen(true)} hitSlop={8}><Text style={styles.link}>Hesap değiştir</Text></Pressable>
       )}
-      <Pressable onPress={logout} hitSlop={8}><Text style={styles.link}>Çıkış yap</Text></Pressable>
-      <Pressable onPress={removeAccount} hitSlop={8}><Text style={[styles.link, { color: colors.danger }]}>Hesabı sil</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={logout} hitSlop={8}><Text style={styles.link}>Çıkış yap</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={removeAccount} hitSlop={8}><Text style={[styles.link, { color: colors.danger }]}>Hesabı sil</Text></Pressable>
     </View>
   );
   const wsSheet = state.kind === 'ready' && state.me.workspaces !== undefined
@@ -694,9 +698,9 @@ export default function HomeScreen() {
   const pageReady = state.kind === 'ready' && survey !== 'unknown' && legal !== 'unknown';
   if (pageReady) nav = 'clients';
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <ScrollView
-        contentContainerStyle={[styles.scroll, desktop && styles.scrollWide]}
+        contentContainerStyle={[styles.scroll, desktop && styles.scrollWide, pageBottom]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ink} />}
@@ -727,9 +731,14 @@ export default function HomeScreen() {
 
           {(state.kind === 'loading' || state.kind === 'not_clinician' || (state.kind === 'ready' && (survey === 'unknown' || legal === 'unknown'))) && <ActivityIndicator color={colors.ink} style={{ marginTop: 40 }} />}
           {state.kind === 'not_installed' && (
-            <Notice icon="construct-outline" text="Klinik veritabanı henüz kurulmadı. Klinik SQL'i Supabase'e uygulanınca bu panel açılır." />
+            <Notice icon="alert-circle-outline" text={NOT_READY} />
           )}
-          {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${state.message}`} />}
+          {state.kind === 'error' && (
+            <View style={{ gap: 12, alignItems: 'flex-start' }}>
+              <Notice icon="alert-circle-outline" text={`Yüklenemedi: ${state.message}`} />
+              <SmallButton label="Yeniden dene" onPress={() => { setState({ kind: 'loading' }); load(); }} />
+            </View>
+          )}
 
           <ConfigBanner />
           {state.kind === 'ready' && pageReady && (
@@ -833,7 +842,7 @@ export default function HomeScreen() {
   const menu: NavModel | null = ready2 ? {
     current: nav === 'client' ? null : nav,
     clientCount: ready2.clients.length,
-    todayNote: liveToday > 0 ? `Bugün ${liveToday} seans` : 'Bugün yok',
+    todayNote: liveToday > 0 ? `Bugün ${liveToday} seans` : 'Bugün seans yok',
     quick: quickOrder(ready2.clients, recent).map((c) => ({
       id: c.link_id, name: c.child_name, initials: initialsOf(c.child_name), current: c.link_id === currentLink, dot: isNew(c),
       onPress: () => { track('drawer.go', { to: 'client' }); openClient(c); },

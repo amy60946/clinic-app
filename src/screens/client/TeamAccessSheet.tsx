@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
+import { inColumn } from '../../lib/pageEdges';
 import { Toggle } from '../../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, glass, pageBg } from '../../theme';
@@ -66,14 +67,15 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
               <Text style={styles.cap}>{client.child_name || 'Bu danışan'}</Text>
             </View>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            <View style={{ ...inColumn(640), padding: 20, gap: 16 }}>
             <Text style={styles.body}>
               Bu danışanı hangi ekip üyelerinin göreceğini seç. Açtığın uzman çocuğun kayıtlarını, notlarını ve davranış hedeflerini görür; kapatınca erişimi hemen biter.
             </Text>
             {client.clinician_id === me.id ? (
               <Text style={styles.cap}>Sorumlu uzman sensin.</Text>
             ) : self && (
-              <Pressable testID="responsible-me" onPress={() => makeResponsible(self)} disabled={!!busy} hitSlop={6}><Text style={styles.link}>Sorumluluğu bana al</Text></Pressable>
+              <Pressable accessibilityRole="button" testID="responsible-me" onPress={() => makeResponsible(self)} disabled={!!busy} hitSlop={6}><Text style={styles.link}>Sorumluluğu bana al</Text></Pressable>
             )}
             {others.length === 0 && <Text style={styles.cap}>Ekipte başka uzman yok. Ana ekrandaki Ekip bölümünden davet et.</Text>}
             {others.map((m) => {
@@ -86,7 +88,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
                     {responsible ? (
                       <Text style={styles.badge}>Sorumlu uzman</Text>
                     ) : on ? (
-                      <Pressable onPress={() => makeResponsible(m)} hitSlop={6}><Text style={styles.link}>Sorumlu yap</Text></Pressable>
+                      <Pressable accessibilityRole="button" onPress={() => makeResponsible(m)} hitSlop={6}><Text style={styles.link}>Sorumlu yap</Text></Pressable>
                     ) : (
                       <Text style={styles.cap}>Bu danışanı görmüyor</Text>
                     )}
@@ -96,6 +98,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
                 </View>
               );
             })}
+            </View>
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -105,8 +108,8 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(640), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '600', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card, ...glass.card },

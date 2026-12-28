@@ -15,6 +15,7 @@ import { longDate } from '../../../lib/trendText';
 import { saveTarget, deleteTarget } from '../../../lib/targetStore';
 import type { TrendReport, TTarget } from '../../../lib/trendCore';
 import { baseline, measureUnit, parseTarget, reviewText, statusText, targetOf, targetRow, targetRows, targetText, targetTopics, TARGET_NOTE, type TargetTopic } from '../../../lib/reportTargets';
+import { lowerTr } from '../../../lib/trCase';
 
 const WEEKS = Array.from({ length: 12 }, (_, i) => i + 1);
 const FOOT = { height: 48, marginTop: 0, paddingHorizontal: 18 };
@@ -59,7 +60,7 @@ export function TargetHint({ t, topic, bare }: { t: TrendReport | null | undefin
   const g = targetOf(t, topic);
   const r = g ? targetRow(t, topic, g) : null;
   if (!r && !baseline(t, topic).ready) return null;
-  return <Text style={[st.hint, bare && { paddingHorizontal: 0, paddingBottom: 0 }]} testID="target-hint">{r ? `Hedef: ${r.goal.charAt(0).toLocaleLowerCase('tr')}${r.goal.slice(1)} · ${statusText(r)}` : 'Başlangıç hazır · sayısal hedef koyabilirsin'}</Text>;
+  return <Text style={[st.hint, bare && { paddingHorizontal: 0, paddingBottom: 0 }]} testID="target-hint">{r ? `Hedef: ${lowerTr(r.goal.charAt(0))}${r.goal.slice(1)} · ${statusText(r)}` : 'Başlangıç hazır · sayısal hedef koyabilirsin'}</Text>;
 }
 
 export default function TargetsCard({ t, link, readOnly, onChanged }: {
@@ -75,7 +76,7 @@ export default function TargetsCard({ t, link, readOnly, onChanged }: {
       {rows.length > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Label>Sayısal hedefler</Label>
-          <Pressable onPress={() => setInfo((x) => !x)} hitSlop={12} accessibilityRole="button" accessibilityState={{ expanded: info }}
+          <Pressable onPress={() => setInfo((x) => !x)} hitSlop={12} accessibilityRole="button" aria-expanded={info}
             accessibilityLabel={info ? 'Açıklamayı kapat' : 'Sayısal hedefler nasıl hesaplanır?'} testID="target-info" style={{ padding: 4, marginTop: 16 }}>
             <Ionicons name={info ? 'information-circle' : 'information-circle-outline'} size={19} color={colors.ink} />
           </Pressable>
@@ -144,7 +145,7 @@ export function TargetFields({ topic, today, d, onChange, keepDay }: { topic: Pi
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Text style={[st.formLabel, { flexShrink: 1 }]}>{`Hedef değer · ${topic.bound === 'max' ? 'en çok' : 'en az'} kaç ${measureUnit(topic.measure)}${topic.measure === 'duration' ? ' (olay başına)' : topic.measure === 'rate' ? ' onay (haftada)' : ' (haftada)'}`}</Text>
-          <Pressable onPress={() => setHelp((x) => !x)} hitSlop={10} accessibilityRole="button" accessibilityState={{ expanded: help }} style={{ padding: 4 }}
+          <Pressable onPress={() => setHelp((x) => !x)} hitSlop={10} accessibilityRole="button" aria-expanded={help} style={{ padding: 4 }}
             accessibilityLabel={help ? 'Açıklamayı kapat' : 'Rakam neyi sayar?'} testID="target-count-info">
             <Ionicons name={help ? 'information-circle' : 'information-circle-outline'} size={19} color={colors.ink} />
           </Pressable>
@@ -166,7 +167,7 @@ export function TargetFields({ topic, today, d, onChange, keepDay }: { topic: Pi
         <Text style={st.formLabel}>Art arda kaç hafta</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
           {WEEKS.map((n) => (
-            <Pressable key={n} onPress={() => onChange({ ...d, weeks: n })} style={[st.chip, d.weeks === n && st.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: d.weeks === n, selected: d.weeks === n }}
+            <Pressable key={n} onPress={() => onChange({ ...d, weeks: n })} style={[st.chip, d.weeks === n && st.chipOn]} accessibilityRole="radio" aria-checked={d.weeks === n}
               accessibilityLabel={`${n} hafta`} testID={`target-weeks-${n}`}>
               <Text style={[st.chipText, d.weeks === n && { color: colors.onInk }]}>{n}</Text>
             </Pressable>
@@ -218,7 +219,7 @@ function TargetSheet({ topic: first, edit, topics, today, link, t, onClose, onSa
               const on = topic?.id === x.id;
               return (
                 <Pressable key={`${x.kind}:${x.id}`} onPress={() => { if (!on) { setTopic(x); setD((y) => ({ ...y, value: '' })); } }} style={[st.opt, on && st.optOn]} accessibilityRole="radio"
-                  accessibilityState={{ checked: on, selected: on }} accessibilityLabel={x.title} testID="target-topic">
+                  aria-checked={on} accessibilityLabel={x.title} testID="target-topic">
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Text style={st.optTitle}>{x.title}</Text>
                     <Text style={st.small}>{KIND_TEXT(x)}</Text>

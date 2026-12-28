@@ -7,7 +7,7 @@
 // Saf modül (React yok); kanca `cached.ts`, testi `tests/cacheCore.test.mjs`. Moyo Ebeveyn (parent-app) ile aynı dosya; eşit tutulur.
 
 export type Snap<T> = { data: T | undefined; refreshing: boolean; error: unknown };
-type Entry = { snap: Snap<unknown>; has: boolean; at: number; pending: Promise<unknown> | null; subs: Set<() => void> };
+type Entry = { snap: Snap<unknown>; has: boolean; at: number; pending: Promise<unknown> | null; old: Promise<unknown> | null; subs: Set<() => void> };
 
 export const EMPTY: Snap<any> = { data: undefined, refreshing: false, error: null };
 const entries = new Map<string, Entry>();
@@ -15,8 +15,15 @@ let owner: string | null = null;
 
 function entry(key: string): Entry {
   let e = entries.get(key);
-  if (!e) { e = { snap: EMPTY, has: false, at: 0, pending: null, subs: new Set() }; entries.set(key, e); }
+  if (!e) { trim(); e = { snap: EMPTY, has: false, at: 0, pending: null, old: null, subs: new Set() }; entries.set(key, e); }
   return e;
+}
+// Uzun süre açık kalan uygulamada bellek büyümesin: sınır aşılınca hiçbir ekranın kullanmadığı en eski veriler silinir
+export const MAX_ENTRIES = 150;
+function trim() {
+  if (entries.size < MAX_ENTRIES) return;
+  const idle = [...entries].filter(([, e]) => !e.subs.size && !e.pending).sort((a, b) => a[1].at - b[1].at);
+  idle.slice(0, Math.max(1, entries.size - MAX_ENTRIES + 20)).forEach(([k]) => entries.delete(k));
 }
 function put(e: Entry, patch: Partial<Snap<unknown>>) {
   e.snap = { ...e.snap, ...patch };
@@ -31,7 +38,7 @@ export function cacheOwner(id: string | null | undefined) {
   owner = next;
   const waiting: (() => void)[] = [];
   entries.forEach((e, k) => {
-    e.pending = null; e.has = false; e.at = 0; e.snap = EMPTY;
+    e.pending = null; e.old = null; e.has = false; e.at = 0; e.snap = EMPTY;
     if (e.subs.size) waiting.push(...e.subs); else entries.delete(k);
   });
   if (waiting.length) Promise.resolve().then(() => waiting.forEach((f) => f()));
@@ -50,18 +57,41 @@ export function subscribe(key: string, f: () => void): () => void {
   return () => { e.subs.delete(f); };
 }
 
-// Sunucudan oku ve belleğe yaz. Aynı anahtar için süren bir okuma varsa yenisi başlamaz, o beklenir.
+// Sunucudan oku ve belleğe yaz. Aynı anahtar için süren bir okuma varsa yenisi başlamaz, o beklenir; okuma "eski" sayıldıysa
+// (`old`: yola çıktıktan sonra bir şey yazıldı) beklenmez, yenisi başlar ve eskinin yanıtı kullanılmaz.
 // Hata olursa eldeki veri durur (ekran boşalmaz), hata `error`a yazılır ve çağırana fırlatılır.
 export function refreshCached<T>(key: string, load: () => Promise<T>): Promise<T> {
   const e = entry(key);
-  if (e.pending) return e.pending as Promise<T>;
+  if (e.pending && e.pending !== e.old) return e.pending as Promise<T>;
+  const owned = owner;
+  // Geride kalan okuma: yenisi sürüyorsa çağıran onu bekler, bittiyse eldeki yeni veriyi alır; eski yanıt ekrana dönmez.
+  // Hesap değiştiyse eski yanıt yalnız eski (artık kapanmış) çağırana döner, yeni hesabın verisi ona verilmez.
+  const newer = (): Promise<T> | null => (owner !== owned ? null : e.pending && e.pending !== p ? e.pending as Promise<T> : e.has ? Promise.resolve(e.snap.data as T) : null);
+  const done = () => { if (e.old === p) e.old = null; };
   const p: Promise<T> = Promise.resolve().then(load).then(
-    (v) => { if (e.pending === p) { e.pending = null; e.has = true; e.at = Date.now(); put(e, { data: v, refreshing: false, error: null }); } return v; },
-    (err) => { if (e.pending === p) { e.pending = null; put(e, { refreshing: false, error: err }); } throw err; },
+    (v) => {
+      if (e.pending !== p) { done(); return newer() ?? v; }
+      e.pending = null; e.has = true; e.at = e.old === p ? 0 : Date.now(); done();
+      put(e, { data: v, refreshing: false, error: null });
+      return v;
+    },
+    (err) => {
+      if (e.pending !== p) { done(); const n = newer(); if (n) return n; throw err; }
+      e.pending = null; done(); put(e, { refreshing: false, error: err });
+      throw err;
+    },
   );
   e.pending = p;
   if (!e.snap.refreshing) put(e, { refreshing: true });
   return p;
+}
+
+// Kayıttan, bildirimden ya da "Yeniden dene"den sonra oku: o sırada süren okumaya katılmaz. O okuma kayıttan önce yola çıkmış
+// olabilir; ona katılınca ekrana kaydın olmadığı eski hâl geliyordu (27 Aralık 2026).
+export function reloadCached<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const e = entry(key);
+  e.old = e.pending;
+  return refreshCached(key, load);
 }
 
 // Eldeki veri `maxAgeMs`den yeniyse onu döndürür, değilse okur. maxAgeMs 0: her çağrıda okur.
@@ -77,7 +107,7 @@ export function prefetch<T>(key: string, load: () => Promise<T>, maxAgeMs = 30_0
 }
 
 // Veriyi elle yaz (kayıttan hemen sonra ekranda göstermek için). Süren okuma varsa yanıtı yok sayılır: eski yanıt yeni
-// yazılanın üstüne binmesin; çağıran sunucuya yazdıktan sonra `refreshCached` ile tazeler.
+// yazılanın üstüne binmesin; çağıran sunucuya yazdıktan sonra `reloadCached` ile tazeler.
 export function setCached<T>(key: string, value: T) {
   const e = entry(key);
   e.pending = null; e.has = true; e.at = Date.now();
@@ -90,13 +120,13 @@ export function mutateCached<T>(key: string, fn: (x: T) => T) {
 
 // Bu önekle başlayan veriler "eski" sayılır: ekranda durur, bir sonraki açılışta / öne gelişte yeniden okunur.
 export function staleCached(prefix: string) {
-  entries.forEach((e, k) => { if (k.startsWith(prefix)) e.at = 0; });
+  entries.forEach((e, k) => { if (k.startsWith(prefix)) { e.at = 0; e.old = e.pending; } });
 }
 // Bu önekle başlayan veriler silinir (ör. paylaşım bitti: eski veri ekranda bir an bile görünmesin).
 export function dropCached(prefix: string) {
   entries.forEach((e, k) => {
     if (!k.startsWith(prefix)) return;
-    e.pending = null; e.has = false; e.at = 0;
+    e.pending = null; e.old = null; e.has = false; e.at = 0;
     put(e, { data: undefined, refreshing: false, error: null });
   });
 }

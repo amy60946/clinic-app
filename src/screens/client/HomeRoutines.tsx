@@ -16,7 +16,7 @@ import type { ClientCtx } from './ClientScreen';
 import RoutineInsights from './RoutineInsights';
 import SampleDataWindow, { SampleDataButton } from './SampleDataWindow';
 import { sampleClient } from '../../lib/sample';
-import SuggestionsTab from './SuggestionsTab';
+import SuggestionsTab, { sentCount } from './SuggestionsTab';
 import { PickBar, PickBarState } from './StepPicker';
 import { listSuggestions } from '../../lib/clinic';
 import { CoachTarget, CoachSheetOverlay, useCoachEmit } from '../../lib/coach';
@@ -28,6 +28,8 @@ import { taskTopic } from '../../lib/reportTargets';
 import { TargetHint, TargetLine } from './report/TargetsCard';
 import { track } from '../../lib/track';
 import { Modal } from '../../components/KeyboardSpace';
+import { byText } from '../../lib/trCase';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 // Ev Rutinleri (uzman), kullanıcı seçimi 2 Aralık 2026 "R2 + dikkat satırı" (ortak rapor.md §3.3a): sekme yok, tek sayfa.
 // Her rutin bir kart (15 Aralık 2026'dan beri): kapalıyken son 7 günün sayısı ve çubuğu, açılınca G1 şeridi ve adım satırları
@@ -190,23 +192,26 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
         </SampleDataWindow>
       )}
       {!example && <Modal visible={!!sheet} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
-        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
           <View style={styles.column}>
             <View style={styles.sheetHead}>
               <IconButton name="close" label="Kapat" onPress={() => setSheet(null)} />
               <Text style={styles.sheetTitle}>{ctx.client.child_name ? `${ctx.client.child_name} · ` : ''}Aileye öneriler</Text>
             </View>
-            <View style={{ paddingHorizontal: 16 }}>
+            <View style={{ ...inColumn(720), paddingHorizontal: 20 }}>
               <Segmented options={[{ id: 'suggest' as const, label: 'Öner' }, { id: 'sent' as const, label: `Önerdiklerin${sent ? ` (${sent})` : ''}` }]}
                 value={sheet ?? 'suggest'} onChange={setSheet} />
             </View>
-            <ScrollView ref={sheetScroll} contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+            <ScrollView ref={sheetScroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+              <View style={{ ...inColumn(720), padding: 20, paddingBottom: pick ? 120 : 60 }}>
               {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} onPick={setPick}
                 onSearch={() => sheetScroll.current?.scrollTo({ y: 0, animated: false })} />}
+              {!pick && <PageEnd />}
+              </View>
             </ScrollView>
-            {/* seçili adım varken yapışık alt çubuk ("n adım seçildi" + Devam) */}
-            {pick && <PickBar {...pick} />}
           </View>
+          {/* seçili adım varken yapışık alt çubuk ("n adım seçildi" + Devam) */}
+          {pick && <PickBar {...pick} />}
         </SafeAreaView>
       </Modal>}
     </View>
@@ -221,7 +226,7 @@ function SampleRoutines({ ctx }: { ctx: ClientCtx }) {
 
 // "Önerdiklerin (n)" sayısı pencere açılmadan da görünsün
 function SentCount({ ctx, onCount }: { ctx: ClientCtx; onCount: (n: number) => void }) {
-  useEffect(() => { listSuggestions(ctx.client.link_id).then((x) => onCount(x.length)).catch(() => {}); }, [ctx.client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { listSuggestions(ctx.client.link_id).then((x) => onCount(sentCount(x))).catch(() => {}); }, [ctx.client.link_id]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -265,32 +270,33 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
   const { data, today, weeks } = ctx;
   const from = addDays(today, -weeks * 7);
   const history = useMemo(() => {
-    const planned = instances([task], data.completions, from, today);
+    const planned = instances([{ ...task, quiet: undefined }], data.completions, from, today);
     const seen = new Set(planned.map((i) => i.date));
     // planlı olmayan günde de kayıt olabilir (ör. tek seferlik görev başka gün yapıldı)
     const extra = data.completions.filter((c) => c.task_id === task.id && c.date >= from && c.date <= today && !seen.has(c.date))
       .map((c) => ({ task, date: c.date, c }));
-    return [...planned, ...extra].sort((a, b) => b.date.localeCompare(a.date));
+    return [...planned, ...extra].sort((a, b) => byText(b.date, a.date));
   }, [task, data, from, today]);
-  const byClinic = data.fromClinic.includes(task.id);
+  const byClinic = data.fromClinic?.includes(task.id) ?? null;   // null: okunamadı, kimin eklediği yazılmaz
   const repeat = task.recurring ? repeatSummary(task.repeat_kind, task.repeat_days) : 'Tek seferlik';
   const stateOf = (c: Completion | undefined, d: string): CellState =>
     c ? (c.status === 'approved' ? 'approved' : c.status === 'pending' ? 'waiting' : c.status) : d >= today ? 'today' : 'missed';
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={PAGE_EDGES}>
       <View style={styles.column}>
         <View style={styles.sheetHead}>
           <CoachTarget id="sheet.task.close"><IconButton name="close" onPress={onClose} label="Kapat" /></CoachTarget>
           <Text style={styles.sheetTitle} numberOfLines={2}>{task.emoji} {task.title}</Text>
         </View>
         <CoachTarget id="sheet.task.body" style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 4 }}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={{ ...inColumn(720), padding: 20, paddingBottom: 40, gap: 4 }}>
           <Card style={{ gap: 6 }}>
             <Info k="Başlangıç" v={parseDate(task.start_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} />
             <Info k="Tekrar" v={repeat} />
             <Info k="Günün bölümü" v={`${TIME_OF_DAY_LABEL[timeOfDay(task)]}${task.reminder ? ` · hatırlatma ${task.reminder}` : ''}`} />
             {!!skillName(task.skill) && <Info k="Beceri" v={skillName(task.skill)} />}
-            <Info k="Ekleyen" v={byClinic ? 'Uzman önerisi (ebeveyn onayladı)' : 'Ebeveyn'} />
+            {byClinic !== null && <Info k="Ekleyen" v={byClinic ? 'Uzman önerisi (ebeveyn onayladı)' : 'Ebeveyn'} />}
             <Info k="İnceleme" v={task.requires_review ? 'Ebeveyn onaylar' : 'Onay gerekmez'} />
           </Card>
           {target}
@@ -314,6 +320,8 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
               );
             })}
           </Card>
+          <PageEnd />
+          </View>
         </ScrollView>
         </CoachTarget>
       </View>
@@ -333,8 +341,8 @@ function Info({ k, v }: { k: string; v: string }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  sheetHead: { ...inColumn(720), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 4 },
   countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 },

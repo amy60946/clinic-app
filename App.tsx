@@ -90,7 +90,8 @@ function Tracking() {
 export default function App() {
   const ready = useAppearanceReady();
   useEffect(() => { loadAppearance(); }, []);
-  if (!ready) return null;
+  // Görünüm ayarı okunurken açılış ekranının rengi sürer (app.json): koyu açılıştan sonra bir an bembeyaz ekran çıkmaz
+  if (!ready) return Platform.OS === 'web' ? null : <View style={{ flex: 1, backgroundColor: '#171717' }} />;
   return (
     <SafeAreaProvider>
       <AppStatusBar />
