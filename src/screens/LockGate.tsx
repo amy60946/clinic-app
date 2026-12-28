@@ -1,6 +1,6 @@
 // Otomatik kilit (ortak sozlesme/uzman-guvenligi.md §2): süre dolunca alttaki ekran görünmez olur ama kapanmaz (yarım not kaybolmaz).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Platform, View } from 'react-native';
+import { AppState, Keyboard, Platform, View } from 'react-native';
 import { useAuth, authErrorText } from '../lib/auth';
 import { isWrongPassword } from '../lib/authErrors';
 import { hasPassword } from '../lib/accountKind';
@@ -118,6 +118,7 @@ function LockScreen({ onOpen, onSignOut }: { onOpen: () => void; onSignOut: () =
     if (ok) onOpen();
   }, [busyNow, setBusy, onOpen]);
   const load = useCallback(async () => {
+    Keyboard.dismiss();   // alttaki alan odakta kalırsa kilitliyken yazılan oraya gider ve klavye önerisi yazıyı gösterir
     setOffline(false);
     const [deviceLock, shared] = await Promise.all([hasDeviceLock(), readShared()]);
     const web = Platform.OS === 'web';
@@ -150,6 +151,7 @@ function LockScreen({ onOpen, onSignOut }: { onOpen: () => void; onSignOut: () =
   const typed = !!ways && (ways.code || ways.password);
   return (
     <Layout title="Leikki Mercek kilitli" subtitle={!ways ? undefined
+      : ways.device && ways.code ? 'Cihazının kilidiyle ya da doğrulama uygulamandaki kodla aç.'
       : ways.code ? 'Doğrulama uygulamandaki 6 haneli kodu yaz.' : ways.password ? 'Devam etmek için şifreni yaz.'
         : ways.device ? 'Devam etmek için cihazının kilidini kullan.' : 'Devam etmek için çıkış yapıp yeniden gir.'}>
       {!!ways?.device && <Cta label="Cihaz kilidiyle aç" onPress={device} busy={busy && !value} />}
@@ -157,7 +159,7 @@ function LockScreen({ onOpen, onSignOut }: { onOpen: () => void; onSignOut: () =
       {!!ways?.password && <Input value={value} onChangeText={(t) => { setValue(t); setNote(''); }} placeholder="Şifre" secure
         autoComplete="current-password" textContentType="password" onSubmitEditing={submit} returnKeyType="done" />}
       {!!note && <Notice icon="alert-circle-outline" text={note} />}
-      {typed && <Cta label="Kilidi aç" onPress={submit} busy={busy} />}
+      {typed && (ways.device ? <Second label="Kodla aç" onPress={submit} busy={busy && !!value} /> : <Cta label="Kilidi aç" onPress={submit} busy={busy} />)}
       {offline && !note && <Notice icon="cloud-offline-outline" text="İnternet bağlantısı gerekli." />}
       {offline && <LinkText onPress={load}>Tekrar dene</LinkText>}
       {leaving ? (

@@ -81,7 +81,7 @@ const MODE = { eski: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', s
       ileri: async (dk) => { await p.clock.fastForward(dk * 60_000); await p.waitForTimeout(700); },
       foto: async (x) => { if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/${x}-${W}.png` }); },
       ikinci: () => p.evaluate((K) => { const db = JSON.parse(localStorage.getItem(K)); const u = db.users.find((x) => x.email === 'uzman@clinicapp.app'); u.factors = [{ id: 'f1', factor_type: 'totp', status: 'verified', created_at: new Date().toISOString() }]; u.recovery = ['DENE2-KODUM']; localStorage.setItem(K, JSON.stringify(db)); }, KEY).then(() => p.reload()).then(() => p.waitForTimeout(1500)),
-      hesap: async () => { if (W < 900) { await p.getByTestId('menu-button').filter({ visible: true }).first().click(); await p.waitForTimeout(700); await gor(/Dr\. Elif Kaya/).last().click(); } else await h.bas('Hesap'); await p.waitForTimeout(900); },
+      hesap: async () => { if (await gor('Hesabı sil').count()) return; if (W < 900) { await p.getByTestId('menu-button').filter({ visible: true }).first().click(); await p.waitForTimeout(700); await gor(/Dr\. Elif Kaya/).last().click(); } else await h.bas('Hesap'); await p.waitForTimeout(900); },
       danisan: async () => { if (await gor('Notlar').count()) return; await gor('Nazlı').last().click(); await p.waitForTimeout(1200); } };
     try {
       await p.goto(URL_); await p.waitForTimeout(1300);
