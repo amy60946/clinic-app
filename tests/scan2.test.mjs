@@ -47,7 +47,7 @@ test('gece yarısından sonraki olay Türkiye gününe yazılır', () => {
   // Şerit bugünü saymaz: Türkiye'de 27 Aralık 01.30'daki olay "olumlu tepki" payına da girmez, 25.'sindeki girer
   const strip = { days: [], main: 'freq', lastEvents: 1, prevEvents: 0, last: 1, prev: null, compare: false, weekly: false, tag: null };
   const inc = [{ occurred_at: '2026-12-26T22:30:00Z', response: 5, strategy: '' }, { occurred_at: '2026-12-25T15:00:00Z', response: 2, strategy: '' }];
-  const p = behaviorPill(inc, today, true, true, strip);
+  const p = behaviorPill(inc, today, strip);
   assert.match(p.resp ?? p.line, /1 olayın (hiçbirinde|0'ında|0)/);
 });
 

@@ -87,11 +87,11 @@ function Strip({ topic }: { topic: Topic }) {
 }
 
 // Az veride ön bulgu (kullanıcı isteği 13 Aralık 2026: "2 haftada 4 olayla ön öneri yapılamaz mı; uzman ilk haftada anlamlı
-// içerik görsün"). Son 14 gün ile önceki 14 gün, olumlu tepki payı ve strateji; içinde bulunulan hafta da sayılır. Yön rengi
+// içerik görsün"). Son 14 gün ile önceki 14 gün, olumlu tepki payı ve strateji; bugün sayılmaz. Yön rengi
 // yalnız iki dönemde de en az 3 olay ve %30 farkla. Haftalık rapor kartı altında aynen durur.
 function EarlyBehavior({ c, d }: { c: TrendReport['behaviors'][number]; d: TopicData }) {
   const p = behaviorPill((d.incidents ?? []).filter((i) => i.behavior_id === c.id).map((i) => ({ occurred_at: i.occurred_at, response: i.response, strategy: i.strategy ?? '' })),
-    d.today!, c.downGood, true, c.strip);
+    d.today!, c.strip);
   return (
     <View style={st.card}>
       <Text style={st.earlyHead}>{`Ön bulgu · son ${c.strip?.span ?? 14} gün`}</Text>

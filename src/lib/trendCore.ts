@@ -118,16 +118,6 @@ function cdcLine(c: Cdc, r2: boolean, keep: (...xs: (string | number | null | un
   keep(c.beyond, c.n, c.need);
   return `Değişim ölçütü (çift ölçüt, CDC): ${r2 ? 'müdahale sonrası' : 'son'} ${c.n} haftanın ${c.beyond} tanesi önceki dönemin ortalama ve eğilim çizgilerinin ötesinde; sistematik değişim için en az ${c.need} gerekir (${c.met ? 'karşılandı' : 'karşılanmadı'}).`;
 }
-// İki eşit uzunlukta dönemin olay sayısı farkı rastlantı mı (13 Aralık 2026, öneri motoru): iki Poisson oranının koşullu kesin
-// testi; toplam n + m olay sabitken, oranlar eşitse az olan dönemin sayısı Bin(n + m, 0,5) dağılır. Tek yönlü p (küçük olan tarafta).
-// Hedef davranış kartının hapı (behaviorPill) ve seans hazırlığının Bak satırı (prepCore) kullanır.
-export function countShift(n: number, m: number): number {
-  const N = n + m, k = Math.min(n, m);
-  if (!N) return 1;
-  let p = 0, c = 1;   // c = C(N, i)
-  for (let i = 0; i <= k; i++) { p += c; c = (c * (N - i)) / (i + 1); }
-  return Math.min(1, p / 2 ** N);
-}
 // 2 hafta seçenekte yok (kullanıcı kararı 15 Aralık 2026 "veriye göre"): verisi en çok 2 hafta olan danışanda rapor kendiliğinden
 // kısa görünümdür (TrendReport.short); uzun izlenen danışanın son 2 haftası Gelişim › Özet'in açılan kartında (buildTrend weeks: 2).
 export const WEEK_OPTIONS = [4, 8, 12, 16, 26];   // 2 hafta: kısa dönem (kullanıcı isteği 12 Aralık 2026)

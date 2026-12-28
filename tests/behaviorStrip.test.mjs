@@ -54,7 +54,7 @@ test('HD1: süre türünde olay başına ortalama dakika; artırılacak davranı
 test('HD1: Davranış menüsünün özeti kartla aynı sayıyı söyler', () => {
   const raw = [[1, 2], [3, 1], [15, 1], [17, 1], [19, 1], [0, 3]];
   const s = behaviorStrip('frequency', raw.map(([k, c]) => inc(k, c)), new Set(), d(60), today, true);
-  const p = behaviorPill(raw.map(([k]) => ({ occurred_at: `${d(k)}T12:00:00Z`, response: 4, strategy: 'Ayırma' })), today, true, true, s);
+  const p = behaviorPill(raw.map(([k]) => ({ occurred_at: `${d(k)}T12:00:00Z`, response: 4, strategy: 'Ayırma' })), today, s);
   assert.match(p.line, /^Son 14 gün: 3 olay \(önceki 14 gün 3\)/);
   assert.match(p.evaluation[0], /Son 14 günde 3 olay; önceki 14 günde 3\./);
 });
@@ -62,7 +62,7 @@ test('HD1: Davranış menüsünün özeti kartla aynı sayıyı söyler', () => 
 test('HD1: uzun süredir izlenen davranışta "birkaç hafta daha kayıt gerekiyor" denmez', () => {
   const raw = [[2, 1], [20, 1]];
   const run = (start) => { const s = behaviorStrip('frequency', raw.map(([k, c]) => inc(k, c)), new Set(), d(start), today, true);
-    return behaviorPill(raw.map(([k]) => ({ occurred_at: `${d(k)}T12:00:00Z`, response: 4, strategy: '' })), today, true, true, s).advice.join(' '); };
+    return behaviorPill(raw.map(([k]) => ({ occurred_at: `${d(k)}T12:00:00Z`, response: 4, strategy: '' })), today, s).advice.join(' '); };
   assert.match(run(77), /Son 4 haftada karşılaştırmaya yetecek kadar olay yok; uzun dönem için rapora bakın\./);
   assert.match(run(21), /birkaç hafta daha kayıt gerekiyor/);
 });

@@ -11,11 +11,11 @@
 //   toplam dakika.
 import { addDays } from './metrics.ts';
 import { dailyDays, behaviorDaily, type DailyKind } from './daily.ts';
+import { comparePeriods } from './periodCompare.ts';
 
 export const STRIP_DAYS = 14;
 export const NO_CLEAR_CHANGE = 'Belirgin değişim yok';
 export const NO_VALUE_DK = 'kayıt yok ya da süre yazılmamış';
-const MIN = 3, SHIFT = 0.3, ALPHA = 0.05;
 
 export type StripInc = { day: string; count: number | null; duration_min: number | null };
 export type StripTone = 'good' | 'bad' | 'neutral';
@@ -31,18 +31,10 @@ export type BehaviorStrip = {
   hasPrev: boolean;
   recorded: number; missing: number;              // sayının kapsadığı günlerde kayıtlı / kayıtsız gün
   tone: StripTone | null;                         // null: etiket yok (az veri ya da karşılaştırma yok)
+  chance: boolean;                                // fark büyük ama rastlantıyla açıklanabiliyor (yalnız sayımda)
   tag: string | null;                             // "Olumlu · azalıyor", "Belirgin değişim yok" …
   weekly: boolean;                                // en az 4 haftalık veri: açılan pencerede haftalık çizgi gösterilir
 };
-
-// Sayımda iki dönem farkının rastlantı sınaması (trendCore countShift ile aynı: binom, p = 0,5, iki yönlü)
-function shiftP(n: number, m: number): number {
-  const N = n + m, k = Math.min(n, m);
-  if (!N) return 1;
-  let p = 0, c = 1;
-  for (let i = 0; i <= k; i++) { p += c; c = (c * (N - i)) / (i + 1); }
-  return Math.min(1, (2 * p) / 2 ** N);
-}
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
@@ -62,27 +54,24 @@ export function behaviorStrip(main: DailyKind, incs: StripInc[], action: Set<str
   const L = inP(lo, yday), P = hasPrev ? inP(prevFrom, addDays(from, -1)) : [];
   const total = (xs: StripInc[]) => (main === 'frequency' ? xs.reduce((s, i) => s + (i.count ?? 1), 0) : xs.length);
   const durs = (xs: StripInc[]) => xs.map((i) => i.duration_min).filter((x): x is number => x !== null && x !== undefined);
+  const mean = (xs: number[]) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null);
+  const show = (x: number | null) => (x === null ? null : r1(x));
   let last: number | null, prev: number | null, lastEvents: number, prevEvents: number, lastTimed: number, prevTimed: number;
   if (kind === 'dk') {
     const a = durs(L), b = durs(P);
-    last = a.length ? r1(a.reduce((s, x) => s + x, 0) / a.length) : null;
-    prev = b.length ? r1(b.reduce((s, x) => s + x, 0) / b.length) : null;
+    last = mean(a); prev = mean(b);
     lastEvents = L.length; prevEvents = P.length; lastTimed = a.length; prevTimed = b.length;
   } else {
     last = total(L); prev = hasPrev ? total(P) : null; lastEvents = last; prevEvents = prev ?? 0; lastTimed = lastEvents; prevTimed = prevEvents;
   }
-  let tone: StripTone | null = null;
-  if (hasPrev && lastTimed >= MIN && prevTimed >= MIN && last !== null && prev !== null) {
-    const big = Math.abs(last - prev) / Math.max(last, prev) >= SHIFT;
-    const sig = kind === 'dk' ? true : shiftP(last, prev) < ALPHA;
-    tone = big && sig ? ((last < prev) === downGood ? 'good' : 'bad') : 'neutral';
-  }
+  // Karar yuvarlanmamış değerlerle verilir; ekrana yazılan değer sonra yuvarlanır
+  const { tone, chance } = hasPrev ? comparePeriods(kind, last, prev, lastTimed, prevTimed, downGood) : { tone: null, chance: false };
   const up = (last ?? 0) > (prev ?? 0);
   const verb = kind === 'dk' ? (up ? 'uzuyor' : 'kısalıyor') : (up ? 'artıyor' : 'azalıyor');
-  const tag = tone === null ? null : tone === 'neutral' ? (last === prev ? 'Değişmedi' : NO_CLEAR_CHANGE) : `${tone === 'good' ? 'Olumlu' : 'Olumsuz'} · ${verb}`;
+  const tag = tone === null ? null : tone === 'neutral' ? (show(last) === show(prev) ? 'Değişmedi' : NO_CLEAR_CHANGE) : `${tone === 'good' ? 'Olumlu' : 'Olumsuz'} · ${verb}`;
   return {
-    kind, days: days.map((d, k) => (kind === 'dk' ? { date: d, v: vals[k], untimed: untimed(d, k) } : main === 'frequency' && vals[k] ? { date: d, v: vals[k], rec: incs.filter((i) => i.day === d).length } : { date: d, v: vals[k] })), today, span, last, prev, lastEvents, prevEvents, lastTimed, prevTimed, hasPrev,
-    recorded, missing: span - recorded, tone, tag, weekly: start <= addDays(today, -28),
+    kind, days: days.map((d, k) => (kind === 'dk' ? { date: d, v: vals[k], untimed: untimed(d, k) } : main === 'frequency' && vals[k] ? { date: d, v: vals[k], rec: incs.filter((i) => i.day === d).length } : { date: d, v: vals[k] })), today, span, last: kind === 'dk' ? show(last) : last, prev: kind === 'dk' ? show(prev) : prev, lastEvents, prevEvents, lastTimed, prevTimed, hasPrev,
+    recorded, missing: span - recorded, tone, chance, tag, weekly: start <= addDays(today, -28),
   };
 }
 

@@ -56,6 +56,8 @@ import { LIBRARY } from '../../lib/behaviorLibrary';
 import { behaviorRecs, type BehaviorRec } from '../../lib/recEngine';
 import { useRecHidden } from '../../lib/recHidden';
 import { behaviorPill, type BehaviorPill } from '../../lib/behaviorPill';
+import { behaviorStrip } from '../../lib/behaviorStrip';
+import { trDay } from '../../lib/sessionCore';
 import type { Task } from '../../lib/metrics';
 import { OTHER, OtherRow, BehaviorFocus, otherRows, locateFocus, abcWhen, incidentKey } from '../../lib/behaviorRows';
 import IncidentPreview, { PreviewBehavior } from './IncidentPreview';
@@ -269,9 +271,11 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
     parent_logging: b.parent_logging, antecedent_options: b.antecedent_options, consequence_options: b.consequence_options }));
   const incidentsOf = (id: string) => incidents.filter((i) => i.behavior_id === id);
   // kartın hap özeti (12 Aralık 2026): son 14 gün ve önceki 14 gün, olumlu tepki payı, Bulgu / Öneri
-  // HD1 (15 Aralık 2026): rapor verisi geldiyse sayılar kartın şeridinden (tek kaynak); yoksa eski hesap
-  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, b.direction !== 'increase', b.parent_logging,
-    b.archived ? undefined : topics?.behaviors.find((t) => t.ref === b.id)?.strip);
+  // Sayılar kartın şeridinden (tek kaynak); rapor verisi henüz gelmediyse ya da davranış arşivdeyse şerit aynı kuralla burada kurulur
+  const stripFor = (b: TargetBehavior) => (b.archived ? undefined : topics?.behaviors.find((t) => t.ref === b.id)?.strip)
+    ?? behaviorStrip(mainKind(b.log_types), incidentsOf(b.id).map((i) => ({ day: trDay(i.occurred_at), count: i.count, duration_min: i.duration_min })),
+      new Set(), trDay(b.started_at), today, b.direction !== 'increase');
+  const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, stripFor(b), b.parent_logging);
   const abcCount = others.filter((r) => r.kind === 'abc').length;
 
   const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };

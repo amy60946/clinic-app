@@ -2,15 +2,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays } from '../src/lib/metrics.ts';
-import { behaviorPill } from '../src/lib/behaviorPill.ts';
+import { behaviorPill as pill } from '../src/lib/behaviorPill.ts';
+import { behaviorStrip } from '../src/lib/behaviorStrip.ts';
+import { countP } from '../src/lib/periodCompare.ts';
 
 const TODAY = '2026-12-12';
 const I = (back, response = null, strategy = '') => ({ occurred_at: `${addDays(TODAY, -back)}T18:00:00+03:00`, response, strategy });
+// Ekranla aynı yol: hap sayıları şeritten alır
+const behaviorPill = (inc, today, downGood, { main = 'abc', start = '2026-10-01', logging = true } = {}) =>
+  pill(inc, today, behaviorStrip(main, inc.map((i) => ({ day: i.occurred_at.slice(0, 10), count: i.count ?? null, duration_min: i.duration_min ?? null })), new Set(), start, today, downGood), logging);
 
 test('olay yok', () => {
   const p = behaviorPill([], TODAY, true);
   assert.equal(p.tier, 'Kayıt yok');
-  assert.equal(p.line, 'Son 2 hafta: 0 olay');
+  assert.equal(p.line, 'Son 14 gün: 0 olay (önceki 14 gün 0)');
   assert.equal(p.advice.length, 1);
 });
 
@@ -24,7 +29,7 @@ test('azalan davranış: iki dönem, tepki ve strateji', () => {
   assert.equal(p.tier, 'Erken sinyal');
   // 8'e 13 fark %30'un üstünde ama iki Poisson oranının kesin testinde p ≈ ,19: rastlantı dışı sayılmaz, renk yok (13 Aralık 2026)
   assert.equal(p.tone, 'neutral');
-  assert.equal(p.line, "Son 2 hafta: 8 olay (önceki 2 hafta 13) · olumlu tepki 8 olayın üçünde");
+  assert.equal(p.line, "Son 14 gün: 8 olay (önceki 14 gün 13) · olumlu tepki 8 olayın üçünde");
   assert.ok(p.evaluation[0].endsWith('Fark rastlantıyla açıklanabilecek kadar küçük.'));
   assert.match(p.evaluation.join(' '), /"Zamanlayıcı" uygulandığında/);
   assert.match(p.advice[0], /"Zamanlayıcı" stratejisini sürdürmeyi/);
@@ -39,12 +44,30 @@ test('artırılacak davranışta azalma kırmızı; kısa veride renk yok', () =
   assert.equal(behaviorPill([I(1), I(2)], TODAY, true).tier, 'İlk izlenim');
 });
 
-test('iki dönemin sayı farkı: koşullu binom testi', async () => {
-  const { countShift } = await import('../src/lib/behaviorPill.ts');
-  assert.ok(Math.abs(countShift(3, 15) - 988 / 262144) < 1e-12);
-  assert.ok(countShift(8, 13) > 0.15 && countShift(8, 13) < 0.2);
-  assert.equal(countShift(0, 0), 1);
-  assert.equal(countShift(5, 5) > 0.5, true);
+test('iki dönemin sayı farkı: koşullu binom testi, iki yönlü', () => {
+  assert.ok(Math.abs(countP(3, 15) - 2 * 988 / 262144) < 1e-12);
+  assert.equal(countP(3, 15), countP(15, 3));
+  assert.ok(countP(8, 13) > 0.35 && countP(8, 13) < 0.4);
+  assert.equal(countP(0, 0), 1);
+  assert.equal(countP(5, 5), 1);
+});
+
+test('metin nedeni doğru söyler: rastlantı ile küçük fark ayrı', () => {
+  const many = (n, back) => Array.from({ length: n }, () => I(back));
+  // 500 → 400: binom testinde anlamlı ama %30 eşiğinin altında; "rastlantı" denmez
+  const small = behaviorPill([...many(400, 3), ...many(500, 20)], TODAY, true);
+  assert.equal(small.tone, 'neutral');
+  assert.match(small.evaluation[0], /belirgin değişim sayılacak kadar büyük değil\.$/);
+  // süre: sınama yok, "rastlantı" denmez
+  const D = (back, m) => ({ ...I(back), duration_min: m });
+  const dk = behaviorPill([D(1, 12), D(2, 12), D(3, 12), D(15, 10), D(16, 10), D(17, 10)], TODAY, true, { main: 'duration' });
+  assert.equal(dk.tone, 'neutral');
+  assert.doesNotMatch(dk.evaluation[0], /rastlantı/);
+});
+
+test('sıklıkta yazılan sayılar toplanır, bugün sayılmaz', () => {
+  const p = behaviorPill([{ ...I(5), count: 8 }, { ...I(0), count: 2 }], TODAY, true, { main: 'frequency' });
+  assert.equal(p.line, 'Son 14 gün: 8 olay (önceki 14 gün 0)');
 });
 
 test('azalan davranış: belirgin düşüş yeşil', () => {
