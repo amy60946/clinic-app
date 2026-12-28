@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Keyboard, Modal as RNModal, Platform, View, type ModalProps } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,7 +40,16 @@ export const useAndroidKeyboard = () => useContext(Height);
 const InModal = createContext(false);
 export const useInModal = () => useContext(InModal);
 
-export function Modal({ children: inner, ...props }: ModalProps) {
+// Otomatik kilit açıkken true (LockGate). Telefonda sonra açılan pencere kilidin üstüne çıkar: kilitliyken açılmak isteyen pencere
+// (ör. bildirime dokununca açılan seans) kilit kalkınca görünür. Kilitten önce açılmış pencere kapanmaz, içindeki yazı kaybolmaz.
+export const UnderLock = createContext(false);
+
+export function Modal({ children: inner, ...given }: ModalProps) {
+  const wait = useContext(UnderLock) && Platform.OS !== 'web';
+  const wanted = given.visible !== false;
+  const shown = useRef(false);
+  shown.current = wanted && (shown.current || !wait);
+  const props = { ...given, visible: shown.current };
   const children = <InModal.Provider value>{inner}</InModal.Provider>;
   const space = useAndroidKeyboard();
   // iOS'ta pencere, uygulamanın güvenli alan sağlayıcısının dışındadır: SafeAreaView ölçüyü yalnız bir kez, pencere yerleşmeden
