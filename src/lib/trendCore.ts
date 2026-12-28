@@ -39,7 +39,9 @@ export type TTarget = {
   value: number; streak_weeks: number; review_on: string;
 };
 // Davranışın ana ölçümü (raporun haftalık değeri): sıklık > süre > yalnız ABC (haftalık olay sayısı)
-export const mainKind = (kinds: readonly LogKind[]): LogKind => (kinds.includes('frequency') ? 'frequency' : kinds.includes('duration') ? 'duration' : 'abc');
+// Birden çok türde ana değer: süre yalnız tek başına seçiliyse (rapor.md §2.3, 28 Aralık 2026). Olay sayısı her türde vardır; sonradan süre
+// eklenince grafik geçmişini kaybetmez, süre Ayrıntı'da kalır.
+export const mainKind = (kinds: readonly LogKind[]): LogKind => (kinds.includes('frequency') ? 'frequency' : kinds.includes('abc') ? 'abc' : kinds.includes('duration') ? 'duration' : 'abc');
 export type TNoneDay = { behavior_id: string | null; day: string };
 export type TTask = Task & { routine_id?: string | null; routine_title?: string | null };
 export type TEvent = { task_id: string | null; day: string; event: string; actor: string; old_status: string | null; at: string };

@@ -103,6 +103,36 @@ module.exports = (grup, day) => {
     await h.hesap(); await h.id('account-switch', 0, 900); await h.vis(/Yeşil Gelişim Merkezi/).last().click(); await h.w(2000); await h.hesap(/^Klinik ve ekip/);
     await h.tap('Bu klinikten ayrıl', -1, 700); await h.tap('Ayrıl', -1, 1800); h.ok(await h.db('db.clinic_members.some((m) => m.clinic_id === "demo-yesil" && m.clinician_id === "demo-clinician-2" && m.status !== "active") || !db.clinic_members.some((m) => m.clinic_id === "demo-yesil" && m.clinician_id === "demo-clinician-2")'), 'klinikten ayrıldı');
   });
+  // Bir davranışta birden çok kayıt türü: form → kayıt → ebeveyn önizlemesi → olay tablosu → rapor (ortak rapor.md §2.3)
+  grup('kayit-turleri', { flags: { behavior_log_types: true } }, async (h, p) => {
+    const b = () => h.db('db.clinic_target_behaviors.find((x) => x.title === "Çok türlü")'), secili = (ad) => p.getByRole('checkbox', { name: ad }).last().getAttribute('aria-checked');
+    await h.danisan('Nazlı', 'Davranış'); if (await p.getByTestId('fab').filter({ visible: true }).count()) await h.id('fab', 0, 900); else await h.btn('+ Hedef davranış ekle', -1, 900); await h.yaz('Hedef davranış', 'Çok türlü'); await h.rol('radio', /^Azaltılacak/);
+    if (await secili(/^ABC/) !== 'true') await h.rol('checkbox', /^ABC/); if (await secili(/^Sıklık/) === 'true') await h.rol('checkbox', /^Sıklık/);
+    await h.rol('checkbox', /^ABC/); h.ok(await secili(/^ABC/) === 'true', 'son tür kaldırılamaz'); await h.btn('Kaydet', -1, 1400);
+    let r = await b(); h.ok(r?.log_types?.join() === 'abc', 'yalnız ABC kaydı', r?.log_types);
+    await p.evaluate(([id, gun]) => { const k = 'pofi-onizleme-v4', db = JSON.parse(localStorage.getItem(k)), t = db.clinic_target_behaviors.find((x) => x.id === id), o = db.behavior_incidents.find((x) => x.link_id === t.link_id);
+      t.started_at = t.created_at = `${gun[0]}T08:00:00Z`;
+      gun.forEach((d, i) => db.behavior_incidents.push({ ...o, id: `tur-${i}`, behavior_id: id, behavior_title: t.title, other_behavior: null, log_type: 'abc', log_types: ['abc'], occurred_at: `${d}T09:00:00Z`, created_at: `${d}T09:05:00Z`, count: null, duration_min: null, antecedent: 'Oyun bitti', consequence: 'Mola verildi' }));
+      localStorage.setItem(k, JSON.stringify(db)); }, [r.id, Array.from({ length: 10 }, (_, i) => h.day(-65 + i * 7))]);
+    await p.reload(); await h.w(2500); await h.danisan('Nazlı', 'Davranış'); await h.vis('Çok türlü').first().click(); await h.w(900);
+    await h.btn('Hedef davranış ayarları', -1, 600); await h.tap('Düzenle', -1, 900); await h.rol('checkbox', /^Süre/); await h.rol('checkbox', /^Sıklık/); await h.rol('checkbox', /^Sıklık/); await h.btn('Kaydet', -1, 1400);
+    r = await b(); h.ok(r.log_types.join() === 'abc,duration', 'süre eklendi', r.log_types);
+    await p.evaluate(([id, d]) => { const k = 'pofi-onizleme-v4', db = JSON.parse(localStorage.getItem(k)), o = db.behavior_incidents.find((x) => x.id === 'tur-0');
+      db.behavior_incidents.push({ ...o, id: 'tur-sure', behavior_id: id, log_types: ['abc', 'duration'], occurred_at: `${d}T10:00:00Z`, created_at: `${d}T10:05:00Z`, duration_min: 7 }); localStorage.setItem(k, JSON.stringify(db)); }, [r.id, h.day(-1)]);
+    await p.reload(); await h.w(2500); await h.danisan('Nazlı', 'Davranış'); await h.vis('Çok türlü').first().click(); await h.w(900);
+    await h.gor(/7 dk/, 'olayda süre'); await h.gor(/Oyun bitti/, 'olayda öncesi'); await h.gor(/Mola verildi/, 'olayda sonrası'); if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}-olay.png` });
+    if (await h.vis('Kapat').count()) await h.tap('Kapat', -1, 700); else await p.keyboard.press('Escape');
+    // Ebeveyn önizlemesi seçili türlerin hepsini sorar; süre yazılmadan ilerlenmez
+    await p.reload(); await h.w(2500); await h.danisan('Nazlı', 'Davranış'); await h.tap(/Ebeveyn deneyimini önizle/, -1, 900); await h.tap(/davranış olayını bildir/, -1, 700); await h.tap('Çok türlü', -1, 700);
+    if (await h.vis('İleri').count()) await h.tap('İleri', -1, 700); const on = await h.metin(); h.ok(/dakika|sürdü|Süre/i.test(on.slice(-900)) && /önce/i.test(on.slice(-900)) && /sonra/i.test(on.slice(-900)), 'önizleme önce, sonra ve süreyi sorar', on.slice(-500));
+    if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}-onizleme.png` });
+    // Süreyle yazılmış sayısal hedef, ana değer olay sayısına geçince sessizce kaybolmaz
+    await h.dbYaz(`const t = db.clinic_target_behaviors.find((x) => x.id === a[0]); (db.clinic_report_targets ||= []).push({ id: 'tur-hedef', link_id: t.link_id, behavior_id: t.id, routine_id: null, task_id: null, measure: 'duration', bound: 'max', value: 5, streak_weeks: 3, review_on: a[1], created_at: new Date().toISOString() });`, [r.id, h.day(40)]);
+    await p.reload(); await h.w(2500); await h.danisan('Nazlı', 'Davranış'); await h.vis('Çok türlü').first().click(); await h.w(900); await h.gor(/Hedefi yenileyin/, 'eski ölçümlü hedef "yenileyin" der');
+    await p.reload(); await h.w(2500); await h.danisan('Nazlı'); if (!(await h.vis('Rapor').count())) await h.tap('Gelişim', -1, 1000); await h.tap('Rapor', -1, 1200); await h.id('report-week-12', 0, 1500);
+    if (process.env.FOTO) { await h.vis('Çok türlü').last().scrollIntoViewIfNeeded(); await p.screenshot({ path: `${process.env.FOTO}-rapor.png` }); }
+    const say = await p.evaluate(() => document.body.innerText); h.ok(/Çok türlü/.test(say), 'raporda davranış'); h.ok(/Çok türlü\n[\s\S]{0,220}Haftalık olay sayısı/.test(say), 'rapor olay sayısıyla sürüyor', say.slice(say.indexOf('Çok türlü'), say.indexOf('Çok türlü') + 300));
+  });
   grup('davranis', {}, async (h, p) => {
     const b = () => h.db('db.clinic_target_behaviors.find((x) => /^Deneme davranışı/.test(x.title))'), kaydet = () => h.btn('Kaydet', -1, 1400), done = () => h.db('(db.clinic_behavior_phases || []).filter((x) => x.behavior_id === a)', h.bid);
     await h.danisan('Nazlı', 'Davranış'); await h.btn('+ Hedef davranış ekle', -1, 900); const kp = p.getByRole('button', { name: 'Kaydet', exact: true }).last();

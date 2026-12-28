@@ -352,7 +352,7 @@ test('bölüm 4: strateji yazılan olay 10\'dan azsa tek satır; uzman başka da
   assert.equal(buildTrend({ ...both, strategyBehavior: 'b' }).strategy.behaviorId, 'b');   // uzmanın seçimi
 });
 
-test('§8.7 çok türlü davranış: ana dizi sıklık (sıklık > süre > ABC)', () => {
+test('§8.7 çok türlü davranış: ana dizi sıklık (sıklık > ABC > süre)', () => {
   const incidents = Array.from({ length: 12 }, (_, k) => [
     I('x', addDays(mon(k), 1), { count: 2, duration_min: 10 }),
     I('x', addDays(mon(k), 3), { count: null, duration_min: 14 }),   // boş count = 1
@@ -363,9 +363,12 @@ test('§8.7 çok türlü davranış: ana dizi sıklık (sıklık > süre > ABC)'
   assert.equal(c.unit, 'olay');
   assert.deepEqual(c.values, Array(12).fill(3));
   assert.equal(c.counts, null);
-  assert.equal(main(['abc', 'duration']).main, 'duration');
-  assert.deepEqual(main(['abc', 'duration']).values, Array(12).fill(12));   // süre ortancası
-  assert.deepEqual(main(['abc', 'duration']).counts, Array(12).fill(2));    // ikinci değer: olay sayısı
+  assert.equal(main(['abc', 'duration']).main, 'abc');
+  assert.deepEqual(main(['abc', 'duration']).values, Array(12).fill(2));    // süre eklenince de olay sayısı
+  assert.deepEqual(main(['abc', 'duration']).details[0].table.rows.find((x) => x[0] === 'Süre ortancası (dk)')?.slice(1), Array(12).fill('12'));
+  assert.equal(main(['duration']).main, 'duration');
+  assert.deepEqual(main(['duration']).values, Array(12).fill(12));          // süre ortancası
+  assert.deepEqual(main(['duration']).counts, Array(12).fill(2));           // ikinci değer: olay sayısı
   assert.equal(main(['abc', 'frequency']).main, 'frequency');
   assert.equal(main(['abc']).main, 'abc');
   assert.deepEqual(main(['abc']).values, Array(12).fill(2));                // yalnız ABC: olay sayısı
