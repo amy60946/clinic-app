@@ -93,8 +93,8 @@ if len(sys.argv) > 2 and sys.argv[2] == 'png':
         % MERCEK['z'], 1024).convert('RGB').save(os.path.join(A, 'android-icon-background.png'), optimize=True)
     mercek101(1024, 46, True, taban_var=False).save(os.path.join(A, 'android-icon-foreground.png'), optimize=True)
     png(kare(1024, 46, 'none', BEY), 1024).save(os.path.join(A, 'android-icon-monochrome.png'), optimize=True)
-    # Açılış: yazı kuralı (işaret yalnız simgede) → koyu zeminde beyaz "moyo Mercek" kilidi, tuvalin %86'sı (gen.py çıktısı)
-    kilit = open(os.path.join(H, '..', '..', 'site', 'assets', 'logo', 'moyo-mercek-beyaz.svg')).read()
+    # Açılış: yazı kuralı (işaret yalnız simgede) → koyu zeminde beyaz "leikki Mercek" kilidi, tuvalin %86'sı (gen.py çıktısı)
+    kilit = open(os.path.join(H, '..', '..', 'site', 'assets', 'logo', 'leikki-mercek-beyaz.svg')).read()
     vx, vy, vw, vh = [float(v) for v in re.search(r'viewBox="([^"]+)"', kilit).group(1).split()]
     T = 1024; w = 0.86 * T; k = w / vw; h = vh * k
     ic = kilit[kilit.index('<path'):kilit.rindex('</svg>')]

@@ -35,7 +35,7 @@ from PIL import Image
 import os, json, re, html as H
 E = json.load(open('e-metin.json'))
 e = H.escape
-LOGO = open('inline-moyo-ebeveyn.svg').read().strip()   # kilit: "moyo" yazısı + ince "Ebeveyn" (tools/logo/gen.py; yazı 18 Kasım 2026 seçenek 6)
+LOGO = open('inline-leikki-ebeveyn.svg').read().strip()   # kilit: "moyo" yazısı + ince "Ebeveyn" (tools/logo/gen.py; yazı 18 Kasım 2026 seçenek 6)
 LOGO = re.sub(r' role="img" aria-label="[^"]*"', ' aria-hidden="true" focusable="false"', LOGO).replace(' xmlns="http://www.w3.org/2000/svg"', '')
 APP = 'https://ebeveyn.moyoapp.com.tr/'
 MERCEK = 'https://mercek.moyoapp.com.tr/'

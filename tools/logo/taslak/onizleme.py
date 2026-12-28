@@ -2,7 +2,7 @@
 # sekil.json -> onizleme.html (Artifact sayfası). Önce: python3 ciz.py
 import json, re
 S = json.load(open('sekil.json'))
-YAZI = re.sub(r'\s+', ' ', open('../../cati-sayfa/inline-moyo.svg').read().strip())
+YAZI = re.sub(r'\s+', ' ', open('../../cati-sayfa/inline-leikki.svg').read().strip())
 
 def kubbe(k, renk='var(--mor)', vurgu=None, cls=''):
     v = S[k]

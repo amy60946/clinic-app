@@ -14,7 +14,7 @@
 import math, html
 L, YESIL_K, LAV, CIZGI, HALKA = '#171717', '#171717', '#EFEFF0', '#EBEBEC', '#E2E2E4'
 IKON = {'uzman': 'img/ikon-mercek.svg', 'ebeveyn': 'img/ikon-moyo.svg', 'oyun': 'img/ikon-oyun.png'}
-LOGO_ORAN = 1113.5 / 2920.4                                             # inline-moyo.svg viewBox (-33.7 -601.7 2920.4 1113.5)
+LOGO_ORAN = 1113.5 / 2418.3                                             # inline-leikki.svg viewBox (-33.7 -961.2 2418.3 1113.5)
 e = html.escape
 
 def n(v): return ('%.1f' % v).rstrip('0').rstrip('.')
@@ -71,8 +71,8 @@ def yorunge(u, T, logo, dar):
     s += f'<path d="M{n(b0[0])} {n(b0[1])}A{R} {R} 0 0 1 {n(b1[0])} {n(b1[1])}" fill="none" stroke="{HALKA}" stroke-width="{sw}"/>'
     my = cy - 13 if dar else cy                 # yazının ve açık dairenin merkezi
     s += f'<circle cx="{cx}" cy="{n(my)}" r="{n(R * (.32 if dar else .46))}" fill="#F7F7F8"/>'
-    lw = 60 if dar else 132; lh = lw * LOGO_ORAN
-    s += f'<svg x="{n(cx - lw / 2)}" y="{n(my - lh * .62)}" width="{n(lw)}" height="{n(lh)}" viewBox="-33.7 -601.7 2920.4 1113.5" color="{L}">{logo}</svg>'
+    lw = 49.7 if dar else 109.3; lh = lw * LOGO_ORAN
+    s += f'<svg x="{n(cx - lw / 2)}" y="{n(my - lh / 2)}" width="{n(lw)}" height="{n(lh)}" viewBox="-33.7 -961.2 2418.3 1113.5" color="{L}">{logo}</svg>'
     # dolaşan nokta: tam turu 9 sn; hareket azaltmada solda (Moyo Uzman'dan Moyo Ebeveyn'e dönüş yayında, iki kartın arasında) durur.
     # 19 Kasım 2026 (QA): nokta artık çizginin kesik kaydırmasıyla değil, kendi merkezinde dönen bir <g> ile yürür (c-18.css .s6-yol).
     # Kesik kaydırma 3B dönmüş sahnede her karede yeniden boyama istiyordu; Moyo Oyun kartının solunda harf kırıntıları kalıyordu.

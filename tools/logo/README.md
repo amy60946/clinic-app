@@ -1,5 +1,7 @@
 # Moyo logosu (çizgiye çevrilmiş yazı ve ürün kilitleri)
 
+**Yazı 28 Aralık 2026'dan beri "leikki"** (aynı yuvarlak harf ailesi; tek kaynak `kaynak/leikki-yazi.svg`, çıktılar `leikki-*.svg` ve `inline-leikki-*.svg`). İşaret ve simgeler değişmedi. Satır içi sürüm kendi kutusunda ortalıdır, sayfada kaydırma (`--logo-shift`) gerekmez. Aşağıda "moyo" yazısını anlatan yerler tarihçedir.
+
 **Kullanıcı kararı 18 Kasım 2026 (Marketing penceresinde; logo seçeneği 6):** her yerde yalnız "moyo" yazısı. Yeni çizim Poppins
 800'den, m ve y köşeleri yuvarlak, y'nin topu yok. İşaret (1E: üç bacaklı kubbe) yalnız uygulama simgesinde ve profil resminde;
 yazıyla yan yana kullanılmaz. Renk: açık zeminde `#171717` (8 Aralık 2026'ya dek lacivert), koyu zeminde beyaz; yazıda yeşil yok. Ana dosyalar ve PNG'ler
