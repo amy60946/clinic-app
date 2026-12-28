@@ -35,7 +35,13 @@ export const useAndroidKeyboard = () => useContext(Height);
 
 // Pencerenin (RN Modal) içi ayrı bir Android penceresidir, yukarıdaki kısaltma oraya ulaşmaz; burada yeniden yapılır.
 // Uygulamada RN'nin Modal'ı yerine bu kullanılır.
-export function Modal({ children, ...props }: ModalProps) {
+// React Native'in Modal'ı her dokunuşu başlangıçta kendisi alır; içindeki sürükleme (PanResponder), dokunuşu baştan istemezse
+// boş yerden başlayan harekette hiç sorulmaz. Sürükleme dinleyen parça pencere içinde olduğunu buradan anlar.
+const InModal = createContext(false);
+export const useInModal = () => useContext(InModal);
+
+export function Modal({ children: inner, ...props }: ModalProps) {
+  const children = <InModal.Provider value>{inner}</InModal.Provider>;
   const space = useAndroidKeyboard();
   // iOS'ta pencere, uygulamanın güvenli alan sağlayıcısının dışındadır: SafeAreaView ölçüyü yalnız bir kez, pencere yerleşmeden
   // okur ve tam ekran / saydam pencerede 0 bulur (başlık saatin altına, alttaki düğme ana ekran çizgisine girer). Kendi sağlayıcısı ölçer.

@@ -75,7 +75,8 @@ export default function BottomSheet({ title, sub, right, onClose, holdClose, chi
     const down = (g: { dx: number; dy: number }) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2;
     return {
       // tutamaç ve başlık: aşağı sürükleme her zaman pencereyi taşır
-      head: PanResponder.create({ onMoveShouldSetPanResponder: (_, g) => down(g), ...move, ...end }).panHandlers,
+      // (dokunuşu baştan ister: pencere içinde yalnız hareketle istenen sürükleme iOS'ta gelmez, bkz. KeyboardSpace `useInModal`)
+      head: PanResponder.create({ onStartShouldSetPanResponder: () => NATIVE, onMoveShouldSetPanResponder: (_, g) => down(g), ...move, ...end }).panHandlers,
       // web (dokunmatik): içerik en üstteyken aşağı çekme de pencereyi taşır; iOS'ta bunu kaydırma alanının esnemesi yapar
       body: !NATIVE && TOUCH
         ? PanResponder.create({ onMoveShouldSetPanResponderCapture: (_, g) => atTop.current && g.dy > 10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.6, ...move, ...end }).panHandlers
