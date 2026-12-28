@@ -3,7 +3,7 @@ import type { Attention } from './attention';
 import type { Task, Completion, AbcEvent } from './metrics';
 import type { SampleNote } from './sample';
 import { fetchAll } from './fetchAll';
-import { NOT_READY } from './errors';
+import { NOT_READY, ROW_GONE } from './errors';
 import { isAbsent } from './probe';
 
 // Sunucu sözleşmesi: ortak/sozlesme/veritabani.md bölüm 4 (klinik önerisi).
@@ -146,7 +146,7 @@ export type Child = { id: string; name: string; gender: string | null; birthday:
 
 // fromClinic: uzman önerisinden eklenmiş görevler (kabul edilen önerinin task_id'si; "Ekleyen" süzgeci). sample: örnek aile (salt okunur)
 export type ClientData = {
-  child: Child | null; tasks: Task[]; completions: Completion[]; abc: AbcEvent[]; fromClinic: string[];
+  child: Child | null; tasks: Task[]; completions: Completion[]; abc: AbcEvent[]; fromClinic: string[] | null;
   sample?: boolean; sampleNotes?: SampleNote[];
 };
 
@@ -191,7 +191,7 @@ export async function loadClientData(childId: string, from: string): Promise<Cli
     completions: check((comps.data ?? []) as unknown as Completion[], comps.error),
     abc: check((abc.data ?? []) as AbcEvent[], abc.error),
     // öneri tablosu okunamazsa süzgeç yalnız "Ebeveyn" der; ekranı durdurmaz
-    fromClinic: sugg.error ? [] : ((sugg.data ?? []) as { task_id: string }[]).map((r) => r.task_id),
+    fromClinic: sugg.error ? null : ((sugg.data ?? []) as { task_id: string }[]).map((r) => r.task_id),
   };
 }
 
@@ -344,15 +344,13 @@ export async function addSuggestions(c: Client, by: string, list: SuggestionInpu
   })));
   let items = list;
   let { error } = await insert(items);
-  const grouped = list.some((s) => s.routine);
-  if (grouped && missingCol(error)) {
+  if (list.some((s) => s.routine) && missingCol(error)) {
     items = list.map((s) => ({ ...s, routine: null }));
     ({ error } = await insert(items));
-    if (!error) return { grouped: false };
   }
   if (isCategoryCheck(error)) ({ error } = await insert(items.map(legacy)));
   checkSuggestion(null, error);
-  return { grouped };
+  return { grouped: items.some((s) => s.routine) };   // giden satırlara göre: paketsiz yeniden denendiyse paket değildir
 }
 
 // Uzman bekleyen öneriyi günceller (karar verilmişse sunucu reddeder)
@@ -364,8 +362,10 @@ export async function updateSuggestion(id: string, s: SuggestionInput): Promise<
 
 // Taslak ya da bekleyen öneri geri çekilebilir (RLS)
 export async function withdrawSuggestion(id: string): Promise<void> {
-  const { error } = await supabase.from('clinic_task_suggestions').delete().eq('id', id);
+  const { data, error } = await supabase.from('clinic_task_suggestions').delete().eq('id', id).select('id');
   check(null, error);
+  // Aile bu arada karar verdiyse sunucu silmez ve hata da vermez
+  if (!data?.length) throw new Error('Aile bu öneriye bu arada karar vermiş. Sayfayı yenileyip bak.');
 }
 
 /* ---------- Uzmanın kendi rutinleri (clinic_routines; ortak migrations/20261028200000_routines_v2.sql) ---------- */
@@ -384,9 +384,10 @@ export async function saveOwnRoutine(me: ClinicianMe, r: OwnRoutineInput, id?: s
   const row = { title: r.title.trim().slice(0, 60), icon: r.icon, repeat: r.repeat, ages: r.ages, shared: r.shared, items: r.items,
     archived: false, updated_at: new Date().toISOString() };
   // klinik ve oluşturan sunucuda tetikleyiciyle yazılır; önizleme için yine gönderilir
-  const { error } = id ? await supabase.from('clinic_routines').update(row).eq('id', id)
-    : await supabase.from('clinic_routines').insert({ ...row, clinic_id: me.clinic_id, created_by: me.id });
+  const { data, error } = id ? await supabase.from('clinic_routines').update(row).eq('id', id).select('id')
+    : await supabase.from('clinic_routines').insert({ ...row, clinic_id: me.clinic_id, created_by: me.id }).select('id');
   check(null, error);
+  if (id && !data?.length) throw new Error(ROW_GONE);
 }
 export async function deleteOwnRoutine(id: string): Promise<void> {
   const { error } = await supabase.from('clinic_routines').delete().eq('id', id);

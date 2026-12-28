@@ -740,7 +740,7 @@ class Query implements PromiseLike<{ data: any; error: Err; count?: number }> {
     }
     if (this.op === 'update') { inserted = rows.filter(hit); inserted.forEach((r) => Object.assign(r, this.payload)); }   // .select() istenirse düzelen satırlar döner
     if (this.op === 'delete') {
-      const removed = rows.filter(hit);
+      const removed = rows.filter(hit); inserted = removed;   // .select() istenirse silinen satırlar döner
       db[this.table] = rows.filter((r) => !hit(r));
       cascade(this.table, removed);
     }

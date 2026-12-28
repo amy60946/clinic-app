@@ -178,6 +178,7 @@ export default function InvitesCard({ me, team, part, reloadKey, openKey, openCo
         </>
       )}
 
+      {part === 'list' && owner && team.length > 1 && !!items && !st.data && !!st.error && <ReadError text="Ekip özeti okunamadı." onRetry={() => { st.reload(); }} />}
       {part === 'list' && owner && team.length > 1 && stats.length > 0 && (
         <>
           <Label>Ekibin davetleri (son 30 gün)</Label>

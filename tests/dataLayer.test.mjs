@@ -128,3 +128,50 @@ test('takvim ve danışan seansları 1000 satırda kesilmez', async () => {
   assert.equal((await loadSessions('a', 'b')).length, 1230);
   assert.equal((await loadLinkSessions('l')).length, 1230);
 });
+
+// 28 Aralık 2026: sessiz kalan hatalar
+test('ailenin saat isteği: 200\'den çok seansta hiçbiri dışarıda kalmaz; ağ hatası "istek yok" değildir; tablo yoksa boş', async () => {
+  const { loadOpenRequests } = await import('../src/lib/sessions.ts');
+  const ids = Array.from({ length: 260 }, (_, i) => `s${i}`);
+  setServer((q) => { const f = q.filters.find((x) => x[0] === 'in'); return { data: f && f[2].includes('s259') ? [{ id: 'r', session_id: 's259' }] : [] }; });
+  assert.deepEqual((await loadOpenRequests(ids)).map((r) => r.session_id), ['s259']);
+  assert.ok(calls.every((c) => c.filters.find((x) => x[0] === 'in')[2].length <= 100));
+  setServer(() => ({ data: null, error: NET }));
+  await assert.rejects(loadOpenRequests(ids));
+  setServer(() => ({ data: null, error: GONE }));
+  assert.deepEqual(await loadOpenRequests(ids), []);
+  setServer(() => ({}));
+  assert.deepEqual(await loadOpenRequests([]), []);
+  assert.equal(calls.length, 0);
+});
+test('hiçbir satırı değiştirmeyen kayıt "kaydedildi" sayılmaz', async () => {
+  const b = await import('../src/lib/behaviors.ts'), c = await import('../src/lib/clinic.ts');
+  const draft = { title: 'Vurma', description: '', strategies: [], parent_logging: true, log_types: ['abc'], status: 'baseline' };
+  const own = { title: 'Akşam', icon: '', repeat: 'daily', ages: [], shared: false, items: [] };
+  const go = [() => b.saveBehavior({ id: 'x', clinic_id: 'c', link_id: 'l', ...draft }), () => b.archiveBehavior('x'), () => b.restoreBehavior('x'),
+    () => b.savePhase({ id: 'p', clinic_id: 'c', link_id: 'l', behavior_id: 'x', starts_on: '2026-12-01', label: '', kind: 'start', task_ids: [] }),
+    () => c.saveOwnRoutine({ id: 'u', clinic_id: 'c' }, own, 'r'), () => c.withdrawSuggestion('s')];
+  for (const f of go) {
+    setServer(() => ({ data: [] })); await assert.rejects(f(), /Sayfayı yenileyip bak/);
+    setServer(() => ({ data: [{ id: 'x' }] })); await f();
+  }
+});
+test('davranışın yönü yazılamıyorsa sessizce düşürülmez; yönü göstermeyen eski sunucuda kayıt sürer', async () => {
+  const { saveBehavior } = await import('../src/lib/behaviors.ts');
+  const base = { clinic_id: 'c', link_id: 'l', title: 'Rica', description: '', strategies: [], parent_logging: true, log_types: ['frequency', 'duration'] };
+  const old = (q) => ('direction' in q.args[0] || 'log_types' in q.args[0] ? { data: null, error: { code: 'PGRST204', message: 'x' } } : { data: [{ id: '1' }] });
+  setServer(old); await assert.rejects(saveBehavior({ ...base, direction: 'increase' }), /kaydedilemedi/);
+  assert.equal(calls.length, 1);
+  setServer(old); await saveBehavior(base);
+  assert.equal(calls.at(-1).args[0].log_type, 'frequency');
+});
+test('paketsiz yeniden denenen öneri paket sayılmaz; ekleyen okunamadıysa "Ebeveyn" denmez', async () => {
+  const { addSuggestions } = await import('../src/lib/clinic.ts');
+  const s = { title: 'Diş', description: '', detail: '', emoji: '', skill: 'self', category: 'health', template_key: null, difficulty: 1, coins: 5, start_date: '', recurring: true, repeat_kind: 'daily',
+    repeat_days: [], end_date: null, reminder: null, requires_review: true, note: '', routine: { group: 'g', title: 'Akşam', icon: '', position: 0, key: 'k' } };
+  const client = { link_id: 'l', clinic_id: 'c', family_id: 'f', child_id: 'ch' };
+  setServer((q) => ('routine_group' in q.args[0][0] ? { data: null, error: { code: 'PGRST204', message: 'x' } }
+    : q.args[0][0].category === 'health' ? { data: null, error: { code: '23514', message: 'cts_category_check' } } : {}));
+  assert.deepEqual(await addSuggestions(client, 'u', [s]), { grouped: false });
+  setServer(() => ({})); assert.deepEqual(await addSuggestions(client, 'u', [s]), { grouped: true });
+});

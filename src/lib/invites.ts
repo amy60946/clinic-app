@@ -1,5 +1,6 @@
 import { Platform, Share, Linking } from 'react-native';
 import { supabase } from './supabase';
+import { isAbsent } from './probe';
 
 // Aile daveti (ortak/sozlesme/akislar.md 10): 3 gün geçerli; bağlantı (token) + yazılabilir 6 karakter kod aynı davettir.
 // Ana yol sistem e-postası (Edge Function invite-email, ortak migrations/20261027000000_invite_email.sql); yedek: uzman kodu kopyalar.
@@ -98,7 +99,8 @@ export async function listInvites(days = 90): Promise<FamilyInvite[] | null> {
 
 export async function inviteStats(days = 30): Promise<InviteStats[]> {
   const { data, error } = await supabase.rpc('clinic_invite_stats', { p_days: days });
-  if (error) return [];
+  if (isAbsent(error)) return [];
+  if (error) throw new Error(error.message);
   return ((data ?? []) as InviteStats[]).map((s) => ({
     ...s, sent: Number(s.sent), opened: Number(s.opened), claimed: Number(s.claimed), shared: Number(s.shared),
     expired: Number(s.expired), open_now: Number(s.open_now),

@@ -15,8 +15,15 @@ let owner: string | null = null;
 
 function entry(key: string): Entry {
   let e = entries.get(key);
-  if (!e) { e = { snap: EMPTY, has: false, at: 0, pending: null, old: null, subs: new Set() }; entries.set(key, e); }
+  if (!e) { trim(); e = { snap: EMPTY, has: false, at: 0, pending: null, old: null, subs: new Set() }; entries.set(key, e); }
   return e;
+}
+// Uzun süre açık kalan uygulamada bellek büyümesin: sınır aşılınca hiçbir ekranın kullanmadığı en eski veriler silinir
+export const MAX_ENTRIES = 150;
+function trim() {
+  if (entries.size < MAX_ENTRIES) return;
+  const idle = [...entries].filter(([, e]) => !e.subs.size && !e.pending).sort((a, b) => a[1].at - b[1].at);
+  idle.slice(0, Math.max(1, entries.size - MAX_ENTRIES + 20)).forEach(([k]) => entries.delete(k));
 }
 function put(e: Entry, patch: Partial<Snap<unknown>>) {
   e.snap = { ...e.snap, ...patch };
@@ -31,7 +38,7 @@ export function cacheOwner(id: string | null | undefined) {
   owner = next;
   const waiting: (() => void)[] = [];
   entries.forEach((e, k) => {
-    e.pending = null; e.has = false; e.at = 0; e.snap = EMPTY;
+    e.pending = null; e.old = null; e.has = false; e.at = 0; e.snap = EMPTY;
     if (e.subs.size) waiting.push(...e.subs); else entries.delete(k);
   });
   if (waiting.length) Promise.resolve().then(() => waiting.forEach((f) => f()));
@@ -56,9 +63,23 @@ export function subscribe(key: string, f: () => void): () => void {
 export function refreshCached<T>(key: string, load: () => Promise<T>): Promise<T> {
   const e = entry(key);
   if (e.pending && e.pending !== e.old) return e.pending as Promise<T>;
+  const owned = owner;
+  // Geride kalan okuma: yenisi sürüyorsa çağıran onu bekler, bittiyse eldeki yeni veriyi alır; eski yanıt ekrana dönmez.
+  // Hesap değiştiyse eski yanıt yalnız eski (artık kapanmış) çağırana döner, yeni hesabın verisi ona verilmez.
+  const newer = (): Promise<T> | null => (owner !== owned ? null : e.pending && e.pending !== p ? e.pending as Promise<T> : e.has ? Promise.resolve(e.snap.data as T) : null);
+  const done = () => { if (e.old === p) e.old = null; };
   const p: Promise<T> = Promise.resolve().then(load).then(
-    (v) => { if (e.pending === p) { e.pending = null; e.has = true; e.at = e.old === p ? 0 : Date.now(); put(e, { data: v, refreshing: false, error: null }); } return v; },
-    (err) => { if (e.pending === p) { e.pending = null; put(e, { refreshing: false, error: err }); } throw err; },
+    (v) => {
+      if (e.pending !== p) { done(); return newer() ?? v; }
+      e.pending = null; e.has = true; e.at = e.old === p ? 0 : Date.now(); done();
+      put(e, { data: v, refreshing: false, error: null });
+      return v;
+    },
+    (err) => {
+      if (e.pending !== p) { done(); const n = newer(); if (n) return n; throw err; }
+      e.pending = null; done(); put(e, { refreshing: false, error: err });
+      throw err;
+    },
   );
   e.pending = p;
   if (!e.snap.refreshing) put(e, { refreshing: true });
@@ -105,7 +126,7 @@ export function staleCached(prefix: string) {
 export function dropCached(prefix: string) {
   entries.forEach((e, k) => {
     if (!k.startsWith(prefix)) return;
-    e.pending = null; e.has = false; e.at = 0;
+    e.pending = null; e.old = null; e.has = false; e.at = 0;
     put(e, { data: undefined, refreshing: false, error: null });
   });
 }

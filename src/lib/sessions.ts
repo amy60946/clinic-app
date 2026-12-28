@@ -82,13 +82,20 @@ const changesProbe = probeOnce(() => supabase.from('clinic_session_requests').se
 export const sessionChangesSupported = (): Promise<boolean> => changesProbe();
 // Bekleyen öneriler (yanıt bekleyen + süresi dolmamış); sessionIds verilmezse görünen bütün seanslar
 export async function loadOpenRequests(sessionIds?: string[]): Promise<SessionRequest[]> {
-  if (!(await sessionChangesSupported())) return [];
   if (sessionIds && !sessionIds.length) return [];
-  let q = supabase.from('clinic_session_requests').select('id, session_id, options, note, status, expires_at, created_at')
-    .eq('status', 'pending').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(200);
-  if (sessionIds) q = q.in('session_id', sessionIds.slice(0, 200));
-  const { data, error } = await q;
-  return check((data ?? []) as SessionRequest[], error);
+  // Tablo yoksa özellik yoktur (boş). Ağ hatası "istek yok" sayılmaz, çağırana hata gider (yoklamanın "hayır"ı ikisini ayırmıyordu)
+  const now = new Date().toISOString();
+  const read = async (ids?: string[]): Promise<SessionRequest[]> => {
+    const { data, error } = await fetchAll((a, b) => {
+      const q = supabase.from('clinic_session_requests').select('id, session_id, options, note, status, expires_at, created_at').eq('status', 'pending').gt('expires_at', now);
+      return (ids ? q.in('session_id', ids) : q).order('created_at', { ascending: false }).order('id').range(a, b);
+    });
+    return isAbsent(error) ? [] : check((data ?? []) as SessionRequest[], error);
+  };
+  if (!sessionIds) return read();
+  // Çok seansı olan danışanda kimlikler parça parça sorulur: hiçbiri dışarıda kalmaz, adres de uzamaz
+  const parts = Array.from({ length: Math.ceil(sessionIds.length / 100) }, (_, k) => sessionIds.slice(k * 100, k * 100 + 100));
+  return (await Promise.all(parts.map(read))).flat();
 }
 export type RequestAction = 'accept' | 'reschedule' | 'keep' | 'cancel';
 export async function answerRequest(id: string, action: RequestAction, startsAt: string | null, note: string): Promise<{ status: string; conflicts: Conflict[] }> {

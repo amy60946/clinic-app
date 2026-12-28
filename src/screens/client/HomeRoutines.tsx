@@ -275,7 +275,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
       .map((c) => ({ task, date: c.date, c }));
     return [...planned, ...extra].sort((a, b) => byText(b.date, a.date));
   }, [task, data, from, today]);
-  const byClinic = data.fromClinic.includes(task.id);
+  const byClinic = data.fromClinic?.includes(task.id) ?? null;   // null: okunamadı, kimin eklediği yazılmaz
   const repeat = task.recurring ? repeatSummary(task.repeat_kind, task.repeat_days) : 'Tek seferlik';
   const stateOf = (c: Completion | undefined, d: string): CellState =>
     c ? (c.status === 'approved' ? 'approved' : c.status === 'pending' ? 'waiting' : c.status) : d >= today ? 'today' : 'missed';
@@ -293,7 +293,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
             <Info k="Tekrar" v={repeat} />
             <Info k="Günün bölümü" v={`${TIME_OF_DAY_LABEL[timeOfDay(task)]}${task.reminder ? ` · hatırlatma ${task.reminder}` : ''}`} />
             {!!skillName(task.skill) && <Info k="Beceri" v={skillName(task.skill)} />}
-            <Info k="Ekleyen" v={byClinic ? 'Uzman önerisi (ebeveyn onayladı)' : 'Ebeveyn'} />
+            {byClinic !== null && <Info k="Ekleyen" v={byClinic ? 'Uzman önerisi (ebeveyn onayladı)' : 'Ebeveyn'} />}
             <Info k="İnceleme" v={task.requires_review ? 'Ebeveyn onaylar' : 'Onay gerekmez'} />
           </Card>
           {target}

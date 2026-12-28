@@ -11,6 +11,7 @@ import { track } from './track';
 import { behaviorTypes, normLogTypes, cleanOptions } from './behaviorRows';
 import { fetchAll } from './fetchAll';
 import { byText } from './trCase';
+import { ROW_GONE } from './errors';
 
 export type BehaviorStatus = 'baselining' | 'stable' | 'improving' | 'regressing' | 'mastered';
 export type LogType = 'frequency' | 'abc' | 'duration';
@@ -78,6 +79,9 @@ function check<T>(data: T, error: { code?: string; message: string } | null): T 
   return data;
 }
 
+// Sunucu, silinmiş ya da artık görünmeyen satırı düzeltme isteğine hata vermez, boş yanıt verir: "kaydedildi" sayılmaz
+const changed = (rows: unknown[] | null) => { if (!rows?.length) throw new Error(ROW_GONE); };
+
 export async function loadBehaviors(linkId: string): Promise<TargetBehavior[]> {
   const { data, error } = await supabase.from('clinic_target_behaviors').select('*').eq('link_id', linkId).order('started_at', { ascending: true });
   return check((data ?? []) as TargetBehavior[], error)
@@ -130,27 +134,29 @@ export async function saveBehavior(p: { id?: string; newId?: string; clinic_id: 
   if (antecedent_options) extra.antecedent_options = cleanOptions(antecedent_options);
   if (consequence_options) extra.consequence_options = cleanOptions(consequence_options);
   const write = (b: Record<string, unknown>) => (id
-    ? supabase.from('clinic_target_behaviors').update(b).eq('id', id)
-    : supabase.from('clinic_target_behaviors').insert({ ...b, ...(newId ? { id: newId } : {}), clinic_id, link_id, started_at: new Date().toISOString() }));
-  let { error } = await write({ ...body, ...extra });
-  // Aşama 2 sütunları yoksa onlarsız; log_types da yoksa (daha eski sunucu) yalnız ilk tür, eski log_type ile
-  if (noColumn(error) && Object.keys(extra).length) ({ error } = await write(body));
-  if (noColumn(error)) { const { log_types, ...old } = body; ({ error } = await write({ ...old, log_type: log_types[0] })); }
+    ? supabase.from('clinic_target_behaviors').update(b).eq('id', id).select('id')
+    : supabase.from('clinic_target_behaviors').insert({ ...b, ...(newId ? { id: newId } : {}), clinic_id, link_id, started_at: new Date().toISOString() }).select('id'));
+  let { data, error } = await write({ ...body, ...extra });
+  // Yön, tetikleyici ve sonuç yalnız sunucu desteklediği için formda görünür: yazılamıyorsa sessizce düşürülmez (yönü düşen
+  // davranış raporda ters okunurdu). Form bu alanları göstermediyse eski sunucudur: log_types yoksa yalnız ilk tür yazılır.
+  if (noColumn(error) && Object.keys(extra).length) throw new Error('Davranış şu an kaydedilemedi. Biraz sonra yeniden dene.');
+  if (noColumn(error)) { const { log_types, ...old } = body; ({ data, error } = await write({ ...old, log_type: log_types[0] })); }
   check(null, error);
+  if (id) changed(data);
   track(id ? 'behavior.update' : 'behavior.create', { log_type: body.log_types[0], log_types: body.log_types.join('+'), parent_logging: body.parent_logging, strategies: body.strategies.length,
     ...(direction ? { direction } : {}), ...(antecedent_options ? { antecedents: (extra.antecedent_options as string[]).length, consequences: (extra.consequence_options as string[] | undefined)?.length ?? 0 } : {}) });
 }
 
 export async function archiveBehavior(id: string) {
-  const { error } = await supabase.from('clinic_target_behaviors').update({ archived: true }).eq('id', id);
-  check(null, error);
+  const { data, error } = await supabase.from('clinic_target_behaviors').update({ archived: true }).eq('id', id).select('id');
+  changed(check(data, error));
   track('behavior.archive', {});
 }
 
 // Arşivden geri al: etkin listeye döner, ebeveyn yeniden bildirebilir (RLS "hedef davranış: klinik" for all; tetikleyici archived'a karışmaz)
 export async function restoreBehavior(id: string) {
-  const { error } = await supabase.from('clinic_target_behaviors').update({ archived: false }).eq('id', id);
-  check(null, error);
+  const { data, error } = await supabase.from('clinic_target_behaviors').update({ archived: false }).eq('id', id).select('id');
+  changed(check(data, error));
   track('behavior.restore', {});
 }
 
@@ -187,11 +193,12 @@ export async function savePhase(p: { id?: string; clinic_id: string; link_id: st
   const multi = await phaseMultiSupported();
   if (!multi && ids.length > 1) throw new Error('Şu an yalnız bir adım bağlanabiliyor. Tek adım seç.');
   const body = { starts_on: p.starts_on, label: p.label.trim().slice(0, 60), kind: p.kind, task_id: ids[0] ?? null, ...(multi ? { task_ids: ids } : {}) };
-  const { error } = p.id
-    ? await supabase.from('clinic_behavior_phases').update(body).eq('id', p.id)
-    : await supabase.from('clinic_behavior_phases').insert({ ...body, behavior_id: p.behavior_id, clinic_id: p.clinic_id, link_id: p.link_id });
+  const { data, error } = p.id
+    ? await supabase.from('clinic_behavior_phases').update(body).eq('id', p.id).select('id')
+    : await supabase.from('clinic_behavior_phases').insert({ ...body, behavior_id: p.behavior_id, clinic_id: p.clinic_id, link_id: p.link_id }).select('id');
   if (error?.code === '23505') throw new Error('Bu hedef davranışta o gün zaten bir işaret var; adını düzeltebilirsin.');
   check(null, error);
+  if (p.id) changed(data);
   track(p.id ? 'behavior.phase_update' : 'behavior.phase', { kind: p.kind, task: ids.length > 0, tasks: ids.length });
 }
 

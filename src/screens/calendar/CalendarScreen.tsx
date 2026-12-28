@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDay } from '../../lib/useDay';
 import { View, Text, Pressable, ScrollView, Alert, ActivityIndicator, RefreshControl, Animated, PanResponder, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -49,6 +50,7 @@ const STEP_LABEL: Record<Kind, [string, string]> = {
   multi: ['Önceki günler', 'Sonraki günler'], month: ['Önceki ay', 'Sonraki ay'],
 };
 
+const currentTrDay = () => trDay(new Date().toISOString());
 export default function CalendarScreen({ me, team, clients, initialSessionId, openKey, onBack, onOpenClient }: {
   me: ClinicianMe; team: Member[]; clients: Client[]; initialSessionId?: string | null; openKey?: number;
   onBack: () => void; onOpenClient: (c: Client, tab: Tab) => void;
@@ -57,11 +59,14 @@ export default function CalendarScreen({ me, team, clients, initialSessionId, op
   const shell = useShell();
   const insets = useSafeAreaInsets();
   const pageBottom = usePageBottom(40);
-  const today = trDay(new Date().toISOString());
+  const today = useDay(currentTrDay);   // ekran gece boyu açık kalırsa gün yenilenir
   const [phoneView, setPhoneView] = useState<PhoneView>('list');
   const [webView, setWebView] = useState<Kind>('week');
   const kind: Kind = wide ? webView : phoneView;
   const [anchor, setAnchor] = useState(today);
+  // Bugüne bakılıyorsa gün değişince de bugünde kalınır; başka bir güne bakılıyorsa yeri değişmez
+  const shownDay = useRef(today);
+  useEffect(() => { const was = shownDay.current; shownDay.current = today; if (was !== today) setAnchor((a) => (a === was ? today : a)); }, [today]);
   const [who, setWho] = useState<string>('all');
   // takvim ayarı: danışan › Seanslar ile ortak bellek ("Moyo Mercek: G2")
   const fixed = useCached<SessionStatic>(SESSION_STATIC_KEY, loadSessionStatic);
