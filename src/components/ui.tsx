@@ -33,7 +33,8 @@ export function Input({ secure, inset, inputRef, ...props }: TextInputProps & { 
         onBlur={(e) => { setFocused(false); props.onBlur?.(e); }}
         secureTextEntry={secure && hidden}
         placeholderTextColor={colors.muted}
-        style={[styles.input, WEB_NO_OUTLINE]}
+        // çok satırlı alan boşken yer tutucunun iki satırı kadar, ilk harfte tek satıra inip sayfayı zıplatmasın
+        style={[styles.input, props.multiline && { minHeight: 76, textAlignVertical: 'top' }, WEB_NO_OUTLINE]}
       />
       {secure && (
         <Pressable accessibilityRole="button" onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel={hidden ? 'Şifreyi göster' : 'Şifreyi gizle'}>

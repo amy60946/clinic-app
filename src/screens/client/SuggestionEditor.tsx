@@ -162,7 +162,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
 
         <Label>Açıklama (isteğe bağlı)</Label>
         <TextInput accessibilityLabel="Açıklama (isteğe bağlı)" value={description} onChangeText={setDescription} multiline maxLength={1000}
-          placeholder="Çocuğa kısa bir ipucu yazın" placeholderTextColor={colors.muted}
+          placeholder="Çocuğa kısa bir ipucu yaz" placeholderTextColor={colors.muted}
           style={[styles.input, { minHeight: 76, textAlignVertical: 'top' }]} />
 
         <Label>Çocuk ve ödül</Label>

@@ -71,7 +71,7 @@ function Watchlist({ topics, topicsError, reload, openTopic, openReport, data }:
             <View key={x.kind + x.topic} style={{ gap: 3 }} accessible>
               <Text style={[styles.sessionText, { fontWeight: '700' }]}>{x.topic}</Text>
               <Text style={styles.sessionText}>{x.action}</Text>
-              <Text style={styles.small}>{`${x.basis} Yeniden bak: ${dayMonth(x.on)}.`}</Text>
+              <Text style={styles.small}>{`${x.basis} Yeniden bak:\u00a0${dayMonth(x.on).replace(' ', '\u00a0')}.`}</Text>
             </View>
           ))}
         </View>

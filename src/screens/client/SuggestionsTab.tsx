@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform } from 'react-native';
+import { View, Text, TextInput, Pressable, Alert, StyleSheet, ActivityIndicator, ScrollView, Platform, Keyboard } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { iconLabel } from '../../lib/iconA11y';
 import { colors, radius, glass } from '../../theme';
@@ -174,7 +174,8 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   }, [preset, loaded]);
 
   const close = () => setEditor({ open: false, editing: null });
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  // Seçimle açılan "Devam" çubuğu iPhone'da klavyenin arkasında kalıyordu: adım seçilince klavye kapanır
+  const toggle = (id: string) => { if (Platform.OS !== 'web') Keyboard.dismiss(); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
   const openPicked = () => {
     track('suggestion.pick', { n: picked.length });
     setEditor({ open: true, editing: null, start: { picked: templates.filter((t) => picked.includes(t.id)), custom: false } });

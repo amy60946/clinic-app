@@ -27,3 +27,8 @@ test('her kaydırma alanı keyboardShouldPersistTaps taşır', () => {
   }
   assert.deepEqual(eksik, []);
 });
+
+// "n adım seçildi · Devam" çubuğu pencerenin altında durur; iOS'ta klavye onu örter
+test('aileye önerilecek adım seçilince klavye kapanır', () => {
+  assert.match(fs.readFileSync('src/screens/client/SuggestionsTab.tsx', 'utf8'), /const toggle = \(id: string\) => \{ if \(Platform\.OS !== 'web'\) Keyboard\.dismiss\(\);/);
+});
