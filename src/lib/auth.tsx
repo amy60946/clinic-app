@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { Alert, Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { checkPassword, supabase } from './supabase';
 import { storeLogOut } from './store';
 import { unregisterPush } from './notifications';
 import { openGoogle } from './googleAuth';
@@ -324,11 +324,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const email = cur.session?.user.email;
     if (!email) throw new Error('Oturum bulunamadı');
     // Mevcut şifre önce denetlenir: Supabase'deki "Require current password" ayarı kapalı kalsa da yanlış şifreyle değişmesin
-    // (aynı hesaba yeniden giriş; oturum bu cihazda sürer)
-    const check = await supabase.auth.signInWithPassword({ email, password: current });
-    if (check.error) {
-      if (isWrongPassword(check.error)) throw Object.assign(new Error(CURRENT_PASSWORD_WRONG), { code: 'current_password_mismatch' });
-      throw check.error;
+    // (ayrı oturumla denetlenir; bu cihazdaki oturum değişmez)
+    const wrong = await checkPassword(email, current);
+    if (wrong) {
+      if (isWrongPassword(wrong)) throw Object.assign(new Error(CURRENT_PASSWORD_WRONG), { code: 'current_password_mismatch' });
+      throw wrong;
     }
     const { error } = await supabase.auth.updateUser({ password, current_password: current });
     if (error) throw error;

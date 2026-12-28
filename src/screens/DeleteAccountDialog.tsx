@@ -5,6 +5,7 @@ import { colors, radius } from '../theme';
 import { supabase } from '../lib/supabase';
 import { authErrorText, isWrongPassword } from '../lib/authErrors';
 import { errorText } from '../lib/errors';
+import { holdMfa } from '../lib/mfa';
 import { deleteWithPassword, DELETE_PASSWORD_TITLE, WRONG_PASSWORD, REENTER_PASSWORD } from '../lib/accountDelete';
 import { useLive } from '../lib/useLive';
 import { Modal } from '../components/KeyboardSpace';
@@ -22,6 +23,7 @@ export default function DeleteAccountDialog({ visible, email, onClose, onDelete 
   const [round, setRound] = useState(0);   // şifre alanı baştan kurulur (boş, gizli, odakta)
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
+  useEffect(() => (visible ? holdMfa() : undefined), [visible]);   // yeniden giriş oturumu birinci adıma düşürür; kapı pencere kapanınca bakar
   useEffect(() => { if (visible) { setPassword(''); setNote(null); setBusy(false); } }, [visible]);
 
   const again = (text: string, error = true) => { setPassword(''); setHidden(true); setNote({ text, error }); setRound((r) => r + 1); };

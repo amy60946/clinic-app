@@ -1,0 +1,87 @@
+// Uzman güvenliği uçtan uca, önizlemede: ikinci adım, kurtarma, otomatik kilit, erişim kaydı ve sunucu güncellemesi yokken eski akış.
+//   bash preview/build.sh && node tools/qa/guvenlik.js [senaryo …]     W=393 dar ekran, OUT=<klasör> görüntü
+const { chromium } = require('playwright'), path = require('path');
+const URL_ = 'file://' + path.join(__dirname, '../../preview/out/clinic.html');
+const KEY = require('fs').readFileSync(path.join(__dirname, 'islemler.js'), 'utf8').match(/KEY = '([^']+)'/)[1];
+let n = 0; const sorun = [];
+const S = {
+  // sunucu güncellemesi yok: doğrudan panel, Güvenlik satırı yok, kilit yok
+  async eski(h) { await h.gir(); await h.var('Danışanlar'); h.esit(await h.p.evaluate(() => (window.__erisim || []).length), 0, 'erişim çağrısı yok'); await h.hesap(); h.esit(await h.p.getByTestId('account-row-security').count(), 0, 'Güvenlik satırı yok'); await h.ileri(30); await h.yok('Leikki Mercek kilitli'); },
+  async kurulum(h) {
+    await h.gir(); await h.var('Çocuk kayıtlarını koruyalım'); await h.foto('kurulum');
+    const once = await h.p.evaluate(() => window.__apiLog.map((x) => x.rpc || x.table).filter((x) => x && !/^(clinician_mfa_|clinician_me$|client_config|track_)/.test(x)));
+    h.esit(JSON.stringify(once), '[]', 'kapı açılmadan klinik çağrısı yok');
+    await h.kod('111111', 'Doğrula'); await h.var(/Kod doğru değil/); await h.foto('yanlis');
+    await h.kod('123456', 'Doğrula'); await h.var('Kurtarma kodların'); await h.foto('kodlar'); await h.yok('Danışanlar');
+    await h.bas('Kaydettim'); await h.var('Danışanlar');
+    await h.p.reload(); await h.bekle(2500); await h.var('Danışanlar');   // açık kalan oturumda yeniden sorulmaz
+  },
+  async kurtarma(h) {
+    await h.ikinci(); await h.gir(); await h.var('Doğrulama kodu'); await h.foto('kod'); await h.bas('Doğrulama uygulamama erişemiyorum'); await h.foto('kurtarma');
+    await h.p.getByTestId('mfa-recovery').fill('yanlis-kod1'); await h.bas('Kodu kullan'); await h.var('Kurtarma kodu geçersiz');
+    await h.p.getByTestId('mfa-recovery').fill('dene2-kodum'); await h.bas('Kodu kullan'); await h.var('Eski doğrulaman kaldırıldı'); await h.bas('Tamam'); await h.var('Uzman girişi');
+    await h.gir(); await h.var('Çocuk kayıtlarını koruyalım');
+  },
+  async kilit(h) {
+    await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.var('Danışanlar');
+    await h.danisan(); h.esit(await h.p.evaluate(() => window.__erisim?.[0]?.name), 'clinic_child_open', 'dosya açma bildirildi');
+    await h.bas('Notlar'); const alan = h.p.locator('textarea').filter({ visible: true }).first(); await alan.fill('yarım kalan deneme notu');
+    await h.ileri(4); await h.yok('Leikki Mercek kilitli'); await h.ileri(2); await h.var('Leikki Mercek kilitli'); await h.foto('kilitli');
+    const ic = await h.p.evaluate(() => document.body.innerText); h.esit(/Nazlı|yarım kalan/.test(ic), false, 'kilitliyken çocuk adı ve not okunmaz');
+    await h.p.keyboard.press('Escape'); await h.p.mouse.click(20, 20); await h.var('Leikki Mercek kilitli');
+    await h.kod('000000', 'Kilidi aç'); await h.var(/Kod doğru değil/); await h.kod('123456', 'Kilidi aç'); await h.yok('Leikki Mercek kilitli');
+    h.esit(await h.p.locator('textarea').filter({ visible: true }).first().inputValue(), 'yarım kalan deneme notu', 'yarım not duruyor');
+    await h.ileri(6); await h.var('Leikki Mercek kilitli'); await h.p.reload(); await h.bekle(2500); await h.var('Leikki Mercek kilitli');
+    await h.ileri(60 * 12); await h.bekle(800); await h.var('Uzman girişi');
+  },
+  async sifre(h) {   // doğrulaması olmayan uzman: kilit şifreyle açılır
+    await h.gir(); await h.var('Danışanlar'); await h.ileri(6); await h.var('Devam etmek için şifreni yaz.'); await h.foto('sifre');
+    const i = h.p.locator('input').filter({ visible: true }).first(); await i.fill('yanlis12'); await h.bas('Kilidi aç'); await h.var('Şifre yanlış.');
+    await i.fill('12345678'); await h.bas('Kilidi aç'); await h.yok('Leikki Mercek kilitli'); await h.var('Danışanlar');
+    await h.ileri(6); await h.bas('Çıkış yap'); await h.bas('Yine de çıkış yap'); await h.var('Uzman girişi');
+  },
+  async pencere(h) {   // açık pencere varken kilit: pencere de gizlenir
+    await h.gir(); await h.bekle(500); await h.p.getByLabel('Aileyi davet et').filter({ visible: true }).first().click(); await h.bekle(700);
+    const alan = h.p.locator('input').filter({ visible: true }).first(); await alan.fill('Deneme Ebeveyn'); await h.ileri(6); await h.var('Leikki Mercek kilitli');
+    h.esit(await alan.inputValue().catch(() => 'yok') === 'Deneme Ebeveyn', false, 'pencere görünmez');
+    await h.p.locator('input').filter({ visible: true }).first().fill('12345678'); await h.bas('Kilidi aç'); await h.bekle(400);
+    h.esit(await h.p.locator('input').filter({ visible: true }).first().inputValue(), 'Deneme Ebeveyn', 'penceredeki yazı duruyor');
+  },
+  async ayar(h) {
+    await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('Girişte doğrulama kodu'); await h.foto('ayar');
+    await h.yok('Kaldır'); await h.bas('Doğrulama uygulaması ekle'); await h.kod('123456', 'Doğrula'); await h.var(/Doğrulama uygulaması 2/); await h.var('Kaldır');
+    await h.p.getByRole('switch').click(); await h.var(/2 dakika/); await h.ileri(3); await h.var('Leikki Mercek kilitli'); await h.kod('123456', 'Kilidi aç'); await h.var(/2 dakika/);
+    await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);
+  },
+};
+const MODE = { eski: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', sifre: 'lock', pencere: 'lock' };
+(async () => {
+  const b = await chromium.launch({ channel: process.env.PW_CHANNEL }), W = +process.env.W || 1440, istek = process.argv.slice(2);
+  const calis = async (ad) => {
+    const ctx = await b.newContext({ viewport: { width: W, height: 860 }, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+    await ctx.addInitScript(() => { window.__apiLog = []; });
+    const p = await ctx.newPage(); p.setDefaultTimeout(7000); await p.clock.install(); const hata = []; p.on('pageerror', (e) => hata.push(String(e).slice(0, 160)));
+    const de = (ok, m) => { n += 1; if (!ok) { sorun.push(`${ad}: ${m}`); } };
+    const gor = (t) => (typeof t === 'string' ? p.getByText(t, { exact: true }) : p.getByText(t)).filter({ visible: true });
+    const h = { p, bekle: (ms) => p.waitForTimeout(ms), esit: (a, c, m) => de(a === c, `${m} (${a})`),
+      var: async (t) => de(await gor(t).first().waitFor({ timeout: 6000 }).then(() => true, () => false), `görünmedi: ${t}`),
+      yok: async (t) => { await p.waitForTimeout(400); de(await gor(t).count() === 0, `görünmemeliydi: ${t}`); },
+      bas: async (t) => { await gor(t).last().click(); await p.waitForTimeout(450); },
+      kod: async (k, dugme) => { await p.getByTestId('mfa-code').filter({ visible: true }).fill(k); await h.bas(dugme); await p.waitForTimeout(500); },
+      gir: async () => { const i = p.locator('input').filter({ visible: true }); await i.nth(0).fill('uzman@clinicapp.app'); await i.nth(1).fill('12345678'); await h.bas('Giriş yap'); await p.waitForTimeout(2300); },
+      ileri: async (dk) => { await p.clock.fastForward(dk * 60_000); await p.waitForTimeout(700); },
+      foto: async (x) => { if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/${x}-${W}.png` }); },
+      ikinci: () => p.evaluate((K) => { const db = JSON.parse(localStorage.getItem(K)); const u = db.users.find((x) => x.email === 'uzman@clinicapp.app'); u.factors = [{ id: 'f1', factor_type: 'totp', status: 'verified', created_at: new Date().toISOString() }]; u.recovery = ['DENE2-KODUM']; localStorage.setItem(K, JSON.stringify(db)); }, KEY).then(() => p.reload()).then(() => p.waitForTimeout(1500)),
+      hesap: async () => { if (W < 900) { await p.getByTestId('menu-button').filter({ visible: true }).first().click(); await p.waitForTimeout(700); await gor(/Dr\. Elif Kaya/).last().click(); } else await h.bas('Hesap'); await p.waitForTimeout(900); },
+      danisan: async () => { if (await gor('Notlar').count()) return; await gor('Nazlı').last().click(); await p.waitForTimeout(1200); } };
+    try {
+      await p.goto(URL_); await p.waitForTimeout(1300);
+      await p.evaluate(([K, m]) => { localStorage.setItem('clinicapp.cookie-notice.v1', '1'); const db = JSON.parse(localStorage.getItem(K)); db.sessions = {}; localStorage.setItem(K, JSON.stringify(db)); if (m) localStorage.setItem('demo.guvenlik', m); for (const u of db.users) for (const f of ['onboarding', 'start.hidden', 'sample.hidden']) localStorage.setItem(`clinic.${f}.v1.${u.id}`, '1'); }, [KEY, MODE[ad]]);
+      await p.reload(); await p.waitForTimeout(1500); await S[ad](h);
+    } catch (e) { sorun.push(`${ad}: ${String(e).split('\n').slice(0, 3).join(' ').slice(0, 260)}`); if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/HATA-${ad}-${W}.png` }).catch(() => {}); }
+    if (hata.length) sorun.push(`${ad}: sayfa hatası ${hata[0]}`);
+    await ctx.close();
+  };
+  await Promise.all((istek.length ? istek : Object.keys(S)).map(calis));
+  await b.close(); sorun.forEach((x) => console.log('✖', x)); console.log(`${n} denetim, ${sorun.length} sorun`); process.exit(sorun.length ? 1 : 0);
+})();

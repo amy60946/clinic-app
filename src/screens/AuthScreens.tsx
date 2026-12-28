@@ -28,7 +28,7 @@ type Go = (r: AuthRoute, email?: string) => void;
 
 /* ---------- Ortak yerleşim (web'de ortada dar sütun) ---------- */
 
-function Layout({ title, subtitle, onBack, children }: {
+export function Layout({ title, subtitle, onBack, children }: {
   title: string; subtitle?: string; onBack?: () => void; children: React.ReactNode;
 }) {
   const pageBottom = usePageBottom(24);

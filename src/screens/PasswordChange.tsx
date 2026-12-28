@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, Alert, StyleSheet } from 'react-native';
 import { colors } from '../theme';
 import { Label, Input, SmallButton } from '../components/ui';
+import { mfaErrorText, verifyCode } from '../lib/mfa';
+import { CodeInput } from './MfaScreens';
 import { useAuth, authErrorText } from '../lib/auth';
 import { PASSWORD_CHANGED, WEAK_PASSWORD_RULE } from '../lib/authErrors';
 import { tap } from '../lib/haptics';
@@ -20,6 +22,8 @@ export default function PasswordChange({ email }: { email: string }) {
   const [next, setNext, nextNow] = useLive('');
   const [again, setAgain, againNow] = useLive('');
   const [busy, setBusy, busyNow] = useLive(false);
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode, codeNow] = useLive('');
 
   const save = async () => {
     if (busyNow()) return;
@@ -27,15 +31,19 @@ export default function PasswordChange({ email }: { email: string }) {
     if (!old) return Alert.alert('Mevcut şifreni yaz.');
     if (fresh.length < MIN_PASSWORD) return Alert.alert(WEAK_PASSWORD_RULE);
     if (fresh !== againNow()) return Alert.alert('Şifreler aynı değil.');
+    if (needCode && codeNow().length < 6) return Alert.alert('6 haneli doğrulama kodunu yaz.');
     tap();
     setBusy(true);
     try {
+      if (needCode) { await verifyCode(codeNow()); setNeedCode(false); }
       await changePassword(old, fresh);
       setCurrent(''); setNext(''); setAgain('');
       track('settings.password');
       Alert.alert(PASSWORD_CHANGED);
     } catch (e) {
-      Alert.alert('Şifre değişmedi', authErrorText(e));
+      // Doğrulaması olan hesapta sunucu şifreyi kodsuz değiştirmez: kod aynı formda istenir
+      if ((e as { code?: string } | null)?.code === 'insufficient_aal') { setNeedCode(true); setCode(''); Alert.alert('Doğrulama kodu gerekli', 'Doğrulama uygulamandaki 6 haneli kodu yaz.'); }
+      else Alert.alert('Şifre değişmedi', mfaErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -69,6 +77,7 @@ export default function PasswordChange({ email }: { email: string }) {
       <Label>Yeni şifre (tekrar)</Label>
       <Input value={again} onChangeText={setAgain} placeholder="Yeni şifre (tekrar)" secure
         autoComplete="new-password" textContentType="newPassword" {...field(2, save)} testID="password-again" />
+      {needCode && <CodeInput value={code} onChange={setCode} onDone={save} />}
       <Text style={[styles.small, { marginTop: 8 }]}>Şifren değişince öteki cihazlardaki oturumların kapanır, bu cihazda devam edersin.</Text>
       <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
         <SmallButton label="Kaydet" onPress={save} busy={busy} />

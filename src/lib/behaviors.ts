@@ -7,6 +7,7 @@
 // Kayıt türü çoklu seçim (kullanıcı kararı 23 Kasım 2026; ortak migrations/20261123100000_mercek_updates.sql, veritabani.md 40.3):
 // uygulama yalnız log_types yazar, sunucu tetikleyicisi log_type'ı ilk türe eşitler. Sütun yoksa (eski sunucu) eski log_type ile.
 import { supabase } from './supabase';
+import { openFile } from './access';
 import { track } from './track';
 import { behaviorTypes, normLogTypes, cleanOptions } from './behaviorRows';
 import { fetchAll } from './fetchAll';
@@ -93,6 +94,7 @@ export async function loadBehaviors(linkId: string): Promise<TargetBehavior[]> {
 }
 
 export async function loadIncidents(linkId: string): Promise<Incident[]> {
+  await openFile(linkId);
   const { data, error } = await fetchAll((a, b) => supabase.from('behavior_incidents').select('*').eq('link_id', linkId)
     .order('occurred_at', { ascending: false }).order('id').range(a, b));   // sayfa sayfa: 1000 satır sınırı
   return check((data ?? []) as Incident[], error).sort((a, b) => byText(b.occurred_at, a.occurred_at));
@@ -210,6 +212,7 @@ export async function deletePhase(id: string) {
 
 // "Bugün olmadı": ebeveynin işaretlediği, hedef davranışın olmadığı günler (raporda ebeveyn işlem günü). Tablo yoksa null.
 export async function loadNoneDays(linkId: string): Promise<NoneDay[] | null> {
+  await openFile(linkId);
   const { data, error } = await fetchAll((a, b) => supabase.from('behavior_none_days').select('behavior_id, day').eq('link_id', linkId)
     .order('day').order('behavior_id').range(a, b));
   if (absent(error)) return null;

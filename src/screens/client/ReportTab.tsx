@@ -1,3 +1,4 @@
+import { reportExport } from '../../lib/access';
 import { createTurn } from '../../lib/serial';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { markReportSeen } from '../SampleTour';
@@ -112,6 +113,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
     if (!t || halted) return;
     setBusy(true);
     try {
+      if (!data.sample) await reportExport(client.link_id, 'print');
       track('report.print', { report: 'trend', view: 'u' });
       await printReport(buildTrendHtml(t, {
         view: 'u', child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
@@ -179,6 +181,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
     [noteOpen, childLabel, data, goals, today, noteWeeks]);
   const [copied, setCopied] = useState(false);
   const copyNote = async () => {
+    if (!data.sample) reportExport(client.link_id, 'share').catch(() => {});   // beklenmez: tarayıcı kopyalamaya yalnız dokunma anında izin verir
     await Clipboard.setStringAsync(note);
     track('report.note_copy');
     emit('report_action');

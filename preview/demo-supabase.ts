@@ -794,6 +794,13 @@ function weakReasons(password: string): string[] {
 }
 const weakFail = (reasons: string[]) => ({ data: { session: null, user: null }, error: { message: 'Password is known to be weak and easy to guess', code: 'weak_password', reasons } });
 
+const demoToken = (aal: string) => `demo.${btoa(JSON.stringify({ aal }))}.demo`;
+const mfaUser = () => db.users.find((x) => x.id === sess()?.user.id);
+// Şifre denetimi (supabase.ts ile aynı ad): oturuma dokunmaz
+export async function checkPassword(email: string, password: string) {
+  sync();
+  return db.users.some((x) => x.email.toLowerCase() === email.toLowerCase() && x.password === password) ? null : { message: 'Invalid login credentials', code: 'invalid_credentials' };
+}
 const auth = {
   async getSession() { sync(); return { data: { session: sess() }, error: null }; },
   onAuthStateChange(cb: Listener) {
@@ -871,6 +878,24 @@ const auth = {
     if (u && password) u.password = password;
     save();
     return { data: {}, error: null };
+  },
+  // İkinci adım (uzman güvenliği): geçerli kod her zaman 123456
+  mfa: {
+    async listFactors() { sync(); const all = mfaUser()?.factors ?? []; return { data: { all, totp: all.filter((f: Row) => f.status === 'verified') }, error: null }; },
+    async enroll() {
+      const u = mfaUser(); if (!u) return fail('Oturum yok');
+      const f = { id: uuid(), factor_type: 'totp', status: 'unverified', created_at: now() };
+      u.factors = [...(u.factors ?? []), f]; save();
+      const kare = Array.from({ length: 21 * 21 }, (_, i) => ((i * 7919) % 11 < 5 ? `<rect x="${i % 21}" y="${Math.floor(i / 21)}" width="1" height="1"/>` : '')).join('');
+      return { data: { id: f.id, type: 'totp', totp: { qr_code: `data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21">${kare}</svg>`, secret: 'DENEMEANAHTARI', uri: 'otpauth://totp/deneme' } }, error: null };
+    },
+    async unenroll({ factorId }: { factorId: string }) { const u = mfaUser(); if (u) { u.factors = (u.factors ?? []).filter((f: Row) => f.id !== factorId); save(); } return { data: {}, error: null }; },
+    async challengeAndVerify({ factorId, code }: { factorId: string; code: string }) {
+      const f = (mfaUser()?.factors ?? []).find((x: Row) => x.id === factorId);
+      if (!f || code !== '123456') return { data: null, error: { message: 'Invalid TOTP code entered', code: 'mfa_verification_failed', name: 'AuthApiError' } };
+      f.status = 'verified'; setSess({ ...sess()!, access_token: demoToken('aal2') }); save(); emit('MFA_CHALLENGE_VERIFIED');
+      return { data: {}, error: null };
+    },
   },
   async resetPasswordForEmail() { return { data: {}, error: null }; },
   async resend() { return { data: {}, error: null }; },
@@ -1058,6 +1083,21 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   sync();
   const me = myProfile();
   const uid = sess()?.user.id;
+  // Uzman güvenliği: 'demo.guvenlik' = '1' ise sunucu güncellemesi varmış gibi (ikinci adım zorunlu); 'lock' = var ama ikinci adım kapalı
+  if (name.startsWith('clinician_mfa_') || name === 'clinic_child_open' || name === 'clinic_access_export') {
+    const mode = localStorage.getItem('demo.guvenlik');
+    if (!mode) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
+    const uzman = db.clinicians.some((c: Row) => c.id === uid), u = mfaUser() as Row | undefined, aal2 = sess()?.access_token === demoToken('aal2');
+    if (name === 'clinician_mfa_state') return { data: { required: mode === '1' && uzman, ok: aal2 || mode !== '1' || !uzman, aal2, recovery_left: (u?.recovery ?? []).length }, error: null };
+    if (name === 'clinician_mfa_recovery_create') { u!.recovery = Array.from({ length: 8 }, (_, i) => `DENE${i + 2}-KODUM`); save(); return { data: u!.recovery, error: null }; }
+    if (name === 'clinician_mfa_recover') {
+      const c = String(args.p_code).replace(/[^A-Z0-9]/g, '');
+      if (!(u?.recovery ?? []).some((x: string) => x.replace('-', '') === c)) return { data: null, error: { message: 'Kurtarma kodu geçersiz' } };
+      u!.factors = []; u!.recovery = []; save(); return { data: { ok: true }, error: null };
+    }
+    ((window as any).__erisim ??= []).push({ name, ...args });
+    return { data: name === 'clinic_child_open' ? new Date(Date.now() + 12 * 3600e3).toISOString() : null, error: null };
+  }
   if (!uid) return { data: null, error: { message: 'Önce giriş yapmalısın' } };
   const wsr = workspaceRpc(name, args, uid);
   if (wsr) { save(); return wsr; }

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { mfaState } from '../lib/mfa';
+import SecuritySection from './SecuritySection';
 import { colors, radius, glass, pageBg } from '../theme';
 import { Card, Label, Input, SmallButton, Toggle } from '../components/ui';
 import { ClinicianMe, Client, Member, updateProfile, updateClinicName, listWorkspaces, createClinicWorkspace } from '../lib/clinic';
@@ -40,9 +42,9 @@ export function planText(me: ClinicianMe) {
 }
 
 // Hesap ekranının alt sayfaları (aynı ekranda, geri okuyla döner; yeni pencere açılmaz)
-export type AccountPage = 'profile' | 'password' | 'clinic' | 'notifications' | 'invites' | 'clients' | 'layout' | 'help';
+export type AccountPage = 'profile' | 'password' | 'security' | 'clinic' | 'notifications' | 'invites' | 'clients' | 'layout' | 'help';
 const PAGE_TITLE: Record<AccountPage, string> = {
-  profile: 'Profil', password: 'Şifre değiştir', clinic: 'Klinik ve ekip', notifications: 'Bildirimler', invites: 'Davetlerim',
+  profile: 'Profil', password: 'Şifre değiştir', security: 'Güvenlik', clinic: 'Klinik ve ekip', notifications: 'Bildirimler', invites: 'Davetlerim',
   clients: 'Danışanlar', layout: 'Görünüm', help: 'Yardım',
 };
 
@@ -89,6 +91,8 @@ export default function SettingsScreen({
   // Kendi kliniğini kur (kullanıcı kararı 5 Kasım 2026): hesap seçicide değil, burada; kliniğin adını yalnız sahibi yazar.
   // Sahibi olduğu bir klinik varsa görünmez.
   const { switchTo } = useWorkspace();
+  const [securityOn, setSecurityOn] = useState(false);
+  useEffect(() => { mfaState().then((r) => setSecurityOn(r.kind === 'state')); }, []);
   const [canFound, setCanFound] = useState(false);
   const [newClinic, setNewClinic] = useState<string | null>(null);
   useEffect(() => {
@@ -162,6 +166,8 @@ export default function SettingsScreen({
       // Şifre değiştir (ortak akislar.md 31, 14 Aralık 2026)
       // Yalnız Google ile açılmış hesapta şifre yoktur, satır görünmez
       ...(hasPassword(session?.user) ? [{ key: 'password', icon: 'key-outline' as const, title: 'Şifre değiştir', on: () => go('password'), testID: 'account-row-password' }] : []),
+      // Sunucudaki güvenlik güncellemesi yoksa satır görünmez
+      ...(securityOn ? [{ key: 'security', icon: 'lock-closed-outline' as const, title: 'Güvenlik', on: () => go('security'), testID: 'account-row-security' }] : []),
       ...(hasClinic ? [{ key: 'clinic', icon: 'business-outline' as const, title: 'Klinik ve ekip',
         value: !solo ? `${team.length} uzman` : 'Kişisel kodun', on: () => go('clinic') }] : []),
       { key: 'plan', icon: 'ribbon-outline', title: 'Üyelik', value: planText(me), on: onPlans },
@@ -256,6 +262,8 @@ export default function SettingsScreen({
         );
       case 'password':
         return <PasswordChange email={email} />;
+      case 'security':
+        return <SecuritySection />;
       case 'clinic':
         return (
           <>

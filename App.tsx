@@ -14,6 +14,8 @@ import { NotificationsProvider } from './src/lib/notificationsContext';
 import { startTracking } from './src/lib/track';
 import { ClientConfigProvider } from './src/lib/clientConfig';
 import ConfigGate from './src/screens/ConfigGate';
+import MfaGate from './src/screens/MfaGate';
+import LockGate from './src/screens/LockGate';
 import CookieNotice from './src/components/CookieNotice';
 import { LayoutProvider } from './src/lib/layout';
 import { markScreen } from './src/lib/errorLog';
@@ -56,7 +58,8 @@ function Root() {
   // E-posta bağlantısı web'de "Devam et"le doğrulanır (ortak akislar.md 30); açık oturum olsa da önce bu ekran
   if (pendingLink) return <LinkConfirmScreen />;
   // Yeni şifre ekranı: e-postadaki bağlantıdan (recovery) ya da girişteki "şifren güvenli değil" önerisinden (passwordChange)
-  if ((recovery || passwordChange) && session) return <NewPasswordScreen />;
+  // (ikinci doğrulaması olan hesapta önce kod istenir; yoksa sunucu yeni şifreyi kabul etmez)
+  if ((recovery || passwordChange) && session) return <MfaGate key={`sifre-${session.user.id}`} mode="password">{() => <NewPasswordScreen />}</MfaGate>;
   if (confirmedEmail !== null && session) return <EmailConfirmedScreen />;
   // Google / Apple penceresi kapandı, oturum açılıyor: şifreli form değil bekleme görünür (form altta durur, yarım kalırsa geri gelir)
   if (!session) return (
@@ -70,12 +73,20 @@ function Root() {
   return (
     <ClientConfigProvider key={session.user.id}>
       <ConfigGate onSignOut={signOut}>
-        <NotificationsProvider key={session.user.id} userId={session.user.id}>
-          <Tracking />
-          <WorkspaceProvider userId={session.user.id}>
-            <HomeScreen />
-          </WorkspaceProvider>
-        </NotificationsProvider>
+        <MfaGate key={session.user.id}>
+          {({ lock }) => {
+            const panel = (
+              <NotificationsProvider key={session.user.id} userId={session.user.id}>
+                <Tracking />
+                <WorkspaceProvider userId={session.user.id}>
+                  <HomeScreen />
+                </WorkspaceProvider>
+              </NotificationsProvider>
+            );
+            // Otomatik kilit sunucudaki güvenlik güncellemesiyle birlikte devreye girer
+            return lock ? <LockGate>{panel}</LockGate> : panel;
+          }}
+        </MfaGate>
       </ConfigGate>
     </ClientConfigProvider>
   );

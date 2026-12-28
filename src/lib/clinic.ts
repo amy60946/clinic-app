@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { knowLinks, openChild, openFile } from './access';
 import type { Attention } from './attention';
 import type { Task, Completion, AbcEvent } from './metrics';
 import type { SampleNote } from './sample';
@@ -101,6 +102,11 @@ export async function loadAttention(): Promise<Record<string, Attention> | null>
 }
 
 export async function listClients(): Promise<Client[]> {
+  const list = await readClients();
+  knowLinks(list);
+  return list;
+}
+async function readClients(): Promise<Client[]> {
   const rpc = await supabase.rpc('clinic_clients');
   if (!rpc.error) {
     return ((rpc.data ?? []) as any[]).map((r) => ({
@@ -171,11 +177,13 @@ const abcQuery = (childId: string) => fetchAll((a, b) => supabase.from('abc_even
 
 // Davranışlar ve Olaylar bölümü açılınca taze okur (bildirimden gelen kayıt danışan verisinden yeni olabilir)
 export async function loadAbcEvents(childId: string): Promise<AbcEvent[]> {
+  await openChild(childId);
   const { data, error } = await abcQuery(childId);
   return check((data ?? []) as AbcEvent[], error);
 }
 
 export async function loadClientData(childId: string, from: string): Promise<ClientData> {
+  await openChild(childId);
   const [child, assigned, comps, abc, sugg] = await Promise.all([
     supabase.from('children').select('id, name, gender, birthday, age_band').eq('id', childId).maybeSingle(),
     fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('task_assignments').select(`tasks(${TASK_COLS})`).eq('child_id', childId)
@@ -209,6 +217,7 @@ export type Note = { id: string; body: string; created_at: string; author_id: st
 const missingColumn = (e: { code?: string } | null) => !!e && (e.code === '42703' || e.code === 'PGRST204');
 
 export async function listNotes(linkId: string): Promise<Note[]> {
+  await openFile(linkId);
   const q = (cols: string) => fetchAll<unknown, { code?: string; message: string }>((a, b) => supabase.from('clinic_notes').select(cols).eq('link_id', linkId)
     .order('created_at', { ascending: false }).order('id').range(a, b));
   let res = await q('id, body, created_at, author_id, goal_id, clinicians(name)');

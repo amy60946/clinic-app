@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { holdMfa } from '../lib/mfa';
 import { colors } from '../theme';
 import { Cta, Second } from '../components/ui';
 import { useAuth, authErrorText } from '../lib/auth';
@@ -17,6 +18,7 @@ export default function SocialDeleteDialog({ visible, userId, email, apple, onCl
   onDelete: (appleCode?: string) => Promise<void>;
 }) {
   const { signInGoogle, signInApple } = useAuth();
+  useEffect(() => (visible ? holdMfa() : undefined), [visible]);   // yeniden giriş oturumu birinci adıma düşürür; kapı pencere kapanınca bakar
   const code = useRef('');
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState(false);
