@@ -14,7 +14,7 @@ const S = {
     await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('İki adımlı doğrulama'); await h.var('Kapalı'); await h.foto('kapali');
     await h.bas('Aç'); await h.bekle(500); await h.foto('kurulum');
     await h.kod('111111', 'Doğrula'); await h.var(/Kod doğru değil/); await h.foto('yanlis');
-    await h.kod('123456', 'Doğrula'); await h.var('Kaydettim'); await h.foto('kodlar'); await h.bas('Kaydettim'); await h.var('Açık'); await h.foto('ayar');
+    await h.kod('123456', 'Doğrula'); await h.var('Kaydettim'); await h.foto('kodlar'); await h.p.keyboard.press('Escape'); await h.bekle(400); await h.var('Kodlarını kaydettin mi?'); await h.foto('kodlar-soru'); await h.bas('Kodlara dön'); await h.bekle(400); await h.var('Kopyala'); await h.bas('Kaydettim'); await h.var('Açık'); await h.foto('ayar');
     await h.p.reload(); await h.bekle(2500); await h.var('Danışanlar'); await h.yok('Doğrulama kodu');   // açık kalan oturumda yeniden sorulmaz
     await h.hesap(); await h.bas('Çıkış yap'); const son = h.p.getByText('Çıkış yap', { exact: true }).filter({ visible: true }).last(); if (await son.count()) await son.click(); await h.bekle(600);
     await h.p.evaluate(() => { window.__apiLog = []; });
@@ -40,12 +40,15 @@ const S = {
     await h.kod('000000', 'Kilidi aç'); await h.var(/Kod doğru değil/); await h.kod('123456', 'Kilidi aç'); await h.yok('Leikki Uzman kilitli');
     h.esit(await h.p.locator('textarea').filter({ visible: true }).first().inputValue(), 'yarım kalan deneme notu', 'yarım not duruyor');
     await h.ileri(6); await h.var('Leikki Uzman kilitli'); await h.p.reload(); await h.bekle(2500); await h.var('Leikki Uzman kilitli');
-    await h.ileri(60 * 12); await h.bekle(800); await h.var('Uzman girişi');
+    // süre dolunca ağ yoksa içerik açılmaz, kilit kalır; ağ gelince yalnız bu cihazdan çıkılır
+    await h.p.evaluate(() => { window.__fail = ['signOut']; window.__apiLog = []; }); await h.ileri(60 * 13); await h.bekle(800); await h.var('Leikki Uzman kilitli'); await h.yok('Uzman girişi');
+    await h.p.evaluate(() => { window.__fail = []; }); await h.ileri(2); await h.bekle(800); await h.var('Uzman girişi');
+    h.esit(await h.p.evaluate(() => [...new Set(window.__apiLog.map((x) => x.signOut).filter(Boolean))].join()), 'local', 'öteki cihazların oturumu sürer');
   },
   async silinen(h) {   // ailesi silinen danışandan kalan notlar: yalnız okunur, yazdırılır; Notlar'dan da döküm alınır
     await h.p.evaluate(() => localStorage.setItem('demo.silinen', '1')); await h.gir(); await h.var('Danışanlar');
-    await h.var('Silinen ailelerden notların (1)'); await h.var('12 gün kaldı'); await h.var('2 not · 1 seans notu · 1 davranış hedefi'); await h.p.getByTestId('kept-section').scrollIntoViewIfNeeded(); await h.foto('silinen-liste');
-    await h.p.getByTestId('kept-row').click(); await h.bekle(900); await h.var(/Kendi notların .* yalnız okunur/); await h.foto('silinen');
+    await h.var('Silinen ailelerden notların (1)'); await h.var('12 gün kaldı'); await h.var('2 not · 2 seans · 1 davranış hedefi'); await h.p.getByTestId('kept-section').scrollIntoViewIfNeeded(); await h.foto('silinen-liste');
+    await h.p.getByTestId('kept-row').click(); await h.bekle(900); await h.var(/Kendi notların .* yalnız okunur/); await h.var(/· Yapılmadı/); await h.foto('silinen');
     const kutu = h.p.getByTestId('kept-sheet'); h.esit(await kutu.locator('input, textarea').count(), 0, 'yazılacak alan yok');
     await h.bas('Yazdır / PDF kaydet'); await h.bekle(600);
     const metin = () => h.p.evaluate(() => [...document.querySelectorAll('iframe')].map((f) => f.srcdoc).join(''));
@@ -53,6 +56,24 @@ const S = {
     h.esit(await h.p.evaluate(() => window.__apiLog.some((x) => x.rpc === 'clinic_kept_export')), true, 'yazdırma bildirildi');
     await h.p.reload(); await h.bekle(2500); await h.danisan(); await h.bas('Notlar'); await h.var('Yazdır / PDF'); await h.foto('notlar');
     await h.bas('Yazdır / PDF'); await h.bekle(900); h.esit(/Notların dökümü/.test(await metin()), true, 'Notlar dökümü açıldı');
+  },
+  async silinenhata(h) {   // liste okunamadı: sessiz kalmaz, yeniden denenir
+    await h.p.addInitScript(() => { window.__fail = ['clinic_kept_list']; }); await h.p.evaluate(() => localStorage.setItem('demo.silinen', '1')); await h.p.reload(); await h.p.locator('input').filter({ visible: true }).first().waitFor({ timeout: 20000 });
+    await h.gir(); await h.var('Silinen ailelerden kalan notların okunamadı.'); await h.p.getByTestId('kept-error').scrollIntoViewIfNeeded(); await h.foto('silinen-hata');
+    await h.p.evaluate(() => { window.__fail = []; }); await h.p.getByTestId('kept-error').getByText('Yeniden dene').click(); await h.var('Silinen ailelerden notların (1)');
+  },
+  async yanitsiz(h) {   // sunucu hiç yanıt vermezse kapı ve kilit ekranı boş beklemez
+    await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.var('Danışanlar');
+    await h.p.evaluate(() => { window.__fail = ['bekle:listFactors']; }); await h.ileri(6); await h.ileri(1); await h.var('Leikki Uzman kilitli'); await h.var('İnternet bağlantısı gerekli.'); await h.foto('yanitsiz-kilit');
+    await h.p.evaluate(() => { window.__fail = []; }); await h.bas('Tekrar dene'); await h.kod('123456', 'Kilidi aç'); await h.yok('Leikki Uzman kilitli');
+    await h.p.evaluate((K) => { const db = JSON.parse(localStorage.getItem(K)); db.sessions = {}; localStorage.setItem(K, JSON.stringify(db)); }, KEY);
+    await h.p.addInitScript(() => { window.__fail = ['bekle:account_mfa_state']; }); await h.p.reload(); await h.bekle(1500);
+    await h.gir(); await h.ileri(1); await h.var('Bağlantı kurulamadı'); await h.foto('yanitsiz-kapi');
+    await h.p.evaluate(() => { window.__fail = []; }); await h.bas('Tekrar dene'); await h.var('Doğrulama kodu');
+  },
+  async ses(h) {   // ses kaydı açılamazsa ekran çökmez
+    await h.gir(); await h.danisan(); await h.p.evaluate(() => { window.__fail = ['storage']; }); await h.bas('Davranış');
+    await h.p.getByText(/^Diğer olaylar/).filter({ visible: true }).first().click(); await h.var(/^Ses kaydı açılamadı/); await h.var(/^Diğer olaylar/); await h.foto('ses');
   },
   async kapali(h) {   // genel bayrak kapalı: satır yok, kilit ayarı durur
     await h.p.evaluate(() => localStorage.setItem('demo.guvenlik_kapali', '1')); await h.gir(); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('Bu cihazı başkaları da kullanıyor'); await h.yok('İki adımlı doğrulama');
@@ -86,7 +107,7 @@ const S = {
     await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);
   },
 };
-const MODE = { eski: null, silinen: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', kapali: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
+const MODE = { yanitsiz: '1', eski: null, silinen: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', kapali: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
 (async () => {
   const b = await chromium.launch({ channel: process.env.PW_CHANNEL }), W = +process.env.W || 1440, istek = process.argv.slice(2);
   const calis = async (ad) => {

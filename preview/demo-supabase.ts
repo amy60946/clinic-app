@@ -867,7 +867,7 @@ const auth = {
     return { data: { session: sess() }, error: null };
   },
   // scope 'others': öteki cihazlar kapanır, bu oturum sürer (önizlemede tek cihaz var)
-  async signOut(opts?: { scope?: string }) { if (opts?.scope === 'others') return { error: null }; sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
+  async signOut(opts?: { scope?: string }) { apiLog({ signOut: opts?.scope ?? 'global' }); if (cut('signOut')) return { error: { message: 'Failed to fetch' } }; if (opts?.scope === 'others') return { error: null }; sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
   async updateUser({ password, current_password, data }: { password?: string; current_password?: string; data?: Row }) {
     const u = db.users.find((x) => x.id === sess()?.user.id);
     if (u && data) { u.meta = { ...(u.meta ?? {}), ...data }; setSess({ ...sess()!, user: { ...sess()!.user, user_metadata: u.meta } }); save(); emit('USER_UPDATED'); }
@@ -881,7 +881,7 @@ const auth = {
   },
   // İkinci adım (uzman güvenliği): geçerli kod her zaman 123456
   mfa: {
-    async listFactors() { sync(); const all = mfaUser()?.factors ?? []; return { data: { all, totp: all.filter((f: Row) => f.status === 'verified') }, error: null }; },
+    async listFactors() { if (cut('bekle:listFactors')) await new Promise(() => {}); sync(); const all = mfaUser()?.factors ?? []; return { data: { all, totp: all.filter((f: Row) => f.status === 'verified') }, error: null }; },
     async enroll() {
       const u = mfaUser(); if (!u) return fail('Oturum yok');
       const f = { id: uuid(), factor_type: 'totp', status: 'unverified', created_at: now() };
@@ -1079,6 +1079,7 @@ function workspaceRpc(name: string, args: Row, uid: string): { data: any; error:
 async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Err }> {
   apiLog({ rpc: name, args: Object.keys(args) });
   await new Promise((r) => setTimeout(r, 120));
+  if (cut(`bekle:${name}`)) await new Promise(() => {});   // hiç yanıt vermeyen sunucu
   if (cut(name)) return { data: null, error: { message: 'Failed to fetch' } };
   sync();
   const me = myProfile();
@@ -1091,9 +1092,9 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     const rec = { id: 'demo-kept-1', child: 'Mert', label: 'M-07', reason: 'family_deleted', deleted_at: g(-18), keep_until: g(12),
       notes: [{ body: 'Görsel çizelgeyle geçişler belirgin biçimde kolaylaştı. Bir sonraki seansta çizelge dört adıma çıkarılacak.', created_at: g(-24), author: 'Dr. Elif Kaya' }, { body: 'İlk görüşme: evde akşam rutini ve kardeşle sıra bekleme üzerinde durulacak.', created_at: g(-70), author: 'Dr. Elif Kaya' }],
       goals: [{ title: 'Oyunda sırasını bekler', description: 'Kardeşiyle kutu oyununda.', ratings: [{ week: g(-52).slice(0, 10), rating: -1, note: '' }, { week: g(-24).slice(0, 10), rating: 1, note: 'İki turu hatırlatmasız bekledi.' }] }],
-      sessions: [{ starts_at: g(-24), observation: 'Geçişlerde çizelgeye kendisi baktı.', worked: 'Sıra bekleme oyunu', next_step: 'Süreyi uzat' }] };
+      sessions: [{ starts_at: g(-24), observation: 'Geçişlerde çizelgeye kendisi baktı.', worked: 'Sıra bekleme oyunu', next_step: 'Süreyi uzat', status: 'done' }, { starts_at: g(-31), observation: null, worked: null, next_step: null, status: 'no_show' }] };
     if (name === 'clinic_kept_record') return { data: args.p_id === rec.id ? rec : null, error: null };
-    return { data: [{ id: rec.id, child: rec.child, label: rec.label, reason: 'family_deleted', deleted_at: rec.deleted_at, keep_until: rec.keep_until, notes: 2, goals: 1, sessions: 1 }], error: null };
+    return { data: [{ id: rec.id, child: rec.child, label: rec.label, reason: 'family_deleted', deleted_at: rec.deleted_at, keep_until: rec.keep_until, notes: 2, goals: 1, sessions: 2 }], error: null };
   }
   // Uzman güvenliği: 'demo.guvenlik' = '1' ise sunucu güncellemesi varmış gibi (ikinci adım isteğe bağlı)
   if (name.startsWith('account_mfa_') || name === 'clinic_child_open' || name === 'clinic_access_export') {
@@ -1739,6 +1740,7 @@ const storage = {
       return { data: { path }, error: null };
     },
     async createSignedUrl(path: string) {
+      if (cut('storage')) return { data: null, error: { message: 'Failed to fetch' } };
       const url = db.blobs[path];
       return url ? { data: { signedUrl: url }, error: null } : { data: null, error: { message: 'Dosya bulunamadı' } };
     },

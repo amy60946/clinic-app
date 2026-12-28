@@ -123,6 +123,8 @@ export default function HomeScreen() {
   // ücretsiz plan (Moyo Mercek 17): kilitli aileler ve davet sınırı; işlev yoksa null (eski sunucu, sınır yok)
   const [planStatus, setPlanStatus] = useState<PlanStatus | null>(null);
   const [kept, setKept] = useState<KeptRow[]>([]);              // ailesi silinen danışanlardan kalan kendi notların (30 gün)
+  const [keptFailed, setKeptFailed] = useState(false);
+  const readKept = useCallback(() => loadKept().then((k) => { setKept(liveRows(k ?? [], new Date())); setKeptFailed(false); }).catch(() => setKeptFailed(true)), []);   // eldeki liste durur
   const [keptOpen, setKeptOpen] = useState<string | null>(null);
   const [plansReason, setPlansReason] = useState<string | null>(null);
   const setPlans = (v: boolean, reason: string | null = null) => { setPlansReason(v ? reason : null); setPlansRaw(v); };
@@ -231,7 +233,7 @@ export default function HomeScreen() {
         if (!teamR.ok) throw teamR.e;
         const clients = clientsR.v, team = teamR.v;
         next = { kind: 'ready', me, clients, team };
-        loadKept().then((k) => setKept(liveRows(k ?? [], new Date()))).catch(() => { /* okunamadı: eldeki liste durur */ });
+        readKept();
         loadPlanStatus().then(setPlanStatus).catch(() => { /* okunamadı: eldeki plan bilgisi durur */ });
       }
     } catch (e) {
@@ -770,7 +772,7 @@ export default function HomeScreen() {
                 ) : undefined}
                 locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
                 onOpen={(c) => openClient(c)} />
-              <KeptSection rows={kept} onOpen={setKeptOpen} />
+              <KeptSection rows={kept} onOpen={setKeptOpen} failed={keptFailed} onRetry={readKept} />
               {keptOpen && <KeptSheet id={keptOpen} clinician={[state.me.name, state.me.title].filter(Boolean).join(', ')} onClose={() => setKeptOpen(null)} />}
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
               {(state.clients.length === 0 || !!start?.sampleRow) && (

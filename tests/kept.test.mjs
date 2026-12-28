@@ -17,15 +17,15 @@ test('kayıt ekranı satırı 30 gün kuralını taşıyan sözleşmeyle görün
   assert.deepEqual(['v5', 'v6', 'v10', '', null, undefined].map(contractHasKept), [false, true, true, false, false, false]);
 });
 test('sayılar', () => {
-  assert.equal(countText({ notes: 2, goals: 0, sessions: 1 }), '2 not · 1 seans notu');
+  assert.equal(countText({ notes: 2, goals: 0, sessions: 1 }), '2 not · 1 seans');
   assert.equal(countText({ notes: 0, goals: 0, sessions: 0 }), 'Kayıt yok');
 });
 test('dökümde yalnız uzmanın yazdıkları var, metin HTML olarak çalışmaz', () => {
   const h = buildNotesDocument({ child: 'Deniz', notes: [{ body: '<script>x</script>\nikinci', created_at: '2026-12-01T09:00:00Z', author: 'Ela' }],
     goals: [{ title: 'Hedef', description: '', ratings: [{ week: '2026-11-30', rating: 1, note: 'iyi' }, { week: '2026-11-02', rating: -1, note: '' }] }],
-    sessions: [{ starts_at: '2026-12-02T09:00:00Z', observation: 'gözlem', note_to_family: 'AİLEYE' }, { starts_at: '2026-12-03T09:00:00Z', observation: ' ' }] }, { clinician: 'Ela', prepared: '2026-12-28' });
+    sessions: [{ starts_at: '2026-12-02T09:00:00Z', observation: 'gözlem', note_to_family: 'AİLEYE' }, { starts_at: '2026-12-03T09:00:00Z', observation: ' ', status: 'no_show' }] }, { clinician: 'Ela', prepared: '2026-12-28' });
   assert.ok(h.includes('&lt;script&gt;x&lt;/script&gt;<br>ikinci') && !h.includes('<script'));
   assert.ok(!h.includes('AİLEYE'), 'aileye giden not girmez');
-  assert.ok(h.includes('Seans notları (1)') && h.includes('28 Aralık 2026'));
+  assert.ok(h.includes('Seanslar (2)') && h.includes('3 Aralık 2026 · Yapılmadı') && h.includes('28 Aralık 2026'));
   assert.ok(h.indexOf('2 Kasım 2026') < h.indexOf('30 Kasım 2026'), 'değerlendirmeler tarih sırasında');
 });

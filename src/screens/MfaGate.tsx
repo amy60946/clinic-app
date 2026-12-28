@@ -7,11 +7,13 @@ import { supabase } from '../lib/supabase';
 import { listTotp, mfaHeld, mfaState, onMfaRelease } from '../lib/mfa';
 import { tokenAal, verifiedTotp } from '../lib/mfaCore';
 import { saveLast } from '../lib/lock';
+import { within } from '../lib/serial';
 import { colors, pageBg } from '../theme';
 import { Cta, LinkText } from '../components/ui';
 import { Layout } from './AuthScreens';
 import { MfaCodeScreen } from './MfaScreens';
 
+const WAIT = 10_000;
 type Gate = 'wait' | 'error' | 'code' | 'open';
 
 // password: yeni şifre ekranının önü. Doğrulaması olan hesapta Supabase şifreyi ikinci adımsız değiştirmez, önce kod istenir.
@@ -35,12 +37,15 @@ export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' |
       asked.current = g === 'code'; setGate(g); if (g === 'open') setOpened(true);
     };
     // Anahtar o an okunur: doğrulama az önce geçildiyse bu işlevin kurulduğu andaki değer eskidir
-    const { data } = await supabase.auth.getSession();
-    if (tokenAal(data.session?.access_token) === 'aal2') { lock.current = true; return put('open'); }
+    // Anahtar okunamaz ya da ağ yanıt vermezse sonsuz bekleme değil, "Tekrar dene"
+    const s = await within(supabase.auth.getSession().catch(() => null), WAIT, null);
+    if (!s) return put('error');
+    if (tokenAal(s.data.session?.access_token) === 'aal2') { lock.current = true; return put('open'); }
     if (mode === 'password') {
-      try { return put(verifiedTotp(await listTotp()).length ? 'code' : 'open'); } catch { return put('error'); }
+      const all = await within(listTotp().catch(() => null), WAIT, null);
+      return put(!all ? 'error' : verifiedTotp(all).length ? 'code' : 'open');
     }
-    const r = await mfaState();
+    const r = await within(mfaState(), WAIT, { kind: 'error' });
     if (r.kind === 'absent') return put('open');   // sunucu güncellemesi yok: bugünkü akış
     if (r.kind === 'error') return put('error');
     lock.current = true;
@@ -50,7 +55,7 @@ export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' |
   useEffect(() => { look(); }, [look, uid, aal]);
   useEffect(() => onMfaRelease(look), [look]);
 
-  const retry = async () => { setGate('wait'); await look(); };
+  const retry = async () => { if (!opened) setGate('wait'); await look(); };   // açılmış ekran yanıt gelmeden görünmez
   const covered = gate !== 'open';
   return (
     <View style={{ flex: 1 }}>

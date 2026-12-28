@@ -34,11 +34,12 @@ export default function AbcVoice({ path, durationMs, compact }: { path: string; 
     }
   }, [status.didJustFinish, player]);
 
+  useEffect(() => (status.playing ? holdLock() : undefined), [status.playing]);   // dinlerken otomatik kilit çalışmaz
+
   if (error) {
     return <Text style={styles.err}>{compact ? 'Ses kaydı açılamadı.' : 'Ses kaydı açılamadı (paylaşım bitmiş ya da kayıt silinmiş olabilir).'}</Text>;
   }
 
-  useEffect(() => (status.playing ? holdLock() : undefined), [status.playing]);   // dinlerken otomatik kilit çalışmaz
   const total = status.duration > 0 ? status.duration * 1000 : durationMs ?? 0;
   const pos = status.currentTime * 1000;
   const progress = total > 0 ? Math.min(1, pos / total) : 0;

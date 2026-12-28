@@ -31,7 +31,10 @@ export async function verifyCode(code: string, factorId?: string) {
 export type NewTotp = { id: string; uri: string; secret: string; svg: string };
 export async function startTotp(): Promise<NewTotp> {
   const all = await listTotp();
-  for (const f of halfTotp(all)) await supabase.auth.mfa.unenroll({ factorId: f.id });   // yarım kalmış kurulum
+  for (const f of halfTotp(all)) {   // yarım kalmış kurulum; zaten silinmişse sorun değil
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: f.id });
+    if (error && error.code !== 'mfa_factor_not_found') throw error;
+  }
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: 'totp', issuer: 'Leikki Uzman', friendlyName: `Doğrulama ${verifiedTotp(all).length + 1} · ${new Date().toISOString().slice(0, 16)}`,
   });

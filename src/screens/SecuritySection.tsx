@@ -29,9 +29,8 @@ export default function SecuritySection() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  if (view === 'add') return <View style={styles.gap}><TotpSetup onDone={() => { const ilk = !apps.length; track(ilk ? 'mfa.setup' : 'mfa.add'); setView(ilk ? 'codes' : 'main'); if (!ilk) load(); }} /><LinkText onPress={() => setView('main')}>Vazgeç</LinkText></View>;
-  if (view === 'codes') return <View style={styles.gap}><Text style={styles.small}>Telefonunu kaybedersen bu kodlardan biriyle girersin. Her kod bir kez kullanılır.</Text><RecoveryCodes onDone={() => { setView('main'); load(); }} /></View>;
-  if (note) return <View style={styles.gap}><Notice icon="alert-circle-outline" text={note} /><Second label="Tekrar dene" onPress={load} /></View>;
+  if (view === 'add') return <View style={styles.gap}><TotpSetup onDone={() => { const ilk = !apps.length; track(ilk ? 'mfa.setup' : 'mfa.add'); setView(ilk ? 'codes' : 'main'); load(); }} /><LinkText onPress={() => setView('main')}>Vazgeç</LinkText></View>;
+  if (note && view !== 'codes') return <View style={styles.gap}><Notice icon="alert-circle-outline" text={note} /><Second label="Tekrar dene" onPress={load} /></View>;
   if (!state) return null;
 
   const remove = (f: Totp) => Alert.alert(
@@ -46,6 +45,7 @@ export default function SecuritySection() {
   const share = async (on: boolean) => { setShared(on); await saveShared(on).catch(() => setShared(!on)); track('lock.shared', { on }); };
   return (
     <View style={styles.gap}>
+      {view === 'codes' && <RecoveryCodes onDone={() => { setView('main'); load(); }} />}
       {(state.offer || apps.length > 0) && (
       <View style={styles.card}>
         <View style={styles.row}>

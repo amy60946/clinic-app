@@ -4,15 +4,16 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass } from '../theme';
 import BottomSheet from '../components/BottomSheet';
-import { Cta, Label, Notice, Second } from '../components/ui';
+import { Cta, Label, Notice, ReadError, Second } from '../components/ui';
 import { loadKeptRecord, reportKeptExport } from '../lib/kept';
-import { countText, keptName, leftLabel, longDate, type KeptRecord, type KeptRow } from '../lib/keptCore';
+import { countText, keptName, leftLabel, longDate, sessionHead, type KeptRecord, type KeptRow } from '../lib/keptCore';
 import { buildNotesDocument } from '../lib/notesHtml';
 import { printReport } from '../lib/printHtml';
 import { errorText } from '../lib/errors';
 import { track } from '../lib/track';
 
-export function KeptSection({ rows, onOpen }: { rows: KeptRow[]; onOpen: (id: string) => void }) {
+export function KeptSection({ rows, onOpen, failed, onRetry }: { rows: KeptRow[]; onOpen: (id: string) => void; failed?: boolean; onRetry: () => void }) {
+  if (failed && !rows.length) return <View testID="kept-error" style={{ marginTop: 16 }}><ReadError text="Silinen ailelerden kalan notların okunamadı." onRetry={onRetry} /></View>;
   if (!rows.length) return null;
   const now = new Date();
   return (
@@ -50,7 +51,7 @@ export function KeptSheet({ id, clinician, onClose }: { id: string; clinician: s
     try { await reportKeptExport(rec.id); track('report.print', { report: 'notes', view: 'kept' }); await printReport(buildNotesDocument(rec, { clinician, prepared: new Date().toISOString() })); }
     catch (e) { setNote(errorText(e)); } finally { setBusy(false); }
   };
-  const sessions = (rec?.sessions ?? []).filter((s) => s.observation?.trim() || s.worked?.trim() || s.next_step?.trim());
+  const sessions = rec?.sessions ?? [];
   const full = rec && (rec.notes.length || rec.goals.length || sessions.length);
   return (
     <BottomSheet title={rec ? keptName(rec) : 'Notların'} sub={rec ? leftLabel(rec.keep_until, new Date()) : undefined} onClose={onClose} testID="kept-sheet"
@@ -64,9 +65,9 @@ export function KeptSheet({ id, clinician, onClose }: { id: string; clinician: s
           {!full && <Text style={styles.small}>Bu danışan için notun yok.</Text>}
           {rec.notes.length > 0 && <Label>{`Notlar (${rec.notes.length})`}</Label>}
           {rec.notes.map((n, i) => <Item key={i} head={[longDate(n.created_at), n.author].filter(Boolean).join(' · ')} lines={[n.body]} />)}
-          {sessions.length > 0 && <Label>{`Seans notları (${sessions.length})`}</Label>}
+          {sessions.length > 0 && <Label>{`Seanslar (${sessions.length})`}</Label>}
           {sessions.map((s, i) => (
-            <Item key={i} head={longDate(s.starts_at)}
+            <Item key={i} head={sessionHead(s)}
               lines={[s.observation && `Gözlem: ${s.observation}`, s.worked && `Çalışılan: ${s.worked}`, s.next_step && `Sonraki adım: ${s.next_step}`]} />
           ))}
           {rec.goals.length > 0 && <Label>{`Davranış hedefleri (${rec.goals.length})`}</Label>}
