@@ -15,7 +15,7 @@ test('tek kişilik klinik: sunucu yeni kuralı uyguluyorsa ailede kalanlar ve er
   assert.match(t, /ailenin hedef davranışlara bildirdiği olaylar \(davranışın adıyla\) ailede kalır/i);
   assert.match(t, /sen ve kliniğin bunlara artık erişemezsiniz/);
   assert.match(t, /sonraki uzmana aktarımı da sona erer/);
-  assert.match(t, /saklaman gereken kayıtları silmeden önce indir ya da yazdır/);
+  assert.match(t, /saklaman gereken kayıtları silmeden önce rapordan PDF olarak kaydet ya da yazdır\./);
   assert.match(t, /Bu işlem geri alınamaz\.$/);
   assert.doesNotMatch(t, /eğitim/i);
   assert.match(t, /rutin ve adım önerileri, hedef davranışlar, davetler ve üyelik kaydı\./);

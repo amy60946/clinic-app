@@ -16,7 +16,7 @@ export function deleteAccountText(kind: DeleteCase, familyKeeps: boolean): strin
     + ' Ailelerin Moyo\'daki kendi verileri silinmez; yalnız seninle paylaşımları biter.'
     + ' Ailenin hedef davranışlara bildirdiği olaylar (davranışın adıyla) ailede kalır; sen ve kliniğin bunlara artık erişemezsiniz.'
     + ' Kayıtların, ailenin izniyle sonraki uzmana aktarımı da sona erer.'
-    + ' Mevzuatın sana yüklediği kayıt saklama yükümlülüğü sende; saklaman gereken kayıtları silmeden önce indir ya da yazdır.' + END;
+    + ' Mevzuatın sana yüklediği kayıt saklama yükümlülüğü sende; saklaman gereken kayıtları silmeden önce rapordan PDF olarak kaydet ya da yazdır.' + END;
 }
 
 // ---------- Son adım: şifre (ortak sozlesme/akislar.md 28, satır 4) ----------
