@@ -42,6 +42,17 @@ const S = {
     await h.ileri(6); await h.var('Leikki Mercek kilitli'); await h.p.reload(); await h.bekle(2500); await h.var('Leikki Mercek kilitli');
     await h.ileri(60 * 12); await h.bekle(800); await h.var('Uzman girişi');
   },
+  async silinen(h) {   // ailesi silinen danışandan kalan notlar: yalnız okunur, yazdırılır; Notlar'dan da döküm alınır
+    await h.p.evaluate(() => localStorage.setItem('demo.silinen', '1')); await h.gir(); await h.var('Danışanlar');
+    await h.var('Silinen ailelerden notların (1)'); await h.var('12 gün kaldı'); await h.var('2 not · 1 seans notu · 1 davranış hedefi'); await h.p.getByTestId('kept-section').scrollIntoViewIfNeeded(); await h.foto('silinen-liste');
+    await h.p.getByTestId('kept-row').click(); await h.bekle(900); await h.var(/Kendi notların .* yalnız okunur/); await h.foto('silinen');
+    const kutu = h.p.getByTestId('kept-sheet'); h.esit(await kutu.locator('input, textarea').count(), 0, 'yazılacak alan yok');
+    await h.bas('Yazdır / PDF kaydet'); await h.bekle(600);
+    const metin = () => h.p.evaluate(() => [...document.querySelectorAll('iframe')].map((f) => f.srcdoc).join(''));
+    const m = await metin(); h.esit(/Notların dökümü/.test(m) && /çizelge dört adıma/.test(m) && /Oyunda sırasını bekler/.test(m), true, 'dökümde notlar var'); await h.foto('silinen-dokum');
+    await h.p.reload(); await h.bekle(2500); await h.danisan(); await h.bas('Notlar'); await h.var('Yazdır / PDF'); await h.foto('notlar');
+    await h.bas('Yazdır / PDF'); await h.bekle(900); h.esit(/Notların dökümü/.test(await metin()), true, 'Notlar dökümü açıldı');
+  },
   async sifre(h) {   // doğrulaması olmayan uzman: kilit şifreyle açılır
     await h.gir(); await h.var('Danışanlar'); await h.ileri(6); await h.var('Devam etmek için şifreni yaz.'); await h.foto('sifre');
     const i = h.p.locator('input').filter({ visible: true }).first(); await i.fill('yanlis12'); await h.bas('Kilidi aç'); await h.var('Şifre yanlış.');
@@ -71,7 +82,7 @@ const S = {
     await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);
   },
 };
-const MODE = { eski: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
+const MODE = { eski: null, silinen: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
 (async () => {
   const b = await chromium.launch({ channel: process.env.PW_CHANNEL }), W = +process.env.W || 1440, istek = process.argv.slice(2);
   const calis = async (ad) => {

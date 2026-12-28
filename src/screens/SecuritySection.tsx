@@ -86,7 +86,7 @@ export default function SecuritySection() {
 }
 
 const styles = StyleSheet.create({
-  gap: { gap: 12 },
+  gap: { gap: 12, marginTop: 8 },
   card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 10, ...glass.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 16, fontWeight: '600', color: colors.text },

@@ -31,7 +31,7 @@ export type TrendHtmlOptions = {
   partial?: boolean;             // "Gün" görünümünde yalnız verisi 4 haftadan az konular: zaman, strateji ve veri kiti bölümleri basılmaz
 };
 
-const esc = (s: string | number) =>
+export const esc = (s: string | number) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const pctT = (x: number | null) => (x === null ? '—' : `%${roundHalfUp(x)}`);
 const clamp = (x: number) => Math.max(0, Math.min(100, x));
@@ -578,7 +578,7 @@ function pageFoot(text: string): string {
   return `@page{@bottom-left{content:"${safe}";${box}}@bottom-right{content:counter(page) " / " counter(pages);${box}}}`;
 }
 
-function doc(title: string, body: string, foot = ''): string {
+export function doc(title: string, body: string, foot = ''): string {
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>${CSS}${foot ? pageFoot(foot) : ''}</style></head><body>${body}</body></html>`;
 }
 

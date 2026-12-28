@@ -1083,6 +1083,17 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   sync();
   const me = myProfile();
   const uid = sess()?.user.id;
+  // Silinen aileden kalan notlar (yasal karar 5): 'demo.silinen' = '1' ise sunucu güncellemesi varmış gibi
+  if (name === 'clinic_kept_list' || name === 'clinic_kept_record') {
+    if (!localStorage.getItem('demo.silinen')) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
+    const g = (n: number) => new Date(Date.now() + n * 86400e3).toISOString();
+    const rec = { id: 'demo-kept-1', child: 'Mert', deleted_at: g(-18), keep_until: g(12),
+      notes: [{ body: 'Görsel çizelgeyle geçişler belirgin biçimde kolaylaştı. Bir sonraki seansta çizelge dört adıma çıkarılacak.', created_at: g(-24), author: 'Dr. Elif Kaya' }, { body: 'İlk görüşme: evde akşam rutini ve kardeşle sıra bekleme üzerinde durulacak.', created_at: g(-70), author: 'Dr. Elif Kaya' }],
+      goals: [{ title: 'Oyunda sırasını bekler', description: 'Kardeşiyle kutu oyununda.', ratings: [{ week: g(-52).slice(0, 10), rating: -1, note: '' }, { week: g(-24).slice(0, 10), rating: 1, note: 'İki turu hatırlatmasız bekledi.' }] }],
+      sessions: [{ starts_at: g(-24), observation: 'Geçişlerde çizelgeye kendisi baktı.', worked: 'Sıra bekleme oyunu', next_step: 'Süreyi uzat' }] };
+    if (name === 'clinic_kept_record') return { data: args.p_id === rec.id ? rec : null, error: null };
+    return { data: [{ id: rec.id, child: rec.child, reason: 'family_deleted', deleted_at: rec.deleted_at, keep_until: rec.keep_until, notes: 2, goals: 1, sessions: 1 }], error: null };
+  }
   // Uzman güvenliği: 'demo.guvenlik' = '1' ise sunucu güncellemesi varmış gibi (ikinci adım isteğe bağlı)
   if (name.startsWith('clinician_mfa_') || name === 'clinic_child_open' || name === 'clinic_access_export') {
     const mode = localStorage.getItem('demo.guvenlik');
