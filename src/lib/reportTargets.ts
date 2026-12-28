@@ -1,6 +1,6 @@
 // Sayısal hedefler (ortak sozlesme/rapor.md §15): raporun sonundaki tablo ve hedef cümlesi. Saf; testi tests/reportTargets.test.mjs.
 // İkinci bir hesap yok: başlangıç ve son dönem raporun karşılaştırdığı değerler, yön raporun kararıdır. Yalnız uzman görünümünde.
-import { median, type BehaviorCard, type TTarget, type TrendReport } from './trendCore.ts';
+import { atLeast, median, type BehaviorCard, type TTarget, type TrendReport } from './trendCore.ts';
 import { cap, half, longDate, roundHalfUp, routineNom } from './trendText.ts';
 
 export type TargetTopic = { kind: 'behavior' | 'routine' | 'task'; id: string; title: string; measure: TTarget['measure']; bound: TTarget['bound'] };
@@ -65,7 +65,7 @@ function numbers(t: TrendReport, topic: TargetTopic): { values: (number | null)[
     const s = t.routines?.steps.find((x) => x.id === topic.id);
     if (!s) return none;
     return { values: s.weekRates, pair: s.first !== null && s.last !== null ? [s.first, s.last] : null,
-      good: s.first === null || s.last === null || Math.abs(s.last - s.first) < 10 ? null : s.last > s.first };   // 10 puan: raporun adım eşiği
+      good: s.first === null || s.last === null || !atLeast(Math.abs(s.last - s.first), 10) ? null : s.last > s.first };   // 10 puan: raporun adım eşiği
   }
   const r = t.routines?.compare.find((x) => x.id === topic.id);
   const line = [...(t.routines?.lines ?? []), ...(t.routines?.hidden ?? [])].find((x) => x.id === topic.id);

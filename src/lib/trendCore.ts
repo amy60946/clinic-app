@@ -54,6 +54,7 @@ export type TrendInput = {
   tasks: TTask[];
   completions: Completion[];
   events: TEvent[] | null;  // completion_events; null = tablo yok (eski sunucu)
+  actionDays?: string[];    // ebeveynin işlem günleri; verilmezse kayıtlardan (süzülmüş kayıtla kurulan raporda bütün kayıtlardan gelir)
   sessions: TSession[];     // bu paylaşımın seansları (yapılanlar ▲)
   strategyBehavior?: string | null;   // bölüm 4'te uzmanın seçtiği hedef davranış
   phases?: TPhase[] | null;           // Aşama 2; null / yok = tablo yok (müdahale işareti yok, R2a)
@@ -228,6 +229,7 @@ export const digestText = (r: DigestRow) => r.parts.map((p) => p.text).join('');
 export type TrendReport = {
   weeks: WeekCol[]; n: number; start: string; end: string;
   title: string; period: string;
+  span: { start: string; end: string; short: boolean };   // sayımların aralığı: kısa görünümde izlemenin başından düne, yoksa pencere
   adequacy: { badges: string[]; warnings: string[] };
   digest: DigestRow[]; family: string[];
   behaviors: BehaviorCard[]; emptyBehaviors: string[]; emptyAsk: number; noBehaviors: boolean;
@@ -279,7 +281,9 @@ export function countDir(a: number, b: number): Dir {
   if (a > 0 && Math.abs(d) / a < 0.2) return 'same';
   return d < 0 ? 'down' : 'up';
 }
-export const rateDir = (a: number, b: number): Dir => (Math.abs(b - a) < 5 ? 'same' : b < a ? 'down' : 'up');
+// Eşik karşılaştırması: yüzdeler kayan noktalı; tam eşikteki fark (%55 → %65 = 10) 9,999… çıkıp kaçmasın
+export const atLeast = (x: number, limit: number) => x >= limit - 1e-9;
+export const rateDir = (a: number, b: number): Dir => (!atLeast(Math.abs(b - a), 5) ? 'same' : b < a ? 'down' : 'up');
 // Hedef davranışta azalma olumlu; rutinde artış olumlu
 export function tagOf(dir: Dir, downGood: boolean): Tag {
   if (dir === 'few') return { dir, good: null, text: 'az veri' };
@@ -293,7 +297,7 @@ const range = (xs: number[], fmt: (x: number) => string = (x) => half(x)) => {
   const lo = Math.min(...xs), hi = Math.max(...xs);
   return lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`;
 };
-const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : null);
+const pct = (a: number, b: number) => (b > 0 ? (a * 100) / b : null);
 // Olumsuz yönde değişim (yöne göre): azaltılacak davranışta "daha sık kaydedildi / daha uzun sürdü", artırılacakta tersi
 const moreText = (c: { main: LogKind; downGood: boolean }) => (c.main === 'duration'
   ? (c.downGood ? 'daha uzun sürdü' : 'daha kısa sürdü') : (c.downGood ? 'daha sık kaydedildi' : 'daha seyrek kaydedildi'));
@@ -316,8 +320,10 @@ const rate2 = (a: number, b: number) => (b > 0 ? (a / b).toFixed(2).replace('.',
 const pctPoss = (x: number) => { const n = roundHalfUp(x); return n >= 10 ? `%${poss(n)}` : `%${n}'${['ı', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'][n]}`; };
 const OTHER = 'Diğer';
 export const KIT_NOTE = 'Bu hedef davranış için hesaplanmıyor: tetikleyici ve sonuç listesi tanımlı değil. Listeler kayıt türünde ABC seçiliyken tanımlanır.';   // rapor.md §13.6
-const NO_STRATEGY = 'Strateji yazılmadı', OFF_LIST = 'Diğer (listede yok)';
-const strategyOf = (b: TBehavior, i: TIncident) => { const s = (i.strategy ?? '').trim(); return !s ? NO_STRATEGY : b.strategies.includes(s) ? s : OFF_LIST; };
+// Strateji tablosunun iki toplama satırı; strateji adı değildir
+const NOT_WRITTEN = 'Strateji yazılmadı', OFF_LIST = 'Diğer (listede yok)';
+const isStrategy = (label: string) => label !== NOT_WRITTEN && label !== OFF_LIST;
+const strategyOf = (b: TBehavior, i: TIncident) => { const s = (i.strategy ?? '').trim(); return !s ? NOT_WRITTEN : b.strategies.includes(s) ? s : OFF_LIST; };
 const choiceOf = (s: string | null | undefined) => { const t = (s ?? '').trim(); return t || null; };
 
 /* ---------- Gün görünümü ve veri süresi (kullanıcı kararları 15 Aralık 2026) ---------- */
@@ -372,13 +378,25 @@ export function buildDayView(r: Omit<TrendInput, 'weeks'>): { trend: TrendReport
   if (!lowB.length && !lowT.length) return { trend: null, partial: true };
   const ids = new Set(lowB.map((b) => b.id));
   return {
-    trend: buildTrend({ ...r, weeks: 2, days: true, behaviors: lowB, tasks: lowT, abc: [],
+    // işlem günleri bütün kayıtlardan: süzülen konunun kaydı da ebeveynin o gün uygulamada olduğunu gösterir (0 ile "kayıt yok" ayrımı)
+    trend: buildTrend({ ...r, weeks: 2, days: true, actionDays: [...parentActionDays(r)], behaviors: lowB, tasks: lowT, abc: [],
       incidents: r.incidents.filter((i) => !!i.behavior_id && ids.has(i.behavior_id)),
       phases: r.phases ? r.phases.filter((x) => ids.has(x.behavior_id)) : r.phases,
       noneDays: r.noneDays ? r.noneDays.filter((x) => !!x.behavior_id && ids.has(x.behavior_id)) : r.noneDays,
       strategyBehavior: r.strategyBehavior && ids.has(r.strategyBehavior) ? r.strategyBehavior : null }),
     partial: true,
   };
+}
+
+// Ebeveynin uygulamada işlem yaptığı günler (rapor.md §2.3): olay, davranış kaydı, inceleme, durum değişikliği, "bugün olmadı"
+export function parentActionDays(r: Omit<TrendInput, 'weeks'>): Set<string> {
+  const action = new Set<string>();
+  for (const i of r.incidents) action.add(trDay(i.created_at));
+  for (const a of r.abc) if (a.created_at) action.add(trDay(a.created_at));
+  for (const c of r.completions) if (c.reviewed_at) action.add(trDay(c.reviewed_at));
+  for (const e of r.events ?? []) if (e.actor === 'parent') action.add(trDay(e.at));
+  for (const d of r.noneDays ?? []) action.add(d.day);   // Aşama 2 "bugün olmadı": işaretlenen gün sayılır (§2.3)
+  return action;
 }
 
 /* ---------- Model ---------- */
@@ -395,12 +413,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   const keep = (...xs: (string | number | null | undefined)[]) => { for (const x of xs) if (x !== null && x !== undefined) numbers.add(String(x)); };
 
   // Ebeveyn işlem günü (§2.3) ve eksik kayıt haftası (< 4 işlem günü)
-  const action = new Set<string>();
-  for (const i of r.incidents) action.add(trDay(i.created_at));
-  for (const a of r.abc) if (a.created_at) action.add(trDay(a.created_at));
-  for (const c of r.completions) if (c.reviewed_at) action.add(trDay(c.reviewed_at));
-  for (const e of r.events ?? []) if (e.actor === 'parent') action.add(trDay(e.at));
-  for (const d of r.noneDays ?? []) action.add(d.day);   // Aşama 2 "bugün olmadı": işaretlenen gün sayılır (§2.3)
+  const action = r.actionDays ? new Set(r.actionDays) : parentActionDays(r);
   const actionDays = [...action].filter(inWin);
   const perWeekAction = w.cols.map((c) => actionDays.filter((d) => d >= c.start && d <= c.end).length);
   const hollow = perWeekAction.map((n) => n < 4);
@@ -442,7 +455,11 @@ export function buildTrend(r: TrendInput): TrendReport {
   const spanEnd = shortView ? yday : w.end;
   const spanDays = Math.max(1, days(spanStart, spanEnd) + 1);
   const spanInc = shortView ? r.incidents.filter((i) => { const d = trDay(i.occurred_at); return d >= spanStart && d <= spanEnd; }) : winInc;
+  const inSpan = (d: string) => d >= spanStart && d <= spanEnd;
   const linked = spanInc.filter((i) => i.behavior_id && active.some((b) => b.id === i.behavior_id));
+
+  // Bir hedef davranışın olay sayısı: sıklıkta ebeveynin yazdığı sayıların toplamı, öteki türlerde kayıt
+  const eventsOf = (b: TBehavior, xs: TIncident[]) => (mainKind(b.log_types) === 'frequency' ? xs.reduce((t, i) => t + (i.count ?? 1), 0) : xs.length);
 
   /* --- Bölüm 1 · Hedef davranışlar --- */
   const cards: BehaviorCard[] = [];
@@ -454,7 +471,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       // Aile "Bugün olmadı" işaretlediyse kayıt vardır, olay yoktur
       const from = trDay(b.started_at);
       if (from > spanEnd) { emptyBehaviors.push(`${b.title}: ${nameCase(dayMonth(from), 'loc')} eklendi; bu dönem ${nameCase(dayMonth(spanEnd), 'loc')} bitiyor`); continue; }
-      const none = new Set((r.noneDays ?? []).filter((x) => x.behavior_id === b.id && (shortView ? x.day >= spanStart && x.day <= spanEnd : inWin(x.day))).map((x) => x.day)).size;
+      const none = new Set((r.noneDays ?? []).filter((x) => x.behavior_id === b.id && inSpan(x.day)).map((x) => x.day)).size;
       emptyBehaviors.push(none ? `${b.title}: bu dönemde olay yazılmadı; ${none} gün "Bugün olmadı" işaretli` : `${b.title}: bu dönemde kayıt yok${b.parent_logging ? '' : ' · Ebeveyn kaydı kapalı'}`);
       if (!none && b.parent_logging && days(from, spanEnd) >= 6) emptyAsk++;
       continue;
@@ -654,7 +671,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     else if (result === 'good' && sustained) advice.push('Bugünkü yaklaşımı sürdürün.');
     else if (result === 'good') advice.push('Bugünkü yaklaşımı sürdürün; seyri sonraki haftalarda izleyin.');
     if (result === 'bad') {
-      advice.push(r4?.since && r4.side === badSide ? `${change} ${r4.since}. haftada başladı; o dönemde evde neyin değiştiğini sorun.` : `${change}ın başladığı haftalarda evde neyin değiştiğini sorun.`);
+      advice.push(r4?.since && r4.side === badSide ? `${change} ${r4.since}. haftada başladı; o dönemde evde neyin değiştiğini sorun.` : `${downGood ? 'Artışın' : 'Azalmanın'} başladığı haftalarda evde neyin değiştiğini sorun.`);
       if (!kinds.includes('abc')) advice.push('Tetikleyiciyi görmek için bu hedef davranışa ABC kaydını açın.');
       if (!merged.length && !allPh.length) advice.push(`${change} sürerse seansta bir müdahale belirleyin.`);
     }
@@ -691,16 +708,21 @@ export function buildTrend(r: TrendInput): TrendReport {
           ],
           note: `${P} sayıları adım tablosuyla aynı payda (bölüm 2). Birlikte görülme; neden-sonuç değil.`,
         } });
-        // Eşleşme: olayların çoğu adımın onaylanmadığı günlerde ve o günlerde gün başına olay daha çok
-        const match = okDays.length > 0 && no > all / 2 && no / noDays.length > ok / okDays.length;
+        // Eşleşme: azaltılacak davranışta olayların çoğu adımın onaylanmadığı günlerde (ve gün başına daha çok); artırılacak
+        // davranışta tersi. Onaylanmayan gün "uygulanmadı" demek değildir, metin bunu söylemez.
+        const more = (x: number, xDays: number, y: number, yDays: number) => xDays > 0 && yDays > 0 && x > all / 2 && x / xDays > y / yDays;
+        const match = downGood ? more(no, noDays.length, ok, okDays.length) : more(ok, okDays.length, no, noDays.length);
         if (match && result === 'good' && r2 && !advised) {
           advised = true;
-          advice[0] = `${q(step.title)} adımını sürdürün. Son 4 haftada olayların çoğu adımın onaylanmadığı ${PART_PLLOC[part]} (Ayrıntı); adımın uygulanmadığı ${PART_PLACC[part]} aileyle konuşun.`;
+          advice[0] = `${q(step.title)} adımını sürdürün. Son 4 haftada olayların çoğu adımın ${downGood ? 'onaylanmadığı' : 'onaylandığı'} ${PART_PLLOC[part]} (Ayrıntı); ${downGood ? 'bu' : 'onaylanmayan'} ${PART_PLACC[part]} aileyle konuşun.`;
         }
       }
     }
 
     // Ayrıntı
+    // Dönemin olayları: kısa görünümde rozetle aynı aralık (düne kadar); sıklıkta yazılan sayıların toplamı, grafikle aynı
+    const incSpan = spanInc.filter((i) => i.behavior_id === b.id);
+    const events = eventsOf(b, incSpan);
     const details: Detail[] = [];
     const phaseCol = new Map(merged.map((p) => [p.index, p]));
     const rows: string[][] = [[isDur ? 'Süre ortancası (dk)' : main === 'frequency' ? 'Olay (sayı toplamı)' : 'Olay', ...values.map((v, k) => (v === null ? '' : `${half(v)}${hollow[k] ? '*' : ''}`))]];
@@ -745,16 +767,16 @@ export function buildTrend(r: TrendInput): TrendReport {
     lines.push(`Eksik kayıt haftası: ${miss.length ? `${miss.join(', ')} hafta` : 'yok'}.`);
     // "Bugün olmadı" (Aşama 2): olaysız gün kaydı; olay ÷ kayıtlı gün
     if (r.noneDays) {
-      const none = new Set(r.noneDays.filter((x) => x.behavior_id === b.id && inWin(x.day) && x.day >= startDay).map((x) => x.day));
-      const withInc = new Set(inc.map((i) => trDay(i.occurred_at)));
+      const none = new Set(r.noneDays.filter((x) => x.behavior_id === b.id && inSpan(x.day) && x.day >= trDay(b.started_at)).map((x) => x.day));
+      const withInc = new Set(incSpan.map((i) => trDay(i.occurred_at)));
       const recorded = new Set([...none, ...withInc]).size;
       keep(none.size, withInc.size, recorded);
       lines.push(none.size
-        ? `"Bugün olmadı": ${none.size} gün. Olaylı ${withInc.size} gün; kayıtlı ${recorded} günün her birinde ortalama ${one(inc.length / recorded)} olay.`
+        ? `"Bugün olmadı": ${none.size} gün. Olaylı ${withInc.size} gün; kayıtlı ${recorded} günün her birinde ortalama ${one(events / recorded)} olay.`
         : '"Bugün olmadı" işaretlenmedi: olay kaydı olmayan günlerin olaysız mı, kaydedilmemiş mi olduğu bilinmiyor.');
     }
-    lines.push(`${inc.length} olay.`);
-    keep(inc.length);
+    lines.push(events === incSpan.length ? `${events} olay.` : `${events} olay, ${incSpan.length} kayıtta.`);
+    keep(events, incSpan.length);
     for (const p of allPh) {
       lines.push(`${p.kind === 'change' ? 'Değişiklik' : 'Müdahale'}: ${q(p.label)}, ${longDate(p.starts_on)}${inWin(p.starts_on) ? ` (${weekOf(p.starts_on) + 1}. hafta)` : p.starts_on < w.start ? ' (dönemden önce)' : ' (dönemden sonra)'}.`);
     }
@@ -796,7 +818,7 @@ export function buildTrend(r: TrendInput): TrendReport {
           ? `${afterPhase(r2)} sonra ${lowerFirst(b.title)} daha ${downGood ? 'kısa' : 'uzun'} sürdü: ${how}.`
           : `${b.title} ilk haftalara göre daha ${downGood ? 'kısa' : 'uzun'} sürdü: ${how}.`;
       } else if (result === 'bad') family = `Son haftalarda ${moreWord}. Uzmanınız bunu seansta sizinle konuşacak.`;
-      else family = 'Haftadan haftaya benzer sayıda kaydedildi.';
+      else family = isDur ? 'Süresi haftadan haftaya benzer kaldı.' : 'Haftadan haftaya benzer sayıda kaydedildi.';
     }
     return {
       target: (r.targets ?? []).find((x) => x.behavior_id === b.id && x.measure === main && x.bound === (downGood ? 'max' : 'min')) ?? null,
@@ -903,7 +925,7 @@ export function buildTrend(r: TrendInput): TrendReport {
           if (s === 0 || (sgn && s !== sgn)) break;
           sgn = s; j++;
         }
-        if (sgn && j - i >= 3 && Math.abs((l.rates[j] as number) - (l.rates[i] as number)) >= 10) runs.push({ h1: i, h2: j, dir: sgn, d: Math.abs((l.rates[j] as number) - (l.rates[i] as number)) });
+        if (sgn && j - i >= 3 && atLeast(Math.abs((l.rates[j] as number) - (l.rates[i] as number)), 10)) runs.push({ h1: i, h2: j, dir: sgn, d: Math.abs((l.rates[j] as number) - (l.rates[i] as number)) });
         i = Math.max(j, i + 1);
       }
       runs.sort((x, y) => (y.h2 - y.h1) - (x.h2 - x.h1) || y.d - x.d);
@@ -969,7 +991,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       if (negRun && negRun.h2 < N - 1 && runs.some((x) => x.dir > 0 && x.h1 >= negRun.h2) && addedNear(negRun.h1)) {
         family.push(`${cap(label)} ${q(addedNear(negRun.h1)!)} eklendikten sonra birkaç hafta daha az tamamlandı, son haftalarda yeniden artıyor.`);
       } else if (d === 'up' && a !== null && b !== null) {
-        famUp.push({ label, much: b - a >= 20 });
+        famUp.push({ label, much: atLeast(b - a, 20) });
       } else if (d === 'down') {
         family.push(`${cap(label)} son haftalarda daha az tamamlandı; uzmanınız bunu seansta sizinle konuşacak.`);
       }
@@ -981,7 +1003,9 @@ export function buildTrend(r: TrendInput): TrendReport {
     }
     // R8 adım sınıfı ve R9 geri alma (son 4 hafta)
     const lastStart = w.cols[Math.max(0, N - 4)].start;
-    const traceOk = !!r.events && lastStart >= TRACE_START;
+    const traceOk = !!r.events && (shortView ? spanStart : lastStart) >= TRACE_START;
+    // Adım toplamlarının aralığı: son 4 hafta; kısa görünümde rozetle aynı (izlemenin başından düne)
+    const detFrom = shortView ? spanStart : lastStart, detTo = shortView ? spanEnd : w.end;
     const rows: StepRow[] = steps.map((t) => {
       const g = grid.get(t.id)!;
       const startK = t.start_date > w.start ? weekOf(t.start_date) : 0;
@@ -991,20 +1015,22 @@ export function buildTrend(r: TrendInput): TrendReport {
       let cls: StepClass | null = null;
       if (enough && f.rate !== null && z.rate !== null) {
         const up = z.rate - f.rate;
-        cls = z.rate >= 80 ? 'Yerleşen' : up >= 10 ? 'Gelişen' : z.rate < 60 ? 'Desteğe ihtiyaç duyan' : up <= -10 ? 'Gerileyen' : 'Değişmedi';
+        cls = atLeast(z.rate, 80) ? 'Yerleşen' : atLeast(up, 10) ? 'Gelişen' : !atLeast(z.rate, 60) ? 'Desteğe ihtiyaç duyan' : atLeast(-up, 10) ? 'Gerileyen' : 'Değişmedi';
       }
-      let declined = 0, rejected = 0, pending = 0, unmarked = 0;
-      for (let d = lastStart; d <= w.end; d = addDays(d, 1)) {
+      let declined = 0, rejected = 0, pending = 0, unmarked = 0, approvedN = 0, plannedN = 0;
+      for (let d = detFrom; d <= detTo; d = addDays(d, 1)) {
         if (!occursOn(t, d)) continue;
+        plannedN++;
         const c = comp.get(`${t.id}|${d}`);
         if (!c) unmarked++;
         else if (c.status === 'declined') declined++;
         else if (c.status === 'rejected' || c.status === 'retry') rejected++;
         else if (c.status === 'pending') pending++;
+        else if (c.status === 'approved') approvedN++;
       }
-      const undo = traceOk ? (r.events ?? []).filter((e) => e.task_id === t.id && e.event === 'undo' && e.old_status === 'pending' && e.day >= lastStart && e.day <= w.end).length : null;
+      const undo = traceOk ? (r.events ?? []).filter((e) => e.task_id === t.id && e.event === 'undo' && e.old_status === 'pending' && e.day >= detFrom && e.day <= detTo).length : null;
       const routine = t.routine_id ? (t.routine_title || 'Rutin') : 'Rutin dışı';
-      keep(f.rate === null ? null : roundHalfUp(f.rate), z.rate === null ? null : roundHalfUp(z.rate), z.a, z.p);
+      keep(f.rate === null ? null : roundHalfUp(f.rate), z.rate === null ? null : roundHalfUp(z.rate), approvedN, plannedN);
       // ekran: rutini kısa görünümdeyse R2 gün gün işaret, değilse L1 haftalık oran
       const line = all.find((l) => l.id === (t.routine_id ?? '__none'));
       const approved = (id: string, d: string) => comp.get(`${id}|${d}`)?.status === 'approved';
@@ -1014,7 +1040,7 @@ export function buildTrend(r: TrendInput): TrendReport {
       const weekRates = g.planned.map((p, k) => (p ? (g.approved[k] / p) * 100 : null));
       const weekAP = g.planned.map((p, k) => ({ a: g.approved[k], p }));
       return { id: t.id, title: t.title, routine, routineId: t.routine_id ?? '__none', first: enough ? f.rate : null, last: enough ? z.rate : null, cls,
-        approved: z.a, planned: z.p, declined, rejected, pending, unmarked, undo,
+        approved: approvedN, planned: plannedN, declined, rejected, pending, unmarked, undo,
         previous, marks, markCount: marks ? markCount(marks, routineDays, r.today) : null, weekRates, weekAP };
     });
     const of = (c: StepClass) => rows.filter((x) => x.cls === c).map((x) => q(x.title));
@@ -1027,7 +1053,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     if (support.length) {
       const maxUndo = Math.max(0, ...rows.map((x) => x.undo ?? 0));
       const undoTop = support[0].undo !== null && (support[0].undo ?? 0) >= 2 && support[0].undo === maxUndo;
-      const fell = support.some((x) => (x.last as number) - (x.first as number) <= -10);   // düşen varsa "değişim yok" denmez
+      const fell = support.some((x) => atLeast((x.first as number) - (x.last as number), 10));   // düşen varsa "değişim yok" denmez
       parts.push(`Desteğe ihtiyaç duyan ${support.length > 1 ? 'adımlar' : 'adım'}: ${andList(support.map((x) => q(x.title)))}${fell ? '' : '; belirgin değişim yok'}${undoTop ? `${fell ? ';' : ' ve'} "Yaptım"ı geri alma en çok bu adımda (Ayrıntı)` : ''}.`);
     }
     if (parts.length) stepEvaluation.push(parts.join(' '));
@@ -1046,7 +1072,7 @@ export function buildTrend(r: TrendInput): TrendReport {
     const details: Detail[] = [];
     details.push({ title: 'Haftalık onay oranı', lines: ['Onay oranı: onaylanan ÷ planlanan adım-gün. +: o hafta adım eklendi.'],
       table: { columns: ['Rutin', ...w.cols.map((_, k) => String(k + 1))], rows: all.map((l) => [l.title, ...l.rates.map((x, k) => `${x === null ? '' : roundHalfUp(x)}${l.adds.some((a) => a.week === k) ? '+' : ''}`)]) } });
-    details.push({ title: 'Son 4 hafta, adım başına', lines: [
+    details.push({ title: shortView ? 'Bu dönem, adım başına' : 'Son 4 hafta, adım başına', lines: [
       'İşaretlenmedi: planlı gün, kayıt yok. Geri aldı: çocuk "Yaptım"ı geri aldı.', 'Yerleşen: son 4 hafta ≥ %80. Gelişen: onay oranı en az 10 yüzde puan yükseldi (ör. %60\'tan %70\'e). Desteğe ihtiyaç duyan: < %60. Gerileyen: en az 10 yüzde puan düştü (son 4 hafta %60–79). Değişmedi: ötekiler.',
       ...(traceOk ? [] : [`Geri aldı: ${numCase(longDate(TRACE_START), 'abl')} beri kaydediliyor; öncesi "—".`]),
     ], table: { columns: ['Adım', 'Onay / planlı', '"Yapamam"', 'Ret, tekrar dene', 'Onay bekliyor', 'İşaretlenmedi', 'Geri aldı'],
@@ -1106,8 +1132,8 @@ export function buildTrend(r: TrendInput): TrendReport {
     const total = linked.length;
     const level = grid.map(() => PARTS.map(() => 0));
     const hot = grid.map(() => PARTS.map(() => false));
-    const other = winInc.filter((i) => !i.behavior_id).length;
-    const abcN = r.abc.filter((a) => inWin(trDay(a.occurred_at))).length;
+    const other = spanInc.filter((i) => !i.behavior_id).length;
+    const abcN = r.abc.filter((a) => inSpan(trDay(a.occurred_at))).length;
     const details: Detail[] = [{ lines: [
       'Gün bölümleri: sabah 05–11, öğle 11–16, akşam 16–21, gece 21–05.',
       'Ortam olayı: davranıştan önceki koşul (uyku, açlık, program değişikliği).',
@@ -1154,7 +1180,10 @@ export function buildTrend(r: TrendInput): TrendReport {
         advice.push(`${cap(best.cluster)} ${part} olaylarının çoğu ${q(t)}. Olası ortam olayı (hipotez): ${best.cluster} ${part} programının değişmesi (ör. ${PART_EXAMPLE[part]}). Aileye sorarak sınayın.`);
       }
       const byDay = best.days.map((d) => ({ d, n: grid[d][best!.p] })).sort((a, b) => b.n - a.n).filter((x) => x.n > 0).slice(0, 2);
-      family = `Zorlanmaların çoğu ${best.cluster} ${PART_PL[part]} kaydedildi (${total} kaydın ${poss(best.k)})${byDay.length ? `, en çok ${andList(byDay.map((x) => DAY_NAMES[x.d]))} ${PART_PL[part]}` : ''}.`;
+      // Artırılacak davranış "zorlanma" değildir; "çoğu" yalnız yarıdan fazlaysa
+      const hard = active.every((b) => b.direction !== 'increase' || !linked.some((i) => i.behavior_id === b.id));
+      const much = best.k * 2 > total;
+      family = `${hard ? (much ? 'Zorlanmaların çoğu' : 'Zorlanmalar en çok') : (much ? 'Kayıtların çoğu' : 'Kayıtlar en çok')} ${best.cluster} ${PART_PL[part]} ${hard ? 'kaydedildi' : 'girildi'} (${total} kaydın ${poss(best.k)})${byDay.length ? `, ${much ? 'en çok' : 'özellikle'} ${andList(byDay.map((x) => DAY_NAMES[x.d]))} ${PART_PL[part]}` : ''}.`;
     } else {
       evaluation.push('Olaylar gün ve saatlere dağılmış; öne çıkan zaman yok.');
     }
@@ -1168,10 +1197,10 @@ export function buildTrend(r: TrendInput): TrendReport {
     const list = b.strategies;
     const buckets = new Map<string, TIncident[]>();
     for (const s of list) buckets.set(s, []);
-    buckets.set('Strateji yazılmadı', []); buckets.set('Diğer (listede yok)', []);
+    buckets.set(NOT_WRITTEN, []); buckets.set(OFF_LIST, []);
     for (const i of inc) {
       const s = (i.strategy ?? '').trim();
-      buckets.get(!s ? 'Strateji yazılmadı' : list.includes(s) ? s : 'Diğer (listede yok)')!.push(i);
+      buckets.get(!s ? NOT_WRITTEN : list.includes(s) ? s : OFF_LIST)!.push(i);
     }
     const responded = inc.filter((i) => i.response !== null && i.response !== undefined);
     const general = pct(responded.filter((i) => (i.response ?? 0) >= 4).length, responded.length);
@@ -1180,8 +1209,8 @@ export function buildTrend(r: TrendInput): TrendReport {
       const positive = rr.filter((i) => (i.response ?? 0) >= 4).length;
       const p = xs.length >= 5 ? pct(positive, rr.length) : null;
       let tag: StrategyRow['tag'] = null;
-      if (p !== null && general !== null && p >= general + 20 && positive >= 3) tag = 'above';
-      else if (p !== null && general !== null && p <= general - 20) tag = 'below';
+      if (p !== null && general !== null && atLeast(p - general, 20) && positive >= 3) tag = 'above';
+      else if (p !== null && general !== null && atLeast(general - p, 20)) tag = 'below';
       return { label, events: xs.length, responded: rr.length, positive, pct: p, tag, dim: xs.length < 5 };
     });
     return { rows, general, buckets };
@@ -1219,21 +1248,23 @@ export function buildTrend(r: TrendInput): TrendReport {
     if (!above.length && !below.length) evaluation.push('Hiçbir strateji genelden belirgin farklı değil.');
     else {
       const parts: string[] = [];
-      if (above.length) parts.push(`${andList(above.map((x) => q(x.label)))} olumlu tepkiyle genelden daha sık birlikte görüldü.`);
-      const named = below.filter((x) => x.label !== 'Strateji yazılmadı').map((x) => q(x.label));
-      const unwritten = below.some((x) => x.label === 'Strateji yazılmadı');
+      const up = above.map((x) => (x.label === NOT_WRITTEN ? 'strateji yazılmayan olaylar' : x.label === OFF_LIST ? 'listede olmayan stratejiler' : q(x.label)));
+      if (up.length) parts.push(`${cap(andList(up))} olumlu tepkiyle genelden daha sık birlikte görüldü.`);
+      const named = below.filter((x) => x.label !== NOT_WRITTEN).map((x) => q(x.label));
+      const unwritten = below.some((x) => x.label === NOT_WRITTEN);
       if (named.length || unwritten) parts.push(`${cap([andList(named), unwritten ? (named.length ? 'strateji yazılmayan olaylar' : 'Strateji yazılmayan olaylar') : ''].filter(Boolean).join(' ve '))} genelin altında.`);
       evaluation.push(parts.join(' '));
     }
     const advice: string[] = [];
-    for (const x of above) advice.push(`${q(x.label)} stratejisini sürdürmeyi konuşun.`);
+    // Yazılmamış ya da listede olmayan strateji "sürdürülecek" bir strateji değildir
+    for (const x of above) if (isStrategy(x.label)) advice.push(`${q(x.label)} stratejisini sürdürmeyi konuşun.`);
     const kit = kitSection(b.id);
     if (below.length) advice.push(`Genelin altındaki stratejilerin hangi durumda seçildiğine ${kit?.behaviorId === b.id && kit.states ? 'veri kitinden ' : ''}bakın; zor anlarda seçilmiş olabilirler.`);
-    const fam = rows.filter((x) => x.pct !== null && x.events >= 5 && !['Strateji yazılmadı', 'Diğer (listede yok)'].includes(x.label)).sort((a, b) => (b.pct as number) - (a.pct as number))[0];
+    const fam = rows.filter((x) => x.pct !== null && x.events >= 5 && isStrategy(x.label)).sort((a, b) => (b.pct as number) - (a.pct as number))[0];
     // payda tepkisi işaretli olaylar (yüzdeyle aynı taban; "22 olayın 14'ü" %64 sanılmasın)
     const family = fam ? `${q(fam.label)} uyguladığınız ve tepki işaretlediğiniz ${fam.responded} olayın ${possLoc(fam.positive)} ${nameCase(r.child, 'gen')} tepkisi "iyi" ya da "çok iyi" oldu.` : null;
     const dist = rows.map((x) => {
-      const xs = inc.filter((i) => { const s = (i.strategy ?? '').trim(); return x.label === 'Strateji yazılmadı' ? !s : x.label === 'Diğer (listede yok)' ? !!s && !b.strategies.includes(s) : s === x.label; });
+      const xs = inc.filter((i) => { const s = (i.strategy ?? '').trim(); return x.label === NOT_WRITTEN ? !s : x.label === OFF_LIST ? !!s && !b.strategies.includes(s) : s === x.label; });
       const by = (lo: number, hi: number) => xs.filter((i) => i.response !== null && (i.response as number) >= lo && (i.response as number) <= hi).length;
       return [x.label, String(by(4, 5)), String(by(3, 3)), String(by(1, 2)), String(xs.filter((i) => i.response === null || i.response === undefined).length)];
     });
@@ -1310,7 +1341,9 @@ export function buildTrend(r: TrendInput): TrendReport {
     if ((b.consequence_options ?? []).length || inc.some((i) => choiceOf(i.consequence_choice))) {
       const ph = card?.r2 ?? (card?.phases.length ? card.phases[card.phases.length - 1] : null);
       const base = { evaluation: [] as string[], advice: [] as string[], details: [] as Detail[], foot: consFoot, phase: ph?.label ?? '', starts_on: '', na: 0, nb: 0, rows: [] as KitConsequence['rows'] };
-      if (!ph) consequence = { ...base, line: 'Sonuç önce / sonra için müdahale işareti gerekir (hedef davranış kartında "Müdahale başlat").' };
+      if (!ph) consequence = { ...base, line: (r.phases ?? []).some((p) => p.behavior_id === b.id && inWin(p.starts_on))
+        ? 'Sonuç önce / sonra için dönem yetmiyor: müdahale işareti raporun ilk haftasında. Daha uzun bir dönem seçin.'
+        : 'Sonuç önce / sonra için müdahale işareti gerekir (hedef davranış kartında "Yeni dönem").' };
       else {
         const startsOn = card!.phases.find((p) => p.index === ph.index)?.starts_on ?? w.cols[ph.index].start;
         const A = inc.filter((i) => weekOf(trDay(i.occurred_at)) < ph.index), Z = inc.filter((i) => weekOf(trDay(i.occurred_at)) >= ph.index);
@@ -1331,8 +1364,8 @@ export function buildTrend(r: TrendInput): TrendReport {
             keep(s0, s1);
             return { label: q(x.label), text: `${q(x.label)} ${numCase(`%${s0}`, 'abl')} ${numCase(`%${s1}`, 'dat')}` };
           };
-          const fell = rows.filter((x) => x.label !== 'Seçilmedi' && (x.ca / A.length - x.cz / Z.length) * 100 >= 20).map(moveOf);
-          const rose = rows.filter((x) => x.label !== 'Seçilmedi' && (x.cz / Z.length - x.ca / A.length) * 100 >= 20).map(moveOf);
+          const fell = rows.filter((x) => x.label !== 'Seçilmedi' && atLeast((x.ca / A.length - x.cz / Z.length) * 100, 20)).map(moveOf);
+          const rose = rows.filter((x) => x.label !== 'Seçilmedi' && atLeast((x.cz / Z.length - x.ca / A.length) * 100, 20)).map(moveOf);
           if (fell.length || rose.length) {
             evaluation.push(`Müdahaleden sonra sonuçların olaylardaki payı değişti: ${[fell.length ? `${andList(fell.map((x) => x.text))} düştü` : '', rose.length ? `${andList(rose.map((x) => x.text))} çıktı` : ''].filter(Boolean).join(', ')}.`);
             const firstBefore = rows.filter((x) => x.label !== 'Seçilmedi' && x.label !== OTHER).sort((x, y) => y.ca - x.ca)[0];
@@ -1359,9 +1392,9 @@ export function buildTrend(r: TrendInput): TrendReport {
       for (const i of chosen) { const c = choiceOf(i.antecedent_choice)!; byState.set(c, [...(byState.get(c) ?? []), i]); }
       const share = (xs: TIncident[]) => { const rr = xs.filter(hasResp); return pct(rr.filter(isPos).length, rr.length); };
       const tagFor = (p: number | null, positive: number): KitStateRow['tag'] =>
-        p !== null && general !== null && p >= general + 20 && positive >= 3 ? 'above' : p !== null && general !== null && p <= general - 20 ? 'below' : null;
+        p !== null && general !== null && atLeast(p - general, 20) && positive >= 3 ? 'above' : p !== null && general !== null && atLeast(general - p, 20) ? 'below' : null;
       const groups: KitState[] = [], others: string[] = [];
-      const strategyNames = [...b.strategies, NO_STRATEGY, OFF_LIST];
+      const strategyNames = [...b.strategies, NOT_WRITTEN, OFF_LIST];
       const matrix: string[][] = [];
       const usedS = strategyNames.filter((sn) => chosen.some((i) => strategyOf(b, i) === sn));
       const cell = (xs: TIncident[]) => {
@@ -1455,7 +1488,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   if (!r.completions.some((c) => c.status === 'declined' && c.decline_reason && inWin(c.date))) warnings.push('"Yapamam" nedeni boş');
   if (w.end < TRACE_START) warnings.push(`Geri alma kaydı bu dönemde yok (${numCase(longDate(TRACE_START), 'abl')} beri tutuluyor)`);
   else if (w.start < TRACE_START) warnings.push(`Geri alma kaydı ${numCase(longDate(TRACE_START), 'abl')} beri tutuluyor`);
-  if (hollowCount >= N / 2 && !shortView) warnings.push('Haftaların yarısından çoğunda kayıt az');
+  if (hollowCount >= N / 2 && !shortView) warnings.push(`Haftaların ${hollowCount * 2 > N ? 'yarısından çoğunda' : 'yarısında'} kayıt az`);
 
   // Özet ve öneriler (rapor.md §3.1; kullanıcı seçimi 2 Aralık 2026 "B, etiketli özet"): cümle yerine etiketli satırlar.
   // Olumlu · Olumsuz · Değişmedi · Kayıt az · Örüntü · Seansta; boş satır yazılmaz, "Seansta" her zaman vardır.
@@ -1494,7 +1527,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   // Güçlü yanlar da yazılır: rutini listede olmayan yerleşen adımlar (en çok 2; rapor.md §14)
   for (const x of (routines?.steps ?? []).filter((y) => y.cls === 'Yerleşen' && !ups.some((u) => u.title === y.routine)).slice(0, 2)) good.push({ name: x.title, note: 'adım', section: 2 });
   for (const c of cards) if (r4Bad(c)) bad.push({ name: c.title, section: 1,
-    note: c.r4!.since ? `${c.r4!.since}. haftadan beri ${c.main === 'duration' ? (c.downGood ? 'uzuyor' : 'kısalıyor') : c.downGood ? 'artıyor' : 'azalıyor'}` : `başlangıç aralığının ${c.downGood ? 'üstünde' : 'altında'}` });
+    note: `${c.r4!.since ? `${c.r4!.since}. haftadan beri ` : ''}başlangıç aralığının ${c.downGood ? 'üstünde' : 'altında'}` });
   for (const c of bads) if (!r4Bad(c)) bad.push({ name: c.title, note: keyNote(c) ?? moreText(c), section: 1 });
   for (const c of downs) bad.push({ name: rNom(c.title), note: bigNote(c) ?? 'onay oranı düştü', section: 2 });
   for (const c of routines?.compare ?? []) if (c.negRun?.toEnd && !downs.includes(c as (typeof rc)[number])) bad.push({ name: rNom(c.title), note: 'onay oranı son haftalarda düşüyor', section: 2 });
@@ -1522,7 +1555,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   if (shortView) digest.push({ key: 'few', label: 'Kayıt az', parts: [{ text: `Kayıt ${cnt(spanDays)} gün; karşılaştırma yok, ilk sayımlar gösteriliyor.` }] });
   else if (fews.length || hollowCount >= N / 2) {
     const parts = listParts(fews.map((c) => ({ name: c.title, note: null, section: 1 as const })));
-    if (hollowCount >= N / 2) parts.push({ text: `${parts.length ? '. ' : ''}Haftaların yarısından çoğunda kayıt az; değerlendirmeler temkinli okunmalı.` });
+    if (hollowCount >= N / 2) parts.push({ text: `${parts.length ? '. ' : ''}Haftaların ${hollowCount * 2 > N ? 'yarısından çoğunda' : 'yarısında'} kayıt az; değerlendirmeler temkinli okunmalı.` });
     digest.push({ key: 'few', label: 'Kayıt az', parts });
   }
   // Örüntü: R10 yoğunlaşma ve R11 "genelin üzerinde" stratejisi (hangisi varsa)
@@ -1576,6 +1609,7 @@ export function buildTrend(r: TrendInput): TrendReport {
   const out: TrendReport = {
     weeks: w.cols, n: N, start: w.start, end: w.end,
     title: 'Davranış trendi', period: shortView ? `${rangeText(spanStart, spanEnd)}, ${spanDays}\u00a0gün` : `${rangeText(w.start, w.end)}, ${N}\u00a0hafta`,
+    span: { start: spanStart, end: spanEnd, short: shortView },
     adequacy: { badges, warnings },
     digest, family: family.slice(0, 4),
     behaviors: cards, emptyBehaviors, emptyAsk, noBehaviors: !active.length,

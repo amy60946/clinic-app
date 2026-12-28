@@ -53,11 +53,13 @@ test('rutin: haftalık onay oranı, ilk ve son 4 hafta ham kayıtla aynı', () =
       W.forEach(([a, b], k) => { const w = rate(e.ap(ts, a, b)); n++; assert.ok(w === null ? l.rates[k] === null : Math.abs(l.rates[k] - w) < 1e-9, `${who} ${l.title} ${a}: rapor ${l.rates[k]}, kayıt ${w}`); });
     }
     for (const s of t.routines.steps) {
-      const task = x.tasks.find((k) => k.id === s.id), z = e.ap([task], W[Math.max(0, W.length - 4)][0], e.end);
-      assert.deepEqual([s.approved, s.planned], [z.a, z.p], `${who} ${s.title} son 4 hafta`);
+      // sayımlar: son 4 hafta; kısa görünümde rozetle aynı aralık (izlemenin başından düne)
+      const from = t.span.short ? t.span.start : W[Math.max(0, W.length - 4)][0], to = t.span.short ? t.span.end : e.end;
+      const task = x.tasks.find((k) => k.id === s.id), z = e.ap([task], from, to);
+      assert.deepEqual([s.approved, s.planned], [z.a, z.p], `${who} ${s.title} dönem sayımı`);
       if (s.last !== null) assert.ok(Math.abs(s.last - (100 * z.a) / z.p) < 1e-9, `${who} ${s.title} oran`);
       const st = { declined: 0, rejected: 0, pending: 0 }; let none = 0;
-      for (let d = W[Math.max(0, W.length - 4)][0]; d <= e.end; d = add(d, 1)) if (planned(task, d)) { const c = x.completions.find((q) => q.task_id === task.id && q.date === d); if (!c) none++; else if (c.status !== 'approved') st[c.status === 'retry' ? 'rejected' : c.status]++; }
+      for (let d = from; d <= to; d = add(d, 1)) if (planned(task, d)) { const c = x.completions.find((q) => q.task_id === task.id && q.date === d); if (!c) none++; else if (c.status !== 'approved') st[c.status === 'retry' ? 'rejected' : c.status]++; }
       assert.deepEqual([s.declined, s.rejected, s.pending, s.unmarked], [st.declined, st.rejected, st.pending, none], `${who} ${s.title} sayım`);
       assert.equal(s.approved + s.declined + s.rejected + s.pending + s.unmarked, s.planned, `${who} ${s.title} toplam`);
     }

@@ -100,9 +100,10 @@ export function dayTicks(days: string[], gap = 1): number[] {
 }
 
 // Ekran okuyucu metni: her gün ve değeri; boş gün "kayıt yok" (rutinde "planlı adım yok"); bugün "bugün, gün bitmedi"
+// (rutinde yüzde okunmaz: gün bitmeden oran yanıltır)
 export function dailyAlt(title: string, unit: 'olay' | 'dk' | '%', days: string[], values: (number | null)[], today: string): string {
   const val = (v: number | null) => (v === null ? (unit === '%' ? 'planlı adım yok' : unit === 'dk' ? 'kayıt yok ya da süre yazılmamış' : 'kayıt yok') : unit === '%' ? `yüzde ${v}` : `${String(v).replace('.', ',')} ${unit === 'dk' ? 'dakika' : 'olay'}`);
-  return `${title}, son ${days.filter((d) => d !== today).length} gün, günlük: ${days.map((d, k) => `${dayLong(d)}${d === today ? ' (bugün, gün bitmedi)' : ''} ${val(values[k])}`).join('; ')}.`;
+  return `${title}, son ${days.filter((d) => d !== today).length} gün, günlük: ${days.map((d, k) => `${dayLong(d)}${d === today ? ' (bugün, gün bitmedi)' : ''}${d === today && unit === '%' && values[k] !== null ? '' : ` ${val(values[k])}`}`).join('; ')}.`;
 }
 
 // Yalnız rapor (§13.5). 28. günden itibaren haftalık görünüm, seyrek veride tek günlük şerit.

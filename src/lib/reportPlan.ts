@@ -54,7 +54,7 @@ export type PlanRow = {
   who: string;       // kim, nerede
   on: string;        // yeniden bakılacak gün (YYYY-MM-DD)
   check: string;     // o gün neye bakılacak, ölçüt
-  ref?: string;      // satır tek bir hedef davranışa ya da rutine aitse kimliği (sayısal hedefin günü buradan bağlanır)
+  ref?: string;      // satır tek bir hedef davranışa, rutine ya da adıma aitse kimliği (sayısal hedefin günü buradan bağlanır)
 };
 export const PLAN_MAX = 6;
 
@@ -115,7 +115,7 @@ function planRows(t: TrendReport): PlanRow[] {
     if (!xs.length) continue;
     const off = xs.filter((x) => !x.c.logging);
     const open = off.length ? `${andList(off.map((x) => q(x.c.title)))} için ebeveyn kaydını açın. ` : '';
-    const base = { kind: 'few' as const, topic: xs.length > 2 ? `${cap(cnt(xs.length))} hedef davranış` : andList(xs.map((x) => x.c.title)), section: 1 as const };
+    const base = { kind: 'few' as const, topic: xs.length > 2 ? `${cap(cnt(xs.length))} hedef davranış` : andList(xs.map((x) => x.c.title)), ref: xs.length === 1 ? xs[0].c.id : undefined, section: 1 as const };
     few.push(why === 'window' ? { ...base, basis: `Bu rapor ${t.weeks.length} haftalık; önce ile sonra karşılaştırılmaz.`,
       action: `${open}Değişimi görmek için raporu 8 ya da 12 haftalık dönemle de açın.`, who: 'Uzman', on: in2, check: 'Uzun dönem raporundaki yön seansta konuşuldu mu?' }
       : why === 'new' ? { ...base, basis: 'Önce ile sonrayı karşılaştıracak kadar kayıt yok.',
@@ -127,16 +127,16 @@ function planRows(t: TrendReport): PlanRow[] {
 
   const R = t.routines;
   for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Desteğe ihtiyaç duyan').sort((x, y) => (x.last as number) - (y.last as number)).slice(0, 2)) {
-    support.push({ kind: 'support', topic: `${s.title} adımı`, section: 2,
+    support.push({ kind: 'support', topic: `${s.title} adımı`, ref: s.id, section: 2,
       basis: `Onay oranı ilk 4 haftada ${pct(s.first!)}, son 4 haftada ${pct(s.last!)} (${s.approved} / ${s.planned} gün).`,
       action: 'Adımı küçültün (ör. ilk hareketi ayrı adım yapın) ya da saatini değiştirin; aileyle birini seçin.', who: 'Uzman ve aile, seansta', on: in4,
       check: `Son 4 haftada onay %60'ın altındaysa öteki değişikliği deneyin.` });
   }
   if (R && !support.length) {
     // kısa dönem: en çok kaçan adım (en az 3 planlı gün, onay %70'in altında)
-    const w = R.steps.filter((x) => x.cls === null).map((x) => ({ title: x.title, ...(x.markCount ?? { a: x.approved, p: x.planned }) }))
+    const w = R.steps.filter((x) => x.cls === null).map((x) => ({ id: x.id, title: x.title, ...(x.markCount ?? { a: x.approved, p: x.planned }) }))
       .filter((x) => x.p >= 3 && x.a / x.p < 0.7).sort((x, y) => x.a / x.p - y.a / y.p)[0];
-    if (w) support.push({ kind: 'support', topic: `${w.title} adımı`, section: 2, basis: `Planlı ${w.p} günün ${poss(w.a)} onaylandı; en çok kaçan adım.`,
+    if (w) support.push({ kind: 'support', topic: `${w.title} adımı`, ref: w.id, section: 2, basis: `Planlı ${w.p} günün ${poss(w.a)} onaylandı; en çok kaçan adım.`,
       action: 'Adımın saatini ve büyüklüğünü aileyle konuşun.', who: 'Uzman ve aile, seansta', on: in2, check: 'Sonraki 14 günde onaylanan gün arttı mı?' });
   }
   const fall = (c: { id: string | null; negRun: { h1: number; h2: number } | null }) => {
@@ -150,7 +150,7 @@ function planRows(t: TrendReport): PlanRow[] {
   }
   // rutini zaten sorulan adım yinelenmez (Seansta satırıyla aynı kural)
   for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Gerileyen' && !R!.compare.some((c) => c.id === x.routineId && c.negRun?.toEnd)).slice(0, 2)) {
-    support.push({ kind: 'support', topic: `${s.title} adımı`, section: 2,
+    support.push({ kind: 'support', topic: `${s.title} adımı`, ref: s.id, section: 2,
       basis: `Onay oranı ilk 4 haftada ${pct(s.first!)} iken son 4 haftada ${numCase(pct(s.last!), 'dat')} düştü (${s.approved} / ${s.planned} gün).`,
       action: 'Onay oranının düştüğü dönemde saatin ya da evdeki düzenin değişip değişmediğini sorun.', who: 'Uzman ve aile, seansta', on: in4,
       check: 'Son 4 haftanın onay oranı önceki 4 haftanın altında mı?' });
@@ -183,7 +183,8 @@ function planRows(t: TrendReport): PlanRow[] {
   // Altıdan çok olumsuz davranışta kalanlar son satırda adlarıyla toplanır
   if (bad.length > PLAN_MAX) {
     const rest = bad.splice(PLAN_MAX - 1);
-    bad.push({ ...rest[0], topic: andList(rest.map((x) => x.topic)), basis: 'Bu davranışlar da olumsuz yönde değişti; sayıları bölüm 1\'de.',
+    // birleşik satır tek konuya ait değildir: birinin sayısal hedefi ötekilere yazılmaz
+    bad.push({ ...rest[0], ref: undefined, topic: andList(rest.map((x) => x.topic)), basis: 'Bu davranışlar da olumsuz yönde değişti; sayıları bölüm 1\'de.',
       action: 'Bu davranışlarda da evde neyin değiştiğini aileyle çıkarın.', check: 'Başlangıç aralığına dönmeyenler için müdahale belirleyin.' });
   }
   const main = [...bad, ...support, ...few, ...watch];
@@ -255,7 +256,8 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Kayıtları ebeveyn evde, Moyo uygulamasında tutar. Hedef davranışı, kayıt türünü ve strateji listesini uzman tanımlar.',
     'Tek gözlemci vardır: ikinci bir gözlemcinin kaydı olmadığı için gözlemciler arası uyum hesaplanamaz [1].',
     'Uygulanan strateji ve çocuğun tepkisi ebeveynin beyanıdır; stratejinin plana uygun uygulandığı gözlenmedi.',
-    'Ebeveynin uygulamada hiç işlem yapmadığı gün ya da hafta kayıtsızdır, hesaba girmez. İşlem yapıp olay yazmadığı gün 0 olay sayılır; aile yazmayı unutmuş olabilir. "Bugün olmadı" işareti bu belirsizliği giderir.',
+    'Ebeveynin uygulamada hiç işlem yapmadığı gün ya da hafta kayıtsızdır, hedef davranış hesabına girmez. İşlem yapıp olay yazmadığı gün 0 olay sayılır; aile yazmayı unutmuş olabilir. "Bugün olmadı" işareti bu belirsizliği giderir.',
+    'Rutin onay oranında planlı her gün paydadadır. Onaylanmayan gün adımın yapılmadığını göstermez; ebeveyn işaretlememiş de olabilir. Hiç işlem yapılmayan haftalar oranı düşürür.',
     'Davranışın şiddeti ve zarar verip vermediği kaydedilmez; seansta ayrıca sorulmalıdır.',
     ...(undefinedN ? [`${cap(cnt(undefinedN))} hedef davranışın gözlenebilir tanımı yazılmamış; o davranışlarda neyin olay sayıldığı aileye göre değişebilir.`] : []),
   ];

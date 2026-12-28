@@ -6,7 +6,7 @@ import { occursOn, addDays } from './metrics.ts';
 import { trDay } from './sessionCore.ts';
 import { NO_CLEAR_CHANGE } from './behaviorStrip.ts';
 import { comparePeriods } from './periodCompare.ts';
-import { buildTrend, mainKind as kindOf, countDir, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
+import { atLeast, buildTrend, mainKind as kindOf, countDir, rateDir, tagOf, TRACE_START, type TrendInput, type TrendReport, type Tag, type Dir, type TBehavior } from './trendCore.ts';
 import { andList, cnt, Cnt, poss, possLoc, half, roundHalfUp, q, routineNom, longDate, dayMonth, numCase } from './trendText.ts';
 import { byText } from './trCase.ts';
 
@@ -147,7 +147,7 @@ export function buildPrep(r: TrendInput, x: PrepExtra, trend?: TrendReport): Pre
     if (cards.length >= 3) break;
     const A = stepCounts(s.id, start, end), Z = stepCounts(s.id, prevStart, prevEnd);
     if (!A.p) continue;
-    const drop = A.rate !== null && Z.rate !== null && A.p >= 5 && Z.p >= 5 && Z.rate - A.rate >= 5;
+    const drop = A.rate !== null && Z.rate !== null && A.p >= 5 && Z.p >= 5 && atLeast(Z.rate - A.rate, 5);
     const support = t.routines?.steps.find((x) => x.id === s.id)?.cls === 'Desteğe ihtiyaç duyan' && (A.dec > 0 || (A.undo ?? 0) > 0);
     if (!drop && !support) continue;
     used.add(s.id);

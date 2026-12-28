@@ -202,17 +202,19 @@ function motivationSection(byTask: Map<string, TTask>, comps: Completion[], W: R
 function clusters(list: Completion[], byTask: Map<string, TTask>) {
   const n = list.length;
   const st = top(list.map((c) => (byTask.has(c.task_id) ? c.task_id : null)));
-  const step = st && isCluster({ k: st.k, n }) ? { title: byTask.get(st.key)!.title, k: st.k } : null;
+  const step = st && isCluster({ k: st.k, n }) ? { id: st.key, title: byTask.get(st.key)!.title, k: st.k } : null;
   const pt = top(list.map((c) => (byTask.has(c.task_id) ? partOf(byTask.get(c.task_id)!) : null)));
-  const part = pt && isCluster({ k: pt.k, n }) ? pt.key : null;
+  const part = pt && isCluster({ k: pt.k, n }) ? pt : null;
   const weekend = list.filter((c) => isoDow(c.date) >= 6).length;
   const week = weekend >= CLUSTER_MIN && weekend / n >= CLUSTER_SHARE ? 'end'
     : n - weekend >= CLUSTER_MIN && (n - weekend) / n >= WEEKDAY_SHARE ? 'days' : null;
   const lines: string[] = [];
   if (step) lines.push(`${step.k} tanesi ${q(step.title)} adımında.`);
-  if (part) lines.push(`Çoğu ${part} saatlerinde.`);
-  if (week === 'end') lines.push('Çoğu hafta sonunda.');
-  if (week === 'days') lines.push('Çoğu hafta içinde.');
+  // "Çoğu" yalnız yarıdan fazlaysa; küme eşiği (%40) tek başına çoğunluk değildir, o zaman sayı yazılır
+  const say = (k: number, where: string) => (k * 2 > n ? `Çoğu ${where}.` : `${k} tanesi ${where}.`);
+  if (part) lines.push(say(part.k, `${part.key} saatlerinde`));
+  if (week === 'end') lines.push(say(weekend, 'hafta sonunda'));
+  if (week === 'days') lines.push(say(n - weekend, 'hafta içinde'));
   return { step, lines };
 }
 const countTag = (list: Completion[], W: ReturnType<typeof windows>): Tag => {
@@ -249,7 +251,12 @@ function declineSection(byTask: Map<string, TTask>, comps: Completion[], W: Retu
     : `Çocuk ${n} kez "Yapamam" dedi; nedenler dağınık.`];
   const cl = clusters(list, byTask);
   evaluation.push(...cl.lines);
-  const text = DECLINE_ADVICE[dominant && dominant !== 'unknown' ? dominant : 'none'];
+  // Öneri tek bir adıma yazılıyorsa neden de o adımın kayıtlarından: genel baskın neden başka adımlardan gelebilir
+  const own = new Map<DeclineReason | 'unknown', number>();
+  if (cl.step) for (const c of list) if (c.task_id === cl.step.id) own.set(c.decline_reason ?? 'unknown', (own.get(c.decline_reason ?? 'unknown') ?? 0) + 1);
+  const lead = [...own.entries()].sort((a, b) => b[1] - a[1])[0];
+  const reason = cl.step ? (lead && lead[1] * 2 > cl.step.k ? lead[0] : null) : dominant;
+  const text = DECLINE_ADVICE[reason && reason !== 'unknown' ? reason : 'none'];
   const advice = [cl.step ? `${q(cl.step.title)}: ${lower(text)}` : text];
   return { ...base, tag: countTag(list, W), evaluation, advice, enough: true };
 }
