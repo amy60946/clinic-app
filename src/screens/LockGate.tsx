@@ -150,7 +150,7 @@ function LockScreen({ onOpen, onSignOut }: { onOpen: () => void; onSignOut: () =
   };
   const typed = !!ways && (ways.code || ways.password);
   return (
-    <Layout title="Leikki Mercek kilitli" subtitle={!ways ? undefined
+    <Layout title="Leikki Uzman kilitli" subtitle={!ways ? undefined
       : ways.device && ways.code ? 'Cihazının kilidiyle ya da doğrulama uygulamandaki kodla aç.'
       : ways.code ? 'Doğrulama uygulamandaki 6 haneli kodu yaz.' : ways.password ? 'Devam etmek için şifreni yaz.'
         : ways.device ? 'Devam etmek için cihazının kilidini kullan.' : 'Devam etmek için çıkış yapıp yeniden gir.'}>

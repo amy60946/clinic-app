@@ -22,7 +22,7 @@ export async function hasDeviceLock() {
 }
 export async function deviceUnlock() {
   try {
-    return (await LocalAuthentication.authenticateAsync({ promptMessage: 'Leikki Mercek kilidini aç', cancelLabel: 'Vazgeç' })).success;
+    return (await LocalAuthentication.authenticateAsync({ promptMessage: 'Leikki Uzman kilidini aç', cancelLabel: 'Vazgeç' })).success;
   } catch { return false; }
 }
 

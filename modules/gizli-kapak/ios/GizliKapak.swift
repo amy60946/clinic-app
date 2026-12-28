@@ -20,7 +20,7 @@ public class GizliKapakSubscriber: ExpoAppDelegateSubscriber {
         v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         v.backgroundColor = .systemBackground
         let name = UILabel()
-        name.text = "Leikki Mercek"
+        name.text = "Leikki Uzman"
         name.font = .systemFont(ofSize: 20, weight: .semibold)
         name.textColor = .label
         name.sizeToFit()

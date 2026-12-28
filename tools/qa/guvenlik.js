@@ -6,11 +6,11 @@ const KEY = require('fs').readFileSync(path.join(__dirname, 'islemler.js'), 'utf
 let n = 0; const sorun = [];
 const S = {
   // sunucu güncellemesi yok: doğrudan panel, Güvenlik satırı yok, kilit yok
-  async eski(h) { await h.gir(); await h.var('Danışanlar'); h.esit(await h.p.evaluate(() => (window.__erisim || []).length), 0, 'erişim çağrısı yok'); await h.hesap(); h.esit(await h.p.getByTestId('account-row-security').count(), 0, 'Güvenlik satırı yok'); await h.ileri(30); await h.yok('Leikki Mercek kilitli'); },
+  async eski(h) { await h.gir(); await h.var('Danışanlar'); h.esit(await h.p.evaluate(() => (window.__erisim || []).length), 0, 'erişim çağrısı yok'); await h.hesap(); h.esit(await h.p.getByTestId('account-row-security').count(), 0, 'Güvenlik satırı yok'); await h.ileri(30); await h.yok('Leikki Uzman kilitli'); },
   // isteğe bağlı: açmayan bugünkü gibi girer; Hesap › Güvenlik'ten açılır, sonraki girişte kod sorulur, kapatılır
   async kurulum(h) {
     await h.p.evaluate((K) => { for (const u of JSON.parse(localStorage.getItem(K)).users) localStorage.setItem(`clinic.lock.last.v1.${u.id}`, String(Date.now() - 20 * 3600e3)); }, KEY);   // uzun aradan sonra giriş: kilit hemen kapanmaz
-    await h.gir(); await h.var('Danışanlar'); await h.yok('Leikki Mercek kilitli');
+    await h.gir(); await h.var('Danışanlar'); await h.yok('Leikki Uzman kilitli');
     await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('İki adımlı doğrulama'); await h.var('Kapalı'); await h.foto('kapali');
     await h.bas('Aç'); await h.bekle(500); await h.foto('kurulum');
     await h.kod('111111', 'Doğrula'); await h.var(/Kod doğru değil/); await h.foto('yanlis');
@@ -34,12 +34,12 @@ const S = {
     await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.var('Danışanlar');
     await h.danisan(); h.esit(await h.p.evaluate(() => window.__erisim?.[0]?.name), 'clinic_child_open', 'dosya açma bildirildi');
     await h.bas('Notlar'); const alan = h.p.locator('textarea').filter({ visible: true }).first(); await alan.fill('yarım kalan deneme notu');
-    await h.ileri(4); await h.yok('Leikki Mercek kilitli'); await h.ileri(2); await h.var('Leikki Mercek kilitli'); await h.foto('kilitli');
+    await h.ileri(4); await h.yok('Leikki Uzman kilitli'); await h.ileri(2); await h.var('Leikki Uzman kilitli'); await h.foto('kilitli');
     const ic = await h.p.evaluate(() => document.body.innerText); h.esit(/Nazlı|yarım kalan/.test(ic), false, 'kilitliyken çocuk adı ve not okunmaz');
-    await h.p.keyboard.press('Escape'); await h.p.mouse.click(20, 20); await h.var('Leikki Mercek kilitli');
-    await h.kod('000000', 'Kilidi aç'); await h.var(/Kod doğru değil/); await h.kod('123456', 'Kilidi aç'); await h.yok('Leikki Mercek kilitli');
+    await h.p.keyboard.press('Escape'); await h.p.mouse.click(20, 20); await h.var('Leikki Uzman kilitli');
+    await h.kod('000000', 'Kilidi aç'); await h.var(/Kod doğru değil/); await h.kod('123456', 'Kilidi aç'); await h.yok('Leikki Uzman kilitli');
     h.esit(await h.p.locator('textarea').filter({ visible: true }).first().inputValue(), 'yarım kalan deneme notu', 'yarım not duruyor');
-    await h.ileri(6); await h.var('Leikki Mercek kilitli'); await h.p.reload(); await h.bekle(2500); await h.var('Leikki Mercek kilitli');
+    await h.ileri(6); await h.var('Leikki Uzman kilitli'); await h.p.reload(); await h.bekle(2500); await h.var('Leikki Uzman kilitli');
     await h.ileri(60 * 12); await h.bekle(800); await h.var('Uzman girişi');
   },
   async silinen(h) {   // ailesi silinen danışandan kalan notlar: yalnız okunur, yazdırılır; Notlar'dan da döküm alınır
@@ -60,12 +60,12 @@ const S = {
   async sifre(h) {   // doğrulaması olmayan uzman: kilit şifreyle açılır
     await h.gir(); await h.var('Danışanlar'); await h.ileri(6); await h.var('Devam etmek için şifreni yaz.'); await h.foto('sifre');
     const i = h.p.locator('input').filter({ visible: true }).first(); await i.fill('yanlis12'); await h.bas('Kilidi aç'); await h.var('Şifre yanlış.');
-    await i.fill('12345678'); await h.bas('Kilidi aç'); await h.yok('Leikki Mercek kilitli'); await h.var('Danışanlar');
+    await i.fill('12345678'); await h.bas('Kilidi aç'); await h.yok('Leikki Uzman kilitli'); await h.var('Danışanlar');
     await h.ileri(6); await h.bas('Çıkış yap'); await h.bas('Yine de çıkış yap'); await h.var('Uzman girişi');
   },
   async pencere(h) {   // açık pencere varken kilit: pencere de gizlenir
     await h.gir(); await h.bekle(500); await h.p.getByLabel('Aileyi davet et').filter({ visible: true }).first().click(); await h.bekle(700);
-    const alan = h.p.locator('input').filter({ visible: true }).first(); await alan.fill('Deneme Ebeveyn'); await h.ileri(6); await h.var('Leikki Mercek kilitli');
+    const alan = h.p.locator('input').filter({ visible: true }).first(); await alan.fill('Deneme Ebeveyn'); await h.ileri(6); await h.var('Leikki Uzman kilitli');
     h.esit(await alan.inputValue().catch(() => 'yok') === 'Deneme Ebeveyn', false, 'pencere görünmez');
     await h.p.locator('input').filter({ visible: true }).first().fill('12345678'); await h.bas('Kilidi aç'); await h.bekle(400);
     h.esit(await h.p.locator('input').filter({ visible: true }).first().inputValue(), 'Deneme Ebeveyn', 'penceredeki yazı duruyor');
@@ -82,7 +82,7 @@ const S = {
   async ayar(h) {
     await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('İki adımlı doğrulama');
     await h.yok('Kaldır'); await h.bas('Doğrulama uygulaması ekle'); await h.kod('123456', 'Doğrula'); await h.var(/Doğrulama uygulaması 2/); await h.var('Kaldır');
-    await h.p.getByRole('switch').click(); await h.var(/2 dakika/); await h.ileri(3); await h.var('Leikki Mercek kilitli'); await h.kod('123456', 'Kilidi aç'); await h.var(/2 dakika/);
+    await h.p.getByRole('switch').click(); await h.var(/2 dakika/); await h.ileri(3); await h.var('Leikki Uzman kilitli'); await h.kod('123456', 'Kilidi aç'); await h.var(/2 dakika/);
     await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);
   },
 };

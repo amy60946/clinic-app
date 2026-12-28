@@ -33,7 +33,7 @@ export async function startTotp(): Promise<NewTotp> {
   const all = await listTotp();
   for (const f of halfTotp(all)) await supabase.auth.mfa.unenroll({ factorId: f.id });   // yarım kalmış kurulum
   const { data, error } = await supabase.auth.mfa.enroll({
-    factorType: 'totp', issuer: 'Leikki Mercek', friendlyName: `Doğrulama ${verifiedTotp(all).length + 1} · ${new Date().toISOString().slice(0, 16)}`,
+    factorType: 'totp', issuer: 'Leikki Uzman', friendlyName: `Doğrulama ${verifiedTotp(all).length + 1} · ${new Date().toISOString().slice(0, 16)}`,
   });
   if (error) throw error;
   return { id: data.id, uri: data.totp.uri, secret: data.totp.secret, svg: data.totp.qr_code.slice(data.totp.qr_code.indexOf('<svg')) };

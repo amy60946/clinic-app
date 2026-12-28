@@ -80,8 +80,8 @@ export default function SecuritySection() {
           <Toggle value={shared} onValueChange={share} accessibilityLabel="Bu cihazı başkaları da kullanıyor" />
         </View>
         <Text style={styles.small}>{shared
-          ? `Leikki Mercek 2 dakika kullanılmayınca kilitlenir.${apps.length ? ' Yalnız doğrulama koduyla açılır.' : ''}`
-          : `Leikki Mercek 5 dakika kullanılmayınca kilitlenir.${Platform.OS === 'web' ? '' : ' Cihazının kilidiyle açılır.'}`}</Text>
+          ? `Leikki Uzman 2 dakika kullanılmayınca kilitlenir.${apps.length ? ' Yalnız doğrulama koduyla açılır.' : ''}`
+          : `Leikki Uzman 5 dakika kullanılmayınca kilitlenir.${Platform.OS === 'web' ? '' : ' Cihazının kilidiyle açılır.'}`}</Text>
       </View>
     </View>
   );
