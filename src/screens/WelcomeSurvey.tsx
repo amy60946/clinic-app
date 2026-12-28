@@ -8,6 +8,7 @@ import { ClinicianMe } from '../lib/clinic';
 import { PersonalCodeCard } from './TeamCard';
 import { SURVEY, SurveyQuestion, SurveyAnswers, Intent, saveSurvey } from '../lib/survey';
 import { track } from '../lib/track';
+import { inColumn } from '../lib/pageEdges';
 import { FREE_FAMILIES } from '../lib/billing';
 
 // Uzman karşılama anketi (kullanıcı isteği 27 Ekim 2026; ortak sozlesme/akislar.md 15): kayıttan sonraki ilk girişte bir kez
@@ -89,7 +90,8 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
             <Text style={styles.skipText}>Geç</Text>
           </Pressable>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={styles.scroll}>
           {i === 0 && (
             <View style={{ marginBottom: 18 }}>
               <Text style={styles.hello}>{name ? `Hoş geldin, ${name}` : 'Hoş geldin'}</Text>
@@ -129,8 +131,10 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
               })}
             </View>
           )}
+          </View>
         </ScrollView>
         <View style={styles.footer}>
+          <View style={styles.footerRow}>
           {i > 0 ? (
             <Pressable onPress={() => setI(i - 1)} hitSlop={8} style={styles.back} accessibilityRole="button">
               <Ionicons name="arrow-back" size={18} color={colors.ink} />
@@ -141,6 +145,7 @@ export default function WelcomeSurvey({ me, onFinish }: { me: ClinicianMe; onFin
             style={[styles.next, (!valid || busy) && { opacity: 0.4 }]}>
             {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.nextText}>{i === steps.length - 1 ? 'Bitir' : 'İleri'}</Text>}
           </Pressable>
+          </View>
         </View>
       </View>
     </SafeAreaView>
@@ -197,7 +202,7 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
     : null;
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={[styles.scroll, styles.readyWrap]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <ScrollView contentContainerStyle={styles.readyWrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <View style={styles.readyCard}>
           <View style={styles.ring}><Ionicons name="checkmark" size={44} color={colors.ink} /></View>
           <Text style={[styles.hello, { textAlign: 'center' }]}>{name ? `Hazırsın, ${name}!` : 'Hazırsın!'}</Text>
@@ -224,14 +229,14 @@ function Ready({ me, name, intent, onFinish }: { me: ClinicianMe; name: string; 
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 4 },
+  column: { flex: 1 },
+  top: { ...inColumn(760), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 4 },
   brand: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 1 },
   // Geç: köşede, zeminsiz ve küçük yazı; dokunma alanı 44 × 44 pt (Apple HIG). Sağ kenar yazının hizasında kalsın diye iç boşluk dışa taşar.
   skip: { minWidth: 44, minHeight: 44, paddingHorizontal: 10, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   // ikincil: ilk adımda "İleri" pasifken (soluk) ekranın en koyu öğesi olmasın; lacivertin %72'si zeminde ~6:1 karşıtlık
   skipText: { fontSize: 15, fontWeight: '600', color: colors.ink, opacity: 0.72 },
-  scroll: { padding: 24, paddingBottom: 32 },
+  scroll: { ...inColumn(760), padding: 24, paddingBottom: 32 },
   hello: { fontSize: 26, fontWeight: '800', color: colors.ink },
   lead: { fontSize: 15, color: colors.text, lineHeight: 22, marginTop: 8 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 },
@@ -252,15 +257,15 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
   cardText: { fontSize: 14, fontWeight: '600', color: colors.ink, lineHeight: 20 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 14,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.bg },
+  footerRow: { ...inColumn(760), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 14 },
+  footer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   backText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   next: { minWidth: 140, height: 50, borderRadius: radius.md, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   nextText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
   wide: { alignSelf: 'stretch', marginTop: 8 },
   plain: { alignSelf: 'center', paddingVertical: 12, marginTop: 4 },
-  readyWrap: { flexGrow: 1, justifyContent: 'center' },
+  readyWrap: { padding: 24, paddingBottom: 32, flexGrow: 1, justifyContent: 'center' },
   readyCard: { width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'center', backgroundColor: colors.card, borderRadius: 22, padding: 28, gap: 10 },
   ring: { width: 96, height: 96, borderRadius: 48, borderWidth: 6, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
 });

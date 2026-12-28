@@ -15,7 +15,7 @@ import { errorText } from '../../lib/errors';
 import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
 import { lowerTr } from '../../lib/trCase';
-import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -84,8 +84,9 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Günlük rutin önerisi</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled"
+        <ScrollView keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 40, gap: 16 }}>
           <View style={styles.hero}>
             <View style={styles.heroIcon}><Ionicons name={routine.icon as keyof typeof Ionicons.glyphMap} size={26} color={colors.ink} /></View>
             <View style={{ flex: 1 }}>
@@ -163,6 +164,7 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
             {busy ? <ActivityIndicator color={colors.onInk} /> : <Text style={styles.ctaText}>Rutini öner ({picked} adım)</Text>}
           </Pressable></View>
           <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -171,8 +173,8 @@ function Body({ routine, childName, band, taken, onClose, onSubmit }: SheetProps
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
   // rutinin kataloğdaki renk tonu (tint) kullanılmaz: yeni görünümde renk yalnız veride; açık / koyu görünümde aynı beyaz kart
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 16, backgroundColor: colors.card, ...glass.card },

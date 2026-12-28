@@ -12,7 +12,7 @@ import { PickBar, PickBarState } from './StepPicker';
 import type { ClientCtx } from './ClientScreen';
 import type { Routine } from '../../lib/routineCore';
 import { Modal } from '../../components/KeyboardSpace';
-import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 type Props = Pick<ClientCtx, 'client' | 'me' | 'data'> & {
   visible: boolean; onClose: () => void; title?: string;
@@ -33,13 +33,15 @@ export default function SuggestWindow({ visible, client, me, data, onClose, titl
                 {title ?? `${client.child_name ? `${client.child_name} · ` : ''}Aileye öneriler`}
               </Text>
             </View>
-            <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+            <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+              <View style={{ ...inColumn(720), padding: 20, paddingBottom: pick ? 120 : 60 }}>
               <SuggestionsTab client={client} me={me} data={data} section="suggest" preset={preset} onSent={onSent} onPick={setPick}
                 onSearch={() => scroll.current?.scrollTo({ y: 0, animated: false })} />
               {!pick && <PageEnd />}
+              </View>
             </ScrollView>
-            {pick && <PickBar {...pick} />}
           </View>
+          {pick && <PickBar {...pick} />}
         </SafeAreaView>
       )}
     </Modal>
@@ -48,7 +50,7 @@ export default function SuggestWindow({ visible, client, me, data, onClose, titl
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  head: { ...inColumn(720), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },
 });

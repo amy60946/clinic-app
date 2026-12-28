@@ -81,6 +81,7 @@ type Props = ClientCtx & {
   focus?: BehaviorFocus | null;
   // Satırı kaydırma alanında görünür yapar (iOS'ta danışan ekranının ScrollView'u ile). Verilmezse web'de scrollIntoView, iOS'ta kaydırma yok.
   onScrollTo?: (node: View) => void;
+  onTop?: () => void;                 // parmakla sekme değişince liste baştan görünür
 };
 
 const NO_P2: Phase2 = { behavior: false, phases: false };
@@ -96,7 +97,7 @@ const PERIOD_LABEL = 'Strateji listesi değişti';
 type TabId = 'targets' | 'other' | 'archive';
 const TABS: readonly TabId[] = ['targets', 'other', 'archive'];
 
-export default function BehaviorsTab({ client, me, data, today, sample,focus, onScrollTo, setFab, hint, topics, refreshTopics }: Props) {
+export default function BehaviorsTab({ client, me, data, today, sample, focus, onScrollTo, onTop, setFab, hint, topics, refreshTopics }: Props) {
   const { desktop, width } = useLayout();
   const stack = width < 900;   // dar web penceresi: liste ile ayrıntı yan yana sığmaz, alt alta
   const [tab, setTab] = useState<TabId>('targets');
@@ -278,7 +279,7 @@ export default function BehaviorsTab({ client, me, data, today, sample,focus, on
   const pillOf = (b: TargetBehavior) => behaviorPill(incidentsOf(b.id), today, stripFor(b), b.parent_logging);
   const abcCount = others.filter((r) => r.kind === 'abc').length;
 
-  const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
+  const pickTab = (to: TabId, via: 'tap' | 'swipe') => { if (to === tab) return; setTab(to); if (via === 'swipe') onTop?.(); if (!desktop) setPicked(null); track('behavior.tab', { to, via }); };
   const open = (b: TargetBehavior) => { setPicked(b.id); track('behavior.open', { archived: b.archived }); };
   const tabList = tab === 'archive' ? archived : shown;
   // Telefonda: penceresi açık davranış. Geniş ekranda: seçilen, yoksa sekmenin ilk davranışı.

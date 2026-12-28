@@ -29,7 +29,7 @@ import { TargetHint, TargetLine } from './report/TargetsCard';
 import { track } from '../../lib/track';
 import { Modal } from '../../components/KeyboardSpace';
 import { byText } from '../../lib/trCase';
-import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 // Ev Rutinleri (uzman), kullanıcı seçimi 2 Aralık 2026 "R2 + dikkat satırı" (ortak rapor.md §3.3a): sekme yok, tek sayfa.
 // Her rutin bir kart (15 Aralık 2026'dan beri): kapalıyken son 7 günün sayısı ve çubuğu, açılınca G1 şeridi ve adım satırları
@@ -198,18 +198,20 @@ export default function HomeRoutines(ctx: ClientCtx & { view: RoutineView; onVie
               <IconButton name="close" label="Kapat" onPress={() => setSheet(null)} />
               <Text style={styles.sheetTitle}>{ctx.client.child_name ? `${ctx.client.child_name} · ` : ''}Aileye öneriler</Text>
             </View>
-            <View style={{ paddingHorizontal: 16 }}>
+            <View style={{ ...inColumn(720), paddingHorizontal: 20 }}>
               <Segmented options={[{ id: 'suggest' as const, label: 'Öner' }, { id: 'sent' as const, label: `Önerdiklerin${sent ? ` (${sent})` : ''}` }]}
                 value={sheet ?? 'suggest'} onChange={setSheet} />
             </View>
-            <ScrollView ref={sheetScroll} contentContainerStyle={{ padding: 20, paddingBottom: pick ? 120 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+            <ScrollView ref={sheetScroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+              <View style={{ ...inColumn(720), padding: 20, paddingBottom: pick ? 120 : 60 }}>
               {sheet && <SuggestionsTab {...ctx} section={sheet} onCount={setSent} onPick={setPick}
                 onSearch={() => sheetScroll.current?.scrollTo({ y: 0, animated: false })} />}
               {!pick && <PageEnd />}
+              </View>
             </ScrollView>
-            {/* seçili adım varken yapışık alt çubuk ("n adım seçildi" + Devam) */}
-            {pick && <PickBar {...pick} />}
           </View>
+          {/* seçili adım varken yapışık alt çubuk ("n adım seçildi" + Devam) */}
+          {pick && <PickBar {...pick} />}
         </SafeAreaView>
       </Modal>}
     </View>
@@ -287,7 +289,8 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
           <Text style={styles.sheetTitle} numberOfLines={2}>{task.emoji} {task.title}</Text>
         </View>
         <CoachTarget id="sheet.task.body" style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 4 }}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={{ ...inColumn(720), padding: 20, paddingBottom: 40, gap: 4 }}>
           <Card style={{ gap: 6 }}>
             <Info k="Başlangıç" v={parseDate(task.start_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} />
             <Info k="Tekrar" v={repeat} />
@@ -318,6 +321,7 @@ function TaskDetailBody({ task, ctx, onClose, target }: { task: Task; ctx: Clien
             })}
           </Card>
           <PageEnd />
+          </View>
         </ScrollView>
         </CoachTarget>
       </View>
@@ -337,8 +341,8 @@ function Info({ k, v }: { k: string; v: string }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  sheetHead: { ...inColumn(720), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   sheetTitle: { flex: 1, fontSize: 17, fontWeight: '700', color: colors.text },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 4 },
   countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 },

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { inColumn } from '../../lib/pageEdges';
 import { colors, radius, Difficulty, glass, pageBg, shadow } from '../../theme';
 import { Input, IconButton, DifficultyBadge, Segmented, Toggle } from '../../components/ui';
 import { ClinicianMe, saveOwnRoutine, deleteOwnRoutine } from '../../lib/clinic';
@@ -122,8 +123,9 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>{editing ? 'Rutini düzenle' : 'Yeni rutin'}</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled"
+        <ScrollView keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 40, gap: 16 }}>
           {!mine && <Text style={[styles.small, { color: colors.medium.fg }]}>Bu rutini ekibinden biri kurdu; yalnız o ya da klinik sahibi değiştirebilir.</Text>}
           <Text style={styles.label}>Rutinin adı</Text>
           <Input accessibilityLabel="Rutinin adı" value={title} onChangeText={setTitle} placeholder="Ör. Uyku öncesi sakinleşme" maxLength={60} editable={mine} />
@@ -253,6 +255,7 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
               <Text style={[styles.addText, { color: colors.danger }]}>Rutini sil</Text>
             </Pressable>
           )}
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -261,8 +264,8 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.text },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 6 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },

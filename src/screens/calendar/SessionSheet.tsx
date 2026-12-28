@@ -19,7 +19,7 @@ import { errorText } from '../../lib/errors';
 import { Modal } from '../../components/KeyboardSpace';
 import { lowerTr } from '../../lib/trCase';
 import { currentProps } from '../../lib/a11y';
-import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 // Yeni seans / seansı düzelt (ortak akislar.md 20, 1). Tekrar: her hafta / iki haftada bir; aileye göster: tarih, saat, yer ve tür
 // ParentApp'te görünür, not ve gündem görünmez. Çakışma (oda / uzman) kaydı engellemez, sonradan uyarır.
@@ -125,7 +125,8 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
     <SafeAreaView style={s.safe} edges={PAGE_EDGES}>
       <View style={s.column}>
         <SheetHeader title={editing ? 'Seansı düzelt' : 'Yeni seans'} onClose={onClose} />
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(640), padding: 20, paddingBottom: 48 }}>
           <FieldLabel>Danışan</FieldLabel>
           {editing ? (
             <Text style={s.body}>{client ? client.child_name : editing.title || 'Danışansız blok'}</Text>
@@ -228,6 +229,7 @@ function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }
             style={{ marginTop: 22 }} />
           {picking && !linkId && <Text style={[s.small, { textAlign: 'center', marginTop: 8 }]}>Kaydetmek için önce danışan seç.</Text>}
           <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>

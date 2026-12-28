@@ -2,7 +2,7 @@
 // menüler arası hızlı geçiş"). Takvim'deki gün / hafta kaydırmasıyla aynı kural: yatay hareket belirginse devralır, dikey
 // kaydırma bozulmaz. Yana kayan tablo ve şeritler (hScrollGuard taşıyanlar) üstünde başlayan dokunuş sekme değiştirmez.
 // Web'de yalnız dokunmatik ekranda; fareyle sürükleme metin seçimi olarak kalır.
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, PanResponder, Platform, TextInput, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { track } from './track';
 import { tick } from './haptics';
@@ -18,6 +18,17 @@ export const hScrollGuard = {
   onTouchEnd: () => { lockedAt = 0; },
   onTouchCancel: () => { lockedAt = 0; },
 };
+/** Aynı kaydırma alanında içerik değişince (bölüm, konu) yenisi baştan görünür: önceki içeriğin kaydığı yer yenisinde anlamsızdır
+ *  (raporun sonundan Rutin'e geçince sayfa en alttan açılıyor, "Aileye öner" görünmüyordu). */
+export function useTopOnChange(ref: React.RefObject<{ scrollTo: (o: { y: number; animated: boolean }) => void } | null>, value: string) {
+  const last = useRef(value);
+  useLayoutEffect(() => {
+    if (last.current === value) return;
+    last.current = value;
+    ref.current?.scrollTo({ y: 0, animated: false });
+  }, [ref, value]);
+}
+
 const locked = () => lockedAt > 0 && Date.now() - lockedAt < LOCK_MS;
 
 // Web: dokunulan öğenin üstünde yana kayan bir kap var mı (işaretlenmemiş tablolar için de çalışsın)

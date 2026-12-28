@@ -116,6 +116,7 @@ export function PickBar({ n, onContinue, onClear, inline }: PickBarState & { inl
   const { bottom } = useSafeAreaInsets();
   return (
     <View style={[styles.bar, !inline && { paddingBottom: 12 + bottom }]}>
+      <View style={styles.barRow}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.barCount}>{n} adım seçildi</Text>
         <Pressable onPress={onClear} hitSlop={10} accessibilityRole="button" accessibilityLabel="Seçimi temizle">
@@ -126,6 +127,7 @@ export function PickBar({ n, onContinue, onClear, inline }: PickBarState & { inl
         accessibilityLabel={`Devam, ${n} adım`} style={({ pressed }) => [styles.barBtn, pressed && { opacity: 0.85 }]}>
         <Text style={styles.barBtnText}>Devam</Text>
       </Pressable>
+      </View>
     </View>
   );
 }
@@ -146,7 +148,9 @@ const styles = StyleSheet.create({
   moreText: { fontSize: 14, fontWeight: '600', color: colors.ink },
   custom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 56, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.card, borderRadius: radius.md, ...glass.card },
   customIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, ...shadow.sheet },
+  // geniş ekranda çubuk pencere boyunca uzanır, içeriği sayfanın sütununda (720) kalır
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  bar: { backgroundColor: colors.card, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, ...shadow.sheet },
   barCount: { fontSize: 15, fontWeight: '700', color: colors.text },
   barClear: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 2 },
   barBtn: { height: 50, paddingHorizontal: 28, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },

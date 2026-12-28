@@ -32,3 +32,15 @@ test('her kaydırma alanı keyboardShouldPersistTaps taşır', () => {
 test('aileye önerilecek adım seçilince klavye kapanır', () => {
   assert.match(fs.readFileSync('src/screens/client/SuggestionsTab.tsx', 'utf8'), /const toggle = \(id: string\) => \{ if \(Platform\.OS !== 'web'\) Keyboard\.dismiss\(\);/);
 });
+// Geniş ekranda sütun kaydırma alanının dışına (flex: 1 + maxWidth) ya da içerik kabına (contentContainerStyle) konursa kenar
+// boşluğundan sürüklemek sayfayı kaydırmaz: iOS dokunuşu yalnız içerik kabının içinde kaydırma alanına verir. iPad'de elin
+// durduğu yer tam orasıdır. Kap tam genişlikte kalır, sütun onun içindeki View'dadır: `inColumn` (lib/pageEdges.tsx).
+test('kayan pencerede kenar boşluğu da kaydırır', () => {
+  // takvimin telefon düzeni pencere değil, sayfanın kendisi; parmakla gün değiştirme de o sütunda
+  const kotu = dosyalar('src').filter((f) => f !== 'src/screens/calendar/CalendarScreen.tsx').filter((f) => {
+    const s = fs.readFileSync(f, 'utf8');
+    return /<(ScrollView|FlatList)/.test(s)
+      && (/flex: 1, width: '100%', maxWidth: \d+, alignSelf: 'center'/.test(s) || /contentContainerStyle=\{\{[^}]*(inColumn|maxWidth)/.test(s));
+  });
+  assert.deepEqual(kotu, []);
+});

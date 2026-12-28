@@ -30,7 +30,7 @@ import { SheetHeader, StatusChip, Chips, FieldLabel, Private, s } from './parts'
 import { errorText } from '../../lib/errors';
 import { useLive } from '../../lib/useLive';
 import { Modal } from '../../components/KeyboardSpace';
-import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 // Seans ayrıntısı (ortak akislar.md 20, 2–4): Hazırlık = son yapılan seanstan bu yana evde olanlar + kendiliğinden gündem (C);
 // Kayıt = durum (yalnız Yapıldı / Yapılmadı, kullanıcı kararı 23 Kasım 2026), katılanlar, gözlem / çalışılan / sonraki adım (yalnız klinik).
@@ -280,7 +280,8 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
               ] }, e)} />
             )}
           </View>} />
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: pinned ? 84 : 48, gap: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(640), padding: 20, paddingBottom: pinned ? 84 : 48, gap: 16 }}>
           <View style={[s.row, { flexWrap: 'wrap' }]}>
             {/* durum çipi başlıktan buraya (denetim 30112026: başlıkta alt satırı sıkıştırıyordu) */}
             <StatusChip status={status} by={session.cancelled_by} />
@@ -379,6 +380,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
           </SwipeTabs>
 
           <PageEnd />
+          </View>
         </ScrollView>
         {!!pinned && !topicOpen && (
           <View pointerEvents="box-none" style={{ position: 'absolute', left: 20, right: 20, bottom: 12 + bottom, alignItems: 'center' }}>

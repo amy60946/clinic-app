@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,7 +6,7 @@ import { colors, radius, glass, pageBg } from '../../theme';
 import BottomSheet from '../../components/BottomSheet';
 import { Spark } from '../../components/TopicCard';
 import { Sized } from '../../components/charts';
-import { SwipeTabs } from '../../lib/tabSwipe';
+import { SwipeTabs, useTopOnChange } from '../../lib/tabSwipe';
 import { tick } from '../../lib/haptics';
 import { buildTrend, DEFAULT_WEEKS, type TrendReport, type TrendInput } from '../../lib/trendCore';
 import { getTrendSource, loadSampleSource, peekTrendSource } from '../../lib/trendData';
@@ -231,11 +231,13 @@ export function TopicSheet({ d, id, onChange, onClose, pin, onPin, onReport }: {
   pin?: string | null; onPin?: (id: string | null) => void; onReport?: () => void;
 }) {
   const topic = d.all.find((x) => x.id === id);
+  const scroll = useRef<ScrollView>(null);
+  useTopOnChange(scroll, id);
   useEffect(() => { if (topic) track('topic.open', { kind: topic.kind }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!topic) return null;
   const pinned = pin === id;
   return (
-    <BottomSheet title={topic.title} sub={topic.sub} onClose={onClose} testID="topic-sheet"
+    <BottomSheet title={topic.title} sub={topic.sub} onClose={onClose} scrollRef={scroll} testID="topic-sheet"
       right={onPin ? <PinButton on={pinned} onPress={() => { onPin(pinned ? null : id); track('topic.pin', { on: !pinned, kind: topic.kind }); }} /> : undefined}>
       <SwipeTabs ids={d.all.map((x) => x.id)} value={id} onChange={onChange} name="topic" style={{ gap: 12, minHeight: 220 }}>
         <TopicBody topic={topic} d={d} onReport={onReport} />
@@ -253,6 +255,8 @@ export function TopicInline({ d, id, onChange, onClose, pin, onPin, back = 'Sean
 }) {
   const insets = useSafeAreaInsets();
   const topic = d.all.find((x) => x.id === id);
+  const scroll = useRef<ScrollView>(null);
+  useTopOnChange(scroll, id);
   useEffect(() => { if (topic) track('topic.open', { kind: topic.kind, session: true }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!topic) return null;
   const pinned = pin === id;
@@ -266,7 +270,7 @@ export function TopicInline({ d, id, onChange, onClose, pin, onPin, back = 'Sean
         <View style={{ flex: 1 }} />
         {onPin && <PinButton on={pinned} onPress={() => { onPin(pinned ? null : id); track('topic.pin', { on: !pinned, kind: topic.kind, session: true }); }} />}
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 28 + insets.bottom, gap: 12 }}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 28 + insets.bottom, gap: 12 }}>
         <View style={{ gap: 2 }}>
           <Text style={st.inlineTitle} accessibilityRole="header">{topic.title}</Text>
           <Text style={st.small}>{topic.sub}</Text>

@@ -7,7 +7,7 @@ import { colors, radius, shadow, glass, pageBg } from '../../theme';
 import { MenuButton, useShell } from '../../lib/shell';
 import { Notice, Segmented, IconButton } from '../../components/ui';
 import PillTabs from '../../components/PillTabs';
-import { SwipeTabs } from '../../lib/tabSwipe';
+import { SwipeTabs, useTopOnChange } from '../../lib/tabSwipe';
 import Bell from '../../components/Bell';
 import NotificationsSheet, { notificationTab } from '../NotificationsSheet';
 import { useNotifications } from '../../lib/notificationsContext';
@@ -36,7 +36,7 @@ import { fromISO } from '../../dates';
 import { SectionHint } from '../SampleTour';
 import { isPad, useLayout, LayoutToggle } from '../../lib/layout';
 import LiquidTabBar, { type BarItem } from '../../components/LiquidTabBar';
-import { PAGE_EDGES, PageEnd, usePageBottom } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd, usePageBottom } from '../../lib/pageEdges';
 import { TabBarProvider, TabBarScrollView, TAB_BAR_CLEARANCE, TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '../../lib/tabBar';
 import { errorText } from '../../lib/errors';
 import { useTopics, TopicSheet, TopicPill, type TopicData } from './Topics';
@@ -123,8 +123,10 @@ export default function ClientScreen({
   const [tab, setTab] = useState<Section>(initialTab === 'suggestions' ? 'routine' : initialTab);
   const [behFocus, setBehFocus] = useState<BehaviorFocus | null>(initialFocus);
   const scrollRef = useRef<ScrollView>(null);
+  useTopOnChange(scrollRef, tab);
   const contentRef = useRef<View>(null);
   // iOS'ta odaklanan kayda kaydır (web'de BehaviorsTab kendisi kaydırır)
+  const toTop = useCallback(() => scrollRef.current?.scrollTo({ y: 0, animated: false }), []);
   const scrollToNode = useCallback((node: View) => {
     const host = contentRef.current;
     if (!host) return;
@@ -400,7 +402,7 @@ export default function ClientScreen({
             )}
             {tab === 'routine' && <HomeRoutines {...ctx} view={routineView} onView={setRoutineView} />}
             {tab === 'behaviors' && (
-              <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode}
+              <BehaviorsTab {...ctx} sample={!!sample} focus={behFocus} onScrollTo={scrollToNode} onTop={toTop}
                 hint={bar && !sample ? <SectionHint userId={me.id} section="behaviors" /> : null} />
             )}
             {tab === 'sessions' && (sample
@@ -516,10 +518,12 @@ export default function ClientScreen({
           onRequestClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }}>
           <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Seanslar" sub={client.child_name || undefined} onClose={() => { setSessionsOpen(false); setStripKey((k) => k + 1); }} />
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={{ ...inColumn(640), padding: 20, paddingBottom: 48 }}>
               <SessionsTab {...ctx} team={team} clients={clients}
                 onOpenTab={(t) => { setSessionsOpen(false); setStripKey((k) => k + 1); go(t === 'suggestions' ? 'routine' : t === 'sessions' ? 'routine' : t); }} />
               <PageEnd />
+              </View>
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -528,12 +532,14 @@ export default function ClientScreen({
         <Modal visible={infoOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInfoOpen(false)}>
           <SafeAreaView style={{ flex: 1, ...pageBg }} edges={PAGE_EDGES}>
             <SheetHeader title="Danışan Bilgileri" sub={client.child_name || undefined} onClose={() => setInfoOpen(false)} />
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={{ ...inColumn(640), padding: 20, paddingBottom: 48 }}>
               {/* iOS'ta bir pencere açıkken ikincisi açılmaz: önce bu kapanır, sonra ekip erişimi açılır */}
               <DetailsTab {...ctx} team={team}
                 onTeamAccess={!sample && owner && team.length > 1 ? () => { setInfoOpen(false); setTimeout(() => setAccess(true), 350); } : undefined}
                 onRevoke={sample ? undefined : () => { setInfoOpen(false); setTimeout(revoke, 350); }} />
               <PageEnd />
+              </View>
             </ScrollView>
           </SafeAreaView>
         </Modal>

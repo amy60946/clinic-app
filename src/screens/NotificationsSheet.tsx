@@ -12,7 +12,7 @@ import { AppNotification, notificationChildren, pushEnabled, pushPermission, set
 import { coverScreen } from '../lib/errorLog';
 import { track, trackCover } from '../lib/track';
 import { Modal } from '../components/KeyboardSpace';
-import { PAGE_EDGES, PageEnd } from '../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../lib/pageEdges';
 
 const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   abc_event: 'pulse-outline', clinic_shared: 'person-add-outline', clinic_revoked: 'lock-closed-outline',
@@ -105,6 +105,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
             </Pressable>
           </View>
 
+          <View style={styles.line}>
           <View style={styles.setting}>
             <Ionicons name="notifications-outline" size={20} color={colors.ink} />
             <View style={{ flex: 1 }}>
@@ -119,18 +120,20 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
             </View>
             <Toggle value={push} disabled={disabled} onValueChange={togglePush} trackColor={{ true: colors.ink }} accessibilityLabel="Cihaza bildirim gönder" />
           </View>
+          </View>
 
           <FlatList keyboardShouldPersistTaps="handled"
             data={list}
             keyExtractor={(n) => String(n.id)}
-            contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }}
+            contentContainerStyle={{ paddingVertical: 20, gap: 12, flexGrow: 1 }}
             ListFooterComponent={PageEnd}
-            ListEmptyComponent={failed ? <ReadError text="Bildirimler okunamadı. Bağlantını kontrol edip yeniden dene." onRetry={() => { reload(); }} /> :
+            ListEmptyComponent={<View style={styles.line}>{failed ? <ReadError text="Bildirimler okunamadı. Bağlantını kontrol edip yeniden dene." onRetry={() => { reload(); }} /> :
               <Text style={styles.empty}>
                 {childId ? `${childName || 'Bu danışan'} için henüz bildirim yok.` : 'Henüz bildirim yok. Aile yeni bir çocuk paylaştığında, davranış kaydı girdiğinde ya da önerine karar verdiğinde burada görünür.'}
-              </Text>
+              </Text>}</View>
             }
             renderItem={({ item: n }) => (
+              <View style={styles.line}>
               <Pressable accessibilityRole="button" onPress={() => open(n)} onLongPress={() => remove(n.id)} style={[styles.row, !n.readAt && styles.unread]}
                 accessibilityHint="Dokununca ilgili sayfa açılır, uzun basınca silinir">
                 <Ionicons name={ICON[n.kind] ?? 'notifications-outline'} size={20} color={colors.ink} />
@@ -142,6 +145,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
                 {!n.readAt && <View style={styles.dot} />}
                 <Ionicons name="chevron-forward" size={16} color={colors.faint} />
               </Pressable>
+              </View>
             )}
           />
         </View>
@@ -152,11 +156,12 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  line: { ...inColumn(760), paddingHorizontal: 20 },
+  header: { ...inColumn(760), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   link: { fontSize: 13, fontWeight: '600', color: colors.ink },
-  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
+  setting: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.card },
   unread: { backgroundColor: colors.inset },
   h: { fontSize: 14, fontWeight: '600', color: colors.ink },

@@ -14,3 +14,7 @@ export function usePageBottom(base: number): { paddingBottom: number } {
 export function PageEnd() {
   return <View style={{ height: useSafeAreaInsets().bottom }} />;
 }
+
+/** Pencere içeriğinin sütunu. Kaydırma alanı ve içerik kabı pencere boyunca uzanır; sütun, kabın içindeki View'a verilir.
+ *  Böylece geniş ekranda kenar boşluğundan sürüklemek (iPad) ve fare tekerleği (web) de sayfayı kaydırır. */
+export const inColumn = (max: number) => ({ width: '100%', maxWidth: max, alignSelf: 'center' } as const);

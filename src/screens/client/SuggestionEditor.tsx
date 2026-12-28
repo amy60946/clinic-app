@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { inColumn } from '../../lib/pageEdges';
 import { colors, radius, shadow, Difficulty, difficultyMeta, MAX_TASK_COINS, glass, pageBg } from '../../theme';
 import { IconButton, Segmented, Toggle, Label } from '../../components/ui';
 import DateField from '../../components/DateField';
@@ -46,6 +47,7 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
   childName: string; editing?: Suggestion; picked: Template[]; custom: boolean;
   onBack: () => void; onClose: () => void; onSubmit: (list: SuggestionInput[]) => Promise<void>; onWithdraw?: () => void;
 }) {
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const initialDifficulty: Difficulty = editing?.difficulty ?? picked[0]?.difficulty ?? 'easy';
   const [title, setTitle] = useState(editing?.title ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
@@ -122,14 +124,17 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
       </View>
 
       {isPast && (
+        <View style={inColumn(720)}>
         <View style={styles.banner}>
           <Ionicons name="information-circle" size={18} color={colors.medium.fg} />
           <Text style={{ flex: 1, fontSize: 13, color: colors.medium.fg }}>Geçmiş bir gün seçtiniz; ebeveyn kabul ederse adım o gün başlar.</Text>
         </View>
+        </View>
       )}
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140 }} keyboardShouldPersistTaps="handled"
+      <ScrollView keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+        <View style={{ ...inColumn(720), padding: 20, paddingBottom: 140 }}>
         {canTitle ? (
           <>
             <Label>Adımın adı</Label>
@@ -262,15 +267,16 @@ function Details({ childName, editing, picked, custom, onBack, onClose, onSubmit
             <Text style={{ color: colors.danger, fontWeight: '600' }}>Öneriyi geri çek</Text>
           </Pressable>
         )}
+        </View>
       </ScrollView>
 
-      <View style={styles.bottom}>
+      </View>
+      <View style={[styles.bottom, { paddingBottom: 12 + Math.max(bottomInset, 12) }]}>
         <Pressable style={[styles.cta, busy && { opacity: 0.7 }]} onPress={() => { tap(); submit(); }} disabled={busy} accessibilityRole="button">
           {busy ? <ActivityIndicator color={colors.onInk} /> : (
             <Text style={styles.ctaText}>{editing ? 'Kaydet' : picked.length > 1 ? `Önerileri gönder · ${picked.length}` : 'Öneriyi gönder'}</Text>
           )}
         </Pressable>
-      </View>
       </View>
     </SafeAreaView>
   );
@@ -298,13 +304,12 @@ export function repeatSummary(kind: RepeatKind, days: number[]) {
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
   // geniş ekranda (web, iPad "Web görünümü") alanlar bütün pencereye yayılmasın: Öner sayfasıyla aynı sütun
-  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
+  column: { flex: 1 },
+  top: { ...inColumn(720), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   topTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, height: 46, ...glass.card },
   catChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.card, ...shadow.card },
   skillHint: { fontSize: 12, color: colors.muted, marginTop: 8 },
-  bottomPick: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.card, ...shadow.sheet, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.medium.bg, marginHorizontal: 20, marginTop: 12, padding: 12, borderRadius: radius.sm },
   input: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, fontSize: 15, color: colors.text, ...glass.card },
   initial: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.inset, alignItems: 'center', justifyContent: 'center' },
@@ -314,7 +319,7 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.inset, borderRadius: radius.sm, padding: 10 },
   sub: { fontSize: 12, color: colors.muted, marginTop: 6, marginBottom: 6 },
   switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...glass.card },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.bg, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28 },
-  cta: { height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.fadeBg, paddingHorizontal: 20, paddingTop: 10 },
+  cta: { width: '100%', maxWidth: 680, alignSelf: 'center', height: 52, borderRadius: radius.pill, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.onInk, fontSize: 15, fontWeight: '700' },
 });

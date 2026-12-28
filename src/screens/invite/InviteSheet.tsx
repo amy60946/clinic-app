@@ -15,7 +15,7 @@ import { errorText } from '../../lib/errors';
 import { useOnce } from '../../lib/once';
 import { FAMILY_LIMIT_TEXT, PRO, FAMILY_LIMIT_TITLE } from '../../lib/billing';
 import { Modal } from '../../components/KeyboardSpace';
-import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 import { useFieldChain } from '../../lib/fieldChain';
 
 // Aileyi davet et (ortak akislar.md 10): 1) ebeveynin adı soyadı + e-postası (zorunlu), isteğe bağlı çocuğun adı + yaş grubu
@@ -127,7 +127,8 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
           <IconButton name="close" onPress={onClose} label="Kapat" />
           <Text style={styles.title}>Aileyi davet et</Text>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 60, gap: 4 }}>
           {!inv ? (
             <>
               {blocked && <Notice icon="lock-closed-outline" text="Bu klinikte aile davetini klinik sahibi gönderir. Bireysel hesabından davet edebilirsin." />}
@@ -194,6 +195,7 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
             </>
           )}
           <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -202,8 +204,8 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   link: { fontSize: 13, fontWeight: '600', color: colors.ink },

@@ -222,6 +222,12 @@ module.exports = (grup, day) => {
   });
 
   // Klavyeyle kullanım: boşluk tuşu seçenek, onay kutusu ve anahtarda işaretler (react-native-web bunu yalnız düğmede yapıyor)
+  // Bölüm ya da konu değişince yeni içerik baştan görünür (önceki bölümün kaydığı yerde açılmaz). Dar düzen: W=393
+  grup('bolum-basi', {}, async (h, p) => {
+    const kaydir = (sec, son) => p.evaluate(([s, d]) => { const kok = s ? document.querySelector(`[data-testid="${s}"]`) : document; const l = [...kok.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 250 && r.height > 200 && e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY); }).sort((x, y) => y.scrollHeight - x.scrollHeight); const e = l[0]; if (!e) return -1; if (d) e.scrollTop = e.scrollHeight; return Math.round(e.scrollTop); }, [sec, son]);
+    await h.danisan('Nazlı', 'Gelişim'); for (const [ilk, sonra] of [['Notlar', 'Rutin'], ['Gelişim', 'Davranış'], ['Rutin', 'Gelişim']]) { await h.tap(ilk, -1, 1200); if (ilk === 'Gelişim' && (await h.vis(/^Rapor$/).count())) await h.tap('Rapor', -1, 1800); const alt = await kaydir('', true); await h.w(300); await h.tap(sonra, -1, 1200); const y = await kaydir('', false); h.ok(y <= 0, `${ilk} › ${sonra}: baştan açılır`, [alt, y]); }
+    if (+process.env.W < 700) { await h.tap('Gelişim', -1, 1200); if (await h.vis(/^Özet$/).count()) await h.tap('Özet', -1, 1200); await p.locator('[data-testid^="topic-"] [role="button"]').filter({ visible: true }).first().click(); await h.w(1200); const alt = await kaydir('topic-sheet', true); await h.w(300); await p.getByRole('button', { name: /^Sonraki konu/ }).last().click(); await h.w(900); const y = await kaydir('topic-sheet', false); h.ok(y <= 0, 'sonraki konu baştan açılır', [alt, y]); }
+  });
   grup('bosluk', {}, async (h, p) => {
     const dene = async (rol, ad) => {
       const l = p.getByRole(rol, { name: ad }).filter({ visible: true }).first(); const oku = () => l.getAttribute('aria-checked');

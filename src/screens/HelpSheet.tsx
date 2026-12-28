@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, pageBg } from '../theme';
 import { IconButton } from '../components/ui';
-import { PAGE_EDGES, PageEnd } from '../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../lib/pageEdges';
 
 // "Aile neyi görür?" (ilk kullanım "A1", 3 Kasım 2026). 24 Kasım 2026 (kullanıcı isteği): soru-yanıt biçimindeki
 // "Nasıl kullanılır?" sayfası kalktı, yerine adım adım görsel tur geldi (Onboarding.tsx). Eski sayfadan yalnız bu kart kaldı,
@@ -50,10 +50,12 @@ export function FamilySeesPage({ onBack }: { onBack: () => void }) {
           <IconButton name="chevron-back" onPress={onBack} label="Tura dön" />
           <Text style={[styles.title, { flex: 1 }]} accessibilityRole="header">Aile neyi görür?</Text>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: 16 }}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={{ ...inColumn(720), padding: 20, paddingBottom: 40, gap: 16 }}>
           <FamilySees />
           <Text style={styles.aText}>Rutin ve adımları sen önerirsin. Eklemek ebeveynin kararıdır.</Text>
           <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -62,8 +64,8 @@ export function FamilySeesPage({ onBack }: { onBack: () => void }) {
 
 const styles = StyleSheet.create({
   safe: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(720), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   aText: { fontSize: 14, color: colors.text, lineHeight: 20 },

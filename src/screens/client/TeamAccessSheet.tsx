@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
+import { inColumn } from '../../lib/pageEdges';
 import { Toggle } from '../../components/Toggle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, glass, pageBg } from '../../theme';
@@ -66,7 +67,8 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
               <Text style={styles.cap}>{client.child_name || 'Bu danışan'}</Text>
             </View>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 16 }}>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            <View style={{ ...inColumn(640), padding: 20, gap: 16 }}>
             <Text style={styles.body}>
               Bu danışanı hangi ekip üyelerinin göreceğini seç. Açtığın uzman çocuğun kayıtlarını, notlarını ve davranış hedeflerini görür; kapatınca erişimi hemen biter.
             </Text>
@@ -96,6 +98,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
                 </View>
               );
             })}
+            </View>
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -105,8 +108,8 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(640), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '600', color: colors.text },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: colors.card, ...glass.card },

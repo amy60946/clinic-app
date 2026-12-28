@@ -2,6 +2,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { inColumn } from '../../lib/pageEdges';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { IconButton } from '../../components/ui';
 import { statusMetaOf, type Session, type SessionStatus } from '../../lib/sessionCore';
@@ -99,8 +100,8 @@ export const Private = ({ text = 'Yalnız sen görürsün' }: { text?: string })
 
 export const s = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
+  column: { flex: 1 },
+  header: { ...inColumn(640), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
   body: { fontSize: 14, color: colors.text, lineHeight: 20 },

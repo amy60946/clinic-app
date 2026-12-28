@@ -103,7 +103,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
               <Pressable key={n.key} onPress={() => m.go(n.key)} accessibilityRole="button" accessibilityLabel={n.note ? `${n.label}, ${n.note}` : n.label}
                 {...currentProps(on)} testID={`panel-${n.key}`} style={st(styles.row, on)}>
                 <Ionicons name={n.icon} size={18} color={colors.ink} />
-                <Text style={[styles.label, { flexGrow: 1, flexShrink: 0, flexBasis: 'auto' }, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
+                <Text style={[styles.label, { flex: undefined, flexGrow: 1, flexShrink: 0, flexBasis: 'auto' }, on && styles.bold]} numberOfLines={1}>{n.label}</Text>
                 {!!n.note && <Text style={styles.note} numberOfLines={1}>{n.note}</Text>}
               </Pressable>
             );
@@ -137,7 +137,7 @@ export default function SidePanel({ menu: m, open, onToggle }: { menu: NavModel;
         <View style={styles.profileAvatar}><Text style={styles.profileInitials}>{m.initials}</Text></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.profileName} numberOfLines={1}>{m.name}</Text>
-          <Text style={styles.note} numberOfLines={1}>{m.accountLine}</Text>
+          <Text style={styles.accountLine} numberOfLines={2}>{m.accountLine}</Text>
         </View>
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </Pressable>
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   row: { height: 36, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { flex: 1, fontSize: 14, color: colors.text },
   bold: { fontWeight: '600' },
-  note: { fontSize: 13, color: colors.muted, flexShrink: 1 },
+  note: { fontSize: 13, color: colors.muted, flexShrink: 1, marginLeft: -4 }, // koyu yazılan ad 4 pt daha geniş; not kesilmesin
   groupHead: { height: 24, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   groupText: { fontSize: 13, fontWeight: '600', color: colors.muted },
   quickRow: { height: 34, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -164,10 +164,11 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 10, fontWeight: '600', color: colors.muted },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.ink },
   sampleTag: { fontSize: 12, fontWeight: '600', color: colors.sampleFg, backgroundColor: colors.sampleBg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, overflow: 'hidden' },
-  profile: { height: 52, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  profile: { minHeight: 52, paddingVertical: 6, borderRadius: 8, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   profileAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   profileInitials: { fontSize: 12, fontWeight: '600', color: colors.text },
   profileName: { fontSize: 14, fontWeight: '600', color: colors.text },
+  accountLine: { fontSize: 12, lineHeight: 16, color: colors.muted },
   railBtn: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   hair: { width: 24, height: 1, backgroundColor: colors.line },
   railAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },

@@ -9,7 +9,7 @@ import {
   KvkkKind, KvkkRequest, KVKK_KINDS, KVKK_NEEDS_DETAIL, KVKK_STATUS, kvkkNo, myKvkkRequests, createKvkkRequest, openLegal,
 } from '../../lib/legal';
 import { errorText } from '../../lib/errors';
-import { PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
+import { inColumn, PAGE_EDGES, PageEnd } from '../../lib/pageEdges';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 const kindLabel = (k: string) => KVKK_KINDS.find((x) => x.kind === k)?.label ?? 'Başvuru';
@@ -55,8 +55,9 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
           <IconButton name="chevron-back" onPress={onBack} label="Geri" />
           <Text style={styles.title}>KVKK başvurusu</Text>
         </View>
-        <ScrollView ref={page} contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 4 }} keyboardShouldPersistTaps="handled"
+        <ScrollView ref={page} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+          <View style={{ ...inColumn(680), padding: 20, paddingBottom: 60, gap: 4 }}>
           {list === undefined ? <ActivityIndicator color={colors.ink} style={{ marginTop: 24 }} />
             : list === null ? <Notice icon="time-outline" text="Başvuru formu henüz açık değil." />
             : (
@@ -119,6 +120,7 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
               </>
             )}
           <PageEnd />
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -127,8 +129,8 @@ export function KvkkBody({ email, onBack }: { email: string; onBack: () => void 
 
 const styles = StyleSheet.create({
   safe: { flex: 1, ...pageBg },
-  column: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  column: { flex: 1 },
+  header: { ...inColumn(680), flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   body: { fontSize: 14, color: colors.text, lineHeight: 20, marginBottom: 8 },
   small: { fontSize: 12, color: colors.muted, lineHeight: 17 },
