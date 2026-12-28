@@ -18,7 +18,7 @@ export default function ConfigGate({ children, onSignOut }: { children: React.Re
   if (maintenance) {
     return (
       <Blocker icon="construct-outline" title="Kısa bir bakım yapıyoruz"
-        text="Leikki Mercek birazdan yeniden açılacak. Danışanlarının verisi güvende; ailelerin kayıtları bu sırada da toplanmaya devam eder.">
+        text="Leikki Uzman birazdan yeniden açılacak. Danışanlarının verisi güvende; ailelerin kayıtları bu sırada da toplanmaya devam eder.">
         <Cta label="Tekrar dene" onPress={retry} busy={busy} />
         <LinkText onPress={onSignOut}>Çıkış yap</LinkText>
       </Blocker>
@@ -30,7 +30,7 @@ export default function ConfigGate({ children, onSignOut }: { children: React.Re
     return (
       <Blocker icon="arrow-up-circle-outline" title="Güncelleme gerekli"
         text={web
-          ? 'Leikki Mercek\'in yeni bir sürümü var. Devam etmek için sayfayı yenile.'
+          ? 'Leikki Uzman\'ın yeni bir sürümü var. Devam etmek için sayfayı yenile.'
           : `Bu sürüm (${appVersion}) artık desteklenmiyor; en az ${minVersion} gerekli. ${store.text}`}>
         {web ? (
           <Cta label="Sayfayı yenile" onPress={() => window.location.reload()} />
@@ -50,7 +50,7 @@ function Blocker({ icon, title, text, children }: {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.column}>
-        <Text style={styles.brand}>Leikki Mercek</Text>
+        <Text style={styles.brand}>Leikki Uzman</Text>
         <View style={styles.icon}><Ionicons name={icon} size={30} color={colors.ink} /></View>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.text}>{text}</Text>

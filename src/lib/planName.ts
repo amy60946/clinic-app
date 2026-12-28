@@ -5,4 +5,4 @@
 export const PRO = { name: 'Pro', acc: "Pro'yu", ins: "Pro'yla", dat: "Pro'ya" } as const;
 // Mağazadaki görünen ad (Koordinatör iletisi 14 Aralık 2026, kullanıcının onayladığı öneri): üyelik ekranının paket kutularında
 // "Moyo Mercek Pro" / "Moyo Mercek Klinik" (App Store'daki adlarla aynı); düğmelerde ve öteki metinlerde kısa ad.
-export const BRAND = 'Leikki Mercek';
+export const BRAND = 'Leikki Uzman';

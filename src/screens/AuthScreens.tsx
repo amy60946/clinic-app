@@ -45,7 +45,7 @@ export function Layout({ title, subtitle, onBack, children }: {
                 </Pressable>
               )}
             </View>
-            <Text style={styles.brand}>Leikki Mercek</Text>
+            <Text style={styles.brand}>Leikki Uzman</Text>
             <Text style={styles.title}>{title}</Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
             <View style={{ gap: 12, marginTop: 24 }}>{children}</View>
@@ -110,7 +110,7 @@ function GoogleMark() {
 const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }) => {
   const who = !email || isHiddenEmail(email) ? 'Seçtiğin hesap' : email;
   return kind === 'parent'
-    ? `${who} Leikki'de ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Leikki Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
+    ? `${who} Leikki'de ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Leikki Uzman için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
     : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@${ADRES.eposta} adresine yaz.`;
 };
 

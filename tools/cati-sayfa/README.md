@@ -10,7 +10,7 @@ Henüz hiçbir siteye girmedi; karar kullanıcıda. Leikki tanıtım sayfası ve
 | `host.html` | Önizleme kabuğu: sekmeler Analiz ve öneri · A · B · C · Metinler · Logo ve ikon · Benchmark; A/B/C iframe'de, Masaüstü/Telefon düğmesi |
 | `yap.py` | A (ebeveyn sayfası) ve B (tek sayfa, iki kitle) → `a.html`, `b.html` (`ortak.css`, `hikaye.js`) |
 | `yap_c.py` + `c-metin.json` | **C (çatı sayfa, üçüncü sürüm)** → `c.html` (`ortak.css` + `c.css`, `hikaye.js` + `dongu.js`). Metinler yalnız `c-metin.json`'da |
-| `yap_m.py` + `e-metin.json` + `m/` | **Leikki Ebeveyn sayfası (14 Kasım 2026)** → `ebeveyn.html`: Leikki Mercek sitesinin düzeni ve akışı (açılış, "Neden" Akış, sekmeli "Nasıl çalışır", güvenlik, ekosistem, fiyat, SSS); Leikki'nin gerçek ekranları (örnek veri). `m/site.css` ve `m/site.js` clinic-app `site/assets`'ın kopyası, `m/moyo.css` yalnız bu sayfaya özel. |
+| `yap_m.py` + `e-metin.json` + `m/` | **Leikki Ebeveyn sayfası (14 Kasım 2026)** → `ebeveyn.html`: Leikki Uzman sitesinin düzeni ve akışı (açılış, "Neden" Akış, sekmeli "Nasıl çalışır", güvenlik, ekosistem, fiyat, SSS); Leikki'nin gerçek ekranları (örnek veri). `m/site.css` ve `m/site.js` clinic-app `site/assets`'ın kopyası, `m/moyo.css` yalnız bu sayfaya özel. |
 | `beyaz.css` | Çatı sayfanın beyaz zemin teması (14 Kasım 2026) ve okunurluk düzeltmeleri. |
 | `disa_aktar.py` | Canlıya: `python3 disa_aktar.py <parent-app>/site/moyo` → `index.html` (çatı), `ebeveyn/index.html`, `c/…`. parent-app `site/build-cf.sh site` bunu `dist-site`'a kopyalar (Worker `moyo-site`). |
 | `kompakt.js` | Telefon ve iPad (≤ 1024 px ya da dokunmatik) "Nasıl çalışır": Sekmeler · Kartlar · Liste; varsayılan telefonda Sekmeler, iPad'de Liste (önizlemede seçici, seçim tarayıcıda) |
@@ -18,8 +18,8 @@ Henüz hiçbir siteye girmedi; karar kullanıcıda. Leikki tanıtım sayfası ve
 | `hikaye.js` | Kaydırdıkça dönen anlatım (masaüstünde yapışkan sahne); `data-mobil="liste"` ise telefonda alt alta + bir kez dönerek giriş |
 | `dongu.js` | "Hepsi birlikte": masaüstünde 6 adımlık dönen halka, telefonda yana kaydırılan kartlar + İleri/Geri; alt başlık seçici |
 | `arastirma.md` | Ebeveyn metinleri için benchmark (12 ürün) ve nöropazarlama ilkeleri, kaynaklı; C'nin metinleri buradan |
-| `img/c-*.webp` | Gerçek ekranlar, örnek veri: Leikki Ebeveyn (ilerleme, onay, uzmandan görevler), Leikki Oyun ("Ailen bakıyor" kartı, günün rutinleri), Leikki Mercek (haftalık rutin tablosu, ebeveyn eğitimi) |
-| `img/ikon-*.svg` | Uygulama simgeleri (Leikki M1 mavi, Leikki Mercek / Uzman koyu + gümüş; `favicon-moyo.svg` sekme simgesi); üreteç `python3 ../logo/simge.py <çıktı>`, çıktıdan kopyalanır, elle çizilmez |
+| `img/c-*.webp` | Gerçek ekranlar, örnek veri: Leikki Ebeveyn (ilerleme, onay, uzmandan görevler), Leikki Oyun ("Ailen bakıyor" kartı, günün rutinleri), Leikki Uzman (haftalık rutin tablosu, ebeveyn eğitimi) |
+| `img/ikon-*.svg` | Uygulama simgeleri (Leikki M1 mavi, Leikki Uzman koyu + gümüş; `favicon-moyo.svg` sekme simgesi); üreteç `python3 ../logo/simge.py <çıktı>`, çıktıdan kopyalanır, elle çizilmez |
 | `cekim/` | Ekran çekim betikleri (yollar ilk oturumun geçici klasörüne göre; uyarlayarak kullan) |
 
 Derleme ve yerel kontrol:
@@ -31,7 +31,7 @@ cd tools/cati-sayfa && python3 yap.py && python3 yap_c.py && python3 yap_m.py
 Ekran kaynakları:
 - **Leikki Ebeveyn:** parent-app `preview/build.sh` (çalışma klasörü `PARENTAPP_PREVIEW_WORK`) → `preview/out/app.html`; mağaza çekim düzeni `store/capture/` (`prep.js`). `cekim/odak.js` onay ve ilerleme ekranlarını öğe konumlarına göre kırpar, `cekim/ben.js` "Görevlerin" bölümünü çeker.
 - **Leikki Oyun:** game-app `webgl-preview` dalındaki WebGL derlemesi, yerel sunucu + Playwright (`--use-angle=swiftshader --enable-unsafe-swiftshader`). Deneme kodu A1A1A1, pet Okti. `tools/preview/pack.sh` güncel değil: dal veri dosyasını `.part00/.part01` diye bölüyor, parçalar elle birleştirildi. Oyun yalnız yatay açılıyor; "Yaptım"dan sonra ayrı onay penceresi yok, kart "Ailen bakıyor" olur. Deneme arka ucunda çıkan "Ebeveyn (deneme)" düğmesi görüntüden silindi.
-- **Leikki Mercek:** `bash preview/build.sh` → `preview/out/clinic.html`; `tools/landing-motion/kit.js` `open()` ile veri hazır açılır; 640 px genişlikte, imleç gizli (`#__lm-cursor`) çekim (`cekim/cek.js`, `cekim/egitim.js`).
+- **Leikki Uzman:** `bash preview/build.sh` → `preview/out/clinic.html`; `tools/landing-motion/kit.js` `open()` ile veri hazır açılır; 640 px genişlikte, imleç gizli (`#__lm-cursor`) çekim (`cekim/cek.js`, `cekim/egitim.js`).
 
 Kurallar: `ortak/hukuk/45` (sağlık ve sonuç iddiası yok, belgesiz rakam yok, "ücretsiz"in yanında fiyat + dönem + yenilenme),
 kopyalama yasağı 12 Kasım'da kalktı ama rakip rakamları, yorumları ve bizde olmayan hizmetler kullanılmaz (ortak CLAUDE.md kural 7).
@@ -44,7 +44,7 @@ Görsel inceleme alt ajanda (kural 8).
   (`.sayac`: etkin adım yeşil dolu, geçilen adımın numarası yeşil; Atlassian'ın sekme çubuğu örnek), üst menüde yalnız üç başlık
   (Güvenlik ve Sorular alt bilgide), açık zeminli kutuda sütunlu alt bilgi (`.altb`), dar ekranda menü düğmesi (`menu.js`).
 - **Ürün adı kilitleri:** `inline-moyo-ebeveyn.svg`, `-oyun.svg`, `-uzman.svg` (`tools/logo/gen.py` üretir; Mercek logosuyla aynı kural: kalın "moyo" + ince ad).
-  Aileye dönük sayfalarda uzman ürününün adı **Leikki Uzman**; "Leikki Mercek" yalnız uzman platformunda (kullanıcı kararı 17 Kasım 2026).
+  Uzman ürününün adı her yerde **Leikki Uzman** (Oguz, 28 Aralık 2026; önce uzman platformunda "Mercek" yazıyordu).
 - **Gerçek ekranlar:** `img/moyo-*.webp` (Leikki Ebeveyn, 600×1298), `img/mercek-*.webp` (Mercek paneli 1440×900, `-tel` telefon); çekim betikleri `cek/` (README orada).
 - **Leikki Ebeveyn sayfası (`yap_m.py`):** üstte kilit logo "moyo Ebeveyn", açılış iki sütun (solda başlık, sağda oyun + onay telefonu; telefon oyun
   ekranının sağ panelini örter), açılıştan sonra Nasıl çalışır, ardından Neden Leikki.

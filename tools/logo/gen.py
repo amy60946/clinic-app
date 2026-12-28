@@ -41,14 +41,12 @@ def inline(shapes, title, cls='logo-svg'):
 INKS = {'siyah': '#171717', 'beyaz': '#FFFFFF'}   # 8 Aralık 2026: lacivert yerine uygulamanın yazı rengi (docs/tasarim/tanitim-sayfalari-dil.md)
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 os.makedirs(OUT, exist_ok=True)
-mercek = ince('Mercek')
+uzman = ince('Uzman')
 for k, fg in INKS.items():
     open(OUT + '/leikki-%s.svg' % k, 'w').write(doc([], fg, 'Leikki'))
-    open(OUT + '/leikki-mercek-%s.svg' % k, 'w').write(doc([mercek], fg, 'Leikki Mercek'))
-open(OUT + '/inline-leikki-mercek.svg', 'w').write(inline([mercek], 'Leikki Mercek'))
+    open(OUT + '/leikki-uzman-%s.svg' % k, 'w').write(doc([uzman], fg, 'Leikki Uzman'))
 open(OUT + '/inline-leikki.svg', 'w').write(inline([], 'Leikki'))
-# Ürün kilitleri (kullanıcı isteği 17 Kasım 2026): tanıtım sayfalarında "leikki Ebeveyn / Oyun / Uzman", Mercek kilidiyle aynı kural.
-# Aileye dönük yerlerde uzman ürününün adı "Moyo Uzman"; "Mercek" adı yalnız uzman platformunda (ortak durumlar.md 5B).
+# Ürün kilitleri (kullanıcı isteği 17 Kasım 2026): tanıtım sayfalarında "leikki Ebeveyn / Oyun / Uzman". Uzman ürününün adı her yerde Leikki Uzman (Oguz, 28 Aralık 2026).
 for ek in ('Ebeveyn', 'Oyun', 'Uzman'):
     open(OUT + '/inline-leikki-%s.svg' % ek.lower(), 'w').write(inline([ince(ek)], 'Leikki ' + ek))
 print(json.dumps({'X': X, 'word_w_xh': word_right / X, 'top': WB[1] / X, 'bottom': WB[3] / X}))

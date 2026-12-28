@@ -17,7 +17,7 @@
 | 3 | **Uzmanınızı dahil edin:** İzninizle, zaten çalıştığınız uzman seanslar arasındaki günleri de görür. |
 | Leikki Ebeveyn | Etiket: Leikki Ebeveyn · telefonunuzda. Başlık: **Her gün aynı saatte, aynı sırayla.** Metin: Sabah, akşam ve okul hazırlığı rutinini yaşa uygun hazır listelerden bir kez kurarsınız; her gün çocuğunuzun oyununa gelir. Gün içinde ona destek olur, zorlandığı anları kısa bir davranış kaydıyla not eder, günü, haftayı ve ayı tek yerden görürsünüz. |
 | Leikki Oyun | Etiket: Leikki Oyun · çocuğunuzun tabletinde. Başlık: **Hatırlatma oyundan gelir, onay sizden.** Metin: Çocuğunuz bugünkü rutinini oyunda adım adım görür; dostu Okti ona eşlik eder. Reklam, satın alma ve çocuk hesabı yok. Liste: (1) Çocuğunuz işi bitirince oyunda "Yaptım"a dokunur. (2) Telefonunuza bildirim gelir: "Nazlı, 'Diş fırçalama'yı bitirdi." Tek dokunuşla onaylarsınız. (3) Onayınızla çocuğunuz İnci toplar, Okti büyür; İncileri sizin belirlediğiniz ödüllerle değiştirebilir. |
-| Leikki Mercek | Etiket: Leikki Mercek · uzmanınızın panelinde. Başlık: **Zaten çalıştığınız uzman, seanslar arasını da görsün.** Metin: Uzmanınız davet gönderir, siz onaylarsınız; o andan sonra evdeki rutinleri, davranış kayıtlarını ve eğitimdeki ilerlemeyi görür, bir sonraki seansa bu kayıtlarla hazırlanır. Paylaşımı istediğiniz an durdurursunuz; Leikki size uzman önermez. |
+| Leikki Uzman | Etiket: Leikki Uzman · uzmanınızın panelinde. Başlık: **Zaten çalıştığınız uzman, seanslar arasını da görsün.** Metin: Uzmanınız davet gönderir, siz onaylarsınız; o andan sonra evdeki rutinleri, davranış kayıtlarını ve eğitimdeki ilerlemeyi görür, bir sonraki seansa bu kayıtlarla hazırlanır. Paylaşımı istediğiniz an durdurursunuz; Leikki size uzman önermez. |
 | Hepsi birlikte | Başlık: **Uzmanın önerisi, yarının rutini.** Adımlar: Uzmanınız eğitim gönderir, rutin önerir. → Siz eğitimi okur, rutini eklersiniz. → Çocuğunuz oyunda yapar, "Yaptım"a dokunur. → Siz onaylar, zorlanılan anı kaydedersiniz. → Uzmanınız evdeki haftayı görür, seansa hazırlanır. → Eklediğiniz yeni öneri ertesi gün oyunda. Kapanış: **Böylece seansta konuşulan seansta kalmaz; eklediğiniz her öneri ertesi gün evde, oyunda devam eder.** |
 
 İlk beş ilke (ayrıntı §4): (1) okuma kolaylığı (kısa, tanıdık Türkçe; "ekosistem" yok), (2) somut sahne ve görsel (sonucu değil süreci gösterir), (3) ikinci kişi, şimdiki zaman, süreç canlandırma ("siz kurarsınız, çocuğunuz yapar"), (4) korku ve kayıp yerine güvence ve yapabilirlik, (5) kontrol sizde ve tek cümlelik "neden".
@@ -161,7 +161,7 @@
 
 ### (e) Moyo Mercek adımı
 
-- ★ **A** · Etiket: **Leikki Mercek · uzmanınızın panelinde** · Başlık: **"Zaten çalıştığınız uzman, seanslar arasını da görsün."**
+- ★ **A** · Etiket: **Leikki Uzman · uzmanınızın panelinde** · Başlık: **"Zaten çalıştığınız uzman, seanslar arasını da görsün."**
   Metin: "Uzmanınız davet gönderir, siz onaylarsınız; o andan sonra evdeki rutinleri, davranış kayıtlarını ve eğitimdeki ilerlemeyi görür, bir sonraki seansa bu kayıtlarla hazırlanır. Paylaşımı istediğiniz an durdurursunuz; Leikki size uzman önermez."
   Gerekçe: "zaten çalıştığınız" eşleştirme beklentisini baştan keser (§6.1); rıza ve geri alma aynı yerde; akış gerçek (`akislar.md` 10–13: davet uzmandan, onay aileden).
 - **B** · Etiket aynı · Başlık: **"Seans biter, hafta devam eder. Uzmanınız ikisini de görsün."**

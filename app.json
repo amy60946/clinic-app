@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Leikki Mercek",
+    "name": "Leikki Uzman",
     "slug": "clinicapp",
     "owner": "amy60946",
     "scheme": "clinicapp",
@@ -18,7 +18,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "tr",
-        "CFBundleName": "Leikki Mercek"
+        "CFBundleName": "Leikki Uzman"
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
