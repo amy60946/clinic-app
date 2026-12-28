@@ -14,6 +14,7 @@ import { track } from '../lib/track';
 import { within } from '../lib/serial';
 import { useLive } from '../lib/useLive';
 import { Cta, Input, LinkText, Notice, Second } from '../components/ui';
+import { UnderLock } from '../components/KeyboardSpace';
 import TopLayer from '../components/TopLayer';
 import { CodeInput } from './MfaScreens';
 import { Layout } from './AuthScreens';
@@ -98,8 +99,9 @@ export default function LockGate({ children }: { children: React.ReactNode }) {
   return (
     <View style={{ flex: 1 }} onStartShouldSetResponderCapture={Platform.OS === 'web' ? undefined : active}
       onMoveShouldSetResponderCapture={Platform.OS === 'web' ? undefined : active} {...typing}>
-      <View style={{ flex: 1 }} accessibilityElementsHidden={locked} importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}>
-        {children}
+      {/* collapsable={false}: kilit gelince bu kutu yeniden kurulmasın; Android'de içindeki açık pencere kapanıp kilidin üstünde açılıyordu */}
+      <View collapsable={false} style={{ flex: 1 }} accessibilityElementsHidden={locked} importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}>
+        <UnderLock.Provider value={locked}>{children}</UnderLock.Provider>
       </View>
       {locked && <TopLayer><LockScreen onOpen={unlock} onSignOut={signOut} /></TopLayer>}
     </View>
