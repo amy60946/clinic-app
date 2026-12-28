@@ -442,7 +442,9 @@ SON = {'/': '2026-12-24', '/ebeveyn/': '2026-12-24', '/sablonlar/': '2026-12-24'
 open('k-sitemap.xml', 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{KOK}{y}</loc><lastmod>{SON.get(y, LASTMOD)}</lastmod></url>\n' for y in yollar) + '</urlset>\n')
-open('k-robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\n\nSitemap: {KOK}/sitemap.xml\n')
+open('k-robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\n\nSitemap: {KOK}/sitemap.xml\n'
+    # uzman sitesi ana sitenin altında (leikki.com.tr/uzman): kendi haritası, robots.txt ana sitenin (adres derlemede çevrilir)
+    'Sitemap: https://mercek.moyoapp.com.tr/sitemap.xml\n')
 
 for ad, s in (('hakkimizda', H), ('guven', G)):
     assert len(s['aciklama']) <= 155, f'{ad}: açıklama {len(s["aciklama"])} karakter'

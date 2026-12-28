@@ -1,7 +1,7 @@
 // Adres kapısı (ad geçişi, 28 Aralık 2026; parent-app tools/ci/check-addresses.mjs ile aynı kural): src/lib/adresler.ts'teki
 // adresler açık değilse derleme başlamadan durur. Yoksa uygulama ve siteler var olmayan bir adrese gönderir.
 //   node tools/ci/adres-kapisi.mjs          telefon derlemesi: uzman adresi ve bağlantı dosyaları (Apple / Google yönlendirme izlemez)
-//   node tools/ci/adres-kapisi.mjs --alan   site yayını: yalnız alan adları yanıt veriyor mu (kilit sayfası da yanıttır)
+//   node tools/ci/adres-kapisi.mjs --alan   site yayını: yalnız adresler yanıt veriyor mu (kilit sayfası ve 404 de yanıttır)
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 

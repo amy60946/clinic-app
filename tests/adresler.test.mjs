@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ADRES, ESKI } from '../src/lib/adresler.ts';
 import { AUTH_WEB_URL } from '../src/lib/authLink.ts';
@@ -16,10 +17,10 @@ test('derleme betikleri uygulamayla aynı adresleri okur', () => {
 });
 
 test('site adresleri tek geçişte çevrilir; e-posta alan adı ayrı', () => {
-  const yeni = { ESKI, ADRES: { site: 'yeni.test', mercek: 'm.yeni.test', uzman: 'u.yeni.test', ebeveyn: 'e.yeni.test', eposta: 'posta.test' } };
+  const yeni = { ESKI, ADRES: { site: 'yeni.test', mercek: 'yeni.test/uzman', uzman: 'u.yeni.test', ebeveyn: 'e.yeni.test', eposta: 'posta.test' } };
   assert.equal(cevir('https://mercek.moyoapp.com.tr/a https://uzman.moyoapp.com.tr/?kayit //moyoapp.com.tr/ www.moyoapp.com.tr domain=.moyoapp.com.tr destek@moyoapp.com.tr', yeni),
-    'https://m.yeni.test/a https://u.yeni.test/?kayit //yeni.test/ www.yeni.test domain=.yeni.test destek@posta.test');
-  assert.equal(cevir('/^(www\\.|mercek\\.)?leikki/', yeni), '/^(www\\.|(?:mercek|m)\\.)?leikki/'); // site betiklerindeki alan adı denetimi
+    'https://yeni.test/uzman/a https://u.yeni.test/?kayit //yeni.test/ www.yeni.test domain=.yeni.test destek@posta.test');
+  assert.equal(cevir('/^(www\\.|mercek\\.)?leikki/', yeni), '/^(www\\.|mercek\\.)?leikki/'); // site betiklerindeki denetim aynı kalır
   assert.equal(cevir('https://moyoapp.com.tr/', { ADRES: ESKI, ESKI }), 'https://moyoapp.com.tr/');
 });
 
@@ -59,7 +60,32 @@ test('site betikleri iki alan adında da çalışır', () => {
   for (const f of ['olcum.js', 'cerez.js']) {
     const s = readFileSync(new URL(`../site/assets/${f}`, import.meta.url), 'utf8');
     const SITE = new RegExp(s.match(/var SITE = \/(.+)\/;/)[1]);
-    for (const h of ['moyoapp.com.tr', 'www.moyoapp.com.tr', 'mercek.moyoapp.com.tr', ADRES.site, `www.${ADRES.site}`, ADRES.mercek]) assert.ok(SITE.test(h), `${f} ${h}`);
+    for (const h of ['moyoapp.com.tr', 'www.moyoapp.com.tr', 'mercek.moyoapp.com.tr', ADRES.site, `www.${ADRES.site}`]) assert.ok(SITE.test(h), `${f} ${h}`);
     for (const h of ['uzman.leikki.com.tr', 'moyoapp.com.tr.ornek.com', 'localhost']) assert.ok(!SITE.test(h), `${f} ${h}`);
   }
+});
+
+// Uzman sitesi ana sitenin altında (leikki.com.tr/uzman): ölçüm betiği iki siteyi yoldan ayırır (ortak site-beacon siteOf ile aynı)
+const olcum = (adres, { ref = '', tikla = [] } = {}) => {
+  const giden = [], l = new URL(adres);
+  let dinle;
+  const window = { location: l, innerWidth: 390, navigator: { sendBeacon: (_, b) => giden.push(JSON.parse(b)) } };
+  const document = { referrer: ref, addEventListener: (_, f) => { dinle = f; }, dispatchEvent() {} };
+  runInNewContext(readFileSync(new URL('../site/assets/olcum.js', import.meta.url), 'utf8'), { window, document, URL, URLSearchParams, CustomEvent: class {} });
+  for (const h of tikla) dinle({ target: { closest: () => ({ getAttribute: () => h }) } });
+  return { yol: giden[0]?.p, giris: giden.find((x) => x.k === 'entry')?.r, dugme: giden.filter((x) => x.k === 'cta').map((x) => x.n) };
+};
+test('ölçüm: uzman sitesi yoldan tanınır, önceki adresi aynı sayılır', () => {
+  const T = ['/uzman/fiyat', 'https://leikki.com.tr/uzman/', 'https://leikki.com.tr/', 'https://leikki.com.tr/ebeveyn/', 'https://uzman.leikki.com.tr/?kayit', '#sss', 'https://ornek.com/uzman/'];
+  // uzman sitesinin içinde: kendi sayfaları düğme değil, ana siteye geçiş düğme
+  assert.deepEqual(olcum('https://leikki.com.tr/uzman/guvenlik', { ref: 'https://leikki.com.tr/uzman/', tikla: T }),
+    { yol: '/uzman/guvenlik', giris: undefined, dugme: ['moyo', 'ebeveyn', 'mercek-kayit'] });
+  // ana siteden uzman sitesine geçiş: düğme + giriş
+  assert.deepEqual(olcum('https://leikki.com.tr/blog/', { ref: 'https://leikki.com.tr/', tikla: T }), { yol: '/blog/', giris: undefined, dugme: ['mercek', 'mercek', 'mercek-kayit'] });
+  assert.equal(olcum('https://leikki.com.tr/uzman/', { ref: 'https://leikki.com.tr/blog/' }).giris, 'leikki.com.tr');
+  assert.equal(olcum('https://leikki.com.tr/', { ref: 'https://leikki.com.tr/uzman/' }).giris, 'leikki.com.tr');
+  // önceki adres: /fiyat ve /uzman/fiyat aynı sayfa
+  for (const y of ['fiyat', 'uzman/fiyat']) assert.equal(olcum(`https://mercek.moyoapp.com.tr/${y}`).yol, '/fiyat');
+  assert.equal(olcum('https://mercek.moyoapp.com.tr/').giris, '');
+  assert.deepEqual(olcum('https://uzmanlar.leikki.com.tr/uzman/'), { yol: undefined, giris: undefined, dugme: [] });
 });

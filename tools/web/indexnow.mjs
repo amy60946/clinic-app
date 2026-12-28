@@ -8,6 +8,7 @@
 // Canlı sitemap'teki sayfaların başlığını, açıklamasını ve yazısını son bildirimdekiyle karşılaştırır; yalnız eklenen, değişen
 // ve silinen adresler gider. İlk çalıştırma yalnız başlangıç kaydını alır, hiçbir şey bildirmez: IndexNow, kurulumdan önceki
 // değişikliklerin bildirilmemesini ister (https://www.indexnow.org/faq). Kayıt bu bilgisayarda: ~/.moyo-indexnow/<alan adı>.json.
+// Uzman sitesi ana sitenin altında ayrı çalıştırılır (https://alan.adi/uzman): kendi anahtarı, haritası ve kaydı var.
 // Anahtar gizli değildir: aynı adlı dosya sitenin kökünde herkese açıktır. Bu dosya clinic-app ve parent-app'te aynıdır.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -33,7 +34,7 @@ export function fark(once, simdi) {
 
 // getir: fetch (testte sahte). once null: başlangıç kaydı yok. Dönen kayıt yazılır; bildirimde yalnız bildirim kabul edilince (200 / 202) döner.
 export async function calistir({ site, anahtar, once, gonder, getir = fetch, yaz = console.log }) {
-  if (!/^https:\/\/[^/]+$/.test(site)) throw new Error('Site adresi https://alan.adi biçiminde olmalı.');
+  if (!/^https:\/\/[^/]+(\/[a-z0-9-]+)?$/.test(site)) throw new Error('Site adresi https://alan.adi ya da https://alan.adi/klasör biçiminde olmalı.');
   if (!/^[A-Za-z0-9-]{8,128}$/.test(anahtar)) throw new Error('Anahtar 8-128 harf, rakam ya da tire olmalı.');
   const al = (u) => getir(u, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(20000) });
   const k = await al(`${site}/${anahtar}.txt`);
@@ -75,7 +76,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     if (!site || !dosya) throw new Error('Kullanım: node tools/web/indexnow.mjs https://alan.adi yol/<anahtar>.txt [--gonder]');
     const anahtar = basename(dosya, '.txt');
     if (readFileSync(dosya, 'utf8').trim() !== anahtar) throw new Error('Anahtar dosyasının içi adıyla aynı olmalı.');
-    const klasor = join(homedir(), '.moyo-indexnow'), kayit = join(klasor, `${new URL(site).host}.json`);
+    const klasor = join(homedir(), '.moyo-indexnow'), kayit = join(klasor, `${site.replace(/^https:\/\//, '').replace('/', '_')}.json`);
     let once = null;
     try { once = JSON.parse(readFileSync(kayit, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     const yeni = await calistir({ site, anahtar, once, gonder });
