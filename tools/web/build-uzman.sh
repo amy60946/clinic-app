@@ -5,6 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/dist-uzman"
+# Yeni adresler açılmadan ana dalın Cloudflare yayını ilerlemez: derleme durur, yayındaki sürüm kalır (ad geçişi)
+if [ "${WORKERS_CI:-}" = 1 ] && [ "${WORKERS_CI_BRANCH:-}" = main ]; then node "$ROOT/tools/ci/adres-kapisi.mjs" --alan; fi
 : "${EXPO_PUBLIC_SUPABASE_URL:?EXPO_PUBLIC_SUPABASE_URL derleme değişkeni yok}"
 : "${EXPO_PUBLIC_SUPABASE_KEY:?EXPO_PUBLIC_SUPABASE_KEY derleme değişkeni yok (publishable anahtar)}"
 # gizli anahtar asla web paketine girmez

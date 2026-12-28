@@ -55,6 +55,7 @@ jobs:
           if [ -n "$miss" ]; then echo "::error::Eksik secret:$miss (docs/TESTFLIGHT.md)"; exit 1; fi
           # Gizli anahtar asla: sb_secret_ ve eski service_role JWT'si (tools/ci/check-public-key.mjs; yalnız anon JWT kabul)
           node tools/ci/check-public-key.mjs SUPABASE_PUBLISHABLE_KEY
+          node tools/ci/adres-kapisi.mjs   # yeni adresler açık değilse uygulama derlenmez
           case "$REVENUECAT_IOS_KEY" in
             "") echo "::warning::EXPO_PUBLIC_REVENUECAT_IOS_KEY yok: bu derlemede App Store üyeliği kapalı." ;;
             appl_*) echo "RevenueCat iOS anahtarı var." ;;

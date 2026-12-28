@@ -6,9 +6,10 @@
 (function () {
   'use strict';
   var URL_ = 'https://uhelhxqgpcjemadhsifx.supabase.co/functions/v1/site-beacon';
-  var HOSTS = ['moyoapp.com.tr', 'www.moyoapp.com.tr', 'mercek.moyoapp.com.tr'];
+  // Ad geçişinde aynı dosya iki alan adında da çalışır; eski adres kapanana kadar ikisi de kalır
+  var SITE = /^(www\.|mercek\.)?(moyoapp|leikki)\.com\.tr$/;
   var nav = window.navigator, loc = window.location;
-  if (HOSTS.indexOf(loc.hostname) < 0) return;
+  if (!SITE.test(loc.hostname)) return;
   // Gönderim kapalıysa da düğme olayı yayınlanır: cerez.js onay verilmişse Google Analytics / Meta'ya iletir
   var off = !nav.sendBeacon || nav.webdriver || nav.doNotTrack === '1' || window.doNotTrack === '1' || nav.globalPrivacyControl === true;
   var path = loc.pathname.toLowerCase().replace(/\/index\.html$/, '/').replace(/\.html$/, '');
@@ -42,10 +43,10 @@
     if (u.protocol === 'mailto:') return 'eposta';
     if (h === 'apps.apple.com') return 'appstore';
     if (h === 'play.google.com') return 'googleplay';
-    if (h === 'uzman.moyoapp.com.tr') return u.search.indexOf('kayit') >= 0 ? 'mercek-kayit' : u.search.indexOf('kod') >= 0 ? 'mercek-kod' : 'mercek-giris';
+    if (/^uzman\.(moyoapp|leikki)\.com\.tr$/.test(h)) return u.search.indexOf('kayit') >= 0 ? 'mercek-kayit' : u.search.indexOf('kod') >= 0 ? 'mercek-kod' : 'mercek-giris';
     if (h === loc.hostname) return '';
-    if (h === 'mercek.moyoapp.com.tr') return 'mercek';
-    if (h === 'moyoapp.com.tr' || h === 'www.moyoapp.com.tr') return /^\/ebeveyn/.test(u.pathname) ? 'ebeveyn' : 'moyo';
+    if (SITE.test(h) && /^mercek\./.test(h)) return 'mercek';
+    if (SITE.test(h)) return /^\/ebeveyn/.test(u.pathname) ? 'ebeveyn' : 'moyo';
     return '';
   }
   document.addEventListener('click', function (e) {

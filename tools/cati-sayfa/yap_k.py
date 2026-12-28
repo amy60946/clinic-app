@@ -395,7 +395,7 @@ def md_html(md):
             out.append('<ul class="k-liste">' + ''.join(f'<li>{satir_ici(x)}</li>' for x in liste) + '</ul>'); liste.clear()
         if tablo:
             bas_, *govde = [[h.strip() for h in r.strip('|').split('|')] for r in tablo if not set(r.replace('|', '').strip()) <= set('-: ')]
-            out.append('<div class="k-tablo"><table><thead><tr>' + ''.join(f'<th>{satir_ici(h)}</th>' for h in bas_) + '</tr></thead><tbody>'
+            out.append('<div class="k-tablo" tabindex="0" role="region" aria-label="Çerez tablosu"><table><thead><tr>' + ''.join(f'<th>{satir_ici(h)}</th>' for h in bas_) + '</tr></thead><tbody>'
                        + ''.join('<tr>' + ''.join(f'<td>{satir_ici(h)}</td>' for h in r) + '</tr>' for r in govde) + '</tbody></table></div>'); tablo.clear()
     for ln in md.splitlines():
         if ln.startswith('<!--') or not ln.strip():

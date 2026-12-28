@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ADRES, ESKI } from '../src/lib/adresler.ts';
 import { AUTH_WEB_URL } from '../src/lib/authLink.ts';
+import { alanlar, baglantilar } from '../tools/ci/adres-kapisi.mjs';
 import { cevir, adDili } from '../tools/web/adres.mjs';
 
 const require = createRequire(import.meta.url);
@@ -41,5 +42,23 @@ test('uygulama kodunda sabit adres ve eski ad kalmaz', () => {
     if (!/\.(ts|tsx|json)$/.test(f) || f.endsWith('adresler.ts')) continue;
     const s = readFileSync(new URL(f, kok), 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).map((l) => l.replace(/\s\/\/ .*$/, '')).join('\n');
     assert.doesNotMatch(s, /moyoapp|\bMoyo\b/, f);
+  }
+});
+
+test('adres kapısı: adres açık değilse ya da bağlantı dosyası yoksa durur', async () => {
+  const yanit = (status, govde = '') => ({ status, text: async () => govde });
+  assert.deepEqual(await alanlar(async () => yanit(302)), []);
+  assert.equal((await alanlar(async () => { throw new Error('ad çözülmedi'); })).length, 3);
+  assert.deepEqual(await baglantilar(async () => yanit(200, 'com.clinicapp.uzman')), []);
+  assert.equal((await baglantilar(async (u) => (u.includes('.well-known') ? yanit(302) : yanit(200)))).length, 2);
+  assert.equal((await baglantilar(async () => yanit(200, 'başka uygulama'))).length, 2);
+});
+
+test('site betikleri iki alan adında da çalışır', () => {
+  for (const f of ['olcum.js', 'cerez.js']) {
+    const s = readFileSync(new URL(`../site/assets/${f}`, import.meta.url), 'utf8');
+    const SITE = new RegExp(s.match(/var SITE = \/(.+)\/;/)[1]);
+    for (const h of ['moyoapp.com.tr', 'www.moyoapp.com.tr', 'mercek.moyoapp.com.tr', ADRES.site, `www.${ADRES.site}`, ADRES.mercek]) assert.ok(SITE.test(h), `${f} ${h}`);
+    for (const h of ['uzman.leikki.com.tr', 'moyoapp.com.tr.ornek.com', 'localhost']) assert.ok(!SITE.test(h), `${f} ${h}`);
   }
 });

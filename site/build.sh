@@ -5,6 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/dist-mercek"
+# Yeni adresler açılmadan ana dalın Cloudflare yayını ilerlemez: derleme durur, yayındaki sürüm kalır (ad geçişi)
+if [ "${WORKERS_CI:-}" = 1 ] && [ "${WORKERS_CI_BRANCH:-}" = main ]; then node "$ROOT/tools/ci/adres-kapisi.mjs" --alan; fi
 rm -rf "$OUT" && mkdir -p "$OUT"
 for f in index.html fiyat.html guvenlik.html ev-programi.html ozel-egitim.html sitemap.xml robots.txt; do cp "$ROOT/site/$f" "$OUT/$f"; done
 cp "$ROOT/site/c467b6a82ca4867214e53398dc39bd31.txt" "$OUT/"   # IndexNow anahtarı (herkese açık); bildirim: tools/web/indexnow.mjs

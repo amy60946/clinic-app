@@ -46,6 +46,7 @@ jobs:
         run: |
           [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::Eksik secret: SUPABASE_PUBLISHABLE_KEY"; exit 1; }
           node tools/ci/check-public-key.mjs SUPABASE_PUBLISHABLE_KEY
+          node tools/ci/adres-kapisi.mjs   # yeni adresler açık değilse uygulama derlenmez
           case "$REVENUECAT_ANDROID_KEY" in
             "") echo "::notice::EXPO_PUBLIC_REVENUECAT_ANDROID_KEY yok: satın alma bu derlemede kapalı." ;;
             goog_*) echo "RevenueCat Android anahtarı var." ;;

@@ -9,17 +9,19 @@
   'use strict';
   var GA = '__GA_ID__', META = '__META_ID__';
   var POLITIKA = 'https://moyoapp.com.tr/cerez-politikasi/';
-  var HOSTS = ['moyoapp.com.tr', 'www.moyoapp.com.tr', 'mercek.moyoapp.com.tr'];
   var loc = window.location, d = document;
+  // Ad geçişinde aynı dosya iki alan adında da çalışır; eski adres kapanana kadar ikisi de kalır
+  var SITE = /^(www\.|mercek\.)?(moyoapp|leikki)\.com\.tr$/;
+  var KOK = '; domain=.' + loc.hostname.replace(/^(www|mercek)\./, '');
   if (!/^G-[A-Z0-9]{4,}$/.test(GA)) GA = '';
   if (!/^[0-9]{6,20}$/.test(META)) META = '';
   // Araç kümesi değişince yeniden sor. Politika önemli ölçüde değişirse temel sürümü artır.
   var SURUM = '1' + (GA ? 'g' : '') + (META ? 'm' : '');
   var path = loc.pathname.toLowerCase();
   if (/^\/(davet|d)(\/|$)/.test(path)) return;
-  var canli = HOSTS.indexOf(loc.hostname) >= 0;
+  var canli = SITE.test(loc.hostname);
   // Meta pikseli yalnız bu sayfalarda: iki ana sayfa, Moyo Ebeveyn, Mercek fiyat
-  var META_SAYFA = loc.hostname === 'mercek.moyoapp.com.tr' ? /^\/(fiyat(\.html)?)?$/ : /^\/(ebeveyn\/)?(index\.html)?$/;
+  var META_SAYFA = /^mercek\./.test(loc.hostname) ? /^\/(fiyat(\.html)?)?$/ : /^\/(ebeveyn\/)?(index\.html)?$/;
   var metaBurada = META && META_SAYFA.test(path);
 
   // ---------- tercih ----------
@@ -33,14 +35,14 @@
   }
   function yaz(a, p) {
     var deger = [SURUM, a ? 1 : 0, p ? 1 : 0, Math.floor(Date.now() / 864e5)].join('.');
-    var alan = canli ? '; domain=.moyoapp.com.tr' : '';
+    var alan = canli ? KOK : '';
     d.cookie = 'moyo_cerez=' + deger + '; max-age=' + 31536000 + '; path=/; SameSite=Lax' + (loc.protocol === 'https:' ? '; Secure' : '') + alan;
   }
   function sil(desen) {
     d.cookie.split(';').forEach(function (c) {
       var ad = c.split('=')[0].trim();
       if (!desen.test(ad)) return;
-      ['', '; domain=' + loc.hostname, '; domain=.moyoapp.com.tr'].forEach(function (a) {
+      ['', '; domain=' + loc.hostname, KOK].forEach(function (a) {
         d.cookie = ad + '=; max-age=0; path=/' + a;
       });
     });
