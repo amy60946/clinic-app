@@ -11,12 +11,13 @@ import { loadSentReports } from './reportShare';
 import { trendWindow, type TrendInput, type TTask, type TEvent, type TBehavior, type TIncident, type TSession } from './trendCore';
 import type { PrepExtra } from './prepCore';
 import { sampleTrendInput, sampleTargets } from './trendSample';
-import { fetchCached, peekCached, refreshCached } from './cacheCore';
+import { fetchCached, peekCached, refreshCached, staleCached } from './cacheCore';
 import { fetchAll } from './fetchAll';
 
 const TASK_COLS = 'id, title, emoji, skill, start_date, end_date, recurring, repeat_kind, repeat_days, reminder, requires_review';
 const missing = (e: { code?: string } | null) => !!e && ['42703', 'PGRST204', 'PGRST200', '42P01', 'PGRST205'].includes(e.code ?? '');
 
+const COMP_COLS = 'task_id, date, status, child_done_at, reviewed_at, decline_reason, parent_note';
 export type TrendSource = Omit<TrendInput, 'today' | 'weeks' | 'child' | 'strategyBehavior'>;
 
 // Tablo sunucuda yoksa o kısım boştur; okunamayan veri ise hatadır (boş sayılırsa rapor "kayıt yok" der, aileye öyle giderdi).
@@ -30,8 +31,11 @@ export async function loadTrendSource(linkId: string, childId: string, today: st
   const from = addDays(trendWindow(today, 26).start, -28);   // R2'nin önceki dönemi için biraz daha geri
   const tasksQ = (cols: string) => supabase.from('task_assignments').select(`tasks(${cols})`).eq('child_id', childId);
   // Sayfa sayfa (fetchAll): 30 haftada 1000 satırı aşan çocukta tek istek raporu sessizce eksik bırakıyordu
-  const compQ = fetchAll((a, b) => supabase.from('completions').select('task_id, date, status, child_done_at, reviewed_at, decline_reason, parent_note')
+  const compRows = (cols: string) => fetchAll((a, b) => supabase.from('completions').select(cols)
     .eq('child_id', childId).gte('date', from).order('date').order('task_id').range(a, b));
+  // motivation: rutin analizi 12 haftaya bakar, danışan verisi daha kısadır; sütun sunucuda yoksa onsuz (clinic.ts ile aynı)
+  const compQ = compRows(`${COMP_COLS}, motivation`)
+    .then((r) => (r.error && ['42703', 'PGRST204'].includes((r.error as { code?: string }).code ?? '') ? compRows(COMP_COLS) : r));
   const evQ = fetchAll((a, b) => supabase.from('completion_events').select('task_id, day, event, actor, old_status, at')
     .eq('child_id', childId).gte('day', from).order('id').range(a, b));
   const [behaviors, incidents, tasksR, comps, events, sessions, phases, noneDays, targets] = await Promise.all([
@@ -81,6 +85,8 @@ export function peekTrendSource(linkId: string, today: string, abc: TrendInput['
   const s = peekCached<TrendSource>(trendKey(linkId, today));
   return s ? { ...s, abc } : undefined;
 }
+// Elle yenilemede ya da aile karar verince: iki dakikalık bellek beklenmez, eldeki veri yenisi gelene dek ekranda kalır
+export const staleTrendSource = (linkId: string) => staleCached(`trend:${linkId}|`);
 // Danışan sayfası açılırken, danışan verisiyle aynı anda (sonucu bellekte bekler)
 export function prefetchTrendSource(linkId: string, childId: string, today: string) {
   getTrendSource(linkId, childId, today, []).catch(() => { /* ekran okurken yeniden denenir */ });

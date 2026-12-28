@@ -15,6 +15,7 @@ import { useWorkspace } from '../lib/workspace';
 import { useNotifications } from '../lib/notificationsContext';
 import { track } from '../lib/track';
 import { errorText } from '../lib/errors';
+import { useOnce } from '../lib/once';
 
 export const PERSONAL_LABEL = 'Bireysel hesap';
 export const TEAM_LABEL = 'Ekip hesabı';
@@ -115,9 +116,10 @@ export function TeamRequestsCard({ me, reloadKey, onAccepted }: { me: ClinicianM
   const [list, setList] = useState<MyRequest[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const { items, markRead } = useNotifications();
+  const once = useOnce();
   useEffect(() => { if (me.requests) myTeamRequests().then(setList).catch(() => setList([])); else setList([]); }, [me.requests, reloadKey]);
   if (!list.length) return null;
-  const answer = async (r: MyRequest, accept: boolean) => {
+  const answer = (r: MyRequest, accept: boolean) => once(r.id, async () => {
     setBusy(r.id);
     try {
       const out = await respondTeamRequest(r.id, accept);
@@ -129,7 +131,7 @@ export function TeamRequestsCard({ me, reloadKey, onAccepted }: { me: ClinicianM
       if (seen.length) markRead(seen);
       if (accept && out.status === 'accepted') onAccepted(r);
     } catch (e) { Alert.alert('Yanıtlanamadı', errorText(e)); } finally { setBusy(null); }
-  };
+  });
   return (
     <View style={{ gap: 8, marginTop: 12 }}>
       {list.map((r) => (
@@ -148,7 +150,7 @@ export function TeamRequestsCard({ me, reloadKey, onAccepted }: { me: ClinicianM
               style={({ pressed }) => [styles.primary, (pressed || busy === r.id) && { opacity: 0.8 }]}>
               {busy === r.id ? <ActivityIndicator color={colors.onInk} size="small" /> : <Text style={styles.primaryText}>Kabul et</Text>}
             </Pressable>
-            <SmallButton label="Reddet" onPress={() => answer(r, false)} />
+            <SmallButton label="Reddet" busy={busy === r.id} onPress={() => answer(r, false)} />
           </View>
         </Card>
       ))}

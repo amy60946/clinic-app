@@ -67,12 +67,15 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
     [c[i], c[j]] = [c[j], c[i]];
     return c;
   });
+  // Güncel adımlar döner (alandan çıkmadan kaydedilince yazılan saat de gitsin); saat geçersizse null
   const saveTime = () => {
-    if (!timeEdit) return;
+    if (!timeEdit) return items;
     const v = timeEdit.text.trim() ? normalizeTime(timeEdit.text) : '';
-    if (v === null) return Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.');
-    setItems((l) => l.map((x, k) => (k === timeEdit.i ? { ...x, time: v || undefined } : x)));
+    if (v === null) { Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.'); return null; }
+    const next = items.map((x, k) => (k === timeEdit.i ? { ...x, time: v || undefined } : x));
+    setItems(next);
     setTimeEdit(null);
+    return next;
   };
   const toggleDay = (i: number, d: number) => setItems((l) => l.map((x, k) => {
     if (k !== i) return x;
@@ -82,12 +85,13 @@ function Body({ me, editing, teamSize, onClose, onSaved }: {
   }));
 
   const save = async () => {
-    if (timeEdit) saveTime();
+    const list = saveTime();
+    if (!list) return;
     if (!title.trim()) return Alert.alert('Rutine bir ad ver.');
     if (!items.length) return Alert.alert('En az bir adım ekle.');
     setBusy(true);
     try {
-      const clean = items.map((x) => ({ ...x, ...(repeat === 'weekly' ? { days: x.days?.length ? x.days : [1] } : { days: undefined }) }))
+      const clean = list.map((x) => ({ ...x, ...(repeat === 'weekly' ? { days: x.days?.length ? x.days : [1] } : { days: undefined }) }))
         .map(({ days, time, ...x }) => ({ ...x, ...(time ? { time } : {}), ...(days ? { days } : {}) }));
       await saveOwnRoutine(me, { title, icon, repeat, ages, shared, items: clean }, editing?.id);
       track(editing ? 'routine.own_update' : 'routine.own_create', { n: clean.length });

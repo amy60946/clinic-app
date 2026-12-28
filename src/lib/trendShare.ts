@@ -2,7 +2,7 @@
 // "Aile için yorum · taslak" kutusunun Aşama 1 taslağı (kural tabanlı, sağlayıcı yok) ve aile yorumunun sayı ve dil
 // denetimi. Saf işlevler; sınırlar ve kırpma report.ts'ten (fitContent, sunucunun report_content_check'i).
 import { familyShort, stepWhole, type TrendReport } from './trendCore.ts';
-import { fitContent, clip, type ReportContent, type ReportSection, type SeriesSection } from './report.ts';
+import { fitContent, clip, CONTENT_LIMITS, type ReportContent, type ReportSection, type SeriesSection } from './report.ts';
 import { KIND, behaviorChart } from './trendCharts.ts';
 import { half, roundHalfUp, nameCase } from './trendText.ts';
 
@@ -126,9 +126,11 @@ export function trendContent(t: TrendReport, o: { child: string; familyNote?: st
     });
   }
 
+  // Uzmanın yazdıkları sondadır; bölüm sınırı aşılırsa onlar değil, önceki bölümlerin sonu kısalır
   const ai = (o.aiComment ?? '').trim();
-  if (ai) S.push({ type: 'text', title: 'Uzmanınızın yorumu', body: ai });
   const note = (o.familyNote ?? '').trim();
+  S.splice(CONTENT_LIMITS.sections - (ai ? 1 : 0) - (note ? 1 : 0));
+  if (ai) S.push({ type: 'text', title: 'Uzmanınızın yorumu', body: ai });
   if (note) S.push({ type: 'text', title: 'Uzmanınızın notu', body: clip(note, FAMILY_NOTE_MAX) });
 
   return fitContent({ v: v2 ? 2 : 1, child: { name: o.child }, period: { start: t.start, end: t.end }, footer: t.footer.a, sections: S });

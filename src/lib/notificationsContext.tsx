@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { supabase } from './supabase';
 import { AppNotification, notificationChildren, registerForPush, setBadge, toNotification } from './notifications';
+import { mergeReload } from './mergeReload';
 import { inWorkspace } from './notificationTap';
 import { useClientConfig } from './clientConfig';
 import { NUDGES_FLAG, serverNudgesOn } from './nudgeCore';
@@ -20,11 +21,17 @@ const NotifCtx = createContext<Ctx | null>(null);
 
 export function NotificationsProvider({ userId, children }: { userId: string; children: React.ReactNode }) {
   const [items, setItems] = useState<AppNotification[]>([]);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
 
   const reload = useCallback(async () => {
+    const initial = itemsRef.current;
     const { data, error } = await supabase.from('notifications').select('*')
       .eq('user_id', userId).eq('app', 'clinic').order('created_at', { ascending: false }).limit(100);
-    if (!error && data) setItems(data.map(toNotification));
+    if (error || !data) return;
+    const rows = data.map(toNotification);
+    // Okuma sürerken canlı gelen ya da okunan bildirim eski yanıtla ezilmez
+    setItems((cur) => (cur === initial ? rows : mergeReload(rows, initial, cur).sort((a, b) => b.createdAt.localeCompare(a.createdAt))));
   }, [userId]);
 
   // Cihaz bildirimi kaydı. Bugünkü davranış: girişte bildirim izni istenir. `lifecycle_nudges` bayrağı açıksa izin girişte

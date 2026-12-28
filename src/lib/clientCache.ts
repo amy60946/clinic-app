@@ -7,11 +7,13 @@ import { prefetchTrendSource } from './trendData';
 import { loadLinkSessions, loadRecords, loadSettings, listRooms, listAvailability } from './sessions';
 import { isOfferLeftover, type Session, type SessionRecord, type Room, type Availability, type SessionSettings } from './sessionCore';
 
+// Tamamlamalar bu günden başlar: dönem + aynı uzunlukta önceki dönem (ilerleme notu ikisini karşılaştırır). Daha eskisi okunmaz, 0 sayılmaz.
+export const dataFrom = (today: string) => windowStarts(today, MAX_WEEKS * 2)[0];
 export const MAX_WEEKS = 8;   // danışan verisinin dönemi (Gelişim'in 4 / 8 haftası + önceki dönem)
 
 export const clientKey = (linkId: string, today: string) => `client:${linkId}|${today}`;
 export const loadClientFor = (childId: string, today: string): Promise<ClientData> =>
-  loadClientData(childId, windowStarts(today, MAX_WEEKS + 1)[0]);
+  loadClientData(childId, dataFrom(today));
 
 // Danışan açılmadan önce (açılışta son açılan danışan): danışan verisi ve rapor kaynağı birlikte istenir
 export function prefetchClient(c: { link_id: string; child_id: string }, today = isoDate(new Date())) {

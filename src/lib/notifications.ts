@@ -4,6 +4,8 @@ import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { createSerial, within } from './serial';
+import { isoStamp } from './mergeReload';
+import { nudgeSignal } from './nudgeSignal';
 import { createTapGate } from './notificationTap';
 
 // Bildirimler: satırları sunucu tetikleyicileri yazar (ortak/supabase/migrations/20261019130000_notifications.sql);
@@ -21,7 +23,7 @@ export type AppNotification = {
 
 export const toNotification = (r: any): AppNotification => ({
   id: r.id, kind: r.kind, title: r.title, body: r.body ?? '', data: r.data ?? {},
-  childId: r.child_id ?? undefined, createdAt: r.created_at, readAt: r.read_at ?? undefined,
+  childId: r.child_id ?? undefined, createdAt: isoStamp(r.created_at), readAt: r.read_at ?? undefined,
 });
 
 // Bildirimin ilgilendirdiği çocuklar: tek çocukta child_id, toplu paylaşım / davranış kaydında data.links / data.items
@@ -166,9 +168,11 @@ async function removeToken() {
 export async function setPushEnabled(on: boolean) {
   if (on) {
     await AsyncStorage.removeItem(OFF_KEY);
+    nudgeSignal();
     return registerForPush();
   }
   await AsyncStorage.setItem(OFF_KEY, '1');
+  nudgeSignal();   // cihazda kurulu hatırlatmalar da kalkar
   if (Platform.OS === 'android') {
     registrationVersion++;
     publishPush('off');

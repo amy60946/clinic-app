@@ -14,10 +14,11 @@ import { track, trackScreen } from '../lib/track';
 import { useLegalOn, openLegal } from '../lib/legal';
 import { useClientConfig, PARENT_TRAINING_FLAG } from '../lib/clientConfig';
 import { CANCEL_FLOW_FLAG } from '../lib/cancelFlow';
-import { useStoreSubscription, openAppleSubscriptions } from '../lib/storeState';
+import { useStoreSubscription, storeIsHere, openAppleSubscriptions } from '../lib/storeState';
 import ManageSheet from './membership/ManageSheet';
 import { CancelledCard, BillingBanner } from './membership/StoreNotices';
 import { errorText } from '../lib/errors';
+import { useOnce } from '../lib/once';
 
 const APPLE_EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
@@ -65,7 +66,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   // İptal öncesi akış (uzaktan ayar `cancel_flow`, yoksa kapalı): "Aboneliği yönet" önce kendi penceremizi açar
   // (membership/ManageSheet). Mağazadaki durum (yenileme kapatıldı / ödeme alınamadı) yalnız sahipte ve bayrak açıkken okunur.
   const cancelFlow = useClientConfig().flag(CANCEL_FLOW_FLAG);
-  const { sub, refresh: refreshSub } = useStoreSubscription(owner ? me.id : null, cancelFlow);
+  const { sub, refresh: refreshSub } = useStoreSubscription(owner && storeIsHere(me) ? me.id : null, cancelFlow);
   const [manageOpen, setManageOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const packagesY = useRef(0);
@@ -115,6 +116,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
       setSyncing(true);
       const done = await waitForServer(planOk);
       setSyncing(false);
+      refreshSub(true);
       onChanged();
       return done ? Alert.alert(okTitle, okText)
         : Alert.alert(lateTitle, 'Üyeliğin birkaç dakika içinde açılır. Açılmazsa bu ekranda "Satın alımları geri yükle"ye dokun.');
@@ -127,7 +129,8 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     Alert.alert('İşlem tamamlanamadı', errorText(r.message, 'Biraz sonra yeniden dene.'));   // mağaza metni İngilizce olabilir
   };
 
-  const choose = async (p: BillingPlan) => {
+  const once = useOnce();   // aynı anda tek mağaza işlemi: iki dokunuş ya da satın alma sürerken geri yükleme
+  const choose = (p: BillingPlan) => once('store', async () => {
     if (!shop || !p.apple_product_id) return;
     if (p.package === 'solo' && (me.member_count ?? 1) > 1) {
       const ok = await new Promise<boolean>((res) => Alert.alert('Ekibin var',
@@ -143,13 +146,16 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
       // Ödeme onay bekliyorsa ('pending') hata sayılmaz
       else if (!r.ok && r.reason !== 'pending') track('membership.checkout_fail', { plan: p.id, code: r.code ?? r.reason });
       if (r.ok) track('membership.purchased', { plan: p.id, source: 'revenuecat' });
-      await after(r, (m) => m.plan === p.package, 'Üyeliğin başladı', `${PACKAGES[p.package].title} paketi etkin.`);
+      // Aylık ↔ yıllık geçiş: mağaza bunu hemen ya da sonraki yenilemede uygular; "başladı" denmez
+      const swap = status === 'active' && me.plan === p.package;
+      await after(r, (m) => m.plan === p.package, swap ? 'Plan değişikliğin alındı' : 'Üyeliğin başladı',
+        swap ? 'Mağaza yeni döneme geçince burada görünür.' : `${PACKAGES[p.package].title} paketi etkin.`);
     } finally {
       setBusy(null);
     }
-  };
+  });
 
-  const restore = async () => {
+  const restore = () => once('store', async () => {
     setBusy('restore');
     try {
       const r = await store.storeRestore(me.id, me.clinic_id);
@@ -158,7 +164,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     } finally {
       setBusy(null);
     }
-  };
+  });
 
   // Bugünkü plan: mağazadaki ürün kimliğinden, yoksa sunucudaki üyelikten (yalnız Bireysel / Klinik yönetilir)
   const subPlan = sub?.productId ? plans.find((p) => p.apple_product_id === sub.productId) : undefined;
@@ -174,7 +180,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
 
   // Apple'ın abonelik sayfası (iptal, sürdürme, ödeme yöntemi); kapanınca mağaza durumu ve üyelik yeniden okunur
   const openApple = async () => {
-    if (source && source !== store.storeKind && android) await Linking.openURL(subscriptionUrls[source]).catch(() => {});
+    if (source && source !== store.storeKind && (android || source === 'play_store')) await Linking.openURL(subscriptionUrls[source]).catch(() => {});
     else await openAppleSubscriptions(me.id);
     await refreshSub(true);
     onChanged();
@@ -306,7 +312,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
                       <Text style={styles.link}>{syncing ? 'Üyelik açılıyor…' : busy === 'restore' ? 'Geri yükleniyor…' : 'Satın alımları geri yükle'}</Text>
                     </Pressable>
                   )}
-                  {status !== 'free' && <Pressable onPress={manage} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Aboneliği yönet</Text></Pressable>}
+                  {status !== 'free' && <Pressable onPress={manage} disabled={!!busy} hitSlop={8} accessibilityRole="button"><Text style={styles.link}>Aboneliği yönet</Text></Pressable>}
                 </View>
               )}
 

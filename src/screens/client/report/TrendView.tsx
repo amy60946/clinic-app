@@ -45,7 +45,7 @@ export default function TrendView({ t, view, onJump, onSection, strategyPick, pa
 }) {
   const u = view === 'u';
   const plan = React.useMemo(() => (u ? actionPlan(t) : []), [t, u]);
-  const rDaily = !!t.routines?.lines.length && t.routines.lines.every((l) => !!l.daily);
+  const rDaily = !!t.routines?.lines.length && t.routines.lines.every((l) => !!l.daily) && u;   // aileye haftalık veri gider, önizleme de onu çizer
   return (
     <View style={{ gap: 18 }}>
       {u && (
@@ -284,11 +284,11 @@ function Kinds({ kinds }: { kinds: BehaviorCard['kinds'] }) {
 // head={false}: konu penceresinde ad ve etiket pencere başlığında ve değer şeridinde yazılı, burada yinelenmez
 export function BehaviorView({ c, t, view, head = true }: { c: BehaviorCard; t: TrendReport; view: View_; head?: boolean }) {
   const u = view === 'u';
-  const dly = c.daily;   // kısa dönem (§2.5): izleme en çok 2 hafta sütunu ya da haftalık değer 2'den az ise son 14 gün, gün gün
+  const dly = u ? c.daily : null;   // kısa dönem (§2.5): izleme en çok 2 hafta sütunu ya da haftalık değer 2'den az ise son 14 gün, gün gün
   // Özet penceresi (head=false) kendi HD1 şeridini gösterir.
   const hd = head && dly;
   const kind = c.main === 'duration' ? 'dk' : 'n';
-  const enough = !!hd || (dly ? dly.values : c.values).filter((v) => v !== null).length >= 2;   // tek noktalık grafik çizilmez
+  const enough = !!hd || (dly ? dly.values : c.values).filter((v) => v !== null).length >= (u ? 2 : 1);   // tek noktalık grafik çizilmez
   const chart = !!hd || (enough && !dly);   // konu penceresinde günlük değerleri üstteki HD1 şeridi gösterir (rapor.md §16.3)
   return (
     <View style={st.card}>

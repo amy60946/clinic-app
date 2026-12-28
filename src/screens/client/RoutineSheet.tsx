@@ -46,12 +46,15 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
   const toggle = (id: string) => set({ tasks: draft.tasks.map((t) => (t.id === id ? { ...t, on: !t.on } : t)) });
   const shiftAll = (min: number) => set({ tasks: draft.tasks.map((t) => (t.time ? { ...t, time: shiftTime(t.time, min) } : t)) });
   const toggleDay = (d: number) => set({ days: draft.days.includes(d) ? draft.days.filter((x) => x !== d) : [...draft.days, d] });
+  // Güncel adımlar döner (telefonda alandan çıkmadan "Rutini öner"e basılınca yazılan saat de gitsin); saat geçersizse null
   const saveTime = () => {
-    if (!editing) return;
+    if (!editing) return draft.tasks;
     const v = editing.text.trim() ? normalizeTime(editing.text) : '';
-    if (v === null) return Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.');
-    set({ tasks: draft.tasks.map((t) => (t.id === editing.id ? { ...t, time: v } : t)) });
+    if (v === null) { Alert.alert('Saat geçersiz', 'Saati 07:30 biçiminde yaz.'); return null; }
+    const tasks = draft.tasks.map((t) => (t.id === editing.id ? { ...t, time: v } : t));
+    set({ tasks });
     setEditing(null);
+    return tasks;
   };
   const repeats: { id: DraftRepeat; label: string }[] = [
     ...(routine.repeat === 'weekly' ? [{ id: 'own' as const, label: 'Adım günleri' }] : []),
@@ -59,10 +62,11 @@ function Body({ routine, childName, band, taken, goals, onClose, onSubmit, initi
   ];
 
   const send = async () => {
-    if (editing) saveTime();
+    const tasks = saveTime();
+    if (!tasks) return;
     if (!picked) return Alert.alert('En az bir adım seç');
     if (draft.repeat === 'days' && !draft.days.length) return Alert.alert('En az bir gün seç');
-    const list = routineSuggestions(routine, draft, todayISO(), note, { group: newGroupId(), goalId });
+    const list = routineSuggestions(routine, { ...draft, tasks }, todayISO(), note, { group: newGroupId(), goalId });
     setBusy(true);
     try {
       await onSubmit(list);

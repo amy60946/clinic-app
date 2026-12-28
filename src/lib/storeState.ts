@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import * as store from './store';
+import { storeIsHere } from './platformRules';
+export { storeIsHere };
 import type { StoreSubscription } from './storeTypes';
 
 // App Store aboneliğinin mağazadaki durumu (yenileme kapatıldı mı, ödeme alınamadı mı): yalnız klinik sahibinde ve

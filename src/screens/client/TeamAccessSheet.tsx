@@ -21,6 +21,7 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const assigned = new Set(client.assigned ?? []);
+  const self = team.find((m) => m.id === me.id);
   const others = team.filter((m) => m.id !== me.id);
 
   const toggle = async (m: Member, on: boolean) => {
@@ -36,8 +37,9 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
     }
   };
 
-  const makeResponsible = (m: Member) => Alert.alert(`${m.name || 'Bu uzman'} sorumlu olsun mu?`,
-    'Aileden gelen bildirimler (davranış kaydı, paylaşım, öneri kararı) ona gider. Sen bu danışanı görmeye devam edersin.',
+  const makeResponsible = (m: Member) => Alert.alert(m.id === me.id ? 'Sorumlu uzman sen ol' : `${m.name || 'Bu uzman'} sorumlu olsun mu?`,
+    m.id === me.id ? 'Aileden gelen bildirimler sana gelir. Şimdiki sorumlu uzman bu danışanı artık görmez; görsün istersen erişimini aşağıdan aç.'
+      : 'Aileden gelen bildirimler (davranış kaydı, paylaşım, öneri kararı) ona gider. Sen bu danışanı görmeye devam edersin.',
     [{ text: 'Vazgeç', style: 'cancel' }, {
       text: 'Sorumlu yap', onPress: async () => {
         setBusy(m.id);
@@ -68,8 +70,10 @@ export default function TeamAccessSheet({ visible, onClose, client, me, team, on
             <Text style={styles.body}>
               Bu danışanı hangi ekip üyelerinin göreceğini seç. Açtığın uzman çocuğun kayıtlarını, notlarını ve davranış hedeflerini görür; kapatınca erişimi hemen biter.
             </Text>
-            {client.clinician_id === me.id && (
+            {client.clinician_id === me.id ? (
               <Text style={styles.cap}>Sorumlu uzman sensin.</Text>
+            ) : self && (
+              <Pressable testID="responsible-me" onPress={() => makeResponsible(self)} disabled={!!busy} hitSlop={6}><Text style={styles.link}>Sorumluluğu bana al</Text></Pressable>
             )}
             {others.length === 0 && <Text style={styles.cap}>Ekipte başka uzman yok. Ana ekrandaki Ekip bölümünden davet et.</Text>}
             {others.map((m) => {
