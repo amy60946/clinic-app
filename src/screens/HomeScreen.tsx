@@ -24,21 +24,17 @@ import SettingsScreen, { type AccountPage } from './SettingsScreen';
 import { WorkspaceSheet, TeamRequestsCard, PERSONAL_LABEL } from './WorkspaceSheet';
 import { useWorkspace } from '../lib/workspace';
 import CalendarScreen from './calendar/CalendarScreen';
-import LibraryScreen from './training/Library';
 import { loadSessions } from '../lib/sessions';
 import { trDay, trToIso, isClosed, type Session } from '../lib/sessionCore';
 import { CoachProvider, CoachOverlay } from '../lib/coach';
-import { StartCard, SampleRow, TOUR, TRAINING_TOUR, BASIC_TOUR, StartFlags, StartMode, StartProgress, startFlags, startDone, startTotal, markSampleSeen, hideStart, hideSample } from './SampleTour';
-import { useClientConfig, CARE_PLAN_FLAG, PARENT_TRAINING_FLAG } from '../lib/clientConfig';
-import { resetSampleTraining } from '../lib/trainingSample';
+import { StartCard, SampleRow, TOUR, StartFlags, StartProgress, startFlags, startDone, START_TOTAL, markSampleSeen, hideStart, hideSample } from './SampleTour';
+import { useClientConfig } from '../lib/clientConfig';
 import type { Attention } from '../lib/attention';
 import { sampleClient } from '../lib/sample';
 import { isoDate } from '../lib/metrics';
 import MembershipScreen from './MembershipScreen';
 import { ConfigBanner } from './ConfigGate';
 import InvitesCard from './invite/InvitesCard';
-import VerificationSheet from './VerificationSheet';
-import { VerificationState, loadVerification } from '../lib/verification';
 import HelpTour, { onboardingSeen, markOnboardingSeen } from './Onboarding';
 import WelcomeSurvey, { SurveyAction } from './WelcomeSurvey';
 import { deleteAccountText } from '../lib/accountDelete';
@@ -51,7 +47,7 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
-import { hasAccess, packageOfProduct, loadPlanStatus, billingStatus, packageName, FAMILY_LIMIT_TEXT, PRO, type PlanStatus, FAMILY_LIMIT_TITLE } from '../lib/billing';
+import { hasAccess, loadPlanStatus, billingStatus, packageName, FAMILY_LIMIT_TEXT, PRO, type PlanStatus, FAMILY_LIMIT_TITLE } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
 import { focusFromNotification, type BehaviorFocus } from '../lib/behaviorRows';
@@ -67,13 +63,8 @@ import { useDay } from '../lib/useDay';
 import ScreenGuard from '../components/ScreenGuard';
 import { markScreen } from '../lib/errorLog';
 import { supabase } from '../lib/supabase';
-import { CANCEL_FLOW_FLAG } from '../lib/cancelFlow';
-import { useStoreSubscription, storeIsHere, openAppleSubscriptions } from '../lib/storeState';
-import { BillingBanner } from './membership/StoreNotices';
-import { useNudges, NUDGES_FLAG, serverNudgesOn, nudgeTarget, syncNudgePref, primerDue, markNudgeOpened, clearNudges } from '../lib/nudges';
-import { NudgePrimer } from './NudgeParts';
+import { remindersOn, nudgeTarget } from '../lib/nudgeCore';
 import type { FamilyInvite } from '../lib/invites';
-import type { Training } from '../lib/training';
 import { errorText } from '../lib/errors';
 
 type State =
@@ -131,8 +122,6 @@ export default function HomeScreen() {
   const setPlans = (v: boolean, reason: string | null = null) => { setPlansReason(v ? reason : null); setPlansRaw(v); };
   const [help, setHelp] = useState(false);          // "Nasıl kullanılır?": adım adım görsel tur (Onboarding.tsx; 24 Kasım 2026)
   const [invitesKey, setInvitesKey] = useState(0);
-  const [verify, setVerify] = useState(false);
-  const [verification, setVerification] = useState<VerificationState | null>(null);
   // Karşılama anketi (ortak akislar.md 15): cevap yoksa ilk girişte bir kez; bitince seçilen ilk adım
   const [survey, setSurvey] = useState<'unknown' | 'show' | 'hidden'>('unknown');
   const [inviteOpenKey, setInviteOpenKey] = useState(0);
@@ -146,32 +135,15 @@ export default function HomeScreen() {
   const [calendar, setCalendar] = useState<{ sessionId?: string | null; key?: number } | null>(null);
   const calendarOpen = useRef(false);
   calendarOpen.current = !!calendar;
-  // Ebeveyn eğitimi kaynak kütüphanesi (9 Kasım 2026): ana ekrandan; atanınca danışanın Ebeveyn Eğitimi bölümü açılır
-  const [library, setLibrary] = useState(false);
   const [todaySessions, setTodaySessions] = useState<Session[] | null>(null);
   const [sampleOpen, setSampleOpen] = useState(false);
   const [sampleTab, setSampleTab] = useState<Tab>('summary');     // "Göster" örnek ailede bir bölümü açar (tur olmadan)
   const [tourStep, setTourStep] = useState<number | null>(null);
-  // Lansman odağı "A" (11 Kasım 2026): Takip Planı uzaktan ayar bayrağı açık değilse tur, Başlarken ve danışanın açılış bölümü ebeveyn eğitimine göre
   const config = useClientConfig();
-  const planOn = config.flag(CARE_PLAN_FLAG);
-  // Ebeveyn eğitimi bayrağı (23 Kasım 2026): kapalıyken kütüphane, eğitim maddeleri ve eğitim turu yok; danışan Ev Rutinleri'nde açılır
-  const trainingOn = config.flag(PARENT_TRAINING_FLAG);
-  const startMode: StartMode = planOn ? 'plan' : trainingOn ? 'training' : 'basic';
-  // İptal öncesi akış ve yaşam döngüsü hatırlatmaları (uzaktan ayar; yoksa kapalı)
-  const cancelFlow = config.flag(CANCEL_FLOW_FLAG);
-  // Hatırlatmalar iki yoldan: cihaz içi (`lifecycle_nudges`) ya da sunucu motoru (`nudges_server_clinic` / `nudges_server`).
-  // Sunucu açıkken cihaz içi planlama yapılmaz (çift bildirim olmasın); izin açıklaması ve Ayarlar › Bildirimler ikisinde de görünür.
-  const serverNudges = serverNudgesOn(config.flags);
-  const nudgesOn = config.flag(NUDGES_FLAG) || serverNudges;
-  const localNudges = config.flag(NUDGES_FLAG) && !serverNudges;
-  const [primer, setPrimer] = useState(false);          // bildirim izni açıklaması (ilk davetten sonra)
-  // hatırlatma planı ana ekranın zaten yüklediği listeleri kullanır (undefined: henüz yüklenmedi)
-  const [nudgeInvites, setNudgeInvites] = useState<FamilyInvite[] | null | undefined>(undefined);
-  const [nudgeTrainings, setNudgeTrainings] = useState<Training[] | null | undefined>(undefined);
-  const tour = planOn ? TOUR : trainingOn ? TRAINING_TOUR : BASIC_TOUR;
-  const homeTab: Tab = planOn ? 'summary' : trainingOn ? 'training' : 'routine';
-  const [trainStat, setTrainStat] = useState<{ any: boolean; active: boolean }>({ any: false, active: false });
+  const nudgesOn = remindersOn(config.flags);            // hatırlatmaları sunucu gönderir (lib/nudgeCore.ts); yoksa kapalı
+  // ana ekranın yüklediği davet listesi: çekmece ve Hesap aynı listeyi kullanır (undefined: henüz yüklenmedi)
+  const [inviteList, setInviteList] = useState<FamilyInvite[] | null | undefined>(undefined);
+  const homeTab: Tab = 'routine';
   const [start, setStart] = useState<StartFlags | null>(null);
   const [inviteCount, setInviteCount] = useState(0);
   const { desktop, windowWidth } = useLayout();
@@ -203,14 +175,6 @@ export default function HomeScreen() {
   claimCache(userId);   // bellek (lib/cacheCore.ts) bu uzmanın ve seçili hesabın; aşağıdaki ön okumalar kanca dışında
   const ready = state.kind === 'ready' ? state : null;
   const unreadByChild = useMemo(() => unreadFor(ready?.me.clinic_id), [unreadFor, ready?.me.clinic_id]);
-  // App Store'da ödeme sorunu: yalnız sahibe, ana ekranda tek satır (üyelik ekranında başlıklı)
-  const { sub: storeSub, refresh: refreshStoreSub } = useStoreSubscription(ready && ready.me.role === 'owner' && storeIsHere(ready.me) ? ready.me.id : null, cancelFlow);
-  // Hatırlatmalar: bayrak uzaktan ayar okununca belli olur (o âna kadar hiçbir şey planlanmaz ya da silinmez)
-  useNudges(config.status === 'ok' ? localNudges : null,
-    ready ? { me: ready.me, clients: ready.clients, signedUpAt: session?.user.created_at ?? ready.me.joined_at ?? null, noTraining: !trainingOn } : null,
-    nudgeInvites, trainingOn ? nudgeTrainings : null);
-  // "Hatırlatmalar ve ipuçları" tercihi sunucudan (başka cihazda değişmiş olabilir; işlev yoksa sessiz)
-  useEffect(() => { if (userId && config.status === 'ok' && nudgesOn) syncNudgePref(userId); }, [userId, config.status, nudgesOn]);
 
   // Android geri tuşu (gezinme kütüphanesi yok, ekranlar durumla seçiliyor): en üstteki katman kapanır; hiçbiri açık
   // değilse sistemin davranışı (uygulamadan çıkış). Pencereler (Modal) kendi onRequestClose'larıyla kapanır.
@@ -222,13 +186,12 @@ export default function HomeScreen() {
       if (settings && settings.page) { setSettings({ page: null, key: Date.now() }); return true; }
       if (settings) { setSettings(false); return true; }
       if (calendar) { setCalendar(null); refreshToday(); return true; }
-      if (library) { setLibrary(false); return true; }
       if (sampleOpen) { setSampleOpen(false); return true; }
       if (selected) { setSelected(null); return true; }
       return false;
     });
     return () => sub.remove();
-  }, [drawer, plans, settings, calendar, library, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [drawer, plans, settings, calendar, sampleOpen, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [todayTurn] = useState(createTurn);
   const todayOf = useRef('');   // ekrandaki seansların günü: aynı gün içinde bağlantı koparsa liste silinmez
@@ -338,11 +301,8 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!meId) return;
     // davet kartıyla aynı okuma (InvitesCard 'invites'); ikisi birlikte açılırsa tek istek gider
-    fetchCached('invites', loadInviteList, 30_000).then((list) => setNudgeInvites((cur) => (cur === undefined ? list : cur))).catch(() => {});
+    fetchCached('invites', loadInviteList, 30_000).then((list) => setInviteList((cur) => (cur === undefined ? list : cur))).catch(() => {});
   }, [meId]);
-  // Belge incelemesi durumu (sunucu kurulmadıysa null → satır görünmez)
-  const loadVerify = useCallback(() => { loadVerification().then(setVerification).catch(() => setVerification(null)); }, []);
-  useEffect(() => { if (meId) loadVerify(); }, [meId, loadVerify]);
   // Anket uzman bilgisini beklemeden, girişle birlikte okunur ("Moyo Mercek: G2"; ekran yine uzman okununca açılır). Yasal onay
   // uzmanı bekler: kayıtta onaylananları sunucuya yazar, uzman olmayan hesapta yazılmasın
   useEffect(() => {
@@ -356,7 +316,6 @@ export default function HomeScreen() {
   const openSample = (tab?: Tab) => {
     setSettings(false);
     setSampleStarter(false);
-    resetSampleTraining();
     setSampleOpen(true);
     setSampleTab(tab ?? homeTab);
     setTourStep(tab ? null : 0);
@@ -366,8 +325,7 @@ export default function HomeScreen() {
   };
   // Örnek aile turu olmadan, başında "Bu bir örnek aile" kartıyla (açılışta ve çekmeceden; danışan yokken)
   const openSampleQuiet = () => {
-    setSettings(false); setCalendar(null); setLibrary(false); setSelected(null); setPlans(false);
-    resetSampleTraining();
+    setSettings(false); setCalendar(null); setSelected(null); setPlans(false);
     setSampleOpen(true);
     setSampleTab(homeTab);
     setTourStep(null);
@@ -376,22 +334,16 @@ export default function HomeScreen() {
     if (meId) markSampleSeen(meId);
     setStart((s) => (s ? { ...s, sampleSeen: true } : s));
   };
-  // Başlarken: gerçek duruma göre beş adım; "İlk hedefi ekle / Aileye gönder / İlk raporu aç" uygun ilk danışanı açar
+  // Başlarken: gerçek duruma göre üç adım; "İlk raporu aç" ilk danışanın raporunu açar
   const clientList = state.kind === 'ready' ? state.clients : [];
-  const attRows = Object.values(attention ?? {});
   const progressOf = (f: StartFlags): StartProgress => ({
-    sampleSeen: f.sampleSeen, invited: inviteCount > 0 || clientList.length > 0, hasClient: clientList.length > 0,
-    planned: planOn ? attRows.some((a) => a.goals_active > 0 || !!a.plan_published_at) : trainStat.any,
-    published: planOn ? attRows.some((a) => !!a.plan_published_at) : trainStat.active, report: f.report,
+    sampleSeen: f.sampleSeen, invited: inviteCount > 0 || clientList.length > 0, hasClient: clientList.length > 0, report: f.report,
   });
-  const openFirst = (step: 'plan' | 'publish' | 'report') => {
-    const att = (c: Client) => attention?.[c.link_id];
-    const pick = step === 'plan' ? clientList.find((c) => !att(c)?.goals_active)
-      : step === 'publish' ? clientList.find((c) => (att(c)?.plan_unsent ?? 0) + (att(c)?.drafts ?? 0) > 0) : undefined;
-    const c = pick ?? clientList[0];
+  const openFirstReport = () => {
+    const c = clientList[0];
     if (!c) return;
-    track('start.step', { step });
-    setSelected({ client: c, tab: step === 'report' ? 'report' : planOn ? 'goals' : trainingOn ? 'training' : 'routine', key: Date.now() });
+    track('start.step', { step: 'report' });
+    setSelected({ client: c, tab: 'report', key: Date.now() });
   };
   // "Nasıl kullanılır?" turunun sonu › "Örnek aileyle dene": tur kapanır, örnek aile turu açılır (iOS'ta pencere kapanınca)
   const afterTour = (f: () => void) => { setHelp(false); if (Platform.OS === 'ios') setTimeout(f, 450); else f(); };
@@ -403,11 +355,6 @@ export default function HomeScreen() {
     setSettings(false);
     setInviteOpenCode(null);
     setInviteOpenKey(Date.now());
-  };
-  // Davet gönderildi ve pencere kapandı: bayrak açıksa ve bildirim izni henüz sorulmadıysa önce kendi açıklamamız (iOS'ta pencere kapanınca)
-  const afterInvite = async () => {
-    if (!nudgesOn || !userId || !(await primerDue(userId))) return;
-    setTimeout(() => setPrimer(true), Platform.OS === 'ios' ? 500 : 0);
   };
   // Açılışta ve ön plana gelince (en çok 10 dakikada bir) onay bekleyen yasal metin; kayıtta onaylananlar sessizce kaydedilir
   const signedLegal = session?.user.user_metadata?.legal;
@@ -424,7 +371,7 @@ export default function HomeScreen() {
 
   // Android, "Sistem" görünümü: telefonun açık / koyu ayarı yalnız listede alınır (ekran yeniden kurulur, açık form silinmesin)
   const schemeKey = useSchemeKey();
-  const onList = !selected && !settings && !calendar && !library && !plans;
+  const onList = !selected && !settings && !calendar && !plans;
   useEffect(() => {
     if (!onList) return;
     followSystem();
@@ -496,7 +443,6 @@ export default function HomeScreen() {
     setSampleStarter(false);
     // hangi sekme ya da ekran açıksa (Takvim, Kütüphane, Ayarlar, Üyelik) kapanır: hedef her yerden açılır
     setSettings(false);
-    setLibrary(false);
     if (calendarOpen.current) refreshToday();   // takvimden çıkılıyor: ana ekrandaki "bugün" satırı yenilenir (Geri ve alt menü gibi)
     setCalendar(null);
     setPlans(false);
@@ -505,18 +451,12 @@ export default function HomeScreen() {
     const cur = stateRef.current;
     const target = (n.data as { clinic_id?: string } | null)?.clinic_id;
     if (target && cur.kind === 'ready' && cur.me.workspaces !== undefined && target !== cur.me.clinic_id) { ws.switchTo(target, n); return; }
-    // Hatırlatma (cihaz içi lib/nudges.ts ya da sunucu motoru, ikisi de kind 'nudge', aynı data.nudge türleri): davet türleri
-    // davet penceresini, eğitim türleri o danışanın Ebeveyn Eğitimi'ni, deneme üyelik ekranını açar (nudgeCore.nudgeTarget)
+    // Hatırlatma: davet türleri davet penceresini, deneme türü üyelik ekranını açar; tanınmayan tür ana ekranda kalır
     if (n.kind === 'nudge') {
-      const { type, code, linkId } = nudgeTarget(n.data);
+      const to = nudgeTarget(n.data);
       setSelected(null);
-      if (type === 'trial_ending') { setPlans(true); return; }
-      if (type === 'invite_none' || type === 'invite_expiring') { setInviteOpenCode(code); setInviteOpenKey(Date.now()); return; }
-      if (!linkId) return;
-      let st = stateRef.current;
-      let c = st.kind === 'ready' ? st.clients.find((x) => x.link_id === linkId) : undefined;
-      if (!c) { st = await load(); c = st.kind === 'ready' ? st.clients.find((x) => x.link_id === linkId) : undefined; }
-      if (c) setSelected({ client: c, tab: 'training', key: Date.now() });
+      if (to?.open === 'membership') setPlans(true);
+      else if (to?.open === 'invite') { setInviteOpenCode(to.code); setInviteOpenKey(Date.now()); }
       return;
     }
     if (n.kind === 'team_request') { setSelected(null); load(); setReqKey((k) => k + 1); return; }
@@ -524,14 +464,10 @@ export default function HomeScreen() {
     if (n.kind === 'team_joined') { setSelected(null); load(); return; }
     if (n.kind.startsWith('session_')) { setSelected(null); setCalendar({ sessionId: (n.data as { session_id?: string } | null)?.session_id ?? null, key: Date.now() }); return; }
     if (n.kind === 'kvkk_answered') { setSelected(null); setLegalOpen('kvkk'); return; }
-    // bayrak sonradan kapatıldıysa eski bildirim sayfayı açmaz (kapalıyken hiçbir şey görünmez)
-    if (n.kind.startsWith('verification_')) {
-      setSelected(null);
-      loadVerification().then((v) => { setVerification(v); if (v?.enabled) setVerify(true); }).catch(() => setVerification(null));
-      return;
-    }
+    // çıkarılan bölümlerin eski bildirimi: ana ekranda kalınır (arsiv/kapali-ozellikler-2026-12)
+    if (n.kind.startsWith('verification_')) { setSelected(null); return; }
     // davet bildirimleri: ana ekrandaki davet listesi yenilenir
-    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); setLibrary(false); openAccount('invites'); setInvitesKey((k) => k + 1); return; }   // Davetlerim Hesap'ta (Moyo Mercek: 16)
+    if (n.kind === 'invite_claimed' || n.kind === 'invite_expired' || n.kind === 'invite_declined') { setSelected(null); setCalendar(null); openAccount('invites'); setInvitesKey((k) => k + 1); return; }   // Davetlerim Hesap'ta (Moyo Mercek: 16)
     // invite_child_updated: ebeveynin düzelttiği çocuk, danışan olarak açılır (aşağıda)
     const ids = notificationChildren(n);
     if (!ids.length) return;
@@ -558,10 +494,7 @@ export default function HomeScreen() {
   // Telefon bildirimine dokunma (uygulama kapalıyken de)
   useEffect(() => onNotificationTap((data) => {
     const n = { kind: String(data.kind ?? ''), data, childId: typeof data.child_id === 'string' ? data.child_id : undefined };
-    if (n.kind === 'nudge') {
-      track('nudge.open', { type: String(data.nudge ?? '') });
-      if (userId) markNudgeOpened(userId, String(data.id ?? ''));
-    }
+    if (n.kind === 'nudge') track('nudge.open', { type: String(data.nudge ?? '') });
     if (stateRef.current.kind === 'ready') openTarget(n);
     else pending.current = n;
   }), [openTarget, userId]);
@@ -586,7 +519,6 @@ export default function HomeScreen() {
   const logout = async () => {
     // Çıkmadan önce bekleyen kullanım olayları gönderilir (bildirim anahtarını signOut siler)
     await flush().catch(() => {});
-    if (userId) await clearNudges(userId);   // bu cihazda planlı hatırlatma kalmasın
     signOut();
   };
   // Metin hukuk/50 §5.2 (lib/accountDelete.ts): sunucu "ailenin kayıtları ailede kalır" kuralını uyguluyorsa yeni metin
@@ -594,7 +526,7 @@ export default function HomeScreen() {
     const kind = state.kind === 'ready' && state.team.length <= 1 ? 'solo' : state.kind === 'ready' && state.me.role === 'owner' ? 'owner' : 'member';
     const keeps = kind === 'solo' ? await familyKeepsRecords() : false;
     // Son adım şifre (ortak akislar.md 28): uyarı onaylanınca şifre penceresi; silme ancak şifre doğruysa (iOS'ta uyarı kapanınca açılır)
-    Alert.alert('Hesabın silinsin mi?', deleteAccountText(kind, keeps, trainingOn), [{ text: 'Vazgeç', style: 'cancel' }, {
+    Alert.alert('Hesabın silinsin mi?', deleteAccountText(kind, keeps), [{ text: 'Vazgeç', style: 'cancel' }, {
       text: 'Devam et', style: 'destructive', onPress: () => { setTimeout(() => setDeleteAsk(true), Platform.OS === 'ios' ? 350 : 0); },
     }]);
   };
@@ -611,7 +543,6 @@ export default function HomeScreen() {
   const eraseAccount = async (appleCode?: string) => {
     await flush().catch(() => {});
     await unregisterPush().catch(() => {});
-    if (userId) await clearNudges(userId);
     // Başka sekmede hesap değişmiş olabilir: yalnız bu ekrandaki (doğrulanan) hesap silinir
     const { data: now } = await supabase.auth.getSession();
     if (!userId || now.session?.user.id !== userId) throw new Error('Açık hesap değişmiş. Sayfayı yenileyip yeniden dene.');
@@ -673,8 +604,7 @@ export default function HomeScreen() {
     return (
       <>
         {/* Ayarlar'dan açılan üyelik ekranında hesap bağlantıları yok (Moyo Mercek 9.4: "ekran sade olsun"); ödeme duvarında kalır */}
-        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load}
-          onHelp={() => { setPlans(false); load(); setHelp(true); }} />
+        <MembershipScreen me={state.me} reason={plansReason} onClose={() => { setPlans(false); load(); }} onChanged={load} />
         {legalSheets}
       </>
     );
@@ -684,8 +614,8 @@ export default function HomeScreen() {
     nav = 'client';
     const screen = (
       <ClientScreen
-        client={sample.client} me={state.me} sample={sample.data} initialTab={tourStep !== null ? tour[tourStep].tab : sampleTab}
-        focusTab={tourStep !== null ? tour[tourStep].tab : undefined}
+        client={sample.client} me={state.me} sample={sample.data} initialTab={tourStep !== null ? TOUR[tourStep].tab : sampleTab}
+        focusTab={tourStep !== null ? TOUR[tourStep].tab : undefined}
         onBack={() => { setSampleOpen(false); setTourStep(null); setSampleStarter(false); }}
         onRevoked={() => setSampleOpen(false)}
         starter={sampleStarter && tourStep === null ? {
@@ -698,20 +628,12 @@ export default function HomeScreen() {
     );
     // sağlayıcı tur kapalıyken de sarar: ağaç değişmez, örnekte yapılanlar tur kapanınca kaybolmaz
     return (
-      <CoachProvider steps={tour} index={tourStep}
-        onIndex={(i) => { if (i >= tour.length) setTourStep(null); else { setTourStep(i); track('sample.tour_step', { step: tour[i].key }); } }}
-        onClose={(i) => { setTourStep(null); track('sample.tour', { step: tour[i]?.key ?? i }); }}
+      <CoachProvider steps={TOUR} index={tourStep}
+        onIndex={(i) => { if (i >= TOUR.length) setTourStep(null); else { setTourStep(i); track('sample.tour_step', { step: TOUR[i].key }); } }}
+        onClose={(i) => { setTourStep(null); track('sample.tour', { step: TOUR[i]?.key ?? i }); }}
         onFinish={() => { track('sample.tour_done'); inviteFirst(); }}>
         {screen}
       </CoachProvider>
-    );
-  }
-
-  if (library && trainingOn && state.kind === 'ready') {
-    nav = 'library';
-    return (
-      <LibraryScreen me={state.me} clients={state.clients} onBack={() => setLibrary(false)}
-        onOpenTraining={(c) => { setLibrary(false); setSelected({ client: c, tab: 'training', key: Date.now() }); }} />
     );
   }
 
@@ -729,12 +651,12 @@ export default function HomeScreen() {
     return (
       <>
         <SettingsScreen
-          key={settings.key} initialPage={settings.page} invites={nudgeInvites} onInvites={setNudgeInvites}
+          key={settings.key} initialPage={settings.page} invites={inviteList} onInvites={setInviteList}
           onPage={(page) => setSettings((s) => s && { ...s, page })}
           me={state.me} team={state.team} clients={state.clients} email={session?.user.email ?? ''}
           solo={state.me.personal ?? isSolo(state.me, state.team, session?.user.user_metadata?.practice)}
           onLeft={() => { setSettings(false); ws.switchTo(null); }}
-          verified={!!verification?.verified_at} legalOn={Array.isArray(legal)}
+          legalOn={Array.isArray(legal)}
           onBack={() => setSettings(false)} onChanged={load} onPlans={() => setPlans(true)}
           onOpenClient={(c) => { setSettings(false); setSelected({ client: c, tab: homeTab, key: Date.now() }); }}
           onSample={() => openSample()}
@@ -813,15 +735,10 @@ export default function HomeScreen() {
           {state.kind === 'ready' && pageReady && (
             <>
               <TeamRequestsCard me={state.me} reloadKey={reqKey} onAccepted={afterAccept} />
-              {cancelFlow && state.me.role === 'owner' && !!storeSub?.billingIssueAt && (
-                <BillingBanner compact solo={(packageOfProduct(storeSub.productId) ?? state.me.plan) === 'solo'}
-                  onFix={async () => { track('membership.billing_fix'); await openAppleSubscriptions(state.me.id); refreshStoreSub(true); load(); }} />
-              )}
-              {!!verification?.enabled && <VerificationRow v={verification} onOpen={() => setVerify(true)} />}
-              {start && !start.hidden && startDone(progressOf(start), startMode) < startTotal(startMode) && (
-                <StartCard progress={progressOf(start)} mode={startMode} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
-                  onPlan={() => openFirst('plan')} onPublish={() => openFirst('publish')} onReport={() => openFirst('report')}
-                  onHide={() => { if (meId) hideStart(meId); setStart((s) => (s ? { ...s, hidden: true } : s)); track('start.hide', { done: startDone(progressOf(start), startMode) }); }} />
+              {start && !start.hidden && startDone(progressOf(start)) < START_TOTAL && (
+                <StartCard progress={progressOf(start)} userId={meId} onSample={() => openSample()} onInvite={inviteFirst}
+                  onReport={openFirstReport}
+                  onHide={() => { if (meId) hideStart(meId); setStart((s) => (s ? { ...s, hidden: true } : s)); track('start.hide', { done: startDone(progressOf(start)) }); }} />
               )}
               <ClientBoard clients={state.clients} unread={unreadByChild} me={state.me} team={state.team} onAttention={setAttention}
                 headerAction={state.clients.length > 0 ? (
@@ -833,10 +750,9 @@ export default function HomeScreen() {
                 belowHeader={state.clients.length > 0 ? (
                   <InvitesCard part="invite" compact onOpenList={() => openAccount('invites')} me={state.me} team={state.team} reloadKey={invitesKey}
                     canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
-                    onItems={setNudgeInvites} onInviteSent={afterInvite} />
+                    onItems={setInviteList} />
                 ) : undefined}
                 locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
-                plan={planOn} training={trainingOn} onTraining={setTrainStat} onTrainings={setNudgeTrainings}
                 onOpen={(c) => openClient(c)} />
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
               {(state.clients.length === 0 || !!start?.sampleRow) && (
@@ -850,16 +766,14 @@ export default function HomeScreen() {
               {state.clients.length === 0 && (
               <InvitesCard part="invite" onOpenList={() => openAccount('invites')} me={state.me} team={state.team} reloadKey={invitesKey}
                 canInvite={planStatus?.can_invite !== false} onPremium={() => setPlans(true, FAMILY_LIMIT_TEXT)} openKey={inviteOpenKey} openCode={inviteOpenCode} onChanged={refresh} onCount={setInviteCount}
-                onItems={setNudgeInvites} onInviteSent={afterInvite} />
+                onItems={setInviteList} />
               )}
             </>
           )}
         </View>
       </ScrollView>
-      <VerificationSheet visible={verify} onClose={() => { setVerify(false); loadVerify(); }} />
       {legalSheets}
       {wsSheet}
-      {!!userId && <NudgePrimer visible={primer} userId={userId} onClose={() => setPrimer(false)} />}
     </SafeAreaView>
   );
   };
@@ -873,7 +787,6 @@ export default function HomeScreen() {
     setSelected(null);
     setSampleOpen(false); setTourStep(null); setSampleStarter(false);
     setPlans(false);
-    setLibrary(to === 'library');
     setCalendar(to === 'calendar' ? (calendar ?? {}) : null);
     // Hesap'ın alt sayfasındayken yeniden Hesap seçilirse Hesap'ın başına dönülür
     setSettings(to === 'settings' ? { page: null, key: Date.now() } : false);
@@ -882,7 +795,7 @@ export default function HomeScreen() {
     requested.current = true;
     setDrawer(false);
     if (calendar) refreshToday();
-    setSettings(false); setCalendar(null); setLibrary(false); setPlans(false);
+    setSettings(false); setCalendar(null); setPlans(false);
     setSampleOpen(false); setTourStep(null); setSampleStarter(false);
     setSelected({ client: c, tab, key: Date.now() });
   }
@@ -915,13 +828,12 @@ export default function HomeScreen() {
   const isNew = (c: Client) => (unreadByChild[c.child_id] ?? 0) > 0
     || (!!attention?.[c.link_id] && reasonsFor(attention[c.link_id], seenMap[c.link_id], c.consent_at, now).some((r) => r.family));
   const liveToday = (todaySessions ?? []).filter((x) => !isClosed(x.status) && x.status !== 'offered').length;
-  const pendingInvites = nudgeInvites ? nudgeInvites.filter((i) => ['sent', 'opened', 'claimed'].includes(i.status)).length : null;
+  const pendingInvites = inviteList ? inviteList.filter((i) => ['sent', 'opened', 'claimed'].includes(i.status)).length : null;
   const solo = !!ready2 && (ready2.me.personal ?? isSolo(ready2.me, ready2.team, session?.user.user_metadata?.practice));
   const menu: NavModel | null = ready2 ? {
     current: nav === 'client' ? null : nav,
     clientCount: ready2.clients.length,
     todayNote: liveToday > 0 ? `Bugün ${liveToday} seans` : 'Bugün yok',
-    training: trainingOn,
     quick: quickOrder(ready2.clients, recent).map((c) => ({
       id: c.link_id, name: c.child_name, initials: initialsOf(c.child_name), current: c.link_id === currentLink, dot: isNew(c),
       onPress: () => { track('drawer.go', { to: 'client' }); openClient(c); },
@@ -977,35 +889,13 @@ export default function HomeScreen() {
         {body}
         <NotificationsSheet visible={bell} onClose={() => setBell(false)} onOpen={openTarget} />
         {state.kind === 'ready' && (
-          <HelpTour visible={help} plan={planOn} training={trainingOn} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
+          <HelpTour visible={help} onClose={() => setHelp(false)} onSample={() => afterTour(() => openSample())} />
         )}
         {hasPassword(session?.user) && !appleHere
           ? <DeleteAccountDialog visible={deleteAsk} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />
           : <SocialDeleteDialog visible={deleteAsk} apple={appleHere} userId={userId ?? ''} email={session?.user.email ?? ''} onClose={() => setDeleteAsk(false)} onDelete={eraseAccount} />}
       </View>
     </ShellProvider>
-  );
-}
-
-function VerificationRow({ v, onOpen }: { v: VerificationState; onOpen: () => void }) {
-  const st = v.last?.status;
-  const icon = v.verified_at ? 'shield-checkmark' : st === 'pending' && v.last?.submitted ? 'hourglass-outline' : 'shield-outline';
-  const title = v.verified_at ? `Belge yüklendi: ${v.verified_label}`
-    : st === 'pending' && v.last?.submitted ? 'Belgen incelemede'
-    : st && ['rejected', 'auto_rejected', 'suspended'].includes(st) ? 'Belgeni yeniden yükle' : 'Belgeni yükle';
-  const sub = v.verified_at ? 'Ailelerin davet ekranında görünür'
-    : st === 'pending' && v.last?.submitted ? 'Ekibimiz inceleyince bildirim gelir'
-    : 'Ailelere "Uzman diploma belgesini yükledi" yazısı görünsün';
-  return (
-    <Pressable onPress={onOpen} accessibilityRole="button"
-      style={({ pressed }) => [styles.member, v.verified_at && { backgroundColor: colors.okBg }, pressed && { opacity: 0.8 }]}>
-      <Ionicons name={icon} size={20} color={v.verified_at ? colors.ok : colors.ink} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.memberTitle}>{title}</Text>
-        <Text style={styles.small}>{sub}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-    </Pressable>
   );
 }
 

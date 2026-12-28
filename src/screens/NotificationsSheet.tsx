@@ -8,8 +8,7 @@ import { colors, radius, pageBg } from '../theme';
 import { IconButton } from '../components/ui';
 import { useNotifications } from '../lib/notificationsContext';
 import { inWorkspace } from '../lib/notificationTap';
-import { nudgePermission } from '../lib/nudgeDevice';
-import { AppNotification, notificationChildren, pushEnabled, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
+import { AppNotification, notificationChildren, pushEnabled, pushPermission, setPushEnabled, subscribePush, pushResult } from '../lib/notifications';
 import { coverScreen } from '../lib/errorLog';
 import { track, trackCover } from '../lib/track';
 import { Modal } from '../components/KeyboardSpace';
@@ -18,7 +17,6 @@ const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   abc_event: 'pulse-outline', clinic_shared: 'person-add-outline', clinic_revoked: 'lock-closed-outline',
   suggestion_decided: 'checkmark-done-outline', team_joined: 'people-outline', client_assigned: 'person-outline', admin_message: 'megaphone-outline',
   invite_claimed: 'person-add-outline', invite_expired: 'time-outline', invite_declined: 'close-circle-outline', invite_child_updated: 'create-outline',
-  verification_approved: 'shield-checkmark-outline', verification_rejected: 'alert-circle-outline', verification_suspended: 'shield-outline',
   kvkk_answered: 'document-text-outline',
   nudge: 'bulb-outline',   // hatırlatma ve ipucu (sunucu motoru; ortak akislar.md 25)
   // seans (ortak akislar.md 20, 20.1): dokununca o seans açılır
@@ -34,12 +32,11 @@ function titleFor(n: AppNotification, childId?: string, childName?: string) {
 }
 
 // Bildirim nereye götürür (danışan sekmesi): ClientScreen'deki sekme kimlikleriyle aynı
-export function notificationTab(kind: string): 'suggestions' | 'summary' | 'behaviors' | 'training' {
+export function notificationTab(kind: string): 'suggestions' | 'summary' | 'behaviors' {
   // eski davranış kaydı (abc_event): Davranış Kayıtları bölümü kalktı (10 Kasım 2026), Davranışlar ve Olaylar açılır
   if (kind === 'abc_event') return 'behaviors';
   if (kind === 'suggestion_decided') return 'suggestions';
   if (kind === 'behavior_incident') return 'behaviors';
-  if (kind === 'training_activity') return 'training';
   return 'summary';
 }
 
@@ -71,7 +68,7 @@ export default function NotificationsSheet({ visible, onClose, onOpen, childId, 
   // Telefonun izni kapalıysa anahtar açık görünmez
   useEffect(() => {
     if (Platform.OS !== 'ios' || !visible) return;
-    Promise.all([pushEnabled(), nudgePermission()]).then(([on, p]) => setPush(on && p !== 'denied')).catch(() => {});
+    Promise.all([pushEnabled(), pushPermission()]).then(([on, p]) => setPush(on && p !== 'denied')).catch(() => {});
   }, [visible]);
 
   const list = childId ? items.filter((n) => notificationChildren(n).includes(childId) && inWorkspace(n, clinicId)) : items;

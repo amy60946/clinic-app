@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import { progressNote, NOTE_FOOTER } from '../src/lib/progressNote.ts';
 import { sampleBundle } from '../src/lib/sample.ts';
 
+// eskiden değerlendirilmiş hedef (Takip Planı çıktı; eski kayıt notta okunur)
+const goals = [{ title: 'Sabah rutinini bitirir', archived: false, ratings: [{ week: '2026-10-05', rating: -1, note: '' }, { week: '2026-10-19', rating: 1, note: '' }] }];
+
 test('ilerleme notu: örnek aileden bölümler, önceki dönem, GAS, sınır metni', () => {
   const today = '2026-10-28';
   const b = sampleBundle(today);
-  const note = progressNote({ childLabel: 'D.', tasks: b.tasks, completions: b.completions, abc: b.abc, goals: b.plan.goals, today, weeks: 4 });
+  const note = progressNote({ childLabel: 'D.', tasks: b.tasks, completions: b.completions, abc: b.abc, goals, today, weeks: 4 });
   assert.match(note, /^İlerleme notu: D\./);
   assert.match(note, /Dönem: 5 Ekim – 27 Ekim 2026 \(4 hafta\)/);
   assert.match(note, /Ebeveyn onaylı tamamlama: \d+\/\d+ planlı sorumluluk \(%\d+\); önceki 4 haftada %\d+\./);
@@ -16,7 +19,7 @@ test('ilerleme notu: örnek aileden bölümler, önceki dönem, GAS, sınır met
   assert.match(note, /→/);
   assert.ok(note.endsWith(NOTE_FOOTER));
   assert.doesNotMatch(note, /Deniz/); // çocuğun adı yalnız seçilen biçimde
-  assert.equal(progressNote({ childLabel: 'D.', tasks: b.tasks, completions: b.completions, abc: b.abc, goals: b.plan.goals, today, weeks: 4 }), note);
+  assert.equal(progressNote({ childLabel: 'D.', tasks: b.tasks, completions: b.completions, abc: b.abc, goals, today, weeks: 4 }), note);
 });
 
 test('ilerleme notu: kayıt yoksa boş bölümler', () => {

@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { prepTasks, stripSummary, splitThisMonth, trDay, trTime, trToIso, layoutDay, canMarkDone, noteDue, attendance, weeklyCells, prepSummary, STATUS_META, outcomeOf, isOfferLeftover,
-         freeStarts, seriesDates, matchClient, weekdayOf, mondayOfDay, sessionWhen } from '../src/lib/sessionCore.ts';
+         seriesDates, weekdayOf, mondayOfDay, sessionWhen } from '../src/lib/sessionCore.ts';
 
 const S = (p = {}) => ({ id: 's', clinic_id: 'k', clinician_id: 'd1', link_id: 'L', title: null, series_id: null, starts_at: '2026-11-11T12:00:00.000Z',
-  duration_min: 45, kind: 'individual', mode: 'in_person', room_id: null, status: 'planned', cancel_reason: null, visible_to_family: true,
+  duration_min: 45, kind: 'individual', mode: 'in_person', status: 'planned', cancel_reason: null, visible_to_family: true,
   booked_by: 'clinic', family_response: null, family_note: null, family_responded_at: null, package_id: null, waitlist_id: null,
   offer_expires_at: null, external_uid: null, created_at: '', updated_at: '', ...p });
 
@@ -84,32 +84,18 @@ test('seans öncesi özet: son yapılan seanstan bu yana, gündem', () => {
   const target = S({ id: 'now', starts_at: '2026-11-11T12:00:00Z' });
   const prev = S({ id: 'prev', status: 'done', starts_at: '2026-11-04T12:00:00Z' });
   const p = prepSummary(target, [prev, target], { tasks: [task], completions: comps, abc },
-    { pending: [{ title: 'Kıyafetini akşamdan hazırla' }], reviewDue: [{ title: 'Sabah rutini' }], declineTop: 'Zaman yetmedi' }, new Date('2026-11-11T08:00:00Z'));
+    { pending: [{ title: 'Kıyafetini akşamdan hazırla' }], declineTop: 'Zaman yetmedi' }, new Date('2026-11-11T08:00:00Z'));
   assert.equal(p.since, '2026-11-04');
   assert.equal(p.sinceSession, true);
   assert.equal(p.abc.length, 1);
   assert.equal(p.pending, 1);
   assert.ok(p.agenda.some((x) => x.text.startsWith('"Yapamam"')));
-  assert.ok(p.agenda.some((x) => x.text === 'Değerlendirme zamanı: Sabah rutini'));
   assert.ok(p.declined > 0);
 });
 
-test('uygun saatler dolu saatleri ve odayı atlar; seri tarihleri', () => {
-  const avail = [{ id: 'a', clinician_id: 'd1', weekday: 3, start_time: '09:00', end_time: '12:00', room_id: 'r1', bookable: true }];
-  const busy = [{ clinician_id: 'd2', room_id: 'r1', starts_at: trToIso('2026-11-11', '09:45'), ends_at: trToIso('2026-11-11', '10:30') },
-                { clinician_id: 'd1', room_id: null, starts_at: trToIso('2026-11-11', '11:15'), ends_at: trToIso('2026-11-11', '12:00') }];
-  assert.deepEqual(freeStarts('2026-11-11', avail, busy, 'd1', 45, 'r1'), ['09:00', '10:30']);
-  assert.deepEqual(freeStarts('2026-11-11', avail, busy, 'd1', 45, null), ['09:00', '09:45', '10:30']);
-  assert.deepEqual(freeStarts('2026-11-12', avail, busy, 'd1', 45), []);
+test('seri tarihleri', () => {
   assert.deepEqual(seriesDates('2026-11-11T12:00:00.000Z', 'biweekly', 3), ['2026-11-11T12:00:00.000Z', '2026-11-25T12:00:00.000Z', '2026-12-09T12:00:00.000Z']);
   assert.equal(seriesDates('2026-11-11T12:00:00.000Z', 'none', 8).length, 1);
-});
-
-test('dış takvim başlığından danışan önerisi (tek eşleşme)', () => {
-  const clients = [{ link_id: 'L1', child_name: 'Nazlı' }, { link_id: 'L2', child_name: 'Ege' }, { link_id: 'L3', child_name: 'Ege Can' }];
-  assert.equal(matchClient('NAZLI seans 15:00', clients)?.link_id, 'L1');
-  assert.equal(matchClient('Ege - kontrol', clients), null);      // iki Ege: belirsiz
-  assert.equal(matchClient('Diş hekimi', clients), null);
 });
 
 // Seans ücreti (ortak akislar 27.1, 23 Kasım 2026)

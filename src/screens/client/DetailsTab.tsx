@@ -4,7 +4,6 @@ import { colors } from '../../theme';
 import { Card, Label, SmallButton } from '../../components/ui';
 import { Member } from '../../lib/clinic';
 import { ageGroupLabel } from '../../lib/invites';
-import IntakeAnswers from './IntakeAnswers';
 import type { ClientCtx } from './ClientScreen';
 import { ageText } from './ClientScreen';
 
@@ -35,7 +34,6 @@ export default function DetailsTab({ client, me, data, team, onTeamAccess, onRev
         <Text style={styles.body}>{client.parents || 'Ad paylaşılmadı'}</Text>
       </Card>
 
-      {!client.link_id ? null : <IntakeAnswers linkId={client.link_id} childId={child.id} />}
 
       <Label>Paylaşım</Label>
       <Card style={{ gap: 8 }}>

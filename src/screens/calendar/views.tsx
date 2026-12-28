@@ -7,16 +7,15 @@ import { colors, radius, glass } from '../../theme';
 import { hScrollGuard } from '../../lib/tabSwipe';
 import {
   KIND_LABEL, WEEKDAY_SHORT, WEEKDAY_TWO, layoutDay, trDay, trMinutes, trTime, endIso, timeRange, minToHhmm, dayHead, dayTitle, firstName, countable,
-  type Session, type ExternalEvent, type MonthCell,
+  type Session, type OtherBlock, type MonthCell,
 } from '../../lib/sessionCore';
-import { sessionTone, EXTERNAL_TONE, ToneBar, ToneChip, type Tone } from './parts';
+import { sessionTone, BLOCK_TONE, ToneBar, ToneChip, type Tone } from './parts';
 
 export type ViewCommon = {
-  today: string; sessions: Session[]; external: ExternalEvent[]; nameOf: (x: Session) => string; asks: Set<string>;
-  onOpen: (x: Session) => void; onExt: (e: ExternalEvent) => void;
+  today: string; sessions: Session[]; external: OtherBlock[]; nameOf: (x: Session) => string; asks: Set<string>;
+  onOpen: (x: Session) => void; onExt: (e: OtherBlock) => void;
 };
-const extMinutes = (e: ExternalEvent) => Math.max(15, (Date.parse(e.ends_at) - Date.parse(e.starts_at)) / 60e3);
-const extLabel = (e: ExternalEvent) => e.summary || (e.source_id === 'workspace' ? 'Başka hesap' : 'Dış takvim');
+const extMinutes = (e: OtherBlock) => Math.max(15, (Date.parse(e.ends_at) - Date.parse(e.starts_at)) / 60e3);
 const ofDay = <T extends { starts_at: string }>(list: T[], d: string) => list.filter((x) => trDay(x.starts_at) === d).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 const nowParts = () => { const iso = new Date().toISOString(); return { day: trDay(iso), min: trMinutes(iso), text: trTime(iso) }; };
 
@@ -81,18 +80,18 @@ export function SessionRow({ x, name, ask, onPress, first }: { x: Session; name:
   );
 }
 
-function ExtRow({ e, onPress, first }: { e: ExternalEvent; onPress: () => void; first?: boolean }) {
+function ExtRow({ e, onPress, first }: { e: OtherBlock; onPress: () => void; first?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${extLabel(e)}, ${trTime(e.starts_at)}–${trTime(e.ends_at)}, dış takvim`}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${e.name}, ${trTime(e.starts_at)}–${trTime(e.ends_at)}, başka hesabın`}
       style={({ pressed }) => [st.row, !first && st.rowLine, pressed && { backgroundColor: colors.inset }]}>
-      <ToneBar tone={EXTERNAL_TONE} style={{ marginVertical: 12 }} />
+      <ToneBar tone={BLOCK_TONE} style={{ marginVertical: 12 }} />
       <View style={st.timeCol}>
         <Text style={st.timeStart}>{trTime(e.starts_at)}</Text>
         <Text style={st.timeEnd}>{trTime(e.ends_at)}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0, paddingVertical: 12, paddingRight: 16 }}>
-        <Text style={[st.name, { color: colors.muted }]} numberOfLines={1}>{extLabel(e)}</Text>
-        <Text style={st.sub} numberOfLines={1}>{e.source_id === 'workspace' ? 'Başka hesabın' : 'Dış takvim'}</Text>
+        <Text style={[st.name, { color: colors.muted }]} numberOfLines={1}>{e.name}</Text>
+        <Text style={st.sub} numberOfLines={1}>Başka hesabın</Text>
       </View>
     </Pressable>
   );
@@ -196,8 +195,8 @@ export function TimeGrid({ days, today, sessions, external, nameOf, asks, onOpen
               ))}
               {ext.map((e) => {
                 const top = (trMinutes(e.starts_at) - h0 * 60) * px, hh = Math.max(24, extMinutes(e) * px - 2);
-                return <Block key={e.id} tone={EXTERNAL_TONE} title={extLabel(e)} line={`${trTime(e.starts_at)}–${trTime(e.ends_at)}`} compact={compact}
-                  label={`${extLabel(e)}, ${trTime(e.starts_at)}–${trTime(e.ends_at)}`} onPress={() => onExt(e)} style={{ top, height: hh, left: 0, right: 0 }} />;
+                return <Block key={e.id} tone={BLOCK_TONE} title={e.name} line={`${trTime(e.starts_at)}–${trTime(e.ends_at)}`} compact={compact}
+                  label={`${e.name}, ${trTime(e.starts_at)}–${trTime(e.ends_at)}`} onPress={() => onExt(e)} style={{ top, height: hh, left: 0, right: 0 }} />;
               })}
               {placed.map(({ item: x, top, height: hh, col, cols }) => {
                 const tone = sessionTone(x, asks.has(x.id));
@@ -302,7 +301,7 @@ export function Legend({ ask, block }: { ask?: boolean; block?: boolean }) {
     { label: 'Yapılmadı', bg: colors.dangerBg, bar: colors.danger },
   ];
   if (ask) items.push({ label: 'Aile yeni saat öneriyor', bg: colors.amberBg, bar: colors.amber });
-  if (block) items.push({ label: 'Blok / dış takvim', bg: colors.inset, bar: colors.muted });
+  if (block) items.push({ label: 'Blok', bg: colors.inset, bar: colors.muted });
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6, marginTop: 10 }}>
       {items.map((m) => (

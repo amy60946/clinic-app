@@ -1,5 +1,5 @@
 // Raporu aileye gönder (ortak akislar.md 27.2 adım 1 ve 5, veritabani.md 40.2; sunucu migrations/20261123100000_mercek_updates.sql,
-// uygulandı 23 Kasım 2026). İçerik report.ts reportContent'ten (biçim v1); gönderilen rapor düzeltilemez ve geri çekilemez.
+// uygulandı 23 Kasım 2026). İçerik trendShare.ts'ten (biçim report.ts); gönderilen rapor düzeltilemez ve geri çekilemez.
 // Sunucuda işlevler yoksa (eski sunucu) loadSentReports null döner: ekran "Aileye gönder"i ve listeyi göstermez.
 import { supabase } from './supabase';
 import { errorText } from './errors';

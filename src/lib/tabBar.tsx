@@ -4,8 +4,6 @@ import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, ty
 // Yüzen sekme çubuğu (kullanıcı isteği 17 Kasım 2026: "Instagram'daki gibi sıvı menü; ekran kullanılırken biraz küçülsün, kullanım
 // bitince büyüsün"). 7 Aralık 2026'dan beri alt ana menü yok (çekmece); çubuk yalnız danışan sayfasının bölüm çubuğu, sağlayıcıyı
 // ClientScreen kurar. Çubuk `components/LiquidTabBar.tsx`; burası "küçüldü mü" durumunu ve kaydırma dinleyicilerini tutar.
-// Durum React durumunda değil küçük bir depoda: kaydırırken ekranlar yeniden çizilmez, yalnız çubuk dinler.
-export type TabId = 'clients' | 'calendar' | 'library' | 'settings';
 
 export const TAB_BAR_HEIGHT = 60;
 export const TAB_BAR_BOTTOM = 22;        // alt güvenli alanın üstünde

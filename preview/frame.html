@@ -50,9 +50,6 @@
   button.confirm { color: var(--danger); border-color: var(--danger); }
   .noparent .parent { display: none; }
   .grp { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-  .hat-liste { font-size: 12px; color: var(--muted); background: var(--chip); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 6px; }
-  .hat-liste[hidden] { display: none; }
-  .hat-liste b { color: var(--ink); font-weight: 600; }
   .stage.dar .clinic { align-items: center; }
   .stage.dar .clinic .window { flex: none; width: 393px; max-width: 100%; height: min(852px, calc(100vh - 150px)); min-height: 560px; border: 10px solid var(--bezel); border-radius: 46px; box-sizing: content-box; }
 
@@ -97,23 +94,15 @@
     <span>30 Kasım ("bug fixings" Moyo Mercek maddeleri): <b>1</b> Başlarken başlığından açılır kapanır · <b>2</b> seans saati kaydırmalı seçim (telefonda çark; burada tarayıcının saat alanı) · <b>3</b> davette "Ebeveynin adı soyadı", Davetlerim'de e-posta yerine ad · <b>8</b> etiket kalktı · <b>9</b> haftada her güne "+ Seans" · <b>10 + 2.b.ii–iv</b> "Seans notları": tek "yalnız sen" alanı, kendiliğinden kayıt, gündem maddesi düzenlenir ve silinir · <b>12</b> "Son 10 hafta" kalktı · <b>13</b> takvim ayarlarında yalnız hatırlatma · <b>14</b> takvim parmakla kaydırılır (dokunmatik ekranda) · <b>15</b> geçmişe seans yok · <b>16</b> Davetlerim Ayarlar'da.</span><br>
     <span>24 Kasım: <b>kayıt ekranında bireysel uzman önde</b> · <b>karşılama anketi yeni dille</b> · <b>panoda (i) ve renkli zil işareti</b>, satırda "Ebeveyn: …" ve "Uzman: …" · <b>"Nasıl kullanılır?" 7 adımlı görsel tur</b> · <b>hesabı silerken şifre sorulur</b> (deneme şifresi 12345678) · rutin adları "Sabah rutini" / "Sakin bir akşam".</span><br>
     <span>23 Kasım: <b>ebeveyn eğitimi gizli</b> (bölüm, Kütüphane ve eğitim maddeleri yok; danışan Ev Rutinleri ile açılır) · <b>menü Planla / Takip</b> · <b>Seanslar yalnız Yapıldı / Yapılmadı</b> (paket, bekleme listesi, geç iptal yok) · <b>Davranışlar ve Olaylar</b>'da ebeveynin davranış kayıtları ve <b>Arşivlenenler</b> (zildeki "Yeni davranış kaydı"na dokunun) · raporda ad seçimi yok.</span>
-    <span>21 Kasım: <b>hesap silme uyarısının yeni metni</b> (<b>ada@clinicapp.app</b> ile giriş › Ayarlar › en altta Hesabı sil; silmez, "Vazgeç" de) · <b>Sunucu hatırlatmalarını dene</b> (aşağıda; zilde bir hatırlatma, dokununca taslak eğitim açılır) · 20 Kasım: <b>alt menü koyu grafit</b> (Moyo Ebeveyn'deki gibi; sağ üstte <b>Telefon boyu</b>) · <b>karşılama anketinde her adımda "Geç"</b> (sağ üst köşe; görmek için girişte "Kayıt ol" ile yeni bir uzman hesabı açın).</span>
-    <span>18 Kasım: <b>telefonda yüzen alt menü</b> (sağ üstte <b>Telefon boyu</b>) · <b>Aboneliği yönet</b> penceresi (Ayarlar › Üyelik › Aboneliği yönet) · <b>hatırlatmalar</b> (bir aile davet edin, izin açıklaması çıkar; Ayarlar › Bildirimler).</span>
+    <span>21 Kasım: <b>hesap silme uyarısının yeni metni</b> (<b>ada@clinicapp.app</b> ile giriş › Ayarlar › en altta Hesabı sil; silmez, "Vazgeç" de) · <b>Hatırlatmaları dene</b> (aşağıda; zilde bir hatırlatma, dokununca taslak eğitim açılır) · 20 Kasım: <b>alt menü koyu grafit</b> (Moyo Ebeveyn'deki gibi; sağ üstte <b>Telefon boyu</b>) · <b>karşılama anketinde her adımda "Geç"</b> (sağ üst köşe; görmek için girişte "Kayıt ol" ile yeni bir uzman hesabı açın).</span>
+    <span>18 Kasım: <b>telefonda yüzen alt menü</b> (sağ üstte <b>Telefon boyu</b>) · <b>hatırlatmalar</b> (Hesap › Bildirimler).</span>
     <button id="reset" type="button">Baştan başlat</button>
   </div>
   <div class="bar">
-    <span>Üyelik durumunu dene:</span>
-    <span class="grp" role="group" aria-label="Üyelik durumu">
-      <button type="button" data-uye="" aria-pressed="true">Etkin</button>
-      <button type="button" data-uye="cancelled" aria-pressed="false">İptal edilmiş</button>
-      <button type="button" data-uye="billing" aria-pressed="false">Ödeme sorunu</button>
-    </span>
     <button type="button" id="ios" aria-pressed="false" title="Üyelik ekranı iPhone'daki gibi: fiyatlar ve Pro'ya geç düğmesi (önizlemede satın alma yok)">iPhone'daki üyelik ekranı</button>
-    <button type="button" id="hat" aria-pressed="false">Planlı hatırlatmaları göster</button>
     <button type="button" id="sinir" aria-pressed="false" title="Ücretsiz plan sınırı 1 aile olur: davet Pro ister, panoda örnek bir kilitli aile görünür">Aile sınırını dene</button>
-    <button type="button" id="sunucu" aria-pressed="false" title="Hatırlatmaları sunucu gönderir: cihazda planlanmaz, zil listesine bir hatırlatma düşer">Sunucu hatırlatmalarını dene</button>
+    <button type="button" id="sunucu" aria-pressed="false" title="Hatırlatmalar açılır, zil listesine bir hatırlatma düşer">Hatırlatmaları dene</button>
   </div>
-  <div class="hat-liste" id="hat-liste" hidden></div>
 </div>
 
 <script>
@@ -136,20 +125,6 @@
   const boy = document.getElementById('boy');
   boy.addEventListener('click', () => { const on = stage.classList.toggle('dar'); boy.setAttribute('aria-pressed', String(on)); });
 
-  // Üyelik durumu taklidi (preview/demo-store.ts `demo.membership`): seçilince uzman paneli yeniden yüklenir
-  const UYE = 'demo.membership';
-  const uyeBtns = Array.from(document.querySelectorAll('[data-uye]'));
-  const uyeNow = () => { try { const s = JSON.parse(localStorage.getItem(UYE) || '{}').state; return s && s !== 'active' ? s : ''; } catch (e) { return ''; } };
-  const uyeMark = () => { const s = uyeNow(); uyeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.uye === s))); };
-  uyeBtns.forEach((b) => b.addEventListener('click', () => {
-    try {
-      if (b.dataset.uye) localStorage.setItem(UYE, JSON.stringify({ plan: 'clinic', period: 'monthly', state: b.dataset.uye }));
-      else localStorage.removeItem(UYE);
-    } catch (e) { /* depolama kapalı */ }
-    uyeMark();
-    document.getElementById('clinic').src = 'clinic.html?' + Date.now();
-  }));
-
   // iPhone'daki üyelik ekranı (preview/demo-store.ts `demo.store_ios`): fiyatlar ve satın alma düğmeleri görünür, satın alma yok
   const ios = document.getElementById('ios');
   const iosOn = () => { try { return !!localStorage.getItem('demo.store_ios'); } catch (e) { return false; } };
@@ -159,33 +134,8 @@
     ios.setAttribute('aria-pressed', String(iosOn()));
     document.getElementById('clinic').src = 'clinic.html?' + Date.now();
   });
-  uyeMark();
 
-  // Cihazda planlanan hatırlatmalar (preview/demo-nudge-device.ts `demo.nudges`): önizlemede bildirim gitmez, plan burada okunur
-  const hat = document.getElementById('hat'), hatListe = document.getElementById('hat-liste');
-  const hatCiz = () => {
-    let l = [];
-    try { l = JSON.parse(localStorage.getItem('demo.nudges') || '[]'); } catch (e) { /* boş say */ }
-    hatListe.textContent = '';
-    if (!l.length) {
-      hatListe.textContent = 'Şu an planlı hatırlatma yok. Uzman panelinde bir aile davet edip çıkan pencerede "Bildirimleri aç" deyin (ya da Ayarlar › Bildirimler); birkaç saniye sonra bu düğmeye yeniden basın.';
-      return;
-    }
-    l.sort((a, b) => String(a.fireAt).localeCompare(String(b.fireAt))).forEach((n) => {
-      const d = document.createElement('div'), b = document.createElement('b');
-      b.textContent = new Date(n.fireAt).toLocaleString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-      d.append(b, ' · ' + (n.body || ''));
-      hatListe.append(d);
-    });
-  };
-  hat.addEventListener('click', () => {
-    const ac = hatListe.hidden;
-    if (ac) hatCiz();
-    hatListe.hidden = !ac;
-    hat.setAttribute('aria-pressed', String(ac));
-  });
-
-  // Sunucu bildirim motoru (preview/demo-supabase.ts demo.nudges_server): bayrak açılır, cihaz içi plan silinir, zile bir hatırlatma düşer
+  // Sunucu bildirim motoru (preview/demo-supabase.ts demo.nudges_server): bayrak açılır, zile bir hatırlatma düşer
   const sunucu = document.getElementById('sunucu');
   const sunucuMark = () => { let on = false; try { on = localStorage.getItem('demo.nudges_server') === '1'; } catch (e) { /* yok */ } sunucu.setAttribute('aria-pressed', String(on)); };
   sunucu.addEventListener('click', () => {
@@ -219,10 +169,9 @@
     // Deneme verisinin tarayıcı deposu anahtarı (iki önizlemede aynı)
     try {
       localStorage.removeItem('pofi-onizleme-v4');
-      ['demo.membership', 'demo.store_ios', 'demo.nudges', 'demo.nudge_permission', 'demo.nudges_server', 'demo.family_limit'].forEach((k) => localStorage.removeItem(k));
-      Object.keys(localStorage).filter((k) => k.startsWith('clinic.nudge.')).forEach((k) => localStorage.removeItem(k));
+      ['demo.store_ios', 'demo.nudges_server', 'demo.family_limit'].forEach((k) => localStorage.removeItem(k));
     } catch (e) { /* depolama kapalı */ }
-    uyeMark(); sunucuMark(); sinirMark(); hatListe.hidden = true; hat.setAttribute('aria-pressed', 'false');
+    sunucuMark(); sinirMark();
     document.getElementById('clinic').src = 'clinic.html?' + Date.now();
     if (parent.src) parent.src = 'app.html?' + Date.now();
     armed = false; btn.textContent = 'Baştan başlat'; btn.classList.remove('confirm');

@@ -1,11 +1,10 @@
-import type { PushResult } from './notificationState';
+import { permissionState, type PushResult } from './notificationState';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { createSerial, within } from './serial';
 import { isoStamp } from './mergeReload';
-import { nudgeSignal } from './nudgeSignal';
 import { createTapGate } from './notificationTap';
 
 // Bildirimler: satırları sunucu tetikleyicileri yazar (ortak/supabase/migrations/20261019130000_notifications.sql);
@@ -81,9 +80,17 @@ function publishPush(next: PushResult) {
   listeners.forEach(listener => listener());
 }
 
+// Cihazın bildirim izni (sistem penceresi açılmaz); web'de izin yok
+export async function pushPermission(): Promise<'granted' | 'denied' | 'undetermined'> {
+  if (Platform.OS === 'web') return 'denied';
+  try {
+    const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+    return permissionState(status, Platform.OS === 'android' && Number(Platform.Version) >= 33 && canAskAgain);
+  } catch { return 'denied'; }
+}
+
 // Girişten sonra çağrılır: izin ister, anahtarı sunucuya kaydeder. Hata uygulamayı durdurmaz.
 // prompt: false → sistem izin penceresi AÇILMAZ; izin daha önce verildiyse anahtar kaydedilir, sorulmadıysa 'undetermined' döner
-// (`lifecycle_nudges` bayrağı açıkken izin girişte değil, ilk davetten sonra kendi açıklamamızla istenir: nudges.ts).
 export async function registerForPush(opts: { prompt?: boolean } = {}): Promise<PushResult> {
   const version = ++registrationVersion;
   const next = await registerDevice(opts);
@@ -168,11 +175,9 @@ async function removeToken() {
 export async function setPushEnabled(on: boolean) {
   if (on) {
     await AsyncStorage.removeItem(OFF_KEY);
-    nudgeSignal();
     return registerForPush();
   }
   await AsyncStorage.setItem(OFF_KEY, '1');
-  nudgeSignal();   // cihazda kurulu hatırlatmalar da kalkar
   if (Platform.OS === 'android') {
     registrationVersion++;
     publishPush('off');

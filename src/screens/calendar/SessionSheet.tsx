@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, TextInput, ActivityIndicator, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Pressable, ScrollView, Alert, TextInput, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../../theme';
@@ -9,10 +9,10 @@ import type { Client, ClinicianMe, Member } from '../../lib/clinic';
 import { track } from '../../lib/track';
 import {
   parseFee, feeInput,
-  KIND_LABEL, MODE_LABEL, trDay, trTime, trToIso, freeStarts, seriesDates, shortDay, longDay, CALENDAR_EXTRAS,
-  type Session, type SessionKind, type SessionMode, type Room, type Availability, type SessionSettings, type Busy,
+  KIND_LABEL, MODE_LABEL, trDay, trTime, trToIso, seriesDates, shortDay, longDay,
+  type Session, type SessionKind, type SessionMode, type SessionSettings,
 } from '../../lib/sessionCore';
-import { createSession, updateSession, loadBusy, feeSupported, type Conflict } from '../../lib/sessions';
+import { createSession, updateSession, feeSupported, type Conflict } from '../../lib/sessions';
 import { SheetHeader, Chips, FieldLabel, s } from './parts';
 import { fromISO } from '../../dates';
 import { errorText } from '../../lib/errors';
@@ -29,7 +29,7 @@ const DURATIONS = [30, 40, 45, 50, 60, 90];
 const COUNTS = [4, 8, 12, 16];
 
 export default function SessionSheet(p: {
-  open: boolean; me: ClinicianMe; team: Member[]; clients: Client[]; rooms: Room[]; availability: Availability[]; settings: SessionSettings;
+  open: boolean; me: ClinicianMe; team: Member[]; clients: Client[]; settings: SessionSettings;
   editing?: Session | null; preset?: SessionPreset | null; onClose: () => void; onSaved: (ids: string[]) => void;
 }) {
   return (
@@ -39,14 +39,13 @@ export default function SessionSheet(p: {
   );
 }
 
-function Body({ me, team, clients, rooms, availability, settings, editing, preset, onClose, onSaved }: Parameters<typeof SessionSheet>[0]) {
+function Body({ me, team, clients, settings, editing, preset, onClose, onSaved }: Parameters<typeof SessionSheet>[0]) {
   const start0 = editing?.starts_at ?? preset?.starts_at ?? nextHour();
   const [linkId, setLinkId] = useState<string | null>(editing ? editing.link_id : preset?.link_id ?? clients[0]?.link_id ?? null);
   const [title, setTitle] = useState(editing?.title ?? '');
   const [clinician, setClinician] = useState(editing?.clinician_id ?? me.id);
   const [kind, setKind] = useState<SessionKind>(editing?.kind ?? preset?.kind ?? 'individual');
   const [mode, setMode] = useState<SessionMode>(editing?.mode ?? 'in_person');
-  const [room, setRoom] = useState<string | null>(editing?.room_id ?? null);
   const [day, setDay] = useState(trDay(start0));
   const [time, setTime] = useState(trTime(start0));
   const [dur, setDur] = useState(editing?.duration_min ?? preset?.duration_min ?? settings.slot_minutes ?? 45);
@@ -59,22 +58,10 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
   const feeVal = parseFee(fee);
   const [picking, setPicking] = useState(!editing && !preset?.link_id && clients.length > 1);
   const [q, setQ] = useState('');
-  const [busy, setBusy] = useState<Busy[] | null>(null);
   const [saving, setSaving] = useState(false);
   const owner = me.role === 'owner';
   const client = clients.find((c) => c.link_id === linkId) ?? null;
-  const activeRooms = rooms.filter((r) => r.active || r.id === room);
 
-  useEffect(() => {
-    let alive = true;
-    const from = trToIso(day, '00:00'), to = trToIso(day, '23:59');
-    loadBusy(from, to).then((b) => { if (alive) setBusy(b.filter((x) => !editing || x.starts_at !== editing.starts_at || x.clinician_id !== editing.clinician_id)); })
-      .catch(() => { if (alive) setBusy([]); });
-    return () => { alive = false; };
-  }, [day, editing]);
-  // bugün için geçmiş saatler önerilmez
-  const free = useMemo(() => (busy ? freeStarts(day, availability, busy, clinician ?? me.id, dur, room).filter((t) => Date.parse(trToIso(day, t)) > Date.now()) : []),
-    [busy, day, availability, clinician, dur, room, me.id]);
   const timeOk = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
   const when = timeOk ? trToIso(day, time.padStart(5, '0')) : null;
   // geçmişe seans yok: yeni seansta her zaman; düzeltmede yalnız tarih / saat değiştiyse
@@ -90,15 +77,14 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
 
   const warn = (conf: Conflict[]) => {
     if (!conf.length) return;
-    const room = conf.some((c) => c.room), cl = conf.some((c) => c.clinician);
-    Alert.alert('Çakışma var', `${conf.length} seans ${[room && 'aynı odada', cl && 'aynı uzmanda'].filter(Boolean).join(' ve ')} başka bir seansla çakışıyor. Takvimde kontrol et.`);
+    Alert.alert('Çakışma var', `${conf.length} seans aynı uzmanda başka bir seansla çakışıyor. Takvimde kontrol et.`);
   };
   const save = async (scope: 'one' | 'following' = 'one') => {
     if (!startsAt) return;
     setSaving(true);
     try {
       const input = { link_id: linkId, title: linkId ? null : title.trim(), clinician_id: clinician, starts_at: startsAt, duration_min: dur, kind, mode,
-                      room_id: mode === 'in_person' ? room : null, visible_to_family: !!linkId && visible,
+                      visible_to_family: !!linkId && visible,
                       // düzeltmede ücret yalnız değiştiyse gider (serideki öteki seansların ücreti istemeden ezilmesin)
                       ...(feeSupported() && (!editing || fee.trim() !== fee0) ? { fee: linkId ? feeVal ?? null : null } : {}) };
       if (editing) {
@@ -160,7 +146,7 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
           )}
           {!linkId && (
             <>
-              <FieldLabel hint="Yalnız sende ve takvim aboneliğinde görünür">Başlık</FieldLabel>
+              <FieldLabel hint="Yalnız sende görünür">Başlık</FieldLabel>
               <TextInput value={title} onChangeText={setTitle} maxLength={80} placeholder="Ör. Ekip toplantısı" placeholderTextColor={colors.muted} style={s.input} />
             </>
           )}
@@ -188,25 +174,12 @@ function Body({ me, team, clients, rooms, availability, settings, editing, prese
           {(past || offStep) && <Text style={[s.small, { color: colors.danger, marginTop: 6 }]} accessibilityRole="alert">
             {past ? 'Geçmiş bir tarih ya da saat seçilemez.' : 'Saati 5 dakikalık aralıklarla seç.'}
           </Text>}
-          {!CALENDAR_EXTRAS ? null : busy === null ? <ActivityIndicator style={{ marginTop: 8, alignSelf: 'flex-start' }} color={colors.ink} />
-            : free.length > 0 && (
-              <View style={{ marginTop: 8 }}>
-                <Text style={[s.small, { marginBottom: 6 }]}>Uygun saatler · {shortDay(day)}</Text>
-                <Chips options={free.slice(0, 12).map((t) => ({ id: t, label: t }))} value={time} onChange={setTime} />
-              </View>
-            )}
 
           <FieldLabel>Süre</FieldLabel>
           <Chips options={DURATIONS.map((d) => ({ id: d, label: `${d} dk` }))} value={dur} onChange={setDur} />
 
           <FieldLabel>Yer</FieldLabel>
           <Chips options={(Object.keys(MODE_LABEL) as SessionMode[]).map((m) => ({ id: m, label: MODE_LABEL[m] }))} value={mode} onChange={setMode} />
-          {CALENDAR_EXTRAS && mode === 'in_person' && activeRooms.length > 0 && (
-            <View style={{ marginTop: 8 }}>
-              <Chips options={[{ id: '', label: 'Oda yok' }, ...activeRooms.map((r) => ({ id: r.id, label: r.location ? `${r.name} · ${r.location}` : r.name }))]}
-                value={room ?? ''} onChange={(v) => setRoom(v || null)} />
-            </View>
-          )}
 
           {!editing && (
             <>

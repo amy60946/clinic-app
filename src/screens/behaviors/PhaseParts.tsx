@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass } from '../../theme';
 import { Cta, Input, IconButton } from '../../components/ui';
 import DateField from '../../components/DateField';
-import { SheetFrame, GhostButton } from '../training/parts';
+import { SheetFrame, GhostButton } from '../../components/SheetFrame';
 import { toISO, fromISO, addDays } from '../../dates';
 import { longDate } from '../../lib/trendText';
 import type { Task } from '../../lib/metrics';

@@ -2,15 +2,12 @@
 // 1. Kayıt sunucudan okunmadan hiçbir şey yazılmaz (`ready`): okunamayan not boş sanılıp üstüne yazılmasın.
 // 2. Yalnız bu ekranda değişen alanlar yazılır: aynı seans iki cihazda açıkken öteki cihazın yazdığı alan korunur.
 // 3. Yazılamayan alan "değişti" olarak kalır; "Yeniden dene" yalnız kaydı yeniden yazar (aileye gönderimi tekrarlamaz).
-import type { SessionRecord, HomeworkItem } from './sessionCore';
+import type { SessionRecord } from './sessionCore';
 
 export type RecordFields = Pick<SessionRecord, 'attendees' | 'observation' | 'worked' | 'next_step' | 'agenda' | 'homework'>;
-export type RecordPatch = Partial<RecordFields>;
+// homework: çıkarılan Takip Planı'nın yazdığı eski maddeler; değiştirilmez, eski sunucuda bütün kayıt yeniden yazılırken korunur
+export type RecordPatch = Partial<Omit<RecordFields, 'homework'>>;
 export const EMPTY_RECORD: RecordFields = { attendees: [], observation: '', worked: '', next_step: '', agenda: [], homework: [] };
-
-// Gönderilen ev ödevleri yalnız eklenir (gönderilmiş madde listeden düşmez)
-export const addHomework = (cur: HomeworkItem[], sent: HomeworkItem[]): HomeworkItem[] =>
-  [...cur.filter((h) => !sent.some((x) => x.kind === h.kind && x.id === h.id)), ...sent];
 
 // Seans notu henüz yok: satır hiç yok ya da yalnız "Aileye not" gönderildiği için açılmış. Ekranda duran hazır gündem ilk notla yazılır
 export const isBlankRecord = (r: (RecordFields & { note_to_family?: string | null }) | null | undefined): boolean =>
@@ -26,7 +23,7 @@ export function mergeRecord(server: RecordFields | null, patch: RecordPatch, see
     worked: patch.worked !== undefined ? patch.worked : base.worked ?? '',
     next_step: patch.next_step !== undefined ? patch.next_step : base.next_step ?? '',
     agenda: patch.agenda ?? base.agenda ?? [],
-    homework: patch.homework ? addHomework(base.homework ?? [], patch.homework) : base.homework ?? [],
+    homework: base.homework ?? [],
   };
 }
 

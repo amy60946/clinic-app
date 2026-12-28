@@ -1,7 +1,7 @@
 // Seans notlarının kendiliğinden kaydı: okunamayan kayıt silinmez, yalnız değişen alan yazılır, hata yalnız kaydı yineler
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRecordSaver, mergeRecord, addHomework } from '../src/lib/sessionRecord.ts';
+import { createRecordSaver, mergeRecord } from '../src/lib/sessionRecord.ts';
 
 const REC = { attendees: ['Çocuk'], observation: 'eski gözlem', worked: 'eski çalışma', next_step: 'eski adım', agenda: [{ text: 'a', done: false }], homework: [{ kind: 'goal', id: 'g1', title: 'G' }] };
 // Bugünkü sunucu gibi: gönderilmeyen alan boşalır
@@ -79,10 +79,8 @@ test('kayıt sürerken yazılan ve aynı anda istenen iki kayıt birbirini ezmez
   assert.deepEqual(seen, [{ observation: '1' }, { observation: '2' }]);
 });
 
-test('ev ödevi eklenir, aynı madde ikilenmez, öteki cihazınki kalır', () => {
-  const g2 = { kind: 'suggestion', id: 's1', title: 'S' };
-  assert.deepEqual(addHomework(REC.homework, [g2, REC.homework[0]]).map((h) => h.id), ['s1', 'g1']);
-  assert.deepEqual(mergeRecord(REC, { homework: [g2] }).homework.map((h) => h.id), ['g1', 's1']);
+test('eski ev ödevi satırları başka alan yazılırken korunur', () => {
+  assert.deepEqual(mergeRecord(REC, { worked: 'yeni' }).homework.map((h) => h.id), ['g1']);
 });
 
 test('yazma sürerken pencere kapanırsa değişiklik "bekliyor" sayılır ve hata sonrası yinelenir', async () => {

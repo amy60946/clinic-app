@@ -7,14 +7,12 @@ import type { Client, Member } from '../../lib/clinic';
 import { observations, addDays } from '../../lib/metrics';
 import {
   DEFAULT_SETTINGS, KIND_LABEL, STATUS_META, RESPONSE_LABEL, attendance, hasNote, isOfferLeftover, splitThisMonth, shortDay, trDay, timeRange,
-  type Session, type SessionRecord, type Room, type Availability, type SessionSettings, feeText } from '../../lib/sessionCore';
+  type Session, type SessionRecord, type SessionSettings, feeText } from '../../lib/sessionCore';
 import { SessionsNotInstalled } from '../../lib/sessions';
 import { useCached } from '../../lib/cached';
 import { dataFrom, linkSessionsKey, loadLinkSessionsFull, SESSION_STATIC_KEY, loadSessionStatic, type LinkSessions, type SessionStatic } from '../../lib/clientCache';
 
 const NO_RECORDS: Record<string, SessionRecord> = {};
-const NO_ROOMS: Room[] = [];
-const NO_AVAIL: Availability[] = [];
 import SessionSheet, { type SessionPreset } from '../calendar/SessionSheet';
 import SessionDetailSheet from '../calendar/SessionDetailSheet';
 import { StatusChip, s } from '../calendar/parts';
@@ -33,8 +31,6 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
   const sessions: Session[] | null = linked.data && fixed.data ? linked.data.sessions : null;
   const records = linked.data?.records ?? NO_RECORDS;
   const settings: SessionSettings = fixed.data?.settings ?? DEFAULT_SETTINGS;
-  const rooms: Room[] = fixed.data?.rooms ?? NO_ROOMS;
-  const avail: Availability[] = fixed.data?.avail ?? NO_AVAIL;
   const missing = !linked.data && (linked.error instanceof SessionsNotInstalled || fixed.error instanceof SessionsNotInstalled);
   const [form, setForm] = useState<{ editing?: Session | null; preset?: SessionPreset | null } | null>(null);
   const [detail, setDetail] = useState<Session | null>(null);
@@ -134,9 +130,9 @@ export default function SessionsTab({ client, me, data, today, team, clients, on
         );
       })}
 
-      <SessionSheet open={!!form} me={me} team={team} clients={clients.length ? clients : [client]} rooms={rooms} availability={avail} settings={settings}
+      <SessionSheet open={!!form} me={me} team={team} clients={clients.length ? clients : [client]} settings={settings}
         editing={form?.editing} preset={form?.preset} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); }} />
-      <SessionDetailSheet session={detail} client={client} me={me} team={team} rooms={rooms}
+      <SessionDetailSheet session={detail} client={client} me={me} team={team}
         onClose={() => setDetail(null)} onChanged={load}
         onEdit={(x) => { setDetail(null); setTimeout(() => setForm({ editing: x }), 250); }}
         onOpenClient={(_c, t) => { setDetail(null); onOpenTab(t); }} />

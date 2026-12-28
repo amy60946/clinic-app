@@ -7,7 +7,6 @@ type Send = (event: string, props?: ScreenProps) => void;
 export const NAV_SCREENS = {
   clients: 'home',
   calendar: 'calendar',
-  library: 'library',
   settings: 'settings',
   onboarding: 'onboarding',   // yasal onay ve karşılama anketi
 } as const;
@@ -40,6 +39,6 @@ export function createScreenTracker(send: Send) {
 
 // Örnek ailede gezerken danışan işlerinin olayları `sample: true` taşır, panel bunları saymaz.
 // Hesapla ilgili gerçek işler (davet, üyelik, ayarlar, menü) burada yok: örnek açıkken de gerçektir.
-const CLIENT_WORK = /^(abc|behavior|client|export|plan|prep|rec|report|routine|session|suggestion|summary|tabs|target|topic|training)\./;
+const CLIENT_WORK = /^(abc|behavior|client|export|plan|prep|rec|report|routine|session|suggestion|summary|tabs|target|topic)\./;
 export const sampleProps = (event: string, props: ScreenProps | undefined, sample: boolean): ScreenProps | undefined =>
   sample && CLIENT_WORK.test(event) ? { ...props, sample: true } : props;

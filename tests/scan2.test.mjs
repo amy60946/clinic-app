@@ -6,7 +6,6 @@ import { progressNote } from '../src/lib/progressNote.ts';
 import { routineBoard } from '../src/lib/routineCards.ts';
 import { agesText } from '../src/lib/routineCore.ts';
 import { behaviorPill } from '../src/lib/behaviorPill.ts';
-import { storeIsHere } from '../src/lib/platformRules.ts';
 import { buildTrend } from '../src/lib/trendCore.ts';
 import { sampleTrendInput } from '../src/lib/trendSample.ts';
 import { trendContent } from '../src/lib/trendShare.ts';
@@ -52,20 +51,13 @@ test('gece yarısından sonraki olay Türkiye gününe yazılır', () => {
   assert.match(p.resp ?? p.line, /1 olayın (hiçbirinde|0'ında|0)/);
 });
 
-test('mağaza aboneliği yalnız ödenen hesapta', () => {
-  assert.equal(storeIsHere({ workspaces: 1, billing_source: null }), true);
-  assert.equal(storeIsHere({ workspaces: 2, billing_source: null }), false);
-  assert.equal(storeIsHere({ workspaces: 2, billing_source: 'manual' }), false);
-  assert.equal(storeIsHere({ workspaces: 2, billing_source: 'revenuecat' }), true);
-});
-
-test('çok hedefli raporda uzmanın notu ve yorumu kalır', () => {
+test('çok hedefli raporda uzmanın notu kalır', () => {
   const t = buildTrend({ ...sampleTrendInput('2026-12-26', 'Deniz', { phase2: true, latest: true }), weeks: 12 });
   const many = { ...t, behaviors: Array.from({ length: 25 }, () => t.behaviors[0]) };
   for (const v2 of [false, true]) {
-    const s = trendContent(many, { child: 'Deniz', familyNote: 'Not', aiComment: 'Yorum', v2 }).sections;
+    const s = trendContent(many, { child: 'Deniz', familyNote: 'Not', v2 }).sections;
     assert.equal(s.length, 40);
-    assert.deepEqual(s.slice(-2).map((x) => x.title), ['Uzmanınızın yorumu', 'Uzmanınızın notu']);
+    assert.equal(s.at(-1).title, 'Uzmanınızın notu');
   }
 });
 

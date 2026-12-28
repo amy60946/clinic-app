@@ -49,11 +49,11 @@ type Row = { key: string; icon: keyof typeof Ionicons.glyphMap; title: string; v
 // Hesap (alt menüde "Hesap", 7 Aralık 2026'ya kadar "Ayarlar"): üstte kısa profil başlığı, altında gruplu satırlar.
 // Satıra dokununca o bölümün içeriği aynı ekranda alt sayfa olarak açılır. Davetlerim 30 Kasım 2026'da ana ekrandan buraya taşındı.
 export default function SettingsScreen({
-  me, team, clients, email, solo, verified, onBack, onChanged, onPlans, onOpenClient, onSample, onLegal, onGuide, onLogout, onDelete, legalOn, onLeft, nudges,
+  me, team, clients, email, solo, onBack, onChanged, onPlans, onOpenClient, onSample, onLegal, onGuide, onLogout, onDelete, legalOn, onLeft, nudges,
   initialPage = null, invites, onInvites, onPage,
 }: {
-  me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; verified: boolean; legalOn: boolean;
-  nudges?: boolean;   // yerel veya sunucu hatırlatmaları açık
+  me: ClinicianMe; team: Member[]; clients: Client[]; email: string; solo: boolean; legalOn: boolean;
+  nudges?: boolean;   // hatırlatmalar açık (lib/nudgeCore.ts)
   onBack: () => void; onChanged: () => void; onPlans: () => void; onOpenClient: (c: Client) => void; onSample: () => void;
   onLegal: () => void; onGuide: () => void; onLogout: () => void; onDelete: () => void; onLeft: () => void;
   initialPage?: AccountPage | null;               // bildirimden gelişte (ör. davet bildirimi → Davetlerim)
@@ -122,10 +122,6 @@ export default function SettingsScreen({
         setBusy(null);
       }
     };
-    if (verified && name.trim() !== me.name.trim()) {
-      return Alert.alert('Adın değişsin mi?', 'Belge incelemesi adına göre yapıldı; ad değişince "Belge yüklendi" rozeti kalkar, yeniden belge yüklemen gerekir.',
-        [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Değiştir', onPress: save }]);
-    }
     save();
   };
 
@@ -307,7 +303,7 @@ export default function SettingsScreen({
       case 'notifications':
         return (
           <>
-            {notifOn && <NudgeSettings userId={me.id} />}
+            {notifOn && <NudgeSettings />}
             {/* Tanıtım e-postası izni bildirim tercihi değildir: ayrı kart, metni sunucudan (ortak akislar.md 34) */}
             {promo.consent && (
               <Card style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>

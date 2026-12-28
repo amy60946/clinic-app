@@ -1,6 +1,6 @@
 // Rapor 1 · Davranış trendi ve Rapor 2 · Seans öncesi hazırlık: basılan ve web'de gösterilen statik HTML (ortak
 // sozlesme/rapor.md §3–5). Betik yok, her metin kaçışlı: web'de betiksiz iframe sandbox içinde, iPad'de expo-print ile
-// basılır (report.ts buildReportHtml düzeni). Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
+// basılır. Uzman görünümünde Ayrıntı kutuları yerinde basılmaz, yerinde "Ayrıntı ekte ·
 // Ek n" yazar; içerikler sonda "Ekler · Ayrıntılar" başlığıyla yeni sayfada (Y3). Aile görünümünde Ayrıntı, ekler ve R2
 // yok (Y8). Saf işlevler; React Native'e bağlı değil.
 import { familyShort, stepWhole } from './trendCore.ts';
@@ -27,7 +27,6 @@ export type TrendHtmlOptions = {
   prepared: string;              // hazırlanma günü, YYYY-MM-DD
   familyNote?: string;           // uzmanın aileye notu (aile görünümü, "Uzmanınızın notu")
   clinicianNote?: string;        // uzmanın yorumu (yalnız uzman baskısı); boşsa elle yazmak için çizgiler basılır
-  aiComment?: string | null;     // aile için yorum, yalnız eklendiyse ("Uzmanınızın yorumu")
   prep?: PrepReport | null;      // verilirse (yalnız uzman) R2 yeni sayfada eklenir
   partial?: boolean;             // "Gün" görünümünde yalnız verisi 4 haftadan az konular: zaman, strateji ve veri kiti bölümleri basılmaz
 };
@@ -635,9 +634,7 @@ export function buildTrendHtml(t: TrendReport, o: TrendHtmlOptions): string {
     const own = (o.clinicianNote ?? '').trim();
     closing = `<section class="bol yorum"><h2>Uzman yorumu</h2>${own ? `<p class="not">${esc(Array.from(own).slice(0, 3000).join(''))}</p>` : '<div class="cizgi"></div>'.repeat(5)}<p class="onay">Seans gözlemim kayıtlarla ☐ örtüşüyor ☐ örtüşmüyor</p></section>`;
   } else {
-    const ai = (o.aiComment ?? '').trim();
     const note = (o.familyNote ?? '').trim();
-    if (ai) closing += section('', 'Uzmanınızın yorumu', `<div class="kart"><p class="not">${esc(ai)}</p></div>`);
     if (note) closing += section('', 'Uzmanınızın notu', `<div class="kart"><p class="not">${esc(Array.from(note).slice(0, 2000).join(''))}</p></div>`);
   }
   const footer = `<footer class="altb">${esc(view === 'u' ? t.footer.u : t.footer.a)}</footer>`;

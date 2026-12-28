@@ -5,7 +5,6 @@ import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, glass, pageBg } from '../../theme';
 import { Card, Label, Input, Cta, IconButton, Segmented, InfoText, Notice } from '../../components/ui';
-import PlanEditor from '../plan/PlanEditor';
 import { coverScreen } from '../../lib/errorLog';
 import { track } from '../../lib/track';
 import {
@@ -22,9 +21,6 @@ import { Modal } from '../../components/KeyboardSpace';
 // → 2) "E-posta gönder": sistem senin adınla e-posta gönderir (Edge Function invite-email). Kullanıcı kararı 28 Ekim 2026:
 // süreç sistem üzerinden; davet metnini kopyalama ve e-posta uygulamasında açma kalktı. Kod yalnız e-posta gönderilemezse
 // yedek olarak görünür (26 Ekim kararı "kodu kopyala yedeği kalsın"). Davet 3 gün geçerli.
-// Taslak takip planı bu pencerede GİZLİ (kullanıcı kararı 28 Ekim 2026; ortak DURUM HATIRLATMA): uzman planı aile bağlanınca
-// danışan › Takip planı'nda kurar. Geri açmak için PLAN_IN_INVITE = true (sunucu invite_code taslağını hâlâ destekler).
-export const PLAN_IN_INVITE = false;
 export type SheetInvite = NewInvite & {
   parent_name?: string; parent_email?: string | null; label?: string; child_name?: string | null; child_age_group?: string | null;
   email_status?: EmailStatus | null;
@@ -32,24 +28,23 @@ export type SheetInvite = NewInvite & {
 // sent: bu davete en az bir e-posta gitti · text: son denemenin uyarısı (ör. 60 sn dolmadı)
 type Mail = { sent: boolean; text: string };
 
-export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
+export default function InviteSheet({ visible, onClose, clinicId, clinicianName, existing, workspaceName, blocked, onPremium }: {
   visible: boolean; onClose: () => void; clinicId: string; clinicianName: string; existing?: SheetInvite | null;
   workspaceName?: string; blocked?: boolean;   // çalışma alanı (ortak akislar.md 21): davet o alana gider; sahip kapattıysa üye gönderemez
-  onSent?: () => void;                         // yeni davet oluşturuldu (pencere kapanınca bildirim izni açıklaması için)
   onPremium?: () => void;                      // ücretsiz planda sınırdan sonraki aile (sunucu family_limit): pencere kapanır, üyelik ekranı açılır
 }) {
   useEffect(() => (visible ? coverScreen('invite') : undefined), [visible]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onSent={onSent} onPremium={onPremium} />}
+      {visible && <Body onClose={onClose} clinicId={clinicId} clinicianName={clinicianName} existing={existing ?? null} workspaceName={workspaceName} blocked={blocked} onPremium={onPremium} />}
     </Modal>
   );
 }
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
-function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onSent, onPremium }: {
-  onClose: () => void; clinicId: string; clinicianName: string; existing: SheetInvite | null; workspaceName?: string; blocked?: boolean; onSent?: () => void;
+function Body({ onClose, clinicId, clinicianName, existing, workspaceName, blocked, onPremium }: {
+  onClose: () => void; clinicId: string; clinicianName: string; existing: SheetInvite | null; workspaceName?: string; blocked?: boolean;
   onPremium?: () => void;
 }) {
   const [inv, setInv] = useState<SheetInvite | null>(existing);
@@ -62,7 +57,6 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
     existing?.email_status === 'sent' ? { sent: true, text: '' }
       : existing?.email_status === 'failed' ? { sent: false, text: 'Son e-posta gönderilemedi. Adresi kontrol edip yeniden gönder.' }
       : null);
-  const [plan, setPlan] = useState(false);
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30_000); return () => clearInterval(t); }, []);
 
@@ -86,7 +80,6 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
       setInv({ ...r, parent_name: who, parent_email: to.toLowerCase(),
         child_name: r.childSaved ? childName.trim() || null : null, child_age_group: r.childSaved ? age : null });
       track('invite.family', { email: true, link: !!r.token, child: !!childName.trim() || !!age });
-      onSent?.();
       if (!r.childSaved && (childName.trim() || age)) {
         Alert.alert('Çocuk bilgisi kaydedilmedi', 'Sunucu güncellemesi beklendiği için davete çocuğun adı ve yaş grubu eklenemedi. Davet yine geçerli; ebeveyn çocuğu kendisi ekler.');
       }
@@ -192,19 +185,6 @@ function Body({ onClose, clinicId, clinicianName, existing, workspaceName, block
                 </Pressable>
               )}
 
-              {PLAN_IN_INVITE && <Label>Takip Planı (isteğe bağlı)</Label>}
-              {!PLAN_IN_INVITE ? null : !plan ? (
-                <Pressable style={styles.planBox} onPress={() => setPlan(true)} accessibilityRole="button">
-                  <Ionicons name="clipboard-outline" size={20} color={colors.ink} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.planTitle}>Davranış hedeflerini ve aile programını şimdi hazırla</Text>
-                    <Text style={styles.small}>Aile çocuğunu paylaşınca plan o çocuğa (önerdiğin çocuk varsa yalnız ona) taşınır ve Moyo'da hazır bulunur.</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.faint} />
-                </Pressable>
-              ) : (
-                <PlanEditor target={{ kind: 'invite', code: inv.code, clinicId }} />
-              )}
               <View style={{ marginTop: 20 }}><Cta label="Bitti" onPress={onClose} /></View>
             </>
           )}
@@ -231,7 +211,5 @@ const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, padding: 14, marginBottom: 8 },
   statusTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   statusText: { fontSize: 13, color: colors.text, lineHeight: 18 },
-  planBox: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...glass.card },
-  planTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
   scope: { fontSize: 13, fontWeight: '600', color: colors.ink, marginBottom: 6 },
 });

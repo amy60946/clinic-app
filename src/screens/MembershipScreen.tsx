@@ -7,16 +7,12 @@ import { colors, radius, glass, pageBg } from '../theme';
 import { Segmented } from '../components/ui';
 import { clinicianMe, type ClinicianMe } from '../lib/clinic';
 import {
-  BillingPlan, PackageId, Period, PACKAGES, compareRows, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, packageOfProduct, periodOfProduct, FREE_FAMILIES } from '../lib/billing';
+  BillingPlan, PackageId, Period, PACKAGES, COMPARE_ROWS, yearlyGift, listPlans, tl, billingStatus, hasAccess, familyUsage, PRO, BRAND, packageName, FREE_FAMILIES } from '../lib/billing';
 import * as store from '../lib/store';
 import type { StorePrices, StoreResult } from '../lib/storeTypes';
 import { track, trackScreen } from '../lib/track';
 import { useLegalOn, openLegal } from '../lib/legal';
-import { useClientConfig, PARENT_TRAINING_FLAG } from '../lib/clientConfig';
-import { CANCEL_FLOW_FLAG } from '../lib/cancelFlow';
-import { useStoreSubscription, storeIsHere, openAppleSubscriptions } from '../lib/storeState';
-import ManageSheet from './membership/ManageSheet';
-import { CancelledCard, BillingBanner } from './membership/StoreNotices';
+import { openAppleSubscriptions } from '../lib/storeState';
 import { errorText } from '../lib/errors';
 import { useOnce } from '../lib/once';
 
@@ -40,13 +36,12 @@ async function waitForServer(planOk: (me: ClinicianMe) => boolean): Promise<bool
 
 // Üyelik ekranı (CANLIYA_ALMA 2.4). blocking: deneme/üyelik bitti, panel yerine bu ekran gösterilir (kapatılamaz).
 // Satın alma yalnız klinik sahibinde ve iOS'ta (App Store, RevenueCat); web'de satış yok. Ekip üyesine fiyat gösterilmez.
-export default function MembershipScreen({ me, blocking, onClose, onChanged, onHelp, footer, reason }: {
+export default function MembershipScreen({ me, blocking, onClose, onChanged, footer, reason }: {
   me: ClinicianMe;
   reason?: string | null;         // açılış nedeni (ör. 6. aile daveti; Moyo Mercek 17)
   blocking?: boolean;
   onClose?: () => void;
   onChanged: () => void;
-  onHelp?: () => void;            // "Nasıl kullanılır?" (iptal öncesi akıştaki ipuçları düğmesi; ödeme duvarında yok)
   footer?: React.ReactNode;
 }) {
   const [plans, setPlans] = useState<BillingPlan[]>([]);
@@ -63,14 +58,8 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
   // ödeme yoluna yönlendiren metin ("iPhone'dan al") gösterilmez; düğmenin yerinde "Yakında" (docs/android/README.md).
   const android = Platform.OS === 'android';
   const shop = ios && owner && store.storeEnabled;
-  // İptal öncesi akış (uzaktan ayar `cancel_flow`, yoksa kapalı): "Aboneliği yönet" önce kendi penceremizi açar
-  // (membership/ManageSheet). Mağazadaki durum (yenileme kapatıldı / ödeme alınamadı) yalnız sahipte ve bayrak açıkken okunur.
-  const cancelFlow = useClientConfig().flag(CANCEL_FLOW_FLAG);
-  const { sub, refresh: refreshSub } = useStoreSubscription(owner && storeIsHere(me) ? me.id : null, cancelFlow);
-  const [manageOpen, setManageOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const packagesY = useRef(0);
-  const trainingOn = useClientConfig().flag(PARENT_TRAINING_FLAG);
   // Klinik paketi (9.3 / 9.4): tablonun altındaki "Ekibin mi var?" satırına dokununca fiyat kutularının altında açılır;
   // kliniği zaten Klinik paketindeyse ya da ekibi varsa baştan açık
   const [clinicOpen, setClinicOpen] = useState(me.plan === 'clinic' || (me.member_count ?? 1) > 1);
@@ -116,7 +105,6 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
       setSyncing(true);
       const done = await waitForServer(planOk);
       setSyncing(false);
-      refreshSub(true);
       onChanged();
       return done ? Alert.alert(okTitle, okText)
         : Alert.alert(lateTitle, 'Üyeliğin birkaç dakika içinde açılır. Açılmazsa bu ekranda "Satın alımları geri yükle"ye dokun.');
@@ -166,33 +154,16 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
     }
   });
 
-  // Bugünkü plan: mağazadaki ürün kimliğinden, yoksa sunucudaki üyelikten (yalnız Bireysel / Klinik yönetilir)
-  const subPlan = sub?.productId ? plans.find((p) => p.apple_product_id === sub.productId) : undefined;
   const mine = status === 'active';
-  const myPkg: PackageId | null = subPlan?.package ?? packageOfProduct(sub?.productId)
-    ?? (mine && (me.plan === 'solo' || me.plan === 'clinic') ? me.plan : null);
-  const myPeriod: Period | null = subPlan?.period ?? periodOfProduct(sub?.productId) ?? (!sub && mine ? me.billing_period ?? null : null);
-  const myPlan = subPlan ?? plans.find((p) => p.package === myPkg && p.period === myPeriod);
-  const source = sub ? subscriptionStore(store.storeKind, store.storeKind) : subscriptionStore(me.billing_source, store.storeKind);
+  const source = subscriptionStore(me.billing_source, store.storeKind);
   const storeMember = mine && (!!source || me.billing_source === 'revenuecat');
-  // Pencere yalnız yönetilecek bir App Store aboneliği varken açılır; yoksa (deneme, anlaşmalı klinik) eski davranış
-  const sheetReady = cancelFlow && owner && !!myPkg && (!!sub || storeMember);
 
-  // Apple'ın abonelik sayfası (iptal, sürdürme, ödeme yöntemi); kapanınca mağaza durumu ve üyelik yeniden okunur
-  const openApple = async () => {
+  // Mağazanın abonelik sayfası (iptal, sürdürme, ödeme yöntemi); kapanınca üyelik yeniden okunur
+  const manage = async () => {
+    track('membership.manage');
     if (source && source !== store.storeKind && (android || source === 'play_store')) await Linking.openURL(subscriptionUrls[source]).catch(() => {});
     else await openAppleSubscriptions(me.id);
-    await refreshSub(true);
     onChanged();
-  };
-  const manage = () => {
-    track('membership.manage');
-    if (sheetReady) return setManageOpen(true);
-    store.storeManage(me.id).catch(() => {});
-  };
-  const showPackages = (to?: Period) => {
-    if (to) setPeriod(to);
-    scrollRef.current?.scrollTo({ y: Math.max(0, packagesY.current - 12), animated: true });
   };
 
   const planOf = (pkg: PackageId) => plans.find((p) => p.package === pkg && p.period === period);
@@ -231,12 +202,6 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
             )}
           </View>
 
-          {cancelFlow && owner && !!sub?.billingIssueAt && (
-            <BillingBanner solo={myPkg === 'solo'} onFix={() => { track('membership.billing_fix'); openApple(); }} />
-          )}
-          {cancelFlow && owner && !!sub && !sub.billingIssueAt && !sub.willRenew && !!sub.expiresAt && (
-            <CancelledCard until={sub.expiresAt} onResume={() => { track('membership.resume'); openApple(); }} />
-          )}
           {!!reason && (
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: colors.amberBg, borderRadius: 12, padding: 12, marginBottom: 10 }}>
               <Ionicons name="people-outline" size={18} color={colors.amber} />
@@ -245,8 +210,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           )}
           {/* Ücretsiz planda durum, Ücretsiz kutusunun içinde (aile sayısı ve çubuk); öteki durumlar (yenileme tarihi, bitti) üstte kart */}
           {(!owner || status !== 'free') && (
-            <StatusCard me={me} status={status} owner={owner}
-              store={cancelFlow && owner && sub ? { billing: !!sub.billingIssueAt, willRenew: sub.willRenew, until: sub.expiresAt } : null} />
+            <StatusCard me={me} status={status} owner={owner} />
           )}
 
           {!owner ? (
@@ -257,7 +221,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
             <>
               {/* 30112026, Moyo Mercek: 9.4 (kullanıcı kararı 1 Aralık 2026): fark tablosu üstte, ekip satırı altında, dönem seçimi
                   ve fiyat kutuları en altta; "0 TL" yok; Pro'ya geç kutunun parçası */}
-              <CompareTable rows={compareRows(trainingOn)} />
+              <CompareTable rows={COMPARE_ROWS} />
               <TeamRow open={clinicOpen} onPress={openClinic} />
 
               <View style={{ marginTop: 28 }} onLayout={(e) => { packagesY.current = e.nativeEvent.layout.y; }}>
@@ -305,7 +269,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
               {storeMember && !source && (
                 <Text style={[styles.small, { marginTop: 12 }]}>Üyeliğini satın aldığın mağazanın abonelikler bölümünden yönetebilirsin.</Text>
               )}
-              {(shop || sheetReady) && (
+              {shop && (
                 <View style={styles.links}>
                   {shop && (
                     <Pressable onPress={restore} disabled={!!busy} hitSlop={8}>
@@ -338,32 +302,11 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, onH
           {footer}
         </View>
       </ScrollView>
-      {sheetReady && !!myPkg && (
-        <ManageSheet
-          visible={manageOpen} source={source} web={!ios} onClose={() => setManageOpen(false)}
-          summary={{
-            name: PACKAGES[myPkg].full, period: myPeriod, seats: myPlan?.seat_limit ?? null, price: myPlan ? priceOf(myPlan) : null,
-            until: sub ? sub.expiresAt : me.period_end ?? null,
-            willRenew: sub ? sub.willRenew : me.period_end && typeof me.auto_renew === 'boolean' ? me.auto_renew : null,
-          }}
-          plan={{ pkg: myPkg, period: myPeriod, members: me.member_count ?? 1, gift: giftOf(myPkg), help: !!onHelp }}
-          onPackages={showPackages}
-          onRestore={shop || store.storePreview ? restore : undefined}
-          onHelp={onHelp}
-          onExit={openApple}
-          onResume={source ? () => { track('membership.resume'); openApple(); } : undefined}
-        />
-      )}
     </SafeAreaView>
   );
 }
 
-// store: App Store'daki güncel durum (bayrak `cancel_flow`, yalnız sahip). Sunucu kaydı gecikebilir; kart üstteki
-// iptal / ödeme bildirimiyle çelişmesin diye yenileme satırı mağazadaki duruma göre yazılır.
-function StatusCard({ me, status, owner, store: st }: {
-  me: ClinicianMe; status: 'free' | 'trial' | 'active' | 'expired'; owner: boolean;
-  store?: { billing: boolean; willRenew: boolean; until: string | null } | null;
-}) {
+function StatusCard({ me, status, owner }: { me: ClinicianMe; status: 'free' | 'trial' | 'active' | 'expired'; owner: boolean }) {
   let icon: keyof typeof Ionicons.glyphMap = 'time-outline';
   let title = '';
   let text = '';
@@ -386,17 +329,15 @@ function StatusCard({ me, status, owner, store: st }: {
   } else if (status === 'active') {
     icon = 'checkmark-circle-outline';
     title = `${packageName(me)}${me.billing_period ? ` · ${me.billing_period === 'yearly' ? 'Yıllık' : 'Aylık'}` : ''}`;
-    const until = st?.until ?? me.period_end;
-    const renews = st ? st.willRenew : me.auto_renew;
-    text = st?.billing ? 'Ödeme bekleniyor'
-      : until ? (renews ? `${dateText(until)} tarihinde yenilenir` : `${dateText(until)} tarihine kadar açık; yenilenmeyecek`)
+    const until = me.period_end;
+    text = until ? (me.auto_renew ? `${dateText(until)} tarihinde yenilenir` : `${dateText(until)} tarihine kadar açık; yenilenmeyecek`)
       : 'Etkin';
     // kaynak adı satır sonunda bölünmez ("App / Store"), satır "·" ile başlamaz
-    if (me.billing_source) text += `\u00a0· ${(SOURCE[subscriptionStore(st ? store.storeKind : me.billing_source, store.storeKind) ?? me.billing_source] ?? me.billing_source).replace(/ /g, '\u00a0')}`;
+    if (me.billing_source) text += `\u00a0· ${(SOURCE[subscriptionStore(me.billing_source, store.storeKind) ?? me.billing_source] ?? me.billing_source).replace(/ /g, '\u00a0')}`;
   } else {
     icon = 'lock-closed-outline';
     title = 'Üyeliğin sona erdi';
-    text = 'Danışanların, notların ve davranış hedeflerin silinmedi. Bir paket seçince kaldığın yerden devam edersin; o zamana kadar çocuk verileri görünmez.';
+    text = 'Danışanların, notların ve hedef davranışların silinmedi. Bir paket seçince kaldığın yerden devam edersin; o zamana kadar çocuk verileri görünmez.';
   }
   return (
     <View style={[styles.status, status === 'expired' && { backgroundColor: colors.dangerBg }]}>

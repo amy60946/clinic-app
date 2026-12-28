@@ -18,7 +18,7 @@ import { Modal } from '../components/KeyboardSpace';
 // "n / N", Geri / İleri, Atla. Dokunmatik ekranda yana kaydırılır; web'de ok tuşları da çalışır.
 // Altı özellik, sırayla: davet · Danışanlar panosu · Ev Rutinleri (rutin önerme) · Davranışlar ve Olaylar (hedef davranış) ·
 // seans / takvim · rapor ("Aileye gönder"); yedinci adım kapanış: "Örnek aileyle dene" (yaptırarak öğreten tur, SampleTour.tsx),
-// "Bitir" ve "Aile neyi görür?". Takip Planı ve ebeveyn eğitimi (uzaktan ayar bayrakları) açık olsa da tur aynıdır.
+// "Bitir" ve "Aile neyi görür?".
 // 26 Ekim ve 3 Kasım 2026'nın 4 ekranlık "Kısa tanıtım"ı bu turla birleşti (ayrı giriş yok).
 // Ekranlar değişince buradaki kopyalar da güncellenir (ClientBoard, ClientScreen menüsü, HomeRoutines, BehaviorsTab,
 // CalendarScreen + SessionSheet, ReportTab).
@@ -49,11 +49,10 @@ const N = STEPS.length;
 // perde katlanmaz (iç kutu dışındakinin perdesini kendi zeminiyle örter).
 const DIM_TEXT = 0.45;
 
-// plan / training: yalnız "Aile neyi görür?" sayfasının içeriği için (tur adımları bayraklara bakmaz)
 const WideScene = createContext(false);   // çizim geniş düzende mi (HelpTour belirler)
 
-export default function HelpTour({ visible, plan = true, training = true, onClose, onSample }: {
-  visible: boolean; plan?: boolean; training?: boolean; onClose: () => void; onSample: () => void;
+export default function HelpTour({ visible, onClose, onSample }: {
+  visible: boolean; onClose: () => void; onSample: () => void;
 }) {
   const { width, height } = useWindowDimensions();
   const { desktop } = useLayout();
@@ -205,7 +204,7 @@ export default function HelpTour({ visible, plan = true, training = true, onClos
             </>
           )}
         </SafeAreaView>
-        {sees && <FamilySeesPage plan={plan} training={training} onBack={() => setSees(false)} />}
+        {sees && <FamilySeesPage onBack={() => setSees(false)} />}
       </Pulse.Provider>
     </Modal>
   );

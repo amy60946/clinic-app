@@ -11,14 +11,12 @@ import {
 import { formatTR } from '../../dates';
 import SuggestionEditor, { repeatSummary } from './SuggestionEditor';
 import type { ClientCtx } from './ClientScreen';
-import { useClientConfig, CARE_PLAN_FLAG } from '../../lib/clientConfig';
 import { track } from '../../lib/track';
 import { skillName, SKILL_LABEL } from '../../skills';
 import { InheritedSuggestions } from './History';
-import RoutineSheet, { RoutineGoal } from './RoutineSheet';
+import RoutineSheet from './RoutineSheet';
 import RoutineEditor from './RoutineEditor';
 import { Routine, OwnRoutine, routinesFor, childBand, ownToRoutine, agesText, fitsAge, AGE_LABEL, ROUTINES } from '../../lib/routines';
-import { loadPlan, domainLabel } from '../../lib/plan';
 import { Segmented } from '../../components/ui';
 import { errorText } from '../../lib/errors';
 import StepPicker, { PickBar, PickBarState, titleKey } from './StepPicker';
@@ -35,7 +33,7 @@ import { LIBRARY } from '../../lib/behaviorLibrary';
 const catalogTemplates = templates.map((t) => ({ ...t, key: t.id }));
 
 const STATUS: Record<Suggestion['status'], { label: string; fg: string; bg: string; icon: keyof typeof Ionicons.glyphMap }> = {
-  draft: { label: 'Taslak · Takip Planı\'ndan "Aileye gönder" ile gider', fg: colors.medium.fg, bg: colors.medium.bg, icon: 'document-text-outline' },
+  draft: { label: 'Taslak · aileye gitmedi', fg: colors.medium.fg, bg: colors.medium.bg, icon: 'document-text-outline' },
   pending: { label: 'Ebeveyn kararı bekleniyor', fg: colors.medium.fg, bg: colors.medium.bg, icon: 'time-outline' },
   accepted: { label: 'Ebeveyn rutinlere ekledi', fg: colors.easy.fg, bg: colors.easy.bg, icon: 'checkmark-circle' },
   declined: { label: 'Ebeveyn eklemedi', fg: colors.muted, bg: colors.inset, icon: 'close-circle-outline' },
@@ -72,8 +70,6 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   const [routineTab, setRoutineTab] = useState<'catalog' | 'own'>('catalog');
   const [own, setOwn] = useState<OwnRoutine[] | null>(null);       // null: sunucuda yok (Rutinlerim görünmez)
   const [ownEditor, setOwnEditor] = useState<{ open: boolean; editing: OwnRoutine | null }>({ open: false, editing: null });
-  const [goals, setGoals] = useState<RoutineGoal[]>([]);
-  const planOn = useClientConfig().flag(CARE_PLAN_FLAG);
   const [teamSize, setTeamSize] = useState(1);
   const [allAges, setAllAges] = useState(false);
   const { width } = useLayout();
@@ -137,14 +133,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
   useEffect(() => {
     loadOwn();
     listTeam().then((t) => setTeamSize(t.length)).catch(() => {});
-    // hedefe bağlama için bu danışanın etkin hedefleri (Takip Planı kapalıyken hedef seçici yok)
-    if (!planOn) { setGoals([]); return; }
-    loadPlan({ kind: 'link', linkId: client.link_id, clinicId: client.clinic_id })
-      .then((p) => setGoals(p.goals.filter((g) => !g.archived && g.status !== 'achieved').map((g) => ({
-        id: g.id, title: g.title, meta: [g.domain && domainLabel(g.domain), g.target && `Hedef düzey: ${g.target}`, g.shared ? '' : 'yalnız sende'].filter(Boolean).join(' · '),
-      }))))
-      .catch(() => setGoals([]));
-  }, [loadOwn, client.link_id, client.clinic_id, planOn]);
+  }, [loadOwn]);
 
   const sendRoutine = async (list: SuggestionInput[]) => {
     let grouped = true;
@@ -154,7 +143,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       if (e instanceof SuggestionSchemaMissing) setSchemaMissing(true);
       throw e;
     }
-    track('suggestion.routine', { routine: list[0]?.routine?.key ?? '', n: list.length, grouped, goal: !!list[0]?.goal_id });
+    track('suggestion.routine', { routine: list[0]?.routine?.key ?? '', n: list.length, grouped });
     const rk = list[0]?.routine?.key ?? '';
     if (rk && rk === recFrom.current.routine) track('rec.accept', { surface: 'plan', key: rk, n: list.length });
     recFrom.current.routine = null;
@@ -162,7 +151,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
     load();
     Alert.alert('Rutin önerildi', grouped
       ? `${list.length} adım tek rutin olarak ebeveynin onayına gönderildi.`
-      : `${list.length} adım ebeveynin onayına gönderildi. (Rutin ve davranış hedefi bağı için veritabanı güncellemesi bekleniyor; adımlar ayrı öneri olarak gitti.)`);
+      : `${list.length} adım ebeveynin onayına gönderildi. (Rutin bağı için veritabanı güncellemesi bekleniyor; adımlar ayrı öneri olarak gitti.)`);
     onSent?.(list.length);
   };
 
@@ -311,7 +300,6 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
           <PickBar n={picked.length} onContinue={openPicked} onClear={() => setPicked([])} />
         </View>
       )}
-      {planOn && <Text style={[styles.sub, { marginTop: 14 }]}>Bir davranış hedefine bağlı, plandaki diğer değişikliklerle birlikte göndermek için Takip Planı'nda davranış hedefinin satırındaki "+ Rutin ya da adım bağla"yı kullan.</Text>}
       </>)}
       {schemaMissing && (
         <Notice icon="construct-outline" text="Öneri ayrıntıları (tekrar günleri, hatırlatma, ödül…) için veritabanı güncellemesi bekleniyor. Güncelleme uygulanınca bu özellik açılır." />
@@ -323,7 +311,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       {!items ? <ActivityIndicator color={colors.ink} /> : items.length === 0 ? <Empty text="Henüz öneri gönderilmedi." /> : (
         <View style={{ gap: 10 }}>
           {groupSent(items).map((entry) => entry.kind === 'routine' ? (
-            <RoutinePackage key={entry.group} items={entry.items} goals={goals} onEdit={(s) => setEditor({ open: true, editing: s })} />
+            <RoutinePackage key={entry.group} items={entry.items} onEdit={(s) => setEditor({ open: true, editing: s })} />
           ) : (
             <SuggestionCard key={entry.item.id} s={entry.item} onEdit={() => setEditor({ open: true, editing: entry.item })} />
           ))}
@@ -332,7 +320,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
       <InheritedSuggestions linkId={client.link_id} />
       </>)}
 
-      <RoutineSheet routine={routine} childName={client.child_name} band={band} taken={taken} goals={goals} onClose={() => setRoutine(null)} onSubmit={sendRoutine} />
+      <RoutineSheet routine={routine} childName={client.child_name} band={band} taken={taken} onClose={() => setRoutine(null)} onSubmit={sendRoutine} />
       <RoutineEditor visible={ownEditor.open} me={me} editing={ownEditor.editing} teamSize={teamSize}
         onClose={() => setOwnEditor({ open: false, editing: null })}
         onSaved={() => { setOwnEditor({ open: false, editing: null }); setRoutineTab('own'); loadOwn(); }} />
@@ -414,13 +402,12 @@ function groupSent(items: Suggestion[]): SentEntry[] {
   return out;
 }
 
-function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: RoutineGoal[]; onEdit: (s: Suggestion) => void }) {
+function RoutinePackage({ items, onEdit }: { items: Suggestion[]; onEdit: (s: Suggestion) => void }) {
   const [open, setOpen] = useState(false);
   const r = items[0].routine!;
   const added = items.filter((s) => s.status === 'accepted').length;
   const waiting = items.filter((s) => s.status === 'pending').length;
   const drafts = items.filter((s) => s.status === 'draft').length;
-  const goal = goals.find((g) => g.id === items[0].goal_id)?.title;
   return (
     <View style={styles.pkg}>
       <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.pkgHead}>
@@ -428,7 +415,7 @@ function RoutinePackage({ items, goals, onEdit }: { items: Suggestion[]; goals: 
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={styles.cardTitle}>{r.title} · {items.length} adım</Text>
           <Text style={styles.meta}>
-            {[drafts ? `${drafts} taslak` : `${added} / ${items.length} eklendi`, waiting ? `${waiting} karar bekliyor` : '', goal ? `Davranış hedefi: ${goal}` : ''].filter(Boolean).join(' · ')}
+            {[drafts ? `${drafts} taslak` : `${added} / ${items.length} eklendi`, waiting ? `${waiting} karar bekliyor` : ''].filter(Boolean).join(' · ')}
           </Text>
           <View style={styles.pkgBar}><View style={[styles.pkgFill, { width: `${Math.round((added / items.length) * 100)}%` }]} /></View>
         </View>

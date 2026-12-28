@@ -23,7 +23,7 @@ import AbcVoice from '../../components/AbcVoice';
 import PillTabs from '../../components/PillTabs';
 import BottomSheet from '../../components/BottomSheet';
 import type { ClientCtx } from '../client/ClientScreen';
-import { SheetFrame, GhostButton } from '../training/parts';
+import { SheetFrame, GhostButton } from '../../components/SheetFrame';
 import { track } from '../../lib/track';
 import { useCached } from '../../lib/cached';
 import { mainKind, type TTarget } from '../../lib/trendCore';
@@ -34,7 +34,7 @@ import { NO_TARGET, readTarget, TargetFields, TargetHint, TargetLine, targetStar
 import { useLayout } from '../../lib/layout';
 import { SwipeTabs, hScrollGuard } from '../../lib/tabSwipe';
 import { loadAbcEvents, listGoals } from '../../lib/clinic';
-import { loadParents } from '../../lib/training';
+import { loadParents } from '../../lib/parents';
 import { longDate } from '../../lib/trendText';
 import type { AbcEvent } from '../../lib/metrics';
 import {
@@ -600,7 +600,7 @@ const C = {
 const colsFor = (types: LogType[]): Col<Incident>[] => [C.date, C.reporter, ...detailCols(types).map((k) => C[k]), C.strategy, C.response];
 
 // "Diğer bildirilen olaylar": olay ve davranış kaydı aynı tabloda. Davranış kaydında saat yerine gün bölümü; davranış hücresinde
-// "Davranış kaydı" etiketi, bağlı davranış hedefi (Takip Planı), ebeveynin şiddet değerlendirmesi ve ses; sıklık / süre / strateji / tepki yok.
+// "Davranış kaydı" etiketi, eskiden bağlanmış davranış hedefi, ebeveynin şiddet değerlendirmesi ve ses; sıklık / süre / strateji / tepki yok.
 // Dokuz sütun: geniş ekranda (≈ 930 px) kaydırmadan sığsın diye metin sütunları daha dar.
 function otherColumns(goals: Record<string, string>, parents: Record<string, string>): Col<OtherRow>[] {
   const of = (c: Col<Incident>, w: number, abc: (e: AbcEvent) => React.ReactNode = () => muted('—')): Col<OtherRow> =>

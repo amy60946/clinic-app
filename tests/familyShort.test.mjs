@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildTrend, familyShort, stepWhole } from '../src/lib/trendCore.ts';
 import { sampleTrendInput } from '../src/lib/trendSample.ts';
-import { trendContent, aiDraft, checkFamilyComment } from '../src/lib/trendShare.ts';
+import { trendContent } from '../src/lib/trendShare.ts';
 import { contentProblem } from '../src/lib/report.ts';
 import { buildTrendHtml } from '../src/lib/trendHtml.ts';
 
@@ -34,9 +34,6 @@ test('4 hafta: davranış cümlesi olgu; Kısaca kaydın azlığını değil rap
   assert.equal(t.family.length, 2);
   assert.match(t.family[0], /^En sık tamamlanan adım ".+", en az tamamlanan "Çanta hazırlama"\.$/);
   assert.match(t.family[1], /^Bu rapor 4 haftayı gösteriyor/);
-  // Yorum taslağındaki sayılar raporun izinli değerlerinde (§3.7)
-  const c = checkFamilyComment(aiDraft(t), t);
-  assert.deepEqual([c.numbers.filter((n) => !n.ok), c.words], [[], []]);
 });
 
 test('kayıt gerçekten yeniyse "ilk kayıtlarınız" kalır', () => {

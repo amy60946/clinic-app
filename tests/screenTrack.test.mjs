@@ -11,7 +11,7 @@ test('gezinmedeki her ekranın sayım adı var', () => {
   const home = src('screens/HomeScreen.tsx');
   const navs = [...src('components/AppDrawer.tsx').match(/export type NavKey = ([^;]+);/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
   const drawn = [...home.matchAll(/\b(?:nav|area) = '(\w+)'/g)].map((m) => m[1]);
-  assert.ok(navs.length >= 4 && drawn.length >= 6);
+  assert.ok(navs.length >= 3 && drawn.length >= 6);
   for (const n of new Set([...navs, ...drawn])) {
     assert.ok(n in NAV_SCREENS || SCREENS.includes(n), `"${n}" ekranı sayılmıyor: src/lib/screenTrack.ts`);
   }

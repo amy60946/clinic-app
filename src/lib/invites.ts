@@ -1,6 +1,5 @@
 import { Platform, Share, Linking } from 'react-native';
 import { supabase } from './supabase';
-import { nudgeSignal } from './nudgeSignal';
 
 // Aile daveti (ortak/sozlesme/akislar.md 10): 3 gün geçerli; bağlantı (token) + yazılabilir 6 karakter kod aynı davettir.
 // Ana yol sistem e-postası (Edge Function invite-email, ortak migrations/20261027000000_invite_email.sql); yedek: uzman kodu kopyalar.
@@ -14,7 +13,7 @@ export type FamilyInvite = {
   code: string; token: string | null; clinician_id: string; clinician: string; label: string;
   parent_name: string; parent_email: string | null; channel: string | null; status: InviteStatus;
   created_at: string; expires_at: string; opened_at: string | null; claimed_at: string | null; used_at: string | null;
-  has_plan: boolean; child_name?: string | null; child_age_group?: ChildAgeGroup | null;
+  child_name?: string | null; child_age_group?: ChildAgeGroup | null;
   // sistem e-postası (ortak 20261027000000); eski sunucuda yok
   email_status?: EmailStatus | null; email_count?: number; email_sent_at?: string | null;
 };
@@ -59,7 +58,6 @@ const missing = (e: { code?: string } | null) => e?.code === 'PGRST202' || e?.co
 
 export async function createInvite(i: InviteInput): Promise<NewInvite & { childSaved: boolean }> {
   const r = await insertInvite(i);
-  nudgeSignal();   // hatırlatma planı: "ilk davet" düşer, "süresi doluyor" eklenir
   return r;
 }
 async function insertInvite(i: InviteInput): Promise<NewInvite & { childSaved: boolean }> {
@@ -88,7 +86,6 @@ export async function markInvite(code: string, channel: Channel): Promise<void> 
 export async function revokeInvite(code: string): Promise<void> {
   const { error } = await supabase.rpc('clinic_invite_mark', { p_code: code, p_channel: null, p_revoke: true });
   if (error) throw new Error(error.message);
-  nudgeSignal();
 }
 
 // Liste ve istatistik: sunucu güncellemesi yoksa boş
