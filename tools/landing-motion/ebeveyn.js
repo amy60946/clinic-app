@@ -22,7 +22,7 @@ async function open() {
   // Telefon 393×800 nokta, 2 kat çizilir (kayıt 786×1600). kit'in telefon ölçeği (Emulation scale) burada kullanılmaz: o ölçekte
   // dokunma ve tıklama koordinatları sayfaya yarı değerle ulaşıyordu (22 Kasım 2026'da ölçüldü).
   const d = { ...kit.DEVICES.phone, zoom: 1 };
-  const browser = await chromium.launch({ args: ['--disable-smooth-scrolling', '--font-render-hinting=none'] });
+  const browser = await chromium.launch({ ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}), args: ['--disable-smooth-scrolling', '--font-render-hinting=none'] });
   const ctx = await browser.newContext({ viewport: d.viewport, deviceScaleFactor: 2,
     isMobile: true, hasTouch: true, userAgent: d.userAgent, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', colorScheme: 'light' });
   // Saat kaydırılmaz: Moyo önizlemesi deneme verisini açılışta bugüne göre kurar (kaydırılmış saatte depo boş kalıyordu).
