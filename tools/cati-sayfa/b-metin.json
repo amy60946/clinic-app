@@ -276,7 +276,7 @@
           "p": "Bir aileyle, tek rutin ve tek hedef davranışla iki hafta deneyin. Aile kaç gün kayıt tuttu, siz seansa hazırlanırken ne kadar zaman ayırdınız? Kararı bu iki sayıya bakarak verin."
         }
       ],
-      "moyo": "Leikki Mercek'te ev rutinleri, ebeveynin davranış kayıtları, seanslar ve raporlar tek paneldedir. Aile kayıtları yalnız ebeveynin izniyle görünür. Leikki Mercek 3 aileye kadar ücretsizdir; güncel paketler mercek.moyoapp.com.tr/fiyat sayfasındadır.",
+      "moyo": "Leikki Uzman'da ev rutinleri, ebeveynin davranış kayıtları, seanslar ve raporlar tek paneldedir. Aile kayıtları yalnız ebeveynin izniyle görünür. Leikki Uzman 3 aileye kadar ücretsizdir; güncel paketler mercek.moyoapp.com.tr/fiyat sayfasındadır.",
       "ilgili": [
         "davranis-kayit-formu",
         "seanslar-arasindaki-hafta",
@@ -486,7 +486,7 @@
           "p": "Görüşmeden önce haftaya kısa bir bakış, gündemi belirler: hangi adım iyi gitti, hangisi geride kaldı, ebeveynin not ettiği zor anlar hangi saatlerde toplandı? Bu bakış bir değerlendirme değil, görüşmede ne konuşulacağına dair bir başlangıç noktasıdır."
         }
       ],
-      "moyo": "Leikki Mercek'te aileye önerdiğiniz rutin adımlarının gün gün nasıl gittiğini ve ebeveynin davranış kayıtlarını görürsünüz. Seans öncesi hazırlık, son görüşmeden bu yana öne çıkanları tek ekranda toplar. Veriler yalnız ebeveynin açık izniyle görünür.",
+      "moyo": "Leikki Uzman'da aileye önerdiğiniz rutin adımlarının gün gün nasıl gittiğini ve ebeveynin davranış kayıtlarını görürsünüz. Seans öncesi hazırlık, son görüşmeden bu yana öne çıkanları tek ekranda toplar. Veriler yalnız ebeveynin açık izniyle görünür.",
       "arama": "Seanslar arasında ev çalışmasını takip etmek",
       "ilgili": [
         "ev-programi-takip-araci-secmek",
@@ -535,7 +535,7 @@
           "p": "Ebeveyne kaydın neden tutulduğunu, kimin göreceğini ve istediği an paylaşımı durdurabileceğini anlatmak, güveni kurar. Kayıt aracı bir izleme aracı değil, iki tarafın aynı haftaya bakmasını sağlayan bir ortak alan olmalıdır."
         }
       ],
-      "moyo": "Leikki Mercek'te hedef davranış tanımlar, ebeveynin hangi türde kayıt tutacağını seçersiniz. Ebeveyn Leikki Ebeveyn'de birkaç dokunuşla kaydeder; kayıtlar haftalık grafik ve tablo olarak size gelir. Hiçbir gösterge tanı ya da puan değildir.",
+      "moyo": "Leikki Uzman'da hedef davranış tanımlar, ebeveynin hangi türde kayıt tutacağını seçersiniz. Ebeveyn Leikki Ebeveyn'de birkaç dokunuşla kaydeder; kayıtlar haftalık grafik ve tablo olarak size gelir. Hiçbir gösterge tanı ya da puan değildir.",
       "arama": "Ebeveyn gözlemi: hafıza yerine anlık davranış kaydı",
       "ilgili": [
         "abc-kaydi-nedir",
@@ -582,7 +582,7 @@
           "p": "Bir adım iki hafta boyunca neredeyse hiç yapılmıyorsa, bu bir uyum sorunu değil, bir tasarım bilgisidir. Adımı küçültmek, saatini değiştirmek ya da bir süre çıkarmak, programın tamamını korumaktan daha değerlidir."
         }
       ],
-      "moyo": "Leikki Mercek'te aileye rutin ve adım önerirsiniz; eklemeye ebeveyn karar verir. Hazır rutinler yaşa göre gelir, kendi rutinlerinizi de kaydedebilirsiniz. Aile ekledikten sonra her adımın gün gün nasıl gittiğini görürsünüz.",
+      "moyo": "Leikki Uzman'da aileye rutin ve adım önerirsiniz; eklemeye ebeveyn karar verir. Hazır rutinler yaşa göre gelir, kendi rutinlerinizi de kaydedebilirsiniz. Aile ekledikten sonra her adımın gün gün nasıl gittiğini görürsünüz.",
       "arama": "Aileyle ev programı hazırlamak: sade tutmanın yolları",
       "ilgili": [
         "sembol-pekistirme-nedir",
@@ -2468,7 +2468,7 @@
           "p": "Bu yazı mesleki eğitimin ve süpervizyonun yerini tutmaz."
         }
       ],
-      "moyo": "Leikki Mercek'te hedef davranışı siz tanımlarsınız, ebeveyn Leikki Ebeveyn'de birkaç dokunuşla kaydeder. Kayıtlar yalnız ebeveynin izniyle size açılır. Leikki Mercek 3 aileye kadar ücretsizdir."
+      "moyo": "Leikki Uzman'da hedef davranışı siz tanımlarsınız, ebeveyn Leikki Ebeveyn'de birkaç dokunuşla kaydeder. Kayıtlar yalnız ebeveynin izniyle size açılır. Leikki Uzman 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "davranis-kayit-formu",
@@ -2565,7 +2565,7 @@
           "p": "Hiçbir kayıt formu tek başına değerlendirme yerine geçmez."
         }
       ],
-      "moyo": "Leikki Mercek'te hedef davranış için ebeveynin hangi türde kayıt tutacağını siz seçersiniz. \"Bugün olmadı\" da kaydedilir. Veriler haftalık grafik ve tablo olarak görünür."
+      "moyo": "Leikki Uzman'da hedef davranış için ebeveynin hangi türde kayıt tutacağını siz seçersiniz. \"Bugün olmadı\" da kaydedilir. Veriler haftalık grafik ve tablo olarak görünür."
     },
     {
       "slug": "sembol-pekistirme-nedir",
@@ -2666,7 +2666,7 @@
           "p": "Bu yazı genel bilgidir. Uygulama kararı çocuğu tanıyan uzmanındır."
         }
       ],
-      "moyo": "Leikki Mercek'te aileye rutin ve adım önerirsiniz, eklemeye ebeveyn karar verir. Adımın karşılığını ebeveyn belirler ve onaylar; siz izin verilen ailede gün gün nasıl gittiğini görürsünüz."
+      "moyo": "Leikki Uzman'da aileye rutin ve adım önerirsiniz, eklemeye ebeveyn karar verir. Adımın karşılığını ebeveyn belirler ve onaylar; siz izin verilen ailede gün gün nasıl gittiğini görürsünüz."
     },
     {
       "slug": "okul-sonrasi-rutini",
@@ -3996,7 +3996,7 @@
           "p": "Sonuçlar karışık. Tek denekli çalışmaları inceleyen bir derlemede genel etki düşük ile tartışmalı arasında bulundu; zorlayıcı davranışı azaltmada, sosyal beceri öğretmeye göre daha iyi sonuç verdi [[Kokina2010]]. Öyküyü tek başına değil, prova ve yerinde destekle birlikte planlamak daha gerçekçidir."
         }
       ],
-      "moyo": "Öykünün hedefini Leikki Mercek'te bir hedef davranış olarak açabilirsiniz; ebeveyn paylaşımı onayladıysa ailenin evde tuttuğu kayıtlar o hedefin altında toplanır. Leikki Mercek 3 aileye kadar ücretsizdir."
+      "moyo": "Öykünün hedefini Leikki Uzman'da bir hedef davranış olarak açabilirsiniz; ebeveyn paylaşımı onayladıysa ailenin evde tuttuğu kayıtlar o hedefin altında toplanır. Leikki Uzman 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "pekistirec-belirleme-formu",
@@ -4198,7 +4198,7 @@
           "p": "Formu yedi basamakla değil, çocuğun o an çalıştığı bir iki basamakla verin. Kayıt için üç işaret yeter: kendisi yaptı (K), yardımla yaptı, yapmadı (–). Yardımın türünü de görmek isterseniz formdaki S, İ, M ve F harflerini kullanın."
         }
       ],
-      "moyo": "Basamakları Leikki Mercek'te bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. Leikki Mercek 3 aileye kadar ücretsizdir."
+      "moyo": "Basamakları Leikki Uzman'da bir rutin olarak aileye önerebilirsiniz; ebeveyn ekler, uygular ve onaylar. Ebeveyn paylaşımı açıkken hangi adımda durduğunu panelde görürsünüz. Leikki Uzman 3 aileye kadar ücretsizdir."
     },
     {
       "slug": "ipucu-turleri",

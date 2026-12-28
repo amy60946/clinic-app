@@ -337,7 +337,7 @@ function AppPanel({ active }: { active: string }) {
     <Box bg={null} style={styles.appPanel}>
       <View style={[styles.inline, { paddingHorizontal: 8, marginBottom: 10 }]}>
         <T s={18} w="800" style={{ letterSpacing: -0.3 }}>leikki</T>
-        <T s={18} w="400">Mercek</T>
+        <T s={18} w="400">Uzman</T>
       </View>
       {APP_NAV.map(([label, icon, note]) => {
         const on = label === active;

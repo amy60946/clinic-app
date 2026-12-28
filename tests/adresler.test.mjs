@@ -19,6 +19,7 @@ test('site adresleri tek geçişte çevrilir; e-posta alan adı ayrı', () => {
   const yeni = { ESKI, ADRES: { site: 'yeni.test', mercek: 'm.yeni.test', uzman: 'u.yeni.test', ebeveyn: 'e.yeni.test', eposta: 'posta.test' } };
   assert.equal(cevir('https://mercek.moyoapp.com.tr/a https://uzman.moyoapp.com.tr/?kayit //moyoapp.com.tr/ www.moyoapp.com.tr domain=.moyoapp.com.tr destek@moyoapp.com.tr', yeni),
     'https://m.yeni.test/a https://u.yeni.test/?kayit //yeni.test/ www.yeni.test domain=.yeni.test destek@posta.test');
+  assert.equal(cevir('/^(www\\.|mercek\\.)?leikki/', yeni), '/^(www\\.|(?:mercek|m)\\.)?leikki/'); // site betiklerindeki alan adı denetimi
   assert.equal(cevir('https://moyoapp.com.tr/', { ADRES: ESKI, ESKI }), 'https://moyoapp.com.tr/');
 });
 

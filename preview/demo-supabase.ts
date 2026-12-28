@@ -442,7 +442,7 @@ function demoServerNudge() {
   const type = inv ? 'invite_expiring' : 'invite_none';
   if (db.notifications.some((n: Row) => n.app === 'clinic' && n.kind === 'nudge' && n.user_id === me && n.data?.nudge === type)) return;
   const id = db.notifications.reduce((a: number, n: Row) => Math.max(a, Number(n.id) || 0), 0) + 1;
-  db.notifications.push({ id, user_id: me, app: 'clinic', kind: 'nudge', title: 'Leikki Mercek',
+  db.notifications.push({ id, user_id: me, app: 'clinic', kind: 'nudge', title: 'Leikki Uzman',
     body: inv ? 'Gönderdiğin bir davetin süresi dolmak üzere. İstersen yeniden gönderebilirsin.'
       : 'İlk aileni davet etmeye hazır mısın? Ebeveynin e-postasını yazman yeterli; daveti biz göndeririz.',
     data: { nudge: type, ref: inv?.code ?? null, code: inv?.code ?? null, clinic_id: m.clinic_id },
