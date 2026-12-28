@@ -57,6 +57,12 @@
     window.gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 33696000 });
     betik('https://www.googletagmanager.com/gtag/js?id=' + GA);
   }
+  // Onay geri alındı: Google etiketi (sayfa yenilenirken de) yeni istek göndermez, çerezi yeniden yazmaz
+  function gaDurdur() { if (GA) window['ga-disable-' + GA] = true; sil(/^_ga/); }
+  // Onay başka sekmede (kanal; hiçbir şey saklamaz) ya da öteki sitede (sekmeye dönünce) geri alındıysa bu sekme de durur
+  var kanal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('moyo_cerez') : null;
+  if (kanal) kanal.onmessage = function () { if (gaHazir) { gaDurdur(); loc.reload(); } };   // yenileme, sırada bekleyen ölçümü de düşürür
+  d.addEventListener('visibilitychange', function () { var t = oku(); if (gaHazir && !(t && t.a)) gaDurdur(); });
   function metaYukle() {
     if (!metaBurada || metaHazir) return; metaHazir = true;
     var f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
@@ -79,6 +85,7 @@
     + 'border:1px solid #EBEBEC;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.14);padding:18px 18px 16px;font-size:15px;line-height:1.45;font-family:inherit}'
     + '.mc-bant h2{font-size:16px;margin:0 0 6px;font-weight:700}.mc-bant p{margin:0 0 12px;color:#4a4a4f}.mc-bant a{color:inherit;text-decoration:underline}'
     + '.mc-satir{display:flex;gap:8px;flex-wrap:wrap}.mc-satir button{flex:1 1 120px;min-height:44px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}'
+    + '@media (max-width:480px){.mc-satir [data-mc=ayar]{order:1;flex-basis:100%}}'   // dar ekranda Reddet ve Kabul et yan yana, aynı boyda
     + '.mc-ana{background:#171717;color:#fff;border:1px solid #171717}.mc-ikinci{background:#fff;color:#171717;border:1px solid #D5D5D8}'
     + '.mc-kat{border-top:1px solid #EBEBEC;padding:10px 0;display:flex;gap:12px;align-items:flex-start}.mc-kat:last-of-type{margin-bottom:10px}'
     + '.mc-kat input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#171717}.mc-kat b{display:block}.mc-kat small{color:#6b6b70}'
@@ -90,7 +97,7 @@
     yaz(a, p);
     kapat();
     if (once && ((once.a && !a) || (once.p && !p))) {        // geri alındı: çerezleri sil, betikleri boşaltmak için yenile
-      if (!a) sil(/^_ga/);
+      if (!a) { gaDurdur(); if (kanal) kanal.postMessage('geri'); }
       if (!p) sil(/^_fb[pc]$/);
       loc.reload();
       return;
@@ -110,16 +117,21 @@
         + '<span><b>' + baslik + '</b><small>' + aciklama + '</small></span></label>';
     };
     var araclar = [GA ? 'Google Analytics' : '', META ? 'Meta' : ''].filter(Boolean).join(' ve ');
+    // "Kabul et" bu ilk katmanda da onaydır: yurt dışı aktarım burada da yazar (KVKK md. 9/6-a, bilgilendirilmiş rıza)
+    var amac = [GA ? 'siteyi geliştirmek' : '', META ? 'reklamlarımızın sonucunu görmek' : ''].filter(Boolean).join(' ve ');
+    var alici = [GA ? 'Google\'a' : '', META ? 'Meta\'ya' : ''].filter(Boolean).join(' ve ');
     var metin = araclar
-      ? 'Siteyi geliştirmek ve reklamlarımızın sonucunu görmek için ' + araclar + ' çerezlerini yalnız onay verirseniz kullanırız. '
+      ? araclar + ' çerezlerini ' + amac + ' için yalnız onay verirseniz kullanırız. Onay verirseniz veriler ' + alici
+        + ', yurt dışına (AB ve ABD) aktarılır; riskleri politikada okuyabilirsiniz. '
       : 'Şu an yalnız zorunlu çerez ve çerezsiz toplu sayım kullanıyoruz. Google Analytics ve Meta pikseli yüklenmiyor; ileride kullanırsak yalnız onayınızla çalışır. ';
     bant.innerHTML = '<h2 id="mc-baslik">Çerez tercihleriniz</h2>'
       + '<p>' + metin
       + 'Reddetmeniz siteyi kullanmanızı etkilemez. <a href="' + POLITIKA + '">Çerez Politikası</a></p>'
       + (ayrinti
         ? kat('z', 'Zorunlu', 'Yalnız çerez seçiminizi hatırlar. Kapatılamaz.', true, true)
-          + kat('a', 'Analiz', 'Google Analytics: ziyaret ve gezinme istatistiği.' + (GA ? '' : ' Şu an yüklenmiyor.'), t.a)
-          + kat('p', 'Pazarlama', 'Meta pikseli: Instagram ve Facebook reklamlarının sonucu.' + (META ? '' : ' Şu an yüklenmiyor.'), t.p)
+          + kat('a', 'Analiz', GA ? 'Google Analytics: ziyaret ve gezinme istatistiği. Onay verirseniz veriler Google\'a, yurt dışına (AB ve ABD) aktarılır; riskler Çerez Politikası 4.3\'te.'
+            : 'Google Analytics: ziyaret ve gezinme istatistiği. Şu an yüklenmiyor.', t.a)
+          + (META ? kat('p', 'Pazarlama', 'Meta pikseli: Instagram ve Facebook reklamlarının sonucu.', t.p) : '')   // kullanılmayan araç için izin istenmez
           + '<div class="mc-satir"><button type="button" class="mc-ikinci" data-mc="kaydet">Seçimleri kaydet</button>'
           + '<button type="button" class="mc-ana" data-mc="kabul">Tümünü kabul et</button></div>'
         : '<div class="mc-satir"><button type="button" class="mc-ana" data-mc="ret">Reddet</button>'
@@ -129,7 +141,7 @@
       var b = e.target.closest && e.target.closest('[data-mc]');
       if (!b) return;
       var k = b.getAttribute('data-mc');
-      if (k === 'kabul') kaydet(true, true);
+      if (k === 'kabul') kaydet(true, !!META);
       else if (k === 'ret') kaydet(false, false);
       else if (k === 'ayar') ac(true);
       else if (k === 'kaydet') {
