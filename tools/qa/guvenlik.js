@@ -50,6 +50,7 @@ const S = {
     await h.bas('Yazdır / PDF kaydet'); await h.bekle(600);
     const metin = () => h.p.evaluate(() => [...document.querySelectorAll('iframe')].map((f) => f.srcdoc).join(''));
     const m = await metin(); h.esit(/Notların dökümü/.test(m) && /çizelge dört adıma/.test(m) && /Oyunda sırasını bekler/.test(m), true, 'dökümde notlar var'); await h.foto('silinen-dokum');
+    h.esit(await h.p.evaluate(() => window.__apiLog.some((x) => x.rpc === 'clinic_kept_export')), true, 'yazdırma bildirildi');
     await h.p.reload(); await h.bekle(2500); await h.danisan(); await h.bas('Notlar'); await h.var('Yazdır / PDF'); await h.foto('notlar');
     await h.bas('Yazdır / PDF'); await h.bekle(900); h.esit(/Notların dökümü/.test(await metin()), true, 'Notlar dökümü açıldı');
   },

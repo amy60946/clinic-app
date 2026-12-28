@@ -1084,8 +1084,9 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
   const me = myProfile();
   const uid = sess()?.user.id;
   // Silinen aileden kalan notlar (yasal karar 5): 'demo.silinen' = '1' ise sunucu güncellemesi varmış gibi
-  if (name === 'clinic_kept_list' || name === 'clinic_kept_record') {
+  if (name === 'clinic_kept_list' || name === 'clinic_kept_record' || name === 'clinic_kept_export') {
     if (!localStorage.getItem('demo.silinen')) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
+    if (name === 'clinic_kept_export') return { data: null, error: null };
     const g = (n: number) => new Date(Date.now() + n * 86400e3).toISOString();
     const rec = { id: 'demo-kept-1', child: 'Mert', label: 'M-07', reason: 'family_deleted', deleted_at: g(-18), keep_until: g(12),
       notes: [{ body: 'Görsel çizelgeyle geçişler belirgin biçimde kolaylaştı. Bir sonraki seansta çizelge dört adıma çıkarılacak.', created_at: g(-24), author: 'Dr. Elif Kaya' }, { body: 'İlk görüşme: evde akşam rutini ve kardeşle sıra bekleme üzerinde durulacak.', created_at: g(-70), author: 'Dr. Elif Kaya' }],

@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, glass } from '../theme';
 import BottomSheet from '../components/BottomSheet';
 import { Cta, Label, Notice, Second } from '../components/ui';
-import { loadKeptRecord } from '../lib/kept';
+import { loadKeptRecord, reportKeptExport } from '../lib/kept';
 import { countText, keptName, leftLabel, longDate, type KeptRecord, type KeptRow } from '../lib/keptCore';
 import { buildNotesDocument } from '../lib/notesHtml';
 import { printReport } from '../lib/printHtml';
@@ -47,7 +47,7 @@ export function KeptSheet({ id, clinician, onClose }: { id: string; clinician: s
   const print = async () => {
     if (!rec || busy) return;
     setBusy(true); setNote('');
-    try { track('report.print', { report: 'notes', view: 'kept' }); await printReport(buildNotesDocument(rec, { clinician, prepared: new Date().toISOString() })); }
+    try { await reportKeptExport(rec.id); track('report.print', { report: 'notes', view: 'kept' }); await printReport(buildNotesDocument(rec, { clinician, prepared: new Date().toISOString() })); }
     catch (e) { setNote(errorText(e)); } finally { setBusy(false); }
   };
   const sessions = (rec?.sessions ?? []).filter((s) => s.observation?.trim() || s.worked?.trim() || s.next_step?.trim());

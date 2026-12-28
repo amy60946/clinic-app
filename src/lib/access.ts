@@ -4,7 +4,7 @@ import { supabase } from './supabase';
 import { getWorkspace } from './workspace';
 import { createOpener } from './accessCore';
 
-const platform = Platform.OS === 'ios' ? ((Platform as { isPad?: boolean }).isPad ? 'ipad' : 'iphone') : Platform.OS === 'android' ? 'android' : 'web';
+export const platform = Platform.OS === 'ios' ? ((Platform as { isPad?: boolean }).isPad ? 'ipad' : 'iphone') : Platform.OS === 'android' ? 'android' : 'web';
 const missing = (e: { code?: string }) => e.code === 'PGRST202' || e.code === '42883';
 
 const opener = createOpener(async (link) => {
