@@ -2,9 +2,9 @@
 
 ## Kısaca
 
-- Bu sitelerde üç tür ölçüm vardır: **zorunlu** çerez (yalnız çerez tercihinizi hatırlar), **çerezsiz toplu sayım** (kim olduğunuzu bilmeden sayfa ziyaretlerini sayar) ve **yalnız onayınızla** çalışan analiz çerezleri (Google Analytics). Pazarlama çerezi (Meta pikseli) şu an kullanılmaz.
+- Bu sitelerde üç tür ölçüm vardır: **zorunlu** çerez (yalnız çerez tercihinizi hatırlar), **çerezsiz toplu sayım** (kim olduğunuzu bilmeden sayfa ziyaretlerini sayar) ve **yalnız onayınızla** çalışan analiz çerezleri (Google Analytics). Reklam ya da pazarlama çerezi kullanmayız.
 - Kaç kişinin hangi sayfayı açtığını, çerez kullanmadan ve IP adresini kaydetmeden toplu olarak sayarız.
-- Google Analytics yalnız onayınızla yüklenir; onay verirseniz ölçüm verileri Google'a, yurt dışına aktarılır (4.3). Meta pikseli yüklenmez; kullanmaya başlarsak bu politikayı önce güncelleriz.
+- Google Analytics yalnız onayınızla yüklenir; onay verirseniz ölçüm verileri Google'a, yurt dışına aktarılır (4.3). Reklam çerezi kullanmaya başlarsak bu politikayı önce güncelleriz.
 - Siteye ilk girişinizde **Kabul et**, **Reddet** ya da **Ayarlar** seçebilirsiniz. Reddetmek de kabul etmek kadar kolaydır; reddederseniz sitenin bütün içeriği yine açıktır.
 - Seçiminizi çerez bandının göründüğü sayfaların altındaki **Çerez ayarları** bağlantısından istediğiniz an değiştirebilirsiniz.
 - Leikki uygulamalarında (Leikki Ebeveyn, Leikki Oyun, Leikki Uzman) analiz ya da reklam çerezi yoktur; bu politika yalnız tanıtım sitelerini anlatır.
@@ -20,7 +20,7 @@
 
 2.1. **Çerez**, ziyaret ettiğiniz sitenin tarayıcınıza yerleştirdiği küçük bir metin dosyasıdır. Bir site çerezi kendisi yerleştirirse **birinci taraf**, başka bir şirket yerleştirirse **üçüncü taraf** çerezdir.
 
-2.2. Çerezleri amaçlarına göre **zorunlu**, **analiz** ve **pazarlama** olarak ayırıyoruz; pazarlama çerezi şu an kullanılmaz ve bantta gösterilmez. Zorunlu çerezler için onay istenmez; analiz çerezleri yalnız açık onayınızla çalışır.
+2.2. Çerezleri amaçlarına göre **zorunlu** ve **analiz** olarak ayırıyoruz; reklam ya da pazarlama çerezi kullanmayız. Zorunlu çerezler için onay istenmez; analiz çerezleri yalnız açık onayınızla çalışır.
 
 ## 3. Kullandığımız çerezler ve ölçümler
 
@@ -31,13 +31,12 @@
 | `__cf_bm` | Zorunlu | Cloudflare | Kötü amaçlı otomatik trafiği ayırt etmek (güvenlik; yalnız Cloudflare bot koruması açıksa) | 30 dakika |
 | Çerezsiz sayım | Çerez yok | Biz | Hangi sayfanın kaç kez açıldığını, ziyaretin hangi siteden ya da kampanyadan geldiğini ve cihaz türünü günlük toplam olarak saymak | Toplam sayılar tutulur; kişi, IP ve çerez tutulmaz |
 | `_ga`, `_ga_<kimlik>` | Analiz (onayla) | Google (Google Analytics) | Ziyaretlerin ve site içi gezinmenin istatistiği; hangi içeriğin işe yaradığını anlamak | 13 ay |
-| `_fbp`, `_fbc` | Pazarlama (şu an kullanılmaz) | Meta (Meta pikseli) | Instagram ve Facebook reklamlarımızın kaç kişiyi siteye getirdiğini ölçmek ve reklamlarımızı ilgilenebilecek kişilere göstermek | 90 gün |
 
 3.1. **Çerezsiz sayım** kişisel veri içermez: sayfa adresinden yalnız yol (ör. `/ebeveyn/`), geldiğiniz sitenin adı (ör. instagram.com), bağlantıdaki kampanya etiketi, dokunduğunuz düğmenin türü (ör. "Giriş yap") ve cihaz türü (telefon, tablet, bilgisayar) günlük toplama eklenir. IP adresiniz, tarayıcı bilginiz ya da bir kimlik saklanmaz. Tarayıcınızda "izlenmek istemiyorum" (Do Not Track, Global Privacy Control) ayarı açıksa sayılmazsınız. Sitelere erişimde Cloudflare güvenlik ve trafik amacıyla IP adresi ve tarayıcı bilgisini işler; bu bilgi kişisel veri sayılır. Cloudflare bu bilgiyi güvenlik ve hizmetin işleyişi için gereken süre kadar, kendi veri işleme şartlarına göre tutar; biz bu kayıtları ayrıca saklamaz ya da indirmeyiz. Ziyaret sayımı tek tek kişiyi tanımaz.
 
 3.2. **Google Analytics** yalnız "Analiz" iznini verdiğinizde yüklenir. Google sinyalleri ve reklam kişiselleştirmesi kapalıdır; Google Analytics IP adresinizi saklamaz.
 
-3.3. Meta pikseli şu an kullanılmaz; kullanmaya başlarsak bu politikayı önce güncelleriz. O zaman da **Meta pikseli** yalnız "Pazarlama" iznini verdiğinizde ve yalnız genel tanıtım sayfalarında (ana sayfalar, Leikki Ebeveyn sayfası, fiyat sayfası) yüklenir. Blog yazıları ve kurumsal sayfalarda çalışmaz.
+3.3. Reklam ya da pazarlama amaçlı çerez ya da piksel kullanmayız. Kullanmaya başlarsak bu politikayı önce güncelleriz; o araç yalnız ayrı izninizle çalışır.
 
 3.4. Formlara yazdığınız bilgiler, e-posta adresiniz ya da çocuğunuza ait herhangi bir bilgi bu araçlara gönderilmez.
 

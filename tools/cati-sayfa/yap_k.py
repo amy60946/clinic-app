@@ -415,7 +415,7 @@ def md_html(md):
 
 CZ = {'title': 'Çerez Politikası · Leikki', 'aciklama': 'Leikki tanıtım sitelerinde hangi çerezlerin kullanıldığı, onayın nasıl verilip geri alındığı.',
       'kanonik': 'https://moyoapp.com.tr/cerez-politikasi/', 'og_baslik': 'Çerez Politikası · Leikki',
-      'og_aciklama': 'Zorunlu çerez, çerezsiz sayım ve yalnız onayla çalışan Google Analytics ve Meta pikseli.'}
+      'og_aciklama': 'Zorunlu çerez, çerezsiz sayım ve yalnız onayla çalışan Google Analytics.'}
 CEREZ_TARIH = '[YAYIN GÜNÜ]'   # Google Analytics kimliğinin girildiği yayın günü (ör. '3 Ocak 2027'); yazılmadan dışa aktarma durur
 govde_cz = f'''<main id="icerik">
 <section class="k-acilis k-sol" aria-labelledby="h1">
