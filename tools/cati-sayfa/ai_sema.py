@@ -42,7 +42,7 @@ SITE = {'@type': 'WebSite', '@id': f'{KOK}/#site', 'url': f'{KOK}/', 'name': 'Le
 
 GRAF = {'c.html': [_kurum(), SITE, EBEVEYN, OYUN],
         'ebeveyn.html': [_kurum(), EBEVEYN],
-        'hakkimizda.html': [_kurum(), {'@type': 'AboutPage', 'url': f'{KOK}/hakkimizda/', 'name': 'Leikki · Hakkımızda', 'inLanguage': 'tr',
+        'hakkimizda.html': [_kurum(), {'@type': 'AboutPage', 'url': f'{KOK}/hakkimizda/', 'name': 'Leikki hakkında: üç uygulama ve yaklaşımımız', 'inLanguage': 'tr',
                                        'about': {'@id': KURUM}, 'isPartOf': {'@id': f'{KOK}/#site'}}]}
 
 
