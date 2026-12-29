@@ -69,6 +69,7 @@
     + 'border:1px solid #EBEBEC;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.14);padding:18px 18px 16px;font-size:15px;line-height:1.45;font-family:inherit}'
     + '.mc-bant h2{font-size:16px;margin:0 0 6px;font-weight:700}.mc-bant p{margin:0 0 12px;color:#4a4a4f}.mc-bant a{color:inherit;text-decoration:underline}'
     + '.mc-satir{display:flex;gap:8px;flex-wrap:wrap}.mc-satir button{flex:1 1 120px;min-height:44px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}'
+    + '@media(max-width:480px){.mc-satir [data-mc=ayar]{order:3;flex-basis:100%}}'   // telefonda Reddet ile Kabul et eşit boyda, yan yana
     + '.mc-ana{background:#171717;color:#fff;border:1px solid #171717}.mc-ikinci{background:#fff;color:#171717;border:1px solid #D5D5D8}'
     + '.mc-kat{border-top:1px solid #EBEBEC;padding:10px 0;display:flex;gap:12px;align-items:flex-start}.mc-kat:last-of-type{margin-bottom:10px}'
     + '.mc-kat input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#171717}.mc-kat b{display:block}.mc-kat small{color:#6b6b70}'
