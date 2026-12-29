@@ -231,6 +231,12 @@ footer .logo-svg { height: calc(var(--logo-h) * 1.1); transform: none; }
 .clip-btn .i-play { display: none; }
 .clip-btn[data-state="paused"] .i-play { display: block; }
 .clip-btn[data-state="paused"] .i-pause { display: none; }
+/* Açılış kaydında düğme ekranın üstüne değil, altındaki adım satırının sağ ucuna gelir: kayıttaki "Hedef koy" gibi yazıları örtüyordu (29 Aralık 2026) */
+@media (min-width: 701px) {
+  .hero-media .clip { overflow: visible; }
+  .hero-media .clip-poster, .hero-media .clip video { border-radius: calc(var(--r-media) - 1px); }
+  .hero-media .clip-btn { right: 0; bottom: -64px; }
+}
 @media (max-width: 700px) { .clip { --r-media: 12px; } .clip figcaption { left: 8px; bottom: 8px; font-size: 11px; } .clip-btn { right: 8px; bottom: 8px; } }
 
 /* ---------- Değerler ---------- */
@@ -532,7 +538,7 @@ body:has(.mc-bant) .dock { display: none !important; }   /* çerez bandı açık
 @media (max-width: 560px) { .tur .uzun { display: none; } .tur .kisa { display: inline; } .tur button { white-space: nowrap; font-size: 13.5px; } }
 /* 24 Kasım 2026: açılış turu dört adım; telefonda dört çip tek satıra sığsın (numara ve iç boşluk küçük) */
 @media (max-width: 560px) { .tur { gap: 2px; } .tur button { padding: 6px 4px; gap: 4px; } .tur b { width: 22px; height: 22px; font-size: 12px; } }
-@media (max-width: 900px) { .tur .uzun { display: none; } .tur .kisa { display: inline; } }   /* 561–900 px'te uzun adlar taşıyordu (dört çip) */
+@media (max-width: 1023px) { .tur .uzun { display: none; } .tur .kisa { display: inline; } }   /* 561–1023 px'te dört uzun ad ve duraklat düğmesi yan yana sığmıyor */
 
 /* ==================================================================================================================
    18 Kasım 2026 turu (ürün sahibinin geri bildirimi): sıkı açılış, parmakla kaydırılan sekmeler, "Davet" adımı, Gizlilik ve güvenlik

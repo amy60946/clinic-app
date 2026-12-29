@@ -83,11 +83,14 @@ async function kirp(p, name, x, y, w = 640, h = 250) {
         if (!d) return null;
         // görselde yalnız ilk iki konu: kartın kalan satırları (ve "+ n konu" satırı) gizlenir, kart ikinci satırda kapanır
         [...d.children].slice(2).forEach((c) => { c.style.display = 'none'; });
+        // kart, sitede görünen alana (kırpımın solundaki 428 nokta) sığacak kadar daralır: değerler kesilmez (29 Aralık 2026)
+        const kap = d.parentElement; kap.style.width = '400px'; kap.style.alignSelf = 'flex-start';
         const r = d.getBoundingClientRect();
         return { x: r.left, w: r.width };
       }, bak.y);
       if (!kart) throw new Error('Bak kartı bulunamadı');
-      await kirp(p, 'neden-seans', kart.x + kart.w / 2 - 320, bak.y - 14);
+      await p.waitForTimeout(700);   // çizgi yeni genişliğe göre çizilir
+      await kirp(p, 'neden-seans', kart.x - 16, bak.y - 14);
     }
     if (p.errors.length) console.log('sayfa hataları:', JSON.stringify(p.errors.slice(0, 3)));
   } finally { await s.browser.close(); }
