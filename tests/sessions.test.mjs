@@ -129,10 +129,13 @@ test('öneri seçenekleri, kalan süre, aile iptali, silme', async () => {
   assert.equal(statusMetaOf({ status: 'cancelled', cancelled_by: 'family' }).label, 'Aile iptal etti');
   assert.equal(statusMetaOf({ status: 'cancelled', cancelled_by: 'clinic' }).label, 'Yapılmadı');
   assert.equal(statusMetaOf({ status: 'planned' }).label, 'Planlandı');
-  assert.equal(canDelete('planned', true), true);    // planlı seans notu olsa da silinir
-  assert.equal(canDelete('done', true), false);      // yapılmış seansın kaydı varsa silinmez
-  assert.equal(canDelete('done', false), true);
-  assert.equal(canDelete('cancelled', true), false);
+  const later = '2026-12-02T10:00:00Z', before = '2026-11-30T10:00:00Z';
+  assert.equal(canDelete('planned', true, later, now), true);     // gelecekteki planlı seans notu olsa da silinir
+  assert.equal(canDelete('planned', true, before, now), false);   // saati geçmiş, işaretlenmemiş seansın notu silinerek kaybolmaz
+  assert.equal(canDelete('planned', false, before, now), true);
+  assert.equal(canDelete('done', true, before, now), false);      // yapılmış seansın kaydı varsa silinmez
+  assert.equal(canDelete('done', false, before, now), true);
+  assert.equal(canDelete('cancelled', true, later, now), false);
 });
 
 test('prepTasks: dönemdeki adımlar, en düşük oran üstte', () => {
