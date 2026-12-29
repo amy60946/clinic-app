@@ -870,6 +870,7 @@ img, video, svg, picture { -webkit-user-drag: none; user-drag: none; }
 .plan.free { background: color-mix(in srgb, var(--mor) 7%, #FFFFFF); border-color: color-mix(in srgb, var(--mor) 20%, #FFFFFF); box-shadow: none; }   /* morun açık tonları (önce #F2F2FE / #D9DBFB) */
 .plan.free h2 { color: var(--mor); }
 .plan .oner { position: absolute; top: 18px; right: 20px; margin: 0; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: var(--r-pill); background: var(--c-ink); color: var(--c-on-dark); }
+@media (min-width: 1101px) { .plan.free .per { margin-bottom: 37px; } }   /* öteki iki kartta "satın alınır" satırı var; düğmeler aynı hizada */
 @media (max-width: 1100px) { .plans:has(.plan.free) { grid-template-columns: minmax(0, 520px); } }
 
 /* ---------- 10 Aralık 2026 (ana oturumun brifi): mağaza satırı, iPhone ve iPad bölümü, Sorular'da "Dahası" ----------
