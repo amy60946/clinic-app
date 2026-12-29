@@ -802,7 +802,16 @@ export async function checkPassword(email: string, password: string) {
   return db.users.some((x) => x.email.toLowerCase() === email.toLowerCase() && x.password === password) ? null : { message: 'Invalid login credentials', code: 'invalid_credentials' };
 }
 const auth = {
-  async getSession() { sync(); return { data: { session: sess() }, error: null }; },
+  async getSession() {
+    // 'demo.oturum_ag' = 'yok' iken saklı oturum yenilenemez (internet yok), 'yavas' iken yanıt hiç gelmez; değer kalkınca oturum gelir
+    for (;;) {
+      let ag: string | null = null; try { ag = localStorage.getItem('demo.oturum_ag'); } catch { /* yok */ }
+      if (ag === 'yok') { sync(); if (sess()) return { data: { session: null }, error: { name: 'AuthRetryableFetchError', message: 'Failed to fetch', status: 0 } }; }
+      if (ag !== 'yavas') break;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    sync(); return { data: { session: sess() }, error: null };
+  },
   onAuthStateChange(cb: Listener) {
     listeners.push(cb);
     return { data: { subscription: { unsubscribe() { listeners.splice(listeners.indexOf(cb), 1); } } } };
@@ -1741,7 +1750,7 @@ const storage = {
     },
     async createSignedUrl(path: string) {
       if (cut('storage')) return { data: null, error: { message: 'Failed to fetch' } };
-      const url = db.blobs[path];
+      sync(); const url = db.blobs[path];
       return url ? { data: { signedUrl: url }, error: null } : { data: null, error: { message: 'Dosya bulunamadı' } };
     },
     async createSignedUrls(paths: string[]) {

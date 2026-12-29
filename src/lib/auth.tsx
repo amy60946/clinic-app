@@ -12,6 +12,7 @@ import { accountKind, hasPassword } from './accountKind';
 import { authErrorText, isWrongPassword, CURRENT_PASSWORD_WRONG, hasWeakPassword, WEAK_PASSWORD_PROMPT, WEAK_PASSWORD_NOW, WEAK_PASSWORD_LATER } from './authErrors';
 import { NETWORK_ERROR } from './errors';
 import { noResponse } from './oneTimeFetch';
+import { SLOW_OPEN_MS, waitingForConnection } from './sessionOpen';
 import { createRepeatGuard,
   openLinkGuarded, AUTH_WEB_URL, APP_AUTH_URL, LINK_EXPIRED, LINK_INVALID, appLinkFor, isMobileBrowser, parseAuthLink, type LinkSource, type OtpLink,
 } from './authLink';
@@ -55,6 +56,9 @@ export type GoogleSignUp = Pick<ClinicianSignUp, 'name' | 'title' | 'clinicName'
 type Auth = {
   session: Session | null;
   loading: boolean;
+  offline: boolean; // açılışta hesap duruyor ama bağlantı yok: giriş ekranı yerine ConnectionWait
+  reopening: boolean; // "Tekrar dene" sürüyor
+  retryOpen: () => void;
   recovery: boolean; // şifre yenileme bağlantısıyla gelindi: yeni şifre ekranı gösterilir
   // Web'de e-posta bağlantısı (token_hash) açıldı: "Devam et"e basılınca doğrulanır (akislar.md 30, satır 3)
   pendingLink: OtpLink | null;
@@ -128,6 +132,8 @@ const leaveLocal = async () => {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [offline, setOffline] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [recovery, setRecovery] = useState(false);
   const [passwordChange, setPasswordChange] = useState(false);
   const [noAccount, setNoAccount] = useState(false);
@@ -228,14 +234,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const dismissLink = useCallback(() => setPendingLink(null), []);
   const clearConfirmed = useCallback(() => setConfirmedEmail(null), []);
 
+  // İnternet yoksa ya da yanıt gecikirse giriş ekranı değil, bağlantı beklenen ekran (sessionOpen.ts); geciken yanıt gelince ekran
+  // kendiliğinden değişir. Okuma hata verirse açılış ekranında kalınmaz: bir kez daha denenir, olmazsa giriş ekranı açılır
+  const openSession = useCallback(() => {
+    const done = () => { clearTimeout(slow); setLoading(false); setReopening(false); };
+    const slow = setTimeout(() => { setOffline(true); done(); }, SLOW_OPEN_MS);
+    const read = (again: boolean) => {
+      supabase.auth.getSession().then(({ data, error }) => {
+        if (data.session) setSession(data.session);
+        setOffline(waitingForConnection({ session: data.session, error }));
+        done();
+      }).catch(() => { if (again) setTimeout(() => read(false), 700); else { setOffline(false); done(); } });
+    };
+    read(true);
+  }, []);
+  const retryOpen = useCallback(() => { setReopening(true); openSession(); }, [openSession]);
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
+    openSession();
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (verifying.current) return;
       setSession(s);
+      if (s || event === 'SIGNED_OUT') setOffline(false);
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       if (event === 'SIGNED_OUT') { viaSocial.current = false; setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); setGoogleUid(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
     });
@@ -245,7 +265,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data.subscription.unsubscribe();
       sub.remove();
     };
-  }, [handleUrl]);
+  }, [handleUrl, openSession]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     verifying.current = true;
@@ -420,7 +440,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      session, loading, recovery, signIn, signUp, signInGoogle, signInApple, googleNew, completeGoogle, cancelGoogle, resendConfirmation, sendPasswordReset, updatePassword, signOut, signOutHere,
+      session, loading, offline, reopening, retryOpen, recovery, signIn, signUp, signInGoogle, signInApple, googleNew, completeGoogle, cancelGoogle, resendConfirmation, sendPasswordReset, updatePassword, signOut, signOutHere,
       noAccount, socialNote, socialBusy, rejectAccount, clearNoAccount, passwordChange, cancelPasswordChange,
       pendingLink, confirmLink, dismissLink, confirmedEmail, clearConfirmed, changePassword,
     }}>

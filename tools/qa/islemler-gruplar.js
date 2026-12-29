@@ -64,6 +64,27 @@ module.exports = (grup, day) => {
     if (await h.vis(/^Dahasını göster/).count()) await h.tap(/^Dahasını göster/); await h.tap(/^15:00–15:45$/, sira, 1200);
     await h.gor('Aile yeni saat öneriyor'); await h.tap('Eski saat kalsın', -1, 1500); h.ok(!(await istek()).some((x) => x.s === 'open' || x.s === 'pending'), 'yanıt yazıldı', await istek());
   });
+  // Sunucu kuralları (ortak proposed/20261228171000): seçilen bölümün dışındaki saat kabul değil öneridir; notu olan geçmiş seans silinmez
+  grup('seans-kural', {}, async (h, p) => {
+    await h.danisan('Nazlı', 'Ev Rutinleri'); await h.tap('Aile yeni saat öneriyor', 0, 1200);
+    const sira = await h.db('db.clinic_sessions.filter((x) => x.status === "planned" && x.link_id && x.starts_at > new Date().toISOString()).sort((x, y) => x.starts_at.localeCompare(y.starts_at)).findIndex((x) => (db.clinic_session_requests || []).some((r) => r.session_id === x.id))');
+    if (await h.vis(/^Dahasını göster/).count()) await h.tap(/^Dahasını göster/); await h.tap(/^15:00–15:45$/, sira, 1200);
+    await h.tap(/Öğleden sonra$/, -1, 600); await p.locator('input[type=time]:visible').last().fill('09:30'); await h.btn(/^Kabul et/, -1, 1200);
+    await h.gor('Bu saat ailenin seçtiği zamanın dışında', 'bölüm dışı saat ailenin yanıtını bekler'); await h.tap('Tamam');
+    h.ok(await h.db('db.clinic_session_requests.some((x) => x.status === "rescheduled") && db.clinic_sessions.some((x) => x.status === "planned" && x.family_response == null && x.starts_at.includes("T06:30"))'), 'kayıt: saat değişikliği, aile yanıtı boş');
+
+    const dun = await h.db('(() => { const s = db.clinic_sessions.filter((x) => x.status === "done" && x.link_id).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0]; return s.id; })()');
+    await h.dbYaz('db.clinic_sessions.find((x) => x.id === a).status = "planned"; if (!db.clinic_session_records.some((r) => r.session_id === a)) db.clinic_session_records.push({ session_id: a, observed: "x" });', dun);
+    await p.reload(); await h.w(2500); await h.danisan('Nazlı', 'Seanslar'); await h.btn(/^Geçmiş seanslar/); await h.tap(/^15:00–15:45$/, -1, 1200);
+    await h.btn('Seans işlemleri', -1, 700); await h.gor('Danışanı aç'); h.ok(!(await h.vis(/^Sil$/).count()), 'notu olan geçmiş seansta Sil yok');
+  });
+  // Çalınamayan ses kaydı söylenir ve yeniden denenir
+  grup('ses', {}, async (h, p) => {
+    const yol = await h.db('db.abc_events.find((e) => e.audio_path).audio_path'), saglam = await h.db('db.blobs[a]', yol);
+    await h.dbYaz('db.blobs[a] = "data:audio/wav;base64,AAAA"', yol); await p.reload(); await h.w(2500);
+    await h.danisan('Nazlı', 'Davranış'); await h.tap(/^Diğer olaylar/, -1, 1500); await h.gor('Ses kaydı açılamadı.', 'bozuk ses kaydı söylenir');
+    await h.dbYaz('db.blobs[a[0]] = a[1]', [yol, saglam]); await h.btn('Yeniden dene', -1, 1500); h.ok(await p.getByRole('button', { name: 'Ses kaydını dinle' }).count() >= 1, 'yeniden denenince dinleme düğmesi gelir');
+  });
   grup('seans-ayar', {}, async (h) => {
     await h.git('calendar'); await h.id('cal-settings', 0, 900); await h.tap('1 saat önce', -1, 1200); if (await h.vis('Kaydet').count()) await h.tap('Kaydet', -1, 1000);
     h.ok(JSON.stringify(await h.db('(db.clinic_session_settings || []).map((x) => x.reminders)')).includes('60'), 'hatırlatma ayarı', await h.db('db.clinic_session_settings'));

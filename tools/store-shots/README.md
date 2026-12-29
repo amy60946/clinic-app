@@ -11,3 +11,13 @@ python3 finalize.py && python3 contact.py
 ```
 
 Çıktı `final/` (PNG, saydamlık yok). Deneme verisi bugüne göre kurulur; davranış kayıtları ve "2,1 saat" gibi değerler çekim gününe göre kayabilir, son görüntüler gözle kontrol edilir (görsel inceleme alt ajanda).
+
+## Telefonda örnek uygulama (mağaza videosu; 29 Aralık 2026)
+
+App Store önizleme videosu uygulamanın kendisinden çekilir (Apple 2.3.4). Simülatörde örnek veriyle açılan derleme, deponun **kopyasında** yapılır; yayın kodu değişmez, mağaza derlemesine hiçbir parçası girmez:
+
+1. Depoyu boş bir klasöre kopyala (`node_modules` ile), orada: `preview/demo-supabase.ts` → `src/lib/supabase.ts`; `preview/demo-sessions.ts`, `preview/demo-behaviors.ts` → `src/lib/`; `preview/demo-google.ts` → `src/lib/googleAuth.ts`; `preview/demo-yerel.ts` → kök; `tools/landing-motion/data.js`, `tools/store-shots/editdb.js` → `cekim/`.
+2. `index.ts`'in **ilk satırına** `import './demo-yerel';` ekle.
+3. `npx expo prebuild --platform ios`, sonra Release / `iphonesimulator` derlemesi (`CODE_SIGNING_ALLOWED=NO`).
+
+Uygulama örnek uzman (Elif Örnek) giriş yapmış açılır; veri bellekte durur, her açılışta baştan kurulur. Ağa gitmez.

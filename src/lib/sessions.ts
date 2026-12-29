@@ -25,7 +25,7 @@ function check<T>(data: T, error: Err): T {
 const ERRORS: Record<string, string> = {
   session_not_found: 'Seans bulunamadı ya da artık görünmüyor.',
   session_not_started: 'Seans henüz başlamadı; "Yapıldı" ya da "Yapılmadı" seans saatinden sonra işaretlenir.',
-  session_has_record: 'Kaydı olan seans silinmez. Seans olmadıysa durumunu "Yapılmadı" yap.',
+  session_has_record: 'Notu olan geçmiş seans silinmez. Seans olmadıysa durumunu "Yapılmadı" yap.',
   link_not_visible: 'Bu danışanın paylaşımı etkin değil ya da sana açık değil.',
   only_owner: 'Bunu yalnız klinik sahibi değiştirebilir.',
   only_owner_assigns: 'Başka bir uzmana seansı yalnız klinik sahibi atayabilir.',

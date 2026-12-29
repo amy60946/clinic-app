@@ -66,8 +66,9 @@ export const leftText = (expiresAt: string, now: Date) => {
   const m = Math.max(0, Math.round((Date.parse(expiresAt) - now.getTime()) / 60e3));
   return m >= 60 ? `${Math.floor(m / 60)} sa kaldı` : `${m} dk kaldı`;
 };
-// Silme (ortak akislar 20.1.5): planlı seans notu olsa da silinir; kapanmış seans yalnız kaydı yoksa
-export const canDelete = (status: SessionStatus, hasRecord: boolean) => status === 'planned' || status === 'offered' || !hasRecord;
+// Silme (ortak akislar 20.1.5; proposed/20261228171000): gelecekteki planlı seans notu olsa da silinir; saati geçmiş ya da kapanmış seans yalnız kaydı yoksa
+export const canDelete = (status: SessionStatus, hasRecord: boolean, startsAt: string, now: Date) =>
+  !hasRecord || ((status === 'planned' || status === 'offered') && Date.parse(startsAt) > now.getTime());
 export const isMissed = (st: SessionStatus) => st === 'no_show' || st === 'late_cancel' || st === 'cancelled';
 // Durum seçiminde işaretli görünen sonuç (eski "geç iptal" / "iptal" satırı "Yapılmadı" seçili görünür)
 export const outcomeOf = (st: SessionStatus): 'done' | 'no_show' | null => (st === 'done' ? 'done' : isMissed(st) ? 'no_show' : null);
