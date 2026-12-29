@@ -1,9 +1,9 @@
 {
   "_not": "Kurumsal sayfaların metinleri (18-19 Kasım 2026; Hakkımızda 19 Kasım tur 2'de gerçek bir Hakkımızda sayfasına dönüştü; tur 4'te dürüstlük notları, ilkeler ve beş adımlı akış kalktı, araştırma satırları açılıştaki döngüye taşındı; tur 5'te kullanıcının gönderdiği örnek 'Company' sayfasının yapısıyla beş bölüme indi: açılış, döngü, neden varız, ekip (yalnız önizleme), iletişim). yap_k.py okur: hakkimizda.html, guven.html. Kaynak işaretleri [[Anahtar]] ya da [[A, B]]; numaralar sayfadaki ilk geçişe göre verilir, kaynak listesi yalnız anılanlardan kurulur. Kaynaklar literatür özetindeki 'Doğrulandı' kayıtlarından (tur18/literatur.md). Satır içi HTML serbest; uzun çizgi kullanılmaz.",
   "hakkimizda": {
-    "title": "Leikki · Hakkımızda",
+    "title": "Leikki hakkında: üç uygulama ve yaklaşımımız",
     "aciklama": "Leikki, çocuk, ebeveyn ve uzman için birbirine bağlı üç uygulama. Neden varız, kim ne yapar, yaklaşımımız hangi araştırmalara dayanır?",
-    "og_baslik": "Leikki · Hakkımızda",
+    "og_baslik": "Leikki hakkında: üç uygulama ve yaklaşımımız",
     "og_aciklama": "Evde olan o gün kayda geçsin, dilerseniz uzmanınızla paylaşılsın diye birbirine bağlı üç uygulama. Leikki'yi tanıyın.",
     "kanonik": "https://moyoapp.com.tr/hakkimizda/",
     "etiket": "Hakkımızda",
