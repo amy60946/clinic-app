@@ -1,31 +1,26 @@
-/* Moyo tanıtım siteleri: çerez bandı ve onayla yüklenen ölçüm (Google Analytics 4, Meta pikseli).
+/* Moyo tanıtım siteleri: çerez bandı ve onayla yüklenen ölçüm (Google Analytics 4).
    Politika: https://moyoapp.com.tr/cerez-politikasi/ (ortak hukuk/47, hukuk_notlari X). Kurallar:
    - "Kabul et" ve "Reddet" eşit; kategoriler kapalı başlar; çerez duvarı yok; seçim 12 ay (çerez moyo_cerez, .moyoapp.com.tr).
-   - Onay yokken Google ve Meta betiği hiç yüklenmez (yalnız onaydan sonra); geri alınınca çerezleri silinir, sayfa yenilenir.
-   - Google sinyalleri ve reklam kişiselleştirmesi kapalı. Meta pikseli yalnız genel sayfalarda (blog ve kurumsal sayfalarda değil).
+   - Onay yokken Google betiği hiç yüklenmez (yalnız onaydan sonra); geri alınınca çerezleri silinir, sayfa yenilenir.
+   - Google sinyalleri ve reklam kişiselleştirmesi kapalı.
+   - Pazarlama izni yok (Oguz, 29 Aralık 2026): kullanılmayan araç için izin istenmez. Reklam başlayınca seçenek, betik ve SURUM birlikte
+     eklenir, herkese yeniden sorulur; eski kayıttaki pazarlama izni okunmaz.
    - Davet sayfasında çalışmaz. Kimlikler derlemede yazılır (site/build.sh, parent-app site/build-cf.sh); kimlik olmasa da bant ve ayarlar açılır.
    Aynı dosya iki sitede: clinic-app site/assets/cerez.js (kaynak) → parent-app site/cerez.js (kopya, eşit tutulur). */
 (function () {
   'use strict';
-  var GA = '__GA_ID__', META = '__META_ID__';
+  var GA = '__GA_ID__';
   var POLITIKA = 'https://moyoapp.com.tr/cerez-politikasi/';
   var loc = window.location, d = document;
   // Ad geçişinde aynı dosya iki alan adında da çalışır; eski adres kapanana kadar ikisi de kalır
   var SITE = /^(www\.|mercek\.)?(moyoapp|leikki)\.com\.tr$/;
   var KOK = '; domain=.' + loc.hostname.replace(/^(www|mercek)\./, '');
   if (!/^G-[A-Z0-9]{4,}$/.test(GA)) GA = '';
-  if (!/^[0-9]{6,20}$/.test(META)) META = '';
   // Araç kümesi değişince yeniden sor. Politika önemli ölçüde değişirse temel sürümü artır.
-  var SURUM = '1' + (GA ? 'g' : '') + (META ? 'm' : '');
+  var SURUM = '1' + (GA ? 'g' : '');
   var path = loc.pathname.toLowerCase();
   if (/^\/(davet|d)(\/|$)/.test(path)) return;
   var canli = SITE.test(loc.hostname);
-  // Uzman sitesi ana sitenin altında (/uzman/…); önceki adresinde (mercek.) aynı sayfalar öneksiz de açılır
-  var UZMANDA = /^mercek\./.test(loc.hostname) || /^\/uzman(\/|$)/.test(path);
-  if (UZMANDA) path = path.replace(/^\/uzman(?=\/|$)/, '') || '/';
-  // Meta pikseli yalnız bu sayfalarda: iki ana sayfa, Leikki Ebeveyn, uzman fiyat
-  var META_SAYFA = UZMANDA ? /^\/(fiyat(\.html)?)?$/ : /^\/(ebeveyn\/)?(index\.html)?$/;
-  var metaBurada = META && META_SAYFA.test(path);
 
   // ---------- tercih ----------
   function oku() {
@@ -34,10 +29,10 @@
     var p;
     try { p = decodeURIComponent(m[1]).split('.'); } catch (_) { return null; }
     if (p.length !== 4 || p[0] !== SURUM || !/^[01]$/.test(p[1]) || !/^[01]$/.test(p[2]) || !/^\d+$/.test(p[3])) return null;
-    return { a: p[1] === '1', p: p[2] === '1' };
+    return { a: p[1] === '1' };   // üçüncü alan eski pazarlama izni: okunmaz
   }
-  function yaz(a, p) {
-    var deger = [SURUM, a ? 1 : 0, p ? 1 : 0, Math.floor(Date.now() / 864e5)].join('.');
+  function yaz(a) {
+    var deger = [SURUM, a ? 1 : 0, 0, Math.floor(Date.now() / 864e5)].join('.');
     var alan = canli ? KOK : '';
     d.cookie = 'moyo_cerez=' + deger + '; max-age=' + 31536000 + '; path=/; SameSite=Lax' + (loc.protocol === 'https:' ? '; Secure' : '') + alan;
   }
@@ -53,7 +48,7 @@
 
   // ---------- araçlar (yalnız onaydan sonra) ----------
   function betik(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
-  var gaHazir = false, metaHazir = false;
+  var gaHazir = false;
   function gaYukle() {
     if (!GA || gaHazir) return; gaHazir = true;
     window.dataLayer = window.dataLayer || [];
@@ -62,21 +57,11 @@
     window.gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 33696000 });
     betik('https://www.googletagmanager.com/gtag/js?id=' + GA);
   }
-  function metaYukle() {
-    if (!metaBurada || metaHazir) return; metaHazir = true;
-    var f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
-    if (!window._fbq) window._fbq = f;
-    f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
-    f('init', META);
-    f('track', 'PageView');
-    betik('https://connect.facebook.net/en_US/fbevents.js');
-  }
-  function uygula(t) { if (t.a) gaYukle(); if (t.p) metaYukle(); }
-  // Düğme tıklaması (olcum.js 'moyo:cta' yayınlar): onay varsa araçlara olay olarak gider
+  function uygula(t) { if (t.a) gaYukle(); }
+  // Düğme tıklaması (olcum.js 'moyo:cta' yayınlar): onay varsa Google Analytics'e olay olarak gider
   d.addEventListener('moyo:cta', function (e) {
     var n = e.detail;
     if (gaHazir) window.gtag('event', 'cta_click', { cta: n });
-    if (metaHazir && /^(appstore|googleplay|mercek-kayit)$/.test(n)) window.fbq('track', 'Lead', { content_name: n });
   });
 
   // ---------- bant ----------
@@ -90,21 +75,20 @@
     + '.mc-bant button:focus-visible,.mc-kat input:focus-visible{outline:2px solid #4C57D9;outline-offset:2px}';
   var bant = null;
   function kapat() { if (bant) { bant.remove(); bant = null; } }
-  function kaydet(a, p) {
+  function kaydet(a) {
     var once = oku();
-    yaz(a, p);
+    yaz(a);
     kapat();
-    if (once && ((once.a && !a) || (once.p && !p))) {        // geri alındı: çerezleri sil, betikleri boşaltmak için yenile
-      if (!a) sil(/^_ga/);
-      if (!p) sil(/^_fb[pc]$/);
+    if (once && once.a && !a) {        // geri alındı: çerezleri sil, betikleri boşaltmak için yenile
+      sil(/^_ga/);
       loc.reload();
       return;
     }
-    uygula({ a: a, p: p });
+    uygula({ a: a });
   }
   function ac(ayrinti) {
     kapat();
-    var t = oku() || { a: false, p: false };
+    var t = oku() || { a: false };
     if (!d.getElementById('mc-stil')) { var st = d.createElement('style'); st.id = 'mc-stil'; st.textContent = STIL; d.head.appendChild(st); }
     bant = d.createElement('div');
     bant.className = 'mc-bant';
@@ -114,17 +98,15 @@
       return '<label class="mc-kat"><input type="checkbox" name="' + ad + '"' + (acik ? ' checked' : '') + (kilitli ? ' disabled' : '') + '>'
         + '<span><b>' + baslik + '</b><small>' + aciklama + '</small></span></label>';
     };
-    var araclar = [GA ? 'Google Analytics' : '', META ? 'Meta' : ''].filter(Boolean).join(' ve ');
-    var metin = araclar
-      ? 'Siteyi geliştirmek ve reklamlarımızın sonucunu görmek için ' + araclar + ' çerezlerini yalnız onay verirseniz kullanırız. '
-      : 'Şu an yalnız zorunlu çerez ve çerezsiz toplu sayım kullanıyoruz. Google Analytics ve Meta pikseli yüklenmiyor; ileride kullanırsak yalnız onayınızla çalışır. ';
+    var metin = GA
+      ? 'Siteyi geliştirmek için Google Analytics çerezlerini yalnız onay verirseniz kullanırız. '
+      : 'Şu an yalnız zorunlu çerez ve çerezsiz toplu sayım kullanıyoruz. Google Analytics yüklenmiyor; ileride kullanırsak yalnız onayınızla çalışır. ';
     bant.innerHTML = '<h2 id="mc-baslik">Çerez tercihleriniz</h2>'
       + '<p>' + metin
       + 'Reddetmeniz siteyi kullanmanızı etkilemez. <a href="' + POLITIKA + '">Çerez Politikası</a></p>'
       + (ayrinti
         ? kat('z', 'Zorunlu', 'Yalnız çerez seçiminizi hatırlar. Kapatılamaz.', true, true)
           + kat('a', 'Analiz', 'Google Analytics: ziyaret ve gezinme istatistiği.' + (GA ? '' : ' Şu an yüklenmiyor.'), t.a)
-          + kat('p', 'Pazarlama', 'Meta pikseli: Instagram ve Facebook reklamlarının sonucu.' + (META ? '' : ' Şu an yüklenmiyor.'), t.p)
           + '<div class="mc-satir"><button type="button" class="mc-ikinci" data-mc="kaydet">Seçimleri kaydet</button>'
           + '<button type="button" class="mc-ana" data-mc="kabul">Tümünü kabul et</button></div>'
         : '<div class="mc-satir"><button type="button" class="mc-ana" data-mc="ret">Reddet</button>'
@@ -134,12 +116,12 @@
       var b = e.target.closest && e.target.closest('[data-mc]');
       if (!b) return;
       var k = b.getAttribute('data-mc');
-      if (k === 'kabul') kaydet(true, true);
-      else if (k === 'ret') kaydet(false, false);
+      if (k === 'kabul') kaydet(true);
+      else if (k === 'ret') kaydet(false);
       else if (k === 'ayar') ac(true);
       else if (k === 'kaydet') {
-        var a = bant.querySelector('input[name=a]'), p = bant.querySelector('input[name=p]');
-        kaydet(!!(a && a.checked), !!(p && p.checked));
+        var a = bant.querySelector('input[name=a]');
+        kaydet(!!(a && a.checked));
       }
     });
     d.body.appendChild(bant);
