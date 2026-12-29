@@ -64,20 +64,8 @@ window.MERCEK_PRICES = { draft: false, solo: { m: 1199.99, y: 11999.99 }, clinic
   });
   render();
 
-  /* 2b. Fiyat sayfası (<body data-offers>): yapılandırılmış veride paket teklifleri. Fiyat taslakken (draft: true) YAZILMAZ;
-     ürün sahibi fiyatı kesinleştirip draft false olunca arama motorlarına kendiliğinden gider. Sayılar yukarıdaki tek kaynaktan. */
-  if (P && !P.draft && d.body.hasAttribute('data-offers')) {
-    var teklif = function (ad, plan) {
-      var u = 'https://mercek.moyoapp.com.tr/fiyat';
-      return [{ '@type': 'Offer', name: ad + ' (aylık)', price: plan.m.toFixed(2), priceCurrency: 'TRY', url: u },
-        { '@type': 'Offer', name: ad + ' (yıllık)', price: plan.y.toFixed(2), priceCurrency: 'TRY', url: u }];
-    };
-    var ld = d.createElement('script');
-    ld.type = 'application/ld+json';
-    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Leikki Uzman',
-      applicationCategory: 'BusinessApplication', operatingSystem: 'Web, iOS, iPadOS', offers: teklif('Pro', P.solo).concat(teklif('Klinik', P.clinic)) });
-    d.head.appendChild(ld);
-  }
+  /* 2b. Yapılandırılmış veri sayfanın kendisinde durur (betik çalıştırmayan arama ve yapay zekâ botları da okusun).
+     Fiyat değişince fiyat.html'deki JSON-LD de değişir; ikisinin aynı olduğunu tests/siteSema.test.mjs denetler. */
 
   /* 3. Üst menü: telefonda tam ekran menü */
   var btn = d.querySelector('.menu-btn'), menu = d.getElementById('menu');

@@ -1,7 +1,7 @@
 # Paylaşım görselleri (og/<sayfa>.jpg, 1200×630) ve şablon küçük resimleri (img/s-<dosya>.webp, 480 px) (24 Aralık 2026).
 # Yazı eklenince ya da başlık değişince bir kez çalıştırılır; çıktılar depoda durur, disa_aktar.py yalnız kopyalar.
-# Gerekenler: macOS (sips), Google Chrome ve Pillow. Kullanım: cd tools/cati-sayfa && python3 yap_c.py && python3 uret_og.py
-import html, io, json, os, re, subprocess, tempfile
+# Gerekenler: macOS (sips), Google Chrome ve Pillow. Kullanım: cd tools/cati-sayfa && python3 yap_c.py && python3 uret_og.py (yalnız uzman sitesi: `python3 uret_og.py uzman`)
+import html, io, json, os, re, subprocess, sys, tempfile
 from PIL import Image
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +20,13 @@ KART = [('c', '', 'Çocuğunuzun davranış, beceri ve alışkanlık gelişimine
         ('rutin-kartlari', B['sablonlar']['kart_bas'], 'Rutini evde resimlerle gösterin'),   # sayfa parent-app site/moyo/rutin-kartlari'nda
         ('sozluk', 'Terimler sözlüğü', B['sozluk']['h1'])]
 KART += [(f'blog-{y["slug"]}', B['kategoriler'][y['kategori']], y['baslik']) for y in B['yazilar']]
+# Leikki Uzman sitesi: site/assets/og/<sayfa>.jpg, kendi yazısı ve adresiyle
+UZMAN = [('index', '', 'Seanslar arasında evde olanı görün'),
+         ('fiyat', 'Fiyatlar', '3 aileye kadar ücretsiz'),
+         ('guvenlik', 'Gizlilik ve güvenlik', 'Kim neyi görür, veri nasıl korunur?'),
+         ('ev-programi', 'Ev programı takibi', 'Seanslar arasında evde ne yapıldığını görün'),
+         ('ozel-egitim', 'Özel eğitimde evde takip', 'Kurumda çalışılan beceri evde de sürsün')]
+UZMAN_LOGO = re.search(r'<svg.*</svg>', open('../../site/assets/logo/leikki-uzman-siyah.svg', encoding='utf-8').read(), re.S).group(0)
 F = os.path.abspath('m/fonts')
 CSS = ''.join(f'@font-face{{font-family:J;font-weight:200 800;src:url("file://{F}/{d}") format("woff2");unicode-range:{u}}}' for d, u in (
     ('plus-jakarta-sans-latin-ext.woff2', 'U+0100-02BA,U+1E00-1E9F,U+20A0-20C0'),
@@ -33,8 +40,8 @@ MOR = re.search(r'--mor:\s*(#[0-9A-Fa-f]{6})', ''.join(open(f, encoding='utf-8')
 CSS = CSS.replace('#6D4AFF', MOR.group(1)) if MOR else CSS
 
 
-def ekran(kartlar):
-    govde = ''.join(f'<div class="o">{LOGO}<b>{e(k)}</b><h1 style="font-size:{74 if len(h) < 46 else 64 if len(h) < 70 else 56}px">{e(h)}</h1><p>{ALAN}</p></div>' for _, k, h in kartlar)
+def ekran(kartlar, logo=LOGO, alan=ALAN, kls='og'):
+    govde = ''.join(f'<div class="o">{logo}<b>{e(k)}</b><h1 style="font-size:{74 if len(h) < 46 else 64 if len(h) < 70 else 56}px">{e(h)}</h1><p>{alan}</p></div>' for _, k, h in kartlar)
     with tempfile.TemporaryDirectory() as t:
         open(f'{t}/x.html', 'w', encoding='utf-8').write(f'<!doctype html><html lang="tr"><meta charset="utf-8"><style>{CSS}</style><body>{govde}')
         subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', f'--user-data-dir={t}/p', '--virtual-time-budget=2000',
@@ -42,9 +49,13 @@ def ekran(kartlar):
         im = Image.open(io.BytesIO(open(f'{t}/x.png', 'rb').read())).convert('RGB')
     assert im.size == (1200, 630 * len(kartlar)), im.size
     for i, (ad, _, _) in enumerate(kartlar):
-        im.crop((0, 630 * i, 1200, 630 * (i + 1))).save(f'og/{ad}.jpg', quality=84, optimize=True, progressive=True)
+        im.crop((0, 630 * i, 1200, 630 * (i + 1))).save(f'{kls}/{ad}.jpg', quality=84, optimize=True, progressive=True)
 
 
+os.makedirs('../../site/assets/og', exist_ok=True)
+ekran(UZMAN, UZMAN_LOGO, f'{ALAN}/uzman', '../../site/assets/og')
+if sys.argv[1:] == ['uzman']:
+    raise SystemExit
 os.makedirs('og', exist_ok=True)
 for i in range(0, len(KART), 12):
     ekran(KART[i:i + 12])
