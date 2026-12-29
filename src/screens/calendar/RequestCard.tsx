@@ -41,10 +41,11 @@ export default function RequestCard({ session, request, onDone }: {
     setBusy(action);
     try {
       const r = await answerRequest(request.id, action, startsAt, note);
-      track('session.request_answer', { action });
       // Ailenin seçtiği gün bölümünün dışındaki saat sunucuda kabul değil, saat değişikliği sayılır (aile yeniden yanıtlar)
       const outside = action === 'accept' && r.status === 'rescheduled';
-      onDone(outside ? 'reschedule' : action, r.conflicts ?? [], outside);
+      const done: RequestAction = outside ? 'reschedule' : action;
+      track('session.request_answer', { action: done });
+      onDone(done, r.conflicts ?? [], outside);
     } catch (e) {
       Alert.alert('Yanıt gönderilemedi', errorText(e));
     } finally {

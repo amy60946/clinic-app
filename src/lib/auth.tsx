@@ -152,6 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
   // Girişte hesap türü denetlenirken oturum ekrana yansımaz (panel bir an açılıp kapanmasın)
   const verifying = useRef(false);
+  const stopOpen = useRef<() => void>(() => {});   // süren oturum okumasını bırakır
   const usedCodes = useRef(new Set<string>());
   const repeated = useRef(createRepeatGuard());
 
@@ -237,14 +238,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // İnternet yoksa ya da yanıt gecikirse giriş ekranı değil, bağlantı beklenen ekran (sessionOpen.ts); geciken yanıt gelince ekran
   // kendiliğinden değişir. Okuma hata verirse açılış ekranında kalınmaz: bir kez daha denenir, olmazsa giriş ekranı açılır
   const openSession = useCallback(() => {
+    stopOpen.current();   // süren deneme bırakılır: geç gelen yanıtı yeni denemenin durumunu değiştirmez
+    let live = true;
+    let again: ReturnType<typeof setTimeout> | undefined;
     const done = () => { clearTimeout(slow); setLoading(false); setReopening(false); };
     const slow = setTimeout(() => { setOffline(true); done(); }, SLOW_OPEN_MS);
-    const read = (again: boolean) => {
+    stopOpen.current = () => { live = false; clearTimeout(slow); clearTimeout(again); };
+    const read = (retry: boolean) => {
       supabase.auth.getSession().then(({ data, error }) => {
+        if (!live) return;
         if (data.session) setSession(data.session);
         setOffline(waitingForConnection({ session: data.session, error }));
         done();
-      }).catch(() => { if (again) setTimeout(() => read(false), 700); else { setOffline(false); done(); } });
+      }).catch(() => {
+        if (!live) return;
+        if (retry) again = setTimeout(() => read(false), 700); else { setOffline(false); done(); }
+      });
     };
     read(true);
   }, []);
@@ -257,11 +266,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(s);
       if (s || event === 'SIGNED_OUT') setOffline(false);
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
-      if (event === 'SIGNED_OUT') { viaSocial.current = false; setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); setGoogleUid(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
+      if (event === 'SIGNED_OUT') { stopOpen.current(); setLoading(false); setReopening(false); viaSocial.current = false; setRecovery(false); setPasswordChange(false); setConfirmedEmail(null); setGoogleUid(null); storeLogOut(); }   // App Store (RevenueCat) kimliği de bırakılır
     });
     Linking.getInitialURL().then((url) => handleUrl(url, 'initial'));
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url, 'event'));
     return () => {
+      stopOpen.current();
       data.subscription.unsubscribe();
       sub.remove();
     };
