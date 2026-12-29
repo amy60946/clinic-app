@@ -63,13 +63,13 @@ test('aynı gün eşleştirme davranışın yönünü bilir', () => {
   const off = last4.filter((_, k) => k % 7 === 0);                       // 4 onaysız gün
   const base = [...weekly([2, 2, 2, 2, 2, 2, 2], '2026-11-22'), ...range('2026-11-23', '2026-11-29').map((d) => I(d)), ...range('2026-11-23', '2026-11-25').map((d) => I(d))];
   const run = (direction, inc) => buildTrend(input({ behaviors: [B({ direction })], incidents: [...base, ...inc], phases: [phase], tasks: [step], completions: last4.filter((d) => !off.includes(d)).map((d) => ok('Kart', d)) })).behaviors[0];
-  // artırılacak davranış, olayların tamamı onaysız günlerde: "adımı sürdürün" dayanağı yok
+  // artırılacak davranış, olayların tamamı onaysız günlerde: adımla ilişki cümlesi yok
   const up = run('increase', off.flatMap((d) => Array.from({ length: 10 }, () => I(d))));
   assert.equal(up.result, 'good');
-  assert.doesNotMatch(up.advice.join(' '), /adımını sürdürün/);
+  assert.doesNotMatch(up.advice.join(' '), /"Kart" adımının/);
   // olayların çoğu adımın onaylandığı günlerde: dayanak var ve metin bunu söyler
   const on = run('increase', last4.filter((d) => !off.includes(d)).flatMap((d) => [I(d), I(d)]));
-  assert.match(on.advice[0], /"Kart" adımını sürdürün\. Son 4 haftada olayların çoğu adımın onaylandığı günlerde/);
+  assert.match(on.advice[0], /^Son 4 haftada olayların çoğu "Kart" adımının onaylandığı günlerde/);
 });
 
 test('başlangıç aralığının üstünde kalan ama düşen davranışa "artıyor" denmez', () => {

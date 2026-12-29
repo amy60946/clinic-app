@@ -47,6 +47,9 @@ import { surveyAnswered } from '../lib/survey';
 import { LegalDoc, legalPending } from '../lib/legal';
 import LegalSheet from './legal/LegalSheet';
 import LegalUpdateScreen from './legal/LegalUpdateScreen';
+import { loadKept } from '../lib/kept';
+import { liveRows, type KeptRow } from '../lib/keptCore';
+import { KeptSection, KeptSheet } from './KeptRecords';
 import { hasAccess, loadPlanStatus, billingStatus, packageName, FAMILY_LIMIT_TEXT, PRO, type PlanStatus, FAMILY_LIMIT_TITLE } from '../lib/billing';
 import ClientScreen, { Tab } from './client/ClientScreen';
 import NotificationsSheet, { notificationTab } from './NotificationsSheet';
@@ -119,6 +122,10 @@ export default function HomeScreen() {
   const [plans, setPlansRaw] = useState(false);
   // ücretsiz plan (Moyo Mercek 17): kilitli aileler ve davet sınırı; işlev yoksa null (eski sunucu, sınır yok)
   const [planStatus, setPlanStatus] = useState<PlanStatus | null>(null);
+  const [kept, setKept] = useState<KeptRow[]>([]);              // ailesi silinen danışanlardan kalan kendi notların (30 gün)
+  const [keptFailed, setKeptFailed] = useState(false);
+  const readKept = useCallback(() => loadKept().then((k) => { setKept(liveRows(k ?? [], new Date())); setKeptFailed(false); }).catch(() => setKeptFailed(true)), []);   // eldeki liste durur
+  const [keptOpen, setKeptOpen] = useState<string | null>(null);
   const [plansReason, setPlansReason] = useState<string | null>(null);
   const setPlans = (v: boolean, reason: string | null = null) => { setPlansReason(v ? reason : null); setPlansRaw(v); };
   const [help, setHelp] = useState(false);          // "Nasıl kullanılır?": adım adım görsel tur (Onboarding.tsx; 24 Kasım 2026)
@@ -226,6 +233,7 @@ export default function HomeScreen() {
         if (!teamR.ok) throw teamR.e;
         const clients = clientsR.v, team = teamR.v;
         next = { kind: 'ready', me, clients, team };
+        readKept();
         loadPlanStatus().then(setPlanStatus).catch(() => { /* okunamadı: eldeki plan bilgisi durur */ });
       }
     } catch (e) {
@@ -467,6 +475,7 @@ export default function HomeScreen() {
     if (n.kind === 'team_removed' || n.kind === 'team_left' || n.kind === 'team_request_declined') { setSelected(null); load(); return; }
     if (n.kind === 'team_joined') { setSelected(null); load(); return; }
     if (n.kind.startsWith('session_')) { setSelected(null); setCalendar({ sessionId: (n.data as { session_id?: string } | null)?.session_id ?? null, key: Date.now() }); return; }
+    if (n.kind === 'records_kept') { setSelected(null); setCalendar(null); const id = (n.data as { kept_id?: string } | null)?.kept_id; if (id) setKeptOpen(id); return; }
     if (n.kind === 'kvkk_answered') { setSelected(null); setLegalOpen('kvkk'); return; }
     // çıkarılan bölümlerin eski bildirimi: ana ekranda kalınır (arsiv/kapali-ozellikler-2026-12)
     if (n.kind.startsWith('verification_')) { setSelected(null); return; }
@@ -763,6 +772,8 @@ export default function HomeScreen() {
                 ) : undefined}
                 locked={planStatus?.locked ?? []} onLocked={() => setPlans(true, `Kilitli aileler ${PRO.ins} açılır. Verileri silinmedi.`)}
                 onOpen={(c) => openClient(c)} />
+              <KeptSection rows={kept} onOpen={setKeptOpen} failed={keptFailed} onRetry={readKept} />
+              {keptOpen && <KeptSheet id={keptOpen} clinician={[state.me.name, state.me.title].filter(Boolean).join(', ')} onClose={() => setKeptOpen(null)} />}
               {/* örnek aile listenin altında kendi satırında: ilk açılıştan sonra 30 gün ya da × ile kaldırılana dek */}
               {(state.clients.length === 0 || !!start?.sampleRow) && (
                 <SampleRow onOpen={() => openSample()} onHide={state.clients.length === 0 ? undefined : () => {

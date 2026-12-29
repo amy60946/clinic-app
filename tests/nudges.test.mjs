@@ -10,7 +10,7 @@ test('hatırlatma bayrağı: ürüne özel anahtar tanımlıysa o, değilse gene
   assert.equal(remindersOn({ nudges_server: true }), true);
   assert.equal(remindersOn({ nudges_server: true, nudges_server_clinic: false }), false, 'ürüne özel kapalı genel açığı ezer');
   assert.equal(remindersOn({ nudges_server: false, nudges_server_clinic: true }), true);
-  assert.equal(remindersOn({ nudges_server_parent: true }), false, 'Moyo bayrağı Mercek\'i açmaz');
+  assert.equal(remindersOn({ nudges_server_parent: true }), false, 'Leikki bayrağı Mercek\'i açmaz');
 });
 
 test('hatırlatmaya dokununca: davet türleri davet penceresini açar; çıkarılan bölümlerin eski bildirimi ana ekranda kalır', () => {

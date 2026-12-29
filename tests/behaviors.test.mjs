@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   otherRows, locateFocus, abcWhen, OTHER,
-  normLogTypes, behaviorTypes, incidentTypes, typesShown, detailCols, toggleLogType, missingFields,
+  normLogTypes, behaviorTypes, incidentTypes, typesShown, detailCols, toggleLogType, missingFields, formOrder, minutesLabel,
 } from '../src/lib/behaviorRows.ts';
 
 const iso = (day, hh = 10) => new Date(`${day}T${String(hh).padStart(2, '0')}:00:00`).toISOString();
@@ -86,6 +86,10 @@ test('olay formu: seçili her türün alanı zorunlu (family_incident_report)', 
   assert.deepEqual(missingFields(['abc', 'duration'], { ...empty, before: 'a', after: 'b' }), ['duration']);
   assert.deepEqual(missingFields(['abc', 'duration'], { ...empty, before: 'a', after: ' ', minutes: '0' }), ['abc']);   // 0 dakika geçerli
   assert.deepEqual(missingFields(['frequency'], { ...empty, count: '0' }), ['frequency']);                          // sayı en az 1
+  assert.deepEqual(missingFields(['frequency', 'duration'], { ...empty, count: '1001', minutes: '1441' }), ['frequency', 'duration']);
+  assert.deepEqual(formOrder(['abc', 'duration', 'frequency']), ['frequency', 'duration', 'abc']);
+  assert.equal(minutesLabel('2', true), 'Her biri yaklaşık kaç dakika sürdü?');
+  for (const [c, a] of [['1', true], ['', true], ['2', false]]) assert.equal(minutesLabel(c, a), 'Ne kadar sürdü? (dakika)');
   assert.deepEqual(missingFields(['frequency', 'abc', 'duration'], { count: '2', minutes: '5', before: 'a', after: 'b' }), []);
 });
 

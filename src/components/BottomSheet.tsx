@@ -19,11 +19,12 @@ const CLOSE_DY = 110;    // bu kadar aşağı sürüklenince bırakıldığında
 const CLOSE_VY = 0.9;
 const PULL_CLOSE = -56;  // iOS: içerik en üstteyken bu kadar esnetilip bırakılırsa kapanır
 
-export default function BottomSheet({ title, sub, right, onClose, children, footer, scrollRef, contentRef, maxWidth = 720, testID }: {
+export default function BottomSheet({ title, sub, right, onClose, holdClose, children, footer, scrollRef, contentRef, maxWidth = 720, testID }: {
   title: string; sub?: string; right?: React.ReactNode; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode;
   scrollRef?: React.RefObject<ScrollView | null>;   // içerideki kaydırma alanı (bir satıra kaydırmak için)
   contentRef?: React.RefObject<View | null>;        // kaydırılan içeriğin kabı (measureLayout hedefi)
   maxWidth?: number; testID?: string;
+  holdClose?: () => boolean;   // true: pencere kapanmaz (soruyu çağıran sorar)
 }) {
   const window = useWindowDimensions();
   const height = window.height - useAndroidKeyboard(); // Android'de klavyenin üstünde kalan alan
@@ -35,6 +36,8 @@ export default function BottomSheet({ title, sub, right, onClose, children, foot
   const atTop = useRef(true);
   const done = useRef(onClose);
   done.current = onClose;
+  const hold = useRef(holdClose);
+  hold.current = holdClose;
 
   useEffect(() => {
     let live = true;
@@ -53,6 +56,7 @@ export default function BottomSheet({ title, sub, right, onClose, children, foot
 
   const close = useCallback(() => {
     if (closing.current) return;
+    if (hold.current?.()) { Animated.spring(y, { toValue: 0, stiffness: 380, damping: 32, mass: 1, useNativeDriver: NATIVE }).start(); return; }
     closing.current = true;
     if (calm.current) { done.current(); return; }
     Animated.parallel([
@@ -71,7 +75,8 @@ export default function BottomSheet({ title, sub, right, onClose, children, foot
     const down = (g: { dx: number; dy: number }) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2;
     return {
       // tutamaç ve başlık: aşağı sürükleme her zaman pencereyi taşır
-      head: PanResponder.create({ onMoveShouldSetPanResponder: (_, g) => down(g), ...move, ...end }).panHandlers,
+      // (dokunuşu baştan ister: pencere içinde yalnız hareketle istenen sürükleme iOS'ta gelmez, bkz. KeyboardSpace `useInModal`)
+      head: PanResponder.create({ onStartShouldSetPanResponder: () => NATIVE, onMoveShouldSetPanResponder: (_, g) => down(g), ...move, ...end }).panHandlers,
       // web (dokunmatik): içerik en üstteyken aşağı çekme de pencereyi taşır; iOS'ta bunu kaydırma alanının esnemesi yapar
       body: !NATIVE && TOUCH
         ? PanResponder.create({ onMoveShouldSetPanResponderCapture: (_, g) => atTop.current && g.dy > 10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.6, ...move, ...end }).panHandlers

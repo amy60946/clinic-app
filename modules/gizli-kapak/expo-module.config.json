@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "appDelegateSubscribers": ["GizliKapakSubscriber"] },
+  "android": { "modules": ["com.leikki.gizlikapak.GizliKapakModule"] }
+}

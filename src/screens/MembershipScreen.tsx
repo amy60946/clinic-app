@@ -24,7 +24,7 @@ const dateText = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { da
 const SOURCE: Record<string, string> = { app_store: 'App Store', play_store: 'Google Play', revenuecat: 'Üyelik', manual: 'klinik anlaşması' };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Web'de satış yok (kullanıcı kararı 22 Ekim 2026): fiyatların üstündeki bilgi
-const WEB_BUY_NOTE = 'Satın alma iPhone ya da iPad\'deki Moyo Mercek uygulamasından yapılır. Üyelik hesabına bağlıdır; web\'de de geçerli olur.';
+const WEB_BUY_NOTE = 'Satın alma iPhone ya da iPad\'deki Leikki Uzman uygulamasından yapılır. Üyelik hesabına bağlıdır; web\'de de geçerli olur.';
 
 // Satın almadan sonra üyeliği sunucu yazar (RevenueCat → billing-webhook, birkaç saniye): açılana dek kısa aralıkla bakılır
 async function waitForServer(planOk: (me: ClinicianMe) => boolean): Promise<boolean> {
@@ -114,7 +114,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
     }
     if (r.reason === 'canceled') return;
     if (r.reason === 'pending') return Alert.alert('Ödeme onay bekliyor', 'Apple ödemeyi onaylayınca üyeliğin kendiliğinden açılır.');
-    if (r.reason === 'none') return Alert.alert('Bu Apple hesabında Moyo Mercek üyeliği bulunamadı.');
+    if (r.reason === 'none') return Alert.alert('Bu Apple hesabında Leikki Uzman üyeliği bulunamadı.');
     if (r.reason === 'unavailable') return Alert.alert('Bu paket şu an App Store\'da satın alınamıyor.', 'Biraz sonra yeniden dene.');
     if (r.reason === 'not_connected') return Alert.alert('App Store bağlantısı bu sürümde kapalı.');
     Alert.alert('İşlem tamamlanamadı', errorText(r.message, 'Biraz sonra yeniden dene.'));   // mağaza metni İngilizce olabilir
@@ -195,7 +195,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
         <View style={styles.column}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.brand}>Moyo Mercek</Text>
+              <Text style={styles.brand}>Leikki Uzman</Text>
               <Text style={styles.title}>Üyelik</Text>
             </View>
             {!blocking && onClose && (
@@ -235,7 +235,7 @@ export default function MembershipScreen({ me, blocking, onClose, onChanged, foo
                     <Text style={styles.buyNoteText}>{WEB_BUY_NOTE}</Text>
                   </View>
                 )}
-                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · ${12 - gift} ay fiyatına` : 'Yıllık' }]}
+                <Segmented options={[{ id: 'monthly', label: 'Aylık' }, { id: 'yearly', label: gift ? `Yıllık · 12 ay, ${12 - gift} ay fiyatına` : 'Yıllık' }]}
                   value={period} onChange={setPeriod} />
               </View>
 

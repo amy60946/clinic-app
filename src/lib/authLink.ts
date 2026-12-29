@@ -3,8 +3,9 @@
 // uygulamayı açar. Yeni e-posta şablonları ?token_hash=…&type=… taşır (verifyOtp; isteği yapan cihaz gerekmez). Eski biçim
 // ?code=… (PKCE; yalnız isteği yapan cihazda çözülür) geçiş süresince karşılanır.
 // Saf işlevler; testi tests/authLink.test.mjs. Uygulama lib/auth.tsx üzerinden kullanır.
+import { ADRES } from './adresler.ts';
 
-export const AUTH_WEB_URL = 'https://uzman.moyoapp.com.tr/auth';
+export const AUTH_WEB_URL = `https://${ADRES.uzman}/auth`;
 export const APP_AUTH_URL = 'clinicapp://auth';
 
 export type OtpType = 'recovery' | 'email' | 'signup' | 'invite' | 'magiclink' | 'email_change';

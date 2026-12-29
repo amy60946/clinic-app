@@ -32,7 +32,7 @@ def tablo(bas, *satir):
 
 
 def gorsel(dosya, alt):
-    return f'<figure class="kur-gorsel"><img src="assets/{dosya}" alt="{e(alt)}" width="1280" height="500" loading="lazy" decoding="async"><figcaption>Moyo Mercek ekranı, örnek veriyle.</figcaption></figure>'
+    return f'<figure class="kur-gorsel"><img src="assets/{dosya}" alt="{e(alt)}" width="1280" height="500" loading="lazy" decoding="async"><figcaption>Leikki Uzman ekranı, örnek veriyle.</figcaption></figure>'
 
 
 def metin(*p):
@@ -52,12 +52,12 @@ ORTAK_SSS = [('Ücretsiz mi?', '3 aileye kadar bütün özellikler ücretsizdir.
 
 S = {
  'ev-programi': {
-  'title': 'Ev programı takibi: seanslar arasında evde ne yapıldı? | Moyo Mercek',
+  'title': 'Ev programı takibi: seanslar arasında evde ne yapıldı? | Leikki Uzman',
   'ad': 'Ev programı takibi',
   'aciklama': 'Ailenin evde uyguladığı ev programını gün gün takip edin: rutin önerisi, davranış kaydı, seans hazırlığı ve aile raporu. 3 aileye kadar ücretsiz.',
   'h1': 'Seanslar arasında evde ne yapıldığını görün',
-  'alt': 'Ev programı takibi, önerdiğiniz çalışmanın evde hangi günlerde yapıldığını ve nerede takıldığını takip etmektir. Moyo Mercek\'te öneriyi siz yaparsınız, ebeveyn uygular ve kaydeder.',
-  'nav': [('nasil', 'Nasıl yürür'), ('gorurum', 'Ne görürsünüz'), ('fark', 'Kâğıt, mesaj, Mercek'), ('sinir', 'Ne yapmaz'), ('sorular', 'Sorular')],
+  'alt': 'Ev programı takibi, önerdiğiniz çalışmanın evde hangi günlerde yapıldığını ve nerede takıldığını takip etmektir. Leikki Uzman\'da öneriyi siz yaparsınız, ebeveyn uygular ve kaydeder.',
+  'nav': [('nasil', 'Nasıl yürür'), ('gorurum', 'Ne görürsünüz'), ('fark', 'Kâğıt, mesaj, uygulama'), ('sinir', 'Ne yapmaz'), ('sorular', 'Sorular')],
   'govde': [
    bolum('nasil', 'Nasıl yürür?', 'Davetten seansa dört adım.',
          adim(('Aileyi davet edin', 'Ebeveynin e-postasını yazın. Ebeveyn paylaşacağı çocuğu seçer ve onaylar.'),
@@ -68,29 +68,29 @@ S = {
          '<div>' + karo(('Adım adım uygulama', 'Ebeveynin onayladığı, çocuğun "Yapamam" dediği ve kaydı olmayan adımlar rutin kartında ayrı görünür.'),
                         ('"Yapamam" nedenleri', 'Çocuğun oyunda belirttiği neden, adımı küçültmeyi mi yoksa saatini değiştirmeyi mi konuşacağınızı gösterir.'),
                         ('Davranış kayıtları', 'Öncesi, davranış ve sonrası; uygulanan strateji ve çocuğun tepkisiyle birlikte.'),
-                        ('Dönem raporu', 'Ebeveynin kayıtlarından oluşur. Siz gözden geçirip gönderirsiniz, ebeveyn Moyo Ebeveyn\'de açar.'))
-         + gorsel('neden-kayit.webp', 'Moyo Mercek, bir rutin adımının gün gün geçmişi: çocuğun "Yaptım" dediği, ebeveynin onayladığı ve onaylamadığı günler.') + '</div>'),
-   bolum('fark', 'Kâğıt, mesaj ya da Moyo Mercek', 'Her yolun iyi olduğu bir yer var.',
-         tablo(['', 'Kâğıt çizelge', 'Mesajlaşma', 'Moyo Mercek'],
+                        ('Dönem raporu', 'Ebeveynin kayıtlarından oluşur. Siz gözden geçirip gönderirsiniz, ebeveyn Leikki Ebeveyn\'de açar.'))
+         + gorsel('neden-kayit.webp', 'Leikki Uzman, bir rutin adımının gün gün geçmişi: çocuğun "Yaptım" dediği, ebeveynin onayladığı ve onaylamadığı günler.') + '</div>'),
+   bolum('fark', 'Kâğıt, mesaj ya da Leikki Uzman', 'Her yolun iyi olduğu bir yer var.',
+         tablo(['', 'Kâğıt çizelge', 'Mesajlaşma', 'Leikki Uzman'],
                ('Başlamak', 'Hemen, kurulum yok', 'Hemen, kurulum yok', 'Davet ve ebeveyn onayı gerekir'),
                ('Kayıt ne zaman gelir?', 'Çizelge seansa getirilince', 'Aile yazdıkça', 'Ebeveyn kaydettikçe'),
                ('Haftaya toplu bakış', 'Elle sayılır', 'Mesajlar arasında aranır', 'Rutin kartında ve raporda'),
-               ('Çocuğun payı', 'Kutuyu boyar', 'Genellikle yok', 'İsterse Moyo Oyun\'da adımını işaretler'),
+               ('Çocuğun payı', 'Kutuyu boyar', 'Genellikle yok', 'İsterse Leikki Oyun\'da adımını işaretler'),
                ('Şunun için uygun', 'Tek beceri, birkaç hafta', 'Kısa ve acil bilgi', 'Birden çok aile, süren takip'))),
    bolum('sinir', 'Ne yapmaz?', 'Baştan bilinmesi iyi olanlar.',
-         metin('Moyo Mercek bir takip aracıdır; tanı koymaz, puan vermez. Göstergeler evdeki kayıtların özetidir, değerlendirme uzmana aittir.',
+         metin('Leikki Uzman bir takip aracıdır; tanı koymaz, puan vermez. Göstergeler evdeki kayıtların özetidir, değerlendirme uzmana aittir.',
                'Kayıtları ebeveyn girer. Boş gün, çalışmanın yapılmadığını değil, kaydın olmadığını gösterir. Bunu seansta sorun.',
                'Bir çocuğun verisini yalnız ebeveyni paylaşırsa görürsünüz. Paylaşım durunca erişiminiz o an biter. <a href="guvenlik.html">Kim neyi görür?</a>',
                f'Ev programı kurarken yararlanabileceğiniz yazılar: {yazi("ev-programini-sade-tutmak", "Ev programını sade tutmak")}, {yazi("seanslar-arasindaki-hafta", "Seanslar arasındaki hafta")}, {yazi("ev-programi-takip-araci-secmek", "Ev programı takip aracı seçmek")}.')),
    bolum('sorular', 'Sorular', 'Kısa yanıtlar.',
          sss(('Hangi uzmanlar kullanır?', 'Evde uygulanacak çalışma öneren uzmanlar: psikolog, psikolojik danışman, özel eğitim öğretmeni, dil ve konuşma terapisti, ergoterapist, çocuk gelişimci ve çocukla çalışan öteki uzmanlar.'),
-             ('Ailenin Moyo hesabı yoksa?', 'Davet e-postası kurulumu adım adım anlatır. Moyo Ebeveyn aileler için ücretsizdir.'), *ORTAK_SSS))]},
+             ('Ailenin Leikki hesabı yoksa?', 'Davet e-postası kurulumu adım adım anlatır. Leikki Ebeveyn aileler için ücretsizdir.'), *ORTAK_SSS))]},
  'ozel-egitim': {
-  'title': 'Özel eğitimde evde takip: beceri, davranış, aile raporu | Moyo Mercek',
+  'title': 'Özel eğitimde evde takip: beceri, davranış, aile raporu | Leikki Uzman',
   'ad': 'Özel eğitimde evde takip',
   'aciklama': 'Özel eğitim öğretmenleri ve kurumlar için: çalışılan beceriyi ev adımına çevirin, davranış kaydını aileden alın, dönem raporunu gönderin.',
   'h1': 'Kurumda çalışılan beceri evde de sürsün',
-  'alt': 'Moyo Mercek, özel eğitimde evdeki çalışmanın takibi içindir. Beceriyi küçük adımlarla aileye önerirsiniz, ebeveyn evde uygular ve kaydeder, siz sonraki dersi bu kayıtlarla planlarsınız.',
+  'alt': 'Leikki Uzman, özel eğitimde evdeki çalışmanın takibi içindir. Beceriyi küçük adımlarla aileye önerirsiniz, ebeveyn evde uygular ve kaydeder, siz sonraki dersi bu kayıtlarla planlarsınız.',
   'nav': [('adim', 'Beceriden ev adımına'), ('kayit', 'Davranış kaydı'), ('kurum', 'Kurumda ekip'), ('sinir', 'BEP ve resmî kayıt'), ('sorular', 'Sorular')],
   'govde': [
    bolum('adim', 'Beceriyi ev adımına çevirin', 'Beceri analizinin tamamını değil, o hafta çalışılan bir iki basamağı verin.',
@@ -99,7 +99,7 @@ S = {
                          ('Giyinme: fermuar çekme', 'Fermuarın ucu takılınca yukarı çek', 'Evden çıkarken'),
                          ('İki basamaklı yönerge', '"Bardağını al, lavaboya koy"', 'Yemekten sonra'),
                          ('Sıra bekleme', 'Kutu oyununda sıranı bekle', 'Akşam, on dakika'))
-         + gorsel('neden-oneri.webp', 'Moyo Mercek, aileye rutin önerisi: Okul dönüşü, Haftalık ev işleri gibi hazır rutin kartları.')
+         + gorsel('neden-oneri.webp', 'Leikki Uzman, aileye rutin önerisi: Okul dönüşü, Haftalık ev işleri gibi hazır rutin kartları.')
          + f'<div class="kur-metin"><p>Hazır basamaklar ve boş form: {yazi("beceri-analizi-ornekleri", "Beceri analizi örnekleri")}. Yardımı azaltma sırası: {yazi("ipucu-turleri", "İpucu türleri")}.</p></div></div>'),
    bolum('kayit', 'Evdeki davranışı aileden kayıtla alın', 'Hatırlanan değil, o gün yazılan.',
          karo(('Hedef davranışı siz yazın', 'Görülebilir ve sayılabilir bir tanım, aileyle aynı şeyi kaydetmenizi sağlar.'),
@@ -109,12 +109,12 @@ S = {
    bolum('kurum', 'Kurumda ekip olarak', 'Özel eğitim merkezleri ve klinikler için.',
          metin('Uzman, davet ettiği ve kendisine atanan aileleri görür. Klinik sahibi kliniğe bağlı bütün aileleri görür ve listeyi uzmana göre süzer. Yeni kaydı olan ve bir süredir kayıt girmeyen aileler ayrı listelenir.',
                'Bireysel çalışıyorsanız uzman hesabı yeterlidir, klinik açmanız gerekmez. <a href="fiyat.html">Paketler ve fiyat</a>')),
-   bolum('sinir', 'BEP ve resmî kayıtlar', 'Moyo Mercek\'in yeri neresi?',
-         metin('Moyo Mercek bir BEP hazırlama programı değildir ve resmî kayıt sistemlerinin yerini tutmaz. BEP\'teki amaçlardan evde çalışılacak olanı seçip ailenin uygulamasını takip etmeye yarar.',
+   bolum('sinir', 'BEP ve resmî kayıtlar', 'Leikki Uzman\'ın yeri neresi?',
+         metin('Leikki Uzman bir BEP hazırlama programı değildir ve resmî kayıt sistemlerinin yerini tutmaz. BEP\'teki amaçlardan evde çalışılacak olanı seçip ailenin uygulamasını takip etmeye yarar.',
                'Bir takip aracıdır; tanı koymaz, puan vermez. Çocuğun verisini yalnız ebeveyni paylaşırsa görürsünüz, ebeveyn paylaşımı dilediği an durdurur. <a href="guvenlik.html">Gizlilik ve güvenlik</a>')),
    bolum('sorular', 'Sorular', 'Kısa yanıtlar.',
          sss(('Aile teknolojiyle rahat değilse?', 'Kâğıtla başlayın. Beceri analizi, ABC ve pekiştireç formlarını <a href="https://moyoapp.com.tr/sablonlar/#uzman" target="_blank" rel="noopener">şablonlar sayfasından</a> ücretsiz yazdırabilirsiniz.'),
-             ('Çocuğun uygulama kullanması gerekir mi?', 'Hayır. Rutini ebeveyn Moyo Ebeveyn\'de yürütebilir. Moyo Oyun isteğe bağlıdır ve aile yönetir.'),
+             ('Çocuğun uygulama kullanması gerekir mi?', 'Hayır. Rutini ebeveyn Leikki Ebeveyn\'de yürütebilir. Leikki Oyun isteğe bağlıdır ve aile yönetir.'),
              ('Kaynaştırma öğrencisinde kullanılır mı?', 'Evde uygulanacak bir çalışma varsa kullanılabilir. Ebeveynin daveti onaylaması gerekir.'), *ORTAK_SSS))]},
 }
 
@@ -126,8 +126,8 @@ for yol, s in S.items():
     eski_t, eski_a = re.search(r'<title>(.*?)</title>', b).group(1), re.search(r'<meta name="description" content="(.*?)">', b).group(1)
     b = b.replace(eski_t, e(s['title'])).replace(eski_a, e(s['aciklama'])).replace(f'{KOK}/guvenlik', adres)
     ld = {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'Organization', '@id': 'https://moyoapp.com.tr/#kurum', 'name': 'Moyo', 'url': 'https://moyoapp.com.tr/', 'logo': f'{KOK}/assets/icon.png'},
-        {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Moyo Mercek', 'item': f'{KOK}/'}, {'@type': 'ListItem', 'position': 2, 'name': s['ad'], 'item': adres}]},
+        {'@type': 'Organization', '@id': 'https://moyoapp.com.tr/#kurum', 'name': 'Leikki', 'url': 'https://moyoapp.com.tr/', 'logo': f'{KOK}/assets/icon.png'},
+        {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Leikki Uzman', 'item': f'{KOK}/'}, {'@type': 'ListItem', 'position': 2, 'name': s['ad'], 'item': adres}]},
         {'@type': 'WebPage', '@id': adres, 'url': adres, 'name': s['ad'], 'inLanguage': 'tr', 'description': s['aciklama'], 'isPartOf': {'@id': f'{KOK}/#site'}, 'publisher': {'@id': 'https://moyoapp.com.tr/#kurum'}}]}
     b, n = re.subn(r'(<script type="application/ld\+json">).*?(</script>)', lambda m: m[1] + json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + m[2], b, flags=re.S)
     assert n == 1

@@ -67,7 +67,10 @@ export function toggleLogType(list: Types, t: LogType): LogType[] {
 // Olay formunun 2. adımı (sunucudaki family_incident_report): seçili her türün alanı zorunlu; eksik olan türler
 export type IncidentFields = { count: string; minutes: string; before: string; after: string };
 export const missingFields = (types: Types, f: IncidentFields): LogType[] => normLogTypes(types).filter((t) =>
-  t === 'frequency' ? !(Number(f.count) >= 1) : t === 'abc' ? !(f.before.trim() && f.after.trim()) : f.minutes === '');
+  t === 'frequency' ? !(Number(f.count) >= 1 && Number(f.count) <= 1000) : t === 'abc' ? !(f.before.trim() && f.after.trim()) : f.minutes === '' || Number(f.minutes) > 1440);
+// Leikki'deki olay formuyla aynı soru ve sıra (ortak akislar.md 27.3): sayı, süre, önce / sonra. Süre her zaman tek olayındır
+export const formOrder = (types: Types): LogType[] => (['frequency', 'duration', 'abc'] as LogType[]).filter((t) => normLogTypes(types).includes(t));
+export const minutesLabel = (count: string, asksCount: boolean) => (asksCount && Number(count) > 1 ? 'Her biri yaklaşık kaç dakika sürdü?' : 'Ne kadar sürdü? (dakika)');
 
 // ---------------------------------------------------------------- tarih
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];

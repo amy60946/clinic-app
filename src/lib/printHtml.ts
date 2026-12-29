@@ -27,7 +27,7 @@ function showWebReport(html: string): Promise<void> {
   document.body.appendChild(overlay);
   print.onclick = () => {
     try { frame.contentWindow?.focus(); frame.contentWindow?.print(); } catch {
-      Alert.alert('Yazdırılamadı', 'Bu sayfada yazdırma kapalı. Raporu tarayıcıda Moyo Mercek\'in kendi adresinden aç.');
+      Alert.alert('Yazdırılamadı', 'Bu sayfada yazdırma kapalı. Raporu tarayıcıda Leikki Uzman\'ın kendi adresinden aç.');
     }
   };
   return new Promise((done) => { close.onclick = () => { overlay.remove(); done(); }; });

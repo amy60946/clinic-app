@@ -35,7 +35,7 @@ from PIL import Image
 import os, json, re, html as H
 E = json.load(open('e-metin.json'))
 e = H.escape
-LOGO = open('inline-moyo-ebeveyn.svg').read().strip()   # kilit: "moyo" yazısı + ince "Ebeveyn" (tools/logo/gen.py; yazı 18 Kasım 2026 seçenek 6)
+LOGO = open('inline-leikki-ebeveyn.svg').read().strip()   # kilit: "moyo" yazısı + ince "Ebeveyn" (tools/logo/gen.py; yazı 18 Kasım 2026 seçenek 6)
 LOGO = re.sub(r' role="img" aria-label="[^"]*"', ' aria-hidden="true" focusable="false"', LOGO).replace(' xmlns="http://www.w3.org/2000/svg"', '')
 APP = 'https://ebeveyn.moyoapp.com.tr/'
 MERCEK = 'https://mercek.moyoapp.com.tr/'
@@ -44,7 +44,7 @@ ANA, FIYAT = 'ebeveyn.html', 'ebeveyn-fiyat.html'   # FIYAT yalnız yap_f.py ön
 SITE, EKO = 'https://moyoapp.com.tr/', 'c.html'   # destek / yasal ve ekosistem; disa_aktar.py canlı yollara çevirir   # önizlemede göreli; canlıda /ebeveyn/ ve /ebeveyn/fiyat/
 HAKKIMIZDA, GUVEN = 'hakkimizda.html', 'guven.html'
 BLOG = 'blog.html#ebeveyn'   # blog (yap_b.py, 10 Aralık 2026); canlıda /blog/#ebeveyn   # kurumsal sayfalar (başka pencere kurar); canlıda /hakkimizda/ ve /guven/
-APPS = {'ebeveyn': ('img/ikon-moyo.svg', 'Moyo Ebeveyn'), 'oyun': ('img/ikon-oyun.png', 'Moyo Oyun'), 'mercek': ('img/ikon-mercek.svg', 'Moyo Uzman')}
+APPS = {'ebeveyn': ('img/ikon-moyo.svg', 'Leikki Ebeveyn'), 'oyun': ('img/ikon-oyun.png', 'Leikki Oyun'), 'mercek': ('img/ikon-mercek.svg', 'Leikki Uzman')}
 chip = lambda k: f'<span><img src="{APPS[k][0]}" alt="" width="22" height="22">{APPS[k][1]}</span>'
 CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 # 10 Aralık 2026 (ana oturumun brifi; çatı sayfadaki yap_c.py ile aynı): "isteğe bağlı" altında ince mor çizgi, "ücretsizdir" altında mor şerit,
@@ -77,7 +77,7 @@ def bas(baslik, aciklama, yol, oniz=None):
 <meta name="description" content="{e(aciklama)}">
 <link rel="canonical" href="{KOK}{yol}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Moyo">
+<meta property="og:site_name" content="Leikki">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="{e(baslik)}">
 <meta property="og:description" content="{e(aciklama)}">
@@ -97,10 +97,10 @@ def ust(sayfa):
     return f'''<a class="skip" href="#main">Ana içeriğe geç</a>
 <header class="top" id="top">
   <div class="wrap nav">
-    <a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a>
+    <a class="logo" href="{a or "#top"}" aria-label="Leikki Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a>
     <div class="menu" id="menu">
       <nav aria-label="Ana menü"><ul>
-        <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Moyo</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Moyo Ekosistemi</a></li><li><a class="eko-git" href="/oyun/">Moyo Oyun</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
+        <li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#degerler">Neden Leikki</a></li><li class="eko-ilk"><a class="eko-git" href="c.html">Leikki Ekosistemi</a></li><li><a class="eko-git" href="/oyun/">Leikki Oyun</a></li><li><a class="eko-git" href="{MERCEK}">Uzmanlar için</a></li>
       </ul></nav>
       <div class="acts"><a class="pill pill-line" href="{APP}#giris">Giriş yap</a><a class="pill pill-cta" href="{APP}#kayit">Hemen başlayın</a></div>
     </div>
@@ -119,12 +119,12 @@ def alt(sayfa):
     a = '' if sayfa == 'ana' else ANA
     return f'''<footer>
   <div class="wrap">
-    <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Moyo Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["slogan"])}</p>{ROZETLER}</div>
-    <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="/oyun/">Moyo Oyun</a></li><li><a href="/sablonlar/">Yazdırılabilir şablonlar</a></li><li><a href="/rutin-kartlari/">Yazdırılabilir rutin çizelgesi</a></li><li><a href="{EKO}">Moyo ekosistemi</a></li></ul></div>
+    <div class="about"><a class="logo" href="{a or "#top"}" aria-label="Leikki Ebeveyn ana sayfa"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="slogan">{e(E["slogan"])}</p>{ROZETLER}</div>
+    <div><h2 class="fh">Ürün</h2><ul><li><a href="{a}#nasil">Nasıl çalışır</a></li><li><a href="{a}#sss">Sık sorulanlar</a></li><li><a href="/oyun/">Leikki Oyun</a></li><li><a href="/sablonlar/">Yazdırılabilir şablonlar</a></li><li><a href="/rutin-kartlari/">Yazdırılabilir rutin çizelgesi</a></li><li><a href="{EKO}">Leikki ekosistemi</a></li></ul></div>
     <div><h2 class="fh">Hesap</h2><ul><li><a href="{APP}#giris">Giriş yap</a></li><li><a href="{APP}#kayit">Hemen başlayın</a></li><li><a href="{MERCEK}">Uzmanlar için</a></li></ul></div>
     <div><h2 class="fh">Kurumsal</h2><ul><li><a href="{HAKKIMIZDA}">Hakkımızda</a></li><li><a href="{BLOG}">Blog</a></li><li><a href="{GUVEN}">Güvenlik ve gizlilik</a></li><li><a href="{SITE}destek">Destek</a></li></ul></div>
     <div><h2 class="fh">Yasal</h2><ul><li><a href="{SITE}yasal/gizlilik">Gizlilik Politikası</a></li><li><a href="{SITE}yasal/kosullar-parentapp">Kullanım Koşulları</a></li><li><a href="{SITE}yasal/kvkk-basvuru">KVKK başvurusu</a></li><li><a href="{SITE}hesap-silme/">Hesap silme</a></li><li><a href="{SITE}cerez-politikasi/">Çerez Politikası</a></li><li><button type="button" class="cerez-ayar" data-cerez-ayar>Çerez ayarları</button></li></ul></div>
-    <div class="legal"><span>© 2026 Moyo</span></div>
+    <div class="legal"><span>© 2026 Leikki</span></div>
   </div>
 </footer>
 <div class="dock" id="dock" aria-hidden="true">
@@ -233,7 +233,7 @@ anim = f'''<figure class="ma duruk" data-ma>
             </div>
             <button type="button" class="ma-dur" data-state="playing" aria-label="Duraklat" hidden>{DUR}</button>
           </div>
-          <ol class="ma-adim" aria-label="Moyo Oyun ile Moyo Ebeveyn nasıl birlikte çalışır">{adimlar}</ol>
+          <ol class="ma-adim" aria-label="Leikki Oyun ile Leikki Ebeveyn nasıl birlikte çalışır">{adimlar}</ol>
         </figure>'''
 
 # ---------- Nasıl çalışır: altı sekme (10 Aralık 2026; önce beş), Moyo'nun gerçek ekranları (örnek veri) ----------
@@ -285,7 +285,7 @@ NZ = {
 TEL_G, TEL_Y, KENAR, CIKMA = 418, 872, 14, 1.18
 ND, NE = E['neden_kartlar'], E['neden_ekran']
 bagla = lambda t: re.sub(r' (\S+)$', ' \\1', t) if t.count(' ') >= 2 else t   # son iki sözcük aynı satırda (19 Kasım QA)
-urun = lambda t: re.sub(r'Moyo (Uzman|Ebeveyn|Oyun)', 'Moyo \\1', t)   # ürün adı satır sonunda bölünmesin
+urun = lambda t: re.sub(r'Leikki (Uzman|Ebeveyn|Oyun)', 'Leikki \\1', t)   # ürün adı satır sonunda bölünmesin
 # Giriş: geniş ekranda her cümle kendi satırında; "neyin işe yaradığını" bölünmez (ikinci cümle iki nokta üst üsteden sonra satır atlar)
 neden_giris = f'<p class="intro nd-giris">{" ".join(f"<span>{e(urun(x))}</span>" for x in re.split(r"(?<=[.])\s+", E["neden_giris"]))}</p>'.replace('neyin işe yaradığını', 'neyin\u00a0işe\u00a0yaradığını')
 
@@ -357,7 +357,7 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/", ONIZ)}
     <div class="wrap">
       <div class="head"><p class="eyebrow">Nasıl çalışır</p><h2 id="h-nasil">{e(E["nasil"])}</h2></div>
       <div class="nc" data-nc>
-        <div class="nc-tabs" role="tablist" aria-label="Moyo'nun adımları">{tabs}</div>
+        <div class="nc-tabs" role="tablist" aria-label="Leikki'nin adımları">{tabs}</div>
         <p class="nc-etiket" aria-hidden="true">{e(ADIM[0]["sekme"])}</p>
 {pan}      </div>
     </div>
@@ -365,7 +365,7 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/", ONIZ)}
 
   <section class="sec sec-soft" id="degerler" aria-labelledby="h-deger">
     <div class="wrap">
-      <div class="head"><p class="eyebrow">Neden Moyo</p><h2 id="h-deger">{e(E["neden_baslik"]).replace("zorlandığı anlar", "zorlandığı\u00a0anlar")}</h2>{neden_giris}</div>
+      <div class="head"><p class="eyebrow">Neden Leikki</p><h2 id="h-deger">{e(E["neden_baslik"]).replace("zorlandığı anlar", "zorlandığı\u00a0anlar")}</h2>{neden_giris}</div>
       {neden}
       <p class="nd-bag"><a href="{HAKKIMIZDA}">{E["neden_bag"]} <span aria-hidden="true">→</span></a></p>
     </div>
@@ -373,7 +373,7 @@ html = f'''{bas(E["baslik"], E["aciklama"], "/ebeveyn/", ONIZ)}
 
   <section class="sec sec-dark" aria-labelledby="h-eko">
     <div class="wrap">
-      <div class="head"><p class="eyebrow">Moyo ekosistemi</p><h2 id="h-eko">{e(E["ekosistem_baslik"])}</h2><p class="intro">{e(E["ekosistem_giris"])}</p></div>
+      <div class="head"><p class="eyebrow">Leikki ekosistemi</p><h2 id="h-eko">{e(E["ekosistem_baslik"])}</h2><p class="intro">{e(E["ekosistem_giris"])}</p></div>
       <div class="ekos">{ekosis}</div>
       <p class="eko-link"><a href="{EKO}">Ekosistemi görün →</a></p>
     </div>

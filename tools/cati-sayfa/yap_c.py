@@ -1,6 +1,6 @@
 # Çatı sayfa C, dördüncü sürüm (kullanıcı isteği 17 Kasım 2026): yeni açılış metni, "Moyo Ekosistemi" anlatımı açılışın hemen altında
 # (yandaki ekranlar bulanık ve geride, hap biçiminde yeşil adım sayacı), menüden Güvenlik / Sorular alt bilgiye, Atlassian düzeninde alt bilgi,
-# adımlarda ürün adları çizgi kilitle ("moyo Ebeveyn / Oyun / Uzman"), tam ekran gerçek ürün görüntüleri.
+# adımlarda ürün adları çizgi kilitle ("leikki Ebeveyn / Oyun / Uzman"), tam ekran gerçek ürün görüntüleri.
 # Aileye dönük sayfalarda uzman ürününün adı "Moyo Uzman"; "Moyo Mercek" yalnız uzman platformunda (ortak durumlar.md 5B).
 # Beşinci tur (kullanıcı geri bildirimi 18 Kasım 2026): alternatifler "oniz" sözleşmesiyle (c-metin.json "oniz" + data-var kardeşler,
 # <html data-v-…> varsayılanları), 6. adımda şema (c-sema.py), 1-2-3 kartları dört tasarım (.uc), Güven bölümü ayrı sayfaya, alt bilgide Kurumsal.
@@ -15,7 +15,7 @@ import os, re, html as H, json, sys, runpy
 def _svg(dosya):
     s = open(dosya).read().strip()
     return re.sub(r' role="img" aria-label="[^"]*"', ' aria-hidden="true" focusable="false"', s).replace(' xmlns="http://www.w3.org/2000/svg"', '')
-LOGO = _svg('inline-moyo.svg')
+LOGO = _svg('inline-leikki.svg')
 MERCEK = 'https://claude.ai/artifact/H2hwv9mqx9CDtjjEsYP6UE#mercek'
 SITE = 'https://moyoapp.com.tr/'               # yasal ve destek bağlantıları (disa_aktar.py kök yola çevirir)
 K = json.load(open('c-metin.json'))            # metinler ayrı dosyada
@@ -31,7 +31,7 @@ IMG = {'ebeveyn-onay': 'img/moyo-onay.webp', 'ebeveyn-ekle': 'img/moyo-ekle.webp
        'mercek-veri-tel-m': 'img/mercek-rutin-tel-m.webp',
        # oyun kartı telefonda iPad çekimi (yazı ~1,6 kat büyük): kartın başlığındaki an, iki adımda da "Yaptım" düğmesi
        'oyun-onay-m': 'img/c-oyun-yaptim-m.webp'}
-ALT_M = {'oyun-onay-m': 'Moyo Oyun: bugünün adımları, her birinde "Yaptım" düğmesi'}   # telefon görselinin anlatımı başkaysa
+ALT_M = {'oyun-onay-m': 'Leikki Oyun: bugünün adımları, her birinde "Yaptım" düğmesi'}   # telefon görselinin anlatımı başkaysa
 e = H.escape
 ONIZ = K.get('oniz', []); ONERI = {g['k']: g['oneri'] for g in ONIZ}
 SEMA = runpy.run_path('c-sema.py')['sema']; LOGO_IC = re.sub(r'^<svg[^>]*>|</svg>$', '', LOGO)
@@ -63,7 +63,7 @@ def cumleler(t):
 def tur(key): return 'ebeveyn' if key.startswith('ebeveyn') else ('mercek' if key.startswith('mercek') else (key if key == 'sema' else 'oyun'))
 def cls(key, dar=False): return 'telefon' if key.startswith('ebeveyn') or (dar and key.startswith('mercek')) else ('panel' if key.startswith('mercek') else '')
 def resim(key, alt, c='', dar=False):
-    if dar and key.startswith('mercek'): key += '-tel'          # kartta Moyo Uzman'ın telefon ekranı (masaüstü penceresi dar kartta okunmaz)
+    if dar and key.startswith('mercek'): key += '-tel'          # kartta Leikki Uzman'ın telefon ekranı (masaüstü penceresi dar kartta okunmaz)
     img = lambda k, ek='': f'<img class="{(c + ek).strip()}" src="{IMG[k]}" alt="{e(ALT_M.get(k, alt))}" loading="lazy" decoding="async">'
     # Telefon sürümü (img/*-m.webp, 390 × 700 boylu) YALNIZ telefonda (≤ 699 px); tablette ve geniş ekranda özgün görsel (kullanıcı 24 Kasım 2026:
     # "telefon için optimize edilen görseller yalnız telefonda"). İki <img>, CSS (c-18.css "Telefon sürümü") birini gizler; gizli olan tembel
@@ -124,12 +124,12 @@ sss = sss_liste(K['sss'])
 # altında telif satırı. Kurumsal sayfalar (hakkimizda.html, guven.html) ayrı dosyalar; disa_aktar.py gerçek adreslere çevirir.
 def sutun(baslik, baglar): return f'<div class="altb-s"><h3>{baslik}</h3><ul>' + ''.join(f'<li><a href="{h}"{" target=\"_blank\" rel=\"noopener\"" if h.startswith("https://claude.ai") else ""}>{t}</a></li>' for t, h in baglar) + '</ul></div>'
 altbilgi = (f'<footer class="altb"><div class="ic"><div class="altb-kutu">'
-            f'<div class="altb-s altb-marka"><a class="logo" href="#" aria-label="Moyo"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="altb-slogan">{K["altbilgi_slogan"]}</p>{ROZETLER}</div>'
-            + sutun('Uygulamalar', [('Moyo Ebeveyn', 'ebeveyn.html'), ('Moyo Oyun', '/oyun/'), ('Moyo Uzman', MERCEK)])
+            f'<div class="altb-s altb-marka"><a class="logo" href="#" aria-label="Leikki"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><p class="altb-slogan">{K["altbilgi_slogan"]}</p>{ROZETLER}</div>'
+            + sutun('Uygulamalar', [('Leikki Ebeveyn', 'ebeveyn.html'), ('Leikki Oyun', '/oyun/'), ('Leikki Uzman', MERCEK)])
             + sutun('Kurumsal', [('Hakkımızda', 'hakkimizda.html'), ('Blog', 'blog.html'), ('Güvenlik ve gizlilik', 'guven.html'), ('Destek', SITE + 'destek')])
             + sutun('Yardım', [('Nasıl çalışır', '#giris'), ('Sıkça sorulan sorular', '#sss'), ('Yazdırılabilir şablonlar', 'sablonlar.html'), ('Resimli rutin kartları', '/rutin-kartlari/'), ('Terimler sözlüğü', 'sozluk.html')])
             + sutun('Yasal', [('Gizlilik Politikası', SITE + 'yasal/gizlilik'), ('Kullanım Koşulları', SITE + 'yasal/kosullar-parentapp'), ('KVKK başvurusu', SITE + 'yasal/kvkk-basvuru'), ('Hesap silme', SITE + 'hesap-silme/'), ('Çerez Politikası', 'cerez.html')]).replace('</ul></div>', '<li><button type="button" class="cerez-ayar" data-cerez-ayar>Çerez ayarları</button></li></ul></div>')
-            + f'</div><div class="altb-alt"><span>© 2026 Moyo</span></div></div></footer>')
+            + f'</div><div class="altb-alt"><span>© 2026 Leikki</span></div></div></footer>')
 
 # Önizleme alternatifleri: <html data-v-…> varsayılanları sayfaya yazılır (betik olmadan da önerilen tasarım açılır);
 # #oniz-gruplar + oniz.js yalnız önizlemede (disa_aktar.py çıkarır) ve yalnız grup varken yazılır.
@@ -140,15 +140,15 @@ INCE = ''.join(f'<p class="ince">{mor_alti(t)}</p>' for t in (K.get('fiyat_not',
 assert len(SEO['aciklama']) <= 155, 'açıklama 155 karakteri geçti'
 
 html = f'''<!doctype html><html lang="tr"{VARS}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moyo · Çatı sayfa</title>
+<title>Leikki · Çatı sayfa</title>
 <meta name="description" content="{e(SEO["aciklama"])}">
-<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Moyo">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Leikki">
 <meta property="og:title" content="{e(SEO["og_baslik"])}"><meta property="og:description" content="{e(SEO["aciklama"])}">
 <link rel="icon" href="img/favicon-moyo.svg" type="image/svg+xml"><link rel="stylesheet" href="ortak.css"><link rel="stylesheet" href="c.css"><link rel="stylesheet" href="beyaz.css"><link rel="stylesheet" href="v4.css"><link rel="stylesheet" href="c-18.css">
 {GRUPLAR}</head><body class="sayfa-c beyaz">
-<header class="ust"><div class="ic"><a class="logo" href="#" aria-label="Moyo"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><nav class="menu" aria-label="Ana menü"><a href="#giris">Nasıl çalışır</a><a class="kitle" href="ebeveyn.html">Ebeveynler için</a><a class="kitle" href="/oyun/">Moyo Oyun</a><a class="kitle" href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a></nav><div class="sag"><a class="hap cizgi k" href="#">Giriş yap</a><a class="hap dolu k" href="#">Hemen başlayın</a>
+<header class="ust"><div class="ic"><a class="logo" href="#" aria-label="Leikki"><img class="logo-ikon" src="img/ikon-moyo.svg" alt="" width="28" height="28">{LOGO}</a><nav class="menu" aria-label="Ana menü"><a href="#giris">Nasıl çalışır</a><a class="kitle" href="ebeveyn.html">Ebeveynler için</a><a class="kitle" href="/oyun/">Leikki Oyun</a><a class="kitle" href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a></nav><div class="sag"><a class="hap cizgi k" href="#">Giriş yap</a><a class="hap dolu k" href="#">Hemen başlayın</a>
 <details class="dar-menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-ac" d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="m-kapat" d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
-<nav aria-label="Menü"><a href="#giris">Nasıl çalışır</a><a href="ebeveyn.html">Ebeveynler için</a><a href="/oyun/">Moyo Oyun</a><a href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a><a class="yalniz-dar" href="#">Giriş yap</a></nav></details></div></div></header>
+<nav aria-label="Menü"><a href="#giris">Nasıl çalışır</a><a href="ebeveyn.html">Ebeveynler için</a><a href="/oyun/">Leikki Oyun</a><a href="{MERCEK}" target="_blank" rel="noopener">Uzmanlar için</a><a class="yalniz-dar" href="#">Giriş yap</a></nav></details></div></div></header>
 <main>
 <section class="acilis c" id="acilis"><div class="ic"><p class="alt-etiket">{K["alt_etiket"]}</p><h1>{K["h1"]}</h1><p class="alt">{K["alt"]}</p>
 <div class="dugmeler"><a class="hap dolu b" href="#">Hemen başlayın</a><a class="hap cizgi b" href="#giris">Nasıl çalışır? ↓</a></div>

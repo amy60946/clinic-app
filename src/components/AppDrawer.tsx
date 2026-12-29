@@ -41,8 +41,8 @@ export const DRAWER_MAX = 360;
 export function Wordmark({ size = 20 }: { size?: number }) {
   return (
     <Text style={{ fontSize: size, color: colors.text, letterSpacing: -0.02 * size }} accessibilityRole="header" numberOfLines={1}>
-      <Text style={{ fontWeight: '800' }}>moyo</Text>
-      <Text style={{ fontWeight: '300' }}> Mercek</Text>
+      <Text style={{ fontWeight: '800' }}>leikki</Text>
+      <Text style={{ fontWeight: '300' }}> Uzman</Text>
     </Text>
   );
 }

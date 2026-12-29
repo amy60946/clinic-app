@@ -77,7 +77,7 @@ export function expected(x) {
   const ap = (ts, a, b) => { let A = 0, P = 0; for (let d = a; d <= b; d = add(d, 1)) for (const t of ts) if (planned(t, d) && !silent(d)) { P++; if (x.completions.some((c) => c.task_id === t.id && c.date === d && c.status === 'approved')) A++; } return { a: A, p: P }; };
   const beh = Object.fromEntries(x.behaviors.map((b) => {
     const first = monday(trDate(b.started_at)), mine = x.incidents.filter((i) => i.behavior_id === b.id);
-    const main = b.log_types.includes('frequency') ? 'frequency' : b.log_types.includes('duration') ? 'duration' : 'abc';
+    const main = b.log_types.includes('frequency') ? 'frequency' : b.log_types.includes('abc') ? 'abc' : 'duration';
     const vals = W.map(([a, z], k) => {
       const w = mine.filter((i) => { const d = trDate(i.occurred_at); return d >= a && d <= z; });
       if (a < first || (!w.length && !actN[k])) return null;

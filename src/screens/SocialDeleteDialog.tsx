@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { deleteCode, hasTotp, holdMfa, mfaErrorText } from '../lib/mfa';
+import { useLive } from '../lib/useLive';
+import { CodeInput } from './MfaScreens';
 import { colors } from '../theme';
 import { Cta, Second } from '../components/ui';
 import { useAuth, authErrorText } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { errorText } from '../lib/errors';
-import { isRecentLoginRequired, DELETE_SOCIAL_TITLE, DELETE_SOCIAL_READY, REENTER_SOCIAL } from '../lib/accountDelete';
+import { isRecentLoginRequired, isCodeRequired, DELETE_CODE, DELETE_SOCIAL_TITLE, DELETE_SOCIAL_READY, REENTER_SOCIAL } from '../lib/accountDelete';
 import { askDelete, clearDeleteAsk, isSocialVerified, onSocialDone } from '../lib/socialVerify';
 import { Modal } from '../components/KeyboardSpace';
 
@@ -17,10 +20,14 @@ export default function SocialDeleteDialog({ visible, userId, email, apple, onCl
   onDelete: (appleCode?: string) => Promise<void>;
 }) {
   const { signInGoogle, signInApple } = useAuth();
+  useEffect(() => (visible ? holdMfa() : undefined), [visible]);   // yeniden giriş oturumu birinci adıma düşürür; kapı pencere kapanınca bakar
   const code = useRef('');
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [needCode, setNeedCode] = useState(false);
+  const [mfa, setMfa, mfaNow] = useLive('');
+  useEffect(() => { if (visible) { setMfa(''); hasTotp().then(setNeedCode, () => {}); } }, [visible]);
   useEffect(() => {
     if (!visible) return;
     setNote(''); setBusy(false); setVerified(false); code.current = '';
@@ -51,11 +58,17 @@ export default function SocialDeleteDialog({ visible, userId, email, apple, onCl
     try {
       // Pencere uzun süre açık kaldıysa doğrulama eskimiştir
       if (!(await isSocialVerified(userId))) { setBusy(false); setVerified(false); setNote(REENTER_SOCIAL); return; }
+      try { await deleteCode(mfaNow()); } catch (e) {
+        setBusy(false); setMfa('');
+        if (isCodeRequired(e)) { setNeedCode(true); setNote(DELETE_CODE); } else setNote(mfaErrorText(e));
+        return;
+      }
       await onDelete(code.current || undefined);
       await clearDeleteAsk();
     } catch (e) {
       setBusy(false);
-      if (isRecentLoginRequired(e)) { setVerified(false); setNote(REENTER_SOCIAL); } else setNote(`Hesap silinemedi. ${errorText(e)}`);
+      if (isCodeRequired(e)) { setNeedCode(true); setMfa(''); setNote(DELETE_CODE); }
+      else if (isRecentLoginRequired(e)) { setVerified(false); setNote(REENTER_SOCIAL); } else setNote(`Hesap silinemedi. ${errorText(e)}`);
     }
   };
   const close = () => { if (!busy) { clearDeleteAsk(); onClose(); } };
@@ -67,6 +80,7 @@ export default function SocialDeleteDialog({ visible, userId, email, apple, onCl
           <Text style={styles.title}>{verified ? 'Hesabını sil' : DELETE_SOCIAL_TITLE}</Text>
           {!!email && <Text style={styles.note} numberOfLines={1}>{email}</Text>}
           {verified && <Text style={styles.note}>{DELETE_SOCIAL_READY}</Text>}
+          {verified && needCode && <CodeInput inset value={mfa} onChange={(t) => { setMfa(t); setNote(''); }} onDone={erase} />}
           {!!note && <Text style={[styles.note, { color: colors.danger }]} accessibilityLiveRegion="polite">{note}</Text>}
           {verified
             ? <Cta label="Hesabı sil" onPress={erase} busy={busy} style={{ backgroundColor: colors.danger }} testID="social-delete" />

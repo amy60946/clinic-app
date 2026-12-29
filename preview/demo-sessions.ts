@@ -10,6 +10,7 @@ const uid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) =>
 const nowIso = () => new Date().toISOString();
 const TR = 3 * 3600e3;
 const trDay = (iso: string) => new Date(Date.parse(iso) + TR).toISOString().slice(0, 10);
+const trTime = (iso: string) => new Date(Date.parse(iso) + TR).toISOString().slice(11, 16);
 const at = (day: string, hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return new Date(Date.parse(`${day}T00:00:00Z`) + (h * 60 + m) * 60e3 - TR).toISOString(); };
 const addD = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const isoDow = (day: string) => ((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
@@ -217,11 +218,11 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
     case 'clinic_session_delete': {
       const s = db.clinic_sessions.find((x: Row) => x.id === a.p_id);
       if (!seen(s)) return fail('session_not_found');
-      // 1 Aralık 2026 (akislar 20.1.5): planlı seans notu olsa da silinir; kapanmış seans yalnız kaydı yoksa
-      if (!['planned', 'offered'].includes(s.status) && db.clinic_session_records.some((r: Row) => r.session_id === s.id)) return fail('session_has_record');
+      // akislar 20.1.5 + 20261228171000: gelecekteki planlı seans notu olsa da silinir; saati geçmiş ya da kapanmış seans yalnız kaydı yoksa
+      if ((!['planned', 'offered'].includes(s.status) || Date.parse(s.starts_at) <= Date.now()) && db.clinic_session_records.some((r: Row) => r.session_id === s.id)) return fail('session_has_record');
       if (s.visible_to_family && Date.parse(s.starts_at) > Date.now()) familyNotify(s, 'session_cancelled', 'Randevu iptal edildi', when(s.starts_at));
       const gone = db.clinic_sessions.filter((x: Row) => (x.id === s.id || (a.p_scope === 'following' && s.series_id && x.series_id === s.series_id && x.starts_at > s.starts_at && x.status === 'planned'))
-        && (['planned', 'offered'].includes(x.status) || !db.clinic_session_records.some((r: Row) => r.session_id === x.id))).map((x: Row) => x.id);
+        && ((['planned', 'offered'].includes(x.status) && Date.parse(x.starts_at) > Date.now()) || !db.clinic_session_records.some((r: Row) => r.session_id === x.id))).map((x: Row) => x.id);
       db.clinic_sessions = db.clinic_sessions.filter((x: Row) => !gone.includes(x.id));
       db.clinic_session_records = db.clinic_session_records.filter((r: Row) => !gone.includes(r.session_id));
       db.clinic_session_requests = db.clinic_session_requests.filter((r: Row) => !gone.includes(r.session_id));
@@ -234,12 +235,18 @@ export function sessionRpc(name: string, a: Row, c: Ctx): Res | undefined {
       if (q.status !== 'pending') return fail('request_not_pending');
       if (Date.parse(q.expires_at) <= Date.now()) return fail('request_expired');
       if (s.status !== 'planned') return fail('session_closed');
-      const act = a.p_action;
+      let act = a.p_action;
       if (!['accept', 'reschedule', 'keep', 'cancel'].includes(act)) return fail('bad_action');
       if (act === 'accept' || act === 'reschedule') {
         if (!a.p_starts_at) return fail('starts_at_required');
         if (Date.parse(a.p_starts_at) < Date.now()) return fail('session_in_past');
         if (act === 'accept' && !q.options.some((o: Row) => o.date === trDay(a.p_starts_at))) return fail('option_mismatch');
+      }
+      // Ailenin istediği gün bölümünün dışındaki saat kabul değil, saat değişikliğidir (20261228171000)
+      if (act === 'accept') {
+        const o = q.options.find((x: Row) => x.date === trDay(a.p_starts_at)), t = trTime(a.p_starts_at);
+        const fits = o.time ? o.time === t : o.part === 'morning' ? t < '12:00' : o.part === 'afternoon' ? t >= '12:00' && t < '18:00' : t >= '17:00';
+        if (!fits) act = 'reschedule';
       }
       const st = { accept: 'accepted', reschedule: 'rescheduled', keep: 'kept', cancel: 'cancelled' }[act as string];
       Object.assign(q, { status: st, answered_at: nowIso(), answer_note: (a.p_note ?? '').trim().slice(0, 300) || null, closed_at: nowIso(),

@@ -36,8 +36,8 @@ export type Channel = 'whatsapp' | 'email' | 'sms' | 'copy' | 'other';
 export const INVITE_HELP = [
   'Davet e-postası senin adınla ebeveyne gider. Ebeveyn yanıt yazarsa yanıt sana gelir.',
   HAS_BASE
-    ? 'Ebeveyn e-postadaki bağlantıyla Moyo\'yu yükler ve kayıt olur.'
-    : 'Ebeveyn Moyo\'yu yükler ve e-postadaki 6 karakterlik kodu yazar.',
+    ? 'Ebeveyn e-postadaki bağlantıyla Leikki\'yi yükler ve kayıt olur.'
+    : 'Ebeveyn Leikki\'yi yükler ve e-postadaki 6 karakterlik kodu yazar.',
   'Ebeveyn daveti onaylar ve paylaşacağı çocuğu seçer. Paylaşımı istediği zaman durdurabilir.',
   'Çocuğun adını ve yaş grubunu yalnız daveti kabul eden ebeveyn görür.',
   'Davet 3 gün geçerlidir. Bu sürede e-postayı yeniden gönderebilir ya da daveti iptal edebilirsin.',
@@ -126,16 +126,16 @@ export function inviteMessage(inv: { code: string; token: string | null; expires
   const until = new Date(inv.expires_at).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const lines = [
     `Merhaba${parentName ? ' ' + parentName : ''},`,
-    `${clinician || 'Uzmanınız'} sizi Moyo'da çocuğunuzun takibine davet ediyor. Hangi çocuğunuzu paylaşacağınıza siz karar verirsiniz; istediğiniz an durdurabilirsiniz.`,
+    `${clinician || 'Uzmanınız'} sizi Leikki'de çocuğunuzun takibine davet ediyor. Hangi çocuğunuzu paylaşacağınıza siz karar verirsiniz; istediğiniz an durdurabilirsiniz.`,
     '',
-    link ? `Daveti açın: ${link}` : `1) Moyo'yu yükleyin${PARENTAPP_STORE_URL ? `: ${PARENTAPP_STORE_URL}` : ' (App Store)'}`,
+    link ? `Daveti açın: ${link}` : `1) Leikki'yi yükleyin${PARENTAPP_STORE_URL ? `: ${PARENTAPP_STORE_URL}` : ' (App Store)'}`,
     link ? `Uygulama kod sorarsa: ${inv.code}` : `2) Uygulamayı açın; davet kodu sorulduğunda bu kodu yazın (hesabınız varsa Aile › Hesap › Kod gir): ${inv.code}`,
     `Davet ${until} tarihine kadar geçerli.`,
   ];
   return lines.join('\n');
 }
 
-const SUBJECT = 'Moyo daveti';
+const SUBJECT = 'Leikki daveti';
 
 // Sistem e-postası (Edge Function invite-email). İşlev yayında değilse ya da e-posta ayarı yoksa gönderilmez; uzman kodu kopyalar.
 export type EmailResult = { sent: boolean; reason?: string; detail?: string };

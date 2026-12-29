@@ -20,7 +20,7 @@ import { errorText } from '../../lib/errors';
 // Aileye kısa not (≤ 300) yanıtla birlikte gider. Öneri beklerken eski seans geçerli; yanıt sunucuda seansı taşır ya da iptal eder.
 export default function RequestCard({ session, request, onDone }: {
   session: Session; request: SessionRequest;
-  onDone: (action: RequestAction, conflicts: Conflict[]) => void;
+  onDone: (action: RequestAction, conflicts: Conflict[], outside: boolean) => void;
 }) {
   const now = new Date();
   const today = trDay(now.toISOString());
@@ -41,8 +41,11 @@ export default function RequestCard({ session, request, onDone }: {
     setBusy(action);
     try {
       const r = await answerRequest(request.id, action, startsAt, note);
-      track('session.request_answer', { action });
-      onDone(action, r.conflicts ?? []);
+      // Ailenin seçtiği gün bölümünün dışındaki saat sunucuda kabul değil, saat değişikliği sayılır (aile yeniden yanıtlar)
+      const outside = action === 'accept' && r.status === 'rescheduled';
+      const done: RequestAction = outside ? 'reschedule' : action;
+      track('session.request_answer', { action: done });
+      onDone(done, r.conflicts ?? [], outside);
     } catch (e) {
       Alert.alert('Yanıt gönderilemedi', errorText(e));
     } finally {

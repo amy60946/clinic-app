@@ -52,3 +52,14 @@ AppState.addEventListener('change', (state) => {
   else supabase.auth.stopAutoRefresh();
 });
 
+
+// Şifre denetimi: ayrı ve saklanmayan bir oturumla. Ana oturum değişmez; ikinci adımı geçmiş oturum birinci adıma düşmez
+// ve ekrandaki veri boşalmaz (ortak sozlesme/uzman-guvenligi.md §1, 6).
+export async function checkPassword(email: string, password: string) {
+  const c = createClient(url ?? 'https://ayarlanmadi.supabase.co', key ?? 'ayarlanmadi', {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'mm-sifre-denetimi' },
+  });
+  const { error } = await c.auth.signInWithPassword({ email, password });
+  if (!error) await c.auth.signOut({ scope: 'local' }).catch(() => {});
+  return error;
+}

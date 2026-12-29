@@ -37,7 +37,7 @@ test('rapor: olumlu ama kesin değilse Bulgu çekinceli, Öneri izlemeyle; olums
   assert.equal(good.result, 'good');
   assert.equal(good.evidence, 'tentative');
   assert.ok(good.evaluation.some((x) => /henüz kesin değil/.test(x)));
-  assert.match(good.advice[0], /2–3 hafta daha izleyin/);
+  assert.match(good.advice[0], /2–3 hafta sonra yeniden karşılaştırın/);
   assert.ok(good.details.some((d) => d.lines.some((l) => /Değişim ölçütü \(çift ölçüt, CDC\)/.test(l))));
   const bad = t.behaviors.find((c) => c.title === 'Kardeşine vurma');
   assert.equal(bad.result, 'bad');

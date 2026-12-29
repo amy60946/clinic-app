@@ -38,7 +38,7 @@ ALT = capa(sadelestir(bul(r'<footer class="altb">.*?</footer>').group(0)))
 SIMGE = bul(r'<link rel="icon"[^>]*>').group(0)
 STILLER = re.findall(r'<link rel="stylesheet" href="([^"]+)">', C)
 SITE = bul(r'href="([^"]*)yasal/gizlilik"').group(1)                    # yasal ve destek bağlantılarının kökü
-MERCEK = bul(r'<a href="([^"]+)"[^>]*>Moyo Uzman</a>', ALT).group(1)    # alt bilgideki Moyo Uzman bağlantısı
+MERCEK = bul(r'<a href="([^"]+)"[^>]*>Leikki Uzman</a>', ALT).group(1)    # alt bilgideki Leikki Uzman bağlantısı
 assert 'menu.js' in C, 'c.html menu.js kullanmıyor'
 
 
@@ -65,7 +65,7 @@ def bas(sayfa, s, gruplar=None, html_ek=''):
 <title>{e(s["title"])}</title>
 <meta name="description" content="{e(s["aciklama"])}">
 <link rel="canonical" href="{s["kanonik"]}">
-<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Moyo"><meta property="og:url" content="{s["kanonik"]}">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Leikki"><meta property="og:url" content="{s["kanonik"]}">
 <meta property="og:title" content="{e(s["og_baslik"])}"><meta property="og:description" content="{e(s["og_aciklama"])}">
 {SIMGE}{css}
 {oniz}</head><body class="sayfa-c beyaz sayfa-k k-{sayfa}">
@@ -395,7 +395,7 @@ def md_html(md):
             out.append('<ul class="k-liste">' + ''.join(f'<li>{satir_ici(x)}</li>' for x in liste) + '</ul>'); liste.clear()
         if tablo:
             bas_, *govde = [[h.strip() for h in r.strip('|').split('|')] for r in tablo if not set(r.replace('|', '').strip()) <= set('-: ')]
-            out.append('<div class="k-tablo"><table><thead><tr>' + ''.join(f'<th>{satir_ici(h)}</th>' for h in bas_) + '</tr></thead><tbody>'
+            out.append('<div class="k-tablo" tabindex="0" role="region" aria-label="Çerez tablosu"><table><thead><tr>' + ''.join(f'<th>{satir_ici(h)}</th>' for h in bas_) + '</tr></thead><tbody>'
                        + ''.join('<tr>' + ''.join(f'<td>{satir_ici(h)}</td>' for h in r) + '</tr>' for r in govde) + '</tbody></table></div>'); tablo.clear()
     for ln in md.splitlines():
         if ln.startswith('<!--') or not ln.strip():
@@ -413,8 +413,8 @@ def md_html(md):
     return '\n'.join(out)
 
 
-CZ = {'title': 'Çerez Politikası · Moyo', 'aciklama': 'Moyo tanıtım sitelerinde hangi çerezlerin kullanıldığı, onayın nasıl verilip geri alındığı.',
-      'kanonik': 'https://moyoapp.com.tr/cerez-politikasi/', 'og_baslik': 'Çerez Politikası · Moyo',
+CZ = {'title': 'Çerez Politikası · Leikki', 'aciklama': 'Leikki tanıtım sitelerinde hangi çerezlerin kullanıldığı, onayın nasıl verilip geri alındığı.',
+      'kanonik': 'https://moyoapp.com.tr/cerez-politikasi/', 'og_baslik': 'Çerez Politikası · Leikki',
       'og_aciklama': 'Zorunlu çerez, çerezsiz sayım ve yalnız onayla çalışan Google Analytics ve Meta pikseli.'}
 govde_cz = f'''<main id="icerik">
 <section class="k-acilis k-sol" aria-labelledby="h1">
@@ -442,7 +442,9 @@ SON = {'/': '2026-12-24', '/ebeveyn/': '2026-12-24', '/sablonlar/': '2026-12-24'
 open('k-sitemap.xml', 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{KOK}{y}</loc><lastmod>{SON.get(y, LASTMOD)}</lastmod></url>\n' for y in yollar) + '</urlset>\n')
-open('k-robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\n\nSitemap: {KOK}/sitemap.xml\n')
+open('k-robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\n\nSitemap: {KOK}/sitemap.xml\n'
+    # uzman sitesi ana sitenin altında (leikki.com.tr/uzman): kendi haritası, robots.txt ana sitenin (adres derlemede çevrilir)
+    'Sitemap: https://mercek.moyoapp.com.tr/sitemap.xml\n')
 
 for ad, s in (('hakkimizda', H), ('guven', G)):
     assert len(s['aciklama']) <= 155, f'{ad}: açıklama {len(s["aciklama"])} karakter'

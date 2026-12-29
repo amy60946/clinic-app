@@ -1,12 +1,12 @@
 {
- "_not": "Moyo Ebeveyn sayfası metinleri (yap_m.py okur). Tur 2, 19 Kasım 2026: çocuk adımı gerçek hayatta yapar, oyunda işaretler (oyunda yapmaz); rutin 'planlanır' (kurulmaz); uygulamalar 'birbirine bağlı' (tek platform değil); çocuğun zorlandığı anın kaydı kendi adımında; aynı cümle sayfada iki kez ya da çatı sayfayla bire bir geçmez. Tur 3: alt ve açılış görseli a ile, 'Neden Moyo' başlığı ve kartları a ile sabitlendi. Tur 4, 19 Kasım 2026 (kullanıcı kararları): h1 a ile sabitlendi (alt bilgideki slogan da bu); 'zorlanılan an' yerine 'zorlandığı an' (cümlede 'çocuğunuzun zorlandığı an', kısa etikette 'Zorlandığı anı kaydedin'); kayıt ses kaydı gibi okunmasın: 'not edersiniz', 'yazılı not'. 'Neden Moyo' giriş cümlesi (neden_giris, grup nlead) rutini ve notu NEDEN tuttuğunuzu söyler; bölümün tasarımı (ndzn) her nedenin yanında ilgili ekranın yakın çekimini gösterir (neden_ekran: etiket, görselin alt metni; geniş ve kısa kırpım ayrı). Tur 5, 19 Kasım 2026: nlead a ve ndzn a sabitlendi; giriş kısaldı (neden_giris tek metin), neden_ekran'da alt yalnızca bütün ekranı ve büyütülen şeridi anlatır. Tur 7, 10 Aralık 2026 (kullanıcının listesi, Koordinatör iletisi): altı adım (yeni 3. adım Güneş Taşı ve ödül; 6. adım 'Kendi uzmanınızla', talep satırı), 'kart bilgisi gerekmez' ve 'Örnek veri' kalktı, SSS ilk 4 görünür + Dahası; Neden Moyo uzman kartı adımla tekrar etmesin diye fayda cümlesine çevrildi.",
- "baslik": "Moyo Ebeveyn · Rutin, davranış kaydı ve ilerleme takibi",
- "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. Moyo Ebeveyn ücretsizdir.",
+ "_not": "Leikki Ebeveyn sayfası metinleri (yap_m.py okur). Tur 2, 19 Kasım 2026: çocuk adımı gerçek hayatta yapar, oyunda işaretler (oyunda yapmaz); rutin 'planlanır' (kurulmaz); uygulamalar 'birbirine bağlı' (tek platform değil); çocuğun zorlandığı anın kaydı kendi adımında; aynı cümle sayfada iki kez ya da çatı sayfayla bire bir geçmez. Tur 3: alt ve açılış görseli a ile, 'Neden Leikki' başlığı ve kartları a ile sabitlendi. Tur 4, 19 Kasım 2026 (kullanıcı kararları): h1 a ile sabitlendi (alt bilgideki slogan da bu); 'zorlanılan an' yerine 'zorlandığı an' (cümlede 'çocuğunuzun zorlandığı an', kısa etikette 'Zorlandığı anı kaydedin'); kayıt ses kaydı gibi okunmasın: 'not edersiniz', 'yazılı not'. 'Neden Leikki' giriş cümlesi (neden_giris, grup nlead) rutini ve notu NEDEN tuttuğunuzu söyler; bölümün tasarımı (ndzn) her nedenin yanında ilgili ekranın yakın çekimini gösterir (neden_ekran: etiket, görselin alt metni; geniş ve kısa kırpım ayrı). Tur 5, 19 Kasım 2026: nlead a ve ndzn a sabitlendi; giriş kısaldı (neden_giris tek metin), neden_ekran'da alt yalnızca bütün ekranı ve büyütülen şeridi anlatır. Tur 7, 10 Aralık 2026 (kullanıcının listesi, Koordinatör iletisi): altı adım (yeni 3. adım Güneş Taşı ve ödül; 6. adım 'Kendi uzmanınızla', talep satırı), 'kart bilgisi gerekmez' ve 'Örnek veri' kalktı, SSS ilk 4 görünür + Dahası; Neden Leikki uzman kartı adımla tekrar etmesin diye fayda cümlesine çevrildi.",
+ "baslik": "Leikki Ebeveyn · Rutin, davranış kaydı ve ilerleme takibi",
+ "aciklama": "Çocuğunuzun günlük rutinini planlayın, zorlandığı anları not edin, ilerlemeyi görün. Her adım oyunda küçük bir macera olur. Leikki Ebeveyn ücretsizdir.",
  "oniz": [],
  "slogan": "Çocuğunuzun rutinini ve zorlandığı anları takip edin",
  "h1": "Eklediğiniz her rutin, oyunda çocuğunuz için bir macera olur.",
  "alt": "Rutini planlayın, çocuğunuzun zorlandığı anları not edin, ilerlemeyi hafta hafta görün. Dilerseniz uzmanınızla paylaşın.",
- "ince": "Moyo Ebeveyn ücretsizdir.",
+ "ince": "Leikki Ebeveyn ücretsizdir.",
  "isaretler": [
   "Reklam yok",
   "Çocuk hesabı gerekmez",
@@ -22,13 +22,13 @@
   ],
   "cip": "Dişlerini fırçala",
   "cip_donus": "Yaptım",
-  "anlatim": "Moyo Ebeveyn'de planladığınız rutin adımı Moyo Oyun'da macera olarak görünür. Çocuğunuz adımı yapıp oyunda \"Yaptım\"a dokununca onay telefonunuza gelir."
+  "anlatim": "Leikki Ebeveyn'de planladığınız rutin adımı Leikki Oyun'da macera olarak görünür. Çocuğunuz adımı yapıp oyunda \"Yaptım\"a dokununca onay telefonunuza gelir."
  },
  "nasil": "Rutinden takibe, altı adım.",
  "adimlar": [
   {
    "sekme": "Rutini planlayın",
-   "ust": "Moyo Ebeveyn · telefonunuzda",
+   "ust": "Leikki Ebeveyn · telefonunuzda",
    "baslik": "Rutini çocuğunuzun gününe göre planlayın",
    "metin": "Hazır bir rutin seçin ya da kendiniz yazın. Günlerini ve saatlerini belirleyin. Eşiniz de aynı aileye katılabilir.",
    "uygulama": [
@@ -37,12 +37,12 @@
    "gorsel": [
     "tel",
     "img/moyo-ekle.webp",
-    "Moyo Ebeveyn: hazır rutinlerden seçme ve adım ekleme ekranı"
+    "Leikki Ebeveyn: hazır rutinlerden seçme ve adım ekleme ekranı"
    ]
   },
   {
    "sekme": "Yapsın, işaretlesin",
-   "ust": "Moyo Oyun · çocuğunuzun tabletinde",
+   "ust": "Leikki Oyun · çocuğunuzun tabletinde",
    "baslik": "Gerçek hayatta yapar, oyunda işaretler",
    "metin": "Her adım oyunda küçük bir macera olur. Çocuğunuz adımı gerçek hayatta yapınca \"Yaptım\"a dokunur. İstek telefonunuza gelir, tek dokunuşla onaylarsınız.",
    "uygulama": [
@@ -52,12 +52,12 @@
    "gorsel": [
     "genis",
     "img/c-oyun-onay.webp",
-    "Moyo Oyun: çocuğun \"Yaptım\" dediği adım, ailenin onayını bekliyor"
+    "Leikki Oyun: çocuğun \"Yaptım\" dediği adım, ailenin onayını bekliyor"
    ]
   },
   {
    "sekme": "Taş biriktirsin",
-   "ust": "Moyo Oyun · ödüller",
+   "ust": "Leikki Oyun · ödüller",
    "baslik": "Her onaylı adım, Güneş Taşı olarak birikir",
    "metin": "Taşlarla alınacak ödülleri ve kaç taş tutacaklarını siz belirlersiniz. Taşı yetince çocuğunuz ödülü oyundan ister, siz onaylarsınız. Böylece ödüle kendi çabasıyla ulaşır.",
    "uygulama": [
@@ -67,12 +67,12 @@
    "gorsel": [
     "genis",
     "img/e-odul.webp",
-    "Moyo Oyun'da onaylanan adımlar Güneş Taşı getiriyor. Moyo Ebeveyn'de çocuğun Film gecesi isteği (12 Güneş Taşı) onay bekliyor"
+    "Leikki Oyun'da onaylanan adımlar Güneş Taşı getiriyor. Leikki Ebeveyn'de çocuğun Film gecesi isteği (12 Güneş Taşı) onay bekliyor"
    ]
   },
   {
    "sekme": "Zorlandığı anı kaydedin",
-   "ust": "Moyo Ebeveyn · davranış kaydı",
+   "ust": "Leikki Ebeveyn · davranış kaydı",
    "baslik": "Zorlandığı anı kısaca kaydedin",
    "metin": "Öncesinde ne vardı, ne yaşandı, ne denediniz, çocuğunuz nasıl karşılık verdi? Kısaca yazın, ne kadar zor geçtiğini 1'den 5'e işaretleyin.",
    "uygulama": [
@@ -81,12 +81,12 @@
    "gorsel": [
     "tel",
     "img/e-davranis.webp",
-    "Moyo Ebeveyn: davranış kaydı ekleme ekranı, öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu"
+    "Leikki Ebeveyn: davranış kaydı ekleme ekranı, öncesinde ne oldu, ne yaşandı, sonrasında ne oldu ve ne kadar zordu"
    ]
   },
   {
    "sekme": "İlerlemeyi görün",
-   "ust": "Moyo Ebeveyn · Gelişim",
+   "ust": "Leikki Ebeveyn · Gelişim",
    "baslik": "Neyin kolay, neyin zor geçtiğini görün",
    "metin": "Tamamlanan adımları gün, hafta ve ay olarak görün. Davranış kayıtlarınız da aynı yerde.",
    "uygulama": [
@@ -95,14 +95,14 @@
    "gorsel": [
     "tel",
     "img/moyo-gelisim.webp",
-    "Moyo Ebeveyn: çocuğun haftası, iyi giden adımlar ve sıradaki adım"
+    "Leikki Ebeveyn: çocuğun haftası, iyi giden adımlar ve sıradaki adım"
    ]
   },
   {
    "sekme": "Kendi uzmanınızla",
-   "ust": "İsteğe bağlı · Moyo Uzman",
+   "ust": "İsteğe bağlı · Leikki Uzman",
    "baslik": "Uzmanınızı ekleyin",
-   "metin": "Uzmanınız evdeki kayıtları seansı beklemeden görür, yeni rutinler önerir. Kabul ettiğiniz rutin Moyo Oyun'a gelir. Sizin için ek ücret yoktur, paylaşımı dilediğiniz an durdurursunuz.",
+   "metin": "Uzmanınız evdeki kayıtları seansı beklemeden görür, yeni rutinler önerir. Kabul ettiğiniz rutin Leikki Oyun'a gelir. Sizin için ek ücret yoktur, paylaşımı dilediğiniz an durdurursunuz.",
    "uygulama": [
     "ebeveyn",
     "mercek"
@@ -110,9 +110,9 @@
    "gorsel": [
     "tel",
     "img/moyo-uzman-oneri.webp",
-    "Moyo Ebeveyn, Uzmanım: bugün yapılacaklarda uzmanın belirlediği davranışları bildirme ve uzmanın önerdiği sabah rutini"
+    "Leikki Ebeveyn, Uzmanım: bugün yapılacaklarda uzmanın belirlediği davranışları bildirme ve uzmanın önerdiği sabah rutini"
    ],
-   "talep": "Uzmanınız Moyo Uzman'ı kullanmıyor mu? Ona önerebilirsiniz.",
+   "talep": "Uzmanınız Leikki Uzman'ı kullanmıyor mu? Ona önerebilirsiniz.",
    "talep_link": "Uzmanınıza iletin →"
   }
  ],
@@ -141,20 +141,20 @@
  "neden_ekran": {
   "rutin": {
    "yer": "rutin planı",
-   "alt": "Moyo Ebeveyn, sabah rutini ekranı: adımlar sırasıyla ve saatleriyle. 07:00 Odanın perdesini aç, 07:05 Yatağını topla."
+   "alt": "Leikki Ebeveyn, sabah rutini ekranı: adımlar sırasıyla ve saatleriyle. 07:00 Odanın perdesini aç, 07:05 Yatağını topla."
   },
   "kayit": {
    "yer": "davranış kaydı",
-   "alt": "Moyo Ebeveyn, davranış kaydı ekranı. Öncesinde ne oldu: Tablet süresi bitti, kapatması istendi. Ne yaşandı: Ağladı, tableti bırakmak istemedi."
+   "alt": "Leikki Ebeveyn, davranış kaydı ekranı. Öncesinde ne oldu: Tablet süresi bitti, kapatması istendi. Ne yaşandı: Ağladı, tableti bırakmak istemedi."
   },
   "uzman": {
    "yer": "isteğe bağlı",
-   "alt": "Moyo Uzman, uzmanın ekranı: rutin adımlarının haftalara göre ilerlemesi, her adımın yanında yüzdesi. Yatağını topla: yüzde 75."
+   "alt": "Leikki Uzman, uzmanın ekranı: rutin adımlarının haftalara göre ilerlemesi, her adımın yanında yüzdesi. Yatağını topla: yüzde 75."
   }
  },
  "neden_bag": "Yaklaşımımızın dayandığı araştırmalar",
  "ekosistem_baslik": "Birbirine bağlı üç uygulama.",
- "ekosistem_giris": "Moyo Ebeveyn ve Moyo Oyun birlikte çalışır. Dilerseniz uzmanınız Moyo Uzman ile katılır.",
+ "ekosistem_giris": "Leikki Ebeveyn ve Leikki Oyun birlikte çalışır. Dilerseniz uzmanınız Leikki Uzman ile katılır.",
  "ekosistem": [
   [
    "oyun",
@@ -170,11 +170,11 @@
   ]
  ],
  "kapanis": "İlk rutini bugün planlayın.",
- "kapanis_ince": "Moyo Ebeveyn ücretsizdir.",
+ "kapanis_ince": "Leikki Ebeveyn ücretsizdir.",
  "sss": [
   [
    "Ücreti var mı?",
-   "Hayır. Moyo Ebeveyn ve Moyo Oyun ücretsizdir. Abonelik ve satın alma yoktur."
+   "Hayır. Leikki Ebeveyn ve Leikki Oyun ücretsizdir. Abonelik ve satın alma yoktur."
   ],
   [
    "Uzmanım yoksa kullanabilir miyim?",
@@ -186,7 +186,7 @@
   ],
   [
    "Hangi cihazlarda çalışır?",
-   "Moyo Ebeveyn iPhone, iPad ve web tarayıcısında, Moyo Oyun iPhone ve iPad'de çalışır. Android sürümü yakında. <span data-magaza-oncesi>Uygulamalar App Store'a yakında geliyor; şimdilik Moyo Ebeveyn'i web tarayıcısından kullanabilirsiniz.</span>"
+   "Leikki Ebeveyn iPhone, iPad ve web tarayıcısında, Leikki Oyun iPhone ve iPad'de çalışır. Android sürümü yakında. <span data-magaza-oncesi>Uygulamalar App Store'a yakında geliyor; şimdilik Leikki Ebeveyn'i web tarayıcısından kullanabilirsiniz.</span>"
   ],
   [
    "Ödülleri kim belirler?",
@@ -205,16 +205,16 @@
    "Yalnızca paylaştığınız çocuğun rutin adımlarını, tamamlananları ve davranış kayıtlarını görür. Aile içi mesajları, ödül defterini ve paylaşmadığınız kardeşleri görmez."
   ],
   [
-   "Uzmanım Moyo Uzman'ı kullanmıyorsa?",
+   "Uzmanım Leikki Uzman'ı kullanmıyorsa?",
    "Uzman sayfasını ona iletebilirsiniz."
   ],
   [
-   "Moyo tanı koyar mı?",
-   "Hayır. Moyo rutini ve kayıtlarınızı düzenli tutar, tanı koymaz, tedavinin yerini tutmaz."
+   "Leikki tanı koyar mı?",
+   "Hayır. Leikki rutini ve kayıtlarınızı düzenli tutar, tanı koymaz, tedavinin yerini tutmaz."
   ],
   [
    "DEHB ya da otizm tanısı olan çocuklar kullanabilir mi?",
-   "Evet. Moyo tanıya göre değil, çocuğunuzun gününe göre çalışır."
+   "Evet. Leikki tanıya göre değil, çocuğunuzun gününe göre çalışır."
   ]
  ]
 }

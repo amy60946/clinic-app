@@ -1,51 +1,51 @@
 {
  "h1": "Çocuğunuzun davranış, beceri ve alışkanlık gelişimine destek",
- "fiyat_not": "Moyo Oyun ve Moyo Ebeveyn ücretsizdir.",
+ "fiyat_not": "Leikki Oyun ve Leikki Ebeveyn ücretsizdir.",
  "giris_etiket": "Nasıl çalışır",
  "giris_baslik": "Kendiniz başlayın, dilerseniz uzmanınızı ekleyin",
  "giris_metin": "Çocuğunuzun rutinini planlayın, davranışlarını kaydedin. Dilerseniz bu kayıtları uzmanınızla paylaşın.",
  "basamak": [
   {
    "baslik": "Kendiniz başlayın",
-   "metin": "Rutini planlayın. Çocuğunuz adımı gerçek hayatta yapar, Moyo Oyun'da işaretler, siz onaylarsınız. Zorlandığı anları not eder, değişimi takip edersiniz.",
+   "metin": "Rutini planlayın. Çocuğunuz adımı gerçek hayatta yapar, Leikki Oyun'da işaretler, siz onaylarsınız. Zorlandığı anları not eder, değişimi takip edersiniz.",
    "rozet": "",
    "gorsel": {
     "img": "img/moyo-rutinler.webp",
     "tur": "telefon",
-    "alt": "Moyo Ebeveyn: çocuğun gününe planlanmış rutin adımları, saatleri ve onay bekleyen adım"
+    "alt": "Leikki Ebeveyn: çocuğun gününe planlanmış rutin adımları, saatleri ve onay bekleyen adım"
    }
   },
   {
    "baslik": "Uzmanınızı ekleyin",
-   "metin": "Uzmanınız Moyo Uzman'dan davet kodu gönderir, siz Moyo Ebeveyn'de kabul edersiniz. Yalnızca seçtiğiniz çocuğun rutin ve davranış kayıtlarını görür. Paylaşımı dilediğiniz an durdurursunuz.",
+   "metin": "Uzmanınız Leikki Uzman'dan davet kodu gönderir, siz Leikki Ebeveyn'de kabul edersiniz. Yalnızca seçtiğiniz çocuğun rutin ve davranış kayıtlarını görür. Paylaşımı dilediğiniz an durdurursunuz.",
    "rozet": "İsteğe bağlı",
    "gorsel": {
     "img": "img/c-baglan.webp",
     "tur": "telefon",
-    "alt": "Moyo Ebeveyn, Uzman bağla: davet eden uzman, paylaşılacak çocuğun seçimi, uzmanın neyi göreceği ve Uzmanla bağlan düğmesi"
+    "alt": "Leikki Ebeveyn, Uzman bağla: davet eden uzman, paylaşılacak çocuğun seçimi, uzmanın neyi göreceği ve Uzmanla bağlan düğmesi"
    }
   },
   {
    "baslik": "Seans dışında da birlikte ilerleyin",
-   "metin": "Uzmanınız evdeki kayıtları seansı beklemeden görür, yeni rutinler önerir. Kabul ettiğiniz rutin Moyo Oyun'a gelir.",
+   "metin": "Uzmanınız evdeki kayıtları seansı beklemeden görür, yeni rutinler önerir. Kabul ettiğiniz rutin Leikki Oyun'a gelir.",
    "rozet": "",
    "gorsel": {
     "img": "img/c-davranis.webp",
     "tur": "panel",
-    "alt": "Moyo Uzman: hedef davranış kartı, stratejiler ve ebeveynin bildirdiği olayların tarihi, bildireni ve öncesi"
+    "alt": "Leikki Uzman: hedef davranış kartı, stratejiler ve ebeveynin bildirdiği olayların tarihi, bildireni ve öncesi"
    }
   }
  ],
- "dongu_etiket": "Moyo Ekosistemi",
+ "dongu_etiket": "Leikki Ekosistemi",
  "dongu_baslik": "Planlamadan takibe altı adım",
  "dongu": [
   {
    "kim": "Siz",
    "kisa": "Planlarsınız",
    "baslik": "Rutini planlarsınız.",
-   "metin": "Sabah, akşam ya da ödev rutininin adımlarını ve saatlerini Moyo Ebeveyn'de siz seçersiniz.",
+   "metin": "Sabah, akşam ya da ödev rutininin adımlarını ve saatlerini Leikki Ebeveyn'de siz seçersiniz.",
    "gorsel": "ebeveyn-ekle",
-   "alt": "Moyo Ebeveyn: rutin ekleme ekranı"
+   "alt": "Leikki Ebeveyn: rutin ekleme ekranı"
   },
   {
    "kim": "Çocuğunuz",
@@ -53,7 +53,7 @@
    "baslik": "Yapar, oyunda \"Yaptım\"a dokunur.",
    "metin": "Adımları oyun hatırlatır.",
    "gorsel": "oyun-onay",
-   "alt": "Moyo Oyun: \"Yaptım\" denen rutin, ailenin onayını bekliyor"
+   "alt": "Leikki Oyun: \"Yaptım\" denen rutin, ailenin onayını bekliyor"
   },
   {
    "kim": "Siz",
@@ -61,7 +61,7 @@
    "baslik": "Onaylar, zor anı not edersiniz.",
    "metin": "Tek dokunuşla onaylarsınız. Zor bir anda ne olduğunu, ne denediğinizi ve çocuğunuzun tepkisini yazarsınız.",
    "gorsel": "ebeveyn-onay",
-   "alt": "Moyo Ebeveyn: onay ekranı"
+   "alt": "Leikki Ebeveyn: onay ekranı"
   },
   {
    "kim": "Uzmanınız · isteğe bağlı",
@@ -69,15 +69,15 @@
    "baslik": "Evdeki haftayı görür, seansa hazırlanır.",
    "metin": "Rutinler ve zor anlar tek ekranda. Yalnızca paylaştığınız çocuğun kayıtları görünür.",
    "gorsel": "mercek-veri",
-   "alt": "Moyo Uzman: evdeki kayıtlar"
+   "alt": "Leikki Uzman: evdeki kayıtlar"
   },
   {
    "kim": "Uzmanınız · isteğe bağlı",
    "kisa": "Önerir",
    "baslik": "Rutin önerir, rapor gönderir.",
-   "metin": "İkisini de Moyo Ebeveyn'de görürsünüz. Rutini eklemek sizin kararınız.",
+   "metin": "İkisini de Leikki Ebeveyn'de görürsünüz. Rutini eklemek sizin kararınız.",
    "gorsel": "ebeveyn-oneri",
-   "alt": "Moyo Ebeveyn, Uzmanım: bugün yapılacaklarda uzmanın belirlediği davranışları bildirme ve uzmanın önerdiği sabah rutini"
+   "alt": "Leikki Ebeveyn, Uzmanım: bugün yapılacaklarda uzmanın belirlediği davranışları bildirme ve uzmanın önerdiği sabah rutini"
   },
   {
    "kim": "Hepsi birlikte",
@@ -94,16 +94,16 @@
   {
    "ikon": "img/ikon-oyun.png",
    "kim": "Çocuk için",
-   "ad": "Moyo Oyun",
+   "ad": "Leikki Oyun",
    "ozet": "Rutinin her adımını küçük bir macera olarak hatırlatır.",
-   "metin": "Tek oyunculu. Reklam ve satın alma yok. Moyo Ebeveyn'den aldığınız kodla bağlanır, çocuğunuza ayrı hesap gerekmez.",
+   "metin": "Tek oyunculu. Reklam ve satın alma yok. Leikki Ebeveyn'den aldığınız kodla bağlanır, çocuğunuza ayrı hesap gerekmez.",
    "link": "/oyun/",
    "link_ad": "Nasıl oynanır →"
   },
   {
    "ikon": "img/ikon-moyo.svg",
    "kim": "Aile için",
-   "ad": "Moyo Ebeveyn",
+   "ad": "Leikki Ebeveyn",
    "ozet": "Rutini planlar, zor anları not eder, ilerlemeyi görürsünüz.",
    "metin": "Çocuğunuzun yaptığı adımları onaylarsınız. Uzmanınızla paylaşmak sizin kararınız.",
    "link": "ebeveyn.html",
@@ -112,7 +112,7 @@
   {
    "ikon": "img/ikon-mercek.svg",
    "kim": "Uzman için · isteğe bağlı",
-   "ad": "Moyo Uzman",
+   "ad": "Leikki Uzman",
    "ozet": "Evde olanları uzmanınıza düzenli gösterir.",
    "metin": "Uzmanınız yalnızca paylaştığınız çocuğun kayıtlarını görür. Buradan rutin önerir, rapor gönderir.",
    "link": "{MERCEK}",
@@ -122,17 +122,17 @@
  "guven": [
   [
    "Reklam ve satın alma yok",
-   "Moyo Oyun'da reklam ve uygulama içi satın alma yoktur.",
+   "Leikki Oyun'da reklam ve uygulama içi satın alma yoktur.",
    "reklam"
   ],
   [
    "Tek oyunculu, yabancı yok",
-   "Moyo Oyun tek oyunculu bir oyundur, yabancılarla iletişim yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir.",
+   "Leikki Oyun tek oyunculu bir oyundur, yabancılarla iletişim yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir.",
    "tek"
   ],
   [
    "Ayrı çocuk hesabı gerekmez",
-   "Çocuğunuzun e-postası ve şifresi olmaz. Oyun, Moyo Ebeveyn'de oluşturduğunuz tek kullanımlık bir kodla bağlanır.",
+   "Çocuğunuzun e-postası ve şifresi olmaz. Oyun, Leikki Ebeveyn'de oluşturduğunuz tek kullanımlık bir kodla bağlanır.",
    "kod"
   ],
   [
@@ -144,23 +144,23 @@
  "sss": [
   [
    "Ücreti var mı?",
-   "Hayır. Moyo Oyun ve Moyo Ebeveyn ücretsizdir. Abonelik ve satın alma yoktur."
+   "Hayır. Leikki Oyun ve Leikki Ebeveyn ücretsizdir. Abonelik ve satın alma yoktur."
   ],
   [
    "Uzmanım yoksa kullanabilir miyim?",
-   "Evet. Moyo Oyun ve Moyo Ebeveyn uzman olmadan da çalışır."
+   "Evet. Leikki Oyun ve Leikki Ebeveyn uzman olmadan da çalışır."
   ],
   [
    "Oyun çocuklar için güvenli mi?",
-   "Moyo Oyun tek oyunculudur, reklam ve satın alma yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir."
+   "Leikki Oyun tek oyunculudur, reklam ve satın alma yoktur. Çocuğunuz yalnızca ailesine mesaj gönderebilir."
   ],
   [
    "Uzmanımı nasıl eklerim?",
-   "Uzmanınız size davet kodu gönderir. Kodu Moyo Ebeveyn'de Uzmanım › Uzman bağla bölümüne girin. Paylaşımı dilediğiniz an durdurursunuz."
+   "Uzmanınız size davet kodu gönderir. Kodu Leikki Ebeveyn'de Uzmanım › Uzman bağla bölümüne girin. Paylaşımı dilediğiniz an durdurursunuz."
   ],
   [
    "Hesap açmam gerekiyor mu?",
-   "Yalnızca siz bir ebeveyn hesabı açarsınız. Oyun, Moyo Ebeveyn'den aldığınız kodla bağlanır."
+   "Yalnızca siz bir ebeveyn hesabı açarsınız. Oyun, Leikki Ebeveyn'den aldığınız kodla bağlanır."
   ],
   [
    "Kendi rutinlerimi oluşturabilir miyim?",
@@ -171,26 +171,26 @@
    "Rutinin her adımı çocuğunuzun oyununda küçük bir macera olarak görünür. Adım gerçek hayatta yapılır, oyunda işaretlenir."
   ],
   [
-   "Moyo tanı koyar mı?",
-   "Hayır. Moyo rutinleri ve kayıtları düzenli tutar, tanı koymaz, tedavinin yerini tutmaz."
+   "Leikki tanı koyar mı?",
+   "Hayır. Leikki rutinleri ve kayıtları düzenli tutar, tanı koymaz, tedavinin yerini tutmaz."
   ],
   [
    "DEHB ya da otizm tanısı olan çocuklar kullanabilir mi?",
-   "Evet. Moyo tanıya göre değil, çocuğunuzun gününe göre çalışır."
+   "Evet. Leikki tanıya göre değil, çocuğunuzun gününe göre çalışır."
   ]
  ],
  "urunler_etiket": "Uygulamalar",
- "alt_etiket": "Moyo Ekosistemi",
+ "alt_etiket": "Leikki Ekosistemi",
  "alt": "Rutini siz planlarsınız, çocuğunuz yapar ve oyunda işaretler. Zor anları not edersiniz. Dilerseniz uzmanınız kayıtlara bakıp yeni rutin önerir.",
  "ince": "",
  "seo": {
   "aciklama": "Çocuğunuzun günlük rutinini planlayın, zor anları kaydedin, ilerlemeyi görün. Dilerseniz uzmanınız süreci bu kayıtlarla sizinle birlikte yönlendirsin.",
-  "og_baslik": "Moyo: çocuğunuzun davranış, beceri ve alışkanlık gelişimini destekleyen platform"
+  "og_baslik": "Leikki: çocuğunuzun davranış, beceri ve alışkanlık gelişimini destekleyen platform"
  },
  "sema": {
   "kart": {
    "uzman": [
-    "Moyo Uzman",
+    "Leikki Uzman",
     [
      "kayıtlara bakar,",
      "önerir"
@@ -198,14 +198,14 @@
     "isteğe bağlı"
    ],
    "ebeveyn": [
-    "Moyo Ebeveyn",
+    "Leikki Ebeveyn",
     [
      "planlar,",
      "onaylar"
     ]
    ],
    "oyun": [
-    "Moyo Oyun",
+    "Leikki Oyun",
     [
      "çocuk yapar,",
      "işaretler"

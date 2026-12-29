@@ -44,3 +44,11 @@ test('kayan pencerede kenar boşluğu da kaydırır', () => {
   });
   assert.deepEqual(kotu, []);
 });
+
+test('otomatik kilit açık pencerenin üstünde kalır', () => {
+  // Android: kutu yeniden kurulursa içindeki pencere kapanıp kilidin üstünde açılır; kilitliyken açılmak isteyen pencere de bekler
+  const kilit = fs.readFileSync('src/screens/LockGate.tsx', 'utf8');
+  assert.match(kilit, /<View collapsable=\{false\}[^>]*accessibilityElementsHidden=\{locked\}/);
+  assert.match(kilit, /<UnderLock\.Provider value=\{locked\}>\{children\}/);
+  assert.match(fs.readFileSync('src/components/KeyboardSpace.tsx', 'utf8'), /shown\.current = wanted && \(shown\.current \|\| !wait\)/);
+});

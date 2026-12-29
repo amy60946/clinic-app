@@ -1,5 +1,7 @@
 # Moyo logosu (çizgiye çevrilmiş yazı ve ürün kilitleri)
 
+**Yazı 28 Aralık 2026'dan beri "leikki"** (aynı yuvarlak harf ailesi; tek kaynak `kaynak/leikki-yazi.svg`, çıktılar `leikki-*.svg` ve `inline-leikki-*.svg`). İşaret ve simgeler değişmedi. Satır içi sürüm kendi kutusunda ortalıdır, sayfada kaydırma (`--logo-shift`) gerekmez. Aşağıda "moyo" yazısını anlatan yerler tarihçedir.
+
 **Kullanıcı kararı 18 Kasım 2026 (Marketing penceresinde; logo seçeneği 6):** her yerde yalnız "moyo" yazısı. Yeni çizim Poppins
 800'den, m ve y köşeleri yuvarlak, y'nin topu yok. İşaret (1E: üç bacaklı kubbe) yalnız uygulama simgesinde ve profil resminde;
 yazıyla yan yana kullanılmaz. Renk: açık zeminde `#171717` (8 Aralık 2026'ya dek lacivert), koyu zeminde beyaz; yazıda yeşil yok. Ana dosyalar ve PNG'ler
@@ -7,7 +9,7 @@ Marketing setinde (`amy60946/marketing`, `marka/moyo-set-2026-11-18/`, BENIOKU.m
 https://claude.ai/artifact/UwCiTLv19kbjeMpd9bQm3e). Buradaki kopyalar: `kaynak/moyo-yazi.svg`, `kaynak/moyo-isaret.svg`.
 12 Kasım'daki "Moyo c top adjusted" (toplu y) yazısının yerine geçti; harf yerleri ve genişlik aynı kaldığı için sayfalardaki ölçüler değişmedi.
 
-- Uzman platformunda yanında ince "Mercek": Poppins 300, harf aralığı −0,03 em, son "o"dan 0,5 x yüksekliği uzakta, "o"nun taban çizgisinde.
+- Uzman platformunda yanında ince "Uzman" (Oguz, 28 Aralık 2026; önce "Mercek"): Poppins 300, harf aralığı −0,03 em, son "o"dan 0,5 x yüksekliği uzakta, "o"nun taban çizgisinde.
 - Tanıtım sayfalarında aynı kuralla "moyo Ebeveyn / Oyun / Uzman" (aileye dönük sayfalarda uzman ürünü "Moyo Uzman").
 
 ```bash
@@ -24,7 +26,7 @@ ayrı karar) okur, sayfalarda kullanılmaz.
 **Moyo Mercek simgesi (kullanıcı seçimi 18 Kasım 2026, "B"):** beyaz zemin + lacivert işaret, karenin %60'ı (karar önizlemesi
 `mercek-simge/onizleme.py`, https://claude.ai/artifact/M1cvYU5CbTYZaECvV9fZrY: A eski iki satır · B seçilen · C yeşil zemin).
 `python3 tools/logo/simge.py <çıktı> png` uygulamanın `assets/icon.png` (1024, saydamlıksız), `assets/favicon.png` (48, köşesi yuvarlak,
-%68) ve `assets/splash-icon.png` (koyu açılış zemininde beyaz "moyo Mercek" kilidi; `app.json` `imageWidth` 300) dosyalarını da yazar;
+%68) ve `assets/splash-icon.png` (koyu açılış zemininde beyaz "leikki Uzman" kilidi; `app.json` `imageWidth` 300) dosyalarını da yazar;
 `ikon-mercek.svg` (tanıtım sayfalarındaki küçük simge) ve `favicon-mercek.svg` (Mercek sitesinin sekme simgesi) aynı betikten.
 İki satırlı "mo / yo" simgesi ve üreticisi (`ikon.py`) kalktı.
 

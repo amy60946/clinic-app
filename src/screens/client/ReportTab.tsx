@@ -1,3 +1,4 @@
+import { reportExport } from '../../lib/access';
 import { createTurn } from '../../lib/serial';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { markReportSeen } from '../SampleTour';
@@ -112,6 +113,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
     if (!t || halted) return;
     setBusy(true);
     try {
+      if (!data.sample) await reportExport(client.link_id, 'print');
       track('report.print', { report: 'trend', view: 'u' });
       await printReport(buildTrendHtml(t, {
         view: 'u', child: childLabel, age: ageText(data.child?.birthday ?? null), clinician: [me.name, me.title].filter(Boolean).join(', '),
@@ -179,6 +181,7 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
     [noteOpen, childLabel, data, goals, today, noteWeeks]);
   const [copied, setCopied] = useState(false);
   const copyNote = async () => {
+    if (!data.sample) reportExport(client.link_id, 'share').catch(() => {});   // beklenmez: tarayıcı kopyalamaya yalnız dokunma anında izin verir
     await Clipboard.setStringAsync(note);
     track('report.note_copy');
     emit('report_action');
@@ -281,8 +284,8 @@ export default function ReportTab({ client, me, data, today, scrollTo, refreshTo
               <Card style={{ gap: 12 }}>
                 <Text style={styles.body}>
                   {v2
-                    ? 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
-                    : 'Ailenin Moyo uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
+                    ? 'Ailenin Leikki uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve grafikler. Öneri, Ayrıntı, ısı haritası ve veri kiti hiçbir zaman gitmez.'
+                    : 'Ailenin Leikki uygulamasına raporun aile sürümü gider: Kısaca, "Bu dönemde" cümleleri ve haftalık tablolar. Bu sürümde grafikler gitmez; öneri, Ayrıntı ve ısı haritası hiçbir zaman gitmez.'}
                 </Text>
                 <Cta label="Aileye gönder" onPress={() => { setResult(null); setConfirm(true); }} busy={sending} disabled={!!data.sample || !t || halted} />
                 <Text style={styles.small}>{data.sample ? 'Örnek ailede rapor gönderilmez.' : 'Önce ailenin göreceği rapor açılır, oradan gönderirsin.'}</Text>

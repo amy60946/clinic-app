@@ -6,13 +6,18 @@
 (function () {
   'use strict';
   var URL_ = 'https://uhelhxqgpcjemadhsifx.supabase.co/functions/v1/site-beacon';
-  var HOSTS = ['moyoapp.com.tr', 'www.moyoapp.com.tr', 'mercek.moyoapp.com.tr'];
+  // Ad geçişinde aynı dosya iki alan adında da çalışır; eski adres kapanana kadar ikisi de kalır
+  var SITE = /^(www\.|mercek\.)?(moyoapp|leikki)\.com\.tr$/;
   var nav = window.navigator, loc = window.location;
-  if (HOSTS.indexOf(loc.hostname) < 0) return;
+  if (!SITE.test(loc.hostname)) return;
   // Gönderim kapalıysa da düğme olayı yayınlanır: cerez.js onay verilmişse Google Analytics / Meta'ya iletir
   var off = !nav.sendBeacon || nav.webdriver || nav.doNotTrack === '1' || window.doNotTrack === '1' || nav.globalPrivacyControl === true;
   var path = loc.pathname.toLowerCase().replace(/\/index\.html$/, '/').replace(/\.html$/, '');
   if (/^\/(davet|d)(\/|$)/.test(path)) return;
+  // Uzman sitesi ana sitenin altında (/uzman/…): sunucu öneki ayırıp ayrı site sayar. Önceki adresinde (mercek.) yol öneksiz gider
+  var uzmanMi = function (h, p) { return /^mercek\./.test(h) || /^\/uzman(\/|$)/.test(p.toLowerCase()); };
+  var UZMANDA = uzmanMi(loc.hostname, path);
+  if (/^mercek\./.test(loc.hostname)) path = path.replace(/^\/uzman(?=\/|$)/, '') || '/';
   if (path.length > 80) path = path.slice(0, 80);
   var w = window.innerWidth || 0;
   var device = w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop';
@@ -25,10 +30,10 @@
 
   send({ k: 'view' });
 
-  // Giriş: dışarıdan ya da kaynaksız gelinen ilk sayfa (site içi gezinme sayılmaz)
-  var ref = '';
-  try { ref = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) { ref = ''; }
-  if (ref !== loc.hostname) {
+  // Giriş: dışarıdan, öteki sitemizden ya da kaynaksız gelinen ilk sayfa (aynı sitenin içinde gezinme sayılmaz)
+  var ref = '', refUzman = false;
+  try { var ru = new URL(document.referrer); ref = ru.hostname.toLowerCase(); refUzman = uzmanMi(ref, ru.pathname); } catch (e) { ref = ''; }
+  if (ref !== loc.hostname || refUzman !== UZMANDA) {
     var q = new URLSearchParams(loc.search);
     var t = function (k) { return (q.get(k) || '').toLowerCase().slice(0, 40); };
     send({ k: 'entry', r: ref.replace(/^www\./, '').slice(0, 80), us: t('utm_source'), um: t('utm_medium'), uc: t('utm_campaign') });
@@ -42,11 +47,11 @@
     if (u.protocol === 'mailto:') return 'eposta';
     if (h === 'apps.apple.com') return 'appstore';
     if (h === 'play.google.com') return 'googleplay';
-    if (h === 'uzman.moyoapp.com.tr') return u.search.indexOf('kayit') >= 0 ? 'mercek-kayit' : u.search.indexOf('kod') >= 0 ? 'mercek-kod' : 'mercek-giris';
-    if (h === loc.hostname) return '';
-    if (h === 'mercek.moyoapp.com.tr') return 'mercek';
-    if (h === 'moyoapp.com.tr' || h === 'www.moyoapp.com.tr') return /^\/ebeveyn/.test(u.pathname) ? 'ebeveyn' : 'moyo';
-    return '';
+    if (/^uzman\.(moyoapp|leikki)\.com\.tr$/.test(h)) return u.search.indexOf('kayit') >= 0 ? 'mercek-kayit' : u.search.indexOf('kod') >= 0 ? 'mercek-kod' : 'mercek-giris';
+    if (h !== loc.hostname && !SITE.test(h)) return '';
+    var uz = uzmanMi(h, u.pathname);
+    if (uz === UZMANDA && (uz || h === loc.hostname)) return '';   // aynı sitenin içinde
+    return uz ? 'mercek' : /^\/ebeveyn/.test(u.pathname) ? 'ebeveyn' : 'moyo';
   }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;

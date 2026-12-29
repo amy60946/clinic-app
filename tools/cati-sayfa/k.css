@@ -68,7 +68,7 @@
 }
 
 /* ======================================================================
-   2. Döngü: üç durak (Çocuk · Moyo Oyun, Ebeveyn · Moyo Ebeveyn, Uzman · Moyo Uzman), her birinde gerçek ekran, "burada ne olur"
+   2. Döngü: üç durak (Çocuk · Leikki Oyun, Ebeveyn · Leikki Ebeveyn, Uzman · Leikki Uzman), her birinde gerçek ekran, "burada ne olur"
    satırı ve dayandığı araştırma (yap_k.py dongu_bolumu). Düzen (tur 6'da kullanıcı seçimiyle kalıcı, eski önizleme grubu kdon a):
    koyu tam genişlik bant (#171717; 8 Aralık 2026'ya dek lacivert), ortada başlık; yan yana üç beyaz kart (satırları subgrid ile hizalı). Geçiş yazıları
      kartların üstünde ve altında köşeli ince açık çizgilerin üstünde (8 Aralık 2026'ya dek yeşil): Çocuk → Ebeveyn, Ebeveyn → Uzman üstte, Uzman → Çocuk altta.
@@ -365,9 +365,9 @@ body.sayfa-k .kd .k-kaynak-ac summary:focus-visible { outline-color: #FFFFFF; }
 
 /* Çerez politikası (11 Aralık 2026; yap_k.py 2b) */
 .k-cerez { padding-bottom: 72px; }
-.k-cerez h2 { font-size: 22px; margin: 40px 0 12px; }
-.k-cerez p, .k-cerez li { font-size: 16px; line-height: 1.6; color: var(--yazi-2, #4a4a4f); }
-.k-cerez code { font-size: .92em; background: #EFEFF0; border-radius: 6px; padding: 1px 6px; }
+.k-cerez main h2 { font-size: 22px; margin: 40px 0 12px; }
+.k-cerez main p, .k-cerez main li { font-size: 16px; line-height: 1.6; color: var(--yazi-2, #4a4a4f); }
+.k-cerez main code { font-size: .92em; background: #EFEFF0; border-radius: 6px; padding: 1px 6px; }
 .k-tablo { overflow-x: auto; margin: 12px 0 8px; }
 .k-tablo table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 640px; }
 .k-tablo th, .k-tablo td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #EBEBEC; }

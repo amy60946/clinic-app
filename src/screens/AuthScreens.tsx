@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { ADRES } from '../lib/adresler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, glass, pageBg } from '../theme';
 import { isHiddenEmail } from '../lib/platformRules';
 import { Input, Cta, LinkText, Notice, CheckRow, InlineLink } from '../components/ui';
+import { contractHasKept, KEPT_SIGNUP } from '../lib/keptCore';
 import * as Linking from 'expo-linking';
 import { useAuth, authErrorText, mobileBrowser } from '../lib/auth';
 import { APP_AUTH_URL, appLinkFor, linkCopy } from '../lib/authLink';
@@ -27,7 +29,7 @@ type Go = (r: AuthRoute, email?: string) => void;
 
 /* ---------- Ortak yerleşim (web'de ortada dar sütun) ---------- */
 
-function Layout({ title, subtitle, onBack, children }: {
+export function Layout({ title, subtitle, onBack, children }: {
   title: string; subtitle?: string; onBack?: () => void; children: React.ReactNode;
 }) {
   const pageBottom = usePageBottom(24);
@@ -43,7 +45,7 @@ function Layout({ title, subtitle, onBack, children }: {
                 </Pressable>
               )}
             </View>
-            <Text style={styles.brand}>Moyo Mercek</Text>
+            <Text style={styles.brand}>Leikki Uzman</Text>
             <Text style={styles.title}>{title}</Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
             <View style={{ gap: 12, marginTop: 24 }}>{children}</View>
@@ -108,8 +110,8 @@ function GoogleMark() {
 const accountNote = ({ kind, email }: { kind: 'parent' | 'half'; email: string }) => {
   const who = !email || isHiddenEmail(email) ? 'Seçtiğin hesap' : email;
   return kind === 'parent'
-    ? `${who} Moyo'da ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Moyo Mercek için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
-    : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@moyoapp.com.tr adresine yaz.`;
+    ? `${who} Leikki'de ebeveyn kaydında kullanılıyor (kayıt yarım kalmış olsa da). Bir e-posta iki uygulamada birden kullanılamıyor. Leikki Uzman için başka bir Google hesabıyla devam et ya da farklı bir e-postayla yeni hesap aç.`
+    : `${who} ile daha önce şifreli bir kayıt başlatılmış; hesap buradan tamamlanamıyor. Başka bir Google hesabıyla devam et ya da destek@${ADRES.eposta} adresine yaz.`;
 };
 
 export function LoginScreen({ go, initialEmail = '' }: { go: Go; initialEmail?: string }) {
@@ -280,7 +282,8 @@ export function SignUpScreen({ go, initialJoin = false, noAccount = false, googl
       )}
       {/* Tek kısa satır (kullanıcı kararı 28 Ekim 2026): kutu yalnız sözleşmeler için; aydınlatma ve gizlilik bilgilendirmedir */}
       {!!legal && (
-        <View style={{ marginTop: 2 }}>
+        <View style={{ marginTop: 2, gap: 10 }}>
+          {contractHasKept(legal['sozlesme-uzman']) && <Text style={[styles.small, { fontSize: 13, lineHeight: 19 }]} testID="kept-signup">{KEPT_SIGNUP}</Text>}
           <CheckRow small label="Hizmet Sözleşmesi ve Veri İşleme Eki'ni kabul ediyorum" checked={agree} onToggle={() => setAgree((a) => !a)}>
             <InlineLink onPress={() => openLegal('sozlesme-uzman', legal['sozlesme-uzman'])}>Hizmet Sözleşmesi</InlineLink>
             {' ve '}

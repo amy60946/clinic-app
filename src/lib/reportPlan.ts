@@ -86,20 +86,19 @@ function planRows(t: TrendReport): PlanRow[] {
         action: `${from ? `${cap(change)} ${longDate(from)} haftasında başladı: o` : 'O'} dönemde evde neyin değiştiğini aileyle çıkarın.${
           !c.logging ? ' Ebeveyn kaydını açın.' : !c.kinds.includes('abc') ? ' Olayın öncesini ve sonrasını görmek için ABC kaydını açın.' : ' ABC kayıtlarında olayın hemen öncesine birlikte bakın.'}`,
         who: 'Uzman ve aile, seansta', on: in4,
-        check: c.band ? `Son 4 hafta başlangıç aralığına (${rng([...c.band])} ${u}) dönmediyse müdahaleyi belirleyin ya da değiştirin.`
-          : `Haftalık ortanca ${half(median(c.compared!.a))} ${u} düzeyine dönmediyse müdahaleyi belirleyin ya da değiştirin.` });
+        check: c.band ? `Son 4 hafta başlangıç aralığına (${rng([...c.band])} ${u}) dönmediyse planı seansta gözden geçirin.`
+          : `Haftalık ortanca ${half(median(c.compared!.a))} ${u} düzeyine dönmediyse planı seansta gözden geçirin.` });
     } else if (c.result === 'same') {
       watch.push({ kind: 'watch', topic: c.title, ref: c.id, section: 1,
         basis: `Haftalık ortanca ${half(median(c.compared!.a))} ve ${half(median(c.compared!.b))} ${u}: belirgin değişim yok.`,
-        action: `Davranışın tanımını ve evde uygulanan stratejiyi aileyle gözden geçirin; tek bir değişiklik seçin ve rapora müdahale işareti koyun.${c.logging ? '' : ' Ebeveyn kaydını açın.'}`,
+        action: `Davranışın tanımını ve evde uygulanan stratejiyi aileyle gözden geçirin; planı değiştirirseniz günü müdahale işaretiyle ekleyin.${c.logging ? '' : ' Ebeveyn kaydını açın.'}`,
         who: 'Uzman ve aile, seansta', on: addDays(t.today, 35), check: 'İşaretten sonra en az 5 haftalık kayıtla öncesi ve sonrası karşılaştırılır.' });
     } else if (c.result === 'good' && strong(c)) {
       const m0 = median(c.compared!.a), m1 = median(c.compared!.b);
-      const what = c.r2 ? `Müdahaleyi (${q(c.r2.label)})` : 'Bugünkü yaklaşımı';
       const sure = c.evidence !== 'tentative';
       (sure ? good : watch).push({ kind: sure ? 'good' : 'watch', topic: c.title, ref: c.id, section: 1,
         basis: `${ortanca(c)}${sure ? '' : '; değişim ölçütü henüz karşılanmadı'}.`,
-        action: `${what} aynı biçimde sürdürün; ${c.logging ? 'kayıt da aynı biçimde tutulsun' : 'izlemek için ebeveyn kaydını açın'}.`, who: 'Aile, evde', on: sure ? in4 : in3,
+        action: c.logging ? 'Kayıt aynı biçimde sürsün.' : 'İzlemek için ebeveyn kaydını açın.', who: 'Aile, evde', on: sure ? in4 : in3,
         check: sure ? `Haftalık ortanca ${half(m1)} ${u} ya da ${c.downGood ? 'altında' : 'üstünde'} kalıyor mu?`
           : 'Değişim ölçütü karşılandı mı? Karşılanmadıysa seansta yaklaşımı yeniden değerlendirin.' });
     }
@@ -129,8 +128,8 @@ function planRows(t: TrendReport): PlanRow[] {
   for (const s of (R?.steps ?? []).filter((x) => x.cls === 'Desteğe ihtiyaç duyan').sort((x, y) => (x.last as number) - (y.last as number)).slice(0, 2)) {
     support.push({ kind: 'support', topic: `${s.title} adımı`, ref: s.id, section: 2,
       basis: `Onay oranı ilk 4 haftada ${pct(s.first!)}, son 4 haftada ${pct(s.last!)} (${s.approved} / ${s.planned} gün).`,
-      action: 'Adımı küçültün (ör. ilk hareketi ayrı adım yapın) ya da saatini değiştirin; aileyle birini seçin.', who: 'Uzman ve aile, seansta', on: in4,
-      check: `Son 4 haftada onay %60'ın altındaysa öteki değişikliği deneyin.` });
+      action: 'Adımı küçültmeyi (ör. ilk hareketi ayrı adım yapmayı) ya da saatini değiştirmeyi aileyle konuşun.', who: 'Uzman ve aile, seansta', on: in4,
+      check: `Son 4 haftada onay %60'ın altında mı?` });
   }
   if (R && !support.length) {
     // kısa dönem: en çok kaçan adım (en az 3 planlı gün, onay %70'in altında)
@@ -161,7 +160,7 @@ function planRows(t: TrendReport): PlanRow[] {
     const g = kit.states?.groups.find((x) => x.label === kit.focus!.state);
     support.push({ kind: 'support', topic: `${kit.behaviorTitle}: ${q(kit.focus.state)} durumu`, section: 4,
       basis: `Olumlu tepki payı en düşük durum${g && g.pct !== null ? ` (${pct(g.pct)}, ${g.events} olay)` : ''}.`,
-      action: 'Bu durum için aileyle bir strateji belirleyin ve hedef davranışın strateji listesine ekleyin.', who: 'Uzman ve aile, seansta', on: in4,
+      action: 'Bu durumda evde ne yapıldığını aileyle konuşun; kararlaştırdığınız stratejiyi hedef davranışın listesine ekleyin.', who: 'Uzman ve aile, seansta', on: in4,
       check: 'Bu durumda en az 5 olayda strateji ve tepki yazıldı mı?' });
   }
 
@@ -185,7 +184,7 @@ function planRows(t: TrendReport): PlanRow[] {
     const rest = bad.splice(PLAN_MAX - 1);
     // birleşik satır tek konuya ait değildir: birinin sayısal hedefi ötekilere yazılmaz
     bad.push({ ...rest[0], ref: undefined, topic: andList(rest.map((x) => x.topic)), basis: 'Bu davranışlar da olumsuz yönde değişti; sayıları bölüm 1\'de.',
-      action: 'Bu davranışlarda da evde neyin değiştiğini aileyle çıkarın.', check: 'Başlangıç aralığına dönmeyenler için müdahale belirleyin.' });
+      action: 'Bu davranışlarda da evde neyin değiştiğini aileyle çıkarın.', check: 'Haftalık değer başlangıç aralığına döndü mü?' });
   }
   const main = [...bad, ...support, ...few, ...watch];
   const tail = [...record, ...good];
@@ -253,7 +252,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
   const weekly = hasComparison(t);
   const undefinedN = t.behaviors.filter((c) => !c.definition).length;
   const measure: string[] = [
-    'Kayıtları ebeveyn evde, Moyo uygulamasında tutar. Hedef davranışı, kayıt türünü ve strateji listesini uzman tanımlar.',
+    'Kayıtları ebeveyn evde, Leikki uygulamasında tutar. Hedef davranışı, kayıt türünü ve strateji listesini uzman tanımlar.',
     'Tek gözlemci vardır: ikinci bir gözlemcinin kaydı olmadığı için gözlemciler arası uyum hesaplanamaz [1].',
     'Uygulanan strateji ve çocuğun tepkisi ebeveynin beyanıdır; stratejinin plana uygun uygulandığı gözlenmedi.',
     'Ebeveynin uygulamada hiç işlem yapmadığı gün ya da hafta kayıtsızdır, hedef davranış hesabına girmez. İşlem yapıp olay yazmadığı gün 0 olay sayılır; aile yazmayı unutmuş olabilir. "Bugün olmadı" işareti bu belirsizliği giderir.',
@@ -261,7 +260,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Davranışın şiddeti ve zarar verip vermediği kaydedilmez; seansta ayrıca sorulmalıdır.',
     ...(undefinedN ? [`${cap(cnt(undefinedN))} hedef davranışın gözlenebilir tanımı yazılmamış; o davranışlarda neyin olay sayıldığı aileye göre değişebilir.`] : []),
   ];
-  const change = 'Değişim yazılması ("düştü", "çıktı", "kısaldı", "uzadı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 yüzde puan. Yüzde puan iki oranın farkıdır: %30\'dan %40\'a çıkış 10 yüzde puandır. Bu eşikler Moyo\'nun okuma kuralıdır, norm değildir.';
+  const change = 'Değişim yazılması ("düştü", "çıktı", "kısaldı", "uzadı") için iki dönemin ortancaları en az 1 birim ve en az %20 farklı olmalıdır; onay oranında en az 5 yüzde puan. Yüzde puan iki oranın farkıdır: %30\'dan %40\'a çıkış 10 yüzde puandır. Bu eşikler Leikki\'nin okuma kuralıdır, norm değildir.';
   const read: string[] = weekly ? [
     'Haftalık değer: sıklık türünde sayıların toplamı, ABC türünde olay sayısı, süre türünde olay başına sürenin ortancası. Hafta pazartesi başlar. Ortanca, değerler sıralandığında ortada kalan değerdir.',
     change,
@@ -270,7 +269,7 @@ export function methodNotes(t: TrendReport): MethodBlock[] {
     'Değişim ölçütü (CDC, muhafazakâr çift ölçüt): sonraki dönemin haftaları, önceki dönemin ortalama ve eğilim çizgilerinin 0,25 standart sapma ötesiyle karşılaştırılır; gereken hafta sayısı binom testinden gelir [5].',
   ] : [
     ...(routineComparison(t) ? [change] : []),
-    'Hedef davranışlarda kayıt kısaysa ölçümler tek tek gösterilir, önce ile sonra karşılaştırılmaz. Bir evrede en az 3, tercihen 5 ve üstü ölçüm gerekir [1]; Moyo haftalık karşılaştırmayı 6 haftalık kayıtla açar.',
+    'Hedef davranışlarda kayıt kısaysa ölçümler tek tek gösterilir, önce ile sonra karşılaştırılmaz. Bir evrede en az 3, tercihen 5 ve üstü ölçüm gerekir [1]; Leikki haftalık karşılaştırmayı 6 haftalık kayıtla açar.',
     'Ortanca ve aralık yalnız kayıtlı gün ya da haftalardan hesaplanır; bugün sayılmaz.',
   ];
   const limits: string[] = [

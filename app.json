@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Moyo Mercek",
+    "name": "Leikki Uzman",
     "slug": "clinicapp",
     "owner": "amy60946",
     "scheme": "clinicapp",
@@ -18,7 +18,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "tr",
-        "CFBundleName": "Moyo Mercek"
+        "CFBundleName": "Leikki Uzman"
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -171,6 +171,12 @@
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Çocuk kayıtlarını koruyan uygulama kilidini yüzünle açabilmen için."
         }
       ],
       [

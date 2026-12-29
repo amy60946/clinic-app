@@ -36,7 +36,7 @@ function Body({ me, settings, onClose, onChanged }: Parameters<typeof CalendarSe
           <View style={{ ...inColumn(640), padding: 20, paddingBottom: 48, gap: 16 }}>
           <View style={s.card}>
             <Text style={s.label}>{`Aileye hatırlatma${owner ? '' : ' (klinik sahibi değiştirir)'}`}</Text>
-            <Text style={[s.small, { marginBottom: 4 }]}>Aileye gösterdiğin her seans için Moyo, ebeveynin telefonunda seçtiğin zamanda tek bir hatırlatma kurar.</Text>
+            <Text style={[s.small, { marginBottom: 4 }]}>Aileye gösterdiğin her seans için Leikki, ebeveynin telefonunda seçtiğin zamanda tek bir hatırlatma kurar.</Text>
             <View pointerEvents={owner ? 'auto' : 'none'} style={owner ? undefined : { opacity: 0.5 }}>
               {/* Tek seçim (30112026 listesi, Moyo Ebeveyn 2): çoklu seçimde "1 saat" seçilince "1 gün" de seçili kalıyor, aileye iki bildirim gidiyordu */}
               <Chips options={REMINDERS} value={st.reminders.length === 1 ? st.reminders[0] : -1} onChange={(m) => saveSt({ reminders: [m] })} />

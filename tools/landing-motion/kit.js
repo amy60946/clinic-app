@@ -48,7 +48,7 @@ function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B7
 
 async function open(device = 'desktop', opt = {}) {
   const d = DEVICES[device];
-  const browser = await chromium.launch({ args: ['--disable-smooth-scrolling', '--font-render-hinting=none'] });
+  const browser = await chromium.launch({ ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}), args: ['--disable-smooth-scrolling', '--font-render-hinting=none'] });
   const z = d.zoom || 1;
   const ctx = await browser.newContext({
     viewport: z === 1 ? d.viewport : { width: d.viewport.width * z, height: d.viewport.height * z },
@@ -58,8 +58,8 @@ async function open(device = 'desktop', opt = {}) {
   });
   await ctx.addInitScript(inject.shiftDate, Date.parse(SHOT_TIME));
   await ctx.addInitScript(inject.cursor, d.cursor);
-  await ctx.addInitScript(inject.brand, { from: 'ClinicApp', to: 'Moyo Mercek' });
-  await ctx.addInitScript(inject.brand, { from: 'ParentApp', to: 'Moyo' });   // aile uygulamasının yeni adı (11 Kasım 2026)
+  await ctx.addInitScript(inject.brand, { from: 'ClinicApp', to: 'Leikki Uzman' });
+  await ctx.addInitScript(inject.brand, { from: 'ParentApp', to: 'Leikki' });   // aile uygulamasının yeni adı (11 Kasım 2026) → Leikki (28 Aralık 2026)
   await ctx.addInitScript(inject.brand, { from: 'Nazlı', to: 'Mira' });       // uydurma çocuk adı (8 Aralık 2026; data.js veriyi de değiştirir)
   await ctx.addInitScript(inject.clipboard);
   const page = await ctx.newPage();

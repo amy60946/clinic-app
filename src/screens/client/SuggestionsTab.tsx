@@ -238,7 +238,7 @@ export default function SuggestionsTab({ client, me, data, section, onCount, pre
           </Pressable>
         )}
       </View>
-      <Text style={styles.sub}>Ebeveyn öneriyi Moyo'da görür; eklerse çocuğun listesine düşer.</Text>
+      <Text style={styles.sub}>Ebeveyn öneriyi Leikki'de görür; eklerse çocuğun listesine düşer.</Text>
       {!q && recRows.length > 0 && (
         <View style={{ marginTop: 10, marginBottom: 6 }}>
           <RecCard surface="plan" rows={recRows} onHide={hideRec} testID="plan-recs"

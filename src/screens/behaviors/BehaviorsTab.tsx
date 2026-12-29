@@ -343,9 +343,9 @@ export default function BehaviorsTab({ client, me, data, today, sample, focus, o
   // Dar ekranda kartlar (yatay kaydırma yok, üstteki açıklama yok); geniş ekranda tablo
   const otherBody = desktop ? (
     <>
-      <Text style={styles.small}>Hedef davranışlara bağlı olmayan olaylar ve ebeveynin Moyo'da girdiği davranış kayıtları</Text>
+      <Text style={styles.small}>Hedef davranışlara bağlı olmayan olaylar ve ebeveynin Leikki'de girdiği davranış kayıtları</Text>
       <Table cols={otherCols} rows={others} rowKey={(r) => r.key} hl={hl} rowRef={rowRef} empty="Henüz olay ya da davranış kaydı yok." />
-      {abcCount > 0 && <Text style={styles.small}>"Davranış kaydı" satırlarını ebeveyn Moyo'da "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>}
+      {abcCount > 0 && <Text style={styles.small}>"Davranış kaydı" satırlarını ebeveyn Leikki'de "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>}
     </>
   ) : (
     <View style={{ gap: 8 }}>
@@ -354,7 +354,7 @@ export default function BehaviorsTab({ client, me, data, today, sample, focus, o
         ? <IncidentCard key={r.key} ref={rowRef(r.key)} kind="abc" abc={r.abc} hl={r.key === hl}
             reporter={r.abc.created_by ? parents[r.abc.created_by] ?? '' : ''} goal={r.abc.goal_id ? goals[r.abc.goal_id] ?? 'Davranış hedefi' : null} />
         : <IncidentCard key={r.key} ref={rowRef(r.key)} kind="incident" incident={r.incident} showBehavior hl={r.key === hl} />))}
-      {abcCount > 0 && <Text style={styles.small}>"Davranış kaydı" satırlarını ebeveyn Moyo'da "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>}
+      {abcCount > 0 && <Text style={styles.small}>"Davranış kaydı" satırlarını ebeveyn Leikki'de "Davranış kaydı ekle" ile girer; şiddet ebeveynin değerlendirmesidir.</Text>}
     </View>
   );
 

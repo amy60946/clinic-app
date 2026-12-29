@@ -442,7 +442,7 @@ function demoServerNudge() {
   const type = inv ? 'invite_expiring' : 'invite_none';
   if (db.notifications.some((n: Row) => n.app === 'clinic' && n.kind === 'nudge' && n.user_id === me && n.data?.nudge === type)) return;
   const id = db.notifications.reduce((a: number, n: Row) => Math.max(a, Number(n.id) || 0), 0) + 1;
-  db.notifications.push({ id, user_id: me, app: 'clinic', kind: 'nudge', title: 'Moyo Mercek',
+  db.notifications.push({ id, user_id: me, app: 'clinic', kind: 'nudge', title: 'Leikki Uzman',
     body: inv ? 'Gönderdiğin bir davetin süresi dolmak üzere. İstersen yeniden gönderebilirsin.'
       : 'İlk aileni davet etmeye hazır mısın? Ebeveynin e-postasını yazman yeterli; daveti biz göndeririz.',
     data: { nudge: type, ref: inv?.code ?? null, code: inv?.code ?? null, clinic_id: m.clinic_id },
@@ -794,8 +794,24 @@ function weakReasons(password: string): string[] {
 }
 const weakFail = (reasons: string[]) => ({ data: { session: null, user: null }, error: { message: 'Password is known to be weak and easy to guess', code: 'weak_password', reasons } });
 
+const demoToken = (aal: string) => `demo.${btoa(JSON.stringify({ aal }))}.demo`;
+const mfaUser = () => db.users.find((x) => x.id === sess()?.user.id);
+// Şifre denetimi (supabase.ts ile aynı ad): oturuma dokunmaz
+export async function checkPassword(email: string, password: string) {
+  sync();
+  return db.users.some((x) => x.email.toLowerCase() === email.toLowerCase() && x.password === password) ? null : { message: 'Invalid login credentials', code: 'invalid_credentials' };
+}
 const auth = {
-  async getSession() { sync(); return { data: { session: sess() }, error: null }; },
+  async getSession() {
+    // 'demo.oturum_ag' = 'yok' iken saklı oturum yenilenemez (internet yok), 'yavas' iken yanıt hiç gelmez; değer kalkınca oturum gelir
+    for (;;) {
+      let ag: string | null = null; try { ag = localStorage.getItem('demo.oturum_ag'); } catch { /* yok */ }
+      if (ag === 'yok') { sync(); if (sess()) return { data: { session: null }, error: { name: 'AuthRetryableFetchError', message: 'Failed to fetch', status: 0 } }; }
+      if (ag !== 'yavas') break;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    sync(); return { data: { session: sess() }, error: null };
+  },
   onAuthStateChange(cb: Listener) {
     listeners.push(cb);
     return { data: { subscription: { unsubscribe() { listeners.splice(listeners.indexOf(cb), 1); } } } };
@@ -804,7 +820,7 @@ const auth = {
     sync();
     const u = db.users.find((x) => x.email.toLowerCase() === email.toLowerCase() && x.password === password);
     if (!u) return fail('Invalid login credentials', 'invalid_credentials');
-    setSess({ user: { id: u.id, email: u.email, user_metadata: u.meta ?? {} }, access_token: 'demo' });
+    setSess({ user: { id: u.id, email: u.email, last_sign_in_at: now(), user_metadata: u.meta ?? {} }, access_token: 'demo' });
     save(); emit('SIGNED_IN');
     const weak = demoFlag('demo.password_rules') ? weakReasons(password) : [];
     return { data: { session: sess(), ...(weak.length ? { weakPassword: { reasons: weak, message: 'Password is weak' } } : {}) }, error: null };
@@ -860,7 +876,7 @@ const auth = {
     return { data: { session: sess() }, error: null };
   },
   // scope 'others': öteki cihazlar kapanır, bu oturum sürer (önizlemede tek cihaz var)
-  async signOut(opts?: { scope?: string }) { if (opts?.scope === 'others') return { error: null }; sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
+  async signOut(opts?: { scope?: string }) { apiLog({ signOut: opts?.scope ?? 'global' }); if (cut('signOut')) return { error: { message: 'Failed to fetch' } }; if (opts?.scope === 'others') return { error: null }; sync(); setSess(null); save(); emit('SIGNED_OUT'); return { error: null }; },
   async updateUser({ password, current_password, data }: { password?: string; current_password?: string; data?: Row }) {
     const u = db.users.find((x) => x.id === sess()?.user.id);
     if (u && data) { u.meta = { ...(u.meta ?? {}), ...data }; setSess({ ...sess()!, user: { ...sess()!.user, user_metadata: u.meta } }); save(); emit('USER_UPDATED'); }
@@ -871,6 +887,24 @@ const auth = {
     if (u && password) u.password = password;
     save();
     return { data: {}, error: null };
+  },
+  // İkinci adım (uzman güvenliği): geçerli kod her zaman 123456
+  mfa: {
+    async listFactors() { if (cut('bekle:listFactors')) await new Promise(() => {}); sync(); const all = mfaUser()?.factors ?? []; return { data: { all, totp: all.filter((f: Row) => f.status === 'verified') }, error: null }; },
+    async enroll() {
+      const u = mfaUser(); if (!u) return fail('Oturum yok');
+      const f = { id: uuid(), factor_type: 'totp', status: 'unverified', created_at: now() };
+      u.factors = [...(u.factors ?? []), f]; save();
+      const kare = Array.from({ length: 21 * 21 }, (_, i) => ((i * 7919) % 11 < 5 ? `<rect x="${i % 21}" y="${Math.floor(i / 21)}" width="1" height="1"/>` : '')).join('');
+      return { data: { id: f.id, type: 'totp', totp: { qr_code: `data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21">${kare}</svg>`, secret: 'DENEMEANAHTARI', uri: 'otpauth://totp/deneme' } }, error: null };
+    },
+    async unenroll({ factorId }: { factorId: string }) { const u = mfaUser(); if (u) { u.factors = (u.factors ?? []).filter((f: Row) => f.id !== factorId); save(); } return { data: {}, error: null }; },
+    async challengeAndVerify({ factorId, code }: { factorId: string; code: string }) {
+      const f = (mfaUser()?.factors ?? []).find((x: Row) => x.id === factorId);
+      if (!f || code !== '123456') return { data: null, error: { message: 'Invalid TOTP code entered', code: 'mfa_verification_failed', name: 'AuthApiError' } };
+      f.status = 'verified'; setSess({ ...sess()!, access_token: demoToken('aal2') }); save(); emit('MFA_CHALLENGE_VERIFIED');
+      return { data: {}, error: null };
+    },
   },
   async resetPasswordForEmail() { return { data: {}, error: null }; },
   async resend() { return { data: {}, error: null }; },
@@ -1054,10 +1088,38 @@ function workspaceRpc(name: string, args: Row, uid: string): { data: any; error:
 async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Err }> {
   apiLog({ rpc: name, args: Object.keys(args) });
   await new Promise((r) => setTimeout(r, 120));
+  if (cut(`bekle:${name}`)) await new Promise(() => {});   // hiç yanıt vermeyen sunucu
   if (cut(name)) return { data: null, error: { message: 'Failed to fetch' } };
   sync();
   const me = myProfile();
   const uid = sess()?.user.id;
+  // Silinen aileden kalan notlar (yasal karar 5): 'demo.silinen' = '1' ise sunucu güncellemesi varmış gibi
+  if (name === 'clinic_kept_list' || name === 'clinic_kept_record' || name === 'clinic_kept_export') {
+    if (!localStorage.getItem('demo.silinen')) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
+    if (name === 'clinic_kept_export') return { data: null, error: null };
+    const g = (n: number) => new Date(Date.now() + n * 86400e3).toISOString();
+    const rec = { id: 'demo-kept-1', child: 'Mert', label: 'M-07', reason: 'family_deleted', deleted_at: g(-18), keep_until: g(12),
+      notes: [{ body: 'Görsel çizelgeyle geçişler belirgin biçimde kolaylaştı. Bir sonraki seansta çizelge dört adıma çıkarılacak.', created_at: g(-24), author: 'Dr. Elif Kaya' }, { body: 'İlk görüşme: evde akşam rutini ve kardeşle sıra bekleme üzerinde durulacak.', created_at: g(-70), author: 'Dr. Elif Kaya' }],
+      goals: [{ title: 'Oyunda sırasını bekler', description: 'Kardeşiyle kutu oyununda.', ratings: [{ week: g(-52).slice(0, 10), rating: -1, note: '' }, { week: g(-24).slice(0, 10), rating: 1, note: 'İki turu hatırlatmasız bekledi.' }] }],
+      sessions: [{ starts_at: g(-24), observation: 'Geçişlerde çizelgeye kendisi baktı.', worked: 'Sıra bekleme oyunu', next_step: 'Süreyi uzat', status: 'done' }, { starts_at: g(-31), observation: null, worked: null, next_step: null, status: 'no_show' }] };
+    if (name === 'clinic_kept_record') return { data: args.p_id === rec.id ? rec : null, error: null };
+    return { data: [{ id: rec.id, child: rec.child, label: rec.label, reason: 'family_deleted', deleted_at: rec.deleted_at, keep_until: rec.keep_until, notes: 2, goals: 1, sessions: 2 }], error: null };
+  }
+  // Uzman güvenliği: 'demo.guvenlik' = '1' ise sunucu güncellemesi varmış gibi (ikinci adım isteğe bağlı)
+  if (name.startsWith('account_mfa_') || name === 'clinic_child_open' || name === 'clinic_access_export') {
+    const mode = localStorage.getItem('demo.guvenlik');
+    if (!mode) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
+    const uzman = db.clinicians.some((c: Row) => c.id === uid), u = mfaUser() as Row | undefined, aal2 = sess()?.access_token === demoToken('aal2');
+    if (name === 'account_mfa_state') return { data: { available: localStorage.getItem('demo.guvenlik_kapali') !== '1', enabled: (u?.factors ?? []).some((f: Row) => f.status === 'verified'), ok: aal2 || !uzman || !(u?.factors ?? []).some((f: Row) => f.status === 'verified'), aal2, recovery_left: (u?.recovery ?? []).length }, error: null };
+    if (name === 'account_mfa_recovery_create') { u!.recovery = Array.from({ length: 8 }, (_, i) => `DENE${i + 2}-KODUM`); save(); return { data: u!.recovery, error: null }; }
+    if (name === 'account_mfa_recover') {
+      const c = String(args.p_code).replace(/[^A-Z0-9]/g, '');
+      if (!(u?.recovery ?? []).some((x: string) => x.replace('-', '') === c)) return { data: null, error: { message: 'Kurtarma kodu geçersiz' } };
+      u!.factors = []; u!.recovery = []; save(); return { data: { ok: true }, error: null };
+    }
+    ((window as any).__erisim ??= []).push({ name, ...args });
+    return { data: name === 'clinic_child_open' ? new Date(Date.now() + 12 * 3600e3).toISOString() : null, error: null };
+  }
   if (!uid) return { data: null, error: { message: 'Önce giriş yapmalısın' } };
   const wsr = workspaceRpc(name, args, uid);
   if (wsr) { save(); return wsr; }
@@ -1132,6 +1194,8 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     return { data: inv.family_id, error: null };
   }
   if (name === 'delete_account') {
+    ((window as any).__silme ??= []).push(sess()?.access_token === demoToken('aal2') ? 'aal2' : 'aal1');
+    if (localStorage.getItem('demo.guvenlik') && (mfaUser()?.factors ?? []).some((f: Row) => f.status === 'verified') && sess()?.access_token !== demoToken('aal2')) return { data: null, error: { message: 'Doğrulama kodu gerekli', code: '42501', hint: 'mfa_required' } as Err };
     // sunucunun "son 10 dakikada şifreyle giriş" şartı (bayrak delete_recent_login) taklidi: bir kez reddeder
     if (demoFlag('demo.delete_recent_login')) {
       try { localStorage.removeItem('demo.delete_recent_login'); } catch { /* yok say */ }
@@ -1620,7 +1684,9 @@ const functions = {
     await new Promise((r) => setTimeout(r, 300));
     // Yasal metin listesi (Edge Function legal, oturumsuz)
     if (name === 'legal?format=json') {
-      return { data: legalDocs().map(({ key, version, title, status, apps }) => ({ key, version, title, status, apps })), error: null };
+      let yeni = false; // tarayıcı deposunda '1' → kayıtta 30 gün kuralını taşıyan sözleşme sürümü (Aile bağı satırı)
+      try { yeni = localStorage.getItem('demo.sozlesme_v6') === '1'; } catch { /* yok say */ }
+      return { data: legalDocs().map(({ key, version, title, status, apps }) => ({ key, version: yeni && key === 'sozlesme-uzman' ? 'v6' : version, title, status, apps })), error: null };
     }
     // Davet e-postası (ortak invite-email): önizlemede e-posta gitmez, gönderilmiş sayılır
     if (name === 'invite-email') {
@@ -1683,7 +1749,8 @@ const storage = {
       return { data: { path }, error: null };
     },
     async createSignedUrl(path: string) {
-      const url = db.blobs[path];
+      if (cut('storage')) return { data: null, error: { message: 'Failed to fetch' } };
+      sync(); const url = db.blobs[path];
       return url ? { data: { signedUrl: url }, error: null } : { data: null, error: { message: 'Dosya bulunamadı' } };
     },
     async createSignedUrls(paths: string[]) {

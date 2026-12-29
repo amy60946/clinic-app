@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform } from 'react-native';
+import { Alert, View, Text, Pressable, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { reportExport } from '../../lib/access';
 import { colors, radius, glass } from '../../theme';
 import { ReadError, SmallButton } from '../../components/ui';
 import { buildTrend, type TSession, type Detail, type Tag } from '../../lib/trendCore';
@@ -59,7 +60,7 @@ export default function PrepView({ linkId, childId, child, session, sessions, ab
   const print = async () => {
     if (!p) return;
     setBusy(true);
-    try { track('report.print', { report: 'prep', view: 'u' }); await printReport(buildPrepDocument(p, `Seans öncesi hazırlık · ${child}`)); } finally { setBusy(false); }
+    try { if (!sample) await reportExport(linkId, 'print'); track('report.print', { report: 'prep', view: 'u' }); await printReport(buildPrepDocument(p, `Seans öncesi hazırlık · ${child}`)); } catch (e) { Alert.alert('Yazdırılamadı', errorText(e)); } finally { setBusy(false); }
   };
 
   if (err) return <Text style={st.small}>{err}</Text>;

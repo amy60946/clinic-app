@@ -5,6 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/dist-uzman"
+# Yeni adresler açılmadan ana dalın Cloudflare yayını ilerlemez: derleme durur, yayındaki sürüm kalır (ad geçişi)
+if [ "${WORKERS_CI:-}" = 1 ] && [ "${WORKERS_CI_BRANCH:-}" = main ]; then node "$ROOT/tools/ci/adres-kapisi.mjs" --alan; fi
 : "${EXPO_PUBLIC_SUPABASE_URL:?EXPO_PUBLIC_SUPABASE_URL derleme değişkeni yok}"
 : "${EXPO_PUBLIC_SUPABASE_KEY:?EXPO_PUBLIC_SUPABASE_KEY derleme değişkeni yok (publishable anahtar)}"
 # gizli anahtar asla web paketine girmez
@@ -22,12 +24,13 @@ export EXPO_PUBLIC_BUILD_DAY="$(TZ=Europe/Istanbul date +%Y%m%d)"   # hata kayd�
 # Arama motoru için: dil, açıklama ve tek adres (/?kayit, /?kod ve öteki adresler aynı sayfadır)
 node - "$OUT/index.html" <<'SAYFA'
 const fs = require('fs'), f = process.argv[2], s = fs.readFileSync(f, 'utf8');
-const ek = '<meta name="description" content="Moyo Mercek uzman paneline giriş. Ev programını, ailenin davranış kayıtlarını ve seansları tek yerden takip edin." />'
+const ek = '<meta name="description" content="Leikki Uzman paneline giriş. Ev programını, ailenin davranış kayıtlarını ve seansları tek yerden takip edin." />'
   + '<link rel="canonical" href="https://uzman.moyoapp.com.tr/" />';
 const y = s.replace('<html lang="en">', '<html lang="tr">').replace('</head>', ek + '</head>');
 if (!y.includes('<html lang="tr">') || !y.includes(ek)) { console.error('index.html beklenen biçimde değil: dil ya da açıklama eklenemedi'); process.exit(1); }
 fs.writeFileSync(f, y);
 SAYFA
+node "$(dirname "$0")/adres.mjs" "$OUT/index.html"   # src/lib/adresler.ts
 SB="${EXPO_PUBLIC_SUPABASE_URL%/}"; SBW="wss://${SB#https://}"
 cat > "$OUT/_headers" <<BASLIK
 /*

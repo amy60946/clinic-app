@@ -6,14 +6,14 @@
 - Google Analytics ve Meta pikseli şu an sitelerimizde yüklenmez. Kullanmaya başlarsak bu politikayı önce güncelleriz; yine yalnız onayınızla çalışırlar.
 - Siteye ilk girişinizde **Kabul et**, **Reddet** ya da **Ayarlar** seçebilirsiniz. Reddetmek de kabul etmek kadar kolaydır; reddederseniz sitenin bütün içeriği yine açıktır.
 - Seçiminizi her sayfanın altındaki **Çerez ayarları** bağlantısından istediğiniz an değiştirebilirsiniz.
-- Moyo uygulamalarında (Moyo Ebeveyn, Moyo Oyun, Moyo Mercek) analiz ya da reklam çerezi yoktur; bu politika yalnız tanıtım sitelerini anlatır.
+- Leikki uygulamalarında (Leikki Ebeveyn, Leikki Oyun, Leikki Uzman) analiz ya da reklam çerezi yoktur; bu politika yalnız tanıtım sitelerini anlatır.
 - Siteler yetişkinler (ebeveynler ve uzmanlar) içindir. Çocuğunuzun verisi bu sitelerde toplanmaz.
 
 ## 1. Kapsam ve veri sorumlusu
 
-1.1. Bu politika, İşleten ("biz"; Moyo'yu işleten gerçek kişi, kimlik ve adres bilgileri [Gizlilik Politikası](https://moyoapp.com.tr/yasal/gizlilik) 1. bölümde) tarafından yayımlanan tanıtım sitelerinde (**moyoapp.com.tr** ve alt sayfaları: Moyo Ebeveyn, Hakkımızda, Güvenlik ve gizlilik, Blog; ve **mercek.moyoapp.com.tr**) kullanılan çerezleri ve benzeri teknolojileri anlatır.
+1.1. Bu politika, İşleten ("biz"; Leikki'yi işleten gerçek kişi, kimlik ve adres bilgileri [Gizlilik Politikası](https://moyoapp.com.tr/yasal/gizlilik) 1. bölümde) tarafından yayımlanan tanıtım sitelerinde (**moyoapp.com.tr** ve alt sayfaları: Leikki Ebeveyn, Hakkımızda, Güvenlik ve gizlilik, Blog; ve **mercek.moyoapp.com.tr**) kullanılan çerezleri ve benzeri teknolojileri anlatır.
 
-1.2. Moyo Ebeveyn ve Moyo Mercek'in web sürümleri (ebeveyn.moyoapp.com.tr, uzman.moyoapp.com.tr) ve uygulamalar bu politikanın kapsamında değildir; onlar için Moyo Mercek ve Moyo Ebeveyn Web Çerez Politikası ve aydınlatma metinleri geçerlidir. Uzmanın gönderdiği aile davet sayfası çerez ve ölçüm kullanmaz.
+1.2. Leikki Ebeveyn ve Leikki Uzman'ın web sürümleri (ebeveyn.moyoapp.com.tr, uzman.moyoapp.com.tr) ve uygulamalar bu politikanın kapsamında değildir; onlar için Leikki Uzman ve Leikki Ebeveyn Web Çerez Politikası ve aydınlatma metinleri geçerlidir. Uzmanın gönderdiği aile davet sayfası çerez ve ölçüm kullanmaz.
 
 ## 2. Çerez nedir
 
@@ -36,7 +36,7 @@
 
 3.2. **Google Analytics** yalnız "Analiz" iznini verdiğinizde yüklenir. Google sinyalleri ve reklam kişiselleştirmesi kapalıdır; Google Analytics IP adresinizi saklamaz.
 
-3.3. **Meta pikseli** yalnız "Pazarlama" iznini verdiğinizde ve yalnız genel tanıtım sayfalarında (ana sayfalar, Moyo Ebeveyn sayfası, fiyat sayfası) yüklenir. Blog yazıları ve kurumsal sayfalarda çalışmaz.
+3.3. **Meta pikseli** yalnız "Pazarlama" iznini verdiğinizde ve yalnız genel tanıtım sayfalarında (ana sayfalar, Leikki Ebeveyn sayfası, fiyat sayfası) yüklenir. Blog yazıları ve kurumsal sayfalarda çalışmaz.
 
 3.4. Formlara yazdığınız bilgiler, e-posta adresiniz ya da çocuğunuza ait herhangi bir bilgi bu araçlara gönderilmez.
 

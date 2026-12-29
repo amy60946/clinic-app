@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Keyboard, Modal as RNModal, Platform, View, type ModalProps } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -35,7 +35,22 @@ export const useAndroidKeyboard = () => useContext(Height);
 
 // Pencerenin (RN Modal) içi ayrı bir Android penceresidir, yukarıdaki kısaltma oraya ulaşmaz; burada yeniden yapılır.
 // Uygulamada RN'nin Modal'ı yerine bu kullanılır.
-export function Modal({ children, ...props }: ModalProps) {
+// React Native'in Modal'ı her dokunuşu başlangıçta kendisi alır; içindeki sürükleme (PanResponder), dokunuşu baştan istemezse
+// boş yerden başlayan harekette hiç sorulmaz. Sürükleme dinleyen parça pencere içinde olduğunu buradan anlar.
+const InModal = createContext(false);
+export const useInModal = () => useContext(InModal);
+
+// Otomatik kilit açıkken true (LockGate). Telefonda sonra açılan pencere kilidin üstüne çıkar: kilitliyken açılmak isteyen pencere
+// (ör. bildirime dokununca açılan seans) kilit kalkınca görünür. Kilitten önce açılmış pencere kapanmaz, içindeki yazı kaybolmaz.
+export const UnderLock = createContext(false);
+
+export function Modal({ children: inner, ...given }: ModalProps) {
+  const wait = useContext(UnderLock) && Platform.OS !== 'web';
+  const wanted = given.visible !== false;
+  const shown = useRef(false);
+  shown.current = wanted && (shown.current || !wait);
+  const props = { ...given, visible: shown.current };
+  const children = <InModal.Provider value>{inner}</InModal.Provider>;
   const space = useAndroidKeyboard();
   // iOS'ta pencere, uygulamanın güvenli alan sağlayıcısının dışındadır: SafeAreaView ölçüyü yalnız bir kez, pencere yerleşmeden
   // okur ve tam ekran / saydam pencerede 0 bulur (başlık saatin altına, alttaki düğme ana ekran çizgisine girer). Kendi sağlayıcısı ölçer.

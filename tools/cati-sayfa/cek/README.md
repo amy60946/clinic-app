@@ -22,18 +22,18 @@ bash preview/build.sh && node tools/cati-sayfa/cek/mercek.js            # hepsi;
 ## 24 Kasım 2026: ebeveyn eğitimi kapalı (ortak `akislar.md` 27.4)
 
 - Eğitim ekranları çıktı (`moyo-uzman-sade`, `moyo-egitim`, `mercek-egitim*`, `c-mercek-egitim`). Mercek çekimlerinde danışan Ev Rutinleri'yle açılır, menü Planla / Takip.
-- `moyo-uzman-oneri` (çatı 5. kart ve Moyo Ebeveyn 5. adım): Uzmanım'da tek randevu (seans ücretiyle) ve uzmanın rutin önerisi. `moyo.json`:
+- `moyo-uzman-oneri` (çatı 5. kart ve Leikki Ebeveyn 5. adım): Uzmanım'da tek randevu (seans ücretiyle) ve uzmanın rutin önerisi. `moyo.json`:
   `"keep": "rutin"` yalnız rutin paketini geri koyar ("coin" yazan tek adım kartı görünmez), `"sessions": {"keep": ["demo-ses-3"], "fee": 1200}`,
   `hideBlock` "Bugün yapılacaklar" ve "Randevu al" satırını gizler. Telefon sürümü `CEK_H=700 CEK_EK=-m CEK_GEN=820`.
-- `mercek.js e-nz-uzman`: Moyo Ebeveyn sayfasının "Neden Moyo" uzman paneli (780 × 1688); çıktıda "Yatağını topla" satırının yeri yazılır, `yap_m.py` `NZ['uzman']['cikma']`.
+- `mercek.js e-nz-uzman`: Leikki Ebeveyn sayfasının "Neden Leikki" uzman paneli (780 × 1688); çıktıda "Yatağını topla" satırının yeri yazılır, `yap_m.py` `NZ['uzman']['cikma']`.
 - **8 Aralık 2026 (yeni görünüm):** Mercek çekimlerinde danışan "Mira", web'de sol yan panel; `mercek.js` `kirp()` 2x çekimden kırpıp tam ölçüye küçültür, `kart()` beyaz kartı bulur.
   `c-davranis` artık hedef davranış kartı (ad, stratejiler, Dönemler), `k-uzman`/`k-uzman-dar` olay tablosunun ilk iki satırı; README'deki eski kırpım koordinatları geçersiz.
   `e-nz-uzman` "Rutin dışı adımlar" kartı açılır, "Yatağını topla" satırı yaklaşık (492, 62).
-  Moyo: `moyo-prep.js` (parent-app `store/capture/prep.js` kopyası, depo anahtarını tarayıcıdan bulur); `moyo.json` yeni alanlar `gen` (çıktı genişliği),
+  Leikki: `moyo-prep.js` (parent-app `store/capture/prep.js` kopyası, depo anahtarını tarayıcıdan bulur); `moyo.json` yeni alanlar `gen` (çıktı genişliği),
   `bekleyen` (bugünkü bekleyen adım), `sessions.add` (yarın planlı randevu), `olc` (satırların yerini "YER" satırı olarak yazar; `yap_m.py` değerleri için).
-  `kirp.py`: `k-ebeveyn` ve `k-h-ebeveyn` Moyo çekimlerinin üst kısmından.
+  `kirp.py`: `k-ebeveyn` ve `k-h-ebeveyn` Leikki çekimlerinin üst kısmından.
 
 ## 10 Aralık 2026: Uzmanım ekranı randevusuz
 
-- `moyo-uzman-oneri` (çatı döngüsünün 5. kartı ve Moyo Ebeveyn 6. adımı): kullanıcı isteğiyle randevu, ücret ve "Randevu al" yok; üstte "Bugün yapılacaklar" (davranış bildirme satırları), altında uzmanın rutin önerisi. `moyo.json`: `noSessions: true`, `hideBlock` yalnız `"Randevular|Randevu al"` (deneme veritabanı boş randevu bölümünü yine çizdiği için; gerçek üründe randevusu olmayan ailede bölüm çıkmaz), `mScroll` 14. Yukarıdaki 24 Kasım notunun `sessions`, ücret ve "Bugün yapılacaklar"ı gizleme kısmı tarihçedir.
-- Uzmanım › Bugün yapılacaklar hedef davranışları adıyla listelemez (`ClinicianScreen.tsx`); adların görünmesi Moyo uygulamasında değişiklik ister.
+- `moyo-uzman-oneri` (çatı döngüsünün 5. kartı ve Leikki Ebeveyn 6. adımı): kullanıcı isteğiyle randevu, ücret ve "Randevu al" yok; üstte "Bugün yapılacaklar" (davranış bildirme satırları), altında uzmanın rutin önerisi. `moyo.json`: `noSessions: true`, `hideBlock` yalnız `"Randevular|Randevu al"` (deneme veritabanı boş randevu bölümünü yine çizdiği için; gerçek üründe randevusu olmayan ailede bölüm çıkmaz), `mScroll` 14. Yukarıdaki 24 Kasım notunun `sessions`, ücret ve "Bugün yapılacaklar"ı gizleme kısmı tarihçedir.
+- Uzmanım › Bugün yapılacaklar hedef davranışları adıyla listelemez (`ClinicianScreen.tsx`); adların görünmesi Leikki uygulamasında değişiklik ister.

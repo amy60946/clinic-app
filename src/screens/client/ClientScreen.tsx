@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView, Alert, StyleSheet, ActivityIndicator
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
+import { openFile } from '../../lib/access';
 import { colors, radius, shadow, glass, pageBg } from '../../theme';
 import { MenuButton, useShell } from '../../lib/shell';
 import { Notice, Segmented, IconButton } from '../../components/ui';
@@ -204,6 +205,8 @@ export default function ClientScreen({
   // Önce eldeki veri, arkada yenileme ("Moyo Mercek: G2"): daha önce açılmış danışan beklemeden görünür (yalnız bellekte;
   // lib/clientCache.ts). Örnek aile sunucuya gitmez. Rapor kaynağı (konular, Ev Rutinleri, Rapor) danışan verisini beklemeden
   // aynı anda istenir.
+  // Erişim kaydı: dosyanın açıldığı, ayrıntı okunmadan önce sunucuya bildirilir (lib/access.ts)
+  useEffect(() => { if (!sample) openFile(client.link_id, true).catch(() => { /* okuma yeniden dener ve hatayı gösterir */ }); }, [client.link_id, sample]);
   const cached = useCached<ClientData>(sample ? null : clientKey(client.link_id, today), () => loadClientFor(client.child_id, today));
   useEffect(() => { if (!sample) prefetchTrendSource(client.link_id, client.child_id, today); }, [client.link_id, client.child_id, today, sample]);
   // Kayıtsız haftalar rapor kaynağından gelir (olaylar ve durum izi yalnız orada): ilerleme notu, seans hazırlığı ve öneriler de

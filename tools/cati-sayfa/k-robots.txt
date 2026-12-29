@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://moyoapp.com.tr/sitemap.xml
+Sitemap: https://mercek.moyoapp.com.tr/sitemap.xml

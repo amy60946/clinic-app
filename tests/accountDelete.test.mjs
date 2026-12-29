@@ -82,3 +82,15 @@ test('sunucu yeni giriş isterse (recent_login_required) şifre yeniden sorulur;
   assert.equal(isRecentLoginRequired(new Error('recent_login_required')), false);
   assert.equal(isRecentLoginRequired(null), false);
 });
+
+test('ikinci doğrulaması olan hesap: kod girilmeden ya da yanlış kodla silme çağrılmaz', async () => {
+  let silindi = 0;
+  const d = (second, remove = async () => { silindi += 1; }) => ({ signIn: async () => null, remove, second });
+  const kod = Object.assign(new Error('kod'), { hint: 'mfa_required' }), yanlis = new Error('yanlış');
+  assert.deepEqual(await deleteWithPassword('12345678', d(async () => { throw kod; })), { kind: 'need_code' });
+  assert.deepEqual(await deleteWithPassword('12345678', d(async () => { throw yanlis; })), { kind: 'code_error', error: yanlis });
+  assert.equal(silindi, 0);
+  assert.deepEqual(await deleteWithPassword('12345678', d(async () => {}, async () => { throw kod; })), { kind: 'need_code' }, 'sunucu ipucu da kodu açar');
+  assert.deepEqual(await deleteWithPassword('12345678', d(async () => {})), { kind: 'deleted' });
+  assert.equal(silindi, 1);
+});

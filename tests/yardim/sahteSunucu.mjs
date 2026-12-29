@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
 const stub = (code) => ({ shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(code)}` });
-const STUBS = { supabase: 'export const supabase = globalThis.__sahte;', track: 'export const track = () => {};', theme: 'export const colors = new Proxy({}, { get: () => "" });' };
+const STUBS = { access: 'export const knowLinks = () => {}, openFile = async () => {}, openChild = async () => {};', supabase: 'export const supabase = globalThis.__sahte;', track: 'export const track = () => {};', theme: 'export const colors = new Proxy({}, { get: () => "" });' };
 registerHooks({
   resolve(spec, ctx, next) {
     const name = spec.match(/^\.{1,2}\/(?:.*\/)?([a-zA-Z]+)$/)?.[1];

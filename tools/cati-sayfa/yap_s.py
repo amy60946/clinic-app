@@ -64,6 +64,7 @@ open('sozluk.html', 'w', encoding='utf-8').write(
     bas('b-yazi', Z['title'], Z['aciklama'], kan, Z['og_baslik'], Z['og_aciklama'], ek=ld_yaz(ld) + ld_yaz(kirinti([(Z['etiket'], kan)]))) + f'''<main id="icerik">
   {acilis(Z)}
   <div class="ic b-olcu b-govde">
+    <h2>Terimler</h2>
     <nav class="b-harfler" aria-label="Terimler">{"".join(f'<a href="#{k}">{e(ad)}</a>' for k, ad, _, _, _ in T)}</nav>
     <dl>{"".join(f'<div class="b-terim" id="{k}"><dt>{e(ad)}</dt><dd>{e(tanim)}</dd><dd class="b-ornek">Örnek: {e(o)}</dd><dd><a href="blog-{s}.html">{e(BASLIK[s])}</a></dd></div>' for k, ad, tanim, o, s in T)}</dl>
     <p class="b-not">{e(B["sayfa"]["bilgi"])} {e(B["sayfa"]["kapanis"])}</p>

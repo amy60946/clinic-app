@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useEventListener } from 'expo';
 import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-audio';
+import { holdLock } from '../lib/lock';
 import { colors, radius, glass } from '../theme';
 import { abcAudioUrl } from '../lib/clinic';
 import { track } from '../lib/track';
@@ -16,13 +18,30 @@ const mmss = (ms: number) => {
 export default function AbcVoice({ path, durationMs, compact }: { path: string; durationMs?: number | null; compact?: boolean }) {
   const [uri, setUri] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [turn, setTurn] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setUri(null); setError(false);
     abcAudioUrl(path).then((u) => { if (alive) setUri(u); }).catch(() => { if (alive) setError(true); });
     return () => { alive = false; };
-  }, [path]);
+  }, [path, turn]);
 
+  // Bağlantı alınamadı ya da alındı ama dosya çalınamıyor (silinmiş, ağ yok, bağlantının bir saati dolmuş): düğme sessizce boşa basılmaz
+  if (error) {
+    return (
+      <View style={styles.err} accessibilityLiveRegion="polite">
+        <Text style={styles.errText}>{compact ? 'Ses kaydı açılamadı.' : 'Ses kaydı açılamadı (paylaşım bitmiş ya da kayıt silinmiş olabilir).'}</Text>
+        <Pressable onPress={() => setTurn((n) => n + 1)} hitSlop={10} accessibilityRole="button"><Text style={styles.again}>Yeniden dene</Text></Pressable>
+      </View>
+    );
+  }
+
+  // Her deneme yeni oynatıcıdır: öncekinin hatası yenisine taşınmaz
+  return <Player key={`${turn}|${uri ?? ''}`} uri={uri} durationMs={durationMs} compact={compact} onFail={() => setError(true)} />;
+}
+
+function Player({ uri, durationMs, compact, onFail }: { uri: string | null; durationMs?: number | null; compact?: boolean; onFail: () => void }) {
   const player = useAudioPlayer(uri ? { uri } : null);
   const status = useAudioPlayerStatus(player);
 
@@ -33,9 +52,10 @@ export default function AbcVoice({ path, durationMs, compact }: { path: string; 
     }
   }, [status.didJustFinish, player]);
 
-  if (error) {
-    return <Text style={styles.err}>{compact ? 'Ses kaydı açılamadı.' : 'Ses kaydı açılamadı (paylaşım bitmiş ya da kayıt silinmiş olabilir).'}</Text>;
-  }
+  useEffect(() => (status.playing ? holdLock() : undefined), [status.playing]);   // dinlerken otomatik kilit çalışmaz
+
+  // Olay doğrudan dinlenir: Android hatanın hemen ardından hatasız bir durum daha yolluyor, `status.error` ekrana hiç yansımıyor
+  useEventListener(player, 'playbackStatusUpdate', (s) => { if (uri && s.error) onFail(); });
 
   const total = status.duration > 0 ? status.duration * 1000 : durationMs ?? 0;
   const pos = status.currentTime * 1000;
@@ -83,7 +103,9 @@ const styles = StyleSheet.create({
   track: { height: 4, borderRadius: 2, backgroundColor: colors.faint },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.ink },
   time: { fontSize: 12, color: colors.text, fontVariant: ['tabular-nums'] },
-  err: { fontSize: 12, color: colors.muted, marginTop: 4 },
+  err: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 2, marginTop: 4 },
+  errText: { fontSize: 12, color: colors.muted, flexShrink: 1 },
+  again: { fontSize: 12, fontWeight: '700', color: colors.ink },
   compact: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.inset, borderRadius: radius.pill, paddingVertical: 3, paddingLeft: 3, paddingRight: 10 },
   btnSmall: { width: 26, height: 26, borderRadius: 13, ...glass.ink, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });

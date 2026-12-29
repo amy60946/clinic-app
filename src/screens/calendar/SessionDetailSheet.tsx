@@ -113,7 +113,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
     loadOpenRequests([session.id]).then((l) => { setRequest(l[0] ?? null); setRequestLost(false); }).catch(() => setRequestLost(true));
   }, [session.id, session.status]);
   useEffect(() => { loadRequest(); }, [loadRequest]);
-  const afterAnswer = (action: RequestAction, conflicts: Conflict[]) => {
+  const afterAnswer = (action: RequestAction, conflicts: Conflict[], outside: boolean) => {
     onChangedRef.current();
     if (action === 'keep') {
       setRequest(null);
@@ -121,7 +121,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
       return;
     }
     const msg = action === 'cancel' ? 'Seans iptal edildi; aileye bildirildi.'
-      : `Seans taşındı; aileye bildirildi.${conflicts.length ? ' Bu saatte başka bir seansla çakışma var, takvimde kontrol et.' : ''}`;
+      : `${outside ? 'Bu saat ailenin seçtiği zamanın dışında: yeni saat aileye gitti, yanıtını bekliyor.' : 'Seans taşındı; aileye bildirildi.'}${conflicts.length ? ' Bu saatte başka bir seansla çakışma var, takvimde kontrol et.' : ''}`;
     Alert.alert(action === 'cancel' ? 'İptal edildi' : 'Saat güncellendi', msg);
     leave(onClose);
   };
@@ -132,7 +132,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
       track('session.family_note', { notified: r.notified });
       savedAny.current = true; setSaved(true);
       setFamilyNoteSent(r.saved ? { text: familyNote.trim(), at: new Date().toISOString() } : null);
-      Alert.alert(r.saved ? 'Aileye gönderildi' : 'Not kaldırıldı', r.saved ? (r.notified ? 'Ebeveyn Moyo\'da bildirim alır.' : 'Not güncellendi. Yeni bildirim gitmedi (aynı seans için 10 dakikada bir bildirim gider).') : 'Aile artık bu notu görmez.');
+      Alert.alert(r.saved ? 'Aileye gönderildi' : 'Not kaldırıldı', r.saved ? (r.notified ? 'Ebeveyn Leikki\'de bildirim alır.' : 'Not güncellendi. Yeni bildirim gitmedi (aynı seans için 10 dakikada bir bildirim gider).') : 'Aile artık bu notu görmez.');
     } catch (e) {
       Alert.alert('Gönderilemedi', errorText(e));
     } finally {
@@ -272,11 +272,11 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
         <SheetHeader title={clientName} sub={`${sessionWhen(session)} · ${KIND_LABEL[session.kind]} · ${MODE_LABEL[session.mode]}${who && who.id !== me.id ? ` · ${who.name}` : ''}${feeText(session.fee) ? ` · ${feeText(session.fee)}` : ''}`}
           onClose={close}
           right={<View style={[s.row, { alignSelf: 'center', gap: 4 }]}>
-            {(status === 'planned' || !!client || canDelete(status, !!record || saved)) && (
+            {(status === 'planned' || !!client || canDelete(status, !!record || saved, session.starts_at, now)) && (
               <IconButton name="ellipsis-horizontal" label="Seans işlemleri" onPress={(e) => openMenu({ title: 'Seans', items: [
                 ...(status === 'planned' ? [{ label: 'Düzelt', icon: 'create-outline' as const, onPress: () => leave(() => onEdit(session)) }] : []),
                 ...(client ? [{ label: 'Danışanı aç', icon: 'person-outline' as const, onPress: () => openClient('summary') }] : []),
-                ...(canDelete(status, !!record || saved) ? [{ label: 'Sil', icon: 'trash-outline' as const, destructive: true, onPress: remove }] : []),
+                ...(canDelete(status, !!record || saved, session.starts_at, now) ? [{ label: 'Sil', icon: 'trash-outline' as const, destructive: true, onPress: remove }] : []),
               ] }, e)} />
             )}
           </View>} />
@@ -359,7 +359,7 @@ function Body({ session, client, me, team, onClose, onChanged, onEdit, onOpenCli
                       </View>
                       {session.visible_to_family ? (
                         <>
-                          <Text style={s.small}>Seanstan sonra aileye kısa bir not bırak; ebeveyn Moyo › Uzmanım › Randevular'da okur.</Text>
+                          <Text style={s.small}>Seanstan sonra aileye kısa bir not bırak; ebeveyn Leikki › Uzmanım › Randevular'da okur.</Text>
                           <TextInput value={familyNote} onChangeText={setFamilyNote} multiline maxLength={1000} placeholder="Ör. Bu hafta akşam rutininde zamanlayıcıyı deneyelim."
                             placeholderTextColor={colors.muted} accessibilityLabel="Aileye not"
                             style={[s.input, { minHeight: 84, textAlignVertical: 'top' }]} />
