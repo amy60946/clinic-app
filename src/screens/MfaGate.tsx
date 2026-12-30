@@ -64,7 +64,7 @@ export default function MfaGate({ mode = 'panel', children }: { mode?: 'panel' |
       )}
       {covered && !(opened && gate === 'wait') && (
         gate === 'wait' ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', ...pageBg }}><ActivityIndicator color={colors.ink} /></View>
-          : gate === 'code' ? <MfaCodeScreen reset={mode === 'password'} onDone={look} />
+          : gate === 'code' ? <MfaCodeScreen onDone={look} />
               : (
                 <Layout title="Bağlantı kurulamadı" subtitle="Hesabının güvenlik durumu okunamadı. İnternet bağlantını kontrol edip yeniden dene.">
                   <Cta label="Tekrar dene" onPress={retry} />

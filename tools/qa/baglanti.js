@@ -44,7 +44,7 @@ const ok = (i, ad, ek = '') => { if (!i) kotu++; console.log(`${i ? '✓' : '✖
   await p.evaluate(() => {
     const K = 'pofi-onizleme-v4', db = JSON.parse(localStorage.getItem(K)), once = Date.now() - 20 * 60e3;
     db.sessions.clinic.user.last_sign_in_at = new Date(once).toISOString(); localStorage.setItem(K, JSON.stringify(db));
-    localStorage.setItem('clinic.lock.last.v1.demo-clinician', String(once));
+    localStorage.setItem('clinic.lock.last.v1.demo-clinician', String(once)); localStorage.setItem('clinic.lock.on.v1', '1');
   });
   await ag(null); await p.getByText('Tekrar dene').click();
   ok(await bekle(/kilitli/i, 8000) >= 0 && !(await p.getByText('Sessiz kalanlar').isVisible().catch(() => false)), 'oturum gelince kilit ekranı', (await metin()).slice(0, 200));

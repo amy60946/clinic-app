@@ -5,13 +5,11 @@ import * as Clipboard from 'expo-clipboard';
 import { SvgXml } from 'react-native-svg';
 import { ADRES } from '../lib/adresler';
 import { useAuth } from '../lib/auth';
-import { supabase } from '../lib/supabase';
-import { mfaErrorText, newRecoveryCodes, startTotp, useRecoveryCode, verifyCode, type NewTotp } from '../lib/mfa';
-import { cleanCode, cleanRecovery } from '../lib/mfaCore';
+import { mfaErrorText, startTotp, verifyCode, type NewTotp } from '../lib/mfa';
+import { cleanCode } from '../lib/mfaCore';
 import { useLive } from '../lib/useLive';
 import { track } from '../lib/track';
-import { colors, glass } from '../theme';
-import BottomSheet from '../components/BottomSheet';
+import { colors } from '../theme';
 import { Cta, Input, LinkText, Notice, Second } from '../components/ui';
 import { Layout } from './AuthScreens';
 
@@ -42,44 +40,27 @@ export function CodeForm({ label, run }: { label: string; run: (code: string) =>
   );
 }
 
-export function MfaCodeScreen({ onDone, reset }: { onDone: () => void; reset?: boolean }) {
+export function MfaCodeScreen({ onDone }: { onDone: () => void }) {
   const { signOut } = useAuth();
-  const [recover, setRecover] = useState(false);
-  if (recover) return <RecoverScreen onBack={() => setRecover(false)} reset={reset} />;
+  const [lost, setLost] = useState(false);
+  if (lost) return <LostScreen onBack={() => setLost(false)} />;
   return (
     <Layout title="Doğrulama kodu" subtitle="Doğrulama uygulamandaki 6 haneli kodu yaz." onBack={signOut}>
       <CodeForm label="Devam et" run={async (c) => { await verifyCode(c); track('mfa.code'); onDone(); }} />
-      <LinkText onPress={() => setRecover(true)}>Doğrulama uygulamama erişemiyorum</LinkText>
+      <LinkText onPress={() => setLost(true)}>Doğrulama uygulamama erişemiyorum</LinkText>
     </Layout>
   );
 }
 
-function RecoverScreen({ onBack, reset }: { onBack: () => void; reset?: boolean }) {
-  const [code, setCode, codeNow] = useLive('');
-  const [busy, setBusy, busyNow] = useLive(false);
-  const [note, setNote] = useState('');
-  const submit = async () => {
-    if (busyNow()) return;
-    const c = cleanRecovery(codeNow());
-    if (c.length < 10) return setNote('Kurtarma kodu 10 karakterdir.');
-    setBusy(true); setNote('');
-    try {
-      await useRecoveryCode(c);
-      track('mfa.recover');
-      Alert.alert('Eski doğrulaman kaldırıldı', reset
-        ? 'Şifreni yenilemek için yeni bir bağlantı iste. Girişte yeni doğrulamanı kurarsın.'
-        : "Şifrenle yeniden gir. İstersen Hesap › Güvenlik'ten yeniden aç.");
-      await supabase.auth.signOut({ scope: 'local' });
-    } catch (e) { setNote(mfaErrorText(e)); } finally { setBusy(false); }
-  };
+// Kurtarma kodu yok (Oguz, 30 Aralık 2026): telefonunu kaybeden desteğe yazar, kimliği doğrulanınca panelden kapatılır
+export const LOST_MAIL = `destek@${ADRES.eposta}`;
+function LostScreen({ onBack }: { onBack: () => void }) {
   return (
-    <Layout title="Kurtarma kodu" onBack={onBack}
-      subtitle="Kurtarma kodlarından birini yaz. İki adımlı doğrulama kapanır ve bütün cihazlardan çıkış yapılır; şifrenle yeniden girersin.">
-      <Input value={code} onChangeText={(t) => { setCode(t); setNote(''); }} placeholder="Kurtarma kodu" autoCapitalize="characters" autoCorrect={false}
-        autoComplete="off" onSubmitEditing={submit} returnKeyType="done" testID="mfa-recovery" />
-      {!!note && <Notice icon="alert-circle-outline" text={note} />}
-      <Cta label="Kodu kullan" onPress={submit} busy={busy} />
-      <Text style={styles.small}>{`Kurtarma kodun yoksa destek@${ADRES.eposta} adresine kayıtlı e-postandan yaz. Kimliğini doğruladıktan sonra yardımcı oluruz.`}</Text>
+    <Layout title="Uygulamana erişemiyor musun?" onBack={onBack}
+      subtitle={`${LOST_MAIL} adresine kayıtlı e-postandan yaz. Kimliğini doğruladıktan sonra yardımcı oluruz.`}>
+      <Text style={styles.small}>Başka bir cihazına da doğrulama uygulaması eklediysen oradaki kodla girebilirsin.</Text>
+      <Cta label="E-posta yaz" onPress={() => { track('mfa.lost');
+        Linking.openURL(`mailto:${LOST_MAIL}?subject=${encodeURIComponent('Doğrulama uygulamama erişemiyorum')}`).catch(() => Alert.alert('E-posta uygulaması açılamadı', `${LOST_MAIL} adresine yazabilirsin.`)); }} />
     </Layout>
   );
 }
@@ -116,50 +97,9 @@ export function TotpSetup({ onDone }: { onDone: () => Promise<void> | void }) {
   );
 }
 
-// Kodlar yalnız bir kez görünür: kendi penceresinde durur, "Kaydettim" denmeden hiçbir yoldan kapanmaz
-export function RecoveryCodes({ onDone }: { onDone: () => void }) {
-  const [codes, setCodes] = useState<string[] | null>(null);
-  const [note, setNote] = useState('');
-  const [none, setNone] = useState(false);   // bu hesapta kurtarma kodu yok (sunucu ipucu admin_account): yeniden denemek işe yaramaz
-  const load = useCallback(async () => {
-    setNote('');
-    try { setCodes(await newRecoveryCodes()); } catch (e) { setNone((e as { hint?: string } | null)?.hint === 'admin_account'); setNote(mfaErrorText(e)); }
-  }, []);
-  useEffect(() => { load(); }, [load]);
-  const hold = () => {
-    if (note) return false;
-    if (codes) Alert.alert('Kodlarını kaydettin mi?', 'Bu pencere kapanınca kodlar bir daha gösterilmez.', [
-      { text: 'Kodlara dön', style: 'cancel' }, { text: 'Kaydettim', onPress: onDone },
-    ]);
-    return true;
-  };
-  return (
-    <BottomSheet title="Kurtarma kodları" onClose={onDone} holdClose={hold} testID="mfa-codes">
-      <Text style={styles.small}>Telefonunu kaybedersen bu kodlardan biriyle girersin. Her kod bir kez kullanılır.</Text>
-      {codes ? (
-        <>
-          <View style={styles.codes}>
-            {codes.map((c) => <Text key={c} style={styles.code} selectable>{c}</Text>)}
-          </View>
-          <Text style={styles.small}>Telefonundan ayrı, güvenli bir yerde sakla. Bu pencere kapanınca bir daha gösterilmez.</Text>
-          <Second label="Kopyala" onPress={() => { Clipboard.setStringAsync(codes.join('\n')).then(() => Alert.alert('Kopyalandı')); }} />
-          <Cta label="Kaydettim" onPress={onDone} />
-        </>
-      ) : note ? (
-        <>
-          <Notice icon="alert-circle-outline" text={note} />
-          {none ? <Cta label="Tamam" onPress={onDone} /> : <><Cta label="Tekrar dene" onPress={load} /><LinkText onPress={onDone}>Şimdilik geç, sonra al</LinkText></>}
-        </>
-      ) : <Cta label="Hazırlanıyor" onPress={() => {}} busy />}
-    </BottomSheet>
-  );
-}
-
 const styles = StyleSheet.create({
   small: { fontSize: 14, lineHeight: 20, color: colors.muted },
   step: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 8 },
   // Kare kod koyu görünümde de beyaz zeminde: okuyucular ters renkte okuyamayabilir
   qr: { alignSelf: 'center', backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12 },
-  codes: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.inset, borderRadius: 16, padding: 12 },
-  code: { width: '50%', textAlign: 'center', paddingVertical: 8, fontSize: 16, color: colors.text, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }) },
 });

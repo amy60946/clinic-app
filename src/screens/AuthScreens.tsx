@@ -60,11 +60,11 @@ export function Layout({ title, subtitle, onBack, children }: {
 
 function SocialButtons() {
   const { signInGoogle, signInApple, socialNote } = useAuth();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy, busyNow] = useLive(false);
   const on = useSocialOn();
   if (!on.google) return null;
   const press = async (apple: boolean) => {
-    if (busy) return;
+    if (busyNow()) return;   // Apple düğmesi ile zemini aynı dokunuşta ikisi birden haber verebilir
     setBusy(true);
     try {
       await (apple ? signInApple() : signInGoogle());

@@ -1,4 +1,4 @@
-// Uzman güvenliği uçtan uca, önizlemede: ikinci adım, kurtarma, otomatik kilit, erişim kaydı ve sunucu güncellemesi yokken eski akış.
+// Uzman güvenliği uçtan uca, önizlemede: ikinci adım, uygulamasına erişemeyen uzman, otomatik kilit, erişim kaydı ve sunucu güncellemesi yokken eski akış.
 //   bash preview/build.sh && node tools/qa/guvenlik.js [senaryo …]     W=393 dar ekran, OUT=<klasör> görüntü
 const { chromium } = require('playwright'), path = require('path');
 const URL_ = 'file://' + path.join(__dirname, '../../preview/out/clinic.html');
@@ -14,7 +14,7 @@ const S = {
     await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('İki adımlı doğrulama'); await h.var('Kapalı'); await h.foto('kapali');
     await h.bas('Aç'); await h.bekle(500); await h.foto('kurulum');
     await h.kod('111111', 'Doğrula'); await h.var(/Kod doğru değil/); await h.foto('yanlis');
-    await h.kod('123456', 'Doğrula'); await h.var('Kaydettim'); await h.foto('kodlar'); await h.p.keyboard.press('Escape'); await h.bekle(400); await h.var('Kodlarını kaydettin mi?'); await h.foto('kodlar-soru'); await h.bas('Kodlara dön'); await h.bekle(400); await h.var('Kopyala'); await h.bas('Kaydettim'); await h.var('Açık'); await h.foto('ayar');
+    await h.kod('123456', 'Doğrula'); await h.var('Açık'); await h.foto('ayar');
     await h.p.reload(); await h.bekle(2500); await h.var('Danışanlar'); await h.yok('Doğrulama kodu');   // açık kalan oturumda yeniden sorulmaz
     await h.hesap(); await h.bas('Çıkış yap'); const son = h.p.getByText('Çıkış yap', { exact: true }).filter({ visible: true }).last(); if (await son.count()) await son.click(); await h.bekle(600);
     await h.p.evaluate(() => { window.__apiLog = []; });
@@ -25,10 +25,8 @@ const S = {
     await h.bas('İki adımlı doğrulamayı kapat'); await h.var('İki adımlı doğrulama kapansın mı?'); await h.bas('Kapat'); await h.var('Kapalı');
   },
   async kurtarma(h) {
-    await h.ikinci(); await h.gir(); await h.var('Doğrulama kodu'); await h.foto('kod'); await h.bas('Doğrulama uygulamama erişemiyorum'); await h.foto('kurtarma');
-    await h.p.getByTestId('mfa-recovery').fill('yanlis-kod1'); await h.bas('Kodu kullan'); await h.var('Kurtarma kodu geçersiz');
-    await h.p.getByTestId('mfa-recovery').fill('dene2-kodum'); await h.bas('Kodu kullan'); await h.var('Eski doğrulaman kaldırıldı'); await h.bas('Tamam'); await h.var('Uzman girişi');
-    await h.gir(); await h.var('Danışanlar'); await h.yok('Doğrulama kodu');
+    await h.ikinci(); await h.gir(); await h.var('Doğrulama kodu'); await h.foto('kod'); await h.bas('Doğrulama uygulamama erişemiyorum'); await h.var(/adresine kayıtlı e-postandan yaz/); await h.var('E-posta yaz'); await h.yok('Kurtarma kodu'); await h.foto('erisemiyor');
+    await h.p.getByLabel('Geri').filter({ visible: true }).first().click(); await h.kod('123456', 'Devam et'); await h.var('Danışanlar');
   },
   async kilit(h) {
     await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.var('Danışanlar');
@@ -39,11 +37,10 @@ const S = {
     await h.p.keyboard.press('Escape'); await h.p.mouse.click(20, 20); await h.var('Leikki Uzman kilitli');
     await h.kod('000000', 'Kilidi aç'); await h.var(/Kod doğru değil/); await h.kod('123456', 'Kilidi aç'); await h.yok('Leikki Uzman kilitli');
     h.esit(await h.p.locator('textarea').filter({ visible: true }).first().inputValue(), 'yarım kalan deneme notu', 'yarım not duruyor');
-    await h.ileri(6); await h.var('Leikki Uzman kilitli'); await h.p.reload(); await h.bekle(2500); await h.var('Leikki Uzman kilitli');
-    // süre dolunca ağ yoksa içerik açılmaz, kilit kalır; ağ gelince yalnız bu cihazdan çıkılır
-    await h.p.evaluate(() => { window.__fail = ['signOut']; window.__apiLog = []; }); await h.ileri(60 * 13); await h.bekle(800); await h.var('Leikki Uzman kilitli'); await h.yok('Uzman girişi');
-    await h.p.evaluate(() => { window.__fail = []; }); await h.ileri(2); await h.bekle(800); await h.var('Uzman girişi');
-    h.esit(await h.p.evaluate(() => [...new Set(window.__apiLog.map((x) => x.signOut).filter(Boolean))].join()), 'local', 'öteki cihazların oturumu sürer');
+    await h.ileri(6); await h.var('Leikki Uzman kilitli'); await h.bekle(1200); await h.p.reload(); await h.bekle(2500); await h.var('Leikki Uzman kilitli');
+    // uzun aradan sonra da oturum kapanmaz, yalnız kilit
+    await h.p.evaluate(() => { window.__apiLog = []; }); await h.ileri(60 * 13); await h.bekle(500); await h.var('Leikki Uzman kilitli'); await h.yok('Uzman girişi');
+    h.esit(await h.p.evaluate(() => window.__apiLog.filter((x) => x.signOut).length), 0, 'kilit oturumu kapatmaz'); await h.kod('123456', 'Kilidi aç'); await h.yok('Leikki Uzman kilitli');
   },
   async silinen(h) {   // ailesi silinen danışandan kalan notlar: yalnız okunur, yazdırılır; Notlar'dan da döküm alınır
     await h.p.evaluate(() => localStorage.setItem('demo.silinen', '1')); await h.gir(); await h.var('Danışanlar');
@@ -76,7 +73,8 @@ const S = {
     await h.p.getByText(/^Diğer olaylar/).filter({ visible: true }).first().click(); await h.var(/^Ses kaydı açılamadı/); await h.var(/^Diğer olaylar/); await h.foto('ses');
   },
   async kapali(h) {   // genel bayrak kapalı: satır yok, kilit ayarı durur
-    await h.p.evaluate(() => localStorage.setItem('demo.guvenlik_kapali', '1')); await h.gir(); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('Bu cihazı başkaları da kullanıyor'); await h.yok('İki adımlı doğrulama');
+    await h.p.evaluate(() => localStorage.setItem('demo.guvenlik_kapali', '1')); await h.gir(); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('Otomatik kilit'); await h.yok('İki adımlı doğrulama');
+    h.esit(await h.p.getByRole('switch', { name: 'Otomatik kilit' }).isChecked(), false, "web'de kilit kapalı gelir"); await h.foto('kilit-kapali'); await h.ileri(30); await h.yok('Leikki Uzman kilitli');
   },
   async sifre(h) {   // doğrulaması olmayan uzman: kilit şifreyle açılır
     await h.gir(); await h.var('Danışanlar'); await h.ileri(6); await h.var('Devam etmek için şifreni yaz.'); await h.foto('sifre');
@@ -103,8 +101,10 @@ const S = {
   async ayar(h) {
     await h.ikinci(); await h.gir(); await h.kod('123456', 'Devam et'); await h.hesap(); await h.p.getByTestId('account-row-security').click(); await h.var('İki adımlı doğrulama');
     await h.yok('Kaldır'); await h.bas('Doğrulama uygulaması ekle'); await h.kod('123456', 'Doğrula'); await h.var(/Doğrulama uygulaması 2/); await h.var('Kaldır');
-    await h.p.getByRole('switch').click(); await h.var(/2 dakika/); await h.ileri(3); await h.var('Leikki Uzman kilitli'); await h.kod('123456', 'Kilidi aç'); await h.var(/2 dakika/);
-    await h.bas('Yeni kurtarma kodu al'); await h.bas('Yeni kod al'); await h.var('Kaydettim'); await h.bas('Kaydettim'); await h.var(/Kullanılmamış 8/);
+    await h.var('Telefonunu kaybedersen'); await h.yok('Bu cihazı başkaları da kullanıyor'); await h.yok('Yeni kurtarma kodu al');
+    const kilit = h.p.getByRole('switch', { name: 'Otomatik kilit' }); h.esit(await kilit.isChecked(), true, 'kilit açık görünür');
+    await kilit.click(); await h.ileri(30); await h.yok('Leikki Uzman kilitli');
+    await kilit.click(); await h.ileri(4); await h.yok('Leikki Uzman kilitli'); await h.ileri(2); await h.var('Leikki Uzman kilitli'); await h.kod('123456', 'Kilidi aç'); await h.var('Otomatik kilit');
   },
 };
 const MODE = { yanitsiz: '1', eski: null, silinen: null, kilit: '1', kurulum: '1', kurtarma: '1', ayar: '1', kapali: '1', sil: '1', sifre: 'lock', pencere: 'lock' };
@@ -113,7 +113,12 @@ const MODE = { yanitsiz: '1', eski: null, silinen: null, kilit: '1', kurulum: '1
   const calis = async (ad) => {
     const ctx = await b.newContext({ viewport: { width: W, height: 860 }, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
     await ctx.addInitScript(() => { window.__apiLog = []; });
-    const p = await ctx.newPage(); p.setDefaultTimeout(7000); await p.clock.install(); const hata = []; p.on('pageerror', (e) => hata.push(String(e).slice(0, 160)));
+    // Web'de kilit kapalı gelir; kilit senaryoları açık başlar. Ayarlar sayfadan önce yazılır: yenilemeden hemen önce yazılan, makine yoğunken kaybolabiliyor
+    await ctx.addInitScript(([m, kilit]) => {
+      if (m && localStorage.getItem('demo.guvenlik') === null) localStorage.setItem('demo.guvenlik', m);
+      if (kilit && localStorage.getItem('clinic.lock.on.v1') === null) localStorage.setItem('clinic.lock.on.v1', '1');
+    }, [MODE[ad], ad !== 'kapali']);
+    const p = await ctx.newPage(); p.setDefaultTimeout(20000); await p.clock.install(); const hata = []; p.on('pageerror', (e) => hata.push(String(e).slice(0, 160)));
     const de = (ok, m) => { n += 1; if (!ok) { sorun.push(`${ad}: ${m}`); } };
     const gor = (t) => (typeof t === 'string' ? p.getByText(t, { exact: true }) : p.getByText(t)).filter({ visible: true });
     const h = { p, bekle: (ms) => p.waitForTimeout(ms), esit: (a, c, m) => de(a === c, `${m} (${a})`),
@@ -124,13 +129,19 @@ const MODE = { yanitsiz: '1', eski: null, silinen: null, kilit: '1', kurulum: '1
       gir: async () => { const i = p.locator('input').filter({ visible: true }); await i.nth(0).fill('uzman@clinicapp.app'); await i.nth(1).fill('12345678'); await h.bas('Giriş yap'); await p.waitForTimeout(2300); },
       ileri: async (dk) => { await p.clock.fastForward(dk * 60_000); await p.waitForTimeout(700); },
       foto: async (x) => { if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/${x}-${W}.png` }); },
-      ikinci: () => p.evaluate((K) => { const db = JSON.parse(localStorage.getItem(K)); const u = db.users.find((x) => x.email === 'uzman@clinicapp.app'); u.factors = [{ id: 'f1', factor_type: 'totp', status: 'verified', created_at: new Date().toISOString() }]; u.recovery = ['DENE2-KODUM']; localStorage.setItem(K, JSON.stringify(db)); }, KEY).then(() => p.reload()).then(() => p.waitForTimeout(1500)),
+      ikinci: () => p.evaluate((K) => { const db = JSON.parse(localStorage.getItem(K)); const u = db.users.find((x) => x.email === 'uzman@clinicapp.app'); u.factors = [{ id: 'f1', factor_type: 'totp', status: 'verified', created_at: new Date().toISOString() }]; localStorage.setItem(K, JSON.stringify(db)); }, KEY).then(() => p.reload()).then(() => p.waitForTimeout(1500)),
       hesap: async () => { if (await gor('Hesabı sil').count()) return; if (W < 900) { await p.getByTestId('menu-button').filter({ visible: true }).first().click(); await p.waitForTimeout(700); await gor(/Dr\. Elif Kaya/).last().click(); } else await h.bas('Hesap'); await p.waitForTimeout(900); },
       danisan: async () => { if (await gor('Notlar').count()) return; await gor('Nazlı').last().click(); await p.waitForTimeout(1200); } };
     try {
       await p.goto(URL_); await p.waitForTimeout(1300);
-      await p.evaluate(([K, m]) => { localStorage.setItem('clinicapp.cookie-notice.v1', '1'); const db = JSON.parse(localStorage.getItem(K)); db.sessions = {}; localStorage.setItem(K, JSON.stringify(db)); if (m) localStorage.setItem('demo.guvenlik', m); for (const u of db.users) for (const f of ['onboarding', 'start.hidden', 'sample.hidden']) localStorage.setItem(`clinic.${f}.v1.${u.id}`, '1'); }, [KEY, MODE[ad]]);
-      await p.reload(); await p.waitForTimeout(1500); await S[ad](h);
+      await p.evaluate(([K]) => { localStorage.setItem('clinicapp.cookie-notice.v1', '1'); const db = JSON.parse(localStorage.getItem(K)); db.sessions = {}; localStorage.setItem(K, JSON.stringify(db)); for (const u of db.users) for (const f of ['onboarding', 'start.hidden', 'sample.hidden']) localStorage.setItem(`clinic.${f}.v1.${u.id}`, '1'); }, [KEY, MODE[ad]]);
+      // Kapanan sayfa bellekteki örnek oturumu geri yazabilir (makine yoğunken): giriş ekranı gelene dek yeniden boşaltılır
+      for (let k = 0; k < 4; k += 1) {
+        await p.reload(); await p.waitForTimeout(1500);
+        if (await p.locator('input').filter({ visible: true }).count()) break;
+        await p.evaluate((K) => { const db = JSON.parse(localStorage.getItem(K)); db.sessions = {}; localStorage.setItem(K, JSON.stringify(db)); }, KEY);
+      }
+      await S[ad](h);
     } catch (e) { sorun.push(`${ad}: ${String(e).split('\n').slice(0, 3).join(' ').slice(0, 260)}`); if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/HATA-${ad}-${W}.png` }).catch(() => {}); }
     if (hata.length) sorun.push(`${ad}: sayfa hatası ${hata[0]}`);
     await ctx.close();

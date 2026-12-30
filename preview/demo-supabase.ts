@@ -1111,12 +1111,6 @@ async function rpc(name: string, args: Row = {}): Promise<{ data: any; error: Er
     if (!mode) return { data: null, error: { message: `Could not find the function public.${name}`, code: 'PGRST202' } };
     const uzman = db.clinicians.some((c: Row) => c.id === uid), u = mfaUser() as Row | undefined, aal2 = sess()?.access_token === demoToken('aal2');
     if (name === 'account_mfa_state') return { data: { available: localStorage.getItem('demo.guvenlik_kapali') !== '1', enabled: (u?.factors ?? []).some((f: Row) => f.status === 'verified'), ok: aal2 || !uzman || !(u?.factors ?? []).some((f: Row) => f.status === 'verified'), aal2, recovery_left: (u?.recovery ?? []).length }, error: null };
-    if (name === 'account_mfa_recovery_create') { u!.recovery = Array.from({ length: 8 }, (_, i) => `DENE${i + 2}-KODUM`); save(); return { data: u!.recovery, error: null }; }
-    if (name === 'account_mfa_recover') {
-      const c = String(args.p_code).replace(/[^A-Z0-9]/g, '');
-      if (!(u?.recovery ?? []).some((x: string) => x.replace('-', '') === c)) return { data: null, error: { message: 'Kurtarma kodu geçersiz' } };
-      u!.factors = []; u!.recovery = []; save(); return { data: { ok: true }, error: null };
-    }
     ((window as any).__erisim ??= []).push({ name, ...args });
     return { data: name === 'clinic_child_open' ? new Date(Date.now() + 12 * 3600e3).toISOString() : null, error: null };
   }
