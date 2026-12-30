@@ -6,6 +6,8 @@ import { LinkText, Notice, Second } from '../components/ui';
 import { Toggle } from '../components/Toggle';
 import { listTotp, mfaErrorText, mfaState, removeTotp } from '../lib/mfa';
 import { verifiedTotp, type MfaState } from '../lib/mfaCore';
+import { hasPassword } from '../lib/accountKind';
+import { useAuth } from '../lib/auth';
 import { readShared, saveShared } from '../lib/lock';
 import { track } from '../lib/track';
 import { RecoveryCodes, TotpSetup } from './MfaScreens';
@@ -14,6 +16,7 @@ type Totp = { id: string; created_at?: string };
 const day = (t?: string) => (t ? new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
 export default function SecuritySection() {
+  const { session } = useAuth();
   const [state, setState] = useState<MfaState | null>(null);
   const [apps, setApps] = useState<Totp[]>([]);
   const [shared, setShared] = useState(false);
@@ -42,6 +45,9 @@ export default function SecuritySection() {
   const renew = () => Alert.alert('Yeni kurtarma kodları alınsın mı?', 'Eski kodların geçersiz olur.', [
     { text: 'Vazgeç', style: 'cancel' }, { text: 'Yeni kod al', onPress: () => setView('codes') },
   ]);
+  const web = Platform.OS === 'web';
+  // Cihazın kilidi kullanılmadığında kilidi açan yol (LockGate unlockWays ile aynı sıra)
+  const own = apps.length ? 'Doğrulama koduyla açılır.' : hasPassword(session?.user) ? 'Şifrenle açılır.' : 'Açmak için yeniden giriş yaparsın.';
   const share = async (on: boolean) => { setShared(on); await saveShared(on).catch(() => setShared(!on)); track('lock.shared', { on }); };
   return (
     <View style={styles.gap}>
@@ -75,13 +81,14 @@ export default function SecuritySection() {
       </View>
       )}
       <View style={styles.card}>
+        <Text style={styles.title}>Otomatik kilit</Text>
+        <Text style={styles.small}>{shared
+          ? `Leikki Uzman 2 dakika kullanılmayınca kilitlenir. ${own}${web ? '' : ' Yüz ve parmak izi kullanılmaz.'}`
+          : `Leikki Uzman 5 dakika kullanılmayınca kilitlenir. ${web ? own : 'Yüzün, parmak izin ya da cihazının şifresiyle açılır.'}`}</Text>
         <View style={styles.row}>
-          <Text style={[styles.title, { flex: 1 }]}>Bu cihazı başkaları da kullanıyor</Text>
+          <Text style={[styles.text, { flex: 1 }]}>Bu cihazı başkaları da kullanıyor</Text>
           <Toggle value={shared} onValueChange={share} accessibilityLabel="Bu cihazı başkaları da kullanıyor" />
         </View>
-        <Text style={styles.small}>{shared
-          ? `Leikki Uzman 2 dakika kullanılmayınca kilitlenir.${apps.length ? ' Yalnız doğrulama koduyla açılır.' : ''}`
-          : `Leikki Uzman 5 dakika kullanılmayınca kilitlenir.${Platform.OS === 'web' ? '' : ' Cihazının kilidiyle açılır.'}`}</Text>
       </View>
     </View>
   );
