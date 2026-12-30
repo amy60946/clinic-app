@@ -18,6 +18,10 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "tr",
+        "CFBundleLocalizations": [
+          "tr"
+        ],
+        "CFBundleAllowMixedLocalizations": false,
         "CFBundleName": "Leikki Uzman"
       },
       "privacyManifests": {
