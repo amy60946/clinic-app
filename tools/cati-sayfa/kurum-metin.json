@@ -1,0 +1,80 @@
+{
+  "_not": "Kurumlar için sayfası TASLAĞI (22 Aralık 2026; ortak sozlesme/kurumsal.md). Yayında değil: disa_aktar.py bu sayfayı almaz, sayfa noindex. Yayın kararı Oguz'un. İletişim yalnız e-posta bağlantısı; kişisel veri toplayan form yok. Sayı, kullanıcı yorumu, sonuç iddiası yok (hukuk/45).",
+  "title": "Moyo · Kurumlar için",
+  "aciklama": "Okullar, özel eğitim ve gelişim merkezleri ve işverenler için Moyo: yıllık kurum anlaşması, veli onayıyla paylaşım ve yalnız toplu özet.",
+  "og_baslik": "Moyo · Kurumlar için",
+  "og_aciklama": "Okullar, özel eğitim ve gelişim merkezleri ve işverenler için Moyo: yıllık kurum anlaşması, veli onayıyla paylaşım ve yalnız toplu özet.",
+  "kanonik": "https://moyoapp.com.tr/kurumlar/",
+  "etiket": "Kurumlar için",
+  "h1": "Okulunuz, merkeziniz ya da şirketiniz için Moyo",
+  "giris": "Moyo'da ebeveyn evdeki rutinleri ve davranış kayıtlarını tutar, uzman bu kayıtları ailenin onayıyla görür. Kurumlar bunu tek bir yıllık anlaşmayla ekiplerine ve ailelerine sunar.",
+  "bu_sayfada": "Bu sayfada",
+  "okul": {
+    "id": "okul",
+    "kisa": "Okullar",
+    "baslik": "Okullar ve rehberlik servisi",
+    "uygulama": "Moyo Mercek",
+    "ikon": "img/ikon-mercek.svg",
+    "maddeler": [
+      ["Rehberlik servisi bir ekip olarak çalışır.", "Rehber öğretmenler Moyo Mercek'te aynı ekipte yer alır. Kurum paketi 10, 25, 50 ya da 100 uzman içindir."],
+      ["Veli onayı olmadan kayıt görünmez.", "Okul bir öğrencinin kayıtlarını yalnız velinin Moyo Ebeveyn'de verdiği onayla görür. Okul veli adına onay veremez."],
+      ["Veli istediği an durdurur.", "Veli paylaşımı sonlandırdığında okulun erişimi hemen biter."]
+    ]
+  },
+  "merkez": {
+    "id": "merkez",
+    "kisa": "Merkezler",
+    "baslik": "Özel eğitim ve gelişim merkezleri",
+    "uygulama": "Moyo Mercek",
+    "ikon": "img/ikon-mercek.svg",
+    "maddeler": [
+      ["Ekibiniz tek yerde.", "Uzmanlarınız aynı ekipte çalışır; aileleri uzmanlara siz atarsınız."],
+      ["Seanslar arasında ev programı.", "Rutin önerisi, ailenin davranış kayıtları, seans takvimi ve seans öncesi hazırlık Moyo Mercek'te."],
+      ["Yıllık anlaşma ve fatura.", "Her uzman için ayrı abonelik yerine kurumunuz adına tek sözleşme."]
+    ]
+  },
+  "isveren": {
+    "id": "isveren",
+    "kisa": "İşverenler",
+    "baslik": "İşverenler: aile programı",
+    "uygulama": "Moyo Ebeveyn",
+    "ikon": "img/ikon-moyo.svg",
+    "maddeler": [
+      ["Çalışan kodla katılır.", "Çalışan listesi, sicil numarası ya da iş e-postası istemeyiz."],
+      ["Kimin katıldığını görmezsiniz.", "Moyo da ailenin hangi kurumun kodunu kullandığını kaydetmez."],
+      ["Yalnız toplu özet.", "Kurumunuza giden özette küçük sayılar gizlenir, öteki sayılar yuvarlanır."]
+    ],
+    "not": "Aile programı pilot aşamasında. Kapsamı görüşmede birlikte belirleriz."
+  },
+  "adimlar": {
+    "id": "nasil",
+    "kisa": "Nasıl başlar",
+    "baslik": "Nasıl başlar",
+    "liste": [
+      ["Bize yazın", "Kurumunuzun adını, türünü ve yaklaşık uzman sayısını yazmanız yeterli."],
+      ["Görüşme", "İhtiyacınızı ve hangi uygulamaların işinize yarayacağını konuşuruz."],
+      ["Sözleşme", "Yıllık sözleşme ve veri işleme eki imzalanır. Okullarda gerekli izinler sözleşmeden önce tamamlanır."],
+      ["Başlangıç", "Ekibiniz Moyo Mercek'e eklenir; aileler kendi onaylarıyla bağlanır."],
+      ["Dönem sonu", "Birlikte değerlendirir, yenileme ya da bitişe karar verirsiniz."]
+    ]
+  },
+  "veri": {
+    "id": "veri",
+    "kisa": "Veri",
+    "baslik": "Sözleşme bitince",
+    "maddeler": [
+      ["Ailenin verisi ailenindir.", "Sözleşme bitince ailenin Moyo hesabı ve kayıtları değişmez."],
+      ["Ekibe geçiş süresi.", "Ekibiniz sözleşme bitişinden sonra 30 gün daha erişir, sonra ücretsiz plana döner; kayıtlar silinmez."]
+    ]
+  },
+  "degil": "Moyo tanı koymaz; tedavi hizmeti ya da acil durum hizmeti değildir. Göstergeler ailenin uygulamada bıraktığı kayıtların özetidir.",
+  "iletisim": {
+    "id": "iletisim",
+    "baslik": "Bize yazın",
+    "metin": "Form yok; e-postanızda kurumunuzun adını, türünü ve yaklaşık uzman sayısını yazın. Lütfen öğrenci, danışan ya da çalışan bilgisi göndermeyin.",
+    "eposta": "destek@moyoapp.com.tr",
+    "konu": "Kurumlar için",
+    "dugme": "E-posta gönder"
+  },
+  "guven_baglanti": ["Güvenlik ve gizlilik ilkelerimiz", "guven.html"]
+}
