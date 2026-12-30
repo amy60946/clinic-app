@@ -84,7 +84,6 @@ type Auth = {
   // Hesap › Şifre değiştir (ortak akislar.md 31): mevcut şifre sorulur, öteki cihazların oturumu kapanır
   changePassword: (current: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  signOutHere: () => Promise<void>;   // yalnız bu cihaz (otomatik kilidin süresi dolunca); öteki cihazların oturumu sürer
   // Uzman hesabı olmayan oturum (ör. ParentApp hesabı): kapatılır, kayıt ekranı açılır
   noAccount: boolean;
   // Google / Apple ile giriş bitmedi: ekran nedenini yazar (e-posta ve şifre formu nedensiz kalmaz)
@@ -376,7 +375,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
-  const signOutHere = useCallback(async () => { setRecovery(false); setPasswordChange(false); await leaveLocal(); }, []);
 
   // Web'de sayfa Google'a gider; uygulamada dönüş adresi burada çözülür. Vazgeçilirse sessizce biter.
   // Açık oturum varken (hesap silmeden önceki doğrulama) not yazılmaz: o pencere kendi yanıtını verir
@@ -450,7 +448,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      session, loading, offline, reopening, retryOpen, recovery, signIn, signUp, signInGoogle, signInApple, googleNew, completeGoogle, cancelGoogle, resendConfirmation, sendPasswordReset, updatePassword, signOut, signOutHere,
+      session, loading, offline, reopening, retryOpen, recovery, signIn, signUp, signInGoogle, signInApple, googleNew, completeGoogle, cancelGoogle, resendConfirmation, sendPasswordReset, updatePassword, signOut,
       noAccount, socialNote, socialBusy, rejectAccount, clearNoAccount, passwordChange, cancelPasswordChange,
       pendingLink, confirmLink, dismissLink, confirmedEmail, clearConfirmed, changePassword,
     }}>

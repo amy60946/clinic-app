@@ -4,25 +4,27 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 
 const lastKey = (uid: string) => `clinic.lock.last.v1.${uid}`;
-const SHARED = 'clinic.lock.shared.v1';
+const ON = 'clinic.lock.on.v1';
 
 export const readLast = async (uid: string) => { const v = Number(await AsyncStorage.getItem(lastKey(uid)).catch(() => null)); return v > 0 ? v : null; };
 export const saveLast = (uid: string, at: number) => AsyncStorage.setItem(lastKey(uid), String(at)).catch(() => {});
 
+// Kilit bu cihazda açık mı: kullanıcının seçimi; seçilmemişse telefonda ve tablette açık, web'de kapalı
 const watchers = new Set<(on: boolean) => void>();
-export const readShared = async () => (await AsyncStorage.getItem(SHARED).catch(() => null)) === '1';
-export async function saveShared(on: boolean) { await AsyncStorage.setItem(SHARED, on ? '1' : '0'); watchers.forEach((f) => f(on)); }
-export const onShared = (f: (on: boolean) => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
+export const readLock = async () => { const v = await AsyncStorage.getItem(ON).catch(() => null); return v === null ? Platform.OS !== 'web' : v === '1'; };
+export async function saveLock(on: boolean) { await AsyncStorage.setItem(ON, on ? '1' : '0'); watchers.forEach((f) => f(on)); }
+export const onLock = (f: (on: boolean) => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
 
 // Cihazda yüz, parmak izi ya da en azından ekran kilidi var mı
 export async function hasDeviceLock() {
-  if (Platform.OS === 'web') return false;
   try { return (await LocalAuthentication.getEnrolledLevelAsync()) !== LocalAuthentication.SecurityLevel.NONE; } catch { return false; }
 }
-export async function deviceUnlock() {
+// Face ID, Touch ID, parmak izi ya da cihazın şifresi. none: cihazda ekran kilidi hiç kurulu değil (sorulacak bir şey yok)
+export async function deviceUnlock(promptMessage: string): Promise<'ok' | 'no' | 'none'> {
   try {
-    return (await LocalAuthentication.authenticateAsync({ promptMessage: 'Leikki Uzman kilidini aç', cancelLabel: 'Vazgeç' })).success;
-  } catch { return false; }
+    const r = await LocalAuthentication.authenticateAsync({ promptMessage, cancelLabel: 'Vazgeç' });
+    return r.success ? 'ok' : r.error === 'passcode_not_set' || r.error === 'not_enrolled' ? 'none' : 'no';
+  } catch { return 'no'; }
 }
 
 // Ses ya da video oynarken hareketsizlik sayılmaz

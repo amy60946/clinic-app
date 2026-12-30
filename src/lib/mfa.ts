@@ -46,17 +46,6 @@ export async function removeTotp(id: string) {
   if (error) throw error;
 }
 
-export async function newRecoveryCodes(): Promise<string[]> {
-  const { data, error } = await supabase.rpc('account_mfa_recovery_create');
-  if (error) throw error;
-  if (!Array.isArray(data) || !data.length) throw new Error('Kurtarma kodları alınamadı.');
-  return data as string[];
-}
-export async function useRecoveryCode(code: string) {
-  const { error } = await supabase.rpc('account_mfa_recover', { p_code: code });
-  if (error) throw error;
-}
-
 export const mfaErrorText = (e: unknown) => (isWrongCode(e) ? WRONG_CODE
   : (e as { name?: string } | null)?.name?.startsWith('Auth') ? authErrorText(e) : errorText(e));
 
